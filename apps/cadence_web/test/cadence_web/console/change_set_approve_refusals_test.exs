@@ -8,6 +8,7 @@ defmodule CadenceWeb.Console.ChangeSetApproveRefusalsTest do
   # Mutates :activation_governance application env.
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Platform.Repo
   alias CadenceWeb.Console.ConfigJSON
   alias CadenceWeb.TestFixtures
 
@@ -28,9 +29,9 @@ defmodule CadenceWeb.Console.ChangeSetApproveRefusalsTest do
     TestFixtures.grant_membership!(bob, org)
     mission = TestFixtures.persist_mission!(org)
 
-    previous = Application.get_env(:cadence, :activation_governance, [])
-    Application.put_env(:cadence, :activation_governance, approval_required: true)
-    on_exit(fn -> Application.put_env(:cadence, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_governance, [])
+    Application.put_env(:cadence_management, :activation_governance, approval_required: true)
+    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
 
     %{alice: alice, bob: bob, base: "/api/v1/missions/#{mission.mission_id}/config"}
   end
@@ -61,9 +62,9 @@ defmodule CadenceWeb.Console.ChangeSetApproveRefusalsTest do
 
     # The preview's own transaction hits a database error (DDL is transactional: the rename lives
     # only inside this test's sandbox).
-    Cadence.Repo.query!("ALTER TABLE comms_ground_stations RENAME TO comms_ground_stations_262")
+    Repo.query!("ALTER TABLE management.ground_stations RENAME TO ground_stations_262")
     conn = post_as(c.bob, set_path <> "/review", approve)
-    Cadence.Repo.query!("ALTER TABLE comms_ground_stations_262 RENAME TO comms_ground_stations")
+    Repo.query!("ALTER TABLE management.ground_stations_262 RENAME TO ground_stations")
 
     assert %{"error" => error} = json_response(conn, 503)
     assert error == %{"code" => "preview_failed", "message" => @approve_preview_failed}

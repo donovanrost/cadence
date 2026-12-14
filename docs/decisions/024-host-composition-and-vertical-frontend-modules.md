@@ -778,7 +778,7 @@ verification record; they are not a current list of missing workflows.
   remain a separate verification gate.
 
 - Dashboard authoring now has a frontend-delivery-independent domain command
-  boundary (`Cadence.Dashboards.Authoring`). Rename, section, widget, layout and
+  boundary (`Cadence.Management.Dashboards.Authoring`). Rename, section, widget, layout and
   current-draft publication commands require the document version the operator
   observed; a fresh server read cannot silently replace that precondition.
   Commands recheck scoped author permission, retain persistence's optimistic
@@ -877,7 +877,7 @@ verification record; they are not a current list of missing workflows.
   contracts, validation, contribution and tests. The existing creation URL uses
   `ops.page` and admits `mode` and `source_dashboard_id` as URL state.
   `Cadence.Reads.Dashboards.Creation` supplies authorized semantic context;
-  `Cadence.Dashboards.Creation` independently authorizes and persists a new
+  `Cadence.Management.Dashboards.Creation` independently authorizes and persists a new
   target-scoped document. Clone copies the fetched document only if its version
   matches the displayed source; import uses the existing document/export codec.
   Phoenix binds submission to its page token, route, source version and sequence.
@@ -903,7 +903,7 @@ verification record; they are not a current list of missing workflows.
   `Cadence.Reads.Dashboards.Directory` authorizes a semantic, versioned DTO with
   personal stars, active/archived filtering, description/tag search, actual
   widget-count/update-time sorting, and 50-row pagination. Filters are URL state.
-  Scoped commands live in `Cadence.Dashboards.DirectoryActions`; Phoenix binds
+  Scoped commands live in `Cadence.Management.Dashboards.DirectoryActions`; Phoenix binds
   effects to the authenticated page token, displayed row/version and sequence.
   Uncertain outcomes remain locked through read refresh. These are page-instance
   admission guards, not cross-session exactly-once or atomic lifecycle guarantees.
@@ -940,7 +940,7 @@ verification record; they are not a current list of missing workflows.
   Provider directory, creation and detail now also use feature-local mission
   registrations, bringing Communications to fifteen mission-page contributions.
   Provider reads live in `Cadence.Reads.Comms.MissionProviders`; registration
-  lives in `Cadence.GroundNetworks.MissionProviderRegistration`. Existing
+  lives in `Cadence.Control.MissionProviders.Registration`. Existing
   control-plane validation/synchronization and management archival remain their
   authoritative commands. The host binds observed provider versions and ordered
   page-local effect sequences; uncertain effects stay locked across read refresh.
@@ -992,7 +992,7 @@ verification record; they are not a current list of missing workflows.
   Detail now composes through `comms.provider-account-detail`, bound to the account
   URL, user, organization and page token. Scoped reads and credential/grant commands
   live in `Cadence.Reads.Comms.ProviderAccountDetail` and
-  `Cadence.GroundNetworks.ProviderAccountOperations`; legacy adapters delegate.
+  `Cadence.Control.ProviderGrants.Operations`; legacy adapters delegate.
   A monotonic page-local effect sequence rejects replay. Uncertain effects lock
   further mutation while permitting read-only refresh, without clearing grant drafts.
   These are page-instance guards, not cross-session or atomic-effect guarantees.
@@ -1005,7 +1005,7 @@ verification record; they are not a current list of missing workflows.
 - Catalog's six page routes now render core host features under
   `apps/host/src/catalog/features/{databases,revisions,artifacts,imports}`.
   Reads live under `Cadence.Reads.Catalog`; re-import authority lives under
-  `Cadence.Catalog.Reimport`. These routes do not require an application
+  `Cadence.Management.CatalogReimport`. These routes do not require an application
   installation, release lookup, or remote renderer. Historical Mission & Catalog
   remote entries delegate to the public `@cadence/plugin-host/catalog` entry.
 - Catalog uploads use a feature-local Vue bridge to a Phoenix-owned native upload
@@ -1017,7 +1017,7 @@ verification record; they are not a current list of missing workflows.
 - Mission directory, creation, and overview now render host-owned vertical slices
   under `mission-and-spacecraft/features/`. Reads live in `Cadence.Reads.Missions`;
   the legacy remote delegates to the public `@cadence/plugin-host/missions` entry.
-  Creation is scoped in `Cadence.Missions.Creation` and bound to a page-instance
+  Creation is scoped in `Cadence.Platform.Missions.Creation` and bound to a page-instance
   token that is invalidated on successful save, navigation, or organization change.
   Overview retains its existing readiness aggregation; capability contribution
   contracts for that aggregation remain part of the subsequent spacecraft work.
@@ -1060,7 +1060,7 @@ verification record; they are not a current list of missing workflows.
   draft state, action handling, contracts, validation and tests live together;
   historical new/edit entries delegate to its public API. Core reads live in
   `Cadence.Reads.Spacecraft.IdentityForm`, and scoped mutation authority lives in
-  `Cadence.Spacecraft.Identity`, independently of frontend installation or release.
+  `Cadence.Management.Spacecraft.Identity`, independently of frontend installation or release.
   Forms bind to page-instance tokens and reauthorize each validation/save. Tokens
   are consumed on successful save and rotate on navigation; stale replies cannot
   navigate a newer page. Identity edits preserve the displayed profile pin unless
@@ -1074,7 +1074,7 @@ verification record; they are not a current list of missing workflows.
 - Profile creation now lives in `mission-and-spacecraft/features/profile-creation/`
   with its form, draft state, contracts, validation and tests. The historical
   `SpacecraftTypeNew` entry delegates to the host public API. Reads use
-  `Cadence.Reads.Spacecraft.ProfileForm`; `Cadence.Spacecraft.ProfileCreation`
+  `Cadence.Reads.Spacecraft.ProfileForm`; `Cadence.Management.Spacecraft.ProfileCreation`
   owns scoped validation and persistence. Both host and legacy actions use that
   same boundary, including protocol choices, bounded numeric fields, available
   optional application declarations, and server-derived identity/version/scope.

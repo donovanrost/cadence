@@ -7,17 +7,17 @@ defmodule CadenceWeb.Console.ContactPlanningController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.ContactPlanning.FleetPlanningPolicySchema
-  alias Cadence.Control.PlanningPolicy
+  alias Cadence.Management.PlanningPolicies
+  alias Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicySchema
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def policy(conn, _params) do
     data =
       conn.assigns.current_scope.organization_id
-      |> PlanningPolicy.get(conn.assigns.current_mission.mission_id)
+      |> PlanningPolicies.get_policy(conn.assigns.current_mission.mission_id)
       |> Map.put(
         :permissions,
-        PlanningPolicy.permissions(
+        PlanningPolicies.policy_permissions(
           conn.assigns.current_scope,
           conn.assigns.current_mission.mission_id
         )
@@ -29,7 +29,7 @@ defmodule CadenceWeb.Console.ContactPlanningController do
   def save_policy(conn, %{"document" => document} = params) when is_map(document) do
     expected = if is_integer(params["expected_version"]), do: params["expected_version"]
 
-    case PlanningPolicy.save(
+    case PlanningPolicies.save_policy(
            conn.assigns.current_scope,
            conn.assigns.current_mission.mission_id,
            document,
@@ -49,7 +49,7 @@ defmodule CadenceWeb.Console.ContactPlanningController do
          {:ok, decision} <- decision(params["decision"]),
          {:ok, comment} <- comment(params["comment"]),
          {:ok, result} <-
-           PlanningPolicy.decide(
+           PlanningPolicies.decide_policy(
              conn.assigns.current_scope,
              conn.assigns.current_mission.mission_id,
              number,

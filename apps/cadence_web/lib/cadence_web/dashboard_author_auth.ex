@@ -5,7 +5,8 @@ defmodule CadenceWeb.DashboardAuthorAuth do
   its callers.
   """
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @doc false
   def authorized?(%Scope{} = scope, mission_id) when is_binary(mission_id) do

@@ -1,20 +1,28 @@
 defmodule Cadence.Dev.ReflectOrbital.Activation do
   @moduledoc "Activates and verifies the complete Earendil configuration through the governed APIs."
-  alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts, Review}
-  alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Auth.Scope
-  alias Cadence.Contacts.ProviderScheduling
-  alias Cadence.Control.SpacecraftModelBindings
+  alias Cadence.Control.ActivationExecution
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.Contacts.ProviderScheduling
+  alias Cadence.Control.ModelPromotion.SpacecraftBindings
+  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Management.Activations
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
 
-  alias Cadence.Runtime.{
-    MissionModelPlanDecoder,
-    MissionRuntime,
-    MissionRuntimeSpec,
-    PartitionKey,
-    SourceRuntimeBases
-  }
+  alias Cadence.Data.Runtime.Contracts.{MissionRuntimeSpec, SourceRuntimeBases}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.MissionRuntime
+
+  alias Cadence.Semantics.MissionModelPlanDecoder
 
   # `expected` is the fleet size from the caller's environment (EARENDIL_SPACECRAFT_COUNT): this
   # runs inside the live node over RPC, which needn't carry that variable.
@@ -24,23 +32,23 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
            do: raise("Earendil activation requires development mode or the isolated chaos lab")
 
     scope = scope()
-    {:ok, mission} = Cadence.Missions.fetch_mission(F.organization_id(), F.mission_id())
+    {:ok, mission} = Missions.fetch_mission(F.organization_id(), F.mission_id())
 
     {:ok, revision} =
-      Cadence.Catalog.latest_revision(
+      Catalog.latest_revision(
         F.organization_id(),
         F.mission_id(),
         "catalog-earendil-command-telemetry"
       )
 
-    fleet = Cadence.SpacecraftStore.list_spacecraft(F.organization_id(), F.mission_id())
+    fleet = SpacecraftStore.list_spacecraft(F.organization_id(), F.mission_id())
 
     if length(fleet) != expected do
       raise "Earendil has #{length(fleet)} seeded spacecraft, expected #{expected}. " <>
               "Use a fresh worktree stack or run dev/stack reset with the requested fleet size."
     end
 
-    snapshots = Map.new(fleet, &{&1.spacecraft_id, Drafts.snapshot(mission, &1)})
+    snapshots = Map.new(fleet, &{&1.spacecraft_id, SpacecraftDrafts.snapshot(mission, &1)})
 
     verify_drafts!(snapshots, revision)
 
@@ -68,12 +76,12 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
       # A killed executor can leave the generation committed before its applied
       # projections and execution receipt are finished. Resume the same approval.
       request_id = active.activation.activation_request_id
-      {:ok, execution} = Cadence.Control.Activations.fetch_execution(request_id)
+      {:ok, execution} = ActivationExecution.fetch_execution(request_id)
 
       unless execution.status == :succeeded do
         IO.puts("Resuming interrupted fleet activation #{request_id}")
-        {:ok, approved} = Cadence.Management.Activations.fetch_approved(request_id)
-        {:ok, execution} = Cadence.Control.Activations.execute(approved)
+        {:ok, approved} = Activations.fetch_approved(request_id)
+        {:ok, execution} = ActivationExecution.execute(approved)
         :succeeded = execution.status
       end
     end
@@ -118,9 +126,9 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
       :timer.tc(
         fn ->
           {:ok, approved} =
-            Cadence.Management.Activations.fetch_approved(request.activation_request_id)
+            Activations.fetch_approved(request.activation_request_id)
 
-          {:ok, execution} = Cadence.Control.Activations.execute(approved)
+          {:ok, execution} = ActivationExecution.execute(approved)
           execution
         end,
         :millisecond
@@ -161,15 +169,15 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
     verify_routes(fleet, active.entries)
 
     {:ok, verified} =
-      Cadence.Activations.with_locked_command_basis(
+      ActivationGenerations.with_locked_command_basis(
         F.organization_id(),
         F.mission_id(),
         fn activation ->
           Enum.each(fleet, fn craft ->
-            source = Cadence.SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
+            source = SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
 
             {:ok, config} =
-              TelemetryDecom.fetch_config(
+              TelemetryDecomConfigs.fetch(
                 F.organization_id(),
                 F.mission_id(),
                 craft.spacecraft_id
@@ -186,7 +194,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
               })
 
             true = partition.mission_model_revision_id == revision.mission_model_revision_id
-            {:ok, basis} = SpacecraftModelBindings.command_basis(activation, source)
+            {:ok, basis} = SpacecraftBindings.command_basis(activation, source)
             true = basis.mission_model_revision_id == revision.mission_model_revision_id
 
             {:ok, catalog} =
@@ -213,7 +221,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
     fleet
     |> Enum.with_index(1)
     |> Enum.each(fn {craft, index} ->
-      source = Cadence.SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
+      source = SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
 
       {:ok, %{routes: routes, findings: []}} =
         ProviderScheduling.list_ready_downlink_routes(
@@ -235,12 +243,10 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
 
   defp scope do
     {:ok, user} =
-      Cadence.Accounts.fetch_user_by_email(
-        System.get_env("EARENDIL_DEMO_EMAIL", "admin@example.com")
-      )
+      Accounts.fetch_user_by_email(System.get_env("EARENDIL_DEMO_EMAIL", "admin@example.com"))
 
-    {:ok, organization} = Cadence.Organizations.fetch_organization(F.organization_id())
-    {:ok, membership} = Cadence.Accounts.fetch_user_membership(user.user_id, F.organization_id())
+    {:ok, organization} = Organizations.fetch_organization(F.organization_id())
+    {:ok, membership} = Accounts.fetch_user_membership(user.user_id, F.organization_id())
 
     Scope.new(%{
       user: user,

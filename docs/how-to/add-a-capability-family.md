@@ -43,15 +43,15 @@ Choose a transport extension when the behavior:
 Use the current examples as references:
 
 - managed application:
-  [`PacketCounter`](../../apps/cadence/lib/cadence/capabilities/managed_applications/packet_counter.ex)
+  [`PacketCounter`](../../apps/cadence/lib/cadence/data/capabilities/managed_applications/packet_counter.ex)
 - transport extension:
-  [`UplinkGateway`](../../apps/cadence/lib/cadence/capabilities/transport_extensions/uplink_gateway.ex)
+  [`UplinkGateway`](../../apps/cadence/lib/cadence/data/capabilities/transport_extensions/uplink_gateway.ex)
 
 ## 2. Implement the shared family behavior
 
 Every capability family implements:
 
-- [`Cadence.Capabilities.Family`](../../apps/cadence/lib/cadence/capabilities/family.ex)
+- [`Cadence.Data.Capabilities.Family`](../../apps/cadence/lib/cadence/data/capabilities/family.ex)
 
 That means providing:
 
@@ -64,7 +64,7 @@ registry.
 
 ### `descriptor/0`
 
-Return a [`Cadence.Capabilities.Descriptor`](../../apps/cadence/lib/cadence/capabilities/descriptor.ex)
+Return a [`Cadence.Capability.Descriptor`](../../packages/cadence_capabilities/lib/cadence/capability/descriptor.ex)
 that correctly declares:
 
 - `family_key`
@@ -84,7 +84,7 @@ metadata.
 ### `validate_config/2`
 
 This is called with a
-[`Cadence.Capabilities.ValidationContext`](../../apps/cadence/lib/cadence/capabilities/validation_context.ex).
+[`Cadence.Capability.ValidationContext`](../../packages/cadence_capabilities/lib/cadence/capability/validation_context.ex).
 
 Use it to reject invalid or scope-incompatible configuration before runtime
 activation.
@@ -92,7 +92,7 @@ activation.
 ### `build_instance/2`
 
 This is called with a
-[`Cadence.Runtime.ActivationContext`](../../apps/cadence/lib/cadence/runtime/activation_context.ex).
+[`Cadence.Data.Runtime.ActivationContext`](../../apps/cadence/lib/cadence/data/runtime/activation_context.ex).
 
 Use it to normalize the configuration that the runtime will actually own for
 that instance.
@@ -106,7 +106,7 @@ your capability kind.
 
 Implement:
 
-- [`Cadence.Capabilities.ManagedApplication`](../../apps/cadence/lib/cadence/capabilities/managed_application.ex)
+- [`Cadence.Data.Capabilities.ManagedApplication`](../../apps/cadence/lib/cadence/data/capabilities/managed_application.ex)
 
 Callbacks:
 
@@ -121,7 +121,7 @@ These callbacks run inside partition-owned ordered execution.
 
 Implement:
 
-- [`Cadence.Capabilities.TransportExtension`](../../apps/cadence/lib/cadence/capabilities/transport_extension.ex)
+- [`Cadence.Data.Capabilities.TransportExtension`](../../apps/cadence/lib/cadence/data/capabilities/transport_extension.ex)
 
 Callbacks:
 
@@ -137,7 +137,7 @@ These callbacks run inside a transport runtime.
 
 Runtime callbacks receive:
 
-- [`Cadence.Capabilities.ExecutionContext`](../../apps/cadence/lib/cadence/capabilities/execution_context.ex)
+- [`Cadence.Data.Capabilities.ExecutionContext`](../../apps/cadence/lib/cadence/data/capabilities/execution_context.ex)
 
 That context carries:
 
@@ -163,7 +163,7 @@ That is important for:
 
 Capability callbacks should return:
 
-- [`Cadence.Capabilities.ExecutionResult`](../../apps/cadence/lib/cadence/capabilities/execution_result.ex)
+- [`Cadence.Data.Capabilities.ExecutionResult`](../../apps/cadence/lib/cadence/data/capabilities/execution_result.ex)
 
 That result contains:
 
@@ -191,7 +191,7 @@ Instead:
 
 Add the new family to:
 
-- [`Cadence.Capabilities.Registry`](../../apps/cadence/lib/cadence/capabilities/registry.ex)
+- [`Cadence.Data.Capabilities.Registry`](../../apps/cadence/lib/cadence/data/capabilities/registry.ex)
 
 If you skip this step, governance validation and runtime lookup will both fail
 with an unknown capability family error.
@@ -252,10 +252,10 @@ If it is a transport extension, inspect path and transport runtime snapshots.
 ## Checklist
 
 - correct kind chosen
-- `Cadence.Capabilities.Family` implemented
+- `Cadence.Data.Capabilities.Family` implemented
 - managed application or transport extension callbacks implemented
 - descriptor fields are honest
 - configuration validation is explicit
 - callback results use `ExecutionResult`
-- family added to `Cadence.Capabilities.Registry`
+- family added to `Cadence.Data.Capabilities.Registry`
 - tests cover config, callbacks, and snapshots

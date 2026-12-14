@@ -8,16 +8,20 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Auth
-  alias Cadence.Auth.{Scope, ServiceAccountableRow, ServiceIdentity}
-  alias Cadence.Catalog.SpacecraftConfigurationInput
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.ActivationRequests.Refusals
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Repo
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceAccountableRow, ServiceIdentity}
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Repo
   alias CadenceWeb.Console.ApproveRefusals
   alias CadenceWeb.TestFixtures
 
@@ -44,11 +48,11 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
         "value" => %{"approval_requirement" => "independent"}
       })
 
-    {:ok, mission} = Cadence.Missions.fetch_mission(org.organization_id, mission.mission_id)
+    {:ok, mission} = Missions.fetch_mission(org.organization_id, mission.mission_id)
     save!(a_scope, mission, craft, revision.catalog_revision_id, [42])
     save!(b_scope, mission, craft, revision.catalog_revision_id, [42])
 
-    token = Drafts.snapshot(mission, craft).token
+    token = SpacecraftDrafts.snapshot(mission, craft).token
 
     {:ok, request} =
       Review.request_many(b_scope, mission.mission_id, %{craft.spacecraft_id => token})
@@ -161,7 +165,7 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
         version: 1
       })
 
-    {:ok, _} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding_set)
+    {:ok, _} = Governance.persist_binding_set(c.org.organization_id, binding_set)
 
     {:ok, request} =
       ManagementActivations.request(
@@ -234,17 +238,17 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
 
   defp save!(scope, mission, craft, catalog, apids) do
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "handled_apids" => apids
       })
 
     {:ok, _} =
-      Drafts.save(
+      SpacecraftDrafts.save(
         scope,
         mission.mission_id,
         craft.spacecraft_id,
-        Drafts.snapshot(mission, craft).token,
+        SpacecraftDrafts.snapshot(mission, craft).token,
         document
       )
   end

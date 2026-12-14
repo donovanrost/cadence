@@ -1,19 +1,20 @@
 defmodule CadenceWeb.Console.ElementSetJSON do
   @moduledoc """
   Element sets as the REST API shows them (#889). Contract: docs/apogee/api/element-sets.md.
-  The actor names a response needs are loaded once for all its rows (`ActorRef.names/2`).
+  The actor names a response needs are loaded once for all its rows (`Accounts.actor_names/2`).
   """
 
-  alias Cadence.Accounts.ActorRef
-  alias Cadence.GroundNetworks.ElementSet
+  alias Cadence.Control.ElementSets.Contracts.ElementSet
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias CadenceWeb.Console.Problem
 
   @doc "The actor names for `rows` of one organization, in one read."
-  @spec names(binary(), [ElementSet.t()]) :: ActorRef.names()
+  @spec names(binary(), [ElementSet.t()]) :: Accounts.actor_names()
   def names(organization_id, rows),
-    do: ActorRef.names(organization_id, Enum.map(rows, & &1.created_by))
+    do: Accounts.actor_names(organization_id, Enum.map(rows, & &1.created_by))
 
-  @spec element_set(ElementSet.t(), ActorRef.names()) :: map()
+  @spec element_set(ElementSet.t(), Accounts.actor_names()) :: map()
   def element_set(%ElementSet{} = row, names) do
     %{
       id: row.element_set_id,

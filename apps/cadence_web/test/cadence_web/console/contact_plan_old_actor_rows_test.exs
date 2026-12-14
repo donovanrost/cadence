@@ -8,14 +8,14 @@ defmodule CadenceWeb.Console.ContactPlanOldActorRowsTest do
 
   import Ecto.Query
 
-  alias Cadence.Management.Contacts.Store.{
+  alias Cadence.Management.ContactPlanning.Store.{
     ContactPlanApprovalRow,
     ContactPlanRow,
     ContactPlanVersionRow
   }
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.Repo
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 
   setup do

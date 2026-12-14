@@ -6,13 +6,13 @@ defmodule CadenceWeb.Console.PointHistoryStatesCapTest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Ingress.RawEvidence
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Protocol.PacketRecord
-  alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
+  alias Cadence.Data.Telemetry.SampleRecords
+  alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.PointHistory
-  alias Cadence.Repo
-  alias Cadence.Telemetry.SampleRecords
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures
 

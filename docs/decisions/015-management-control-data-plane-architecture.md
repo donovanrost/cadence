@@ -13,7 +13,10 @@ updated: 2026-07-23
 
 ## Status
 
-Accepted
+Accepted. Amended by
+[ADR-025](025-three-planes-platform-and-libraries.md) (accepted for stage 1, 2026-12-13),
+which moves the read side to an edge layer, identity and tenancy to the
+platform, and plane membership to namespaces.
 
 This ADR supersedes the plane definitions in
 [ADR-013](013-control-plane-data-plane-and-reconciliation-patterns.md). The
@@ -212,19 +215,19 @@ Cadence.Management.Activations
 Cadence.Management.ContactPlanning
 Cadence.Management.Commanding
 
-Cadence.Control.Activations
+Cadence.Control.ActivationExecution
 Cadence.Control.Contacts
 Cadence.Control.Commanding
 Cadence.Control.Missions
 
-Cadence.Runtime.Contacts
-Cadence.Runtime.Transports
-Cadence.Runtime.Commanding
-Cadence.Runtime.Telemetry
+Cadence.Data.Contacts
+Cadence.Data.Runtime.Transports
+Cadence.Data.Commanding
+Cadence.Data.Runtime.Telemetry
 ```
 
 Read-side projections live under `Cadence.Projections` and `Cadence.Reads`, named for what they
-project (for example `Cadence.Projections.DataSources.Health`).
+project (for example `Cadence.Data.SourceHealth`).
 
 An existing context that is cohesive and belongs to one plane may retain its
 domain-first namespace while the architecture is migrated. A context or facade
@@ -376,7 +379,7 @@ control-plane state because it decides operational lifecycle.
 ### 10. Authentication And Actor Context
 
 User and service actor authorization is evaluated at management and externally
-invoked control-plane boundaries through `Cadence.Auth.Scope` and policy.
+invoked control-plane boundaries through `Cadence.Platform.Auth.Contracts.Scope` and policy.
 
 An approved handoff preserves actor and policy evidence, but data-plane workers
 do not receive a live user session or independently reinterpret actor roles.

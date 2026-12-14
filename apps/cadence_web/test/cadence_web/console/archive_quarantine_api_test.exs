@@ -9,14 +9,15 @@ defmodule CadenceWeb.Console.ArchiveQuarantineAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Contacts
-  alias Cadence.Contacts.RealizedContact
-  alias Cadence.Ingress.RawEvidence
-  alias Cadence.Protocol.{RecordArchive, TransferFrameRecord}
-  alias Cadence.Protocol.RecordArchive.FileSystem
-  alias Cadence.Protocol.RecordArchive.FileSystem.IdentityRow
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
+  alias Cadence.Data.Protocol.RecordArchive
+  alias Cadence.Data.Protocol.RecordArchive.FileSystem
+  alias Cadence.Data.Protocol.RecordArchive.FileSystem.IdentityRow
+  alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Repo
   alias CadenceWeb.TestFixtures
 
   setup %{tmp_dir: base_path} do
@@ -29,11 +30,11 @@ defmodule CadenceWeb.Console.ArchiveQuarantineAPITest do
 
     policy = RecordArchive.policy(config)
     start_supervised!(RecordArchive.child_spec(policy))
-    previous = Application.get_env(:cadence, :protocol_record_archive)
-    Application.put_env(:cadence, :protocol_record_archive, config)
+    previous = Application.get_env(:cadence_data, :protocol_record_archive)
+    Application.put_env(:cadence_data, :protocol_record_archive, config)
 
     on_exit(fn ->
-      Application.put_env(:cadence, :protocol_record_archive, previous)
+      Application.put_env(:cadence_data, :protocol_record_archive, previous)
     end)
 
     booked = ProviderChangeFixtures.setup_contact()

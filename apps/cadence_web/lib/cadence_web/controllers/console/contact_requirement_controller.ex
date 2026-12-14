@@ -5,38 +5,43 @@ defmodule CadenceWeb.Console.ContactRequirementController do
   """
   use CadenceWeb, :controller
 
-  alias Cadence.ContactPlanning.ContactPlans
-  alias Cadence.Control.{PlanningPolicy, PlanningRequirements}
+  alias Cadence.Management.ContactPlanning
+  alias Cadence.Management.ContactRequirements
+  alias Cadence.Management.PlanningPolicies
   alias Cadence.Reads.ContactPlanOverview
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   # todo(authz): reads are open to the mission's console members (the plan reads are too);
   # writes are authorized by ContactRequirements (operate_mission). Cedar should decide both.
   # #1160 row 4: the form's schema and one requirement carry `planning.requirement.edit`, from the
-  # check the writes make (`PlanningPolicy.permissions/2`), so New and Edit, Close, Cancel follow it.
+  # check the writes make (`PlanningPolicies.policy_permissions/2`), so New and Edit, Close, Cancel follow it.
   def schema(conn, _params),
     do:
       ok(
         conn,
-        Map.put(PlanningRequirements.schema(), :permissions, requirement_permissions(conn))
+        Map.put(
+          ContactRequirements.requirement_schema(),
+          :permissions,
+          requirement_permissions(conn)
+        )
       )
 
   def index(conn, params) do
-    case PlanningRequirements.list(org_id(conn), mission_id(conn), params) do
+    case ContactRequirements.list_requirements(org_id(conn), mission_id(conn), params) do
       {:ok, page} -> ok(conn, page)
       {:error, reason} -> error(conn, reason)
     end
   end
 
   def by_template(conn, params) do
-    case PlanningRequirements.by_template(org_id(conn), mission_id(conn), params) do
+    case ContactRequirements.requirements_by_template(org_id(conn), mission_id(conn), params) do
       {:ok, data} -> ok(conn, data)
       {:error, reason} -> error(conn, reason)
     end
   end
 
   def show(conn, %{"requirement_id" => id}) do
-    case PlanningRequirements.get(org_id(conn), mission_id(conn), id) do
+    case ContactRequirements.get_requirement(org_id(conn), mission_id(conn), id) do
       {:ok, requirement} ->
         requirement
         |> Map.put(:held_by, held_by(conn, id))
@@ -54,7 +59,7 @@ defmodule CadenceWeb.Console.ContactRequirementController do
     org = org_id(conn)
     mission = mission_id(conn)
 
-    case ContactPlans.requirement_uptake(org, mission, [requirement_id]) do
+    case ContactPlanning.requirement_uptake(org, mission, [requirement_id]) do
       %{^requirement_id => [_ | _] = plan_ids} ->
         plan_ids
         |> Enum.flat_map(&plan(org, mission, &1))
@@ -86,7 +91,7 @@ defmodule CadenceWeb.Console.ContactRequirementController do
   end
 
   defp plan(org, mission, plan_id) do
-    case ContactPlans.fetch(org, mission, plan_id) do
+    case ContactPlanning.fetch_plan(org, mission, plan_id) do
       {:ok, plan, _version} -> [plan]
       _gone -> []
     end
@@ -106,14 +111,19 @@ defmodule CadenceWeb.Console.ContactRequirementController do
   defp finish(conn, id, action, params) do
     scope = conn.assigns.current_scope
 
-    case PlanningRequirements.end_requirement(scope, mission_id(conn), id, action, params) do
+    case ContactRequirements.end_requirement(scope, mission_id(conn), id, action, params) do
       {:ok, result} -> ok(conn, result)
       {:error, reason} -> error(conn, reason)
     end
   end
 
   defp save(conn, id, params) do
-    case PlanningRequirements.save(conn.assigns.current_scope, mission_id(conn), id, params) do
+    case ContactRequirements.save_requirement(
+           conn.assigns.current_scope,
+           mission_id(conn),
+           id,
+           params
+         ) do
       {:ok, result} -> conn |> put_status(:created) |> json(%{data: ConfigJSON.encode(result)})
       {:error, reason} -> error(conn, reason)
     end
@@ -123,7 +133,7 @@ defmodule CadenceWeb.Console.ContactRequirementController do
 
   defp requirement_permissions(conn) do
     conn.assigns.current_scope
-    |> PlanningPolicy.permissions(mission_id(conn))
+    |> PlanningPolicies.policy_permissions(mission_id(conn))
     |> Enum.filter(&(&1 == "planning.requirement.edit"))
   end
 

@@ -37,8 +37,8 @@ The better BEAM shape is:
 
 Current example:
 
-- `Cadence.ProviderAdapters.TCPSocket` pauses passive TCP reads when
-  `Cadence.Runtime.ProviderIngressExecutor` crosses the executor high
+- `Cadence.Data.ProviderAdapters.TCPSocket` pauses passive TCP reads when
+  `Cadence.Data.Runtime.ProviderIngressExecutor` crosses the executor high
   watermark.
 - The current working-tree slice adds
   `ProviderIngressExecutor.notify_when_below/4` so the TCP receiver waits for a
@@ -46,8 +46,8 @@ Current example:
 
 Current state:
 
-- `Cadence.Runtime.ProviderIngressExecutor` still gates on
-  `Cadence.Runtime.IngressPersistenceProjector.snapshot/1` before processing,
+- `Cadence.Data.Runtime.ProviderIngressExecutor` still gates on
+  `Cadence.Data.Runtime.IngressPersistenceProjector.snapshot/1` before processing,
   then registers with `IngressPersistenceProjector.notify_when_below/4` and
   waits for a low-watermark message when the projector is backpressured.
 
@@ -63,10 +63,10 @@ the caller to wait for the buffer mutation.
 
 Current examples:
 
-- `Cadence.IngressArchive.FileSystem.Writer.enqueue/1`
-- `Cadence.IngressArchive.FileSystem.Writer.enqueue_many/1`
-- `Cadence.Protocol.RecordArchive.FileSystem.Writer.enqueue/3`
-- `Cadence.Protocol.RecordArchive.FileSystem.Writer.enqueue_many/1`
+- `Cadence.Data.IngressArchive.FileSystem.Writer.enqueue/1`
+- `Cadence.Data.IngressArchive.FileSystem.Writer.enqueue_many/1`
+- `Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.enqueue/3`
+- `Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.enqueue_many/1`
 
 Those currently use `GenServer.call/2`, while flush, stats, reset, and manual
 flush operations also use `call`. The control operations should remain calls.
@@ -85,12 +85,12 @@ runtime work.
 
 Current queue owners:
 
-- `Cadence.Runtime.ProviderIngressExecutor`
-- `Cadence.Runtime.IngressPersistenceProjector`
-- `Cadence.IngressArchive.FileSystem.Writer`
-- `Cadence.Protocol.RecordArchive.FileSystem.Writer`
-- `Cadence.Jobs.Dispatcher`
-- `Cadence.Commanding.LaneDispatcher`
+- `Cadence.Data.Runtime.ProviderIngressExecutor`
+- `Cadence.Data.Runtime.IngressPersistenceProjector`
+- `Cadence.Data.IngressArchive.FileSystem.Writer`
+- `Cadence.Data.Protocol.RecordArchive.FileSystem.Writer`
+- `Cadence.Platform.Jobs.Dispatcher`
+- `Cadence.Control.Commanding.LaneDispatcher`
 
 Several queues expose `queue_depth`, but queue capacity contracts are not yet
 consistent. Some queues use high/low watermarks. Some rely on flush count or
@@ -114,10 +114,10 @@ Use this when a process retries after downstream failure or missed signal.
 
 Current examples:
 
-- `Cadence.Runtime.IngressPersistenceProjector` uses
+- `Cadence.Data.Runtime.IngressPersistenceProjector` uses
   `Process.send_after(self(), :process_queue, state.retry_delay_ms)` after
   persistence failure.
-- `Cadence.Runtime.ProviderIngressExecutor` uses short retry timers when the
+- `Cadence.Data.Runtime.ProviderIngressExecutor` uses short retry timers when the
   persistence projector is backpressured or when persistence batch enqueue
   fails.
 - command dispatch, verifier scheduling, contact scheduling, and jobs now use
@@ -158,7 +158,7 @@ Use this when operational visibility spans multiple runtime processes.
 
 Current state:
 
-- `Cadence.Telemetry.RuntimeHealth` collects scheduler and dispatcher telemetry
+- `Cadence.Data.Telemetry.RuntimeHealth` collects scheduler and dispatcher telemetry
   in memory.
 - ingress profiling separately captures mission-scoped ingress, DB, archive,
   and runtime component metrics.

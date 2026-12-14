@@ -4,11 +4,13 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Auth.Scope
-  alias Cadence.Catalog.ConfigurationReviews
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.TelemetryDecom
+  alias Cadence.Management.ConfigurationReviews
+  alias Cadence.Management.Governance
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -78,7 +80,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
         version: 1
       })
 
-    {:ok, binding} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding)
+    {:ok, binding} = Governance.persist_binding_set(c.org.organization_id, binding)
 
     scope = %Scope{
       actor_kind: :user,
@@ -120,8 +122,8 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
 
     id = c.user.user_id
 
-    Cadence.Repo.update_all(
-      from(u in Cadence.Accounts.UserRow, where: u.user_id == ^id),
+    Repo.update_all(
+      from(u in Cadence.Platform.Accounts.UserRow, where: u.user_id == ^id),
       set: [display_name: ""]
     )
 
@@ -140,7 +142,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
         version: 1
       })
 
-    {:ok, binding} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding)
+    {:ok, binding} = Governance.persist_binding_set(c.org.organization_id, binding)
 
     leaver = TestFixtures.persist_user!(display_name: "Former Member")
     membership = TestFixtures.grant_membership!(leaver, c.org, role: :organization_admin)
@@ -161,8 +163,10 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
 
     leaver_id = leaver.user_id
 
-    Cadence.Repo.update_all(
-      from(m in Cadence.Accounts.OrganizationMembershipRow, where: m.user_id == ^leaver_id),
+    Repo.update_all(
+      from(m in Cadence.Platform.Accounts.OrganizationMembershipRow,
+        where: m.user_id == ^leaver_id
+      ),
       set: [lifecycle_state: "revoked"]
     )
 

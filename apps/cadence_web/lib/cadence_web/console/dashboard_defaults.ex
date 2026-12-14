@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.DashboardDefaults do
   save, which went with the legacy pages (L8a, DECISIONS #79).
   """
 
-  alias Cadence.Dashboards.{AuthoringDefaults, Document}
+  alias Cadence.Management.Dashboards.Contracts.{AuthoringDefaults, Document}
 
   @doc """
   `{:ok, command}` to append, `:none` when neither flag is set, or `{:error, :invalid_defaults}`.

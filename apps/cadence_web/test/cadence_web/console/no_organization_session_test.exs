@@ -3,11 +3,11 @@ defmodule CadenceWeb.Console.NoOrganizationSessionTest do
   The console's no-organization screen reads the session's `pending_invitations_count`.
   """
   use CadenceWeb.ConnCase, async: true
-  alias Cadence.Accounts
-  alias Cadence.Accounts.OrganizationInvitationRow
-  alias Cadence.Notifications
-  alias Cadence.Notifications.Notification
-  alias Cadence.Repo
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.OrganizationInvitationRow
+  alias Cadence.Platform.Notifications
+  alias Cadence.Platform.Notifications.Contracts.Notification
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   test "a user without invitations has none counted" do

@@ -5,14 +5,16 @@ defmodule CadenceWeb.Console.ObservationAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Ingress.RawEvidence
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Protocol.PacketRecord
-  alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Repo
-  alias Cadence.Telemetry.HistoryStore
-  alias Cadence.Telemetry.SampleRecords
-  alias Cadence.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
+  alias Cadence.Data.Telemetry.HistoryStore
+  alias Cadence.Data.Telemetry.SampleRecords
+
+  alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
+
+  alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Platform.Repo
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures
 
@@ -289,7 +291,7 @@ defmodule CadenceWeb.Console.ObservationAPITest do
   end
 
   describe "a boolean or text point over time (#696)" do
-    alias Cadence.Persistence.JsonDocument
+    alias Cadence.Platform.JsonDocument
     alias Cadence.Reads.PointHistory
     alias CadenceWeb.Console.PointJSON
 
@@ -313,7 +315,7 @@ defmodule CadenceWeb.Console.ObservationAPITest do
       import Ecto.Query
 
       Repo.update_all(
-        from(r in "telemetry_samples", where: r.sample_id == ^id),
+        from(r in "telemetry_samples", prefix: "data", where: r.sample_id == ^id),
         set: [
           engineering_value: JsonDocument.wrap_value(value),
           raw_value: JsonDocument.wrap_value(value)

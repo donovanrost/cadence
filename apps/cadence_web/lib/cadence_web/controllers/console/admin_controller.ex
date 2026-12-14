@@ -7,8 +7,9 @@ defmodule CadenceWeb.Console.AdminController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Administration.{
-    ConsoleAdmin,
+  alias Cadence.Platform.Administration
+
+  alias Cadence.Reads.Administration.{
     ConsoleOrganizations,
     ConsoleServiceIdentities,
     PlatformAudit
@@ -29,7 +30,7 @@ defmodule CadenceWeb.Console.AdminController do
 
   def create_organization(conn, params) do
     input = Map.take(params, ~w(name slug first_admin_email))
-    respond(conn, ConsoleAdmin.create_organization(scope(conn), input), :created)
+    respond(conn, Administration.admin_create_organization(scope(conn), input), :created)
   end
 
   # AD2
@@ -38,11 +39,11 @@ defmodule CadenceWeb.Console.AdminController do
 
   def invite(conn, %{"id" => id} = params) do
     input = Map.take(params, ~w(email role))
-    respond(conn, ConsoleAdmin.invite_member(scope(conn), id, input), :created)
+    respond(conn, Administration.admin_invite_member(scope(conn), id, input), :created)
   end
 
   def withdraw(conn, %{"id" => id, "invitation_id" => invitation_id}),
-    do: respond(conn, ConsoleAdmin.withdraw_invitation(scope(conn), id, invitation_id))
+    do: respond(conn, Administration.admin_withdraw_invitation(scope(conn), id, invitation_id))
 
   # AD3
   def service_identities(conn, params),
@@ -54,7 +55,7 @@ defmodule CadenceWeb.Console.AdminController do
 
   def issue(conn, params) do
     input = Map.take(params, ~w(organization_id name capability mission_id))
-    result = ConsoleAdmin.issue_service_identity(scope(conn), input)
+    result = Administration.admin_issue_service_identity(scope(conn), input)
 
     respond(
       no_store(conn),
@@ -64,7 +65,7 @@ defmodule CadenceWeb.Console.AdminController do
   end
 
   def rotate(conn, %{"id" => id, "organization_id" => org}) do
-    result = ConsoleAdmin.rotate_service_identity(scope(conn), org, id)
+    result = Administration.admin_rotate_service_identity(scope(conn), org, id)
     respond(no_store(conn), ConsoleServiceIdentities.issued(result, scope(conn), org))
   end
 
@@ -72,7 +73,7 @@ defmodule CadenceWeb.Console.AdminController do
     do: Problem.respond(conn, :invalid_params, %{organization_id: "is required"})
 
   def revoke(conn, %{"id" => id, "organization_id" => org}),
-    do: respond(conn, ConsoleAdmin.revoke_service_identity(scope(conn), org, id))
+    do: respond(conn, Administration.admin_revoke_service_identity(scope(conn), org, id))
 
   def revoke(conn, _params),
     do: Problem.respond(conn, :invalid_params, %{organization_id: "is required"})

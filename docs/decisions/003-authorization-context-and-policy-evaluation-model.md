@@ -68,7 +68,7 @@ Cadence will not treat `current_user`, `current_organization`, and
 `current_scope` should be modeled as one struct with this shape:
 
 ```elixir
-%Cadence.Auth.Scope{
+%Cadence.Platform.Auth.Contracts.Scope{
   actor_kind: :user | :service,
   organization_id: binary(),
   organization: %Organization{},
@@ -170,8 +170,8 @@ for scoped operations.
 Examples:
 
 ```elixir
-Cadence.Missions.list_missions(current_scope)
-Cadence.Governance.activate_configuration(current_scope, mission_slug, attrs)
+Cadence.Platform.Missions.list_missions(current_scope)
+Cadence.Management.Governance.activate_configuration(current_scope, mission_slug, attrs)
 Cadence.Telemetry.read_history(current_scope, point_id, opts)
 ```
 

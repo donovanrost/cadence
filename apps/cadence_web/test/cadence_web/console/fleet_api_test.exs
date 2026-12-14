@@ -1,9 +1,9 @@
 defmodule CadenceWeb.Console.FleetAPITest do
   use CadenceWeb.ConnCase, async: true
 
+  alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.FleetStatus
-  alias Cadence.Repo
-  alias Cadence.SemanticObservations.{FleetAlarms, LatestAlarmStateRow}
   alias CadenceWeb.TestFixtures
 
   setup do

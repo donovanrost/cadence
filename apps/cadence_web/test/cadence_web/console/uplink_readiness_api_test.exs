@@ -5,12 +5,12 @@ defmodule CadenceWeb.Console.UplinkReadinessAPITest do
   import Ecto.Query
 
   alias Cadence.{CommandAuthoringFixtures, CommandGroupFixtures, ExactCommandAuthoringFixtures}
-  alias Cadence.Contacts.ContactStore.ScheduledContactRow
-  alias Cadence.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -209,7 +209,7 @@ defmodule CadenceWeb.Console.UplinkReadinessAPITest do
     live!(c, :ready, nil)
     group_id = queue_group!(c)
 
-    error = %Cadence.GroundNetworks.ProviderError{
+    error = %Cadence.Control.Providers.Contracts.ProviderError{
       category: :conflict,
       detail: "contact has no active included uplink leg"
     }
@@ -255,7 +255,10 @@ defmodule CadenceWeb.Console.UplinkReadinessAPITest do
         ends_at: DateTime.add(DateTime.utc_now(), -60)
       },
       :blocked,
-      %Cadence.GroundNetworks.ProviderError{category: :conflict, detail: "no active uplink leg"},
+      %Cadence.Control.Providers.Contracts.ProviderError{
+        category: :conflict,
+        detail: "no active uplink leg"
+      },
       DateTime.utc_now()
     )
 

@@ -352,7 +352,7 @@ activation, and observability workflow. Its saved definitions will become a
 semantic augmentation layer that contributes parameter and algorithm
 declarations to the effective Mission Model.
 
-The current `Cadence.DerivedTelemetry.Definition` API, one-output expression
+The current `Cadence.Semantics.Derived.Definition` API, one-output expression
 shape, evaluator, and persistence schema do not constrain this architecture.
 They are replaced rather than adapted when their product workflow moves to the
 Mission Model.
@@ -393,7 +393,7 @@ monitoring runtime plan. The compiler must report conflicts rather than allow an
 augmentation to silently replace an imported policy.
 
 The existing Limits product application may remain an operator-facing authoring
-and observability workflow. The current `Cadence.Limits.Definition`, four-
+and observability workflow. The current `Cadence.Data.Limits.Contracts.Definition`, four-
 threshold evaluator, storage schema, and API do not constrain the Mission Model
 and are replaced when that workflow moves to monitoring declarations.
 

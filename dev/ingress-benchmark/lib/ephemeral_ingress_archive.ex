@@ -1,12 +1,12 @@
 defmodule Cadence.IngressBenchmark.EphemeralIngressArchive do
   @moduledoc false
 
-  alias Cadence.Ingress.RawEvidence
-  alias Cadence.IngressArchive.{Batch, Receipt}
-  alias Cadence.Replay.Scope
+  alias Cadence.Data.IngressArchive.{Batch, Receipt}
+  alias Cadence.Data.Replay.Contracts.Scope
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Ecto.Multi
 
-  @behaviour Cadence.IngressArchive
+  @behaviour Cadence.Data.IngressArchive
   @counter_key {__MODULE__, :counters}
   @persisted_count 1
   @persisted_bytes 2

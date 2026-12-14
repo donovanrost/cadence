@@ -1,21 +1,21 @@
 defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
+  alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Dashboards.{
-    DocumentCodec,
-    Documents,
-    ResolutionContext,
-    RuntimeCache
-  }
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
+  alias Cadence.Reads.Dashboards.{ResolutionContext, RuntimeCache}
+
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Reads.Dashboards.ExecutionDiagnostics
-  alias Cadence.Telemetry.{RuntimeHealth, Sample}
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 
@@ -69,30 +69,31 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
           source_watermark_events?: false,
           freshness_now: ~U[2026-09-07 00:00:02Z],
           source_opts: %{
-            telemetry: [
-              latest_fun: fn org, mission, point, _opts ->
-                send(parent, {:diagnostic_source, org, mission, point})
+            telemetry:
+              TelemetryStub.source_opts(
+                latest_fun: fn org, mission, point, _opts ->
+                  send(parent, {:diagnostic_source, org, mission, point})
 
-                %Sample{
-                  sample_id: "sample-secret",
-                  mission_id: mission,
-                  spacecraft_id: "sc_001",
-                  point_id: point,
-                  point_name: point,
-                  packet_definition_id: "packet-1",
-                  packet_definition_version: 1,
-                  packet_id: "packet-1",
-                  evidence_id: "evidence-secret",
-                  raw_value: 28.4,
-                  engineering_value: 28.4,
-                  quality_state: :good,
-                  generation_time: ~U[2026-09-07 00:00:00Z],
-                  receipt_time: ~U[2026-09-07 00:00:01Z],
-                  provenance: %{authorization: "source-credential-secret"}
-                }
-              end,
-              watermark_fun: fn _, _, _, _ -> nil end
-            ]
+                  %Sample{
+                    sample_id: "sample-secret",
+                    mission_id: mission,
+                    spacecraft_id: "sc_001",
+                    point_id: point,
+                    point_name: point,
+                    packet_definition_id: "packet-1",
+                    packet_definition_version: 1,
+                    packet_id: "packet-1",
+                    evidence_id: "evidence-secret",
+                    raw_value: 28.4,
+                    engineering_value: 28.4,
+                    quality_state: :good,
+                    generation_time: ~U[2026-09-07 00:00:00Z],
+                    receipt_time: ~U[2026-09-07 00:00:01Z],
+                    provenance: %{authorization: "source-credential-secret"}
+                  }
+                end,
+                watermark_fun: fn _, _, _, _ -> nil end
+              )
           }
         ]
       )
@@ -233,7 +234,9 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
                c.mission.mission_id,
                c.document.dashboard_id,
                1,
-               expected_version: 1
+               expected_version: 1,
+               publish_readiness:
+                 DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
              )
   end
 

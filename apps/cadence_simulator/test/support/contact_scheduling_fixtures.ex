@@ -5,14 +5,22 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [start_supervised!: 1, stop_supervised: 1]
 
-  alias Cadence.Comms.RoutingRuleStore
+  alias Cadence.Control.Contacts
+  alias Cadence.Management.Comms.RoutingRuleStore
+  alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Providers
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Repo
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
-  alias Cadence.Auth.Scope
-  alias Cadence.Comms.{RoutingRule, Transport}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Contacts.{
+  alias Cadence.Control.Contacts.{
     ProviderBooking,
     ProviderReservationChanges,
     ProviderReservationReconciler,
@@ -20,23 +28,17 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     ProviderScheduling
   }
 
-  alias Cadence.Contacts.ProviderClients.SimulatorHTTP
+  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.GroundNetworks
-  alias Cadence.Management.Transports
+  alias Cadence.Management.Comms.Transports
 
-  alias Cadence.GroundNetworks.{
-    MissionProvider,
-    ProviderAccountGrants,
-    ProviderAccounts,
-    ProviderCredentials,
-    ProviderEventInbox,
-    ProviderEventPoller,
-    ProviderEventProcessor
-  }
+  alias Cadence.Control.ProviderEvents
+  alias Cadence.Control.ProviderEvents.{Poller, Processor}
+  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.Providers.Contracts.MissionProvider
 
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceSimulator.Provider.Orchestrator
 
@@ -94,7 +96,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert {:ok, reservation} = reconcile_reservation(booking.provider_reservation)
 
     assert {:ok, scheduled_contact} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             Contacts.fetch_scheduled_contact(
                setup.organization_id,
                setup.mission_id,
                reservation.scheduled_contact_id
@@ -179,10 +181,11 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
         delivery_policy_document: Keyword.get(opts, :policy, %{})
       })
 
-    assert {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    assert {:ok, provider} =
+             Providers.persist_provider(organization_id, provider)
 
     assert {:ok, validated_provider} =
-             GroundNetworks.validate_provider(
+             Cadence.Control.Providers.validate_provider(
                organization_id,
                mission_id,
                provider.provider_id,
@@ -193,7 +196,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert validated_provider.capabilities_document["operations"]["contact_reservation"]
 
     assert {:ok, synced_provider} =
-             GroundNetworks.sync_provider(
+             Cadence.Control.Providers.sync_provider(
                organization_id,
                mission_id,
                provider.provider_id,
@@ -206,7 +209,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              get_in(synced_provider.inventory_sync_document, ["service_profiles", "items"])
 
     assert {:ok, provider_context} =
-             GroundNetworks.provider_context(
+             Cadence.Control.Providers.provider_context(
                organization_id,
                mission_id,
                provider.provider_id
@@ -236,7 +239,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              )
 
     assert {:ok, synced_provider} =
-             GroundNetworks.sync_provider(
+             Cadence.Control.Providers.sync_provider(
                setup.organization_id,
                setup.mission_id,
                setup.provider.provider_id,
@@ -275,7 +278,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert transport.configuration["port"] == telemetry_port
 
     assert {:ok, provider_context} =
-             GroundNetworks.provider_context(
+             Cadence.Control.Providers.provider_context(
                setup.organization_id,
                setup.mission_id,
                synced_provider.provider_id
@@ -298,13 +301,12 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
       })
 
     assert {:ok, spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(setup.organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(setup.organization_id, spacecraft)
 
     endpoint =
       SourceEndpoint.new(%{
         # The managed endpoint the craft's routes deliver to carries the provider's name (#1191).
-        source_endpoint_id:
-          Cadence.SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
+        source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
         mission_id: setup.mission_id,
         spacecraft_id: spacecraft.spacecraft_id,
         source_ref: "SC-001",
@@ -343,7 +345,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              )
 
     assert {:ok, path} =
-             Cadence.Contacts.fetch_path_template_version(
+             ManagementContacts.fetch_path_template_version(
                setup.organization_id,
                setup.mission_id,
                route.path_template_id,
@@ -396,7 +398,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
       })
 
     assert {:ok, binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -618,7 +620,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              ProviderReservationReconciler.reconcile_now(name)
 
     assert [scheduled_contact] =
-             Cadence.Contacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
+             Contacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
 
     assert scheduled_contact.scheduled_contact_id == reservation.scheduled_contact_id
 
@@ -636,7 +638,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   def due_read_at(reservation, min_s \\ 1) do
     floor = DateTime.add(DateTime.utc_now(), min_s, :second)
 
-    case Cadence.Repo.get_by!(ProviderReservationRow,
+    case Repo.get_by!(ProviderReservationRow,
            organization_id: reservation.organization_id,
            mission_id: reservation.mission_id,
            provider_reservation_id: reservation.provider_reservation_id
@@ -703,7 +705,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
   def assert_event_page_survives_processor_restart(setup) do
     assert {:ok, poll_summary} =
-             ProviderEventPoller.poll_once(
+             Poller.poll_once(
                accounts: [{setup.provider_account, setup.provider_account_version}],
                client: SimulatorHTTP,
                credential_resolver: &resolve_provider_credential/1,
@@ -713,23 +715,23 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert poll_summary.polled == 1
     assert poll_summary.events > 0
 
-    inbox_entries = ProviderEventInbox.list(setup.organization_id)
+    inbox_entries = ProviderEvents.list(setup.organization_id)
     assert inbox_entries != []
     assert Enum.any?(inbox_entries, &(&1.processing_state == :received))
 
     name = {:global, {__MODULE__, :event_processor, setup.suffix}}
 
     child =
-      {ProviderEventProcessor,
+      {Processor,
        name: name,
        process_interval_ms: 60_000,
        credential_resolver: &resolve_provider_credential/1}
 
     start_supervised!(child)
-    assert :ok = stop_supervised(ProviderEventProcessor)
+    assert :ok = stop_supervised(Processor)
     start_supervised!(child)
 
-    assert {:ok, summary} = ProviderEventProcessor.process_now(name)
+    assert {:ok, summary} = Processor.process_now(name)
     assert summary.processed > 0
     assert summary.errors == 0
     assert summary.quarantined == 0
@@ -762,10 +764,10 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   def restore_config(key, value), do: Application.put_env(:cadence_simulator, key, value)
 
   def restore_cadence_credentials(nil),
-    do: Application.delete_env(:cadence, :ground_network_credentials)
+    do: Application.delete_env(:cadence_platform, :ground_network_credentials)
 
   def restore_cadence_credentials(value),
-    do: Application.put_env(:cadence, :ground_network_credentials, value)
+    do: Application.put_env(:cadence_platform, :ground_network_credentials, value)
 
   def free_port do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])
@@ -777,7 +779,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   def count_for_mission(schema, field, mission_id) do
     schema
     |> where([row], row.mission_id == ^mission_id)
-    |> Cadence.Repo.aggregate(:count, field)
+    |> Repo.aggregate(:count, field)
   end
 
   def assert_eventually(fun, attempts \\ 100)

@@ -7,21 +7,25 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   import Ecto.Query
 
-  alias Cadence.Comms.TransportStore
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Management.ApprovedPlans
+  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Repo
+  alias CadenceSimulator.Provider.Contacts
 
-  alias Cadence.ContactPlanning.{
-    ContactPlans,
-    ContactRequirements,
-    FleetPlanner,
-    FleetPlanningPolicies,
-    FleetPlanningRuns,
-    Planner
-  }
+  alias Cadence.Control.ContactPlanning.{FleetPlanner, Planner}
+
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Management.Contacts, as: ManagementContacts
 
-  alias Cadence.Contacts.{
+  alias Cadence.Control.Contacts.{
     ProviderBooking,
     ProviderChangeApprovals,
     ProviderReservationReconciler,
@@ -30,20 +34,16 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     ScheduledContactRevisions
   }
 
-  alias Cadence.Contacts.ProviderClients.SimulatorHTTP
-  alias Cadence.GroundNetworks
+  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
 
-  alias Cadence.GroundNetworks.{
-    ProviderAudit,
-    ProviderContact,
-    ProviderCredentials,
-    ProviderError
-  }
+  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.Control.Providers.ProviderContact
+  alias Cadence.Management.{ProviderAudit, ProviderCredentials}
 
-  alias Cadence.GroundNetworks.Opportunity
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Spacecraft
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Control.Providers
+  alias Cadence.Control.Providers.Opportunity
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Management.Spacecraft
   alias CadenceSimulator.Provider.{FleetScenarios, Orchestrator, Router, Store}
 
   @definitions Path.expand(
@@ -55,11 +55,11 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     :ok = Store.clear()
     previous_admin_token = Application.get_env(:cadence_simulator, :provider_admin_api_token)
     previous_provider_token = Application.get_env(:cadence_simulator, :provider_api_token)
-    previous_credentials = Application.get_env(:cadence, :ground_network_credentials)
+    previous_credentials = Application.get_env(:cadence_platform, :ground_network_credentials)
     Application.put_env(:cadence_simulator, :provider_admin_api_token, "admin-secret")
     Application.put_env(:cadence_simulator, :provider_api_token, "provider-secret")
 
-    Application.put_env(:cadence, :ground_network_credentials, %{
+    Application.put_env(:cadence_platform, :ground_network_credentials, %{
       "simulator-integration" => "provider-secret"
     })
 
@@ -175,7 +175,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     reviewer = Cadence.PolicyReviewer.reviewer(scope)
 
     assert {:ok, approved_handoff} =
-             ManagementContacts.approve_plan(
+             ApprovedPlans.approve(
                reviewer,
                setup.mission_id,
                plan.contact_plan_id,
@@ -187,14 +187,14 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved_plan, ^plan_version} =
-             ManagementContacts.fetch_plan(
+             ContactPlans.fetch(
                setup.organization_id,
                setup.mission_id,
                plan.contact_plan_id
              )
 
     assert [approval] =
-             ManagementContacts.list_approvals(
+             ContactPlanApprovals.list(
                setup.organization_id,
                setup.mission_id,
                plan.contact_plan_id
@@ -245,7 +245,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert_event_page_survives_processor_restart(setup)
 
     assert {:ok, scheduled_contact} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             ControlContacts.fetch_scheduled_contact(
                setup.organization_id,
                setup.mission_id,
                booking.provider_reservation.scheduled_contact_id
@@ -255,7 +255,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
              booking.provider_reservation.provider_contact_ref
 
     assert length(
-             Cadence.Contacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
+             ControlContacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
            ) == 1
 
     assert {:ok, %ProviderContact{status: :confirmed, pass_phase: :scheduled}} =
@@ -299,14 +299,14 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     {:ok, opportunity_ends_at, _offset} = DateTime.from_iso8601(opportunity["ends_at"])
 
     assert {:ok, scheduler_summary} =
-             Cadence.Contacts.reconcile(setup.mission_id, opportunity_starts_at)
+             ControlContacts.reconcile(setup.mission_id, opportunity_starts_at)
 
     assert scheduler_summary.realized_scheduled_contact_ids == [
              scheduled_contact.scheduled_contact_id <> "_run"
            ]
 
     assert [realized_contact] =
-             Cadence.Contacts.list_realized_contacts(setup.organization_id, setup.mission_id)
+             ControlContacts.list_realized_contacts(setup.organization_id, setup.mission_id)
 
     assert realized_contact.scheduled_contact_id == scheduled_contact.scheduled_contact_id
 
@@ -325,7 +325,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
       TelemetrySampleRow
       |> where([row], row.mission_id == ^setup.mission_id)
       |> order_by([row], asc: row.receipt_time)
-      |> Cadence.Repo.one()
+      |> Repo.one()
 
     assert sample.spacecraft_id == setup.spacecraft.spacecraft_id
     assert is_binary(sample.point_name)
@@ -363,10 +363,10 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert "provider_event.processed" in audit_actions
 
     assert {:ok, _scheduler_summary} =
-             Cadence.Contacts.reconcile(setup.mission_id, DateTime.add(opportunity_ends_at, 1))
+             ControlContacts.reconcile(setup.mission_id, DateTime.add(opportunity_ends_at, 1))
 
     assert length(
-             Cadence.Contacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
+             ControlContacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
            ) == 1
 
     assert length(ProviderReservations.list_for_mission(setup.organization_id, setup.mission_id)) ==
@@ -375,7 +375,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert is_list(more_snapshots)
 
     assert :ok =
-             Cadence.Runtime.stop_realized_contact_sync(
+             Runtime.stop_realized_contact_sync(
                setup.mission_id,
                realized_contact.realized_contact_id
              )
@@ -486,7 +486,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
              )
 
     assert [scheduled_contact] =
-             Cadence.Contacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
+             ControlContacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
 
     assert scheduled_contact.scheduled_contact_id == recovered_reservation.scheduled_contact_id
 
@@ -521,7 +521,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     end
 
     assert {:ok, first_provider} =
-             GroundNetworks.validate_provider(
+             Providers.validate_provider(
                setup.organization_id,
                setup.mission_id,
                setup.provider.provider_id,
@@ -541,7 +541,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     Agent.update(secret_state, &%{&1 | version: "two"})
 
     assert {:ok, second_provider} =
-             GroundNetworks.validate_provider(
+             Providers.validate_provider(
                setup.organization_id,
                setup.mission_id,
                setup.provider.provider_id,
@@ -704,7 +704,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert acknowledged.lifecycle_state == :acknowledged
 
     assert {:ok, scheduled} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             ControlContacts.fetch_scheduled_contact(
                setup.organization_id,
                setup.mission_id,
                reservation.scheduled_contact_id
@@ -796,7 +796,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert reconciled.provider_revision == described.provider_revision
 
     assert {:ok, internal} =
-             CadenceSimulator.Provider.Contacts.fetch_internal(reservation.provider_contact_ref)
+             Contacts.fetch_internal(reservation.provider_contact_ref)
 
     assert length(internal["modification_history"]) == 1
   end
@@ -849,7 +849,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
       spacecraft_id = fleet_spacecraft_id(index)
 
       assert {:ok, _spacecraft} =
-               Cadence.SpacecraftStore.persist_spacecraft(
+               SpacecraftStore.persist_spacecraft(
                  setup.organization_id,
                  Spacecraft.new(%{
                    spacecraft_id: spacecraft_id,

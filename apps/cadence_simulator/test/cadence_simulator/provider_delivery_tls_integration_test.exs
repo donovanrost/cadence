@@ -5,18 +5,21 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
 
   import CadenceSimulator.ContactSchedulingFixtures
 
-  alias Cadence.Contacts.ProviderBooking
-  alias Cadence.Contacts.ProviderClients.SimulatorHTTP
-  alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Boundary.Ids
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.ProviderBooking
+  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
+  alias Cadence.Control.Contacts.ProviderScheduling
+  alias Cadence.Control.Providers
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.IngressJournal.FileSystem, as: Journal
+  alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.MissionRuntime
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Dev.Seed.DeliveryTLS, as: SeedEnrollment
-  alias Cadence.GroundNetworks
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.IngressJournal.FileSystem, as: Journal
-  alias Cadence.Management.Transports
-  alias Cadence.ProviderAdapters.TCPSocket
-  alias Cadence.Runtime.MissionRuntime
-  alias Cadence.Secrets.DevelopmentDeliveryTLS
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Management.Comms.Transports
+  alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias CadenceSimulator.Provider
 
   alias CadenceSimulator.Provider.{
@@ -34,7 +37,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   @tag :runtime
   @tag timeout: 60_000
   test "a simulator delivery with the right SCID and the wrong organization is refused before capture" do
-    directory = Path.join(System.tmp_dir!(), Cadence.Ids.new("delivery_tls_test"))
+    directory = Path.join(System.tmp_dir!(), Ids.new("delivery_tls_test"))
     on_exit(fn -> File.rm_rf!(directory) end)
     context = start_provider!(directory)
     scenario = create_scenario!()
@@ -107,8 +110,17 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
     backend = {DevelopmentDeliveryTLS, :resolve}
     common = [secret_backend: backend, development_directory: directory]
 
-    configure(:cadence, :provider_delivery_listener, [secret_reference: "listener"] ++ common)
-    configure(:cadence, :provider_delivery_issuer, [issuer_reference: "issuer"] ++ common)
+    configure(
+      :cadence_platform,
+      :provider_delivery_listener,
+      [secret_reference: "listener"] ++ common
+    )
+
+    configure(
+      :cadence_management,
+      :provider_delivery_issuer,
+      [issuer_reference: "issuer"] ++ common
+    )
 
     configure(
       :cadence_simulator,
@@ -174,7 +186,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
       )
 
     {:ok, provider} =
-      GroundNetworks.sync_provider(
+      Providers.sync_provider(
         setup.organization_id,
         setup.mission_id,
         setup.provider.provider_id,
@@ -225,7 +237,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
         setup.organization_id,
         setup.mission_id,
         setup.provider.provider_id,
-        booking_attrs(setup, opportunity, Cadence.Ids.new("tls")),
+        booking_attrs(setup, opportunity, Ids.new("tls")),
         credential_resolver: &resolve_provider_credential/1
       )
 
@@ -233,7 +245,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
     {:ok, reservation} = reconcile_reservation(booking.provider_reservation)
 
     {:ok, scheduled} =
-      Cadence.Contacts.fetch_scheduled_contact(
+      Contacts.fetch_scheduled_contact(
         setup.organization_id,
         setup.mission_id,
         reservation.scheduled_contact_id
@@ -250,11 +262,11 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
 
   defp start_cadence!(pass) do
     mission = pass.setup.mission_id
-    {:ok, _summary} = Cadence.Contacts.reconcile(mission, pass.starts_at)
+    {:ok, _summary} = Contacts.reconcile(mission, pass.starts_at)
     id = pass.scheduled_id <> "_run"
 
     {:ok, realized} =
-      Cadence.Contacts.fetch_realized_contact(pass.setup.organization_id, mission, id)
+      Contacts.fetch_realized_contact(pass.setup.organization_id, mission, id)
 
     [path] = realized.paths
     [binding] = path.provider_bindings
@@ -288,7 +300,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
     :ok = Orchestrator.reconcile(ends_after)
 
     assert :ok =
-             Cadence.Runtime.stop_realized_contact_sync(
+             Runtime.stop_realized_contact_sync(
                pass.setup.mission_id,
                pass.scheduled_id <> "_run"
              )

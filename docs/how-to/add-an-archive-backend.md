@@ -24,13 +24,13 @@ Postgres indexes. Tests use Postgres compatibility backends.
 
 Cadence currently has two archive behaviors:
 
-- [`Cadence.IngressArchive`](../../apps/cadence/lib/cadence/ingress_archive.ex)
-- [`Cadence.Protocol.RecordArchive`](../../apps/cadence/lib/cadence/protocol/record_archive.ex)
+- [`Cadence.Data.IngressArchive`](../../apps/cadence_data/lib/cadence/data/ingress_archive.ex)
+- [`Cadence.Data.Protocol.RecordArchive`](../../apps/cadence_data/lib/cadence/data/protocol/record_archive.ex)
 
-Use `Cadence.IngressArchive` when the unit of retention is raw ingress
+Use `Cadence.Data.IngressArchive` when the unit of retention is raw ingress
 evidence.
 
-Use `Cadence.Protocol.RecordArchive` when the unit of retention is decoded
+Use `Cadence.Data.Protocol.RecordArchive` when the unit of retention is decoded
 packet or transfer-frame record data.
 
 Do not create a new archive abstraction unless the existing ones are a poor fit
@@ -45,13 +45,13 @@ Cadence currently has two backend styles:
 
 Examples:
 
-- [`Cadence.IngressArchive.FileSystem`](../../apps/cadence/lib/cadence/ingress_archive/file_system.ex)
-- [`Cadence.IngressArchive.Postgres`](../../apps/cadence/lib/cadence/ingress_archive/postgres.ex)
-- [`Cadence.Protocol.RecordArchive.FileSystem`](../../apps/cadence/lib/cadence/protocol/record_archive/file_system.ex)
+- [`Cadence.Data.IngressArchive.FileSystem`](../../apps/cadence_data/lib/cadence/data/ingress_archive/file_system.ex)
+- [`Cadence.Data.IngressArchive.Postgres`](../../apps/cadence_data/lib/cadence/data/ingress_archive/postgres.ex)
+- [`Cadence.Data.Protocol.RecordArchive.FileSystem`](../../apps/cadence_data/lib/cadence/data/protocol/record_archive/file_system.ex)
 
 Both filesystem archives keep their segment objects in the shared store,
 `Cadence.Platform.SegmentArchive` (`Segment` for object I/O and the
-`archive_segment_*` error tags, `Metrics` for writer stats, `FlushTimer`,
+`archive_segment_*` error tags, `Metrics` for writer stats, the flush timer (`schedule_flush/2`),
 `Identity`, `Timestamp`, `Metadata`). A new filesystem-style archive encodes its
 own entries and index rows and calls these; it does not copy them.
 
@@ -156,7 +156,7 @@ value. Do not omit the field shape.
 Backends are selected through application config.
 
 Current defaults in
-[`apps/cadence/config/config.exs`](../../apps/cadence/config/config.exs):
+[`apps/cadence_data/config/layer.exs`](../../apps/cadence_data/config/layer.exs):
 
 - `:ingress_archive` -> filesystem
 - `:protocol_record_archive` -> filesystem
@@ -166,7 +166,7 @@ Current defaults in
 That means a new backend should be selectable with the same config pattern:
 
 ```elixir
-config :cadence,
+config :cadence_data,
   ingress_archive: [
     module: MyArchiveBackend,
     ...
@@ -176,7 +176,7 @@ config :cadence,
 or:
 
 ```elixir
-config :cadence,
+config :cadence_data,
   protocol_record_archive: [
     module: MyProtocolArchiveBackend,
     ...
@@ -187,8 +187,8 @@ config :cadence,
 
 `Cadence.Application` starts archive children through the behavior modules:
 
-- `Cadence.IngressArchive.child_spec()`
-- `Cadence.Protocol.RecordArchive.child_spec()`
+- `Cadence.Data.IngressArchive.child_spec()`
+- `Cadence.Data.Protocol.RecordArchive.child_spec()`
 
 If your backend needs a worker process, return a real child spec.
 
@@ -207,8 +207,8 @@ At minimum, cover:
 
 Reference tests:
 
-- [`ingress archive filesystem tests`](../../apps/cadence/test/cadence/ingress_archive/file_system_test.exs)
-- [`protocol archive filesystem tests`](../../apps/cadence/test/cadence/protocol/record_archive/file_system_test.exs)
+- [`ingress archive filesystem tests`](../../apps/cadence_data/test/cadence/data/ingress_archive/file_system_test.exs)
+- [`protocol archive filesystem tests`](../../apps/cadence_data/test/cadence/data/protocol/record_archive/file_system_test.exs)
 
 ## 10. Prefer archive + index over large OLTP tables
 

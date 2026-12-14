@@ -9,7 +9,9 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
   use CadenceWeb.ConnCase, async: false
   @moduletag :tmp_dir
 
-  alias Cadence.Auth.ServiceIdentity
+  alias Cadence.Management.Catalog
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
   alias CadenceWeb.TestFixtures
 
   @yaml """
@@ -32,7 +34,7 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
     craft = TestFixtures.persist_spacecraft!(mission, display_name: "EARENDIL-001")
 
     {:ok, %{api_token: token}} =
-      Cadence.Auth.issue_service_identity(
+      Auth.issue_service_identity(
         ServiceIdentity.new(%{
           service_identity_id: "svc-catalog-#{System.unique_integer([:positive])}",
           organization_id: org.organization_id,
@@ -40,10 +42,10 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
           display_name: "Catalog pipeline",
           capabilities: [:mission_admin]
         }),
-        %Cadence.Auth.Scope{
+        %Cadence.Platform.Auth.Contracts.Scope{
           actor_kind: :user,
           organization_id: org.organization_id,
-          user: %Cadence.Accounts.User{user_id: user.user_id}
+          user: %Cadence.Platform.Accounts.Contracts.User{user_id: user.user_id}
         }
       )
 
@@ -85,7 +87,7 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
              c |> service() |> upload(c) |> json_response(202) |> Map.fetch!("data")
 
     {:ok, run} =
-      Cadence.Catalog.fetch_import_run(c.mission.organization_id, c.mission.mission_id, run_id)
+      Catalog.fetch_import_run(c.mission.organization_id, c.mission.mission_id, run_id)
 
     TestFixtures.complete_catalog_import_run!(run)
   end
@@ -184,7 +186,10 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
   # commanding's review of #748: a service import keeps four-eyes. The person who issued the
   # service identity counts as the importer, so they can't approve its revision; another admin can.
   test "the service's issuer can't approve the revision it imported; another admin can", c do
-    org = %Cadence.Organizations.Organization{organization_id: c.mission.organization_id}
+    org = %Cadence.Platform.Organizations.Contracts.Organization{
+      organization_id: c.mission.organization_id
+    }
+
     issuer = TestFixtures.persist_user!(display_name: "Ivo P.")
     other = TestFixtures.persist_user!(display_name: "Ana R.")
 
@@ -192,7 +197,7 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
         do: TestFixtures.grant_membership!(user, org, role: :organization_admin)
 
     {:ok, %{api_token: token}} =
-      Cadence.Auth.issue_service_identity(
+      Auth.issue_service_identity(
         ServiceIdentity.new(%{
           service_identity_id: "svc-issued-#{System.unique_integer([:positive])}",
           organization_id: c.mission.organization_id,
@@ -200,10 +205,10 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
           display_name: "Issued pipeline",
           capabilities: [:mission_admin]
         }),
-        %Cadence.Auth.Scope{
+        %Cadence.Platform.Auth.Contracts.Scope{
           actor_kind: :user,
           organization_id: c.mission.organization_id,
-          user: %Cadence.Accounts.User{user_id: issuer.user_id}
+          user: %Cadence.Platform.Accounts.Contracts.User{user_id: issuer.user_id}
         }
       )
 

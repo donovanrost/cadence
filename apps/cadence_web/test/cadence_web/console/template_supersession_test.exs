@@ -2,14 +2,16 @@ defmodule CadenceWeb.Console.TemplateSupersessionTest do
   @moduledoc "CP3 review (domain, 2026-11-09): supersession keeps planned work and runs after v2 materializes."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Repo
 
-  alias Cadence.ContactPlanning.{
-    ContactPlans,
+  alias Cadence.Control.ContactPlanning.FleetPlanningStarts
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.PlanSupersession
+
+  alias Cadence.Management.ContactRequirements.{
     ContactRequirements,
     ContactRequirementTemplates,
-    FleetPlanningStarts,
-    PlanSupersession,
     TemplateSupersession
   }
 
@@ -132,7 +134,7 @@ defmodule CadenceWeb.Console.TemplateSupersessionTest do
         assert [{^v2, [{^id, 1, :template_versioned}]}] = prepared
 
         assert {:ok, :ok} =
-                 Cadence.Repo.transaction(fn ->
+                 Repo.transaction(fn ->
                    TemplateSupersession.cancel_prepared(
                      c.scope,
                      c.mission.mission_id,

@@ -7,13 +7,15 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Auth.Scope
-  alias Cadence.Catalog.SpacecraftConfigurationInput
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Missions
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -34,7 +36,7 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
         revision_label: "Rev 2"
       )
 
-    {:ok, mission} = Cadence.Missions.fetch_mission(o, m)
+    {:ok, mission} = Missions.fetch_mission(o, m)
 
     # Two craft run on rev A (one direct activation), then drafts move both to rev B: the same
     # change, one group. A third starts for the first time on rev B.
@@ -169,7 +171,7 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
       |> get(c.base <> "/#{id}/configuration-changes?" <> query)
 
   defp tokens(mission, crafts),
-    do: Map.new(crafts, &{&1.spacecraft_id, Drafts.snapshot(mission, &1).token})
+    do: Map.new(crafts, &{&1.spacecraft_id, SpacecraftDrafts.snapshot(mission, &1).token})
 
   defp policy!(scope, mission_id, requirement) do
     policy = ActivationPolicy.load(scope.organization_id, mission_id)
@@ -182,17 +184,17 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
 
   defp save!(scope, mission, craft, catalog) do
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "handled_apids" => [42]
       })
 
     {:ok, _} =
-      Drafts.save(
+      SpacecraftDrafts.save(
         scope,
         mission.mission_id,
         craft.spacecraft_id,
-        Drafts.snapshot(mission, craft).token,
+        SpacecraftDrafts.snapshot(mission, craft).token,
         document
       )
   end

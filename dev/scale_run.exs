@@ -2,7 +2,7 @@ defmodule Cadence.Dev.ScaleRun do
   @moduledoc false
 
   alias Cadence.Dev.ReflectOrbital.{Activation, Fixture, LiveContacts}
-  alias Cadence.Observability.ScaleSampler.Host
+  alias Cadence.Platform.Observability.ScaleSampler.Host
   alias CadenceSimulator.Load.Shape
   alias Mix.Tasks.Cadence.Scale.Run, as: Sampler
   alias Mix.Tasks.CadenceSimulator.Load, as: SimulatorLoad

@@ -5,7 +5,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
       mix cadence.scale.run --duration 600 --label peak-1000 [--node cadence_3] [--module Mod]
 
   Connects to the worktree's node (`cadence_<CADENCE_DEV_SLOT>`, cookie `CADENCE_ERLANG_COOKIE`,
-  both set by `dev/stack env`), starts `Cadence.Observability.ScaleSampler` there, waits
+  both set by `dev/stack env`), starts `Cadence.Platform.Observability.ScaleSampler` there, waits
   `--duration` seconds and stops it. The node writes a JSON line with the elapsed time for
   each sample to `var/scale/<utc>-<label>.jsonl`. This task writes the run summary beside it
   as `.summary.json` and prints counter totals and per-second rate percentiles.
@@ -19,7 +19,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
 
   use Mix.Task
 
-  alias Cadence.Telemetry.Storage.QuestDB.RestClient
+  alias Cadence.Data.Telemetry.Storage.QuestDB.RestClient
 
   @shortdoc "Record a scorecard of a running node under load"
 
@@ -28,12 +28,12 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
   # Telemetry's #686 list: singletons and per-mission processes on the ingest path.
   @default_modules [
     # The archive writers, one per mission since #733 (FileSystem.Writer is only the front).
-    Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission,
+    Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.Mission,
     Cadence.Platform.EventBus,
-    Cadence.Dashboards.RuntimeFactConsumer,
-    Cadence.Dashboards.RuntimeCache,
-    Cadence.Runtime.CapabilityRegistry,
-    Cadence.Runtime.MissionCoordinator
+    Cadence.Reads.Dashboards.RuntimeFactConsumer,
+    Cadence.Reads.Dashboards.RuntimeCache,
+    Cadence.Data.Runtime.CapabilityRegistry,
+    Cadence.Data.Runtime.MissionCoordinator
   ]
 
   @doc "The mailbox modules watched by default (telemetry's #686 list)."
@@ -76,7 +76,8 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
         owner: self(),
         max_ms: duration * 1_000 + 120_000,
         modules: if(modules == [], do: @default_modules, else: modules),
-        questdb_exec: &RestClient.exec/1
+        questdb_exec: &RestClient.exec/1,
+        journal: journal_settings(node)
       ] ++ Keyword.take(opts, [:pre_run_host])
 
     case rpc!(node, :start, [sampler_opts]) do
@@ -87,7 +88,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
         Mix.raise(
           "A scale sampler is already running on #{node}. It stops when its runner exits or at " <>
             "its deadline; wait for it, or stop it with " <>
-            "`:rpc.call(:\"#{node}\", Cadence.Observability.ScaleSampler, :stop, [])`."
+            "`:rpc.call(:\"#{node}\", Cadence.Platform.Observability.ScaleSampler, :stop, [])`."
         )
 
       {:error, reason} ->
@@ -101,7 +102,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
         workload.()
       catch
         kind, reason ->
-          :rpc.call(node, Cadence.Observability.ScaleSampler, :stop, [], 60_000)
+          :rpc.call(node, Cadence.Platform.Observability.ScaleSampler, :stop, [], 60_000)
           :erlang.raise(kind, reason, __STACKTRACE__)
       end
 
@@ -209,8 +210,19 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
     end
   end
 
+  # The ingress journal is Data's setting; the node it records is the one being sampled.
+  defp journal_settings(node) do
+    case :rpc.call(node, Application, :get_env, [:cadence_data, :ingress_journal, []], 60_000) do
+      {:badrpc, reason} ->
+        Mix.raise("Could not read the journal settings on #{node}: #{inspect(reason)}")
+
+      settings ->
+        Keyword.take(settings, [:enabled?, :durability])
+    end
+  end
+
   defp rpc!(node, function, args) do
-    case :rpc.call(node, Cadence.Observability.ScaleSampler, function, args, 60_000) do
+    case :rpc.call(node, Cadence.Platform.Observability.ScaleSampler, function, args, 60_000) do
       {:badrpc, reason} ->
         Mix.raise("ScaleSampler.#{function} failed on #{node}: #{inspect(reason)}")
 

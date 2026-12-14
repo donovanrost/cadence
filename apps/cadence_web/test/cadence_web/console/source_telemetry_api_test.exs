@@ -6,10 +6,11 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Comms.{Transport, TransportStore}
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
-  alias Cadence.Repo
+  alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   @observable "comms.transport.connection_state"
@@ -69,7 +70,7 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
 
     {:ok, _event} =
       attrs
-      |> Event.from_operational_observable_state_snapshot()
+      |> ObservableOperationalEvents.from_operational_observable_state_snapshot()
       |> OperationalEvents.persist_event()
   end
 
@@ -159,7 +160,7 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
     # More recent events of the sibling than any mission-wide batch would hold.
     Repo.query!(
       """
-      INSERT INTO operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
+      INSERT INTO platform.operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
                                       category, kind, severity, subject_kind, subject_id, payload_document,
                                       source_record_kind, source_record_id, inserted_at)
       SELECT 'busy-' || g, $1, $2, TIMESTAMP '2026-11-20 13:00:00' + (g || ' seconds')::interval,

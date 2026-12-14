@@ -3,16 +3,19 @@ defmodule CadenceSimulator.DataCase do
 
   use ExUnit.CaseTemplate
 
+  alias Cadence.Data.Runtime
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
   alias Ecto.Adapters.SQL.Sandbox
 
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
-  alias Cadence.Telemetry.CurrentValueStore
-  alias Cadence.Telemetry.CurrentValueStore.ETS
+  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Data.Telemetry.CurrentValueStore.ETS
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Organizations.Contracts.Organization
 
   using do
     quote do
-      alias Cadence.Repo
+      alias Cadence.Platform.Repo
 
       import Ecto
       import Ecto.Changeset
@@ -27,7 +30,7 @@ defmodule CadenceSimulator.DataCase do
 
     on_exit(fn ->
       unless tags[:async] do
-        Cadence.Runtime.stop_all_missions()
+        Runtime.stop_all_missions()
       end
 
       if telemetry_current_value_store_module() == ETS do
@@ -43,11 +46,11 @@ defmodule CadenceSimulator.DataCase do
   defp start_owner_with_retry!(opts, attempts \\ 20)
 
   defp start_owner_with_retry!(_opts, 0) do
-    raise "Cadence.Repo sandbox owner did not start in time"
+    raise "Cadence.Platform.Repo sandbox owner did not start in time"
   end
 
   defp start_owner_with_retry!(opts, attempts) do
-    Sandbox.start_owner!(Cadence.Repo, opts)
+    Sandbox.start_owner!(Cadence.Platform.Repo, opts)
   rescue
     MatchError ->
       retry_start_owner(opts, attempts)
@@ -72,14 +75,14 @@ defmodule CadenceSimulator.DataCase do
         display_name: Keyword.get(opts, :mission_name, mission_id)
       })
 
-    {:ok, persisted_organization} = Cadence.Organizations.persist_organization(organization)
-    {:ok, persisted_mission} = Cadence.Missions.persist_mission(mission)
+    {:ok, persisted_organization} = Organizations.persist_organization(organization)
+    {:ok, persisted_mission} = Missions.persist_mission(mission)
 
     %{organization: persisted_organization, mission: persisted_mission}
   end
 
   defp telemetry_current_value_store_module do
-    Application.get_env(:cadence, :telemetry_current_value_store, [])
+    Application.get_env(:cadence_data, :telemetry_current_value_store, [])
     |> Keyword.get(:module)
   end
 

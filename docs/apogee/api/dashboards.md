@@ -7,7 +7,7 @@ Console endpoints for dashboards (BACKLOG §11e, DECISIONS #76). The plan and th
 
 `GET /session` lists `dashboard.author` in `organizations[].capabilities` and the top-level
 `capabilities` when `Policy :author_dashboards` passes for at least one of the organization's
-missions (`Cadence.Dashboards.Capabilities`). Today that's any mission operator. Authoring routes
+missions (`Cadence.Reads.Dashboards.Capabilities`). Today that's any mission operator. Authoring routes
 still enforce it per mission. People rows don't carry it.
 
 ## D5: `GET /api/v1/missions/:mission_id/dashboards/:dashboard_id`
@@ -44,7 +44,7 @@ up to 31 days; both or neither) and `spacecraft_id` (one of this mission's space
 
 ## D7-D13: editing (owner: api)
 
-Stateless on the server (DECISIONS #76; `Cadence.Dashboards.StatelessAuthoring`). The browser keeps
+Stateless on the server (DECISIONS #76; `Cadence.Management.Dashboards.StatelessAuthoring`). The browser keeps
 `{base_version, commands}`, autosaves it locally, and sends it with every call. A **command** is
 `{event, input}` with the legacy draft's events: `rename`, `add_section`, `update_section`,
 `remove_section`, `move_section`, `add_widget`, `update_widget`, `remove_widget`, `layout`,

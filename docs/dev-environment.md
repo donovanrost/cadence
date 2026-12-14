@@ -42,9 +42,16 @@ in generated URLs. Plain `up` clears the review origin and starts the console de
 The seed still calls Phoenix on loopback. Review mode uses known development credentials,
 so use Tailscale Serve only; never enable Funnel for this stack.
 
-If a worktree database predates the #718 migration baseline, run `dev/stack reset`. The old
-migration ledger and schema cannot be upgraded in place; the baseline reports that instruction
-before applying any DDL. Recreate your own test partition after dropping its old database too.
+If a worktree database predates the per-layer schemas (every table was in `public`), run
+`dev/stack reset`. The old migration ledger and schema cannot be upgraded in place; the platform
+baseline reports that instruction before applying any DDL. Recreate your own test partition after
+dropping its old database too (`dropdb cadence_test<N>`; the next `mix test` makes it).
+
+Tables live in one Postgres schema per layer (`platform`, `management`, `data`, `control`,
+`reads`); there is no `search_path`, so an unqualified table name fails. Migrations are one
+directory per layer under `apps/cadence/priv/repo/<layer>/migrations` and run through
+`mix cadence.db.migrate` (not `mix ecto.migrate`, which reads only `priv/repo/migrations`). A new
+migration goes in its layer's directory with a version after `20261213000005`.
 
 For a fresh REST harness, use `dev/stack reset --no-seed` then `dev/stack seed-rest`.
 The environment admin in `mise.local.toml` is the bootstrap credential; the client signs in

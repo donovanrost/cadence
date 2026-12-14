@@ -9,13 +9,13 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.SpacecraftConfiguration.Active
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Control.SpacecraftConfiguration.Active
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations.ActivationRequestRow
-  alias Cadence.Repo
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -53,7 +53,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
     assert %{"data" => saved} = put_draft(c, data["token"], document) |> json_response(200)
 
     assert %{"telemetry_enabled" => true, "commanding_enabled" => true} =
-             Drafts.latest(org(c), mid(c), c.craft.spacecraft_id).document
+             SpacecraftDrafts.latest(org(c), mid(c), c.craft.spacecraft_id).document
 
     assert %{"data" => %{"state" => "active"}} =
              submit(c, saved, "activate") |> json_response(200)

@@ -15,15 +15,15 @@ defmodule CadenceWeb.Console.PredictedPassController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Auth.Policy
-  alias Cadence.Comms.GroundStationStore
-  alias Cadence.GroundNetworks.PredictedPasses
-  alias Cadence.SpacecraftStore
+  alias Cadence.Control.PassPrediction
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{PredictedPassJSON, Problem}
 
   def index(conn, params) do
     with {:ok, query} <- query(conn, params, Map.get(params, "spacecraft_id")),
-         {:ok, page} <- PredictedPasses.page(org(conn), mission(conn), query) do
+         {:ok, page} <- PassPrediction.page(org(conn), mission(conn), query) do
       json(conn, PredictedPassJSON.page(page))
     else
       error -> failure(conn, error)
@@ -32,10 +32,10 @@ defmodule CadenceWeb.Console.PredictedPassController do
 
   def spacecraft(conn, %{"spacecraft_id" => spacecraft_id} = params) do
     with {:ok, _spacecraft} <-
-           SpacecraftStore.fetch_spacecraft(org(conn), mission(conn), spacecraft_id),
+           Spacecraft.fetch_spacecraft(org(conn), mission(conn), spacecraft_id),
          {:ok, query} <- query(conn, Map.delete(params, "station_id"), nil),
          {:ok, page} <-
-           PredictedPasses.page(org(conn), mission(conn), %{query | spacecraft_id: spacecraft_id}) do
+           PassPrediction.page(org(conn), mission(conn), %{query | spacecraft_id: spacecraft_id}) do
       json(conn, PredictedPassJSON.page(page))
     else
       error -> failure(conn, error)
@@ -48,7 +48,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
              organization_id: org(conn),
              mission_id: mission(conn)
            }),
-         {:ok, job} <- PredictedPasses.enqueue_full(org(conn), mission(conn)) do
+         {:ok, job} <- PassPrediction.enqueue_full(org(conn), mission(conn)) do
       conn
       |> put_status(:accepted)
       |> json(%{data: %{run_id: job.run_id, status: Atom.to_string(job.status)}})
@@ -98,7 +98,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
   defp station(_conn, nil), do: {:ok, nil}
 
   defp station(conn, id) when is_binary(id) do
-    case GroundStationStore.fetch_ground_station(org(conn), mission(conn), id) do
+    case GroundStations.fetch_ground_station(org(conn), mission(conn), id) do
       {:ok, _station} -> {:ok, id}
       _missing -> invalid("station_id", "is not a station of this mission")
     end
@@ -109,7 +109,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
   defp known_spacecraft(_conn, nil), do: {:ok, nil}
 
   defp known_spacecraft(conn, id) when is_binary(id) do
-    case SpacecraftStore.fetch_spacecraft(org(conn), mission(conn), id) do
+    case Spacecraft.fetch_spacecraft(org(conn), mission(conn), id) do
       {:ok, _spacecraft} -> {:ok, id}
       _missing -> invalid("spacecraft_id", "is not a spacecraft of this mission")
     end

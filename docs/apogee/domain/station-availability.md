@@ -6,7 +6,7 @@ Reviewers: director, api-ops, lead. See "As built" at the end for where the buil
 
 ## What exists
 
-- `comms_ground_stations`: setup data only (name, code, provider, region, lifecycle). It has no
+- `ground_stations`: setup data only (name, code, provider, region, lifecycle). It has no
   availability.
 - **No provider reports station status.** Our only provider, the simulator, has one fault knob:
   `provider_outage` for the whole provider (`cadence_simulator/provider/fault_profile.ex`).
@@ -104,7 +104,7 @@ adapters (`ground_networks` → `comms`, allowed).
   `Cadence.Reads.StationImpact.impact(scope, mission_id, station_id, from, to)` returns
   `%{passes_hit, reservation_ids, spacecraft_ids, truncated}` for live reservations whose
   provider snapshot (confirmed, else requested) or metadata names the station.
-- **Provider ingestion** runs on provider inventory sync (`GroundNetworks.sync_provider`):
+- **Provider ingestion** runs on provider inventory sync (`Cadence.Control.Providers.sync_provider`):
   `StationAvailability.ProviderReports.sync/4` takes the provider's full report from each
   station's `availability_windows`. It upserts each window by `"<provider_id>:<window id>"`,
   clears this provider's windows no longer listed, and reactivates a re-reported window even

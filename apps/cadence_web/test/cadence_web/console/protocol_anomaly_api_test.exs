@@ -6,12 +6,12 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Ingress.RawEvidence
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Protocol.PacketRecord
-  alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Repo
-  alias Cadence.Telemetry.SampleRecords
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
+  alias Cadence.Data.Telemetry.SampleRecords
+  alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Platform.Repo
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures
 
@@ -35,24 +35,28 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
     id = Map.get(attrs, :id, "anomaly-#{System.unique_integer([:positive])}")
     at = Map.get(attrs, :at, DateTime.utc_now())
 
-    Repo.insert_all("protocol_anomalies", [
-      %{
-        anomaly_id: id,
-        organization_id: c.org.organization_id,
-        mission_id: c.mission.mission_id,
-        evidence_id: "evidence-#{id}",
-        source_endpoint_ref: Map.get(attrs, :endpoint, "relay-endpoint"),
-        spacecraft_id: Map.get(attrs, :craft, c.craft.spacecraft_id),
-        protocol_family: "tm",
-        direction: "downlink",
-        anomaly_kind: Map.get(attrs, :kind, "relay_origin_unavailable"),
-        scid: Map.get(attrs, :scid, 21),
-        recorded_at: DateTime.to_naive(at),
-        metadata:
-          Map.get(attrs, :metadata, %{"cause" => "circuit_open", "reason" => "circuit_open"}),
-        inserted_at: DateTime.to_naive(at)
-      }
-    ])
+    Repo.insert_all(
+      "protocol_anomalies",
+      [
+        %{
+          anomaly_id: id,
+          organization_id: c.org.organization_id,
+          mission_id: c.mission.mission_id,
+          evidence_id: "evidence-#{id}",
+          source_endpoint_ref: Map.get(attrs, :endpoint, "relay-endpoint"),
+          spacecraft_id: Map.get(attrs, :craft, c.craft.spacecraft_id),
+          protocol_family: "tm",
+          direction: "downlink",
+          anomaly_kind: Map.get(attrs, :kind, "relay_origin_unavailable"),
+          scid: Map.get(attrs, :scid, 21),
+          recorded_at: DateTime.to_naive(at),
+          metadata:
+            Map.get(attrs, :metadata, %{"cause" => "circuit_open", "reason" => "circuit_open"}),
+          inserted_at: DateTime.to_naive(at)
+        }
+      ],
+      prefix: "data"
+    )
 
     id
   end

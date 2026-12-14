@@ -7,13 +7,17 @@ Code.require_file("reflect_orbital/configuration.exs", __DIR__)
 alias Cadence.Dev.ReflectOrbital.Fixture, as: F
 
 {:ok, user} =
-  Cadence.Accounts.fetch_user_by_email(System.get_env("EARENDIL_DEMO_EMAIL", "admin@example.com"))
+  Cadence.Platform.Accounts.fetch_user_by_email(
+    System.get_env("EARENDIL_DEMO_EMAIL", "admin@example.com")
+  )
 
-{:ok, organization} = Cadence.Organizations.fetch_organization(F.organization_id())
-{:ok, membership} = Cadence.Accounts.fetch_user_membership(user.user_id, F.organization_id())
+{:ok, organization} = Cadence.Platform.Organizations.fetch_organization(F.organization_id())
+
+{:ok, membership} =
+  Cadence.Platform.Accounts.fetch_user_membership(user.user_id, F.organization_id())
 
 scope =
-  Cadence.Auth.Scope.new(%{
+  Cadence.Platform.Auth.Contracts.Scope.new(%{
     user: user,
     organization: organization,
     organization_membership: membership

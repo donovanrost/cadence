@@ -3,15 +3,17 @@ defmodule CadenceWeb.ContactPlanningFixtures do
 
   import ExUnit.Assertions
 
-  alias Cadence.Auth.Scope
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Boundary.Ids
+  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.ContactPlanning.{
-    ContactPlans,
-    ContactRequirements,
-    FleetPlanningPolicies,
-    Planner
-  }
+  alias Cadence.Control.ContactPlanning.Planner
+
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.PolicyReviewer
 
@@ -56,14 +58,13 @@ defmodule CadenceWeb.ContactPlanningFixtures do
       })
 
     craft =
-      Cadence.Spacecraft.new(%{
-        spacecraft_id:
-          Keyword.get_lazy(opts, :spacecraft_id, fn -> Cadence.Ids.new("spacecraft") end),
+      Spacecraft.new(%{
+        spacecraft_id: Keyword.get_lazy(opts, :spacecraft_id, fn -> Ids.new("spacecraft") end),
         mission_id: mission.mission_id,
         display_name: Keyword.get(opts, :display_name, "Plan craft")
       })
 
-    {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(org.organization_id, craft)
+    {:ok, _} = SpacecraftStore.persist_spacecraft(org.organization_id, craft)
 
     {:ok, requirement, version} =
       ContactRequirements.create(scope, mission.mission_id, %{

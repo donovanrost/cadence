@@ -6,26 +6,28 @@ defmodule CadenceWeb.DashboardQ6Test do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Management.Dashboards.{
     ConfigAudit,
     DocumentCodec,
     Documents,
     LibraryAuthoring,
     LibraryLifecycle,
-    Management,
     PlaylistAuthoring,
     Snapshots,
-    StatelessAuthoring,
-    WidgetDef
+    StatelessAuthoring
   }
+
+  alias Cadence.Management.Dashboards.Contracts.WidgetDef
 
   alias Cadence.Reads.Dashboards.{Editor, Settings, SharedViews}
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 
@@ -96,12 +98,12 @@ defmodule CadenceWeb.DashboardQ6Test do
       assert :ok = LibraryLifecycle.retire_item(c.scope, c.mission, item, 1)
 
       refute Enum.any?(
-               Management.list_library_items(c.org, c.mission),
+               Library.list_library_items(c.org, c.mission),
                &(&1.dashboard_library_item_id == item)
              )
 
       # Its versions still resolve for old dashboard versions; new placements are refused.
-      assert {:ok, _version} = Management.fetch_library_version(c.org, c.mission, item, 1)
+      assert {:ok, _version} = Library.fetch_library_version(c.org, c.mission, item, 1)
 
       assert {:error, {:command, 0, :library_item_unavailable, "library_item_id"}} =
                save(c, 3, [place(item, 1, "dash_widget_again")])
@@ -160,7 +162,7 @@ defmodule CadenceWeb.DashboardQ6Test do
 
       read = fn ->
         Enum.find(
-          Management.list_library_items(c.org, c.mission),
+          Library.list_library_items(c.org, c.mission),
           &(&1.dashboard_library_item_id == item)
         )
       end
@@ -224,7 +226,7 @@ defmodule CadenceWeb.DashboardQ6Test do
           "wallboard_mode" => false
         })
 
-      {:ok, playlist} = Management.fetch_playlist(c.org, c.mission, id)
+      {:ok, playlist} = Playlists.fetch_playlist(c.org, c.mission, id)
       stale = DateTime.add(playlist.updated_at, -1, :microsecond)
 
       assert {:error, {:stale, %{name: "Ops wall"}}} =
@@ -300,7 +302,7 @@ defmodule CadenceWeb.DashboardQ6Test do
                Snapshots.delete(c.scope, c.mission, snapshot.dashboard_snapshot_id)
 
       assert {:error, :dashboard_snapshot_deleted} =
-               Management.fetch_snapshot(c.org, c.mission, snapshot.dashboard_snapshot_id)
+               Sharing.fetch_snapshot(c.org, c.mission, snapshot.dashboard_snapshot_id)
 
       assert {:error, :snapshot_deleted} =
                SharedViews.load(c.scope, c.mission, :snapshot, snapshot.dashboard_snapshot_id)
@@ -316,7 +318,7 @@ defmodule CadenceWeb.DashboardQ6Test do
     test "a live share takes the viewer's range and spacecraft; a scoped one keeps its scope",
          c do
       {:ok, open} =
-        Management.create_share(c.org, c.mission, c.document.dashboard_id, %{},
+        Sharing.create_share(c.org, c.mission, c.document.dashboard_id, %{},
           data_visibility: "definition_only"
         )
 
@@ -332,7 +334,7 @@ defmodule CadenceWeb.DashboardQ6Test do
       assert_in_delta DateTime.diff(DateTime.utc_now(), from), 21_600, 5
 
       {:ok, scoped} =
-        Management.create_share(
+        Sharing.create_share(
           c.org,
           c.mission,
           c.document.dashboard_id,
@@ -367,7 +369,10 @@ defmodule CadenceWeb.DashboardQ6Test do
     }
 
   defp save(c, base, commands),
-    do: StatelessAuthoring.save(c.scope, c.mission, c.document.dashboard_id, base, commands, nil)
+    do:
+      StatelessAuthoring.save(c.scope, c.mission, c.document.dashboard_id, base, commands, nil,
+        publish_readiness: DashboardReadiness.check(c.scope.organization_id, c.mission)
+      )
 
   defp creation(c),
     do: %{
@@ -377,5 +382,9 @@ defmodule CadenceWeb.DashboardQ6Test do
       "widget_json" => c.json
     }
 
-  defp library(c, event, input), do: LibraryAuthoring.execute(c.scope, c.mission, event, input)
+  defp library(c, event, input),
+    do:
+      LibraryAuthoring.execute(c.scope, c.mission, event, input,
+        publish_readiness: DashboardReadiness.check(c.scope.organization_id, c.mission)
+      )
 end

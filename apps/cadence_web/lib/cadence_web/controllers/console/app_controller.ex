@@ -6,7 +6,8 @@ defmodule CadenceWeb.Console.AppController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
+  alias Cadence.Management.Applications
+  alias Cadence.Management.Applications.Contracts.ConsoleContext
   alias Cadence.Reads.MissionApps
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -17,9 +18,9 @@ defmodule CadenceWeb.Console.AppController do
     end
   end
 
-  def install(conn, %{"key" => key}), do: act(conn, key, &ApplicationInstallations.install/3)
-  def disable(conn, %{"key" => key}), do: act(conn, key, &ApplicationInstallations.disable/3)
-  def uninstall(conn, %{"key" => key}), do: act(conn, key, &ApplicationInstallations.uninstall/3)
+  def install(conn, %{"key" => key}), do: act(conn, key, &Applications.install/3)
+  def disable(conn, %{"key" => key}), do: act(conn, key, &Applications.disable/3)
+  def uninstall(conn, %{"key" => key}), do: act(conn, key, &Applications.uninstall/3)
 
   defp act(conn, key, action) do
     with {:ok, _installation} <-

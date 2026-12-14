@@ -3,8 +3,9 @@ defmodule CadenceWeb.Console.SingleBookingAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.ContactScheduleFixtures, as: Fixtures
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.RootComposition
   alias Cadence.TestSupport.FakeProviderClient
   alias CadenceWeb.TestFixtures
 
@@ -14,11 +15,11 @@ defmodule CadenceWeb.Console.SingleBookingAPITest do
     TestFixtures.grant_membership!(user, c.scope.organization, role: :member)
 
     defaults = Req.default_options()
-    local = Application.get_env(:cadence, :provider_local_credentials)
-    credentials = Application.get_env(:cadence, :ground_network_credentials)
-    Application.put_env(:cadence, :provider_local_credentials, enabled: true)
+    local = Application.get_env(:cadence_platform, :provider_local_credentials)
+    credentials = Application.get_env(:cadence_platform, :ground_network_credentials)
+    Application.put_env(:cadence_platform, :provider_local_credentials, enabled: true)
 
-    Application.put_env(:cadence, :ground_network_credentials, %{
+    Application.put_env(:cadence_platform, :ground_network_credentials, %{
       "simulator" => "test-only-secret"
     })
 
@@ -220,7 +221,12 @@ defmodule CadenceWeb.Console.SingleBookingAPITest do
              json_response(get_json(c, "/single-bookings/routes?spacecraft_id=nope"), 404)
   end
 
-  defp run_jobs, do: for(job <- Jobs.claim_jobs(100), do: JobRunner.run_job(job.job_id))
+  defp run_jobs,
+    do:
+      for(
+        job <- Jobs.claim_jobs(100),
+        do: JobRunner.run_job(RootComposition.job_runner(), job.job_id)
+      )
 
   def run(request), do: :persistent_term.get({__MODULE__, :handler}).(request)
 
@@ -249,8 +255,8 @@ defmodule CadenceWeb.Console.SingleBookingAPITest do
   end
 
   defp respond(request, data), do: {request, %Req.Response{status: 200, body: data}}
-  defp restore(key, nil), do: Application.delete_env(:cadence, key)
-  defp restore(key, value), do: Application.put_env(:cadence, key, value)
+  defp restore(key, nil), do: Application.delete_env(:cadence_platform, key)
+  defp restore(key, value), do: Application.put_env(:cadence_platform, key, value)
 
   # The fake provider's confirmed contact for the searched opportunity (as single_bookings_test).
   defp contact(o, client),

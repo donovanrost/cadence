@@ -8,11 +8,11 @@ defmodule CadenceWeb.Console.CommandGroupController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Commanding.CommandPolicy
-  alias Cadence.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.{GroupAbort, GroupDecision, GroupNotes, GroupSubmission}
+  alias Cadence.Control.CommandGroups, as: ControlCommandGroups
+  alias Cadence.Management.Commanding, as: ManagementCommanding
+  alias Cadence.Management.Commanding.Contracts.CommandPolicy
 
-  alias Cadence.Reads.CommandGroups.Page
+  alias Cadence.Reads.CommandGroups.{Page, Rows}
 
   alias Cadence.Reads.{
     CommandEndpoints,
@@ -46,7 +46,7 @@ defmodule CadenceWeb.Console.CommandGroupController do
          {:ok, acks} <- CommandGroupParams.acknowledged_holds(params),
          {:ok, accepted, validation} <- holds_satisfied(conn, draft, acks, operation_id),
          {:ok, group} <-
-           GroupSubmission.submit(
+           ControlCommandGroups.submit(
              conn.assigns.current_scope,
              mission(conn),
              draft,
@@ -92,11 +92,11 @@ defmodule CadenceWeb.Console.CommandGroupController do
   # approver's own (returned here to be recorded as the approver's event).
   defp go_holds_satisfied(conn, id, %{kind: kind}, acks) when kind in [:go, :go_excluding] do
     with {:ok, %{state: :approval_pending} = group} <-
-           GroupStore.fetch(org(conn), mission(conn), id),
+           ControlCommandGroups.fetch(org(conn), mission(conn), id),
          {:ok, preflight} <- CommandPreflight.review(org(conn), mission(conn), group) do
       carried =
         for %{kind: :hold_acknowledged, payload: payload} <-
-              GroupStore.events(mission(conn), id),
+              Rows.events(mission(conn), id),
             do: %{key: payload["key"], hold_basis: payload["hold_basis"], carried: true}
 
       case CommandPreflight.holds(preflight, carried ++ acks) do
@@ -229,7 +229,7 @@ defmodule CadenceWeb.Console.CommandGroupController do
   defp point_param(_value), do: nil
 
   def review_preflight(conn, %{"command_group_id" => id}) do
-    with {:ok, group} <- GroupStore.fetch(org(conn), mission(conn), id),
+    with {:ok, group} <- ControlCommandGroups.fetch(org(conn), mission(conn), id),
          {:ok, preflight} <- CommandPreflight.review(org(conn), mission(conn), group) do
       json(conn, %{data: CommandGroupJSON.preflight(preflight)})
     else
@@ -242,7 +242,7 @@ defmodule CadenceWeb.Console.CommandGroupController do
          {:ok, acks} <- CommandGroupParams.acknowledged_holds(params),
          {:ok, hold_acks} <- go_holds_satisfied(conn, id, decision, acks),
          {:ok, group} <-
-           GroupDecision.decide(
+           ControlCommandGroups.decide(
              conn.assigns.current_scope,
              mission(conn),
              id,
@@ -256,7 +256,8 @@ defmodule CadenceWeb.Console.CommandGroupController do
 
   def abort(conn, %{"command_group_id" => id} = params) do
     with {:ok, reason} <- CommandGroupParams.note(params, "reason"),
-         {:ok, _group} <- GroupAbort.abort(conn.assigns.current_scope, mission(conn), id, reason) do
+         {:ok, _group} <-
+           ControlCommandGroups.abort(conn.assigns.current_scope, mission(conn), id, reason) do
       show(conn, %{"command_group_id" => id})
     else
       error -> CommandGroupProblems.respond(conn, error)
@@ -265,7 +266,8 @@ defmodule CadenceWeb.Console.CommandGroupController do
 
   def add_note(conn, %{"command_group_id" => id} = params) do
     with {:ok, note} <- CommandGroupParams.note(params, "note"),
-         :ok <- GroupNotes.add(conn.assigns.current_scope, mission(conn), id, note) do
+         :ok <-
+           ControlCommandGroups.add_note(conn.assigns.current_scope, mission(conn), id, note) do
       show(conn, %{"command_group_id" => id})
     else
       error -> CommandGroupProblems.respond(conn, error)
@@ -275,7 +277,12 @@ defmodule CadenceWeb.Console.CommandGroupController do
   def cancel_request(conn, %{"command_request_id" => id} = params) do
     with {:ok, reason} <- CommandGroupParams.note(params, "reason"),
          {:ok, result} <-
-           GroupAbort.cancel_request(conn.assigns.current_scope, mission(conn), id, reason) do
+           ControlCommandGroups.cancel_request(
+             conn.assigns.current_scope,
+             mission(conn),
+             id,
+             reason
+           ) do
       json(conn, %{data: %{command_request_id: result.command_request_id, state: "canceled"}})
     else
       error -> CommandGroupProblems.respond(conn, error)
@@ -297,7 +304,12 @@ defmodule CadenceWeb.Console.CommandGroupController do
   end
 
   def policies(conn, _params) do
-    json(conn, %{data: CommandGroupJSON.policies(CommandPolicy.policies())})
+    json(conn, %{
+      data:
+        CommandGroupJSON.policies(
+          CommandPolicy.policies(ManagementCommanding.fleet_reach_threshold())
+        )
+    })
   end
 
   defp org(conn), do: conn.assigns.current_scope.organization_id

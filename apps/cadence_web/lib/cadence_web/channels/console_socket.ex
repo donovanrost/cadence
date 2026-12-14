@@ -12,7 +12,7 @@ defmodule CadenceWeb.ConsoleSocket do
 
   use Phoenix.Socket
 
-  alias Cadence.Accounts.Token
+  alias Cadence.Platform.Accounts
   alias CadenceWeb.Console.Access
 
   channel("mission:*", CadenceWeb.Console.MissionChannel)
@@ -28,7 +28,7 @@ defmodule CadenceWeb.ConsoleSocket do
        assign(socket,
          console_credentials: credentials,
          user_id: scope.user.user_id,
-         console_session_digest: Token.digest(credentials.session_token)
+         console_session_digest: Accounts.token_digest(credentials.session_token)
        )}
     else
       _unauthenticated -> :error
@@ -43,10 +43,10 @@ defmodule CadenceWeb.ConsoleSocket do
   @doc "Socket id for a browser session token; broadcast `disconnect` to it on sign-out."
   @spec id_for_session_token(binary()) :: binary()
   def id_for_session_token(session_token) when is_binary(session_token),
-    do: id_for_token_digest(Token.digest(session_token))
+    do: id_for_token_digest(Accounts.token_digest(session_token))
 
   @doc """
-  Socket id for a session by its stored token digest (`Cadence.Accounts.Token.digest/1`), the one
+  Socket id for a session by its stored token digest (`Cadence.Platform.Accounts.token_digest/1`), the one
   derivation every socket id goes through. A session revoked from Account in another browser is
   known only by its digest (#876).
   """

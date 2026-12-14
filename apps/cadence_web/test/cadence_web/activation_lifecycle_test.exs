@@ -8,12 +8,15 @@ defmodule CadenceWeb.ActivationLifecycleTest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.Scope
-  alias Cadence.Catalog.ConfigurationReviews
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Boundary.Ids
+  alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.OperationalEvents.EventRow
+  alias Cadence.Management.ConfigurationReviews
+  alias Cadence.Management.Governance
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.OperationalEvents.EventRow
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -98,7 +101,7 @@ defmodule CadenceWeb.ActivationLifecycleTest do
              Activations.approve(c.scope, old.activation_request_id, "Stale")
 
     assert [_event] =
-             Cadence.Repo.all(
+             Repo.all(
                from(e in EventRow,
                  where: e.kind == "activation_superseded" and e.mission_id == ^c.mission
                )
@@ -145,11 +148,11 @@ defmodule CadenceWeb.ActivationLifecycleTest do
       BindingSet.new(%{
         organization_id: org,
         mission_id: mission,
-        binding_set_id: Cadence.Ids.new("review-basis"),
+        binding_set_id: Ids.new("review-basis"),
         version: 1
       })
 
-    {:ok, binding} = Cadence.Governance.persist_binding_set(org, binding)
+    {:ok, binding} = Governance.persist_binding_set(org, binding)
     binding.binding_set_id
   end
 end

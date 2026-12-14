@@ -16,9 +16,9 @@ defmodule CadenceWeb.Console.ElementSetController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Auth.Policy
-  alias Cadence.GroundNetworks.ElementSets
-  alias Cadence.SpacecraftStore
+  alias Cadence.Control.ElementSets
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{ElementSetJSON, Problem}
   alias CadenceWeb.ControlPlaneAccess
 
@@ -195,7 +195,7 @@ defmodule CadenceWeb.Console.ElementSetController do
 
   defp ensure_spacecraft(conn, spacecraft_id) do
     with {:ok, _spacecraft} <-
-           SpacecraftStore.fetch_spacecraft(org(conn), mission(conn), spacecraft_id),
+           Spacecraft.fetch_spacecraft(org(conn), mission(conn), spacecraft_id),
          do: :ok
   end
 

@@ -84,9 +84,9 @@ the same deployment ID, pg scope atom, and ProcessNamespace on each participatin
 node. For example, in deployment runtime configuration:
 
 ```elixir
-config :cadence, :runtime_cluster,
+config :cadence_data, :runtime_cluster,
   id: :cadence_production,
-  scope: Cadence.Runtime.ClusterGroups,
+  scope: Cadence.Data.Runtime.ClusterGroups,
   execution?: true,
   topologies: [
     runtime: [

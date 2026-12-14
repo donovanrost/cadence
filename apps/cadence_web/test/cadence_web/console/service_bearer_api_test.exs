@@ -6,7 +6,9 @@ defmodule CadenceWeb.Console.ServiceBearerAPITest do
   """
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Auth.ServiceIdentity
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Platform.Organizations
   alias CadenceWeb.Console.ServiceAccess
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
@@ -15,7 +17,7 @@ defmodule CadenceWeb.Console.ServiceBearerAPITest do
     _other = MissionReadModelFixtures.persist_mission!(base.organization_id, "mission-beta")
 
     {:ok, %{api_token: token}} =
-      Cadence.Auth.issue_service_identity(
+      Auth.issue_service_identity(
         ServiceIdentity.new(%{
           service_identity_id: "svc-mission-alpha",
           organization_id: base.organization_id,
@@ -23,10 +25,10 @@ defmodule CadenceWeb.Console.ServiceBearerAPITest do
           display_name: "Mission Alpha automation",
           capabilities: [:mission_admin]
         }),
-        %Cadence.Auth.Scope{
+        %Cadence.Platform.Auth.Contracts.Scope{
           actor_kind: :user,
           organization_id: base.organization_id,
-          user: %Cadence.Accounts.User{user_id: "user-service-issuer"}
+          user: %Cadence.Platform.Accounts.Contracts.User{user_id: "user-service-issuer"}
         }
       )
 
@@ -107,7 +109,7 @@ defmodule CadenceWeb.Console.ServiceBearerAPITest do
 
   test "an invalid bearer is 401 and never falls back to a valid session cookie", c do
     user = TestFixtures.persist_user!()
-    {:ok, organization} = Cadence.Organizations.fetch_organization(c.organization_id)
+    {:ok, organization} = Organizations.fetch_organization(c.organization_id)
     _membership = TestFixtures.grant_membership!(user, organization, role: :organization_admin)
     session = TestFixtures.member_session_token!(user)
 

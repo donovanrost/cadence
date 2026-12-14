@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.PredictedPassJSON do
   @moduledoc "The predicted-pass page (#891): rows with names and SCIDs, cursor and coverage."
 
-  alias Cadence.GroundNetworks.PredictedPass
+  alias Cadence.Control.PassPrediction.Contracts.PredictedPass
 
   # A row whose spacecraft or element set no longer resolves belongs to a spacecraft deleted
   # between the page query and the lookups; its passes are being deleted by the cascade, so the

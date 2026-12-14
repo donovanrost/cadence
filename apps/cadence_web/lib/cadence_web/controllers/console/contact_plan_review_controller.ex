@@ -9,9 +9,8 @@ defmodule CadenceWeb.Console.ContactPlanReviewController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.ContactPlanning.ContactPlans
-  alias Cadence.Control.Scheduling
-  alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Control.ContactPlanning
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Reads.ContactPlanOverview
   alias CadenceWeb.Console.{ConfigJSON, ContactPlanWrites, PlanDetail, Problem}
 
@@ -24,7 +23,7 @@ defmodule CadenceWeb.Console.ContactPlanReviewController do
     mission_id = conn.assigns.current_mission.mission_id
 
     with {:ok, approve} <- ContactPlanWrites.approve_params(params),
-         {:ok, result} <- Scheduling.approve_plan(scope, mission_id, plan_id, approve) do
+         {:ok, result} <- ContactPlanning.approve_plan(scope, mission_id, plan_id, approve) do
       case result do
         {:approved, answer, version, sha} ->
           ContactPlanWrites.start_execution(conn, plan_id, version, sha)
@@ -44,9 +43,9 @@ defmodule CadenceWeb.Console.ContactPlanReviewController do
 
     with {:ok, version, reason} <- reject_params(params),
          {:ok, plan_version} <-
-           ContactPlans.fetch_version(scope.organization_id, mission_id, plan_id, version),
+           PlanRecords.fetch_plan_version(scope.organization_id, mission_id, plan_id, version),
          {:ok, _plan, _version, _rejection} <-
-           ManagementContacts.reject_plan(
+           PlanRecords.reject_plan(
              scope,
              mission_id,
              plan_id,

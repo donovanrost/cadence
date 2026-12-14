@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.OrganizationController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Auth.Policy
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.{OrganizationAudit, OrganizationMissions}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

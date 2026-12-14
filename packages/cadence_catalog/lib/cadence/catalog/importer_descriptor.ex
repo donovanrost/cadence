@@ -3,14 +3,14 @@ defmodule Cadence.Catalog.ImporterDescriptor do
   Published description for one registered catalog importer.
   """
 
-  alias Cadence.Catalog.Artifact
+  @type catalog_family :: :telemetry | :command | :combined
 
   @type t :: %__MODULE__{
           importer_key: binary(),
           version: pos_integer(),
           trust: :first_party | :configured,
           display_name: binary(),
-          catalog_family: Artifact.catalog_family(),
+          catalog_family: catalog_family(),
           source_formats: [binary()],
           media_types: [binary()],
           description: binary() | nil

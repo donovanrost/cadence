@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.MissionChannelTest do
   require Phoenix.ChannelTest
 
   alias Cadence.Control.Configuration
-  alias Cadence.Dashboards.RuntimeInvalidation
   alias Cadence.Platform.ScopedReadUpdates
+  alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias CadenceWeb.Console.{LimitTransitions, MissionChannel}
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures
@@ -87,7 +87,7 @@ defmodule CadenceWeb.Console.MissionChannelTest do
       {:ok, _reply, _socket} =
         subscribe_and_join(c.socket, "mission:" <> c.mission.mission_id, %{})
 
-      event = %Cadence.Limits.Event{
+      event = %Cadence.Data.Limits.Contracts.Event{
         mission_id: c.mission.mission_id,
         spacecraft_id: "sc-1",
         point_id: "vbat",

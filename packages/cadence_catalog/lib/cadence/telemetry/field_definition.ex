@@ -3,7 +3,7 @@ defmodule Cadence.Telemetry.FieldDefinition do
   Definition of one field inside a telemetry packet data payload.
   """
 
-  alias Cadence.Catalog.Ids
+  alias Cadence.Boundary.Ids
 
   @type data_type :: :uint | :int | :bool | :float | :binary | :string
   @type byte_order :: :big_endian | :little_endian

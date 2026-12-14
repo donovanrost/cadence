@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.CommandGroupRequestCostTest do
   #1051: what one request of the command group flow costs, counted as the queries of the request
   (the Repo's telemetry in the test's own process), for a 15-target group on a 50-craft fleet
   activation. The ceilings are a few over today's counts; the counts don't move with the number of
-  members or craft (`Cadence.Commanding.Groups.FlatQueriesTest` guards that), so what a ceiling
+  members or craft (`Cadence.Control.CommandGroups.FlatQueriesTest` guards that), so what a ceiling
   catches is a stage that starts reading again what an earlier one read. GO answers with the
   decision summary, not the full show.
   """
@@ -14,6 +14,7 @@ defmodule CadenceWeb.Console.CommandGroupRequestCostTest do
   @ceilings %{preflight: 50, create: 85, go: 78}
 
   alias Cadence.{CommandAuthoringFixtures, ExactCommandAuthoringFixtures}
+  alias Cadence.Management.SourceEndpoints
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -35,8 +36,7 @@ defmodule CadenceWeb.Console.CommandGroupRequestCostTest do
         endpoint =
           CommandAuthoringFixtures.target!(org.organization_id, mission.mission_id, %{
             spacecraft_id: craft.spacecraft_id,
-            source_endpoint_id:
-              Cadence.SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
+            source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
           })
 
         if i <= targets_n do

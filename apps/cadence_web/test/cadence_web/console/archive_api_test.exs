@@ -7,14 +7,19 @@ defmodule CadenceWeb.Console.ArchiveAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Comms.{GroundStation, GroundStationStore, RoutingRule, RoutingRuleStore}
-  alias Cadence.Comms.{Transport, TransportStore}
+  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.Management.Comms.RoutingRuleStore
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.GroundStationStore
+
+  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.Management.Comms.TransportStore
   alias CadenceWeb.TestFixtures
 
   setup do
-    previous = Application.get_env(:cadence, :activation_governance, [])
-    Application.put_env(:cadence, :activation_governance, approval_required: false)
-    on_exit(fn -> Application.put_env(:cadence, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_governance, [])
+    Application.put_env(:cadence_management, :activation_governance, approval_required: false)
+    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
 
     org = TestFixtures.persist_org!()
     user = TestFixtures.persist_user!(display_name: "Mira K.")

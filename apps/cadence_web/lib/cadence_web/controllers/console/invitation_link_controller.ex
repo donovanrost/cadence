@@ -9,8 +9,8 @@ defmodule CadenceWeb.Console.InvitationLinkController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Accounts
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.{Problem, SignInController}
 
   @closed %{expired: "expired", withdrawn: "withdrawn", used: "used", declined: "declined"}

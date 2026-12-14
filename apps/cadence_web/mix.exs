@@ -41,7 +41,16 @@ defmodule CadenceWeb.MixProject do
     [
       {:bandit, "~> 1.5"},
       {:cadence, path: "../cadence", env: Mix.env()},
-      {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env()},
+      {:cadence_control, path: "../cadence_control", env: Mix.env()},
+      {:cadence_data, path: "../cadence_data", env: Mix.env()},
+      {:cadence_management, path: "../cadence_management", env: Mix.env()},
+      {:cadence_reads, path: "../cadence_reads", env: Mix.env()},
+      {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
+      {:cadence_boundary, path: "../../packages/cadence_boundary"},
+      {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
+      # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
+      {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
+      {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
       {:jason, "~> 1.4"},
       {:opentelemetry_bandit, "~> 0.3.0"},
       {:opentelemetry_phoenix, "~> 2.0"},

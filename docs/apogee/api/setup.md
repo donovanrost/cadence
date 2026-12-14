@@ -635,7 +635,7 @@ Rules (v1), by area:
 
 ## `GET /api/v1/missions/:mission_id/profiles/:profile_id`
 
-Profile detail with **schema-driven sections** (`Cadence.SpacecraftType.Schema`, profile-routing
+Profile detail with **schema-driven sections** (`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`, profile-routing
 §3), so the form is generated from the server. Refetch on `invalidate` with `spacecraft` or
 `configuration`.
 
@@ -1385,7 +1385,7 @@ Responses carry `cache-control: no-store`.
 ## Comms reads (G1, T1, T2)
 
 Stations (G1) also carry `suggested_code` (U25): a stem of the name, de-duplicated against the
-mission's set codes (`Cadence.Comms.StationCode.suggest/2`). It's present only when `code` is
+mission's set codes (`Cadence.Management.GroundStations.StationCode.suggest/2`). It's present only when `code` is
 `null`, and the server never stores it; show it as a suggestion the operator confirms.
 
 ### `GET /missions/:mission_id/data-sources` (D1)
@@ -1421,7 +1421,7 @@ sources come first, then by name.
 
 ### Data sources (L11): writes, and the reads behind them
 
-All under `/missions/:mission_id`. They go through `Cadence.Management.DataSources.Writes`, which
+All under `/missions/:mission_id`. They go through `Cadence.Control.DataSourceWrites`, which
 validates and authorizes every write. Only the organization's own sources and
 bindings can be written. A platform-shared one needs a platform admin in admin mode, otherwise
 `403 platform_source`. Each write answers with the source's D1 row as `source`.
@@ -1937,14 +1937,14 @@ P-521 and RSA of at least 3072 bits, with SHA-256 or stronger signatures. The le
 five minutes before issuance to allow for clock skew and expires within 30 days of issuance.
 A routine rotation retains the previous fingerprint for up to 24 hours, bounded by its
 certificate expiry. To enable issuance, set the application configuration
-`:cadence, :provider_delivery_issuer` with `issuer_reference` and a `secret_backend` that
+`:cadence_management, :provider_delivery_issuer` with `issuer_reference` and a `secret_backend` that
 resolves purpose `provider_delivery_issuer` to `certificate_pem` and `private_key_pem`.
 Provision a dedicated deployment client CA in that backend.
 
 To activate mTLS, select a delivery profile that advertises the mode for the enrolled binding.
 Cadence checks the credential's owning provider and transport at save and again at runtime.
 A listener resolves its server certificate, private key and trusted client CA from the
-`:cadence, :provider_delivery_listener` secret reference under purpose
+`:cadence_platform, :provider_delivery_listener` secret reference under purpose
 `provider_delivery_listener`. The material keys are `certificate_pem`, `private_key_pem`
 and `client_ca_pem`. Use a server certificate whose SAN matches the provider's target.
 Development stack startup creates separate local client and server roots and a loopback server

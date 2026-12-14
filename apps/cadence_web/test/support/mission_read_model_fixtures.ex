@@ -4,15 +4,23 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   import ExUnit.Assertions
   import Plug.Conn
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
-  alias Cadence.Auth.ServiceIdentity
-  alias Cadence.Contacts.{Path, RealizedContact, ScheduledContact, TransportBinding}
-  alias Cadence.Ingress.RawEvidence
-  alias Cadence.Limits.Definition, as: LimitDefinition
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Data.Limits
+  alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
+  alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
+  alias Cadence.Management.Governance
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceWeb.TestFixtures
   alias CCSDS.Core.SDUOctets
@@ -26,7 +34,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
         display_name: "Org Alpha"
       })
 
-    assert {:ok, organization} = Cadence.Organizations.persist_organization(organization)
+    assert {:ok, organization} = Organizations.persist_organization(organization)
 
     mission =
       Mission.new(%{
@@ -36,7 +44,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
         display_name: "Mission Alpha"
       })
 
-    assert {:ok, mission} = Cadence.Missions.persist_mission(mission)
+    assert {:ok, mission} = Missions.persist_mission(mission)
 
     service_identity =
       ServiceIdentity.new(%{
@@ -47,12 +55,12 @@ defmodule CadenceWeb.MissionReadModelFixtures do
       })
 
     assert {:ok, %{api_token: api_token}} =
-             Cadence.Auth.issue_service_identity(
+             Auth.issue_service_identity(
                service_identity,
-               %Cadence.Auth.Scope{
+               %Cadence.Platform.Auth.Contracts.Scope{
                  actor_kind: :user,
                  organization_id: organization.organization_id,
-                 user: %Cadence.Accounts.User{user_id: "user-service-issuer"}
+                 user: %Cadence.Platform.Accounts.Contracts.User{user_id: "user-service-issuer"}
                }
              )
 
@@ -67,7 +75,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   @doc "A mission in the organization, made through the domain (the REST create is retired, #384)."
   def persist_mission!(organization_id, mission_id) do
     assert {:ok, mission} =
-             Cadence.Missions.persist_mission(
+             Missions.persist_mission(
                Mission.new(%{
                  mission_id: mission_id,
                  organization_id: organization_id,
@@ -90,7 +98,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
       )
 
     assert {:ok, persisted} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     persisted
   end
@@ -100,13 +108,13 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   end
 
   def organization_admin_scope(organization_id) when is_binary(organization_id) do
-    assert {:ok, organization} = Cadence.Organizations.fetch_organization(organization_id)
+    assert {:ok, organization} = Organizations.fetch_organization(organization_id)
     user = TestFixtures.persist_user!()
     _membership = TestFixtures.grant_membership!(user, organization, role: :organization_admin)
     session_token = TestFixtures.member_session_token!(user)
 
     assert {:ok, scope} =
-             Cadence.Auth.authenticate_browser_session(session_token,
+             Auth.authenticate_browser_session(session_token,
                current_organization_id: organization_id
              )
 
@@ -205,13 +213,13 @@ defmodule CadenceWeb.MissionReadModelFixtures do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     assert {:ok, _source_endpoint} =
              Cadence.SourceEndpointFixtures.persist(organization_id, source_endpoint)
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -222,14 +230,14 @@ defmodule CadenceWeb.MissionReadModelFixtures do
                []
              )
 
-    assert {:ok, ^counter_limit} = Cadence.Limits.persist_limit_definition(counter_limit)
-    assert {:ok, ^voltage_limit} = Cadence.Limits.persist_limit_definition(voltage_limit)
+    assert {:ok, ^counter_limit} = Limits.persist_limit_definition(counter_limit)
+    assert {:ok, ^voltage_limit} = Limits.persist_limit_definition(voltage_limit)
 
     assert {:ok, _scheduled_contact} =
-             Cadence.Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, _canceled_contact} =
-             Cadence.Contacts.cancel_scheduled_contact(
+             Contacts.cancel_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -241,8 +249,8 @@ defmodule CadenceWeb.MissionReadModelFixtures do
                raw_evidence_fixture(mission_id, "sc-001", 30, 50, 1_700_090_100)
              )
 
-    assert {:ok, _mission} = Cadence.Missions.fetch_mission(organization_id, mission_id)
-    assert {:ok, limit_run} = Cadence.Limits.evaluate(mission_id, [])
+    assert {:ok, _mission} = Missions.fetch_mission(organization_id, mission_id)
+    assert {:ok, limit_run} = Limits.evaluate(mission_id, [])
     assert limit_run.status == :completed
   end
 
@@ -297,10 +305,10 @@ defmodule CadenceWeb.MissionReadModelFixtures do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Cadence.Contacts.persist_realized_contact(organization_id, realized_contact)
+             Contacts.persist_realized_contact(organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Cadence.Contacts.start_realized_contact(
+             Contacts.start_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id

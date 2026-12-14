@@ -2,13 +2,14 @@ defmodule CadenceWeb.Console.AttentionAPITest do
   @moduledoc "U32: one pass by id with its attention item, and acknowledge / resolve."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Contacts.BookingResolutions.Row
-  alias Cadence.Contacts.{ContactStore, RealizedContact}
-  alias Cadence.Protocol.RecordArchive.Quarantine
+  alias Cadence.Control.Contacts.BookingResolutions.Row
+  alias Cadence.Control.Contacts.ContactStore
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Data.Protocol.RecordArchive.Quarantine
+  alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.ActionQueue.AttentionItems
   alias Cadence.Reads.Attention
-  alias Cadence.Repo
   alias CadenceWeb.TestFixtures
 
   setup do

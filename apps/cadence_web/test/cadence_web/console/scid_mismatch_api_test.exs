@@ -6,9 +6,11 @@ defmodule CadenceWeb.Console.ScidMismatchAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Contacts
-  alias Cadence.Contacts.RealizedContact
-  alias Cadence.{ProviderChangeFixtures, Spacecraft, SpacecraftStore}
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.ProviderChangeFixtures
   alias CadenceWeb.TestFixtures
 
   setup do

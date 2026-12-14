@@ -7,7 +7,8 @@ defmodule CadenceWeb.Console.AccountAPITest do
   import Phoenix.ChannelTest, except: [connect: 2, connect: 3]
   require Phoenix.ChannelTest
 
-  alias Cadence.Accounts.{AttemptLimit, Token}
+  alias Cadence.Platform.Accounts.{AttemptLimit, Token}
+  alias Cadence.Platform.Auth
   alias CadenceWeb.{ConsoleSocket, Endpoint, TestFixtures}
   alias Phoenix.Socket.Broadcast
 
@@ -22,7 +23,7 @@ defmodule CadenceWeb.Console.AccountAPITest do
     do: Phoenix.ConnTest.build_conn() |> Plug.Test.init_test_session(%{user_session_token: token})
 
   defp signed_in?(token),
-    do: match?({:ok, _}, Cadence.Auth.authenticate_browser_session(token))
+    do: match?({:ok, _}, Auth.authenticate_browser_session(token))
 
   test "a password change needs the current one and signs out other sessions", c do
     mine = TestFixtures.member_session_token!(c.user)
@@ -48,7 +49,7 @@ defmodule CadenceWeb.Console.AccountAPITest do
 
     assert signed_in?(mine)
     refute signed_in?(other)
-    assert {:ok, _} = Cadence.Auth.sign_in(c.user.email, "a-new-password-1")
+    assert {:ok, _} = Auth.sign_in(c.user.email, "a-new-password-1")
   end
 
   test "sessions are listed with the current one marked; revoke one or all the others", c do
@@ -121,9 +122,7 @@ defmodule CadenceWeb.Console.AccountAPITest do
 
     # The check is shared with sign-in for the same account.
     assert {:error, {:too_many_attempts, _}} =
-             Cadence.Auth.sign_in(c.user.email, TestFixtures.default_password(),
-               ip: {127, 0, 0, 1}
-             )
+             Auth.sign_in(c.user.email, TestFixtures.default_password(), ip: {127, 0, 0, 1})
 
     AttemptLimit.clear(c.user.email)
     assert put_password.(right) |> response(204)

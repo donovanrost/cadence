@@ -7,9 +7,9 @@ defmodule CadenceSimulator.CatalogDatabase do
   activation state.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.Command.Compiler.{ArgumentSpec, EncodingStep, RuntimeDefinition}
   alias Cadence.Catalog.Command.{Decoder, Invocation, StateEffect, TypeEncoding}
-  alias Cadence.Catalog.Ids
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
   alias Cadence.Catalog.ImportResult
   alias Cadence.Catalog.MissionModel.{Compiler, CompilerResult}

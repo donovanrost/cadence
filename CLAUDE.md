@@ -8,8 +8,15 @@ Read `docs/TEAM.md` first: it is the charter (ground rules, who owns what, how w
 - `mix compile --warnings-as-errors` must pass.
 - `mix credo --strict` — we are burning down violations. Leave the codebase better than you found it.
 - `mix format` on all touched Elixir files.
-- Tests: run the tests for the area you touched, per app (`cd apps/cadence && mix test <files>`).
-  Full suites run in CI.
+- Tests: run the tests for the area you touched, per app, from the app's directory
+  (`cd apps/cadence_control && mix test <files>`; the apps are `cadence_platform`, `cadence_data`,
+  `cadence_management`, `cadence_control`, `cadence_reads`, the root `cadence`, `cadence_web` and
+  `cadence_simulator`). A test lives in the lowest app that can compile it. Full suites run in CI.
+  To run one layer from the repo root, use `mix test.platform|management|control|data|reads` (or
+  `mix test.planes` for the no-start suites). Tests that drive several layers are in
+  `apps/cadence/test/cadence/root/integration/`.
+- `mix cadence.architecture.check` (`MIX_ENV=test`, from `apps/cadence_web`) must report 0 on every
+  count; `scripts/gate backend` runs it.
 - Frontend: from `frontend/`, lint, format check, workspace typecheck, the structure checks and the
   tests of the projects you touched (commands in `frontend/AGENTS.md`).
 
@@ -53,8 +60,51 @@ How the console is built: `frontend/apps/console/ARCHITECTURE.md`.
 
 ## Architecture quick reference
 
-**Domain layering:** `Cadence.Auth` → `Cadence.Accounts`. Controllers and the console API call the
-owning context (there is no root `Cadence` facade).
+**Layers (ADR-025).** Each layer is its own OTP application under `apps/`, and every module in it is
+`Cadence.<Layer>.<Feature>...`; the namespace is the classification
+(`docs/architecture/context-dependency-policy.md`). The root `apps/cadence` is only the composition
+(`Cadence.Application`, `RootComposition`, `ExtensionCatalog`, smoke checks, root Mix tasks, integration
+tests); `apps/cadence_web` is the console edge and `apps/cadence_simulator` the provider simulator.
+
+| Layer (app) | Owns |
+| --- | --- |
+| `Cadence.Management` (`cadence_management`) | what is allowed and wanted: authoring, approval, policy |
+| `Cadence.Control` (`cadence_control`) | what happens now or next: execution, scheduling, reconciliation, building specs for data |
+| `Cadence.Data` (`cadence_data`) | live execution: runtime, ingress, protocol, telemetry, delivery adapters |
+| `Cadence.Platform` (`cadence_platform`) | tenancy, identity (`Scope`, `Accounts`, `Auth`), infrastructure; no flight logic |
+| `Cadence.Reads` (`cadence_reads`) | screen queries, projections, the dashboard engine; no authority |
+| `packages/*` | pure libraries: `ccsds`, `xtce`, `sgp4`, `cadence_catalog`, `cadence_boundary`, `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types` |
+
+Direction (a row may depend on its listed layers and libraries):
+
+| From | May depend on |
+| --- | --- |
+| web (`CadenceWeb`) | Reads, every plane's public surface, Platform |
+| Reads | Management, Control, Data (read-only), Platform |
+| Control | Management and Data public surfaces, Platform |
+| Management | Platform |
+| Data | Platform |
+| Platform | nothing in `apps/` |
+
+Management and Data never depend on each other: Control translates (it builds exact specs, pushes and
+leases that Data runs from). Nothing in a plane or Platform depends on Reads or web. Mix enforces the
+direction (a layer app has no dependency on a higher one); the checker enforces the rest.
+
+**Per layer:** its Postgres schema (`platform`, `management`, `data`, `control`, `reads`; `@schema_prefix`
+on every schema module), baseline migration (`apps/<app>/priv/repo/<layer>/`; `mix cadence.db.migrate`
+runs all five), test database (`cadence_test_<stack>_<partition>`) and config namespace
+(`config :cadence_<layer>`, in the app's `config/layer.exs`; only the root's composition block names a
+higher layer's module). A test goes in the lowest app that can compile it.
+
+**Where things go.**
+- Reach another layer only through a feature's top module (`Cadence.Control.Commanding`) or its
+  `Contracts.*` types. Schemas are private to their feature; only Reads reads another feature's tables.
+- A screen query spanning features is one `Cadence.Reads` statement, never Elixir-side merging.
+- A feature spanning authorities has one name per layer (`Management.Commanding`, `Control.Commanding`,
+  `Data.Commanding`). No delegate facades, aliases or root `Cadence` facade; call the owning module.
+- Pure code several layers need goes in a package (no Repo, processes, ETS or schemas).
+- Fix a wrong-way dependency by moving the decision, adding a `Contracts.*` type, or having Control pass
+  the value down. There is no baseline: `mix cadence.architecture.check` must report nothing.
 
 **Console API:** `/api/v1` (session-cookie authenticated, CSRF header on writes, JSON 401),
 the console socket at `/socket`. The server checks org/mission scope and authorization on

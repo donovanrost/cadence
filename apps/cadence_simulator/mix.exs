@@ -34,11 +34,19 @@ defmodule CadenceSimulator.MixProject do
   defp deps do
     [
       {:bandit, "~> 1.5"},
-      {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env()},
+      {:cadence_boundary, path: "../../packages/cadence_boundary"},
+      {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
+      # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
+      {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
       {:ccsds, path: "../../packages/ccsds"},
       # The pass search; the simulator will generate opportunities with it (#732 slice 5).
       {:sgp4, path: "../../packages/sgp4"},
       {:cadence, path: "../cadence", env: Mix.env(), only: :test},
+      {:cadence_control, path: "../cadence_control", env: Mix.env(), only: :test},
+      {:cadence_data, path: "../cadence_data", env: Mix.env(), only: :test},
+      {:cadence_management, path: "../cadence_management", env: Mix.env(), only: :test},
+      {:cadence_reads, path: "../cadence_reads", env: Mix.env(), only: :test},
+      {:cadence_platform, path: "../cadence_platform", env: Mix.env(), only: :test},
       {:jason, "~> 1.4"},
       {:plug, "~> 1.18"},
       {:req, "~> 0.5"},

@@ -1,11 +1,15 @@
 defmodule CadenceWeb.DashboardExplorationReadTest do
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Auth.Scope
-  alias Cadence.Contacts.ScheduledContact
-  alias Cadence.Dashboards.{DocumentCodec, Documents, ResolutionContext}
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot, Workspace}
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Reads.Dashboards.ResolutionContext
+  alias Cadence.TestSupport.TelemetryStub
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -46,17 +50,18 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
           record_source_health_events?: false,
           source_watermark_events?: false,
           source_opts: %{
-            telemetry: [
-              latest_fun: fn org, mission, point, opts ->
-                send(parent, {:read_explore, :latest, org, mission, point, opts})
-                sample
-              end,
-              history_fun: fn org, mission, point, opts ->
-                send(parent, {:read_explore, :history, org, mission, point, opts})
-                {:ok, [sample]}
-              end,
-              watermark_fun: fn _, _, _, _ -> nil end
-            ]
+            telemetry:
+              TelemetryStub.source_opts(
+                latest_fun: fn org, mission, point, opts ->
+                  send(parent, {:read_explore, :latest, org, mission, point, opts})
+                  sample
+                end,
+                history_fun: fn org, mission, point, opts ->
+                  send(parent, {:read_explore, :history, org, mission, point, opts})
+                  {:ok, [sample]}
+                end,
+                watermark_fun: fn _, _, _, _ -> nil end
+              )
           }
         ]
       )
@@ -187,7 +192,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
     dashboard = dashboard(c)
 
     assert {:ok, _} =
-             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1, expected_version: 1)
+             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(c.org, c.mission)
+             )
 
     for params <- [
           %{},
@@ -230,7 +238,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
     assert {:error, :point_required} = Exploration.load(c.scope, c.mission, params, c.opts)
 
     assert {:ok, _} =
-             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1, expected_version: 1)
+             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(c.org, c.mission)
+             )
 
     reference = %{id: dashboard.dashboard_id, name: dashboard.name}
     assert {:ok, ^reference} = Workspace.reference(c.scope, c.mission, dashboard.dashboard_id)
@@ -255,7 +266,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
     dashboard = dashboard(c)
 
     assert {:ok, _} =
-             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1, expected_version: 1)
+             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(c.org, c.mission)
+             )
 
     assert :ok = Documents.archive(c.org, c.mission, dashboard.dashboard_id, [])
     foreign_org = TestFixtures.persist_org!()
@@ -271,7 +285,9 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
                  document.mission_id,
                  document.dashboard_id,
                  1,
-                 expected_version: 1
+                 expected_version: 1,
+                 publish_readiness:
+                   DashboardReadiness.check(document.organization_id, document.mission_id)
                )
     end
 
@@ -301,7 +317,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
     dashboard = dashboard(c)
 
     assert {:ok, _} =
-             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1, expected_version: 1)
+             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(c.org, c.mission)
+             )
 
     assert {:ok, _} = Workspace.reference(c.scope, c.mission, dashboard.dashboard_id)
 
@@ -456,7 +475,7 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
         ends_at: ~U[2026-09-07 13:00:00Z]
       })
 
-    assert {:ok, contact} = Cadence.Contacts.persist_scheduled_contact(c.org, contact)
+    assert {:ok, contact} = Contacts.persist_scheduled_contact(c.org, contact)
     contact
   end
 
@@ -464,7 +483,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
 
   defp dashboard(c) do
     fixture =
-      Path.expand("../../../cadence/test/fixtures/dashboards/value_tile_latest.v1.json", __DIR__)
+      Path.expand(
+        "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+        __DIR__
+      )
 
     base = DocumentCodec.load!(fixture)
     [placement] = base.placements

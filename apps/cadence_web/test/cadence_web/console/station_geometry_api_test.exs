@@ -7,14 +7,14 @@ defmodule CadenceWeb.Console.StationGeometryAPITest do
   # Mutates :activation_governance application env.
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Comms.StationLocations
-  alias Cadence.Organizations
+  alias Cadence.Management.GroundStations.StationLocations
+  alias Cadence.Platform.Organizations
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   setup %{conn: conn} do
-    previous = Application.get_env(:cadence, :activation_governance, [])
-    Application.put_env(:cadence, :activation_governance, approval_required: false)
-    on_exit(fn -> Application.put_env(:cadence, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_governance, [])
+    Application.put_env(:cadence_management, :activation_governance, approval_required: false)
+    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
 
     fixture = MissionReadModelFixtures.bootstrap(conn)
     {:ok, organization} = Organizations.fetch_organization(fixture.organization_id)

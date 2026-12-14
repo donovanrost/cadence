@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.PointJSON do
   @moduledoc "Wire shapes for point history and limit intervals. Contract: docs/apogee/api/ops.md."
 
-  alias Cadence.Limits.DefinitionInterval
+  alias Cadence.Data.Limits.Contracts.DefinitionInterval
   alias CadenceWeb.Console.WireValue
 
   @thresholds [

@@ -3,7 +3,7 @@ title: Developer Architecture Guide
 tags: [developer, architecture, runtime, persistence, simulator, onboarding]
 status: active
 created: 2026-04-03
-updated: 2026-08-21
+updated: 2026-12-13
 ---
 
 # Developer Architecture Guide
@@ -33,37 +33,139 @@ updated in the same change.
 
 ## 1. System Shape
 
-Cadence is a multi-tenant management plane, an operational control plane, and a
-reconciled mission data plane. The authority model is defined by
-[ADR-015](./decisions/015-management-control-data-plane-architecture.md), and
-the intended end state is described in the
-[target architecture](./architecture/management-control-data-plane-target.md).
+Cadence is a multi-tenant platform with three authority planes, a platform
+underneath them, and a read edge on top. The authority model is defined by
+[ADR-015](./decisions/015-management-control-data-plane-architecture.md); how the
+code is laid out is [ADR-025](./decisions/025-three-planes-platform-and-libraries.md);
+the dependency rules are in the
+[layer and context dependency policy](./architecture/context-dependency-policy.md); the end
+state is the [plane target architecture](./architecture/management-control-data-plane-target.md).
 
 At the Workspace project level:
 
-- `apps/cadence` contains the core domain, runtime, persistence, replay, and
-  provider-client boundary.
-- `apps/cadence_web` contains the Phoenix API and UI boundary.
+- Five layer apps hold the domain, one per layer below: `apps/cadence_platform`,
+  `apps/cadence_data`, `apps/cadence_management`, `apps/cadence_control` and `apps/cadence_reads`.
+  Each is its own OTP application with its own tests, migrations and config.
+- `apps/cadence` is the composition root: `Cadence.Application`, `Cadence.RootComposition`,
+  `Cadence.ExtensionCatalog`, the smoke checks, the Mix tasks that need the whole system, and the
+  integration tests that wire several layers together.
+- `apps/cadence_web` contains the Phoenix API, the console socket and the console shell.
 - `apps/cadence_simulator` contains the independently runnable external ground
   network simulator.
-- `packages/cadence_catalog` contains source-format adapters plus the catalog
-  and Mission Model compiler.
-- `packages/ccsds` contains protocol primitives shared by Cadence and
-  external peers.
-- `packages/xtce` contains reusable XTCE 1.3 document parsing and offline
-  schema validation.
+- `packages/*` are pure libraries (no Repo, processes, ETS or schemas):
+  - `ccsds`: protocol primitives shared with external peers;
+  - `xtce`: XTCE 1.3 parsing and offline schema validation;
+  - `sgp4`: orbit propagation;
+  - `cadence_catalog`: source-format adapters and the catalog and Mission Model compiler;
+  - `cadence_boundary` (`Cadence.Boundary`): ids, content digests, fingerprints, key normalisation;
+  - `cadence_semantics` (`Cadence.Semantics`): the pure evaluator for parameters, algorithms,
+    monitoring and derived telemetry;
+  - `cadence_capabilities` (`Cadence.Capability`): capability definitions, registry, bindings and
+    selectors;
+  - `cadence_flight_types` (`Cadence.Flight`): data-source, raw-evidence, listen-endpoint and
+    provider-response vocabulary.
 
-Conceptually, the system has three authority planes and two cross-cutting
-structures:
+In a layer app every module is `Cadence.<Layer>.<Feature>...`:
 
-1. Management: governed intent, policy, approval, and audit
-2. Control: activation, scheduling, selection, reconciliation, and dispatch
-3. Data: ordered live runtime and protocol execution
-4. Async persistence and archive projections
-5. Query, dashboard, and replay read models
+| Layer | Decides | Examples of features |
+| --- | --- | --- |
+| `Cadence.Management` | what is allowed and wanted: authoring, approval, policy | `Commanding`, `Contacts`, `ContactPlanning`, `Catalog`, `Governance`, `Dashboards`, `Providers`, `DataSources` |
+| `Cadence.Control` | what happens now or next: execution, scheduling, reconciliation, runtime specs | `Commanding`, `Contacts`, `ActivationGenerations`, `Providers`, `Replay`, `UplinkQualification` |
+| `Cadence.Data` | live execution | `Runtime`, `Ingress`, `Protocol`, `Telemetry`, `TelemetryQuery`, `Limits`, `Alarms`, `ProviderAdapters`, `Commanding`, `Replay` |
+| `Cadence.Platform` | tenancy, identity, infrastructure; no flight logic | `Accounts`, `Auth`, `Organizations`, `Missions`, `Repo`, `EventBus`, `OperationalEvents`, `Jobs`, `Secrets`, `Observability` |
+| `Cadence.Reads` | nothing: screen queries, projections, the dashboard engine | `FleetStatus`, `AlarmEpisodes`, `MissionEvents`, `Dashboards`, `Passes` |
 
-The most important architectural rule is that **mission meaning is governed by
-mission-scoped configuration, not by transport artifacts alone**.
+Composition (`Cadence.Application`, `Cadence.RootComposition`, `Cadence.ExtensionCatalog`, smoke
+checks, Mix tasks) sits outside the layers, in `apps/cadence`. The web app is the transport edge: it parses
+requests and calls a plane's public surface, Platform, or `Cadence.Reads`.
+
+The most important architectural rules:
+
+1. **Mission meaning is governed by mission-scoped configuration, not by transport artifacts
+   alone.**
+2. **The namespace is the classification.** Read a module's authority from its name.
+3. **Dependencies run one way** (see the table in section 1.1). Management and Data never reach
+   each other; Control translates between them.
+4. **Data runs from what control hands it:** an exact spec, an identified push, or a leased push
+   (ADR-025 section 6). It never reads management configuration.
+
+### 1.1 Direction
+
+| From | May depend on |
+| --- | --- |
+| web | Reads, every plane's public surface, Platform, libraries |
+| Reads | Management, Control, Data (read-only), Platform, libraries |
+| Control | Management and Data public surfaces, Platform, libraries |
+| Management | Platform, libraries |
+| Data | Platform, libraries |
+| Platform | libraries |
+| libraries | other libraries |
+
+Another layer reaches a feature only through its **top module** (for example
+`Cadence.Control.Commanding`) or its **`Contracts.*`** types (for example
+`Cadence.Management.Commanding.Contracts.ApprovedCommand`). A feature's Ecto schemas are private
+to it; only Reads reads another feature's tables, and never writes them.
+
+Mix enforces the direction: a layer app does not depend on a higher layer or on the root, so a
+wrong-way reference fails `mix compile --warnings-as-errors`, and `mix workspace.check` refuses the
+dependency in `mix.exs`. `mix cadence.architecture.check` enforces what Mix cannot see (the surface,
+schema ownership, raw SQL tables, schema prefixes, config inversion, Reads writing nothing,
+Contracts purity, library purity); `scripts/gate backend` runs it.
+
+### 1.1a Running a layer's tests
+
+Run an app's tests from its own directory: `cd apps/cadence_platform && mix test`, likewise
+`cadence_data`, `cadence_management`, `cadence_control`, `cadence_reads`, and `apps/cadence` for the
+root and integration tests (add test file paths relative to that app to narrow the run). `mix test`
+creates and migrates the app's own test database first. Each app's stack has its own database,
+`cadence_test_<stack>_<partition>`, where `<stack>` is `platform`, `data`, `management`, `control`
+or `reads` for that layer app (holding the schemas of that layer and those below it) and `full` for
+the root, web and simulator, which run the whole node. The partition is `MIX_TEST_PARTITION`.
+From the repo root, `mix test.platform`, `mix test.data`, `mix test.management`, `mix test.control`,
+`mix test.reads` and `mix test.root` run one app's suite (a layer's also runs its no-start
+`plane_test/<layer>/` files), `mix test.planes` runs the no-start suites alone, and a plain `mix test`
+runs everything. Tests tagged `:scale` and `:questdb` are excluded by default; see
+`scripts/ci/run_scale_tests.py` for the scale selection, which spans every app.
+
+Migrations are per layer: each app's `priv/repo/<layer>/` holds that layer's baseline and later
+migrations, and every table lives in its layer's Postgres schema (`platform`, `management`, `data`,
+`control`, `reads`). `mix cadence.db.migrate` (from any app) runs all five directories, lowest layer
+first; `mix db.setup.test` creates and migrates the test database.
+
+A test file lives in the lowest app that can compile it, because every module it references (and
+every support module it uses) lives in that app or below. Platform is below Management and Data,
+which are below Control, then Reads, then the root; Management and Data do not see each other, so a
+test that needs both is Control's. A test of a Data module that also sets up a mission through
+Management therefore sits in `apps/cadence_control/test/cadence/control/data/...` (the app, then the
+layer of the subject). Support modules follow the same rule. `scripts/architecture/check_test_homes.exs`
+checks it from the compiled graph (run it in an app under `MIX_ENV=test`) and must report 0. A test of a lower layer that must name a higher layer's module
+(for example to assert its supervisor is not running) names it as a string
+(`Cadence.TestSupport.NotRunning`), because a module name is a compile-time reference.
+
+Cases: `Cadence.DataCase` (Platform: the sandbox), `Cadence.RuntimeCase`, `Cadence.ConfigCase` and
+`Cadence.ProcessDataCase` (the mission runtime; Data's). A Control, Reads or root test passes
+`support: Cadence.ControlRuntimeTestSupport` so the case also stops Control's missions and settlers.
+`mix test` starts the app under test and the layers below it. A layer's no-start `plane_test` files
+start its supervisors by hand with the application down and assert no higher layer came up.
+
+### 1.2 Where a new thing goes
+
+- **A decision about what is allowed or wanted** (validation, approval, policy, authoring):
+  Management. It hands the result down as a `Contracts.*` value.
+- **A decision about what happens now or next** (execute, schedule, retry, reconcile, qualify):
+  Control. Control also builds the specs, pushes and leases data runs from.
+- **Live execution** (sockets, ordered ingress, decoding, encoding, current values, limits,
+  delivery adapters): Data. If data needs a value that management owns, control passes it in.
+- **A screen, list, status or timeline**: a `Cadence.Reads` query. If it needs several features'
+  tables, it is one Reads statement that joins them. Do not merge several owners' results in
+  Elixir to appease a dependency rule.
+- **Tenancy, identity, a bus, jobs, secrets, observability**: Platform.
+- **Pure flight code several layers need** (evaluation, definitions, vocabulary): a package.
+- **A feature that spans authorities** gets one feature name per layer, for example
+  `Management.Commanding`, `Control.Commanding`, `Data.Commanding`. Do not add a delegate facade
+  or compatibility alias to bridge them.
+- **A new button next to a read** calls the owning plane's application service; it does not
+  update a projection row.
 
 ## 2. Runtime Scopes
 
@@ -85,7 +187,7 @@ The scopes matter because they determine where code and state belong.
 - Semantic root of the runtime
 - Owns active basis, selectors, source endpoints, spacecraft associations, and
   mission-scoped operational meaning
-- Root runtime workers live under `Cadence.Runtime`
+- Root runtime workers live under `Cadence.Data.Runtime`
 
 ### Realized contact and path
 
@@ -112,7 +214,8 @@ Provider integration spans three deliberately separate responsibilities:
 - provider account, credential, grant, and mission-provider administration is
   management-plane work;
 - provider capabilities, inventory, opportunities, reservations, and recovery
-  use the control-plane `Cadence.Contacts.ProviderClient` boundary; and
+  use the control-plane `Cadence.Control.Contacts.ProviderClient` boundary (its canonical types
+  are under `Cadence.Control.Providers`); and
 - live data delivery uses path-local data-plane provider adapters.
 
 Data-plane provider adapters own:
@@ -132,7 +235,7 @@ Data-plane provider adapters do **not** own:
 - durable persistence strategy
 
 The current TCP data-plane provider implementation is
-`Cadence.ProviderAdapters.TCPSocket`.
+`Cadence.Data.ProviderAdapters.TCPSocket`.
 
 When adding a new provider data adapter, the correct question is:
 
@@ -157,7 +260,7 @@ Current flow:
 2. The provider turns those bytes into fixed-size message units or transport
    events.
 3. The provider enqueues those units into a path-local
-   `Cadence.Runtime.ProviderIngressExecutor`.
+   `Cadence.Data.Runtime.ProviderIngressExecutor`.
 4. The executor performs the mission-facing live work:
    - source resolution
    - runtime processing
@@ -170,7 +273,7 @@ This ordered lane is the place where latency matters most.
 ### 4.2 Async sink lanes
 
 The current implementation routes several durable side effects through
-`Cadence.Runtime.IngressPersistenceProjector`. ADR-019 accepts a more explicit
+`Cadence.Data.Runtime.IngressPersistenceProjector`. ADR-019 accepts a more explicit
 target: raw archive replication, protocol archive, telemetry history, and sparse
 operational-event projection have separate sink contracts, acknowledgements,
 retry state, and observability.
@@ -214,17 +317,17 @@ Cadence now uses multiple storage tiers.
 
 | Concern | Default runtime backend | Hot path? | Notes |
 | --- | --- | --- | --- |
-| Current telemetry values | `Cadence.Telemetry.CurrentValueStore.ETS` | Yes | Runtime state, latest-per-point reads |
-| Telemetry sample history | `Cadence.Telemetry.HistoryStore.Noop` | No | Pluggable; Postgres compatibility exists for tests |
-| Raw ingress evidence | `Cadence.IngressArchive.FileSystem` | Async projector | Filesystem archive plus lightweight index rows |
-| Packet and frame records | `Cadence.Protocol.RecordArchive.FileSystem` | Async projector | Archive-oriented, not default OLTP rows |
+| Current telemetry values | `Cadence.Data.Telemetry.CurrentValueStore.ETS` | Yes | Runtime state, latest-per-point reads |
+| Telemetry sample history | `Cadence.Data.Telemetry.HistoryStore.Noop` | No | Pluggable; Postgres compatibility exists for tests |
+| Raw ingress evidence | `Cadence.Data.IngressArchive.FileSystem` | Async projector | Filesystem archive plus lightweight index rows |
+| Packet and frame records | `Cadence.Data.Protocol.RecordArchive.FileSystem` | Async projector | Archive-oriented, not default OLTP rows |
 | Protocol anomalies | Postgres | Async projector | Low-rate operational facts worth querying live |
 | Numerical ingress/runtime metrics | OpenTelemetry metrics backend | No | Histograms, counters, and gauges; never one operational-event row per observation |
 | Management/control records | Postgres | N/A | Missions, governed configuration, approvals, activations, reservations, queues, and lifecycle state |
 
 ### 5.1 Current value store
 
-`Cadence.Telemetry.CurrentValueStore` is a behavior. The default runtime
+`Cadence.Data.Telemetry.CurrentValueStore` is a behavior. The default runtime
 backend is ETS.
 
 This is runtime state, not a canonical history store.
@@ -237,7 +340,7 @@ Do not use it as a durable history mechanism.
 
 ### 5.2 History store
 
-`Cadence.Telemetry.HistoryStore` is also a behavior. Runtime defaults to
+`Cadence.Data.Telemetry.HistoryStore` is also a behavior. Runtime defaults to
 `Noop`, because full telemetry history does not belong in the synchronous live
 path by default.
 
@@ -246,8 +349,8 @@ path by default.
 High-rate append-only artifacts are archived through explicit archive
 boundaries:
 
-- `Cadence.IngressArchive`
-- `Cadence.Protocol.RecordArchive`
+- `Cadence.Data.IngressArchive`
+- `Cadence.Data.Protocol.RecordArchive`
 
 Those default to filesystem segment writers in runtime and use Postgres-backed
 compatibility implementations in tests.
@@ -282,7 +385,7 @@ The intended replay basis is:
 2. governed mission configuration and active/runtime materializations
 3. explicit replay scope selection
 
-The replay path in `Cadence.Replay` already reads through archive abstractions
+The replay path in `Cadence.Data.Replay` already reads through archive abstractions
 instead of assuming raw evidence is always stored as Postgres rows.
 
 When designing a new historical feature, prefer:
@@ -440,32 +543,56 @@ Cadence mission resources.
 
 ## 9. Where Code Lives
 
-When adding new code, these are the first places to look.
+When adding new code, these are the first places to look. Paths are under the layer app's `lib/cadence`
+(`apps/cadence_<layer>/lib/cadence/<layer>/<feature>`) unless they start with `apps/` or `packages/`.
+
+### By layer
+
+- `management/<feature>`: authoring and approval (`contracts/` holds the handoff values).
+- `control/<feature>`: execution, scheduling, reconciliation, spec building;
+  `control/supervisor.ex` is Control's root.
+- `data/<feature>`: live execution; `data/runtime` is mission runtime supervision (workers under
+  `Cadence.Data.Runtime`), `data/provider_adapters` the path-local delivery adapters.
+- `platform/<feature>`: tenancy, identity and infrastructure (`platform/persistence`, `platform/repo`,
+  `platform/event_bus`, `platform/operational_events`).
+- `reads/<feature>`: queries and projections; `reads/dashboards` is the dashboard engine.
+- `apps/cadence/lib/cadence`: `application.ex`, `root_composition.ex`, `extension_catalog.ex`,
+  `smoke/` (composition) and `apps/cadence/lib/mix/tasks` (the root's Mix tasks).
 
 ### Runtime and supervision
 
-- `apps/cadence/lib/cadence/runtime`
-- `apps/cadence/lib/cadence/application.ex`
+- Each layer app starts its own tree (`Cadence.Platform.Supervisor`, `Cadence.Data.Supervisor`,
+  `Cadence.Control.ApplicationSupervisor`, `Cadence.Reads.ApplicationSupervisor`; Management starts
+  nothing), in OTP dependency order. `apps/cadence`'s `application.ex` then starts the job supervisor,
+  the post-start steps and the drain hook.
+- `data/runtime` for mission, contact and path workers.
 
 ### Provider adapters
 
-- `apps/cadence/lib/cadence/provider_adapters`
+- `data/provider_adapters`: path-local delivery adapters (data).
+- `control/contacts/provider_clients` and `control/providers`: provider clients and their canonical
+  types (control).
+- `management/providers`, `management/provider_accounts`, `management/provider_credentials`:
+  provider administration.
 
 ### Persistence and archive boundaries
 
-- `apps/cadence/lib/cadence/persistence.ex`
-- `apps/cadence/lib/cadence/ingress_archive*`
-- `apps/cadence/lib/cadence/protocol/record_archive*`
-- `apps/cadence/lib/cadence/telemetry/current_value_store*`
-- `apps/cadence/lib/cadence/telemetry/history_store*`
+- `platform/persistence` and `platform/repo`
+- `data/ingress_archive`
+- `data/protocol/record_archive*`
+- `data/telemetry/current_value_store*`
+- `data/telemetry/history_store*`
+- `platform/segment_archive`
 
 ### Web/API boundary
 
 - `apps/cadence_web/lib/cadence_web`
 
-### Shared CCSDS library
+### Libraries
 
-- `packages/ccsds/lib/ccsds`
+- `packages/ccsds/lib/ccsds`, `packages/xtce`, `packages/sgp4`
+- `packages/cadence_catalog`, `packages/cadence_boundary`, `packages/cadence_semantics`,
+  `packages/cadence_capabilities`, `packages/cadence_flight_types`
 
 ### External simulator
 
@@ -484,7 +611,7 @@ Use this rough rule:
 This guide is intended to be the first document a developer reads after the
 README. Keep it current enough that new contributors can answer:
 
-- how the system is layered
+- how the system is layered, and which layer a new module belongs to
 - where hot-path code belongs
 - how data should be stored
 - how to run and profile the system locally

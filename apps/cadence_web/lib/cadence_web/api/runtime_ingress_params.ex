@@ -3,7 +3,7 @@ defmodule CadenceWeb.API.RuntimeIngressParams do
 
   import CadenceWeb.API.ParamParser
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   @spec dev_space_packet_ingress(binary(), map()) :: {:ok, RawEvidence.t()} | {:error, term()}
   def dev_space_packet_ingress(mission_id, params)

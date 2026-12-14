@@ -72,7 +72,7 @@ freshness to the second; at 1 Hz feeds, throttle that to about 10 s client-side)
 ### Semantics
 
 - `telemetry`: `ok`, or `degraded` when the durable history store (QuestDB) didn't answer within
-  3 s (`config :cadence, :durable_receipts_timeout_ms`). The read still answers, with
+  3 s (`config :cadence_reads, :durable_receipts_timeout_ms`). The read still answers, with
   freshness taken from live values and limit states only, so a spacecraft not heard since the last
   restart can read `never_heard`. Say "Telemetry history unavailable: freshness may be incomplete".
   The same timeout protects `GET /spacecraft` and the spacecraft detail, which read the same
@@ -481,13 +481,13 @@ Every item has every field; fields that don't apply to its `kind` are `null` (or
       oldest first (`JournalReclaim`, marked `reclaimed_early`). The only action is Open pass on a
       holder; the disk's size is deployment config. Read every minute from the OS (disksup);
       `refusing` is checked every 5 s from the journals' own append errors (`enospc`). The
-      thresholds are deployment config under `:cadence, :ingress_journal` (ratios: `disk_caution`
+      thresholds are deployment config under `:cadence_data, :ingress_journal` (ratios: `disk_caution`
       0.70, `disk_critical` 0.90, `disk_clear` 0.60, `early_reclaim_at` 0.80, `early_reclaim_to`
       0.70) plus `disk_emergency_free_bytes` (nil): with a floor set, critical and early reclaim
       also need free space below it. Dev (the host's shared disk): 0.95 / 0.97 / 0.93, reclaim
       0.97 -> 0.95, floor 10 GiB. The row always carries the shared keys (`contact_id`, `station`,
       `provider`, `starts_at`, `provider_message`, `acknowledged_by`), null here.
-    - The state is in the node's memory (`Cadence.Runtime.IngressBackpressureMonitor`, sampled every
+    - The state is in the node's memory (`Cadence.Data.Runtime.IngressBackpressureMonitor`, sampled every
       5 s): a node restart clears it, along with the backlog itself. Opening and clearing
       publish `invalidate` with `attention`.
   - **`provider_ephemeris`** (#972, pass prediction #732): a provider that can't use some
@@ -580,7 +580,7 @@ Every item has every field; fields that don't apply to its `kind` are `null` (or
     `attention`). `missed_passes`, `next_contact` and `station_issue` are `null` on other kinds.
   - Station identity on `missed_passes[]` is resolved by id, code or provider ref, as on `/passes`.
   - Refetch on `invalidate` `contacts`, `stations` and `pass_results`.
-- `failure_lookback_s` is `config :cadence, :action_queue_failure_lookback_s` (default 24 h).
+- `failure_lookback_s` is `config :cadence_reads, :action_queue_failure_lookback_s` (default 24 h).
   Failures older than that drop off the queue; they stay on the commands pages.
 
 Errors: `404 mission_not_found`.
@@ -891,7 +891,7 @@ revision in force.
 The event log for Investigate B2 and Timeline. It reads the canonical mission timeline (projected
 mission events merged with operational events). Refetch on `invalidate` with `events` or `alarms`.
 
-**Retention (#771).** Most event kinds are kept. The high-volume ones age out (`Cadence.OperationalEvents.Retention`):
+**Retention (#771).** Most event kinds are kept. The high-volume ones age out (`Cadence.Platform.OperationalEvents.Retention`):
 the runtime's capability, timer and action records, the watermark transitions, source capability
 resolutions and the operational observable samples are kept at least as long as the longest window the capped
 reads take (31 days, `OperationalEvents.max_read_window_days/0`), so a capped read never meets a missing
@@ -1179,7 +1179,7 @@ days by default) from `recorded_at` and then swept, every kind alike. The reads 
 kept, so a window reaching back past it (the longest a read takes is 31 days) returns less; inside
 retention nothing changes.
 
-**`kind` is a closed vocabulary** (`Cadence.Protocol.ProtocolAnomaly.kinds/0`; decode it with a
+**`kind` is a closed vocabulary** (`Cadence.Data.Protocol.Contracts.ProtocolAnomaly.kinds/0`; decode it with a
 `known` reader and handle every member): `frame_decode_dropped`, `frame_reassembly_error`,
 `frame_sequence_discontinuity`, `master_channel_frame_count_discontinuity`,
 `partial_packet_on_frame_count_discontinuity`, `orphan_packet_continuation`,
@@ -1239,7 +1239,7 @@ the row count, as the headline.
 refusals}}`; each refusal `{spacecraft: {id, name, scid}, relay: {id, label}, since, last_refused_at,
 refusals, cause}`, newest first, at most 200 (`truncated`). The (origin craft, relay endpoint) pairs
 refused **now**, for an attention item. A pair is open when its latest `relay_origin_unavailable` is
-within `window_s` (default 900, `config :cadence, :relay_refusal_open_window_s`) **and** the craft
+within `window_s` (default 900, `config :cadence_reads, :relay_refusal_open_window_s`) **and** the craft
 has not been heard since it (its newest receipt, the one Fleet shows, isn't after it), so it closes by
 itself when its packets are handed over again. `since` is the first refusal inside the window.
 `receipts` is `ok`, or `degraded` when the durable history couldn't be read: then "heard since" only

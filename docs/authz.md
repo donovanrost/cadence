@@ -59,9 +59,9 @@ member of an organization operates every mission of that organization (`Policy` 
 **Error atoms for one refusal.** Refused service: `:authenticated_user_required` (most),
 `:human_mission_model_approver_required`, `:human_activation_approver_required`. Wrong organization:
 `:scope_mismatch`. Missing capability or inactive membership: `:forbidden`. The wrappers then
-collapse them differently: `:unavailable` (`ReviewAccess`, `CommandReadAccess`,
+collapse them differently: `:unavailable` (`Management.Commanding`, `CommandReadAccess`,
 `Administration.Access`), `:forbidden` (`Configuration.Access`), 404 `mission_not_found`
-(`MissionScope`, `OrganizationScope`), 403 `forbidden` (`ReviewAccess`, `GroupAbort`).
+(`MissionScope`, `OrganizationScope`), 403 `forbidden` (`Management.Commanding`, `GroupAbort`).
 
 ## 2. Where the checks are
 
@@ -71,7 +71,7 @@ collapse them differently: `:unavailable` (`ReviewAccess`, `CommandReadAccess`,
    "any active member"** (the intended model, section 1).
 2. **`Auth.Policy.authorize/3`** (`auth/policy.ex`): 25 action atoms and the four `provider_delivery_credential.*` atoms
    (section 3), about 210 references outside the module, `:operate_mission` alone about 80.
-3. **Wrappers with their own logic.** `Management.Commanding.ReviewAccess`
+3. **Wrappers with their own logic.** `Management.Commanding`
    (the command gate: reloads the user and membership on every call), `GroupAbort.authorize`
    (a private copy of `:operate_mission`, no reload), `CommandReadAccess` (a complete operator
    check that **nothing calls**), `Configuration.Access`, `SettingsAccess`, `Administration.Access`,
@@ -137,7 +137,7 @@ needs `:organization_admin` (`:forbidden`).
 
 | Proposed | Today | Rule | Where |
 | --- | --- | --- | --- |
-| `command_group.request`, `.decide`, `.release`, `.note`, `command.encode`, `command.brief`, `command_draft.manage` | `ReviewAccess.authorize/2` | `:operate_mission` for a person (reloads user and membership each call); the decision adds the self-approval rule (`Accountability.separate/4`; a service requester counts as its accountable people) | `management/commanding/review_access.ex`, `management/commanding.ex`, `control/commanding/group_submission.ex`, `group_decision.ex` (`todo(authz)` at each) |
+| `command_group.request`, `.decide`, `.release`, `.note`, `command.encode`, `command.brief`, `command_draft.manage` | `Management.Commanding.authorize/2` | `:operate_mission` for a person (reloads user and membership each call); the decision adds the self-approval rule (`Accountability.separate/4`; a service requester counts as its accountable people) | `management/commanding/review_access.ex`, `management/commanding.ex`, `control/commanding/group_submission.ex`, `group_decision.ex` (`todo(authz)` at each) |
 | `command_group.abort`, `command_request.cancel` | `GroupAbort.authorize` | `:operate_mission`, user only; a private copy, **no fresh reload** | `control/commanding/group_abort.ex` |
 | `command_group.read` (list, show, targets, events, preflight, verifier series, command history, catalog) | the plug only | `MissionScope`; the readers take only organization and mission ids. `CommandReadAccess` is a full operator check that **nothing references** | `web-layer.md` §2.5 |
 | `approval_setting.change` | `ApprovalSettingAccess` + `ActivationPolicy.may_change/4` | direction rules for tightening/loosening a mission's approval requirement; the mission-admin branch is reachable by a mission-scoped service or an organization admin | `management/approval_setting_access.ex` |
@@ -158,7 +158,7 @@ duties, `"direct"` is none.
 - `mission.operate` has six aliases: `:read_application_catalog`, `:read_legacy_application`,
   `:author_dashboards`, `:read_settings`/`:manage_settings` (mission level), `:approve_activation`,
   and the person branch of `:request_activation`.
-- `ReviewAccess.authorize`, `GroupAbort.authorize` and `CommandReadAccess` each implement
+- `Management.Commanding.authorize`, `GroupAbort.authorize` and `CommandReadAccess` each implement
   `:operate_mission` again; and
   `scope.mission_id in [nil, mission_id]` is repeated in about 15 modules, where for a person it
   does nothing (`mission_id` is always nil) and for a service `Policy` already pins it.
@@ -209,7 +209,7 @@ and missions:
 | --- | --- |
 | Session capability list (`Console.Capabilities.organization/1`) | Per organization the person belongs to, per session read: its three Policy-derived sources use `Enum.any?`, so about one `Policy.authorize` each (in memory, with an ETS-cached mission-organization check), but each starts with a `list_missions` full-row read: 4 reads per organization, and 3 more for the current organization in `SessionJSON`. |
 | People directory | The commanding and abort capability sources run **per member**: two `list_missions` queries per member, O(members) queries and O(members x missions) rows. |
-| `ReviewAccess.authorize` | Three DB reads per call (the user, the membership, the mission), a fourth on a cold mission-organization cache; it re-fetches instead of trusting the request's scope. `GroupAbort.authorize` reloads nothing and skips the mission pin and id validation. |
+| `Management.Commanding.authorize` | Three DB reads per call (the user, the membership, the mission), a fourth on a cold mission-organization cache; it re-fetches instead of trusting the request's scope. `GroupAbort.authorize` reloads nothing and skips the mission pin and id validation. |
 | Fleet planning | One authorize per run, per 250-requirement batch and per phase in production; the per-requirement path runs only through test seams. |
 | Grant ledger flags | Proposed grants: 2 settings reads each; suspended: 1; the replaced-proposer query only for replacing proposals under "independent". Others cost no query. |
 | `ApprovalSettingAccess.flags` | Per field of the governance section; 1-2 in-memory Policy calls, no DB. |

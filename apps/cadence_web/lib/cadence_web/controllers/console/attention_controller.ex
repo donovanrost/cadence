@@ -7,19 +7,9 @@ defmodule CadenceWeb.Console.AttentionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Commanding.Groups.ExpiredGroupAttention
-  alias Cadence.Contacts.BookingResolutions.Attention, as: PassResolutions
-
-  alias Cadence.Contacts.{
-    ArchiveQuarantineAttention,
-    ContactSettlementAttention,
-    ContactStartAttention,
-    IngressBackpressureAttention,
-    JobOutcomeUnknownAttention,
-    ScidMismatchAttention
-  }
-
   alias Cadence.Reads.ActionQueue.AttentionItems
+  alias Cadence.Reads.ContactSettlementAttention
+  alias CadenceWeb.Console.AttentionActions
   alias CadenceWeb.Console.Problem
 
   @max_action_text 200
@@ -48,8 +38,8 @@ defmodule CadenceWeb.Console.AttentionController do
   # mission operator today), e.g. only provider-account owners for pass resolutions.
   def acknowledge(conn, %{"source" => source, "id" => id} = params) do
     with :ok <- no_actor(params),
-         {:ok, actions} <- source(source) do
-      case actions.acknowledge(scope(conn), mission_id(conn), id) do
+         {:ok, source} <- source(source) do
+      case AttentionActions.acknowledge(source, scope(conn), mission_id(conn), id) do
         {:error, :forbidden} when source == "contact_start" -> not_operator(conn)
         {:error, :forbidden} when source == "ingress_backpressure" -> not_operator(conn, :lost)
         result -> respond(conn, result)
@@ -62,8 +52,8 @@ defmodule CadenceWeb.Console.AttentionController do
   def resolve(conn, %{"source" => source, "id" => id} = params) do
     with :ok <- no_actor(params),
          {:ok, text} <- action_text(params["action_text"]),
-         {:ok, actions} <- source(source) do
-      respond(conn, actions.resolve(scope(conn), mission_id(conn), id, text))
+         {:ok, source} <- source(source) do
+      respond(conn, AttentionActions.resolve(source, scope(conn), mission_id(conn), id, text))
     else
       {:error, reason} -> problem(conn, reason)
     end
@@ -73,7 +63,10 @@ defmodule CadenceWeb.Console.AttentionController do
   def retry(conn, %{"source" => "contact_settlement", "id" => id} = params) do
     case no_actor(params) do
       :ok ->
-        respond_retry(conn, ContactSettlementAttention.retry(scope(conn), mission_id(conn), id))
+        respond_retry(
+          conn,
+          AttentionActions.retry("contact_settlement", scope(conn), mission_id(conn), id)
+        )
 
       {:error, reason} ->
         problem(conn, reason)
@@ -85,7 +78,7 @@ defmodule CadenceWeb.Console.AttentionController do
   def retry(conn, %{"source" => "archive_quarantine", "id" => id} = params) do
     with :ok <- no_actor(params),
          {:ok, %{item: item, indexed: indexed, still_failing: still_failing}} <-
-           ArchiveQuarantineAttention.retry(scope(conn), mission_id(conn), id) do
+           AttentionActions.retry("archive_quarantine", scope(conn), mission_id(conn), id) do
       names = AttentionItems.lookups(scope(conn).organization_id, mission_id(conn), [item])
 
       json(conn, %{
@@ -107,7 +100,7 @@ defmodule CadenceWeb.Console.AttentionController do
          :ok <- confirmed(params["confirmed"]),
          {:ok, note} <- optional_note(params["note"]),
          {:ok, item} <-
-           JobOutcomeUnknownAttention.retry(scope(conn), mission_id(conn), id, true, note) do
+           AttentionActions.retry_job(scope(conn), mission_id(conn), id, note) do
       names = AttentionItems.lookups(scope(conn).organization_id, mission_id(conn), [item])
 
       conn
@@ -151,22 +144,16 @@ defmodule CadenceWeb.Console.AttentionController do
 
   defp respond_retry(conn, result), do: respond(conn, result)
 
-  # Sources with operator actions. contact_settlement: only a lost item can be acknowledged.
-  defp source("pass_resolution"), do: {:ok, PassResolutions}
-  defp source("contact_settlement"), do: {:ok, ContactSettlementAttention}
-  # U45: only a missed pass can be marked as seen (acknowledge); there's nothing to resolve.
-  defp source("contact_start"), do: {:ok, ContactStartAttention}
-
-  # #83 / U47: only dropped frames (lost telemetry) are acknowledged; a filling buffer clears itself.
-  defp source("ingress_backpressure"), do: {:ok, IngressBackpressureAttention}
-  # #88: no acknowledge (attention_item_not_open); resolve discards, with the reason required.
-  defp source("archive_quarantine"), do: {:ok, ArchiveQuarantineAttention}
-  defp source("job_outcome_unknown"), do: {:ok, JobOutcomeUnknownAttention}
-  # U75: an expired command group is marked as seen (acknowledge); nothing to resolve.
-  defp source("expired_group"), do: {:ok, ExpiredGroupAttention}
-  # U81 §2: Mark as seen resolves it at once; nothing to resolve or retry.
-  defp source("contact_scid_mismatch"), do: {:ok, ScidMismatchAttention}
-  defp source(_unknown), do: {:error, :attention_item_not_found}
+  # Sources with operator actions (`AttentionActions`). contact_settlement: only a lost item can
+  # be acknowledged. U45: only a missed pass can be marked as seen. #83 / U47: only dropped frames
+  # are acknowledged. #88: archive_quarantine has no acknowledge; resolve discards, with the
+  # reason required. U75: an expired group is marked as seen. U81 §2: scid mismatch resolves at
+  # once on acknowledge.
+  defp source(source) do
+    if AttentionActions.source?(source),
+      do: {:ok, source},
+      else: {:error, :attention_item_not_found}
+  end
 
   defp no_actor(params) do
     case Enum.filter(@actor_keys, &Map.has_key?(params, &1)) do

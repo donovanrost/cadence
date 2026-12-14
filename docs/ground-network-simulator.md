@@ -203,7 +203,7 @@ Endpoint, environment, and credential ownership is organization-scoped:
    `apps/cadence/config/dev.exs` enables this local backend; unset or disable
    `:provider_local_credentials` outside local environments. For production,
    choose **External secret manager** and
-   configure `config :cadence, :secrets` with `:secret_manager_url` (HTTPS by
+   configure `config :cadence_platform, :secrets` with `:secret_manager_url` (HTTPS by
    default) plus `:secret_manager_token` or `:secret_manager_token_env`.
 4. Define organization guardrails, validate the account, and grant an exact
    account version to the mission. Grant restrictions may only narrow account
@@ -228,7 +228,7 @@ The older Provider Profile remains an internal runtime compatibility resource.
 It is no longer provider control-plane identity or a product object shown under
 **Comms → Providers**.
 
-`Cadence.Contacts.ProviderBooking` persists a first-class
+`Cadence.Control.Contacts.ProviderBooking` persists a first-class
 `ProviderReservation`, including its idempotency key and preallocated Scheduled
 Contact ID, before requesting provider capacity. The provider call occurs
 outside the database transaction. Confirmed capacity materializes the Scheduled
@@ -290,7 +290,7 @@ administrators can inspect cursor health, backlog, quarantine count, last-event
 time, credential/grant status, and bounded audit activity. Correct the account,
 credential, provider payload, or adapter first; an organization-authorized
 recovery can then call
-`Cadence.GroundNetworks.ProviderEventInbox.reprocess(current_scope, inbox_id)`.
+`Cadence.Control.ProviderEvents.reprocess(current_scope, inbox_id)`.
 Reprocessing is itself audited and converges through provider revision and
 change identity rather than replaying an already-committed decision.
 

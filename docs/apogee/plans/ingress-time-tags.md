@@ -33,7 +33,7 @@ words to ux first).
   acknowledged when the node crashes is persisted again at boot. If that crash straddles this deploy, the frame was
   written under v1 and recovers under v2: one duplicate canonical identity per in-flight batch, once. A graceful stop
   seals the journal (every cursor at the tail), so nothing is in flight.
-- **Backpressure (#83).** `Cadence.Ingress.ReceiveBackpressure.on_full/3` decides and counts:
+- **Backpressure (#83).** `Cadence.Data.Ingress.ReceiveBackpressure.on_full/3` decides and counts:
   - a push-back transport (TCP) pauses: it stops reading and flow control holds the sender. Lossless; only stamps
     beyond the buffer arrive late. Counted as `cadence.telemetry.ingress.reads.paused` (`buffer`: journal | executor).
     The TCP reader already paused, never dropped, on a full journal (`tcp_socket.ex`) and at the executor high

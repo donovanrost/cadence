@@ -248,8 +248,8 @@ def warm_pod(pod, capture=False):
       {{:ok, _}} = Cadence.Control.Missions.ensure_started("{MISSION}")
       for scid <- 1..10 do
         source = "spacecraft_runtime:spacecraft-earendil-" <> String.pad_leading(to_string(scid), 3, "0")
-        partition = %Cadence.Runtime.PartitionKey{{affinity: :source_endpoint, value: source}}
-        {{:ok, _}} = GenServer.call(Cadence.Runtime.MissionRuntime.coordinator_name("{MISSION}"),
+        partition = %Cadence.Data.Runtime.Contracts.PartitionKey{{affinity: :source_endpoint, value: source}}
+        {{:ok, _}} = GenServer.call(Cadence.Data.Runtime.MissionRuntime.coordinator_name("{MISSION}"),
           {{:partition_snapshot, partition}}, 600_000)
       end
       send(sampler, :stop)
@@ -318,11 +318,11 @@ def renew_contacts():
     expression = f'''
       unless System.get_env("CADENCE_CHAOS_LAB") == "true" and
         System.get_env("POD_NAMESPACE") == "{NAMESPACE}", do: raise("Not the lab")
-      contacts = Cadence.Contacts.list_scheduled_contacts("org-reflect-orbital-demo", "{MISSION}")
+      contacts = Cadence.Control.Contacts.list_scheduled_contacts("org-reflect-orbital-demo", "{MISSION}")
         |> Enum.filter(fn c -> c.metadata["fixture"] == "earendil-live-dashboards" and
           c.lifecycle_state in [:scheduled, :realized] end)
       Enum.each(contacts, fn c ->
-        {{:ok, _}} = Cadence.Contacts.cancel_scheduled_contact(
+        {{:ok, _}} = Cadence.Control.Contacts.cancel_scheduled_contact(
           "org-reflect-orbital-demo", "{MISSION}", c.scheduled_contact_id, [])
       end)
       IO.puts("LAB_CONTACT_IDS=" <> Jason.encode!(Enum.map(contacts, &(&1.scheduled_contact_id <> "_run"))))
@@ -614,10 +614,10 @@ def capture_artifacts(directory, since):
         expression = f'''
           {{snapshot, _}} = {script_expression("memory_snapshot.exs")}
           IO.puts("LAB_MEMORY=" <> Jason.encode!(snapshot.()))
-          coordinator = GenServer.whereis(Cadence.Runtime.MissionRuntime.coordinator_name("{MISSION}"))
+          coordinator = GenServer.whereis(Cadence.Data.Runtime.MissionRuntime.coordinator_name("{MISSION}"))
           counts = Map.new(1..10, fn scid ->
             spacecraft = "spacecraft-earendil-" <> String.pad_leading(to_string(scid), 3, "0")
-            values = Cadence.Telemetry.CurrentValueStore.latest_values_for_mission(
+            values = Cadence.Data.Telemetry.CurrentValueStore.latest_values_for_mission(
               "{MISSION}", spacecraft_id: spacecraft)
             {{spacecraft, length(values)}}
           end)

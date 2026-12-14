@@ -1,30 +1,45 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
-  alias Cadence.Dashboards.DocumentCodec
-  alias Cadence.Dashboards.Documents
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.Contacts
+  alias Cadence.Data.Runtime
+  alias Cadence.Management.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.Documents
+  alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
+  alias Cadence.Management.Governance
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Repo
+  alias Cadence.Reads.Dashboards.PublishReadiness
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  alias Cadence.Runtime
   @moduledoc false
 
-  alias Cadence.Accounts.OrganizationMembership
-  alias Cadence.Accounts.OrganizationMembershipRow
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
-  alias Cadence.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
-  alias Cadence.Commanding.{CommandRequest, CommandRequestRow}
-  alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}
-  alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Control.Commanding.CommandQueueEntryRow
+  alias Cadence.Control.Commanding.CommandRequestRow
+  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Dashboards.{Document, Management, Placement, Section, WidgetDef}
-  alias Cadence.Limits.Event, as: LimitEvent
-  alias Cadence.Limits.Store, as: LimitStore
+  alias Cadence.Control.Missions.Reconciler
+  alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
+  alias Cadence.Data.Limits.Store, as: LimitStore
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.SourceHealth
+  alias Cadence.Data.Telemetry.Profiler
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.Management.DataSources
-  alias Cadence.Missions.Mission
-  alias Cadence.Observability
-  alias Cadence.Organizations.Organization
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
+  alias Cadence.Platform.Accounts.OrganizationMembershipRow
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Observability
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Reads.MissionModels.ActiveBasis
-  alias Cadence.Runtime.MissionRuntimeSpec
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.Profiler
 
   @definitions """
   version: "1.0.0"
@@ -166,7 +181,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         display_name: "SRE Observability Demo"
       })
     end)
-    |> Cadence.Organizations.persist_organization()
+    |> Organizations.persist_organization()
   end
 
   defp persist_mission(ids) do
@@ -179,7 +194,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         display_name: "SRE Telemetry Exercise"
       })
     end)
-    |> Cadence.Missions.persist_mission()
+    |> Missions.persist_mission()
   end
 
   defp ensure_browser_access(ids) do
@@ -189,8 +204,8 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         System.get_env("CADENCE_ADMIN_EMAIL")
 
     with email when is_binary(email) <- browser_email,
-         {:ok, user} <- Cadence.Accounts.fetch_user_by_email(email) do
-      case Cadence.Accounts.fetch_user_membership(user.user_id, ids.organization_id) do
+         {:ok, user} <- Accounts.fetch_user_by_email(email) do
+      case Accounts.fetch_user_membership(user.user_id, ids.organization_id) do
         {:ok, _membership} ->
           :ok
 
@@ -214,7 +229,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
 
     membership
     |> OrganizationMembershipRow.changeset()
-    |> Cadence.Repo.insert()
+    |> Repo.insert()
     |> case do
       {:ok, _row} -> :ok
       {:error, reason} -> {:error, reason}
@@ -230,11 +245,11 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         scid: 11
       })
 
-    Cadence.SpacecraftStore.persist_spacecraft(ids.organization_id, spacecraft)
+    SpacecraftStore.persist_spacecraft(ids.organization_id, spacecraft)
   end
 
   defp create_source_endpoint(ids) do
-    Cadence.SourceEndpoints.create_source_endpoint(ids.organization_id, ids.mission_id, %{
+    SourceEndpoints.create_source_endpoint(ids.organization_id, ids.mission_id, %{
       spacecraft_id: ids.spacecraft_id,
       source_ref: "sre-demo/tcp/downlink",
       display_name: "SRE demo telemetry endpoint"
@@ -285,10 +300,10 @@ defmodule Cadence.Dev.SreObservabilityDemo do
       })
 
     with {:ok, persisted_binding_set} <-
-           Cadence.Governance.persist_binding_set(ids.organization_id, binding_set),
+           Governance.persist_binding_set(ids.organization_id, binding_set),
          content_sha256 <- MissionRuntimeSpec.content_sha256(persisted_binding_set),
          {:ok, activation} <-
-           Cadence.Activations.record_binding_set_activation(
+           ActivationGenerations.record_binding_set_activation(
              ids.organization_id,
              ids.mission_id,
              persisted_binding_set.binding_set_id,
@@ -298,7 +313,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
            ),
          {:ok, _mission_control} <- ControlMissions.ensure_started(ids.mission_id),
          {:ok, _generation_applied} <-
-           MissionRuntimeReconciler.apply_generation(
+           Reconciler.apply_generation(
              ids.mission_id,
              activation,
              persisted_binding_set
@@ -343,7 +358,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         ]
       })
 
-    Cadence.Contacts.persist_scheduled_contact(ids.organization_id, scheduled_contact)
+    Contacts.persist_scheduled_contact(ids.organization_id, scheduled_contact)
   end
 
   defp ensure_data_sources do
@@ -607,7 +622,9 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              ids.mission_id,
              document.dashboard_id,
              Document.version(document),
-             published_by: demo_actor()
+             published_by: demo_actor(),
+             publish_readiness:
+               &PublishReadiness.validate(ids.organization_id, ids.mission_id, &1)
            ) do
         {:ok, _version} -> {:cont, :ok}
         {:error, reason} -> {:halt, {:error, {:dashboard_publish_failed, reason}}}
@@ -666,7 +683,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     |> Ecto.Multi.run(:latest_limit_states, fn repo, _changes ->
       LimitStore.persist_latest_states(repo, events)
     end)
-    |> Cadence.Repo.transaction()
+    |> Repo.transaction()
     |> case do
       {:ok, _changes} -> :ok
       {:error, operation, reason, _changes} -> {:error, {operation, reason}}
@@ -730,7 +747,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     Ecto.Multi.new()
     |> Ecto.Multi.insert(:command_request, CommandRequestRow.changeset(request))
     |> Ecto.Multi.insert(:command_queue_entry, CommandQueueEntryRow.changeset(queue_entry))
-    |> Cadence.Repo.transaction()
+    |> Repo.transaction()
     |> case do
       {:ok, _changes} -> :ok
       {:error, operation, reason, _changes} -> {:error, {operation, reason}}
@@ -738,7 +755,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   end
 
   defp persist_source_health_context(ids, observed_at) do
-    Cadence.Control.DataSources.record_health_observation(%{
+    SourceHealth.record_source_health(%{
       organization_id: ids.organization_id,
       mission_id: ids.mission_id,
       logical_source: :telemetry,
@@ -789,7 +806,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
       |> WidgetDef.to_map()
 
     with {:ok, share} <-
-           Management.create_share(
+           Sharing.create_share(
              ids.organization_id,
              ids.mission_id,
              dashboards.overview.dashboard_id,
@@ -798,7 +815,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              expires_in_hours: 24
            ),
          {:ok, snapshot} <-
-           Management.create_snapshot(
+           Sharing.create_snapshot(
              ids.organization_id,
              ids.mission_id,
              dashboards.investigation,
@@ -806,7 +823,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              created_by: demo_actor()
            ),
          {:ok, library_item} <-
-           Management.create_library_item(
+           Library.create_library_item(
              ids.organization_id,
              ids.mission_id,
              %{
@@ -818,7 +835,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              created_by: demo_actor()
            ),
          {:ok, playlist} <-
-           Management.create_playlist(
+           Playlists.create_playlist(
              ids.organization_id,
              ids.mission_id,
              %{
@@ -835,7 +852,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
            ),
          {:ok, artifact} <- DocumentCodec.encode_bundle(dashboards.overview),
          {:ok, deployment} <-
-           Management.record_deployment(
+           Sharing.record_deployment(
              ids.organization_id,
              ids.mission_id,
              dashboards.overview,
@@ -862,7 +879,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
 
     wait_until(
       fn ->
-        case Cadence.Contacts.fetch_realized_contact(
+        case Contacts.fetch_realized_contact(
                ids.organization_id,
                ids.mission_id,
                realized_contact_id
@@ -1038,21 +1055,21 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     # references in the shared Postgres compatibility stores so both nodes see
     # the same current values with valid packet/evidence provenance.
     Application.put_env(
-      :cadence,
+      :cadence_data,
       :ingress_archive,
-      module: Cadence.IngressArchive.Postgres
+      module: Cadence.Data.IngressArchive.Postgres
     )
 
     Application.put_env(
-      :cadence,
+      :cadence_data,
       :protocol_record_archive,
-      module: Cadence.Protocol.RecordArchive.Postgres
+      module: Cadence.Data.Protocol.RecordArchive.Postgres
     )
 
     Application.put_env(
-      :cadence,
+      :cadence_data,
       :telemetry_current_value_store,
-      module: Cadence.Telemetry.CurrentValueStore.Postgres
+      module: Cadence.Data.Telemetry.CurrentValueStore.Postgres
     )
   end
 end

@@ -6,18 +6,21 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
-  alias Cadence.Dashboards.ResolutionContext
-  alias Cadence.Dashboards.Sources.Telemetry
-  alias Cadence.DataSources.{DataBinding, DataSource}
-  alias Cadence.Ingress.RawEvidence
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.TestSupport.TelemetryStub
+
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.Protocol.Contracts.{Origin, PacketRecord}
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
+  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
+  alias Cadence.Data.Telemetry.HistoryStore
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.DataSources
-  alias Cadence.Protocol.{Origin, PacketRecord}
-  alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.ConsoleSample
-  alias Cadence.Repo
-  alias Cadence.Telemetry.{HistoryStore, PhysicalSampleQuery}
+  alias Cadence.Reads.Dashboards.ResolutionContext
+  alias Cadence.Reads.Dashboards.Sources.Telemetry
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures
 
@@ -269,12 +272,13 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
           source_watermark_events?: false,
           source_health_events?: false,
           source_opts: %{
-            telemetry: [
-              history_store_policy: policy,
-              latest_fun: fn _, _, _, _ -> c.sample end,
-              history_fun: fn _, _, _, _ -> {:ok, [c.sample]} end,
-              watermark_fun: fn _, _, _, _ -> nil end
-            ]
+            telemetry:
+              TelemetryStub.source_opts(
+                history_store_policy: policy,
+                latest_fun: fn _, _, _, _ -> c.sample end,
+                history_fun: fn _, _, _, _ -> {:ok, [c.sample]} end,
+                watermark_fun: fn _, _, _, _ -> nil end
+              )
           }
         ]
       )

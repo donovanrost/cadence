@@ -7,12 +7,9 @@ case System.get_env("CADENCE_TEST_PLANE") do
   plane when plane in [nil, ""] ->
     {:ok, _started_apps} = Application.ensure_all_started(:cadence)
 
-    Ecto.Adapters.SQL.Sandbox.mode(Cadence.Repo, :manual)
+    Ecto.Adapters.SQL.Sandbox.mode(Cadence.Platform.Repo, :manual)
 
-  plane ->
+  _plane ->
     {:ok, _started_apps} = Application.ensure_all_started(:telemetry)
-
-    if plane in ["data", "projections"] do
-      {:ok, _started_apps} = Application.ensure_all_started(:opentelemetry)
-    end
+    {:ok, _started_apps} = Application.ensure_all_started(:opentelemetry)
 end

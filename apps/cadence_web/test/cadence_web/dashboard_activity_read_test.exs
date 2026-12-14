@@ -4,13 +4,14 @@ defmodule CadenceWeb.DashboardActivityReadTest do
   test when L8b deleted the page; the console's D17 reads it (`console/dashboard_settings_api_test`).
   """
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Auth.Scope
-  alias Cadence.Dashboards.{CurrentVersions, DocumentCodec, Documents}
+  alias Cadence.Management.Dashboards.{CurrentVersions, DocumentCodec, Documents}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Dashboards.Activity
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 
@@ -59,7 +60,9 @@ defmodule CadenceWeb.DashboardActivityReadTest do
                c.document.dashboard_id,
                1,
                expected_version: 1,
-               published_by: c.user.user_id
+               published_by: c.user.user_id,
+               publish_readiness:
+                 DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
              )
 
     {:ok, published} = read(c)
@@ -86,7 +89,8 @@ defmodule CadenceWeb.DashboardActivityReadTest do
         c.document.dashboard_id,
         %{c.document | name: "Different"},
         expected_version: 1,
-        created_by: c.user.user_id
+        created_by: c.user.user_id,
+        publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
       )
 
     assert {:ok, _} = restore(c, 1)
@@ -183,7 +187,8 @@ defmodule CadenceWeb.DashboardActivityReadTest do
       c.document.dashboard_id,
       version,
       expected_version: expected,
-      created_by: c.user.user_id
+      created_by: c.user.user_id,
+      publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
     )
   end
 

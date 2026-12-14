@@ -6,16 +6,21 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
 
   import Cadence.ReadyProviderFixtures
 
-  alias Cadence.Auth.{Scope, ServiceIdentity}
-  alias Cadence.Comms.{Transport, TransportStore}
-  alias Cadence.Contacts.ProviderReservations
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Control.Providers, as: ControlProviders
+  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.DeliveryCredentialFixtures
-  alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
-  alias Cadence.GroundNetworks.{ProviderAudit, ProviderError}
-  alias Cadence.Management.Transports
+  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.Management.Comms.Transports
+  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.Contacts
+  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.ProviderAudit
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
   alias Cadence.TestSupport.FakeProviderClient
   alias CadenceWeb.TestFixtures
 
@@ -134,7 +139,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     first_expiry = DateTime.utc_now() |> DateTime.add(30, :minute) |> DateTime.truncate(:second)
 
     Repo.query!(
-      "UPDATE provider_delivery_certificate_generations SET expires_at = $1 WHERE fingerprint = $2",
+      "UPDATE management.provider_delivery_certificate_generations SET expires_at = $1 WHERE fingerprint = $2",
       [DateTime.to_naive(first_expiry), first]
     )
 
@@ -308,7 +313,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
 
     assert %{rows: [["revoked"], ["revoked"]]} =
              Repo.query!(
-               "SELECT state FROM provider_delivery_certificate_generations WHERE fingerprint IN ($1, $2)",
+               "SELECT state FROM management.provider_delivery_certificate_generations WHERE fingerprint IN ($1, $2)",
                [first, second]
              )
 
@@ -395,7 +400,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     assert c.member |> TestFixtures.member_conn() |> post(path, params) |> json_response(403)
 
     assert {:ok, %{api_token: token}} =
-             Cadence.Auth.issue_service_identity(
+             Auth.issue_service_identity(
                ServiceIdentity.new(%{
                  organization_id: c.scope.organization_id,
                  mission_id: c.mission_id,
@@ -469,19 +474,19 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     do: c.base <> "/#{provider.provider_id}/delivery-credentials/#{binding}"
 
   defp delivery_issuer! do
-    previous = Application.get_env(:cadence, :provider_delivery_issuer)
+    previous = Application.get_env(:cadence_management, :provider_delivery_issuer)
 
     Application.put_env(
-      :cadence,
+      :cadence_management,
       :provider_delivery_issuer,
       DeliveryCredentialFixtures.issuer_options()
     )
 
     on_exit(fn ->
       if previous do
-        Application.put_env(:cadence, :provider_delivery_issuer, previous)
+        Application.put_env(:cadence_management, :provider_delivery_issuer, previous)
       else
-        Application.delete_env(:cadence, :provider_delivery_issuer)
+        Application.delete_env(:cadence_management, :provider_delivery_issuer)
       end
     end)
   end
@@ -537,14 +542,14 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   test "a policy without a mode lists as approval_required, never null", c do
     id = create!(c)["id"]
 
-    Cadence.Repo.query!(
-      "UPDATE mission_providers SET delivery_policy_document = delivery_policy_document #- '{value,mode}' WHERE provider_id = $1",
+    Repo.query!(
+      "UPDATE management.mission_providers SET delivery_policy_document = delivery_policy_document #- '{value,mode}' WHERE provider_id = $1",
       [id]
     )
 
     assert %{rows: [[nil]]} =
-             Cadence.Repo.query!(
-               "SELECT delivery_policy_document #> '{value,mode}' FROM mission_providers WHERE provider_id = $1",
+             Repo.query!(
+               "SELECT delivery_policy_document #> '{value,mode}' FROM management.mission_providers WHERE provider_id = $1",
                [id]
              )
 
@@ -555,8 +560,8 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   test "a direct binding (no account grant) lists account: null and grant: null", c do
     id = create!(c)["id"]
 
-    Cadence.Repo.query!(
-      "UPDATE mission_providers SET provider_account_id = NULL, provider_account_version = NULL, provider_account_grant_id = NULL, provider_account_grant_version = NULL WHERE provider_id = $1",
+    Repo.query!(
+      "UPDATE management.mission_providers SET provider_account_id = NULL, provider_account_version = NULL, provider_account_grant_id = NULL, provider_account_grant_version = NULL WHERE provider_id = $1",
       [id]
     )
 
@@ -710,7 +715,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     {:ok, transport} = TransportStore.fetch_transport(org, mission, transport_id)
 
     {:ok, profile} =
-      Cadence.Contacts.fetch_provider_profile(
+      Contacts.fetch_provider_profile(
         org,
         mission,
         transport.materialized_provider_profile_id

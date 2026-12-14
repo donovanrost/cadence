@@ -2,14 +2,14 @@ import Config
 
 if config_env() == :dev do
   if directory = System.get_env("CADENCE_DEV_DELIVERY_TLS_DIRECTORY") do
-    backend = {Cadence.Secrets.DevelopmentDeliveryTLS, :resolve}
+    backend = {Cadence.Platform.Secrets.DevelopmentDeliveryTLS, :resolve}
 
-    config :cadence, :provider_delivery_listener,
+    config :cadence_platform, :provider_delivery_listener,
       secret_reference: "dev-delivery-listener",
       secret_backend: backend,
       development_directory: directory
 
-    config :cadence, :provider_delivery_issuer,
+    config :cadence_management, :provider_delivery_issuer,
       issuer_reference: "dev-delivery-issuer",
       secret_backend: backend,
       development_directory: directory
@@ -20,9 +20,9 @@ config :cadence_web, :drain_file, System.get_env("CADENCE_DRAIN_FILE")
 
 case System.get_env("CADENCE_STORAGE_PATH") do
   path when is_binary(path) and path != "" ->
-    config :cadence, :ingress_archive, base_path: Path.join(path, "ingress_archive")
+    config :cadence_data, :ingress_archive, base_path: Path.join(path, "ingress_archive")
 
-    config :cadence, :protocol_record_archive,
+    config :cadence_data, :protocol_record_archive,
       base_path: Path.join(path, "protocol_record_archive")
 
   _unset ->
@@ -30,7 +30,7 @@ case System.get_env("CADENCE_STORAGE_PATH") do
 end
 
 if config_env() == :dev do
-  config :cadence, Cadence.Repo,
+  config :cadence_platform, Cadence.Platform.Repo,
     pool_size: String.to_integer(System.get_env("POOL_SIZE", "10")),
     queue_target: String.to_integer(System.get_env("DB_QUEUE_TARGET_MS", "50"))
 end
@@ -41,7 +41,7 @@ end
 if config_env() == :prod do
   case System.get_env("CADENCE_OPPORTUNITY_CAPABILITY_SECRET") do
     secret when is_binary(secret) and byte_size(secret) >= 32 ->
-      config :cadence, :opportunity_capability_secret, secret
+      config :cadence_management, :opportunity_capability_secret, secret
 
     _missing_or_short ->
       raise "CADENCE_OPPORTUNITY_CAPABILITY_SECRET must be set to at least 32 bytes in production"
@@ -55,7 +55,7 @@ end
 # check off.
 case System.get_env("CADENCE_PROVIDER_OUTBOUND_ALLOW") do
   ranges when is_binary(ranges) and ranges != "" ->
-    config :cadence, :provider_outbound,
+    config :cadence_control, :provider_outbound,
       allow: ranges |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
 
   _unset ->
@@ -67,7 +67,7 @@ end
 # each organization may also use its own CADENCE_TENANT_<ORG>_ prefix.
 case System.get_env("CADENCE_ENV_CREDENTIALS_ALLOW") do
   names when is_binary(names) and names != "" ->
-    config :cadence, :env_credentials,
+    config :cadence_platform, :env_credentials,
       allow: names |> String.split(",", trim: true) |> Enum.map(&String.trim/1),
       allow_prefixes: []
 
@@ -116,7 +116,7 @@ if config_env() == :prod or (is_binary(journal_path) and journal_path != "") or
       invalid -> raise "invalid CADENCE_INGRESS_JOURNAL_DURABILITY: #{inspect(invalid)}"
     end
 
-  config :cadence, :ingress_journal,
+  config :cadence_data, :ingress_journal,
     enabled?: enabled?,
     base_path: journal_path || "/var/lib/cadence/ingress_journal",
     max_bytes: parse_positive_integer.("CADENCE_INGRESS_JOURNAL_MAX_BYTES", 8_589_934_592),
@@ -166,7 +166,7 @@ if config_env() != :test and is_binary(metrics_endpoint) do
       System.get_env("OTEL_EXPORTER_OTLP_HEADERS") ||
       ""
 
-  config :cadence, :otel_metrics,
+  config :cadence_platform, :otel_metrics,
     enabled: true,
     endpoint: metrics_endpoint,
     headers: parse_headers.(headers),
@@ -216,7 +216,7 @@ if config_env() != :test and is_binary(logs_endpoint) do
       System.get_env("OTEL_EXPORTER_OTLP_HEADERS") ||
       ""
 
-  config :cadence, :otel_logs,
+  config :cadence_platform, :otel_logs,
     enabled: true,
     endpoint: logs_endpoint,
     headers: parse_headers.(headers),
@@ -232,11 +232,11 @@ admin_password = System.get_env("CADENCE_ADMIN_PASSWORD")
 
 case {admin_email, admin_password} do
   {nil, nil} ->
-    config :cadence, :environment_admin, enabled: false
+    config :cadence_platform, :environment_admin, enabled: false
 
   {email, password}
   when is_binary(email) and email != "" and is_binary(password) and password != "" ->
-    config :cadence, :environment_admin,
+    config :cadence_platform, :environment_admin,
       enabled: true,
       email: email,
       display_name: System.get_env("CADENCE_ADMIN_DISPLAY_NAME", "Cadence Administrator"),
@@ -248,8 +248,8 @@ end
 
 case System.get_env("CADENCE_TELEMETRY_CURRENT_VALUE_STORE", "ets") |> String.downcase() do
   "postgres" ->
-    config :cadence, :telemetry_current_value_store,
-      module: Cadence.Telemetry.CurrentValueStore.Postgres
+    config :cadence_data, :telemetry_current_value_store,
+      module: Cadence.Data.Telemetry.CurrentValueStore.Postgres
 
   _other ->
     :ok
@@ -263,12 +263,12 @@ case System.get_env("CADENCE_DATA_SOURCE_CREDENTIAL_ENV_PROFILES") ||
   encoded_profiles ->
     case Jason.decode(encoded_profiles) do
       {:ok, profiles} when is_map(profiles) ->
-        config :cadence,
+        config :cadence_platform,
                :data_source_credentials,
                material_resolver:
-                 {Cadence.Management.DataSources.Credentials.SecretMaterialResolver, :resolve},
+                 {Cadence.Management.DataSourceCredentials.SecretMaterialResolver, :resolve},
                secret_backend:
-                 {Cadence.Management.DataSources.Credentials.EnvSecretBackend, :fetch_material},
+                 {Cadence.Management.DataSourceCredentials.EnvSecretBackend, :fetch_material},
                env_material_profiles: profiles
 
       {:ok, _other} ->
@@ -288,14 +288,14 @@ if config_env() == :prod do
     System.get_env("DATABASE_URL") ||
       raise """
       environment variable DATABASE_URL is missing.
-      Expected a PostgreSQL connection URL for Cadence.Repo.
+      Expected a PostgreSQL connection URL for Cadence.Platform.Repo.
       """
 
   pool_size =
     System.get_env("POOL_SIZE", "10")
     |> String.to_integer()
 
-  config :cadence, Cadence.Repo,
+  config :cadence_platform, Cadence.Platform.Repo,
     url: database_url,
     pool_size: pool_size
 
@@ -323,19 +323,13 @@ if config_env() == :prod do
     server: true
 end
 
-# #50: test values that change between runs (the partition, the OS pid) are runtime config, so the
-# compile-time config stays stable and switching MIX_TEST_PARTITION doesn't recompile everything.
-# The same block is in each project's runtime.exs (root, cadence, cadence_web, cadence_simulator),
-# because each project reads only its own.
+# #50: the test database and the per-run test values are shared by every project (S0 design 2.4).
 if config_env() == :test do
-  partition = System.get_env("MIX_TEST_PARTITION", "")
-
-  config :cadence, Cadence.Repo, database: "cadence_test#{partition}"
-
-  config :cadence, :ingress_journal,
-    base_path:
-      Path.join(
-        System.tmp_dir!(),
-        "cadence-ingress-journal-test-#{System.pid()}-#{System.get_env("MIX_TEST_PARTITION", "0")}"
-      )
+  # runtime.exs cannot import_config: read the shared file and apply what it sets.
+  for {app, opts} <-
+        Config.Reader.read!(Path.expand("../../../config/test_partition.exs", __DIR__),
+          env: :test
+        ) do
+    config app, opts
+  end
 end

@@ -6,15 +6,16 @@ defmodule CadenceWeb.Console.PassController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Auth.Policy
-  alias Cadence.ContactPlanning.RepairChain
-  alias Cadence.Contacts.{ProviderChangeAttention, ScheduleCommands}
-  alias Cadence.Control.{Contacts, UplinkReadiness}
-  alias Cadence.GroundNetworks.MissionProviders
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Control.ContactPlanning
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.UplinkReadiness
+  alias Cadence.Management.Providers
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.ActionQueue.AttentionItems
   alias Cadence.Reads.{Attention, PassContactFields, Passes, PassUplink}
+  alias Cadence.Reads.ProviderChangeAttention
   alias CadenceWeb.Console.{PassJSON, PassListParams, Problem, WindowPageParams, WindowParams}
 
   @max_span_s 7 * 86_400
@@ -93,7 +94,7 @@ defmodule CadenceWeb.Console.PassController do
   # id and name null, never an email. Runs after with_releasable, which compares the booker's id.
   defp with_bookers(%{passes: passes} = result, organization_id) do
     people =
-      MemberNames.members(
+      Accounts.member_names(
         organization_id,
         for(%{off_plan: %{booked_by: %{id: id}}} <- passes, is_binary(id), do: id)
       )
@@ -158,7 +159,7 @@ defmodule CadenceWeb.Console.PassController do
          {:ok, expected} <- expected_revision(params["expected_provider_revision"]),
          {:ok, reservation} <- reservation(conn, id),
          :ok <-
-           MissionProviders.check_not_archived(
+           Providers.check_not_archived(
              org_id(conn),
              mission_id(conn),
              reservation.provider_id
@@ -166,9 +167,14 @@ defmodule CadenceWeb.Console.PassController do
          :ok <- releasable(reservation),
          :ok <- same_revision(reservation, expected),
          {:ok, _booking} <-
-           ScheduleCommands.execute(conn.assigns.current_scope, mission_id(conn), "cancel", %{
-             "reservation_evidence" => evidence(conn, reservation)
-           }) do
+           Contacts.execute_schedule_command(
+             conn.assigns.current_scope,
+             mission_id(conn),
+             "cancel",
+             %{
+               "reservation_evidence" => evidence(conn, reservation)
+             }
+           ) do
       show(conn, %{"id" => id})
     else
       {:error, reason} -> release_problem(conn, reason)
@@ -361,7 +367,7 @@ defmodule CadenceWeb.Console.PassController do
   # qa #30: a lost booking that an applied repair replaced says by which plan and booking.
   defp with_replacements(conn, %{passes: passes} = result) do
     replaced =
-      RepairChain.replacements_for(
+      ContactPlanning.repair_replacements(
         org_id(conn),
         mission_id(conn),
         for(%{plan: %{id: plan_id}, ended_by: %{}} <- passes, do: plan_id)

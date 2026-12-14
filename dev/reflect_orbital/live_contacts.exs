@@ -1,18 +1,17 @@
 defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
   @moduledoc "Continuous local downlinks for Earendil demos and scale runs."
-  alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.MissionRuntime
+  alias Cadence.Data.Semantics.Terms
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.Runtime
-  alias Cadence.Runtime.MissionRuntime
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
 
   def run(duration_seconds, scids \\ Enum.to_list(1..10), opts \\ [])
       when duration_seconds in 60..28_800 do
     # Safe ETF recovery requires the persisted semantic types' atoms to exist.
-    :ok =
-      :cadence
-      |> Application.spec(:modules)
-      |> Enum.filter(&String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.SemanticRuntime"))
-      |> Code.ensure_all_loaded()
+    :ok = Terms.load_semantic_modules()
 
     now = DateTime.utc_now()
 
@@ -47,7 +46,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
 
       # Recover the decoder before the short path-snapshot call. A coordinator
       # replaying saved telemetry cannot answer that call within five seconds.
-      partition = %Cadence.Runtime.PartitionKey{
+      partition = %Cadence.Data.Runtime.Contracts.PartitionKey{
         affinity: :source_endpoint,
         value: "spacecraft_runtime:#{craft.spacecraft_id}"
       }
@@ -84,12 +83,12 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
 
   def stop_scale_run(scale_id) do
     F.organization_id()
-    |> Cadence.Contacts.list_scheduled_contacts(F.mission_id())
+    |> Contacts.list_scheduled_contacts(F.mission_id())
     |> Enum.filter(&(&1.metadata["scale_run_id"] == scale_id))
     |> Enum.flat_map(fn contact ->
       id = contact.scheduled_contact_id
 
-      case Cadence.Contacts.cancel_scheduled_contact(F.organization_id(), F.mission_id(), id, []) do
+      case Contacts.cancel_scheduled_contact(F.organization_id(), F.mission_id(), id, []) do
         {:ok, _contact} -> []
         {:error, reason} -> [{id, reason}]
       end
@@ -98,7 +97,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
 
   defp existing_rehearsal_contacts(now) do
     F.organization_id()
-    |> Cadence.Contacts.list_scheduled_contacts(F.mission_id())
+    |> Contacts.list_scheduled_contacts(F.mission_id())
     |> Enum.filter(fn contact ->
       contact.metadata["fixture"] == "earendil-live-dashboards" and
         contact.lifecycle_state in [:scheduled, :realized] and
@@ -169,14 +168,14 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
         ]
       })
 
-    case Cadence.Contacts.persist_scheduled_contact(F.organization_id(), contact) do
+    case Contacts.persist_scheduled_contact(F.organization_id(), contact) do
       {:ok, saved} -> saved
       error -> raise "Contact #{id} failed: #{inspect(error)}"
     end
   end
 
   defp await_active(contact, attempts) when attempts > 0 do
-    case Cadence.Contacts.fetch_realized_contact(
+    case Contacts.fetch_realized_contact(
            F.organization_id(),
            F.mission_id(),
            contact.scheduled_contact_id <> "_run"

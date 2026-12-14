@@ -7,19 +7,19 @@ defmodule CadenceWeb.Console.ServiceIdentityController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Administration.ServiceIdentityAdministration, as: Identities
+  alias Cadence.Platform.Administration
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def create(conn, %{"organization_id" => organization_id} = params) do
     conn.assigns.current_scope
-    |> Identities.create(organization_id, params)
+    |> Administration.create_service_identity(organization_id, params)
     |> refusal(:create)
     |> respond(conn, :created)
   end
 
   def rotate(conn, %{"organization_id" => organization_id, "service_identity_id" => id}) do
     conn.assigns.current_scope
-    |> Identities.rotate(organization_id, id)
+    |> Administration.rotate_service_identity(organization_id, id)
     |> refusal(:rotate)
     |> respond(conn, :ok)
   end
@@ -29,14 +29,19 @@ defmodule CadenceWeb.Console.ServiceIdentityController do
         conn,
         %{"organization_id" => organization_id, "service_identity_id" => id} = params
       ) do
-    case Identities.record_accountable(conn.assigns.current_scope, organization_id, id, params) do
+    case Administration.record_service_identity_accountable(
+           conn.assigns.current_scope,
+           organization_id,
+           id,
+           params
+         ) do
       :ok -> send_resp(conn, :no_content, "")
       error -> respond(error, conn, :ok)
     end
   end
 
   def revoke(conn, %{"organization_id" => organization_id, "service_identity_id" => id}) do
-    case Identities.revoke(conn.assigns.current_scope, organization_id, id) do
+    case Administration.revoke_service_identity(conn.assigns.current_scope, organization_id, id) do
       :ok -> send_resp(conn, :no_content, "")
       error -> error |> refusal(:revoke) |> respond(conn, :ok)
     end

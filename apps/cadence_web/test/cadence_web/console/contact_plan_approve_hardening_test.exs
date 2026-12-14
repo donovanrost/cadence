@@ -10,12 +10,13 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.OrganizationMembershipRow
-  alias Cadence.Auth.Scope
-  alias Cadence.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanOperations}
-  alias Cadence.Control.Scheduling
+  alias Cadence.Control.ContactPlanning
+  alias Cadence.Control.ContactPlanning.Store.PlanOperationRow
+  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
+  alias Cadence.Platform.Accounts.OrganizationMembershipRow
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
   alias CadenceWeb.Console.SchedulingRunner
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 
@@ -89,7 +90,12 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
       params = %{operation_id: "op-approve", expected_version: 1}
 
       assert {:ok, {:approved, _answer, 1, _sha}} =
-               Scheduling.approve_plan(admin_scope(c), c.mission.mission_id, c.plan_id, params)
+               ContactPlanning.approve_plan(
+                 admin_scope(c),
+                 c.mission.mission_id,
+                 c.plan_id,
+                 params
+               )
 
       # From inside the approve's transaction the publish was only scheduled (1 s later); after the
       # commit it goes straight out.
@@ -97,7 +103,12 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
       settle()
 
       assert {:ok, {:replayed, _answer}} =
-               Scheduling.approve_plan(admin_scope(c), c.mission.mission_id, c.plan_id, params)
+               ContactPlanning.approve_plan(
+                 admin_scope(c),
+                 c.mission.mission_id,
+                 c.plan_id,
+                 params
+               )
 
       refute_receive {:contact_plans_changed, _, _}, 1_500
     end
@@ -163,7 +174,7 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
     do: ContactPlanApprovals.list(c.org.organization_id, c.mission.mission_id, c.plan_id)
 
   defp operations(c, operation_id) do
-    PlanOperations
+    PlanOperationRow
     |> where(
       [o],
       o.organization_id == ^c.org.organization_id and o.operation_id == ^operation_id

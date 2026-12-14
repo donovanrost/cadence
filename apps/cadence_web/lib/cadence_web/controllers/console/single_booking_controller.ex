@@ -3,14 +3,14 @@ defmodule CadenceWeb.Console.SingleBookingController do
   §11 L15 single bookings (fe-ops' docs/apogee/plans/single-bookings.md; contract contacts.md
   §Book a pass): search one spacecraft's offers across its ready routes, and book one outside any
   plan. Release is the passes read's `POST /passes/:id/release` (the booker, else
-  manage_missions). `Cadence.Contacts.SingleBookings` does the work; route keys and evidence stay
+  manage_missions). `Cadence.Control.Contacts.SingleBookings` does the work; route keys and evidence stay
   inside the signed token.
   """
 
   use CadenceWeb, :controller
 
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Contacts.SingleBookings
+  alias Cadence.Control.Contacts
+  alias Cadence.Platform.Accounts
   alias Cadence.Reads.{Passes, PassGeometry, PassListenerOverlap}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -18,7 +18,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
     # U58 (b), #361: each offer's listener overlap, named by the read.
     opts = [listener_overlap: &PassListenerOverlap.for_offers/3]
 
-    case SingleBookings.search(
+    case Contacts.search_single_bookings(
            scope(conn),
            mission_id(conn),
            Map.drop(params, ["mission_id"]),
@@ -41,7 +41,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
 
   # A16b: the route picker's options and the search limits.
   def routes(conn, params) do
-    case SingleBookings.routes(scope(conn), mission_id(conn), params["spacecraft_id"]) do
+    case Contacts.single_booking_routes(scope(conn), mission_id(conn), params["spacecraft_id"]) do
       {:ok, result} -> json(conn, %{data: ConfigJSON.encode(result)})
       {:error, reason} -> error(conn, reason)
     end
@@ -49,7 +49,11 @@ defmodule CadenceWeb.Console.SingleBookingController do
 
   # Idempotent per booker and token: a retry returns the booking already asked for.
   def create(conn, params) do
-    case SingleBookings.reserve(scope(conn), mission_id(conn), Map.take(params, ~w(token note))) do
+    case Contacts.reserve_single_booking(
+           scope(conn),
+           mission_id(conn),
+           Map.take(params, ~w(token note))
+         ) do
       {:ok, booking} ->
         json(conn, %{data: ConfigJSON.encode(Map.put(booking, :pass, pass(conn, booking)))})
 
@@ -83,7 +87,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
   # #146 (#468): the booker is named, and keeps their id, only as an active member of the
   # mission's organization (a platform admin acting in admin mode isn't); never by email.
   defp named(%{booked_by: %{id: id} = by} = off_plan, organization_id) when is_binary(id) do
-    case MemberNames.members(organization_id, [id]) do
+    case Accounts.member_names(organization_id, [id]) do
       %{^id => name} -> %{off_plan | booked_by: %{by | name: name}}
       _not_a_member -> %{off_plan | booked_by: %{by | id: nil, name: nil}}
     end

@@ -6,10 +6,7 @@ unless System.get_env("CADENCE_CHAOS_LAB") == "true" and
          System.get_env("POD_NAMESPACE") == "cadence-chaos",
        do: raise("Not the lab")
 
-:cadence
-|> Application.spec(:modules)
-|> Enum.filter(&String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.SemanticRuntime"))
-|> Code.ensure_all_loaded()
+:ok = Cadence.Data.Semantics.Terms.load_semantic_modules()
 
 query =
   Cadence.SemanticRuntime.CommitRow
@@ -27,10 +24,10 @@ query =
   })
 
 {:ok, audit} =
-  Cadence.Repo.transaction(
+  Cadence.Platform.Repo.transaction(
     fn ->
       query
-      |> Cadence.Repo.stream(max_rows: 10)
+      |> Cadence.Platform.Repo.stream(max_rows: 10)
       |> Enum.reduce(%{last: %{}, commits: 0, regressions: 0, examples: []}, fn row, acc ->
         state = :erlang.binary_to_term(row.state, [:safe])
         key = {row.partition, row.basis}

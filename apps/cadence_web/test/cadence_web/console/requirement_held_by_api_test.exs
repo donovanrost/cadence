@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.RequirementHeldByAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
-  alias Cadence.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.ContactPlanOverview
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 

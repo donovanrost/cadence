@@ -72,7 +72,7 @@ The current shape also has transitional limitations:
 - service identity and service credential lifecycle are coupled one-to-one;
 - service API tokens have no modeled expiration, audience, rotation lineage, or
   last-used state; and
-- `Cadence.Auth.authenticate_api_token/2` accepts either a service API token or
+- `Cadence.Platform.Auth.authenticate_api_token/2` accepts either a service API token or
   a human browser-session token through the same bearer-token entry point.
 
 That last behavior creates token-type confusion: a secret issued for browser

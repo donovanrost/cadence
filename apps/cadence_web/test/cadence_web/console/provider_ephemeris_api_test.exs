@@ -7,9 +7,8 @@ defmodule CadenceWeb.Console.ProviderEphemerisAPITest do
   use CadenceWeb.ConnCase, async: false
 
   import Cadence.EphemerisUploadFixtures
-
-  alias Cadence.GroundNetworks
-  alias Cadence.GroundNetworks.ProviderError
+  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.Management.Providers
   alias Cadence.Reads.ProviderEphemerisAttention
   alias CadenceWeb.Console.MissionChannel
   alias CadenceWeb.TestFixtures
@@ -113,7 +112,11 @@ defmodule CadenceWeb.Console.ProviderEphemerisAPITest do
     assert [_item] = ProviderEphemerisAttention.items(c.org, c.mission)
 
     {:ok, _archived} =
-      GroundNetworks.archive_provider(c.org, c.mission, c.provider.provider_id)
+      Providers.archive_provider(
+        c.org,
+        c.mission,
+        c.provider.provider_id
+      )
 
     assert ProviderEphemerisAttention.items(c.org, c.mission) == []
 

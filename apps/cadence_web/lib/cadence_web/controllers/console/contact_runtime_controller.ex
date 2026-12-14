@@ -3,8 +3,8 @@ defmodule CadenceWeb.Console.ContactRuntimeController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Auth.Policy
-  alias Cadence.Runtime
+  alias Cadence.Data.Runtime
+  alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{ContactRuntimeJSON, Problem}
 
   def runtime(conn, %{"realized_contact_id" => contact_id}) do

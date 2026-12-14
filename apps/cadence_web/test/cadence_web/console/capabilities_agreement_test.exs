@@ -5,11 +5,12 @@ defmodule CadenceWeb.Console.CapabilitiesAgreementTest do
   """
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Accounts
-  alias Cadence.Administration.OrganizationPeople
-  alias Cadence.Auth.{Policy, Scope}
-  alias Cadence.Control.Commanding.GroupAbort
-  alias Cadence.Management.Commanding.ReviewAccess
+  alias Cadence.Control.CommandGroups.GroupAbort
+  alias Cadence.Management.Commanding
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Administration.OrganizationPeople
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias CadenceWeb.Console.Capabilities
   alias CadenceWeb.TestFixtures
 
@@ -47,7 +48,7 @@ defmodule CadenceWeb.Console.CapabilitiesAgreementTest do
   # What the enforcing functions decide for this scope.
   defp enforced(scope, c) do
     commanding =
-      case ReviewAccess.authorize(scope, c.mission.mission_id) do
+      case Commanding.authorize(scope, c.mission.mission_id) do
         {:ok, _scope, _mission} -> ["command.request", "command.approve"]
         {:error, _} -> []
       end

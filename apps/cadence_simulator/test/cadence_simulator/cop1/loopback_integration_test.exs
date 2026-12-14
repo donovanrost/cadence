@@ -3,15 +3,25 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
 
   @moduletag :integration
 
-  alias Cadence.Jobs.Runner, as: JobRunner
-  alias Cadence.Runtime
+  alias Cadence.Control.Commanding.Release
+  alias Cadence.TestSupport.MissionModelBuilders
 
-  alias Cadence.Catalog.Artifact
-  alias Cadence.Commanding.CommandRequest
-  alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, TransportBinding}
+  alias Cadence.Control.Commanding
+  alias Cadence.Control.Contacts
+  alias Cadence.Data.Runtime
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
+
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Management.Catalog.Contracts.Artifact
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.RootComposition
   alias Cadence.SessionTestSupport
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias CadenceSimulator.COP1.LoopbackPeer
 
   @organization_id "org-sim-cop1"
@@ -128,7 +138,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
         mission_id: @mission_id,
         source_endpoint_ref: source_endpoint.source_endpoint_id,
         mission_model_revision_id: command_model.revision_id,
-        command_id: Cadence.MissionModelFixtures.command_id!(command_model, "TRANSMIT_BURST"),
+        command_id: MissionModelBuilders.command_id!(command_model, "TRANSMIT_BURST"),
         requested_by: %{"user_id" => "requester-loopback"}
       })
 
@@ -145,7 +155,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
              )
 
     assert {:ok, %{release_attempt: release_attempt, command_request: released_request}} =
-             Cadence.Commanding.release_command_queue_entry(
+             Release.release_command_queue_entry(
                @organization_id,
                @mission_id,
                queue_entry.command_queue_entry_id,
@@ -157,7 +167,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     assert release_attempt.verification_state in [:pending, :satisfied]
 
     assert_eventually(fn ->
-      case Cadence.Commanding.fetch_command_request(
+      case Commanding.fetch_command_request(
              @organization_id,
              @mission_id,
              released_request.command_request_id
@@ -168,7 +178,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     end)
 
     assert_eventually(fn ->
-      case Cadence.Commanding.fetch_command_release_attempt(
+      case Commanding.fetch_command_release_attempt(
              @organization_id,
              @mission_id,
              release_attempt.command_release_attempt_id
@@ -196,7 +206,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{
@@ -252,10 +262,10 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       })
 
     assert {:ok, persisted_artifact} =
-             Cadence.Catalog.persist_artifact(@organization_id, artifact)
+             Catalog.persist_artifact(@organization_id, artifact)
 
     assert {:ok, queued_run} =
-             Cadence.Catalog.start_import_run(
+             Catalog.start_import_run(
                @organization_id,
                @mission_id,
                persisted_artifact.artifact_id,
@@ -264,15 +274,18 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
              )
 
     assert {:ok, queued_job} =
-             Cadence.Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
+             Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
-    assert {:ok, completed_job} = JobRunner.run_job(queued_job.job_id)
+
+    assert {:ok, completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =
-             Cadence.Catalog.fetch_import_run(
+             Catalog.fetch_import_run(
                @organization_id,
                @mission_id,
                queued_run.import_run_id
@@ -320,10 +333,10 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Cadence.Contacts.persist_realized_contact(@organization_id, realized_contact)
+             Contacts.persist_realized_contact(@organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Cadence.Contacts.start_realized_contact(
+             Contacts.start_realized_contact(
                @organization_id,
                @mission_id,
                realized_contact.realized_contact_id

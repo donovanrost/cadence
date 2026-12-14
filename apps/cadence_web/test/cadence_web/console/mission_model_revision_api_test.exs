@@ -6,7 +6,9 @@ defmodule CadenceWeb.Console.MissionModelRevisionAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.Catalog
   alias Cadence.TestSupport.CatalogTestActor
   alias CadenceWeb.Console.Problem
   alias CadenceWeb.TestFixtures
@@ -20,7 +22,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionAPITest do
     mission = TestFixtures.persist_mission!(org)
 
     {:ok, _activation} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         org.organization_id,
         mission.mission_id,
         "gate-binding",
@@ -82,7 +84,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionAPITest do
   test "U88: a model revision no catalog revision names can't be approved; Reject stays", c do
     # A second run of the file makes its own model revision and no catalog revision (domain).
     {:ok, run} =
-      Cadence.Catalog.start_import_run(
+      Catalog.start_import_run(
         c.org.organization_id,
         c.mission.mission_id,
         c.artifact_id,
@@ -91,7 +93,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionAPITest do
       )
 
     {:ok, %{result_document: %{"mission_model" => %{"revision_id" => orphan}}}} =
-      Cadence.Catalog.execute_enqueued_run(run.import_run_id)
+      Catalog.execute_enqueued_run(run.import_run_id)
 
     read =
       c

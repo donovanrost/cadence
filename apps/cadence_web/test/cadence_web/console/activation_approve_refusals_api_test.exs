@@ -6,9 +6,11 @@ defmodule CadenceWeb.Console.ActivationApproveRefusalsAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.Scope
+  alias Cadence.Boundary.Ids
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -64,11 +66,11 @@ defmodule CadenceWeb.Console.ActivationApproveRefusalsAPITest do
       BindingSet.new(%{
         organization_id: c.org.organization_id,
         mission_id: c.mission.mission_id,
-        binding_set_id: Cadence.Ids.new("refusal-basis"),
+        binding_set_id: Ids.new("refusal-basis"),
         version: 1
       })
 
-    {:ok, binding} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding)
+    {:ok, binding} = Governance.persist_binding_set(c.org.organization_id, binding)
     {:ok, request} = Activations.request(c.scope, c.mission.mission_id, binding.binding_set_id, 1)
     request
   end

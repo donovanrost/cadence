@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.AccountNoticeController do
   @moduledoc """
   The signed-in person's own notices (#709; contract session.md "Account: notices"): a page
-  newest first, and Mark read by id. Only the kinds `Cadence.Notifications.listed_kinds/0` names
+  newest first, and Mark read by id. Only the kinds `Cadence.Platform.Notifications.listed_kinds/0` names
   (today `organization_access_granted`); `pending_invitations_count`'s sibling
   `unread_notices_count` on the session counts the same rows.
 
@@ -11,8 +11,8 @@ defmodule CadenceWeb.Console.AccountNoticeController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Notifications
-  alias Cadence.Notifications.Notification
+  alias Cadence.Platform.Notifications
+  alias Cadence.Platform.Notifications.Contracts.Notification
   alias CadenceWeb.Console.Problem
 
   def index(conn, params) do

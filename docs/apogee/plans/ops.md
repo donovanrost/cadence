@@ -14,10 +14,10 @@ collected in [the ask list](#missing-data-ask-list-for-api) at the end.
   `plane` (1–20), `slot` (1–25) and `orbit{altitude_km, inclination_deg, eccentricity, raan_deg,
   mean_anomaly_deg, epoch}` (`dev/reflect_orbital/fixture.exs:33-60`). Note: the demo is
   **20 planes × 25**, not the canvas's 10 × 50, so the matrix and orbit views must be data-driven.
-  Nothing in the domain types these fields (`apps/cadence/lib/cadence/spacecraft.ex:8-28`).
+  Nothing in the domain types these fields (`apps/cadence_management/lib/cadence/management/spacecraft.ex:8-28`).
 - **Ground-station lat/lon exist only in the simulator scenario** (`fixture.exs:78-108`); the
-  `comms_ground_stations` struct has no location, antenna or mask fields and no JSON API
-  (`apps/cadence/lib/cadence/comms/ground_station.ex:13-33`).
+  `ground_stations` struct has no location, antenna or mask fields and no JSON API
+  (`apps/cadence_management/lib/cadence/management/ground_stations/contracts/ground_station.ex:13-33`).
 - **No propagation anywhere.** Passes come from the simulator's deterministic pass model
   (97-min cadence, 8-min windows), not from orbits. No eclipse/umbra data exists.
 - **"Alarm" = latest limit state of a point.** No alarm entity, no acknowledge/assign/shelve,
@@ -29,7 +29,7 @@ collected in [the ask list](#missing-data-ask-list-for-api) at the end.
 - **Existing Vue features run through LiveView or the application-host query bridge**, not the
   REST API. Commanding, catalog and contact-workspace reads are mostly not on plain JSON.
 - **Staleness and in-contact are not per spacecraft today.** Freshness exists per data source
-  (`apps/cadence/lib/cadence/projections/data_sources/health.ex`) and as an OTel metric.
+  (`apps/cadence/lib/cadence/data/source_health.ex`) and as an OTel metric.
 
 ## Shared ops building blocks (domain components in my feature dirs)
 
@@ -58,7 +58,7 @@ matrix, A4 passes for the next 2 h. Rail counts (Fleet, Alarms, Commands, Contac
 | Data | Today | Gap |
 | --- | --- | --- |
 | Spacecraft list (id, name, SCID, profile, plane, slot) | `GET /api/organizations/:org/missions/:mid/spacecraft` returns the full list; plane/slot only in `metadata` | **M1** typed fleet geometry |
-| Per-spacecraft worst limit state | console `GET …/fleet` `spacecraft[]` (`limit_state`, `violating_points`, `worst_point`; the old `mission_health` REST read is gone, #780) and formerly `scope_summaries[]` (red/yellow/green/blue counts per spacecraft, `apps/cadence/lib/cadence/reads/mission_health.ex:79-114`). The dashboards `ConstellationHealth` source already computes `worst_state` + `:no_data` per spacecraft but only inside the dashboards engine | **M2** one fleet-status read |
+| Per-spacecraft worst limit state | console `GET …/fleet` `spacecraft[]` (`limit_state`, `violating_points`, `worst_point`; the old `mission_health` REST read is gone, #780) and formerly `scope_summaries[]` (red/yellow/green/blue counts per spacecraft, `apps/cadence_reads/lib/cadence/reads/mission_health.ex:79-114`). The dashboards `ConstellationHealth` source already computes `worst_state` + `:no_data` per spacecraft but only inside the dashboards engine | **M2** one fleet-status read |
 | Stale (no TLM > 15 min) per spacecraft | none (per data source only) | **M3** per-spacecraft `last_received_at` + freshness |
 | In contact now, per spacecraft | `RealizedContact.lifecycle_state = active`, but no `spacecraft_id` (via source endpoints/paths) | **M4** active contact → spacecraft |
 | Uplinks queued / awaiting GO | `Cadence.Reads.Commands.summary/3` (`queued_count`, `release_pending_count`, `in_flight_count`), mission-wide only; approval-pending count not exposed | **M5** add to fleet status |

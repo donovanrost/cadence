@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.DraftTemplateEstimateAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.ContactPlanning.ContactRequirementTemplates
   alias Cadence.FleetStartFixtures, as: Fixtures
+  alias Cadence.Management.ContactRequirements.ContactRequirementTemplates
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -62,13 +62,13 @@ defmodule CadenceWeb.Console.DraftTemplateEstimateAPITest do
   test "Start over the limit is a 422 with the whole count and the limit", c do
     template!(c)
     template!(c)
-    previous = Application.get_env(:cadence, :template_fan_out_limit)
-    Application.put_env(:cadence, :template_fan_out_limit, 3)
+    previous = Application.get_env(:cadence_management, :template_fan_out_limit)
+    Application.put_env(:cadence_management, :template_fan_out_limit, 3)
 
     on_exit(fn ->
       if previous,
-        do: Application.put_env(:cadence, :template_fan_out_limit, previous),
-        else: Application.delete_env(:cadence, :template_fan_out_limit)
+        do: Application.put_env(:cadence_management, :template_fan_out_limit, previous),
+        else: Application.delete_env(:cadence_management, :template_fan_out_limit)
     end)
 
     assert %{

@@ -1,9 +1,9 @@
 defmodule CadenceWeb.Console.ElementSetAPITest do
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Organizations
-  alias Cadence.Repo
-  alias Cadence.SpacecraftStore.SpacecraftRow
+  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Repo
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   # ISS (ZARYA), element set 292 of 2008-09-20.

@@ -3,16 +3,25 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
+  alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Contacts.Runtime, as: ContactsRuntime
+  alias Cadence.Data.MissionGenerations
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Telemetry.Profiler
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
-  alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
-  alias Cadence.Runtime
-  alias Cadence.Runtime.MissionRuntimeSpec
-  alias Cadence.Spacecraft
-  alias Cadence.Telemetry.Profiler
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.Platform.Repo
   alias CadenceSimulator.IngressBenchmark.{Manifest, Preflight}
 
   @manifest_path "/benchmark/config/run-manifest.yaml"
@@ -237,17 +246,17 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       timeout: 60_000
     ]
 
-    Application.put_env(:cadence, Cadence.Repo, repo_config)
-    Application.put_env(:cadence, :start_background_jobs, false)
-    Application.put_env(:cadence, :contact_scheduler, enabled: false)
-    Application.put_env(:cadence, :provider_reservation_reconciler, enabled: false)
-    Application.put_env(:cadence, :command_dispatcher, enabled: false)
-    Application.put_env(:cadence, :command_verifier_scheduler, enabled: false)
-    Application.put_env(:cadence, :data_source_probe_scheduler, enabled?: false)
-    Application.put_env(:cadence, :data_source_watermark_events, enabled?: false)
-    Application.put_env(:cadence, :ingress_archive, module: EphemeralIngressArchive)
+    Application.put_env(:cadence_platform, Repo, repo_config)
+    Application.put_env(:cadence_platform, :start_background_jobs, false)
+    Application.put_env(:cadence_control, :contact_scheduler, enabled: false)
+    Application.put_env(:cadence_control, :provider_reservation_reconciler, enabled: false)
+    Application.put_env(:cadence_control, :command_dispatcher, enabled: false)
+    Application.put_env(:cadence_control, :command_verifier_scheduler, enabled: false)
+    Application.put_env(:cadence_control, :data_source_probe_scheduler, enabled?: false)
+    Application.put_env(:cadence_data, :data_source_watermark_events, enabled?: false)
+    Application.put_env(:cadence_data, :ingress_archive, module: EphemeralIngressArchive)
 
-    Application.put_env(:cadence, :ingress_archive_consumer,
+    Application.put_env(:cadence_data, :ingress_archive_consumer,
       required_completion: :accepted,
       max_batch_entries: 128,
       max_batch_bytes: 8 * 1_024 * 1_024,
@@ -257,7 +266,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       retry_max_ms: 1_000
     )
 
-    Application.put_env(:cadence, :ingress_journal,
+    Application.put_env(:cadence_data, :ingress_journal,
       enabled?: true,
       base_path: "/benchmark/journal",
       max_bytes: 900 * 1_024 * 1_024,
@@ -270,24 +279,24 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       consumers: [:processing, :archive]
     )
 
-    Application.put_env(:cadence, :protocol_record_archive,
+    Application.put_env(:cadence_data, :protocol_record_archive,
       module: EphemeralProtocolRecordArchive
     )
 
-    Application.put_env(:cadence, :telemetry_storage,
-      writer: Cadence.Telemetry.Storage.Writers.Noop,
+    Application.put_env(:cadence_data, :telemetry_storage,
+      writer: Cadence.Data.Telemetry.Storage.Writers.Noop,
       realm: :flight,
       data_source_id: "ingress_benchmark",
       binding_id: "ingress_benchmark"
     )
 
-    Application.put_env(:cadence, :telemetry_current_value_store,
-      module: Cadence.Telemetry.CurrentValueStore.ETS
+    Application.put_env(:cadence_data, :telemetry_current_value_store,
+      module: Cadence.Data.Telemetry.CurrentValueStore.ETS
     )
   end
 
   defp migrate! do
-    Mix.Task.run("ecto.migrate", ["--quiet", "-r", "Cadence.Repo"])
+    Mix.Task.run("cadence.db.migrate", ["--quiet"])
   end
 
   defp setup_runtime!(frame_size) do
@@ -309,7 +318,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
         display_name: "Ingress Benchmark"
       })
 
-    {:ok, _organization} = Cadence.Organizations.persist_organization(organization)
+    {:ok, _organization} = Organizations.persist_organization(organization)
 
     mission =
       Mission.new(%{
@@ -319,7 +328,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
         display_name: "Ingress Benchmark"
       })
 
-    {:ok, _mission} = Cadence.Missions.persist_mission(mission)
+    {:ok, _mission} = Missions.persist_mission(mission)
 
     spacecraft =
       Spacecraft.new(%{
@@ -330,10 +339,10 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       })
 
     {:ok, _spacecraft} =
-      Cadence.SpacecraftStore.persist_spacecraft(ids.organization_id, spacecraft)
+      SpacecraftStore.persist_spacecraft(ids.organization_id, spacecraft)
 
     {:ok, source_endpoint} =
-      Cadence.SourceEndpoints.create_source_endpoint(ids.organization_id, ids.mission_id, %{
+      SourceEndpoints.create_source_endpoint(ids.organization_id, ids.mission_id, %{
         spacecraft_id: ids.spacecraft_id,
         source_ref: "benchmark/tcp/downlink",
         display_name: "Ingress benchmark source"
@@ -364,7 +373,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
         metadata: %{"source" => "ingress_benchmark"}
       })
 
-    {:ok, _generation} = Cadence.Runtime.Missions.apply(runtime_spec)
+    {:ok, _generation} = MissionGenerations.apply(runtime_spec)
 
     realized_contact =
       RealizedContact.new(%{
@@ -401,10 +410,10 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       })
 
     {:ok, _contact} =
-      Cadence.Contacts.persist_realized_contact(ids.organization_id, realized_contact)
+      Contacts.persist_realized_contact(ids.organization_id, realized_contact)
 
     {:ok, _runtime} =
-      Cadence.Contacts.start_realized_contact(
+      ContactsRuntime.start_realized_contact(
         ids.organization_id,
         ids.mission_id,
         ids.realized_contact_id
@@ -609,7 +618,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   defp anomaly_count(mission_id) do
     ProtocolAnomalyRow
     |> where([row], row.mission_id == ^mission_id)
-    |> Cadence.Repo.aggregate(:count, :anomaly_id)
+    |> Repo.aggregate(:count, :anomaly_id)
   end
 
   defp write_result!(result) do

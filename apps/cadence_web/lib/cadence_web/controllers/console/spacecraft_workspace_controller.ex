@@ -12,13 +12,13 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
 
   require Logger
 
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Catalog
   alias Cadence.Control.SpacecraftConfiguration, as: Control
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Reads.ModelApplyRefusals
   alias Cadence.Reads.Spacecraft.Configuration
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
-  alias Cadence.SpacecraftStore
   alias CadenceWeb.Console.{Problem, SpacecraftWorkspaceJSON, SpacecraftWorkspaceWords}
 
   @switch_words "Change this with a change set, from the spacecraft's Operation panel."
@@ -39,7 +39,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
         input =
           Map.merge(document, %{"telemetry_enabled" => false, "commanding_enabled" => false})
 
-        case Drafts.save(scope(conn), mission_id(conn), id, token, input) do
+        case SpacecraftDrafts.save(scope(conn), mission_id(conn), id, token, input) do
           {:ok, _row} -> respond_snapshot(conn, id, Map.get(params, "section", "overview"), :save)
           {:error, reason} -> error(conn, reason, :save, id)
         end
@@ -216,7 +216,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
     name =
       with true <- is_binary(id),
            {:ok, craft} <-
-             SpacecraftStore.fetch_spacecraft(scope(conn).organization_id, mission_id(conn), id) do
+             Spacecraft.fetch_spacecraft(scope(conn).organization_id, mission_id(conn), id) do
         craft.display_name
       else
         _ -> nil
@@ -231,7 +231,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
   defp draft_catalog(conn, id) do
     with true <- is_binary(id),
          %{document: %{"catalog_revision_id" => catalog_id}} when is_binary(catalog_id) <-
-           Drafts.latest(scope(conn).organization_id, mission_id(conn), id),
+           SpacecraftDrafts.latest(scope(conn).organization_id, mission_id(conn), id),
          {:ok, revision} <-
            Catalog.fetch_revision(scope(conn).organization_id, mission_id(conn), catalog_id) do
       SpacecraftWorkspaceWords.catalog_label([revision.revision_number])

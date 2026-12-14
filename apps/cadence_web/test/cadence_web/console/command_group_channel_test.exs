@@ -5,8 +5,9 @@ defmodule CadenceWeb.Console.CommandGroupChannelTest do
   require Phoenix.ChannelTest
 
   alias Cadence.{CommandAuthoringFixtures, ExactCommandAuthoringFixtures}
-  alias Cadence.Commanding.Groups.Validation
-  alias Cadence.Control.Commanding.{GroupAbort, GroupSubmission}
+  alias Cadence.Control.CommandGroups.{GroupAbort, GroupSubmission}
+  alias Cadence.Control.CommandGroups.Validation
+  alias Cadence.Platform.Auth
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures
 
@@ -26,7 +27,7 @@ defmodule CadenceWeb.Console.CommandGroupChannelTest do
     token = TestFixtures.member_session_token!(user)
 
     {:ok, scope} =
-      Cadence.Auth.authenticate_browser_session(token,
+      Auth.authenticate_browser_session(token,
         current_organization_id: org.organization_id
       )
 

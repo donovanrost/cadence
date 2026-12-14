@@ -25,9 +25,7 @@ defmodule Cadence.MixProject do
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      # :os_mon for disksup only (the ingress journal's disk, ux U66); config.exs starts nothing
-      # else of it and keeps its own disk alarms quiet.
-      extra_applications: [:logger, :os_mon, :ssl],
+      extra_applications: [:logger, :ssl],
       mod: {Cadence.Application, []}
     ]
   end
@@ -37,7 +35,7 @@ defmodule Cadence.MixProject do
 
   defp workspace do
     [
-      tags: [{:layer, :domain}],
+      tags: [{:layer, :composition}],
       affected_by: ["../../mix.exs", "../../.workspace.exs"]
     ]
   end
@@ -45,7 +43,17 @@ defmodule Cadence.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env()},
+      {:cadence_boundary, path: "../../packages/cadence_boundary"},
+      {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
+      # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
+      {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
+      {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
+      {:cadence_control, path: "../cadence_control", env: Mix.env()},
+      {:cadence_data, path: "../cadence_data", env: Mix.env()},
+      {:cadence_management, path: "../cadence_management", env: Mix.env()},
+      {:cadence_reads, path: "../cadence_reads", env: Mix.env()},
+      {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
+      {:cadence_semantics, path: "../../packages/cadence_semantics"},
       {:ccsds, path: "../../packages/ccsds"},
       # SGP4 and the pass search for predicted passes (#891).
       {:sgp4, path: "../../packages/sgp4"},
@@ -54,7 +62,6 @@ defmodule Cadence.MixProject do
       {:gproc, "~> 1.3", override: true},
       {:libcluster, "~> 3.5"},
       {:jason, "~> 1.4"},
-      {:nimble_parsec, "~> 1.4"},
       {:opentelemetry, "~> 1.7"},
       {:opentelemetry_api, "~> 1.5"},
       {:opentelemetry_ecto, "~> 1.2"},
@@ -68,7 +75,10 @@ defmodule Cadence.MixProject do
 
   defp aliases do
     [
-      "db.setup.test": ["ecto.create --quiet", "ecto.migrate --quiet"],
+      "db.setup.test": [
+        "ecto.create --quiet -r Cadence.Platform.Repo",
+        "cadence.db.migrate --quiet"
+      ],
       test: [&run_tests/1]
     ]
   end

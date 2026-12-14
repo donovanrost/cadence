@@ -3,8 +3,9 @@ defmodule CadenceWeb.Console.DashboardSettingsAPITest do
   use CadenceWeb.ConnCase, async: false
   import CadenceWeb.DashboardAuthoringDraftTestSupport
 
-  alias Cadence.Dashboards.StatelessAuthoring
+  alias Cadence.Management.Dashboards.StatelessAuthoring
   alias CadenceWeb.Console.DashboardActivity
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   setup do: authoring_draft_setup()
@@ -27,7 +28,9 @@ defmodule CadenceWeb.Console.DashboardSettingsAPITest do
                c.document.dashboard_id,
                1,
                [rename],
-               nil
+               nil,
+               publish_readiness:
+                 DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
              )
 
     data = c |> get_path("/diagnostics") |> json_response(200) |> Map.fetch!("data")
@@ -58,7 +61,9 @@ defmodule CadenceWeb.Console.DashboardSettingsAPITest do
                  c.document.dashboard_id,
                  base,
                  [rename.(name)],
-                 "Named #{name}"
+                 "Named #{name}",
+                 publish_readiness:
+                   DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
                )
     end
 
@@ -68,7 +73,9 @@ defmodule CadenceWeb.Console.DashboardSettingsAPITest do
                c.mission.mission_id,
                c.document.dashboard_id,
                2,
-               3
+               3,
+               publish_readiness:
+                 DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
              )
 
     data = c |> get_path("/activity") |> json_response(200) |> Map.fetch!("data")

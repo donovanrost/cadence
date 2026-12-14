@@ -3,9 +3,11 @@ defmodule CadenceWeb.Console.CatalogAPITest do
   @moduletag :tmp_dir
   import Ecto.Query, only: [from: 2]
 
-  alias Cadence.Accounts
-  alias Cadence.Auth.Scope
-  alias Cadence.Catalog.{Reimport, Upload}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.{CatalogReimport, CatalogUpload}
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -55,11 +57,12 @@ defmodule CadenceWeb.Console.CatalogAPITest do
         ] do
       scope = scope(user, org)
       mission_id = c.mission.mission_id
-      assert Upload.permissions(scope, mission_id) == expected
+      assert CatalogUpload.permissions(scope, mission_id) == expected
 
       # A reimport authorizes before it looks for the file.
       imports? =
-        Reimport.execute(scope, mission_id, "none") == {:error, :catalog_artifact_not_found}
+        CatalogReimport.execute(scope, mission_id, "none") ==
+          {:error, :catalog_artifact_not_found}
 
       assert imports? == (expected == ["catalog.import"])
     end
@@ -177,11 +180,11 @@ defmodule CadenceWeb.Console.CatalogAPITest do
     org_id = c.mission.organization_id
     user_id = c.user.user_id
 
-    {:ok, run} = Cadence.Catalog.fetch_import_run(org_id, c.mission.mission_id, run_id)
+    {:ok, run} = Catalog.fetch_import_run(org_id, c.mission.mission_id, run_id)
     assert %{"actor_kind" => "user", "user_id" => ^user_id} = run.requested_by
 
     {:ok, artifact} =
-      Cadence.Catalog.fetch_artifact(org_id, c.mission.mission_id, run.artifact_id)
+      Catalog.fetch_artifact(org_id, c.mission.mission_id, run.artifact_id)
 
     # #471: the stored document names the person by id and display name, never by email.
     assert %{"actor_kind" => "user", "user_id" => ^user_id} = artifact.uploaded_by
@@ -289,8 +292,10 @@ defmodule CadenceWeb.Console.CatalogAPITest do
     assert_names_its_file.("running")
 
     {1, _} =
-      Cadence.Repo.update_all(
-        from(r in Cadence.Catalog.ImportRunRow, where: r.import_run_id == ^run.import_run_id),
+      Repo.update_all(
+        from(r in Cadence.Management.Catalog.ImportRunRow,
+          where: r.import_run_id == ^run.import_run_id
+        ),
         set: [status: "failed", completed_at: DateTime.utc_now()]
       )
 

@@ -2,6 +2,7 @@ defmodule CadenceWeb.Console.ConfigAPITest do
   # Mutates :activation_governance application env.
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Control.ActivationGenerations
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -12,8 +13,8 @@ defmodule CadenceWeb.Console.ConfigAPITest do
     TestFixtures.grant_membership!(bob, org)
     mission = TestFixtures.persist_mission!(org)
 
-    previous = Application.get_env(:cadence, :activation_governance, [])
-    on_exit(fn -> Application.put_env(:cadence, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_governance, [])
+    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
 
     %{
       alice: alice,
@@ -25,7 +26,10 @@ defmodule CadenceWeb.Console.ConfigAPITest do
   end
 
   defp approval_required(required?),
-    do: Application.put_env(:cadence, :activation_governance, approval_required: required?)
+    do:
+      Application.put_env(:cadence_management, :activation_governance,
+        approval_required: required?
+      )
 
   defp station_op(name),
     do: %{
@@ -154,7 +158,7 @@ defmodule CadenceWeb.Console.ConfigAPITest do
     approval_required(false)
 
     {:ok, _} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         c.org.organization_id,
         c.mission.mission_id,
         "u93-binding",

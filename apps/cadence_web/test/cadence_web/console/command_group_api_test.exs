@@ -2,6 +2,7 @@ defmodule CadenceWeb.Console.CommandGroupAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.{CommandAuthoringFixtures, ExactCommandAuthoringFixtures}
+  alias Cadence.Platform.Organizations
   alias Cadence.Reads.CommandGroups
   alias CadenceWeb.Console.CommandGroupJSON
   alias CadenceWeb.TestFixtures
@@ -273,7 +274,7 @@ defmodule CadenceWeb.Console.CommandGroupAPITest do
 
   test "a plain member submits a small group and it's queued; another member GOes a hazardous one (#62)",
        c do
-    org = Cadence.Organizations.fetch_organization(c.mission.organization_id) |> elem(1)
+    org = Organizations.fetch_organization(c.mission.organization_id) |> elem(1)
     member = TestFixtures.persist_user!(display_name: "Plain Member")
     second = TestFixtures.persist_user!(display_name: "Second Member")
     TestFixtures.grant_membership!(member, org, role: :member)
@@ -703,8 +704,8 @@ defmodule CadenceWeb.Console.CommandGroupAPITest do
     assert [%{"spacecraft_id" => ^id, "endpoints" => [%{"id" => ^endpoint}]}] =
              data["spacecraft"]
 
-    Application.put_env(:cadence, :command_group_bounds, max_targets: 2)
-    on_exit(fn -> Application.delete_env(:cadence, :command_group_bounds) end)
+    Application.put_env(:cadence_control, :command_group_bounds, max_targets: 2)
+    on_exit(fn -> Application.delete_env(:cadence_control, :command_group_bounds) end)
 
     assert %{
              "error" => %{

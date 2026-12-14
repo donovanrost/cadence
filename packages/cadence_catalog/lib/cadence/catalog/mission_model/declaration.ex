@@ -1,8 +1,8 @@
 defmodule Cadence.Catalog.MissionModel.Declaration do
   @moduledoc "Typed declaration contributed by a Mission Model layer."
 
+  alias Cadence.Boundary.ContentBasis
   alias Cadence.Catalog.MissionModel.{Canonical, Path, Provenance, Reference}
-  alias Cadence.Platform.ContentBasis
 
   @basis_version 1
   @basis_fields %{

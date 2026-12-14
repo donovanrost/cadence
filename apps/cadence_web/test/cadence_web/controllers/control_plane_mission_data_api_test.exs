@@ -6,12 +6,16 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
 
   import CadenceWeb.MissionReadModelFixtures
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Auth.ServiceIdentity
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Runner, as: JobRunner
-  alias Cadence.Organizations.Organization
-  alias Cadence.Runtime.MissionModelPlanDecoder
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.MissionModels
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.RootComposition
+  alias Cadence.Semantics.MissionModelPlanDecoder
   alias CadenceWeb.TestFixtures
 
   # The dev ingest routes (a person's session, console API; #780) push one packet and one frame
@@ -166,7 +170,7 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
   defp import_catalog!(conn, tmp_dir, organization_id, mission_id, file_name, yaml) do
     # /api/v1 admits a mission-pinned service only; the bootstrap identity spans the organization.
     {:ok, %{api_token: api_token}} =
-      Cadence.Auth.issue_service_identity(
+      Auth.issue_service_identity(
         ServiceIdentity.new(%{
           service_identity_id: "svc-catalog-import-#{System.unique_integer([:positive])}",
           organization_id: organization_id,
@@ -174,10 +178,10 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
           display_name: "Catalog import pipeline",
           capabilities: [:mission_admin]
         }),
-        %Cadence.Auth.Scope{
+        %Cadence.Platform.Auth.Contracts.Scope{
           actor_kind: :user,
           organization_id: organization_id,
-          user: %Cadence.Accounts.User{user_id: "user-service-issuer"}
+          user: %Cadence.Platform.Accounts.Contracts.User{user_id: "user-service-issuer"}
         }
       )
 
@@ -194,10 +198,12 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
 
     assert %{"data" => %{"import_run_id" => import_run_id}} = json_response(import_conn, 202)
     assert [claimed_job] = Jobs.claim_jobs(1)
-    assert {:ok, _completed_job} = JobRunner.run_job(claimed_job.job_id)
+
+    assert {:ok, _completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
 
     assert {:ok, %{result_document: result_document}} =
-             Cadence.Catalog.fetch_import_run(organization_id, mission_id, import_run_id)
+             Catalog.fetch_import_run(organization_id, mission_id, import_run_id)
 
     {import_run_id, result_document}
   end
@@ -257,7 +263,7 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
       import_catalog!(conn, tmp_dir, organization_id, mission_id, "mission-alpha-dev.yaml", yaml)
 
     assert {:ok, plans} =
-             Cadence.MissionModels.fetch_runtime_plans(
+             MissionModels.fetch_runtime_plans(
                organization_id,
                mission_id,
                mission_model_revision_id

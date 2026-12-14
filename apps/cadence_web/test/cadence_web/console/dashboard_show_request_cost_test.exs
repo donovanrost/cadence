@@ -10,12 +10,12 @@ defmodule CadenceWeb.Console.DashboardShowRequestCostTest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Dashboards.{DocumentCodec, Documents}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.Management.DataSources
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../../cadence/test/fixtures/dashboards/time_series_with_limits.v1.json",
+             "../../../../cadence_management/test/fixtures/dashboards/time_series_with_limits.v1.json",
              __DIR__
            )
   @widgets 8
@@ -23,13 +23,13 @@ defmodule CadenceWeb.Console.DashboardShowRequestCostTest do
 
   # A running deployment resolves its sources from the persisted registry (`persisted?: true`).
   setup do
-    previous = Application.get_env(:cadence, :data_sources)
-    Application.put_env(:cadence, :data_sources, persisted?: true)
+    previous = Application.get_env(:cadence_reads, :data_sources)
+    Application.put_env(:cadence_reads, :data_sources, persisted?: true)
 
     on_exit(fn ->
       if previous,
-        do: Application.put_env(:cadence, :data_sources, previous),
-        else: Application.delete_env(:cadence, :data_sources)
+        do: Application.put_env(:cadence_reads, :data_sources, previous),
+        else: Application.delete_env(:cadence_reads, :data_sources)
     end)
   end
 

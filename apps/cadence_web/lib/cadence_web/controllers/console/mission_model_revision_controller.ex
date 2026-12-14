@@ -9,8 +9,8 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ModelWithdrawal
-  alias Cadence.MissionModels
+  alias Cadence.Control.ModelPromotion
+  alias Cadence.Management.MissionModels
   alias Cadence.Reads.MissionModelApprovals
   alias CadenceWeb.Console.Problem
 
@@ -45,13 +45,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
   def approve(conn, %{"id" => id} = params) do
     with {:ok, report_id} <- report_id(params["comparison_report_id"]),
          {:ok, operation_id} <- operation_id(params["operation_id"]) do
-      case MissionModelApprovals.approve(
-             scope(conn),
-             mission_id(conn),
-             id,
-             report_id,
-             operation_id
-           ) do
+      case approve_revision(scope(conn), mission_id(conn), id, report_id, operation_id) do
         {:ok, {:replayed, _revision}} -> read(conn, id, true)
         {:ok, _revision} -> read(conn, id, false)
         {:error, reason} -> error(conn, reason)
@@ -59,6 +53,20 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
     else
       {:error, details} -> Problem.respond(conn, :invalid_params, details)
     end
+  end
+
+  # Retroactive when a spacecraft already runs the revision (grandfathered, domain 71ce7d850); the
+  # approval records it and the audit says so. The refusal of an already approved revision names
+  # who decided (`MissionModelApprovals.approval_result/2`).
+  defp approve_revision(scope, mission_id, id, report_id, operation_id) do
+    retroactive = ModelPromotion.revision_running?(scope.organization_id, mission_id, id)
+
+    scope
+    |> MissionModels.approve_revision(mission_id, id, report_id,
+      retroactive: retroactive,
+      operation_id: operation_id
+    )
+    |> MissionModelApprovals.approval_result(scope.organization_id)
   end
 
   defp report_id(id) when is_binary(id) and id != "", do: {:ok, id}
@@ -89,7 +97,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
       {:ok, operation_id} ->
         conn
         |> scope()
-        |> ModelWithdrawal.withdraw(mission_id(conn), id, params["reason"],
+        |> ModelPromotion.withdraw_approval(mission_id(conn), id, params["reason"],
           operation_id: operation_id
         )
         |> withdrawn(conn, id)

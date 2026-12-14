@@ -1,3 +1,5 @@
+> Layer names in the topology and module names below predate ADR-025; the current layout is `Cadence.Management`, `Control`, `Data`, `Platform` and `Reads` (see the [layer policy](architecture/context-dependency-policy.md)).
+
 # OTP-native multi-node runtime and supervision plan
 
 Status: OTP cluster spike, local mission supervision, and opt-in cross-node
@@ -362,22 +364,22 @@ placement tables or renewable execution leases.
 
 ### Existing guarantees and their limits
 
-- [ReleaseStore](../apps/cadence/lib/cadence/commanding/release_store.ex) claims a
+- [ReleaseStore](../apps/cadence_control/lib/cadence/control/commanding/release_store.ex) claims a
   command lane and persists its exact release attempt and encoded command before
   transmission. Completion is checked against the original claim and immutable
   attempt basis, and terminal completion is idempotent. These are durable
   admission/completion guarantees, not exactly-once physical execution.
-- [Command release](../apps/cadence/lib/cadence/commanding.ex) retains ambiguous
+- [Command release](../apps/cadence_control/lib/cadence/control/commanding/release.ex) retains ambiguous
   transport or completion failures as uncertain. Dispatcher startup does not
   automatically requeue incomplete claims; the affected lane remains held. A
   successful claim is required for a new release, but losing database access
   does not revoke a transmission already admitted to a live socket.
-- [ProviderBooking](../apps/cadence/lib/cadence/contacts/provider_booking.ex)
+- [ProviderBooking](../apps/cadence_control/lib/cadence/control/contacts/provider_booking.ex)
   persists a reservation before the external mutation. An existing idempotency
   key with the same immutable payload returns its existing attempt without
   resubmission; a conflicting payload is rejected. Keep that key stable across
   recovery. Different keys represent different attempts.
-- [ProviderReservationReconciler](../apps/cadence/lib/cadence/contacts/provider_reservation_reconciler.ex)
+- [ProviderReservationReconciler](../apps/cadence_control/lib/cadence/control/contacts/provider_reservation_reconciler.ex)
   rereads durable work after restart and queries by provider contact reference or
   client reference where supported. Provider capabilities already distinguish
   native idempotency, client-reference support, and no idempotency. Those
@@ -393,14 +395,14 @@ placement tables or renewable execution leases.
   acceptance. Transport runtimes initialize extension state from configuration;
   audit records alone do not establish verified restoration of protocol state.
 
-- [PathCoordinator](../apps/cadence/lib/cadence/runtime/path_coordinator.ex)
+- [PathCoordinator](../apps/cadence/lib/cadence/data/runtime/path_coordinator.ex)
   retains an active capture/runtime lifecycle, separate from uplink readiness.
   Command release now acquires session admission before claiming a durable
   attempt. The provider delivery boundary also enforces admission. The default
   qualification policy supports no provider, so connected TCP sessions start
   blocked for real uplink. Provider-less protocol simulation produces no network
   delivery and does not grant a provider session any authority.
-- [TransportRuntime](../apps/cadence/lib/cadence/runtime/transport_runtime.ex)
+- [TransportRuntime](../apps/cadence/lib/cadence/data/runtime/transport_runtime.ex)
   commits exact frame bytes, stable frame identities, original attempt links,
   session basis, and before/after protocol states in existing transport action
   records before executing provider sends. TCP verifies and consumes that
@@ -408,7 +410,7 @@ placement tables or renewable execution leases.
   persistence are separate; missing either leaves durable uncertainty and blocks
   the stream. Prepared records never generate command-verifier acceptance.
   A stored snapshot alone still does not establish remote acceptance.
-- [UplinkGateway](../apps/cadence/lib/cadence/capabilities/transport_extensions/uplink_gateway.ex)
+- [UplinkGateway](../apps/cadence/lib/cadence/data/capabilities/transport_extensions/uplink_gateway.ex)
   implements live packet/frame counters, COP-1 windows, CLCW processing,
   retransmissions, and T1 timers. Startup resets packet counters, uses configured
   initial frame counters, and initiates AD without a CLCW check. Transport state

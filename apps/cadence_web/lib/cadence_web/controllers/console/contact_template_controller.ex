@@ -7,24 +7,28 @@ defmodule CadenceWeb.Console.ContactTemplateController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.ContactPlanning.{TemplateDayReview, TemplateSchema}
-  alias Cadence.Control.PlanningTemplates
+  alias Cadence.Management.ContactRequirements
+  alias Cadence.Management.ContactRequirements.Contracts.TemplateSchema
   alias Cadence.Reads.ContactPlanOverview
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @preview_days 1..31
 
   def summary(conn, _params),
-    do: ok(conn, PlanningTemplates.summary(conn.assigns.current_scope, mission_id(conn)))
+    do:
+      ok(
+        conn,
+        ContactRequirements.summarize_templates(conn.assigns.current_scope, mission_id(conn))
+      )
 
   def schema(conn, _params),
     do: ok(conn, %{fields: TemplateSchema.fields(), defaults: TemplateSchema.defaults()})
 
   def index(conn, _params),
-    do: ok(conn, %{templates: PlanningTemplates.list(org_id(conn), mission_id(conn))})
+    do: ok(conn, %{templates: ContactRequirements.list_templates(org_id(conn), mission_id(conn))})
 
   def show(conn, %{"template_id" => id}) do
-    case PlanningTemplates.get(org_id(conn), mission_id(conn), id) do
+    case ContactRequirements.get_template(org_id(conn), mission_id(conn), id) do
       {:ok, template} -> ok(conn, template)
       {:error, reason} -> error(conn, reason)
     end
@@ -36,7 +40,15 @@ defmodule CadenceWeb.Console.ContactTemplateController do
   """
   def supersedes(conn, %{"template_id" => id}) do
     drafts = ContactPlanOverview.would_supersede(org_id(conn), mission_id(conn), {:template, id})
-    result = TemplateDayReview.review(org_id(conn), mission_id(conn), id, DateTime.utc_now())
+
+    result =
+      ContactRequirements.review_template_days(
+        org_id(conn),
+        mission_id(conn),
+        id,
+        DateTime.utc_now()
+      )
+
     ok(conn, Map.put(result, :drafts, drafts))
   end
 
@@ -58,7 +70,7 @@ defmodule CadenceWeb.Console.ContactTemplateController do
          from = DateTime.utc_now() |> DateTime.truncate(:second),
          until = DateTime.add(from, days * 86_400, :second),
          {:ok, effect} <-
-           PlanningTemplates.preview(
+           ContactRequirements.preview_template(
              conn.assigns.current_scope,
              mission_id(conn),
              params,
@@ -77,7 +89,7 @@ defmodule CadenceWeb.Console.ContactTemplateController do
   def close(conn, %{"template_id" => id} = params), do: transition(conn, id, :close, params)
 
   defp transition(conn, id, action, params) do
-    case PlanningTemplates.transition(
+    case ContactRequirements.transition_template(
            conn.assigns.current_scope,
            mission_id(conn),
            id,
@@ -90,7 +102,12 @@ defmodule CadenceWeb.Console.ContactTemplateController do
   end
 
   defp save(conn, id, params) do
-    case PlanningTemplates.save(conn.assigns.current_scope, mission_id(conn), id, params) do
+    case ContactRequirements.save_template(
+           conn.assigns.current_scope,
+           mission_id(conn),
+           id,
+           params
+         ) do
       {:ok, result} -> conn |> put_status(:created) |> json(%{data: ConfigJSON.encode(result)})
       {:error, :stale_contact_requirement_template_version} -> stale(conn, id)
       {:error, reason} -> error(conn, reason)
@@ -99,7 +116,11 @@ defmodule CadenceWeb.Console.ContactTemplateController do
 
   # A stale edit names the template's current version, like the other writes (drift sweep).
   defp stale(conn, id) do
-    case PlanningTemplates.get(conn.assigns.current_scope.organization_id, mission_id(conn), id) do
+    case ContactRequirements.get_template(
+           conn.assigns.current_scope.organization_id,
+           mission_id(conn),
+           id
+         ) do
       {:ok, %{version: current}} -> error(conn, {:version_conflict, current})
       _gone -> error(conn, :stale_contact_requirement_template_version)
     end

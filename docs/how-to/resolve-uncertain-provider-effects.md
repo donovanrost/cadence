@@ -13,7 +13,7 @@ attempt or provider reservation. Resolution does not transmit or resubmit work.
 Apply the `20261027000000_add_attempt_resolution_evidence` migration before using
 these APIs. There are no new HTTP routes or operator screens.
 
-The caller needs an authenticated `Cadence.Auth.Scope` with mission administration
+The caller needs an authenticated `Cadence.Platform.Auth.Contracts.Scope` with mission administration
 and operation authority. Organization and mission scope are checked before any
 record is read or changed. Actor identity and recording time are generated from
 the authenticated scope; they cannot be supplied in the evidence.

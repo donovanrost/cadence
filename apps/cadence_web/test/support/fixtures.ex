@@ -3,24 +3,33 @@ defmodule CadenceWeb.TestFixtures do
 
   import ExUnit.Assertions
 
-  alias Cadence.Dashboards.Documents
+  alias Cadence.Management.Dashboards.Documents
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
 
-  alias Cadence.Accounts.{
-    OrganizationMembership,
+  alias Cadence.Platform.Accounts.Contracts.User
+
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
+
+  alias Cadence.Platform.Accounts.{
     OrganizationMembershipRow,
     Password,
-    User,
     UserLocalCredentialRow,
     UserRow
   }
 
-  alias Cadence.Dashboards.{Document, Placement, PlacementEditor}
-  alias Cadence.Ids
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
-  alias Cadence.{Spacecraft, SpacecraftType}
+  alias Cadence.Boundary.Ids
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement}
+  alias Cadence.Management.Dashboards.Contracts.PlacementEditor
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Organizations.Contracts.Organization
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.TestSupport.CatalogTestActor
 
   @default_password "durable-password-123"
@@ -72,7 +81,7 @@ defmodule CadenceWeb.TestFixtures do
     display_name = Keyword.get(opts, :display_name, "Cadence Org")
 
     org = Organization.new(%{display_name: display_name, slug: slug})
-    assert {:ok, persisted} = Cadence.Organizations.persist_organization(org)
+    assert {:ok, persisted} = Organizations.persist_organization(org)
     persisted
   end
 
@@ -94,7 +103,7 @@ defmodule CadenceWeb.TestFixtures do
 
   @spec member_session_token!(User.t()) :: binary()
   def member_session_token!(%User{email: email}) do
-    assert {:ok, session} = Cadence.Auth.sign_in(email, @default_password)
+    assert {:ok, session} = Auth.sign_in(email, @default_password)
     session.session_token
   end
 
@@ -126,7 +135,7 @@ defmodule CadenceWeb.TestFixtures do
     end
   end
 
-  @spec persist_mission!(Cadence.Organizations.Organization.t(), keyword()) :: Mission.t()
+  @spec persist_mission!(Organization.t(), keyword()) :: Mission.t()
   def persist_mission!(org, opts \\ []) do
     slug = Keyword.get(opts, :slug, "mission-#{System.unique_integer([:positive])}")
     display_name = Keyword.get(opts, :display_name, "Fixture Mission")
@@ -138,7 +147,7 @@ defmodule CadenceWeb.TestFixtures do
         display_name: display_name
       })
 
-    assert {:ok, persisted} = Cadence.Missions.persist_mission(mission)
+    assert {:ok, persisted} = Missions.persist_mission(mission)
     persisted
   end
 
@@ -158,7 +167,7 @@ defmodule CadenceWeb.TestFixtures do
       })
 
     assert {:ok, persisted} =
-             Cadence.SpacecraftStore.persist_spacecraft(mission.organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(mission.organization_id, spacecraft)
 
     persisted
   end
@@ -205,16 +214,16 @@ defmodule CadenceWeb.TestFixtures do
       })
 
     assert {:ok, persisted} =
-             Cadence.SpacecraftTypeStore.persist_spacecraft_type(mission.organization_id, profile)
+             SpacecraftTypeStore.persist_spacecraft_type(mission.organization_id, profile)
 
     persisted
   end
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.Artifact
-  alias Cadence.Catalog.Database, as: CatalogDatabase
-  alias Cadence.Catalog.ImportRun
-  alias Cadence.Catalog.Revision, as: CatalogRevision
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Contracts.Artifact
+  alias Cadence.Management.Catalog.Contracts.ImportRun
+  alias Cadence.Management.Catalog.Contracts.Revision, as: CatalogRevision
+  alias Cadence.Management.Catalog.Database, as: CatalogDatabase
 
   @spec persist_catalog_database!(Mission.t(), keyword()) :: CatalogDatabase.t()
   def persist_catalog_database!(%Mission{} = mission, opts \\ []) do

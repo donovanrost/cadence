@@ -9,21 +9,22 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   """
 
   alias Cadence.Control.DataSources, as: DataSourceControl
-  alias Cadence.Dashboards.{PlannedSourceRequest, SourceRegistry}
-  alias Cadence.DataSources.{DataBinding, DataSource, SourceCredentialMaterial}
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource, SourceCredentialMaterial}
+  alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
+  alias Cadence.Management.DataSourceCredentials.EnvMaterialResolver
   alias Cadence.Management.DataSources
-  alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
-  alias Cadence.Management.DataSources.Credentials.EnvMaterialResolver
-  alias Cadence.Missions
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations
-  alias Cadence.Organizations.Organization
-  alias Cadence.Repo
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.Platform.Repo
+  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceRegistry}
 
-  alias Cadence.Telemetry.Storage.{
+  alias Cadence.Data.Telemetry.HistoryStore
+
+  alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,
-    QuestDB.ObservationReader,
     QuestDB.ObservationWriter,
     QuestDB.SchemaMigrator,
     WriteContext
@@ -178,18 +179,20 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   defp cleanup_queries(context) do
     [
       operational_events_cleanup_query(context),
-      {"DELETE FROM data_source_health_statuses WHERE data_source_id = $1 OR source_health_event_id IN (SELECT source_health_event_id FROM data_source_health_events WHERE data_source_id = $1)",
+      {"DELETE FROM data.data_source_health_statuses WHERE data_source_id = $1 OR source_health_event_id IN (SELECT source_health_event_id FROM data.data_source_health_events WHERE data_source_id = $1)",
        [context.data_source_id]},
-      {"DELETE FROM data_source_health_events WHERE data_source_id = $1",
+      {"DELETE FROM data.data_source_health_events WHERE data_source_id = $1",
        [context.data_source_id]},
-      {"DELETE FROM data_source_binding_events WHERE binding_id = $1", [context.binding_id]},
-      {"DELETE FROM data_source_bindings WHERE binding_id = $1", [context.binding_id]},
-      {"DELETE FROM data_source_definition_events WHERE data_source_id = $1",
+      {"DELETE FROM management.data_source_binding_events WHERE binding_id = $1",
+       [context.binding_id]},
+      {"DELETE FROM management.data_source_bindings WHERE binding_id = $1", [context.binding_id]},
+      {"DELETE FROM management.data_source_definition_events WHERE data_source_id = $1",
        [context.data_source_id]},
-      {"DELETE FROM data_source_definitions WHERE data_source_id = $1", [context.data_source_id]},
-      {"DELETE FROM data_source_credential_events WHERE credentials_ref = $1",
+      {"DELETE FROM management.data_source_definitions WHERE data_source_id = $1",
+       [context.data_source_id]},
+      {"DELETE FROM management.data_source_credential_events WHERE credentials_ref = $1",
        [context.credentials_ref]},
-      {"DELETE FROM data_source_credential_references WHERE credentials_ref = $1",
+      {"DELETE FROM management.data_source_credential_references WHERE credentials_ref = $1",
        [context.credentials_ref]}
     ] ++ cleanup_scope_queries(context)
   end
@@ -198,7 +201,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
     mission_queries =
       if context.generated_mission? do
         [
-          {"DELETE FROM missions WHERE mission_id = $1 AND organization_id = $2",
+          {"DELETE FROM platform.missions WHERE mission_id = $1 AND organization_id = $2",
            [context.mission_id, context.organization_id]}
         ]
       else
@@ -208,7 +211,8 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
     organization_queries =
       if context.generated_organization? and context.generated_mission? do
         [
-          {"DELETE FROM organizations WHERE organization_id = $1", [context.organization_id]}
+          {"DELETE FROM platform.organizations WHERE organization_id = $1",
+           [context.organization_id]}
         ]
       else
         []
@@ -219,26 +223,26 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
 
   defp operational_events_cleanup_query(context) do
     {"""
-     DELETE FROM operational_events
+     DELETE FROM platform.operational_events
      WHERE subject_id IN ($1, $2, $3)
         OR source_record_id IN (
           SELECT data_source_event_id
-          FROM data_source_definition_events
+          FROM management.data_source_definition_events
           WHERE data_source_id = $1
         )
         OR source_record_id IN (
           SELECT data_binding_event_id
-          FROM data_source_binding_events
+          FROM management.data_source_binding_events
           WHERE binding_id = $2
         )
         OR source_record_id IN (
           SELECT source_health_event_id
-          FROM data_source_health_events
+          FROM data.data_source_health_events
           WHERE data_source_id = $1
         )
         OR source_record_id IN (
           SELECT source_credential_event_id
-          FROM data_source_credential_events
+          FROM management.data_source_credential_events
           WHERE credentials_ref = $3
         )
      """, [context.data_source_id, context.binding_id, context.credentials_ref]}
@@ -293,7 +297,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
       data_source_id: context.data_source_id,
       owner: :customer,
       kind: :byo_tsdb,
-      adapter: Cadence.Dashboards.Sources.Telemetry,
+      adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
       organization_id: context.organization_id,
       mission_id: context.mission_id,
       isolation_level: :customer_owned,
@@ -415,7 +419,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
       source_material_opts(context, opts) ++
         [
           persisted?: true,
-          source_opts: %{telemetry: [history_fun: questdb_history_fun(opts)]}
+          source_opts: %{telemetry: [history_store_policy: questdb_history_policy(opts)]}
         ]
 
     request
@@ -438,17 +442,8 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   defp sleep(0), do: :ok
   defp sleep(ms), do: Process.sleep(ms)
 
-  defp questdb_history_fun(opts) do
-    exec_opts = exec_opts(opts)
-
-    fn organization_id, mission_id, point_id, read_opts ->
-      read_opts =
-        read_opts
-        |> Keyword.put_new(:organization_id, organization_id)
-        |> Keyword.merge(exec_opts)
-
-      ObservationReader.sample_history_result(mission_id, point_id, read_opts)
-    end
+  defp questdb_history_policy(opts) do
+    HistoryStore.policy([module: HistoryStore.QuestDB] ++ exec_opts(opts))
   end
 
   defp source_request(context, sample) do

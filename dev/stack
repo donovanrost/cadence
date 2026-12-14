@@ -312,7 +312,7 @@ case "$command" in
   reset)
     prepare_env
     down
-    (cd "$root/apps/cadence_web" && mise exec -- mix ecto.drop -r Cadence.Repo)
+    (cd "$root/apps/cadence_web" && mise exec -- mix ecto.drop -r Cadence.Platform.Repo)
     if docker inspect "$container" >/dev/null 2>&1; then docker rm "$container" >/dev/null; fi
     rm -rf "$root/var/questdb" "$root/var/reflect_orbital"
     rm -f "$state/seed.ids"
@@ -332,9 +332,9 @@ case "$command" in
     fi
     prepare_env
     questdb_up
-    run_mix ecto.create -r Cadence.Repo
-    run_mix ecto.migrate -r Cadence.Repo
-    run_mix run --no-start -e 'Cadence.Secrets.DevelopmentDeliveryTLS.ensure!(System.fetch_env!("CADENCE_DEV_DELIVERY_TLS_DIRECTORY"))'
+    run_mix ecto.create -r Cadence.Platform.Repo
+    run_mix cadence.db.migrate
+    run_mix run --no-start -e 'Cadence.Platform.Secrets.DevelopmentDeliveryTLS.ensure!(System.fetch_env!("CADENCE_DEV_DELIVERY_TLS_DIRECTORY"))'
     start_process simulator "$root/apps/cadence_simulator" mix run --no-start --no-halt ../../dev/reflect_orbital_simulator.exs
     wait_http "http://127.0.0.1:$sim_port" simulator
     if [ "$review" = true ]; then

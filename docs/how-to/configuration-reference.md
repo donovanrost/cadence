@@ -20,9 +20,11 @@ Use this as a quick reference when you need to answer:
 
 ## 1. Runtime defaults in application-owned configuration
 
-The main runtime defaults currently live in:
-
-- [`apps/cadence/config/config.exs`](../../apps/cadence/config/config.exs)
+Each layer app owns the keys it reads, under its own application name
+(`config :cadence_platform`, `:cadence_data`, `:cadence_management`, `:cadence_control`,
+`:cadence_reads`), in its `config/layer.exs`. The root
+[`apps/cadence/config/config.exs`](../../apps/cadence/config/config.exs) imports them in dependency
+order and adds the composition block (values a lower layer reads that name a higher layer's module).
 
 The Phoenix composition root imports those core defaults and adds web policy in
 [`apps/cadence_web/config/config.exs`](../../apps/cadence_web/config/config.exs).
@@ -33,7 +35,7 @@ Important keys:
 
 Default:
 
-- `Cadence.IngressArchive.FileSystem`
+- `Cadence.Data.IngressArchive.FileSystem`
 
 Default options:
 
@@ -45,7 +47,7 @@ Default options:
 
 Default:
 
-- `Cadence.Protocol.RecordArchive.FileSystem`
+- `Cadence.Data.Protocol.RecordArchive.FileSystem`
 
 Default options:
 
@@ -57,7 +59,7 @@ Default options:
 
 Default:
 
-- `Cadence.Telemetry.CurrentValueStore.ETS`
+- `Cadence.Data.Telemetry.CurrentValueStore.ETS`
 
 This is the hot-path-safe latest-value backend.
 
@@ -65,7 +67,7 @@ This is the hot-path-safe latest-value backend.
 
 Default:
 
-- `Cadence.Telemetry.HistoryStore.ETS`
+- `Cadence.Data.Telemetry.HistoryStore.ETS`
 
 This keeps a bounded local recent-history window for runtime reads.
 
@@ -88,7 +90,7 @@ These are controlled through:
 - `:start_background_jobs`
 
 `:contact_scheduler` controls mission-scoped schedulers started under
-`Cadence.Runtime.MissionRuntime`.
+`Cadence.Data.Runtime.MissionRuntime`.
 
 Mission schedulers emit `[:cadence, :contacts, :scheduler, event]` telemetry
 for `:notification`, `:projection_rebuild`, `:timer_scheduled`,
@@ -96,7 +98,7 @@ for `:notification`, `:projection_rebuild`, `:timer_scheduled`,
 
 `:contact_scheduler_global_safety` controls the legacy no-mission global
 contact scheduler. It is disabled by default; manual global reconciliation
-remains available through `Cadence.Contacts.reconcile/1`.
+remains available through `Cadence.Control.Contacts.reconcile/1`.
 
 `:command_dispatcher` controls durable command queue dispatch. Queue writes and
 release-target contact changes kick affected lanes directly. Lane dispatchers
@@ -134,10 +136,10 @@ Normal steady-state activity should show notifications, exact timers, dispatch
 attempts, and worker transitions. Safety reconcile or safety dispatch events
 should be present as a recovery signal, not as the dominant source of runtime
 work. The architecture guard in
-`apps/cadence/test/cadence/architecture_runtime_guard_test.exs` protects those
+`apps/cadence/test/cadence/integration/architecture_runtime_guard_test.exs` protects those
 defaults from regressing back to tight database polling.
 
-`Cadence.Telemetry.RuntimeHealth` is supervised with the application and
+`Cadence.Data.Telemetry.RuntimeHealth` is supervised with the application and
 subscribes to the same scheduler and dispatcher telemetry events. Its
 `snapshot/0` API exposes process-local counters by source, event, and reason,
 plus stale-timer and safety-activity totals and a bounded recent-event list.
@@ -179,7 +181,7 @@ For `config_env() == :prod`, Cadence currently expects:
 
 These configure:
 
-- `Cadence.Repo`
+- `Cadence.Platform.Repo`
 - `CadenceWeb.Endpoint`
 
 The web application is the production composition root, so
@@ -193,8 +195,8 @@ Optional production settings:
 
 `CADENCE_DATA_SOURCE_CREDENTIAL_ENV_PROFILES` enables the default BYO Data
 Source secret-backend path. Runtime config wires
-`Cadence.Management.DataSources.Credentials.SecretMaterialResolver` to
-`Cadence.Management.DataSources.Credentials.EnvSecretBackend`; the older
+`Cadence.Management.DataSourceCredentials.SecretMaterialResolver` to
+`Cadence.Management.DataSourceCredentials.EnvSecretBackend`; the older
 `EnvMaterialResolver` remains a compatibility entry point. The value is a JSON
 object keyed by non-secret credential material profile name. Each profile maps
 material fields to environment variable names, not to secret values:
@@ -246,7 +248,7 @@ or adapter execution time.
 
 Profile-driven local tooling is loaded through:
 
-- [`Cadence.DevProfile`](../../apps/cadence/lib/cadence/dev_profile.ex)
+- [`Cadence.Platform.DevProfile`](../../apps/cadence_platform/lib/cadence/platform/dev_profile.ex)
 
 Profiles live under:
 
@@ -394,7 +396,8 @@ configuration.
 
 Use this rule of thumb:
 
-- durable core defaults -> `apps/cadence/config/config.exs`
+- durable layer defaults -> the owning layer app's `config/layer.exs` (`config :cadence_<layer>`)
+- composition (a port's implementation in a higher layer) -> `apps/cadence/config/config.exs`
 - environment-sensitive product settings -> `apps/cadence_web/config/runtime.exs`
 - Phoenix and server composition -> `apps/cadence_web/config/`
 - local developer workflow defaults -> `dev/profiles/*.yaml`
@@ -414,7 +417,8 @@ When adding new configuration, decide:
 
 Then place it in:
 
-- `apps/cadence/config/config.exs`
+- the owning layer app's `config/layer.exs`
+- `apps/cadence/config/config.exs` (composition only)
 - `apps/cadence_web/config/runtime.exs`
 - another application-owned `config/` directory
 - `dev/profiles/*.yaml`

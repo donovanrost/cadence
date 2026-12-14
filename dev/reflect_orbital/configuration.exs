@@ -1,21 +1,24 @@
 defmodule Cadence.Dev.ReflectOrbital.Configuration do
   @moduledoc "Imports and assigns the demo command and telemetry database to the Earendil fleet."
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Catalog
-  alias Cadence.Catalog.{Actor, Artifact}
-  alias Cadence.Catalog.SpacecraftConfigurationInput
-  alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.MissionModels.TelemetryProjection
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Actor
+  alias Cadence.Management.Catalog.Contracts.Artifact
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Management.TelemetryProjection
+  alias Cadence.Platform.Missions
 
   def prepare(scope, opts \\ []) do
     # #513: the import names the person who ran the seed, the scope this seed acts as.
     revision = import_database(Keyword.put_new(opts, :run_by, scope.user.user_id))
-    {:ok, mission} = Cadence.Missions.fetch_mission(F.organization_id(), F.mission_id())
+    {:ok, mission} = Missions.fetch_mission(F.organization_id(), F.mission_id())
     {:ok, telemetry} = TelemetryProjection.load(F.organization_id(), F.mission_id(), revision)
     apids = telemetry.packet_definitions |> Enum.map(& &1.apid) |> Enum.uniq() |> Enum.sort()
     10 = length(apids)
-    fleet = Cadence.SpacecraftStore.list_spacecraft(F.organization_id(), F.mission_id())
+    fleet = SpacecraftStore.list_spacecraft(F.organization_id(), F.mission_id())
     n = F.fleet_size()
     ^n = length(fleet)
 
@@ -31,20 +34,26 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
 
       2 = length(routes)
       [_source_endpoint_id] = routes |> Enum.map(& &1.source_endpoint_id) |> Enum.uniq()
-      {:ok, profile} = Cadence.SpacecraftStore.fetch_pinned_profile(mission, craft)
-      current = Drafts.snapshot(mission, craft)
+      {:ok, profile} = SpacecraftStore.fetch_pinned_profile(mission, craft)
+      current = SpacecraftDrafts.snapshot(mission, craft)
 
       document = %{
         "catalog_revision_id" => revision.catalog_revision_id,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,
         "handled_apids" => apids,
-        "protocol" => SpacecraftConfigurationInput.from_profile(profile)
+        "protocol" => ConfigurationInput.from_profile(profile)
       }
 
       unless current.saved == document and not current.external_changes do
         {:ok, _saved} =
-          Drafts.save(scope, F.mission_id(), craft.spacecraft_id, current.token, document)
+          SpacecraftDrafts.save(
+            scope,
+            F.mission_id(),
+            craft.spacecraft_id,
+            current.token,
+            document
+          )
       end
 
       if rem(index, 50) == 0,

@@ -4,9 +4,9 @@ defmodule CadenceWeb.Console.AuthAPITest do
 
   @moduletag :capture_log
 
-  alias Cadence.Accounts
-  alias Cadence.Accounts.{AttemptLimit, OrganizationInvitationRow, UserRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.{AttemptLimit, OrganizationInvitationRow, UserRow}
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do

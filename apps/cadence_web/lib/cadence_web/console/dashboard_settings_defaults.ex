@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.DashboardSettingsDefaults do
   Keys the console doesn't edit (`axis`, `data`, `limits`) are kept.
   """
 
-  alias Cadence.Dashboards.{AuthoringDefaults, TimeRange}
+  alias Cadence.Management.Dashboards.Contracts.{AuthoringDefaults, TimeRange}
 
   @units [{604_800, "w"}, {86_400, "d"}, {3_600, "h"}, {60, "m"}, {1, "s"}]
 

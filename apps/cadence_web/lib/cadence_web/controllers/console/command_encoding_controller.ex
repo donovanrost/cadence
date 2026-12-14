@@ -10,11 +10,11 @@ defmodule CadenceWeb.Console.CommandEncodingController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.{CommandBrief, CommandEncodingPreview}
+  alias Cadence.Control.Commanding
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def encodings(conn, %{"command_group_id" => id}) do
-    case CommandEncodingPreview.for_group(
+    case Commanding.preview_group_encoding(
            conn.assigns.current_scope,
            conn.assigns.current_mission.mission_id,
            id
@@ -25,7 +25,7 @@ defmodule CadenceWeb.Console.CommandEncodingController do
   end
 
   def briefs(conn, %{"command_group_id" => id} = params) do
-    case CommandBrief.for_group(
+    case Commanding.command_group_brief(
            conn.assigns.current_scope,
            conn.assigns.current_mission.mission_id,
            id,

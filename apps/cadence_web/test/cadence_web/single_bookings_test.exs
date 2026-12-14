@@ -2,12 +2,13 @@ defmodule CadenceWeb.SingleBookingsTest do
   @moduledoc "Book a pass outside a plan, through Contacts.SingleBookings (L15, DECISIONS #78)."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
-  alias Cadence.ContactPlanning.OpportunityCapability
-  alias Cadence.Contacts.{ProviderReservations, SingleBookings}
   alias Cadence.ContactScheduleFixtures, as: Fixtures
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Control.Contacts.{ProviderReservations, SingleBookings}
+  alias Cadence.Management.ContactPlanning
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.RootComposition
   alias Cadence.TestSupport.FakeProviderClient
   alias CadenceWeb.TestFixtures
 
@@ -26,11 +27,11 @@ defmodule CadenceWeb.SingleBookingsTest do
       })
 
     defaults = Req.default_options()
-    local = Application.get_env(:cadence, :provider_local_credentials)
-    credentials = Application.get_env(:cadence, :ground_network_credentials)
-    Application.put_env(:cadence, :provider_local_credentials, enabled: true)
+    local = Application.get_env(:cadence_platform, :provider_local_credentials)
+    credentials = Application.get_env(:cadence_platform, :ground_network_credentials)
+    Application.put_env(:cadence_platform, :provider_local_credentials, enabled: true)
 
-    Application.put_env(:cadence, :ground_network_credentials, %{
+    Application.put_env(:cadence_platform, :ground_network_credentials, %{
       "simulator" => "test-only-secret"
     })
 
@@ -144,19 +145,20 @@ defmodule CadenceWeb.SingleBookingsTest do
       })
 
     # The same genuine offer, issued 1,000 s ago (the limit is 900).
-    {:ok, payload} = OpportunityCapability.verify(token)
+    {:ok, payload} = ContactPlanning.verify_opportunity(token)
 
     stale =
       payload
       |> Map.delete("issued_at")
-      |> OpportunityCapability.sign(issued_at: System.system_time(:second) - 1_000)
+      |> ContactPlanning.sign_opportunity(issued_at: System.system_time(:second) - 1_000)
 
     assert {:error, :opportunity_expired} =
              SingleBookings.reserve(c.booker, c.mission_id, %{"token" => stale})
   end
 
   defp run_jobs do
-    for job <- Jobs.claim_jobs(100), do: JobRunner.run_job(job.job_id)
+    for job <- Jobs.claim_jobs(100),
+        do: JobRunner.run_job(RootComposition.job_runner(), job.job_id)
   end
 
   def run(request), do: :persistent_term.get({__MODULE__, :handler}).(request)
@@ -192,8 +194,8 @@ defmodule CadenceWeb.SingleBookingsTest do
   end
 
   defp respond(request, data), do: {request, %Req.Response{status: 200, body: data}}
-  defp restore(key, nil), do: Application.delete_env(:cadence, key)
-  defp restore(key, value), do: Application.put_env(:cadence, key, value)
+  defp restore(key, nil), do: Application.delete_env(:cadence_platform, key)
+  defp restore(key, value), do: Application.put_env(:cadence_platform, key, value)
 
   defp contact(o, client),
     do:

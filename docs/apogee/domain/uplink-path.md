@@ -123,7 +123,7 @@ Here's the flow:
    `farm` is its FARM state, which `protocol` attestations report.
 3. **Recovery.** The driver runs `begin_recovery` (fencing) and then `complete_recovery`
    (protocol), and re-qualifies before the 5-minute evidence window ends.
-4. **Policy.** `Cadence.GroundNetworks.ProviderSessionQualification` is the configured
+4. **Policy.** `Cadence.Control.UplinkQualification.Session` is the configured
    `SessionQualification`. It accepts only when all of these hold:
    - the signature verifies under the credential of the provider that booked the session's
      contact;

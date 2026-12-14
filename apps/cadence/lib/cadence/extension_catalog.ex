@@ -1,26 +1,31 @@
 defmodule Cadence.ExtensionCatalog do
   @moduledoc """
   Composition boundary that resolves structurally valid extension packages
-  through each contribution's owning domain registry.
+  through each contribution's owning domain registry. It is the configured implementation of
+  `Cadence.Platform.ExtensionPorts`, the only way a plane or Reads reaches it.
   """
 
-  alias Cadence.Applications.ApplicationDefinition
-  alias Cadence.Applications.Registry, as: ApplicationRegistry
-  alias Cadence.Capabilities.{DefinitionRegistry, Descriptor}
+  @behaviour Cadence.Platform.ExtensionPorts
+
+  alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.ImporterDescriptor
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
-  alias Cadence.Comms.TransportKind
-  alias Cadence.Comms.TransportKind.Definition, as: TransportKindDefinition
-  alias Cadence.Contacts.ProviderClients.Definition, as: ProviderConnectorDefinition
-  alias Cadence.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
+  alias Cadence.Control.Contacts.ProviderClients.Definition, as: ProviderConnectorDefinition
+  alias Cadence.Control.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
+  alias Cadence.Data.Capabilities.Registry, as: CapabilityRegistry
+  alias Cadence.Data.ProviderAdapters
+  alias Cadence.Management.Applications.Contracts.ApplicationDefinition
+  alias Cadence.Management.Applications.Registry, as: ApplicationRegistry
+  alias Cadence.Management.Comms.TransportKind
+  alias Cadence.Management.Comms.TransportKind.Definition, as: TransportKindDefinition
 
-  alias Cadence.Dashboards.{WidgetRegistry, WidgetType}
+  alias Cadence.Management.Dashboards.Contracts.{WidgetRegistry, WidgetType}
 
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
-  alias Cadence.DataSources.AdapterDefinition
+  alias Cadence.Flight.DataSources.AdapterDefinition
 
-  alias Cadence.Extensions.{
+  alias Cadence.Management.Extensions.{
     ApplicationContribution,
     CapabilityContribution,
     CatalogImporterContribution,
@@ -76,6 +81,16 @@ defmodule Cadence.ExtensionCatalog do
           source_adapters: non_neg_integer(),
           catalog_importers: non_neg_integer()
         }
+
+  @doc """
+  The allowlist of registered semantic algorithms (`:semantic_algorithm_implementations`): the
+  registry the semantics library binds plans against. It is a value, passed to `PlanDecoder` and
+  `RegisteredRegistry` by whoever decodes a plan.
+  """
+  @spec registered_algorithms() :: map()
+  def registered_algorithms do
+    Application.get_env(:cadence, :semantic_algorithm_implementations, %{})
+  end
 
   @spec available() :: [ExtensionPackage.t()]
   def available do
@@ -352,12 +367,30 @@ defmodule Cadence.ExtensionCatalog do
   def fetch_widget_type(_widget_type_id, _version),
     do: {:error, :unknown_widget_type_contribution}
 
+  @doc """
+  The provider-adapter keys a contact profile or binding may name. Management validates a key
+  against this list and never reads the data plane's registry itself.
+  """
+  @spec provider_adapter_keys() :: [atom()]
+  def provider_adapter_keys, do: ProviderAdapters.adapter_keys()
+
+  @doc "The transport-extension family keys a transport profile or binding may name."
+  @spec transport_family_keys() :: [atom()]
+  def transport_family_keys, do: CapabilityRegistry.transport_family_keys()
+
+  @configured_adapters Application.compile_env(:cadence_reads, :data_source_adapters, [])
+
+  @doc "The deployment's source-adapter policy, built from the `:data_source_adapters` config."
+  @spec adapter_policy() :: AdapterRegistry.policy()
+  def adapter_policy, do: AdapterRegistry.policy(@configured_adapters)
+
   @spec source_adapters() :: [AdapterDefinition.t()]
   def source_adapters do
     Enum.flat_map(source_adapter_contributions(), fn contribution ->
       case AdapterRegistry.fetch_definition(
              contribution.logical_source,
-             contribution.source_adapter_version
+             contribution.source_adapter_version,
+             adapter_policy()
            ) do
         {:ok, definition} -> [definition]
         _invalid_or_unsupported -> []
@@ -373,7 +406,8 @@ defmodule Cadence.ExtensionCatalog do
     with {:ok, contribution} <- fetch_source_adapter_contribution(logical_source, version) do
       AdapterRegistry.fetch_definition(
         contribution.logical_source,
-        contribution.source_adapter_version
+        contribution.source_adapter_version,
+        adapter_policy()
       )
     end
   end
@@ -706,7 +740,8 @@ defmodule Cadence.ExtensionCatalog do
     with {:ok, %AdapterDefinition{} = definition} <-
            AdapterRegistry.fetch_definition(
              contribution.logical_source,
-             contribution.source_adapter_version
+             contribution.source_adapter_version,
+             adapter_policy()
            ),
          :ok <- AdapterDefinition.validate(definition),
          true <- definition.logical_source == contribution.logical_source,

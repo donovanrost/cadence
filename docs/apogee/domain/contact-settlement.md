@@ -79,7 +79,7 @@ The host sleep made the outage. The freeze is the bug.
 - `ContactLifecycle.complete_realized` / `stop_realized_transition` record the end with
   `settlement: %{state: "settling", started_at, deadline_at}` and call
   `ContactSettler.settle/1`, which returns at once. Nothing on the scheduler's path quiesces.
-- `Cadence.Contacts.ContactSettler`: one registered, temporary GenServer per contact under a
+- `Cadence.Control.Contacts.ContactSettler`: one registered, temporary GenServer per contact under a
   `DynamicSupervisor` in `Control.Supervisor` (unlinked fallback when that supervisor isn't
   there, e.g. after a code reload). It runs the existing quiesce (transports and providers
   first, so intake stops at LOS) in a monitored worker, with a deadline timer:
@@ -93,7 +93,7 @@ The host sleep made the outage. The freeze is the bug.
     journal on disk wasn't inspected. **Replay must inspect these** (and contacts ended before
     #71), since a node restart mid-settle lands here.
   - Already `settled`/`unsettled`: `settle/1` is a no-op, so a second stop can't hide a backlog.
-- Deadline: `config :cadence, :contact_settlement, deadline_ms:` (default 6 h). The projector
+- Deadline: `config :cadence_control, :contact_settlement, deadline_ms:` (default 6 h). The projector
   backs off 100 ms doubling to `:ingress_persistence_projector, retry_max_ms:` (default 30 s).
 - Sweep: every reconcile hands `settling` contacts with no settler, and pre-#71 ended contacts
   whose runtime still runs, to a settler (`settling_realized_contact_ids` in the summary).

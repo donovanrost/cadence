@@ -9,9 +9,11 @@ defmodule CadenceWeb.Console.ContactReleaseAPITest do
   import Cadence.GroupReleaseFixtures
   import Ecto.Query
 
-  alias Cadence.Commanding.CommandQueueEntryRow
-  alias Cadence.Commanding.Groups.{CommandGroup, GroupStore}
-  alias Cadence.Repo
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Control.Commanding.CommandQueueEntryRow
+  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   @org "org-group-release"
@@ -22,7 +24,7 @@ defmodule CadenceWeb.Console.ContactReleaseAPITest do
     alpha = persist_target!("alpha", 0)
     bravo = persist_target!("bravo", 1)
     model = import_noop_model!()
-    {:ok, org} = Cadence.Organizations.fetch_organization(@org)
+    {:ok, org} = Organizations.fetch_organization(@org)
     user = TestFixtures.persist_user!(display_name: "Mira K.")
     TestFixtures.grant_membership!(user, org, role: :organization_admin)
 

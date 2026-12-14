@@ -5,9 +5,9 @@ defmodule CadenceWeb.Console.SourceEndpointController do
 
   import CadenceWeb.API.ParamParser, only: [positive_integer: 3]
 
-  alias Cadence.Auth.Policy
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{Problem, SourceEndpointParams}
 
   @max_offset 9_223_372_036_854_775_807
@@ -80,7 +80,7 @@ defmodule CadenceWeb.Console.SourceEndpointController do
 
   defp ensure_spacecraft(conn, spacecraft_id) do
     with {:ok, _spacecraft} <-
-           SpacecraftStore.fetch_spacecraft(org_id(conn), mission_id(conn), spacecraft_id),
+           Spacecraft.fetch_spacecraft(org_id(conn), mission_id(conn), spacecraft_id),
          do: :ok
   end
 

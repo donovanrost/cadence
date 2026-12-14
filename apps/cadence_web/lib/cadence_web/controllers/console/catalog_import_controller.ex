@@ -8,20 +8,23 @@ defmodule CadenceWeb.Console.CatalogImportController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Catalog.{ImportRun, Registry, Upload}
+  alias Cadence.Catalog.Registry
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Contracts.ImportRun
+  alias Cadence.Management.CatalogUpload
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def importers(conn, _params) do
-    json(conn, %{data: %{importers: importer_list(), max_bytes: Upload.max_bytes()}})
+    json(conn, %{data: %{importers: importer_list(), max_bytes: CatalogUpload.max_bytes()}})
   end
 
   def create(conn, %{"file" => %Plug.Upload{} = file} = params) do
     database_id = blank_to_nil(params["database_id"])
-    fields = Map.take(params, Upload.fields(database_id))
+    fields = Map.take(params, CatalogUpload.fields(database_id))
 
     with {:ok, bytes} <- read(file),
          {:ok, %ImportRun{} = run} <-
-           Upload.import_revision(
+           CatalogUpload.import_revision(
              conn.assigns.current_scope,
              conn.assigns.current_mission.mission_id,
              database_id,
@@ -41,7 +44,7 @@ defmodule CadenceWeb.Console.CatalogImportController do
   defp read(%Plug.Upload{path: path}) do
     case File.stat(path) do
       {:ok, %File.Stat{size: size}} when size > 0 ->
-        if size > Upload.max_bytes(), do: {:error, :file_too_large}, else: File.read(path)
+        if size > CatalogUpload.max_bytes(), do: {:error, :file_too_large}, else: File.read(path)
 
       _empty ->
         {:error, %{"file" => "The file is empty."}}
@@ -69,7 +72,7 @@ defmodule CadenceWeb.Console.CatalogImportController do
   defp error(conn, _reason), do: Problem.respond(conn, :import_failed)
 
   defp importer_list do
-    Enum.map(Cadence.Catalog.list_importers(), fn %{descriptor: descriptor} ->
+    Enum.map(Catalog.list_importers(), fn %{descriptor: descriptor} ->
       %{
         key: descriptor.importer_key,
         label: descriptor.display_name,

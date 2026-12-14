@@ -56,7 +56,7 @@ composition root:
 
 ```
 cd apps/cadence_web
-mix ecto.migrate
+mix cadence.db.migrate
 
 OTEL_SERVICE_NAME=cadence-sre-demo \
 OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=development \
@@ -107,13 +107,13 @@ Optional controls:
 - A bounded metrics reporter aggregates `:telemetry` events and periodic runtime
   samples, then sends OTLP protobuf metrics to the collector.
 
-Operational instrumentation lives under `Cadence.Observability` and
+Operational instrumentation lives under `Cadence.Platform.Observability` and
 `CadenceWeb.Observability`. `Cadence.Telemetry` remains reserved for spacecraft
 telemetry.
 
 ### Metrics
 
-The central metric contract is `Cadence.Observability.Metrics.Catalog`. It
+The central metric contract is `Cadence.Platform.Observability.Metrics.Catalog`. It
 includes HTTP and database golden signals, BEAM saturation, telemetry ingress
 and persistence, commanding, contact scheduling, provider polling, background
 jobs, and the observability exporters themselves.

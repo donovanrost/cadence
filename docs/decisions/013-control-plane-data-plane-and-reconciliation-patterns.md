@@ -36,10 +36,10 @@ but this review treats the code as the source of truth for current adoption.
 
 Cadence currently has several different database access patterns:
 
-- contact lifecycle scheduling uses mission-owned `Cadence.Contacts.Scheduler`
-  processes under `Cadence.Runtime.MissionRuntime`; the global reconciler path
+- contact lifecycle scheduling uses mission-owned `Cadence.Control.Contacts.Scheduler`
+  processes under `Cadence.Data.Runtime.MissionRuntime`; the global reconciler path
   remains explicit/manual or opt-in safety machinery
-- jobs use a durable Postgres queue plus `Cadence.Jobs.Dispatcher`; enqueue
+- jobs use a durable Postgres queue plus `Cadence.Platform.Jobs.Dispatcher`; enqueue
   signals and worker-exit monitors drive normal dispatch, while a slow safety
   scan remains as the recovery backstop
 - command dispatch uses durable queue records, direct lane kicks after queue or
@@ -114,7 +114,7 @@ interfaces when the operational need is clearer.
 Mission control planes are an accepted specialization of this pattern. A
 mission-scoped control-plane owner reconciles durable mission intent into the
 mission data plane. In the current implementation this role is closest to
-`Cadence.Runtime.MissionCoordinator` under `Cadence.Runtime.MissionRuntime`.
+`Cadence.Data.Runtime.MissionCoordinator` under `Cadence.Data.Runtime.MissionRuntime`.
 
 Tenant reconcilers are not accepted as a default requirement yet. A
 tenant-level reconciler is appropriate when Cadence needs organization-level
@@ -136,7 +136,7 @@ The write path:
 4. relies on a slower safety reconciler if the signal is missed
 
 This is the preferred shape for durable queues and many lifecycle transitions.
-`Cadence.Jobs.Dispatcher` is the current closest example: jobs are durable, new
+`Cadence.Platform.Jobs.Dispatcher` is the current closest example: jobs are durable, new
 work can notify the dispatcher, worker exits trigger more dispatch, and a slow
 safety dispatch remains as the backstop.
 
@@ -155,7 +155,7 @@ The runtime owner:
 - performs a slower safety reconcile to catch missed signals or external writes
 
 This is the implemented pattern for contact scheduling. The current
-`Cadence.Contacts.Scheduler` runs as a mission-owned process, keeps scheduled
+`Cadence.Control.Contacts.Scheduler` runs as a mission-owned process, keeps scheduled
 contact wakeups in memory, uses timers for due transitions, and rebuilds from
 Postgres on boot or safety reconciliation.
 
@@ -168,7 +168,7 @@ The runtime executor owns ordering and may synchronously update hot-path-safe
 projections. Durable or archival persistence should happen through explicit
 projectors or batch writers unless correctness requires blocking the hot path.
 
-`Cadence.Runtime.ProviderIngressExecutor` follows this shape for provider
+`Cadence.Data.Runtime.ProviderIngressExecutor` follows this shape for provider
 ingress. It extracts telemetry samples, records current values only when the
 configured store reports `hot_path_safe?/0`, and enqueues persistence batches
 separately. TCP receivers use passive socket reads and executor capacity
@@ -215,12 +215,12 @@ Avoid these in new feature work:
 
 ## Regression Guardrails
 
-`Cadence.Telemetry.RuntimeHealth` subscribes to the runtime scheduler and
+`Cadence.Data.Telemetry.RuntimeHealth` subscribes to the runtime scheduler and
 dispatcher telemetry events and keeps a process-local health view in memory.
 This is the first operational surface for the BEAM-owned data plane; it is not
 durable state and it does not write observations back to Postgres.
 
-`apps/cadence/test/cadence/architecture_runtime_guard_test.exs` protects the
+`apps/cadence/test/cadence/integration/architecture_runtime_guard_test.exs` protects the
 current DB-backed runtime owners from drifting back to tight Postgres polling.
 The guard applies to contact scheduling, command dispatch, command lane
 dispatch, command verifier timeout scheduling, and background jobs.
@@ -278,29 +278,29 @@ from one node to many nodes:
 
 ### Strong Data-Plane Fit Today
 
-- `Cadence.Runtime.MissionCoordinator` and `Cadence.Runtime.PartitionOwner`
+- `Cadence.Data.Runtime.MissionCoordinator` and `Cadence.Data.Runtime.PartitionOwner`
   reconcile mission activation into supervised runtime owners.
-- `Cadence.Runtime.ContactCoordinator`, `PathRuntime`, `TransportRuntime`, and
+- `Cadence.Data.Runtime.ContactCoordinator`, `PathRuntime`, `TransportRuntime`, and
   `ProviderIngressExecutor` keep ordered runtime work in OTP processes.
-- `Cadence.Telemetry.CurrentValueStore.ETS` provides a hot-path-safe runtime
+- `Cadence.Data.Telemetry.CurrentValueStore.ETS` provides a hot-path-safe runtime
   projection for latest values.
-- `Cadence.Telemetry.HistoryStore.ETS` provides a bounded local recent-history
+- `Cadence.Data.Telemetry.HistoryStore.ETS` provides a bounded local recent-history
   window.
 
 ### Partial Fit Today
 
-- `Cadence.Jobs.Dispatcher` uses durable Postgres jobs, enqueue signals,
+- `Cadence.Platform.Jobs.Dispatcher` uses durable Postgres jobs, enqueue signals,
   worker supervision, worker-exit monitors, and a slow safety dispatch. This is
   the durable queue reference shape.
-- `Cadence.Commanding.Dispatcher` reconciles pending lanes as a safety
+- `Cadence.Control.Commanding.Dispatcher` reconciles pending lanes as a safety
   backstop. Queue writes and release-target contact changes now kick affected
-  lanes directly. `Cadence.Commanding.LaneDispatcher` uses immediate dispatch
+  lanes directly. `Cadence.Control.Commanding.LaneDispatcher` uses immediate dispatch
   requests and exact `not_before` timers, with slow safety retries for blocked
   or transient-error cases.
-- Mission runtime startup is currently lazy through `Cadence.Runtime` and the
+- Mission runtime startup is currently lazy through `Cadence.Data.Runtime` and the
   mission dynamic supervisor. This is enough for now; a tenant reconciler
   should wait for concrete tenant-level lifecycle requirements.
-- `Cadence.Contacts.Scheduler` is now started under each mission runtime when
+- `Cadence.Control.Contacts.Scheduler` is now started under each mission runtime when
   contact scheduling is enabled. Contact writes notify the mission scheduler,
   which keeps an in-memory projection for scheduled contact wakeups. Postgres
   rebuilds the projection on boot and safety reconciliation. The global
@@ -308,7 +308,7 @@ from one node to many nodes:
   telemetry events for projection rebuilds, contact notifications, timer
   scheduling and firing, reconcile runs, stale timers, and safety
   reconciliation.
-- `Cadence.Commanding.VerifierScheduler` now keeps an in-memory projection of
+- `Cadence.Control.Commanding.VerifierScheduler` now keeps an in-memory projection of
   pending verifier timeout deadlines. Release and verifier evaluation paths
   notify the scheduler after durable updates, timers handle due timeouts, and a
   slow safety reconcile rebuilds from Postgres.
@@ -317,10 +317,10 @@ from one node to many nodes:
 
 - Runtime dashboards and alerts should use the scheduler and dispatcher
   telemetry events documented in `docs/how-to/configuration-reference.md`;
-  `Cadence.Telemetry.RuntimeHealth` now provides the process-local read model,
+  `Cadence.Data.Telemetry.RuntimeHealth` now provides the process-local read model,
   while the architecture guard only prevents obvious polling regressions.
 - A future ops/runtime UI or API surface should expose
-  `Cadence.Telemetry.RuntimeHealth.snapshot/0` for operators. That surface should be
+  `Cadence.Data.Telemetry.RuntimeHealth.snapshot/0` for operators. That surface should be
   labeled as node-local/process-local, should not create a durable health table,
   and should remain separate from mission setup pages.
 - Contact scheduling should wire dashboards or alerts from the scheduler

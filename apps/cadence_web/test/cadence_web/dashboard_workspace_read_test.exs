@@ -1,22 +1,20 @@
 defmodule CadenceWeb.DashboardWorkspaceReadTest do
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Auth.Scope
+  alias Cadence.Management.Dashboards.Library
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.TestSupport.TelemetryStub
+  alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Dashboards.{
-    DocumentCodec,
-    Documents,
-    Management,
-    Placement,
-    ResolutionContext,
-    WidgetDef
-  }
+  alias Cadence.Management.Dashboards.Contracts.{Placement, WidgetDef}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
+  alias Cadence.Reads.Dashboards.ResolutionContext
 
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Reads.Dashboards.Workspace
-  alias Cadence.Telemetry.Sample
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 
@@ -63,30 +61,31 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
           record_source_health_events?: false,
           source_watermark_events?: false,
           source_opts: %{
-            telemetry: [
-              latest_fun: fn org_id, mission_id, point_id, _opts ->
-                send(parent, {:resolved_workspace, org_id, mission_id, point_id})
+            telemetry:
+              TelemetryStub.source_opts(
+                latest_fun: fn org_id, mission_id, point_id, _opts ->
+                  send(parent, {:resolved_workspace, org_id, mission_id, point_id})
 
-                %Sample{
-                  sample_id: "sample-1",
-                  mission_id: mission_id,
-                  spacecraft_id: "sc_001",
-                  point_id: point_id,
-                  point_name: point_id,
-                  packet_definition_id: "packet-1",
-                  packet_definition_version: 1,
-                  packet_id: "packet-1",
-                  evidence_id: "evidence-1",
-                  raw_value: 28.4,
-                  engineering_value: 28.4,
-                  quality_state: :good,
-                  generation_time: ~U[2026-09-07 00:00:00Z],
-                  receipt_time: ~U[2026-09-07 00:00:01Z],
-                  provenance: %{secret: "must-not-leak"}
-                }
-              end,
-              watermark_fun: fn _, _, _, _ -> nil end
-            ]
+                  %Sample{
+                    sample_id: "sample-1",
+                    mission_id: mission_id,
+                    spacecraft_id: "sc_001",
+                    point_id: point_id,
+                    point_name: point_id,
+                    packet_definition_id: "packet-1",
+                    packet_definition_version: 1,
+                    packet_id: "packet-1",
+                    evidence_id: "evidence-1",
+                    raw_value: 28.4,
+                    engineering_value: 28.4,
+                    quality_state: :good,
+                    generation_time: ~U[2026-09-07 00:00:00Z],
+                    receipt_time: ~U[2026-09-07 00:00:01Z],
+                    provenance: %{secret: "must-not-leak"}
+                  }
+                end,
+                watermark_fun: fn _, _, _, _ -> nil end
+              )
           }
         ]
       )
@@ -111,7 +110,10 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     assert mission == c.mission.mission_id
 
     assert {:ok, _} =
-             Documents.publish(org, mission, c.document.dashboard_id, 1, expected_version: 1)
+             Documents.publish(org, mission, c.document.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(org, mission)
+             )
 
     assert {:ok, view} = load(c, :view)
     assert view.document_mode == "published"
@@ -131,7 +133,12 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     org = c.org.organization_id
     mission = c.mission.mission_id
     id = c.document.dashboard_id
-    assert {:ok, _} = Documents.publish(org, mission, id, 1, expected_version: 1)
+
+    assert {:ok, _} =
+             Documents.publish(org, mission, id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(org, mission)
+             )
 
     assert {:ok, _} =
              Documents.update(org, mission, id, %{c.document | name: "Draft only"},
@@ -191,7 +198,7 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     [source] = c.document.placements
 
     assert {:ok, item} =
-             Management.create_library_item(c.org.organization_id, c.mission.mission_id, %{
+             Library.create_library_item(c.org.organization_id, c.mission.mission_id, %{
                name: "Library voltage",
                widget_definition: WidgetDef.to_map(source.widget_def)
              })

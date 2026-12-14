@@ -3,13 +3,17 @@ defmodule CadenceSimulator.CoordinatorTest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
-  alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
-  alias Cadence.Runtime
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
+  alias Cadence.Management.Governance
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
   alias CadenceSimulator.Coordinator
   alias CadenceSimulator.Providers.DatabaseDynamics
 
@@ -40,7 +44,7 @@ defmodule CadenceSimulator.CoordinatorTest do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{
@@ -89,7 +93,7 @@ defmodule CadenceSimulator.CoordinatorTest do
       })
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -141,10 +145,10 @@ defmodule CadenceSimulator.CoordinatorTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Cadence.Contacts.persist_realized_contact(organization_id, realized_contact)
+             Contacts.persist_realized_contact(organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Cadence.Contacts.start_realized_contact(
+             Contacts.start_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
@@ -172,7 +176,7 @@ defmodule CadenceSimulator.CoordinatorTest do
 
     on_exit(fn ->
       :ok =
-        Cadence.Runtime.stop_realized_contact_sync(
+        Runtime.stop_realized_contact_sync(
           mission_id,
           realized_contact.realized_contact_id
         )
@@ -194,7 +198,7 @@ defmodule CadenceSimulator.CoordinatorTest do
              |> Repo.one()
 
     assert :ok =
-             Cadence.Runtime.stop_realized_contact_sync(
+             Runtime.stop_realized_contact_sync(
                mission_id,
                realized_contact.realized_contact_id
              )

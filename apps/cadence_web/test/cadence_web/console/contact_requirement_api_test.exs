@@ -2,7 +2,8 @@ defmodule CadenceWeb.Console.ContactRequirementAPITest do
   @moduledoc "BACKLOG 8g: console one-off contact requirements (list, show, schema, writes)."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.ContactPlanning.ContactRequirements
+  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Platform.Auth
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -300,7 +301,7 @@ defmodule CadenceWeb.Console.ContactRequirementAPITest do
     TestFixtures.grant_membership!(admin_user, c.org, role: :organization_admin)
 
     {:ok, admin} =
-      Cadence.Auth.authenticate_browser_session(TestFixtures.member_session_token!(admin_user),
+      Auth.authenticate_browser_session(TestFixtures.member_session_token!(admin_user),
         current_organization_id: c.org.organization_id
       )
 

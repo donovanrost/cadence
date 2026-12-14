@@ -2,7 +2,8 @@ defmodule CadenceWeb.Console.CommsAPITest do
   # Mutates :activation_governance application env in one test.
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -63,9 +64,9 @@ defmodule CadenceWeb.Console.CommsAPITest do
   end
 
   test "transport detail returns the editable document on the kind schema's paths", c do
-    previous = Application.get_env(:cadence, :activation_governance, [])
-    Application.put_env(:cadence, :activation_governance, approval_required: false)
-    on_exit(fn -> Application.put_env(:cadence, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_governance, [])
+    Application.put_env(:cadence_management, :activation_governance, approval_required: false)
+    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
 
     op = %{
       "kind" => "transport",
