@@ -1,3 +1,0 @@
-Cadence.Platform.Administration.ConsoleOrganizations -> Cadence.Reads.Administration.ConsoleOrganizations
-Cadence.Platform.Administration.ConsoleServiceIdentities -> Cadence.Reads.Administration.ConsoleServiceIdentities
-Cadence.Platform.Administration.PlatformAudit -> Cadence.Reads.Administration.PlatformAudit

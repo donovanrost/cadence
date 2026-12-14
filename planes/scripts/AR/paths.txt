@@ -1,6 +1,0 @@
-apps/cadence/lib/cadence/reads	apps/cadence_reads/lib/cadence/reads
-apps/cadence/priv/repo/reads	apps/cadence_reads/priv/repo/reads
-apps/cadence/test/cadence/reads	apps/cadence_reads/test/cadence/reads
-apps/cadence/test/support/reads	apps/cadence_reads/test/support/reads
-apps/cadence/plane_test/reads/boot_test.exs	apps/cadence_reads/test/cadence/reads/boot_test.exs
-apps/cadence/plane_test/reads	apps/cadence_reads/plane_test/reads

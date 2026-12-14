@@ -142,7 +142,7 @@ defined under `Cadence.<Layer>.` is a violation.
 mix workspace.run -t cadence.architecture.check -p cadence --env-var MIX_ENV=test
 ```
 
-(`planes/gate backend` runs it.) The check compiles `apps/cadence_web` and its dependencies, reads
+(`scripts/gate backend` runs it.) The check compiles `apps/cadence_web` and its dependencies, reads
 the compiler manifests for one module index across projects, and fails closed when the inventory is
 stale, incomplete or duplicated. It reports:
 
@@ -161,5 +161,4 @@ stale, incomplete or duplicated. It reports:
    `Cadence.RootComposition`; and
 10. **source size** and the other structural checks.
 
-There is no tolerated-debt baseline: `planes/wrong_way_baseline.tsv` is empty and a finding fails the
-gate. Fix the dependency in the change that introduces it.
+There is no tolerated-debt baseline: a finding fails the gate. Fix the dependency in the change that introduces it.

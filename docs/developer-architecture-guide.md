@@ -110,7 +110,7 @@ Mix enforces the direction: a layer app does not depend on a higher layer or on 
 wrong-way reference fails `mix compile --warnings-as-errors`, and `mix workspace.check` refuses the
 dependency in `mix.exs`. `mix cadence.architecture.check` enforces what Mix cannot see (the surface,
 schema ownership, raw SQL tables, schema prefixes, config inversion, Reads writing nothing,
-Contracts purity, library purity); `planes/gate backend` runs it.
+Contracts purity, library purity); `scripts/gate backend` runs it.
 
 ### 1.1a Running a layer's tests
 
@@ -137,7 +137,7 @@ every support module it uses) lives in that app or below. Platform is below Mana
 which are below Control, then Reads, then the root; Management and Data do not see each other, so a
 test that needs both is Control's. A test of a Data module that also sets up a mission through
 Management therefore sits in `apps/cadence_control/test/cadence/control/data/...` (the app, then the
-layer of the subject). Support modules follow the same rule. `planes/scripts/TS/check_homes.exs`
+layer of the subject). Support modules follow the same rule. `scripts/architecture/check_test_homes.exs`
 checks it from the compiled graph (run it in an app under `MIX_ENV=test`) and must report 0. A test of a lower layer that must name a higher layer's module
 (for example to assert its supervisor is not running) names it as a string
 (`Cadence.TestSupport.NotRunning`), because a module name is a compile-time reference.

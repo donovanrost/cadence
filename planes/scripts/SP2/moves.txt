@@ -1,2 +1,0 @@
-# SP2: the SCID routes value is what control hands data (a Data.Protocol contract)
-Cadence.Data.Protocol.ScidRoutes -> Cadence.Data.Protocol.Contracts.ScidRoutes
