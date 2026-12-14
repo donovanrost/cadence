@@ -1,0 +1,8 @@
+apps/cadence/lib/cadence/control	apps/cadence_control/lib/cadence/control
+apps/cadence/priv/repo/control	apps/cadence_control/priv/repo/control
+apps/cadence/test/cadence/control	apps/cadence_control/test/cadence/control
+apps/cadence/test/support/control	apps/cadence_control/test/support/control
+apps/cadence/plane_test/control/boot_test.exs	apps/cadence_control/test/cadence/control/boot_test.exs
+apps/cadence/plane_test/control	apps/cadence_control/plane_test/control
+apps/cadence/lib/mix/tasks/cadence.data_sources.managed_questdb_provision.ex	apps/cadence_control/lib/mix/tasks/cadence.data_sources.managed_questdb_provision.ex
+apps/cadence/lib/mix/tasks/cadence.repairs.backfill_pairing.ex	apps/cadence_control/lib/mix/tasks/cadence.repairs.backfill_pairing.ex

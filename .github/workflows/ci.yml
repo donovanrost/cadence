@@ -117,9 +117,9 @@ jobs:
               - "scripts/ci/{source_index,tune_postgres}.sh"
               - "mise.toml"
               - "mix.{exs,lock}"
-              - "apps/{cadence_platform,cadence_data,cadence_management,cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
+              - "apps/{cadence_platform,cadence_data,cadence_management,cadence_control,cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
               - "config/{config,dev,runtime,test_partition}.exs"
-              - "apps/{cadence_platform,cadence_data,cadence_management,cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
+              - "apps/{cadence_platform,cadence_data,cadence_management,cadence_control,cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
               - "dev/reflect_orbital_simulator.exs"
               - "dev/reflect_orbital/{fixture,configuration,activation,live_contacts}.exs"
               - "dev/seed/**"
@@ -333,7 +333,7 @@ jobs:
         with:
           node: "false"
       # The Platform app's own suite, on its own database (cadence_test_platform_<partition>): no
-      # higher layer's schema exists there. Data and Management follow, then the layers still in apps/cadence.
+      # higher layer's schema exists there. Data, Management and Control follow, then the layers still in apps/cadence.
       - name: Platform app, mix test --partitions 2
         working-directory: apps/cadence_platform
         run: mix test --partitions 2 --slowest-modules 10
@@ -346,6 +346,11 @@ jobs:
       # Management schemas only). Its three no-start tests run in "Plane tests" (mix test.planes).
       - name: Management app, mix test --partitions 2
         working-directory: apps/cadence_management
+        run: mix test --partitions 2 --slowest-modules 10
+      # The Control app's own suite, on cadence_test_control_<partition> (Platform, Management, Data
+      # and Control schemas). Its no-start tests run in "Plane tests" (mix test.planes).
+      - name: Control app, mix test --partitions 2
+        working-directory: apps/cadence_control
         run: mix test --partitions 2 --slowest-modules 10
       - name: mix test --partitions 2
         working-directory: apps/cadence
@@ -840,13 +845,14 @@ jobs:
       # Tests tagged :questdb (excluded from the normal suites by test_helper.exs) run here. Until
       # the first one exists this step only reports that; adding one needs no workflow change.
       - name: mix test --only questdb
-        working-directory: apps/cadence
         run: |
-          if ! grep -rqE '@(module)?tag[[:space:]]+:questdb\b' test; then
-            echo "No :questdb-tagged tests yet."
-            exit 0
-          fi
-          mix test --only questdb --slowest-modules 10
+          for app in apps/cadence_control apps/cadence; do
+            if ! grep -rqE '@(module)?tag[[:space:]]+:questdb\b' "$app/test"; then
+              echo "No :questdb-tagged tests in $app."
+              continue
+            fi
+            (cd "$app" && mix test --only questdb --slowest-modules 10)
+          done
 
   # The test env runs with the ingress journal on, but production's default is off (config.exs).
   # This reruns the ingest tests tagged @moduletag :ingest_journal_matrix with it off (director
@@ -884,15 +890,16 @@ jobs:
           node: "false"
       # The tag reaches develop with ui/apogee-spa. Until a branch has it, this step only reports that.
       - name: mix test --only ingest_journal_matrix (journal off)
-        working-directory: apps/cadence
         env:
           CADENCE_TEST_INGRESS_JOURNAL: "off"
         run: |
-          if ! grep -rqE '@moduletag[[:space:]]+:ingest_journal_matrix\b' test; then
-            echo "No :ingest_journal_matrix tests on this branch yet."
-            exit 0
-          fi
-          mix test --only ingest_journal_matrix --slowest-modules 10
+          for app in apps/cadence_control apps/cadence; do
+            if ! grep -rqE '@moduletag[[:space:]]+:ingest_journal_matrix\b' "$app/test"; then
+              echo "No :ingest_journal_matrix tests in $app."
+              continue
+            fi
+            (cd "$app" && mix test --only ingest_journal_matrix --slowest-modules 10)
+          done
 
   # #743: exercise the public seed path on a fresh server. One small fleet, one runner, no
   # browser dependencies. MIX_ENV=dev and setup-cadence use the same deps/_build keys as

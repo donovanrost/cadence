@@ -40,8 +40,8 @@ the same wire behavior.
 ## 2. Implement the Provider Client
 
 Implement
-[`Cadence.Control.Contacts.ProviderClient`](../../apps/cadence/lib/cadence/control/contacts/provider_client.ex)
-under `apps/cadence/lib/cadence/control/contacts/provider_clients/`.
+[`Cadence.Control.Contacts.ProviderClient`](../../apps/cadence_control/lib/cadence/control/contacts/provider_client.ex)
+under `apps/cadence_control/lib/cadence/control/contacts/provider_clients/`.
 
 The current canonical operations are:
 
@@ -56,7 +56,7 @@ The current canonical operations are:
 - optional provider event polling.
 
 The simulator reference implementation is
-[`Cadence.Control.Contacts.ProviderClients.SimulatorHTTP`](../../apps/cadence/lib/cadence/control/contacts/provider_clients/simulator_http.ex).
+[`Cadence.Control.Contacts.ProviderClients.SimulatorHTTP`](../../apps/cadence_control/lib/cadence/control/contacts/provider_clients/simulator_http.ex).
 It uses `Req`; new HTTP clients must also use the existing `Req` dependency.
 
 Provider Clients receive a `Cadence.Control.Providers.ProviderContext`. They do not
@@ -121,7 +121,7 @@ acknowledgment-required, or a non-approvable configuration failure.
 ## 5. Register the provider type explicitly
 
 Add the client to
-[`Cadence.Control.Contacts.ProviderClients.Registry`](../../apps/cadence/lib/cadence/control/contacts/provider_clients/registry.ex).
+[`Cadence.Control.Contacts.ProviderClients.Registry`](../../apps/cadence_control/lib/cadence/control/contacts/provider_clients/registry.ex).
 Then extend the allow-listed provider types and `client_for/1` mapping used by
 the Provider Account and Mission Provider boundaries.
 

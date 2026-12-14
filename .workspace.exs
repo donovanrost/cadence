@@ -11,6 +11,7 @@
           {:layer, :platform},
           {:layer, :data},
           {:layer, :management},
+          {:layer, :control},
           {:layer, :domain},
           {:layer, :application}
         ]
@@ -60,15 +61,31 @@
         allowed_tags: [{:layer, :platform}, {:layer, :foundation}]
       ]
     ],
+    [
+      id: :control_boundaries,
+      module: Workspace.Checks.EnforceBoundaries,
+      description:
+        "the Control layer only depends on Management, Data, Platform and foundation libraries, never on Reads (ADR-025 section 2)",
+      opts: [
+        tag: {:layer, :control},
+        allowed_tags: [
+          {:layer, :management},
+          {:layer, :data},
+          {:layer, :platform},
+          {:layer, :foundation}
+        ]
+      ]
+    ],
     # The layers still in the root app (each extraction node moves one out into its own tag).
     [
       id: :domain_boundaries,
       module: Workspace.Checks.EnforceBoundaries,
       description:
-        "the domain only depends on Management, Data, Platform and foundation libraries",
+        "the domain only depends on Control, Management, Data, Platform and foundation libraries",
       opts: [
         tag: {:layer, :domain},
         allowed_tags: [
+          {:layer, :control},
           {:layer, :management},
           {:layer, :data},
           {:layer, :platform},
@@ -84,6 +101,7 @@
         tag: {:layer, :application},
         allowed_tags: [
           {:layer, :domain},
+          {:layer, :control},
           {:layer, :management},
           {:layer, :data},
           {:layer, :platform},

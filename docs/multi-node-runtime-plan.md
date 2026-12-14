@@ -364,22 +364,22 @@ placement tables or renewable execution leases.
 
 ### Existing guarantees and their limits
 
-- [ReleaseStore](../apps/cadence/lib/cadence/control/commanding/release_store.ex) claims a
+- [ReleaseStore](../apps/cadence_control/lib/cadence/control/commanding/release_store.ex) claims a
   command lane and persists its exact release attempt and encoded command before
   transmission. Completion is checked against the original claim and immutable
   attempt basis, and terminal completion is idempotent. These are durable
   admission/completion guarantees, not exactly-once physical execution.
-- [Command release](../apps/cadence/lib/cadence/control/commanding/release.ex) retains ambiguous
+- [Command release](../apps/cadence_control/lib/cadence/control/commanding/release.ex) retains ambiguous
   transport or completion failures as uncertain. Dispatcher startup does not
   automatically requeue incomplete claims; the affected lane remains held. A
   successful claim is required for a new release, but losing database access
   does not revoke a transmission already admitted to a live socket.
-- [ProviderBooking](../apps/cadence/lib/cadence/control/contacts/provider_booking.ex)
+- [ProviderBooking](../apps/cadence_control/lib/cadence/control/contacts/provider_booking.ex)
   persists a reservation before the external mutation. An existing idempotency
   key with the same immutable payload returns its existing attempt without
   resubmission; a conflicting payload is rejected. Keep that key stable across
   recovery. Different keys represent different attempts.
-- [ProviderReservationReconciler](../apps/cadence/lib/cadence/control/contacts/provider_reservation_reconciler.ex)
+- [ProviderReservationReconciler](../apps/cadence_control/lib/cadence/control/contacts/provider_reservation_reconciler.ex)
   rereads durable work after restart and queries by provider contact reference or
   client reference where supported. Provider capabilities already distinguish
   native idempotency, client-reference support, and no idempotency. Those

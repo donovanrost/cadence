@@ -248,11 +248,11 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
 
     Application.put_env(:cadence, Repo, repo_config)
     Application.put_env(:cadence_platform, :start_background_jobs, false)
-    Application.put_env(:cadence, :contact_scheduler, enabled: false)
-    Application.put_env(:cadence, :provider_reservation_reconciler, enabled: false)
-    Application.put_env(:cadence, :command_dispatcher, enabled: false)
-    Application.put_env(:cadence, :command_verifier_scheduler, enabled: false)
-    Application.put_env(:cadence, :data_source_probe_scheduler, enabled?: false)
+    Application.put_env(:cadence_control, :contact_scheduler, enabled: false)
+    Application.put_env(:cadence_control, :provider_reservation_reconciler, enabled: false)
+    Application.put_env(:cadence_control, :command_dispatcher, enabled: false)
+    Application.put_env(:cadence_control, :command_verifier_scheduler, enabled: false)
+    Application.put_env(:cadence_control, :data_source_probe_scheduler, enabled?: false)
     Application.put_env(:cadence_data, :data_source_watermark_events, enabled?: false)
     Application.put_env(:cadence_data, :ingress_archive, module: EphemeralIngressArchive)
 

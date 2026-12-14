@@ -13,6 +13,7 @@ FROM source AS server-build
 COPY apps/cadence_platform /workspace/apps/cadence_platform
 COPY apps/cadence_data /workspace/apps/cadence_data
 COPY apps/cadence_management /workspace/apps/cadence_management
+COPY apps/cadence_control /workspace/apps/cadence_control
 COPY apps/cadence /workspace/apps/cadence
 COPY apps/cadence_web /workspace/apps/cadence_web
 COPY packages /workspace/packages

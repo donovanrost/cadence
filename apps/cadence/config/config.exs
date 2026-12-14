@@ -3,11 +3,12 @@ import Config
 # The layers' own configuration (ADR-021 section 5: a dependency's config is not loaded, so every
 # project that runs a layer imports it through this chain). A file can be imported once per load
 # (DEC-AM-2): Platform's config comes first, then each layer's own `layer.exs`, which never imports
-# the layer below. Management and Data are siblings, so this file imports both. A layer's own
+# the layer below. Management and Data are siblings, and Control sits on both, so this file imports all three. A layer's own
 # `config.exs` is Platform's config plus its `layer.exs`.
 import_config "../../cadence_platform/config/config.exs"
 import_config "../../cadence_data/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
+import_config "../../cadence_control/config/layer.exs"
 
 # Composition (the root's config): the values a lower layer reads through a documented port
 # (DEC-SP-4, `Inversion (DEC-SP-4): config <app>, :<key>` in the port's moduledoc) but whose
@@ -19,7 +20,7 @@ import_config "../../cadence_management/config/layer.exs"
 config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
 # Provider ephemeris pairs: one statement over several features' tables, so Reads owns it
 # (Cadence.Control.Ephemeris.Contracts.Pairs).
-config :cadence, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
+config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 # The delivery listener's generations check: one statement over four management features' tables,
 # owned by Reads (ProviderDeliveryCredentials.Contracts.Generations).
 config :cadence_management,
@@ -98,18 +99,6 @@ config :cadence_management,
 
 # The durable job handlers, by job type (Cadence.Platform.Jobs.Handler). Each layer declares its
 # own; the root merges them in dependency order (Cadence.RootComposition.job_handlers/0).
-config :cadence, :control_job_handlers, %{
-  contact_schedule_operation:
-    {Cadence.Control.Contacts.ScheduleOperations, :execute_enqueued_run},
-  replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run},
-  managed_questdb_provisioning:
-    {Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs, :execute_enqueued_run},
-  tsdb_backend_lifecycle:
-    {Cadence.Control.DataSources.TSDBBackendLifecycleJobs, :execute_enqueued_run},
-  pass_prediction: {Cadence.Control.PassPrediction, :execute_enqueued_run},
-  ephemeris_upload: {Cadence.Control.Providers.EphemerisUploads, :execute_enqueued_run}
-}
-
 config :cadence, :reads_job_handlers, %{
   mission_event_rebuild: {Cadence.Reads.MissionEvents.Projection, :execute_enqueued_run}
 }
@@ -186,25 +175,6 @@ config :cadence,
     block_source_health: [:unavailable],
     block_freshness: [:fresh]
   ],
-  data_source_probe_scheduler: [
-    enabled?: true,
-    interval_ms: 60_000,
-    max_concurrency: 4,
-    probe_timeout_ms: 5_000
-  ],
-  contact_scheduler: [enabled: true, safety_poll_interval_ms: 60_000],
-  contact_scheduler_global_safety: [enabled: false, safety_poll_interval_ms: 300_000],
-  provider_reservation_reconciler: [
-    enabled: true,
-    safety_poll_interval_ms: 5_000,
-    max_concurrency: 4
-  ],
-  command_dispatcher: [
-    enabled: true,
-    safety_poll_interval_ms: 60_000,
-    lane_safety_poll_interval_ms: 60_000
-  ],
-  command_verifier_scheduler: [enabled: true, safety_poll_interval_ms: 60_000],
   generators: [timestamp_type: :utc_datetime_usec]
 
 import_config "#{config_env()}.exs"

@@ -55,7 +55,7 @@ end
 # check off.
 case System.get_env("CADENCE_PROVIDER_OUTBOUND_ALLOW") do
   ranges when is_binary(ranges) and ranges != "" ->
-    config :cadence, :provider_outbound,
+    config :cadence_control, :provider_outbound,
       allow: ranges |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
 
   _unset ->

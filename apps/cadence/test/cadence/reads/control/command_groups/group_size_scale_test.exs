@@ -28,9 +28,9 @@ defmodule Cadence.Control.CommandGroups.GroupSizeScaleTest do
           end)
 
   setup do
-    previous = Application.get_env(:cadence, :command_group_bounds)
+    previous = Application.get_env(:cadence_control, :command_group_bounds)
 
-    Application.put_env(:cadence, :command_group_bounds,
+    Application.put_env(:cadence_control, :command_group_bounds,
       max_targets: 1_000_000,
       max_commands: 1_000,
       max_members: 100_000_000
@@ -38,8 +38,8 @@ defmodule Cadence.Control.CommandGroups.GroupSizeScaleTest do
 
     on_exit(fn ->
       if previous,
-        do: Application.put_env(:cadence, :command_group_bounds, previous),
-        else: Application.delete_env(:cadence, :command_group_bounds)
+        do: Application.put_env(:cadence_control, :command_group_bounds, previous),
+        else: Application.delete_env(:cadence_control, :command_group_bounds)
     end)
   end
 
