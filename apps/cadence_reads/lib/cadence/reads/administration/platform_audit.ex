@@ -1,11 +1,11 @@
 defmodule Cadence.Reads.Administration.PlatformAudit do
   @moduledoc """
   The platform audit for Admin › Audit (L7) and, filtered to one organization, that
-  organization's Audit (`kind: "platform"`): server sentences over `Administration.PlatformEvents`.
+  organization's Audit (`kind: "platform"`): server sentences over `Cadence.Platform.PlatformAudit`.
 
   Who it names depends on who reads it (#470):
   - `list/2` is for platform administrators in admin mode only (`Access`, checked first). It names
-    the platform admin who acted, by display name only, never the email (`PlatformNames`).
+    the platform admin who acted, by display name only, never the email (`Administration.platform_display_names/2`).
   - `for_organization/2` feeds a customer organization's own Audit. Its actors carry only their
     id, never a name; `Reads.OrganizationAudit` names them by that organization's rule, so a
     platform admin who isn't one of its members reads `{kind: "user", id: nil, name: nil}`. Every
@@ -13,15 +13,17 @@ defmodule Cadence.Reads.Administration.PlatformAudit do
     ca-ux #523: "the team that runs Cadence").
   """
 
-  alias Cadence.Platform.Administration
+  alias Cadence.Platform.PlatformAdmins
+  alias Cadence.Platform.PlatformAudit, as: Audit
+  alias Cadence.Reads.Administration
   alias Cadence.Reads.PlatformDirectory
 
   @page 100
 
   @spec list(term(), map()) :: {:ok, map()} | {:error, term()}
   def list(scope, params) do
-    with {:ok, _admin} <- Administration.authorize_admin(scope) do
-      rows = Administration.list_platform_events(after: params["after"], limit: @page + 1)
+    with {:ok, _admin} <- PlatformAdmins.authorize(scope) do
+      rows = Audit.list_events(after: params["after"], limit: @page + 1)
       {page, more} = Enum.split(rows, @page)
 
       {:ok, names} =
@@ -42,7 +44,7 @@ defmodule Cadence.Reads.Administration.PlatformAudit do
   @spec for_organization(binary(), pos_integer()) :: [map()]
   def for_organization(organization_id, limit \\ 200) do
     [organization_id: organization_id, limit: limit]
-    |> Administration.list_platform_events()
+    |> Audit.list_events()
     |> events()
   end
 

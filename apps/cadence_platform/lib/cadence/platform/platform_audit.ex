@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.PlatformEvents do
+defmodule Cadence.Platform.PlatformAudit do
   @moduledoc """
   The platform audit (console L7): what platform administrators did, with the actor from the
   scope, the organization it touched (if any) and a target. Entries hold ids, names and
@@ -15,7 +15,7 @@ defmodule Cadence.Platform.Administration.PlatformEvents do
   require Logger
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Administration.PlatformEventRow
+  alias Cadence.Platform.PlatformAudit.PlatformEventRow
   alias Cadence.Platform.Repo
 
   @actions ~w(organization_created invitation_created invitation_withdrawn service_identity_issued
@@ -29,8 +29,9 @@ defmodule Cadence.Platform.Administration.PlatformEvents do
   Records one action. `attrs`: `organization_id`, `target` (`{kind, id, label}`), `details`.
   Never raises: an audit write failure is logged, not turned into a failed action.
   """
-  @spec record(binary(), binary(), map()) :: :ok
-  def record(actor_id, action, attrs \\ %{}) when action in @actions and is_binary(actor_id) do
+  @spec record_event(binary(), binary(), map()) :: :ok
+  def record_event(actor_id, action, attrs \\ %{})
+      when action in @actions and is_binary(actor_id) do
     {kind, id, label} = Map.get(attrs, :target, {nil, nil, nil})
 
     Repo.insert!(%PlatformEventRow{
@@ -53,8 +54,8 @@ defmodule Cadence.Platform.Administration.PlatformEvents do
   end
 
   @doc "Newest first; `after` is the last id of the previous page."
-  @spec list(keyword()) :: [PlatformEventRow.t()]
-  def list(opts \\ []) do
+  @spec list_events(keyword()) :: [PlatformEventRow.t()]
+  def list_events(opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
 
     PlatformEventRow
@@ -66,10 +67,10 @@ defmodule Cadence.Platform.Administration.PlatformEvents do
   end
 
   @doc "Who created each of these organizations, when recorded: `%{organization_id => actor_id}`."
-  @spec creators([binary()]) :: %{binary() => binary()}
-  def creators([]), do: %{}
+  @spec event_creators([binary()]) :: %{binary() => binary()}
+  def event_creators([]), do: %{}
 
-  def creators(organization_ids) do
+  def event_creators(organization_ids) do
     PlatformEventRow
     |> where([e], e.action == "organization_created" and e.organization_id in ^organization_ids)
     |> select([e], {e.organization_id, e.actor_id})

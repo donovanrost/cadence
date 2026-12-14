@@ -3,10 +3,11 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
   Service identities across organizations for the console admin area (L7 AD3), platform
   administrators in admin mode only. Active identities, newest first, at most 500, optionally for
   one organization; capabilities in words. `last_used_at` isn't tracked yet (always null).
-  `created_by` names the person by display name only, never the email (`PlatformNames`, #470).
+  `created_by` names the person by display name only, never the email (`Administration.platform_display_names/2`, #470).
   """
 
-  alias Cadence.Platform.Administration
+  alias Cadence.Platform.PlatformAdmins
+  alias Cadence.Reads.Administration
   alias Cadence.Reads.PlatformDirectory
 
   @cap 500
@@ -17,7 +18,7 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
 
   @spec list(term(), map()) :: {:ok, map()} | {:error, term()}
   def list(scope, params) do
-    with {:ok, _admin} <- Administration.authorize_admin(scope) do
+    with {:ok, _admin} <- PlatformAdmins.authorize(scope) do
       {:ok,
        %{
          service_identities:
@@ -35,7 +36,7 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
   """
   @spec row(term(), binary(), binary()) :: map() | nil | {:error, term()}
   def row(scope, organization_id, id) do
-    with {:ok, _admin} <- Administration.authorize_admin(scope) do
+    with {:ok, _admin} <- PlatformAdmins.authorize(scope) do
       case PlatformDirectory.service_identity(organization_id, id) do
         nil -> nil
         found -> hd(present([found], scope))

@@ -60,7 +60,7 @@ member of an organization operates every mission of that organization (`Policy` 
 `:human_mission_model_approver_required`, `:human_activation_approver_required`. Wrong organization:
 `:scope_mismatch`. Missing capability or inactive membership: `:forbidden`. The wrappers then
 collapse them differently: `:unavailable` (`Management.Commanding`, `CommandReadAccess`,
-`Administration.Access`), `:forbidden` (`Configuration.Access`), 404 `mission_not_found`
+`PlatformAdmins.Access`), `:forbidden` (`Configuration.Access`), 404 `mission_not_found`
 (`MissionScope`, `OrganizationScope`), 403 `forbidden` (`Management.Commanding`, `GroupAbort`).
 
 ## 2. Where the checks are
@@ -74,7 +74,7 @@ collapse them differently: `:unavailable` (`Management.Commanding`, `CommandRead
 3. **Wrappers with their own logic.** `Management.Commanding`
    (the command gate: reloads the user and membership on every call), `GroupAbort.authorize`
    (a private copy of `:operate_mission`, no reload), `CommandReadAccess` (a complete operator
-   check that **nothing calls**), `Configuration.Access`, `SettingsAccess`, `Administration.Access`,
+   check that **nothing calls**), `Configuration.Access`, `SettingsAccess`, `PlatformAdmins.Access`,
    `ControlPlaneAccess` (two functions with no callers), `ApprovalSettingAccess`,
    `Governance.ActivationPolicy`.
 4. **Separation of duties** (who may not approve what): not in `Policy`. It is in
@@ -189,7 +189,7 @@ a misnaming, dead code or a cost that does not grow with a fleet.
 | F10 | low | `Control.Contacts.execute_approved_plan` inserts the execution items (`accept`, one insert per snapshot, no transaction) before `authorize_execution`; no caller exposes it (the user path already passes `may_execute`; the service path inserts nothing new). | `control/contacts.ex:103-112` |
 | F11 | low | The provider functions that take `Scope | binary` (`persist_provider`, `archive_provider`, `validate_provider`, `sync_provider`, `ProviderCredentials.create`/`rotate`/`revoke`) skip authorization for a binary organization id; the binary callers are tests, fixtures and re-calls after the Scope clause authorized; none is reachable from the web. `version_provider` is organization-id only. | `domain-call-sites.md` §5 |
 | F12 | low | **Service bearer reach** is wide for a mission-bound service: it can download raw catalog source-file bytes (no check beyond `ServiceAccess` and `MissionScope`) and import a catalog as itself (`create` re-runs `:operate_mission` and records the service as the importer). By design (an opt-in), recorded so the Cedar catalog sees it. `ContactPlanController#may_execute` returns ok for any service, dead only because `ServiceAccess` excludes the route. | `console/service_access.ex`; `contact_plan_controller.ex` |
-| F13 | low | **Refusals differ for the same cause** (section 1), and `Administration.Access`'s `:unavailable` becomes 403 `admin_mode_required`. | `web-layer.md` |
+| F13 | low | **Refusals differ for the same cause** (section 1), and `PlatformAdmins.Access`'s `:unavailable` becomes 403 `admin_mode_required`. | `web-layer.md` |
 | F14 | low | A signed-out application-host request gets a 302 only when its CSRF token is valid (else a JSON 403 `invalid_csrf`); the JSON 401 plug is dead. `HostPageLive` (3 ops routes, being deleted) applies no `:operate_mission` at mount; its data reads apply it in the domain. | `web-layer.md` §2.13 |
 
 **Withdrawn after the re-check and the review**: "fleet planning policy approval has no author check" (it

@@ -8,12 +8,12 @@ defmodule CadenceWeb.Console.SessionController do
   use CadenceWeb, :controller
 
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Administration
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Notifications
   alias Cadence.Platform.Organizations
+  alias Cadence.Platform.PlatformAdmins
   alias Cadence.Reads.UserMemberships
   alias CadenceWeb.AdminMode
   alias CadenceWeb.Console.Access
@@ -90,7 +90,7 @@ defmodule CadenceWeb.Console.SessionController do
     with true <- Scope.platform_admin_eligible?(scope),
          :ok <- Auth.verify_user_password(scope.user, password, ip: conn.remote_ip) do
       expires_at = AdminMode.expires_at()
-      Administration.record_admin_mode(scope.user.user_id, :entered, iso(expires_at))
+      PlatformAdmins.record_admin_mode(scope.user.user_id, :entered, iso(expires_at))
 
       conn
       |> put_session(:admin_mode_expires_at, expires_at)
@@ -115,7 +115,7 @@ defmodule CadenceWeb.Console.SessionController do
   @doc "Leaves admin mode (idempotent)."
   def leave_admin_mode(conn, _params) do
     if is_integer(get_session(conn, :admin_mode_expires_at)),
-      do: Administration.record_admin_mode(conn.assigns.current_scope.user.user_id, :left, nil)
+      do: PlatformAdmins.record_admin_mode(conn.assigns.current_scope.user.user_id, :left, nil)
 
     conn
     |> delete_session(:admin_mode_expires_at)

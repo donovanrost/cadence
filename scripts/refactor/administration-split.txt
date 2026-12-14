@@ -1,0 +1,10 @@
+# Platform.Administration split (DEC-ORCH-20 follow-up): PlatformAdmins, PlatformAudit, OrganizationPeople, Missions
+Cadence.Platform.Administration.Access                         -> Cadence.Platform.PlatformAdmins.Access
+Cadence.Platform.Administration.ConsoleAdmin                   -> Cadence.Platform.PlatformAdmins.ConsoleAdmin
+Cadence.Platform.Administration.OrganizationCreation           -> Cadence.Platform.PlatformAdmins.OrganizationCreation
+Cadence.Platform.Administration.OrganizationInvitations        -> Cadence.Platform.PlatformAdmins.OrganizationInvitations
+Cadence.Platform.Administration.PlatformEvents                 -> Cadence.Platform.PlatformAudit
+Cadence.Platform.Administration.PlatformEventRow               -> Cadence.Platform.PlatformAudit.PlatformEventRow
+Cadence.Platform.Administration.OrganizationPeople             -> Cadence.Platform.OrganizationPeople.Directory
+Cadence.Platform.Administration.ServiceIdentityAdministration  -> Cadence.Platform.OrganizationPeople.ServiceIdentityAdministration
+Cadence.Platform.Administration.ConsoleMissions                -> Cadence.Platform.Missions.ConsoleMissions

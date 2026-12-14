@@ -15,8 +15,8 @@ defmodule CadenceWeb.Console.ChannelAccessTest do
   alias Cadence.Control.CommandGroups.Validation
   alias Cadence.ExactCommandAuthoringFixtures
   alias Cadence.Platform.Accounts.MembershipAdministration
-  alias Cadence.Platform.Administration.OrganizationPeople
   alias Cadence.Platform.Auth
+  alias Cadence.Platform.OrganizationPeople
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures
 
@@ -118,7 +118,7 @@ defmodule CadenceWeb.Console.ChannelAccessTest do
     {_channel, ref} = join!(c.socket, mission_topic(c))
 
     assert {:ok, _} =
-             OrganizationPeople.change_role(
+             OrganizationPeople.change_member_role(
                c.admin_scope,
                c.org.organization_id,
                c.user.user_id,

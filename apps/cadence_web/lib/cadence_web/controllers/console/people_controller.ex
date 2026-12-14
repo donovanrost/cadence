@@ -6,11 +6,11 @@ defmodule CadenceWeb.Console.PeopleController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Platform.Administration
+  alias Cadence.Platform.OrganizationPeople
   alias CadenceWeb.Console.{Capabilities, ConfigJSON, Problem}
 
   def index(conn, %{"organization_id" => organization_id}) do
-    case Administration.organization_people(conn.assigns.current_scope, organization_id,
+    case OrganizationPeople.organization_people(conn.assigns.current_scope, organization_id,
            capabilities: &Capabilities.contributed/1
          ) do
       {:ok, people} -> json(conn, %{data: ConfigJSON.encode(people)})
@@ -19,7 +19,7 @@ defmodule CadenceWeb.Console.PeopleController do
   end
 
   def service_identities(conn, %{"organization_id" => organization_id}) do
-    case Administration.organization_service_identities(
+    case OrganizationPeople.organization_service_identities(
            conn.assigns.current_scope,
            organization_id
          ) do
@@ -44,7 +44,7 @@ defmodule CadenceWeb.Console.PeopleController do
   end
 
   def invite(conn, %{"organization_id" => organization_id} = params) do
-    case Administration.invite_person(conn.assigns.current_scope, organization_id, params) do
+    case OrganizationPeople.invite_person(conn.assigns.current_scope, organization_id, params) do
       {:ok, invitation} ->
         conn |> put_status(:created) |> json(%{data: ConfigJSON.encode(invitation)})
 
@@ -58,18 +58,18 @@ defmodule CadenceWeb.Console.PeopleController do
 
   def change_role(conn, %{"organization_id" => organization_id, "user_id" => user_id} = params) do
     conn.assigns.current_scope
-    |> Administration.change_member_role(organization_id, user_id, params)
+    |> OrganizationPeople.change_member_role(organization_id, user_id, params)
     |> respond(conn, :ok)
   end
 
   def remove(conn, %{"organization_id" => organization_id, "user_id" => user_id}) do
     conn.assigns.current_scope
-    |> Administration.remove_member(organization_id, user_id)
+    |> OrganizationPeople.remove_member(organization_id, user_id)
     |> respond(conn, :ok)
   end
 
   def revoke_invitation(conn, %{"organization_id" => org_id, "invitation_id" => id}) do
-    case Administration.revoke_invitation(conn.assigns.current_scope, org_id, id) do
+    case OrganizationPeople.revoke_invitation(conn.assigns.current_scope, org_id, id) do
       :ok -> send_resp(conn, :no_content, "")
       error -> respond(error, conn, :ok)
     end
@@ -77,7 +77,7 @@ defmodule CadenceWeb.Console.PeopleController do
 
   def resend_invitation(conn, %{"organization_id" => org_id, "invitation_id" => id}) do
     conn.assigns.current_scope
-    |> Administration.resend_invitation(org_id, id)
+    |> OrganizationPeople.resend_invitation(org_id, id)
     |> respond(conn, :created)
   end
 

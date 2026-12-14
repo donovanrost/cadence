@@ -7,18 +7,18 @@ defmodule CadenceWeb.Console.OrganizationMissionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Platform.Administration
+  alias Cadence.Platform.Missions
   alias CadenceWeb.Console.Problem
 
   def slug(conn, %{"organization_id" => org} = params) do
-    case Administration.check_mission_slug(conn.assigns.current_scope, org, params["slug"] || "") do
+    case Missions.check_mission_slug(conn.assigns.current_scope, org, params["slug"] || "") do
       {:ok, result} -> json(conn, %{data: result})
       {:error, reason} -> error(conn, reason)
     end
   end
 
   def create(conn, %{"organization_id" => org} = params) do
-    case Administration.create_mission(
+    case Missions.create_mission(
            conn.assigns.current_scope,
            org,
            Map.take(params, ~w(name slug))

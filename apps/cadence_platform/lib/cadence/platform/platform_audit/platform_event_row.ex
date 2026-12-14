@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.PlatformEventRow do
+defmodule Cadence.Platform.PlatformAudit.PlatformEventRow do
   @moduledoc false
 
   use Ecto.Schema

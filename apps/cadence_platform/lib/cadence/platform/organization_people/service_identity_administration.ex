@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.ServiceIdentityAdministration do
+defmodule Cadence.Platform.OrganizationPeople.ServiceIdentityAdministration do
   @moduledoc """
   Service identity writes for the console's People page (O6): create, rotate the key, revoke.
   Organization admins who are people only (`:manage_service_identities`; a service identity is

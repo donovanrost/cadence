@@ -13,8 +13,8 @@ defmodule Cadence.Control.PlatformBindings do
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Administration
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.PlatformAudit
 
   @first_passes 3
   @max_reason 500
@@ -225,7 +225,7 @@ defmodule Cadence.Control.PlatformBindings do
   @doc "The binding event payload and the platform audit entry for a recorded switch."
   @spec audit(DataBinding.t(), map(), map(), map(), binary()) :: :ok
   def audit(%DataBinding{} = binding, from, to, %{reason: reason, radius: radius}, actor_id) do
-    Administration.record_platform_event(actor_id, "platform_binding_switched", %{
+    PlatformAudit.record_event(actor_id, "platform_binding_switched", %{
       target: {"data_source_binding", binding.binding_id, binding.binding_id},
       details: payload(from, to, reason, radius)
     })
