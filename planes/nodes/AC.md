@@ -13,10 +13,10 @@ Status: DONE
 - Five Control-named tests to the root (`test/cadence/root/control/`, pinned): they reach Reads or the root through a configured port (DEC-AC-3).
 - `Cadence.TestSupport.LayerJobRunner` to Platform's test support; new `Cadence.Data.TestPorts` in Data's test support (DEC-AC-3, DEC-AC-2).
 ## Gate
-`planes/gate backend`: all steps exit 0 on the tree before the last two small commits (format, compile --force -W every project, credo --strict, workspace.check, extensions, architecture 0 on every count, dev scripts, test files compile in every project); re-run on the final tree, see the last commit message.
+`planes/gate backend`, re-run on the final tree: all 22 steps exit 0 (format, compile --force -W every project, credo --strict, workspace.check, extensions, architecture 0 on every count, dev scripts, test files compile in every project).
 ## Targeted tests
 - `mix test` in `apps/cadence_control`: 1070 passed (15 excluded: `:questdb`, `:scale`); `apps/cadence_management` 588; `apps/cadence_data` 775; `apps/cadence_platform` 310.
-- From the root, one at a time: `test.planes` (platform 2, data 2 + 36, management 4, control 2 + 1, reads 2), `test.root` 137, `test.reads` (first run 1959/1960: `ContactSettlementTest` timed out in `assert_eventually` under load, passed alone and twice with its directory; see Follow-ups).
+- From the root, one at a time: `test.planes` (platform 2, data 2 + 36, management 4, control 2 + 1, reads 2), `test.root` 137, `test.reads` 1960 (the first run had one timing failure in `ContactSettlementTest`, see Follow-ups; the re-run on the final tree is green).
 - `:ingest_journal_matrix` with the journal off: control 21 passed, root 30 passed (5 skipped by design). The `:questdb` and matrix grep gates resolve in `apps/cadence_control` and `apps/cadence`.
 - Web command-group, command-draft, contact-plan submit/approve, mission-providers, provider-account, provider-ephemeris, attention and planning-policy API tests: 82 passed. Simulator contact scheduling, delivery TLS and COP-1 loopback integration: 12 passed. `check_homes.exs`: 0 in platform, data, control and cadence.
 ## Out-of-scope edits
