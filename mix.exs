@@ -146,8 +146,8 @@ defmodule CadenceWorkspace.MixProject do
 
   # One app's suite: every test file under `test/cadence/<home>/`, then the layer's boot and
   # no-start tests under `plane_test/<layer>/`. A test lives in the folder of the lowest app that
-  # can compile it (TS, S0 design 7.4); `test/cadence/root/` holds what needs composition modules.
-  # `planes/scripts/TS/check_homes.exs` verifies the folders.
+  # can compile it (ADR-025); `test/cadence/root/` holds what needs composition modules.
+  # `scripts/architecture/check_test_homes.exs` verifies the folders.
   defp run_platform_tests(args), do: run_app_tests(:platform, args)
 
   # The Management app's own suite (its boot check included: it starts no process of its own), then

@@ -1,8 +1,0 @@
-apps/cadence/lib/cadence/management	apps/cadence_management/lib/cadence/management
-apps/cadence/priv/repo/management	apps/cadence_management/priv/repo/management
-apps/cadence/test/cadence/management	apps/cadence_management/test/cadence/management
-apps/cadence/test/support/management	apps/cadence_management/test/support/management
-apps/cadence/plane_test/management/boot_test.exs	apps/cadence_management/test/cadence/management/boot_test.exs
-apps/cadence/plane_test/management	apps/cadence_management/plane_test/management
-apps/cadence/lib/mix/tasks/cadence.config.framing_drift.ex	apps/cadence_management/lib/mix/tasks/cadence.config.framing_drift.ex
-apps/cadence/lib/mix/tasks/cadence.dashboards.validate.ex	apps/cadence_management/lib/mix/tasks/cadence.dashboards.validate.ex

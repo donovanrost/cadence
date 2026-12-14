@@ -1,8 +1,0 @@
-# Z1-S5c: no-row helper modules of Management.ContactPlanning become one-module features, so A's
-# top module stays under 30 functions without forwards (DEC-ORCH-22).
-Cadence.Management.ContactPlanning.PlanUpdates -> Cadence.Management.PlanUpdates
-Cadence.Management.ContactPlanning.ApprovedPlans -> Cadence.Management.ApprovedPlans
-Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan -> Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
-Cadence.Management.ContactPlanning.PlanSupersession -> Cadence.Management.PlanSupersession
-Cadence.Management.ContactPlanning.SkippedPasses -> Cadence.Management.SkippedPasses
-Cadence.Management.ContactPlanning.StationConflicts -> Cadence.Management.StationConflicts

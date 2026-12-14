@@ -16,7 +16,7 @@ Read `docs/TEAM.md` first: it is the charter (ground rules, who owns what, how w
   `mix test.planes` for the no-start suites). Tests that drive several layers are in
   `apps/cadence/test/cadence/root/integration/`.
 - `mix cadence.architecture.check` (`MIX_ENV=test`, from `apps/cadence_web`) must report 0 on every
-  count; `planes/gate backend` runs it.
+  count; `scripts/gate backend` runs it.
 - Frontend: from `frontend/`, lint, format check, workspace typecheck, the structure checks and the
   tests of the projects you touched (commands in `frontend/AGENTS.md`).
 
