@@ -900,3 +900,7 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-AC-4: The QuestDB and journal-off CI jobs run the Control app too (AC)
 - Choice: `questdb-integration` and `ingest-journal-off` loop over `apps/cadence_control` and `apps/cadence`, each with its own grep gate for the tag; the Control app's `test_helper.exs` excludes `:questdb` and `:scale` as the root's does. Control owns four `:questdb` modules and six `:ingest_journal_matrix` ones; Reads and the root keep the rest. The two QuestDB Mix tasks run in `apps/cadence` through the dependency (DEC-AD-4).
 - Consequence: `scripts/ci/run_scale_tests.py` still selects a tag in `apps/cadence` only; Control's `:scale` tests run by file path. AZ decides the tag selection for every app (DEC-ORCH-27).
+
+## DEC-ORCH-28: AC start-order change accepted (orchestrator, 2026-12-13)
+- Accepted (DEC-AC-1): Control starts before the root's three read-only Reads caches. The pass-prediction sweeper and the ephemeris-upload retrier (delayed 30 s and 1 h, durable writes) start in `Cadence.Control.ApplicationSupervisor` before the job supervisor. MS3's full run watches them together with DEC-ORCH-27.
+- AR fixes AM's leftover: `check_homes` reports `Cadence.Management.TestPorts` as too high in `apps/cadence_management`.
