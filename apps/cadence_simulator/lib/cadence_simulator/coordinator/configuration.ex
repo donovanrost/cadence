@@ -3,6 +3,7 @@ defmodule CadenceSimulator.Coordinator.Configuration do
 
   require Logger
 
+  alias Cadence.Boundary.Modules
   alias CadenceSimulator.Providers.{BasicDynamics, DatabaseDynamics, ScenarioProvider}
   alias CCSDS.SDLP.TM.Segmentation
 
@@ -95,7 +96,7 @@ defmodule CadenceSimulator.Coordinator.Configuration do
   def parallel_delivery_mode(_mode, _frame, _opts), do: nil
 
   def packet_value_provider?(provider_module) do
-    function_exported?(provider_module, :generate_packet_values, 2)
+    Modules.exports?(provider_module, :generate_packet_values, 2)
   end
 
   def schedule_config(rate_hz) when rate_hz <= 1000 do
@@ -175,7 +176,7 @@ defmodule CadenceSimulator.Coordinator.Configuration do
   defp provider_config(_provider, opts), do: Keyword.get(opts, :provider_config, %{})
 
   defp provider_parallel_safe?(provider_module, provider_config) do
-    if function_exported?(provider_module, :parallel_safe?, 1) do
+    if Modules.exports?(provider_module, :parallel_safe?, 1) do
       provider_module.parallel_safe?(provider_config)
     else
       provider_module != ScenarioProvider

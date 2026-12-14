@@ -3,6 +3,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
   Pluggable backend for live telemetry current values.
   """
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Data.Telemetry.Contracts.Sample
 
   @default_backend Cadence.Data.Telemetry.CurrentValueStore.ETS
@@ -56,7 +57,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
   def child_spec(%{backend: backend, backend_opts: backend_opts}) do
     backend = ensure_backend_loaded!(backend)
 
-    if function_exported?(backend, :child_spec, 1) do
+    if Modules.exports?(backend, :child_spec, 1) do
       backend.child_spec(backend_opts)
     end
   end
@@ -75,7 +76,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
   def record_samples(%{backend_opts: backend_opts} = policy, samples) when is_list(samples) do
     backend = backend(policy)
 
-    if function_exported?(backend, :record_samples, 2) do
+    if Modules.exports?(backend, :record_samples, 2) do
       backend.record_samples(samples, backend_opts)
     else
       backend.record_samples(samples)
@@ -100,7 +101,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
       when is_binary(mission_id) and is_binary(point_id) and is_list(opts) do
     backend = backend(policy)
 
-    if function_exported?(backend, :replace_value, 5) do
+    if Modules.exports?(backend, :replace_value, 5) do
       backend.replace_value(mission_id, point_id, sample_or_nil, opts, backend_opts)
     else
       backend.replace_value(mission_id, point_id, sample_or_nil, operation_opts(policy, opts))
@@ -119,7 +120,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
       when is_binary(mission_id) and is_list(samples) and is_list(opts) do
     backend = backend(policy)
 
-    if function_exported?(backend, :replace_values_for_scope, 4) do
+    if Modules.exports?(backend, :replace_values_for_scope, 4) do
       backend.replace_values_for_scope(mission_id, samples, opts, backend_opts)
     else
       backend.replace_values_for_scope(mission_id, samples, operation_opts(policy, opts))
@@ -134,8 +135,8 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
     backend = backend(policy)
 
     cond do
-      function_exported?(backend, :hot_path_safe?, 1) -> backend.hot_path_safe?(backend_opts)
-      function_exported?(backend, :hot_path_safe?, 0) -> backend.hot_path_safe?()
+      Modules.exports?(backend, :hot_path_safe?, 1) -> backend.hot_path_safe?(backend_opts)
+      Modules.exports?(backend, :hot_path_safe?, 0) -> backend.hot_path_safe?()
       true -> false
     end
   end
@@ -151,7 +152,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
       when is_binary(mission_id) and is_binary(point_id) and is_list(opts) do
     backend = backend(policy)
 
-    if function_exported?(backend, :latest_value, 4) do
+    if Modules.exports?(backend, :latest_value, 4) do
       backend.latest_value(mission_id, point_id, opts, backend_opts)
     else
       backend.latest_value(mission_id, point_id, operation_opts(policy, opts))
@@ -175,7 +176,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
       when is_binary(mission_id) and is_list(opts) do
     backend = backend(policy)
 
-    if function_exported?(backend, :latest_values_for_mission, 3) do
+    if Modules.exports?(backend, :latest_values_for_mission, 3) do
       backend.latest_values_for_mission(mission_id, opts, backend_opts)
     else
       backend.latest_values_for_mission(mission_id, operation_opts(policy, opts))
@@ -198,7 +199,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
       when is_binary(mission_id) do
     backend = backend(policy)
 
-    if function_exported?(backend, :last_receipts, 2) do
+    if Modules.exports?(backend, :last_receipts, 2) do
       backend.last_receipts(mission_id, backend_opts)
     else
       policy |> latest_values_for_mission(mission_id, []) |> newest_by_spacecraft()
@@ -220,8 +221,8 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
     backend = backend(policy)
 
     cond do
-      function_exported?(backend, :reset, 2) -> backend.reset(:all, backend_opts)
-      function_exported?(backend, :reset, 0) -> backend.reset()
+      Modules.exports?(backend, :reset, 2) -> backend.reset(:all, backend_opts)
+      Modules.exports?(backend, :reset, 0) -> backend.reset()
       true -> :ok
     end
   end
@@ -236,8 +237,8 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
     backend = backend(policy)
 
     cond do
-      function_exported?(backend, :reset, 2) -> backend.reset(mission_id, backend_opts)
-      function_exported?(backend, :reset, 1) -> backend.reset(mission_id)
+      Modules.exports?(backend, :reset, 2) -> backend.reset(mission_id, backend_opts)
+      Modules.exports?(backend, :reset, 1) -> backend.reset(mission_id)
       true -> :ok
     end
   end

@@ -19,6 +19,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.ConfigurationSettings
 
@@ -83,7 +84,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
   # E2 (#546; U109): craft on a revision whose approval was withdrawn can't take a new
   # configuration (the gate refuses it at apply), whatever else changes. Blocking.
   defp withdrawn_items(builder, organization_id, mission_id, touched) do
-    if function_exported?(builder, :withdrawn_impact, 3) do
+    if Modules.exports?(builder, :withdrawn_impact, 3) do
       for target <- builder.withdrawn_impact(organization_id, mission_id, touched) do
         item(:model_approval_withdrawn, target.spacecraft_ids, true, %{
           details:

@@ -6,6 +6,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
   records exist. The engine depends on this dispatcher, not concrete adapters.
   """
 
+  alias Cadence.Boundary.Modules
+
   alias Cadence.Reads.Dashboards.{
     DataLinks,
     DataSourceRegistry,
@@ -80,7 +82,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
   def capabilities(logical_source, opts) when is_atom(logical_source) and is_list(opts) do
     with {:ok, adapter} <- AdapterSelection.for_logical_source(logical_source, opts),
          {:module, ^adapter} <- Code.ensure_loaded(adapter),
-         true <- function_exported?(adapter, :capabilities, 0) do
+         true <- Modules.exports?(adapter, :capabilities, 0) do
       adapter.capabilities()
       |> SourceCapabilities.normalize()
       |> ContractValidation.capabilities!(opts)
@@ -447,7 +449,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
 
   defp adapter_capabilities(adapter, %PlannedSourceRequest{} = request, opts) do
     with {:module, ^adapter} <- Code.ensure_loaded(adapter),
-         true <- function_exported?(adapter, :capabilities, 0) do
+         true <- Modules.exports?(adapter, :capabilities, 0) do
       case SourceCapabilities.normalize(adapter.capabilities()) do
         %SourceCapabilities{} = capabilities ->
           {:ok, ContractValidation.capabilities!(capabilities, opts)}
@@ -462,7 +464,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
 
   defp adapter_facts(adapter, %PlannedSourceRequest{} = request, resolved_binding, opts) do
     with {:module, ^adapter} <- Code.ensure_loaded(adapter),
-         true <- function_exported?(adapter, :facts, 2),
+         true <- Modules.exports?(adapter, :facts, 2),
          {:ok, adapter_opts} <- adapter_opts(request, resolved_binding, opts) do
       request
       |> adapter.facts(adapter_opts)

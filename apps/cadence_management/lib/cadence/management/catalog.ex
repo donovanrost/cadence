@@ -6,6 +6,7 @@ defmodule Cadence.Management.Catalog do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Modules
   alias Ecto.Changeset
 
   alias Cadence.Capability.Dispatch.TelemetryBinding
@@ -858,7 +859,7 @@ defmodule Cadence.Management.Catalog do
   end
 
   defp validate_artifact(importer_module, %Artifact{} = artifact) do
-    if function_exported?(importer_module, :validate, 1) do
+    if Modules.exports?(importer_module, :validate, 1) do
       importer_module.validate(source_from_artifact(artifact))
     else
       :ok

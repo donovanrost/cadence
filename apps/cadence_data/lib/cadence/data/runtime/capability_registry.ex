@@ -6,6 +6,7 @@ defmodule Cadence.Data.Runtime.CapabilityRegistry do
 
   use GenServer
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Capability.Descriptor
   alias Cadence.Data.Capabilities.{ExecutionContext, ExecutionResult}
   alias Cadence.Data.Capabilities.Registry, as: StaticRegistry
@@ -528,7 +529,7 @@ defmodule Cadence.Data.Runtime.CapabilityRegistry do
     reply =
       with {:ok, family_module} <- fetch_family_reply(state, family_key),
            :ok <- validate_transport_extension_family(family_module) do
-        if function_exported?(family_module, :uplink_readiness, 1),
+        if Modules.exports?(family_module, :uplink_readiness, 1),
           do: family_module.uplink_readiness(transport_state),
           else: :ok
       end
@@ -571,7 +572,7 @@ defmodule Cadence.Data.Runtime.CapabilityRegistry do
     result =
       with {:ok, module} <- fetch_family_reply(state, family),
            :ok <- validate_transport_extension_family(module),
-           true <- function_exported?(module, operation, length(args)) do
+           true <- Modules.exports?(module, operation, length(args)) do
         apply(module, operation, args)
       else
         false -> {:error, :unsupported_protocol_restoration}
@@ -589,10 +590,10 @@ defmodule Cadence.Data.Runtime.CapabilityRegistry do
   end
 
   defp validate_managed_application_family(family_module) do
-    if function_exported?(family_module, :init_instance, 2) and
-         function_exported?(family_module, :handle_record, 3) and
-         function_exported?(family_module, :handle_timer, 3) and
-         function_exported?(family_module, :snapshot_state, 2) do
+    if Modules.exports?(family_module, :init_instance, 2) and
+         Modules.exports?(family_module, :handle_record, 3) and
+         Modules.exports?(family_module, :handle_timer, 3) and
+         Modules.exports?(family_module, :snapshot_state, 2) do
       :ok
     else
       {:error, {:not_a_managed_application_family, family_module}}
@@ -600,11 +601,11 @@ defmodule Cadence.Data.Runtime.CapabilityRegistry do
   end
 
   defp validate_transport_extension_family(family_module) do
-    if function_exported?(family_module, :init_transport, 2) and
-         function_exported?(family_module, :handle_transport_event, 3) and
-         function_exported?(family_module, :handle_control_input, 3) and
-         function_exported?(family_module, :handle_timer, 3) and
-         function_exported?(family_module, :snapshot_state, 2) do
+    if Modules.exports?(family_module, :init_transport, 2) and
+         Modules.exports?(family_module, :handle_transport_event, 3) and
+         Modules.exports?(family_module, :handle_control_input, 3) and
+         Modules.exports?(family_module, :handle_timer, 3) and
+         Modules.exports?(family_module, :snapshot_state, 2) do
       :ok
     else
       {:error, {:not_a_transport_extension_family, family_module}}

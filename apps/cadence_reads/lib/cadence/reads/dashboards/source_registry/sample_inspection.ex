@@ -7,6 +7,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspection do
   remain execution-only, and adapter exceptions become finite error outcomes.
   """
 
+  alias Cadence.Boundary.Modules
+
   alias Cadence.Reads.Dashboards.{
     PlannedSourceRequest,
     ResolvedSourceBinding,
@@ -128,7 +130,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspection do
   defp adapter(resolved, opts) do
     with {:ok, adapter} <- AdapterSelection.for_binding(resolved, opts),
          {:module, ^adapter} <- Code.ensure_loaded(adapter),
-         true <- function_exported?(adapter, :inspect_sample, 2) do
+         true <- Modules.exports?(adapter, :inspect_sample, 2) do
       {:ok, adapter}
     else
       _ -> {:error, :unsupported_sample_inspection}

@@ -15,6 +15,8 @@ defmodule CadenceSimulator.GeneratorWorker do
 
   require Logger
 
+  alias Cadence.Boundary.Modules
+
   alias CadenceSimulator.{
     PacketEncoder,
     SendBuffer,
@@ -229,7 +231,7 @@ defmodule CadenceSimulator.GeneratorWorker do
   end
 
   defp packet_value_provider?(provider_module) do
-    function_exported?(provider_module, :generate_packet_values, 2)
+    Modules.exports?(provider_module, :generate_packet_values, 2)
   end
 
   defp notify_batch_complete(

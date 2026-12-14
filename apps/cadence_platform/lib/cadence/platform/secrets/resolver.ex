@@ -1,6 +1,7 @@
 defmodule Cadence.Platform.Secrets.Resolver do
   @moduledoc "Capability-gated dispatcher for configured secret backends."
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Platform.Secrets.Contracts.ResolvedSecret
   alias Cadence.Platform.Secrets.MaterialPolicy
 
@@ -57,19 +58,19 @@ defmodule Cadence.Platform.Secrets.Resolver do
   end
 
   defp backend_capabilities(backend, opts) when is_atom(backend) do
-    if Code.ensure_loaded?(backend) and function_exported?(backend, :capabilities, 1),
+    if Code.ensure_loaded?(backend) and Modules.exports?(backend, :capabilities, 1),
       do: backend.capabilities(opts),
       else: [:resolve]
   end
 
   defp backend_capabilities({module, _function}, opts) when is_atom(module) do
-    if function_exported?(module, :capabilities, 1),
+    if Modules.exports?(module, :capabilities, 1),
       do: module.capabilities(opts),
       else: [:resolve]
   end
 
   defp backend_capabilities({module, _function, _extra_args}, opts) when is_atom(module) do
-    if function_exported?(module, :capabilities, 1),
+    if Modules.exports?(module, :capabilities, 1),
       do: module.capabilities(opts),
       else: [:resolve]
   end
@@ -78,7 +79,7 @@ defmodule Cadence.Platform.Secrets.Resolver do
   defp backend_capabilities(_backend, _opts), do: []
 
   defp call_backend(backend, operation, descriptor, opts) when is_atom(backend) do
-    if Code.ensure_loaded?(backend) and function_exported?(backend, operation, 2) do
+    if Code.ensure_loaded?(backend) and Modules.exports?(backend, operation, 2) do
       apply(backend, operation, [descriptor, opts])
     else
       {:error, {:unsupported_secret_backend, backend}}

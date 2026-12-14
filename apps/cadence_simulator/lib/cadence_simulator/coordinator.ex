@@ -20,6 +20,7 @@ defmodule CadenceSimulator.Coordinator do
 
   require Logger
 
+  alias Cadence.Boundary.Modules
   alias CadenceSimulator.Coordinator.Configuration
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
@@ -384,7 +385,7 @@ defmodule CadenceSimulator.Coordinator do
   defp maybe_merge_parallel_stats(base_stats, _state), do: base_stats
 
   defp provider_status(state) do
-    if function_exported?(state.provider_module, :status, 1) do
+    if Modules.exports?(state.provider_module, :status, 1) do
       state.provider_module.status(state.provider_state)
     else
       %{}
@@ -392,7 +393,7 @@ defmodule CadenceSimulator.Coordinator do
   end
 
   defp execute_provider_command(state, callback, arguments) do
-    if function_exported?(state.provider_module, callback, length(arguments) + 1) do
+    if Modules.exports?(state.provider_module, callback, length(arguments) + 1) do
       case apply(state.provider_module, callback, [state.provider_state | arguments]) do
         {:ok, result, provider_state} ->
           {:reply, {:ok, result}, %{state | provider_state: provider_state}}

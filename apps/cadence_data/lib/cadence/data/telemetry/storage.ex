@@ -6,6 +6,7 @@ defmodule Cadence.Data.Telemetry.Storage do
   dispatches them to the configured physical writer.
   """
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.EventBus
@@ -51,7 +52,7 @@ defmodule Cadence.Data.Telemetry.Storage do
   def child_spec(%{writer: writer, writer_opts: writer_opts}) do
     writer = ensure_writer_loaded!(writer)
 
-    if function_exported?(writer, :child_spec, 1) do
+    if Modules.exports?(writer, :child_spec, 1) do
       writer.child_spec(writer_opts)
     end
   end

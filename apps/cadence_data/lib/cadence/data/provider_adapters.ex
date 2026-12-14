@@ -3,6 +3,7 @@ defmodule Cadence.Data.ProviderAdapters do
   Runtime lookup and dispatch facade for path-local provider adapters.
   """
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Data.ProcessNamespace
 
@@ -101,7 +102,7 @@ defmodule Cadence.Data.ProviderAdapters do
   def drop_unverified_peer(namespace, mission, contact, path, binding, adapter_key, peer, reason) do
     with {:ok, adapter} <- ProviderRegistry.fetch_module(adapter_key),
          true <-
-           function_exported?(adapter, :drop_unverified_peer, 3) ||
+           Modules.exports?(adapter, :drop_unverified_peer, 3) ||
              {:error, :unsupported_by_adapter},
          {:ok, runtime} <- provider_runtime(namespace, mission, contact, path, binding) do
       adapter.drop_unverified_peer(runtime, peer, reason)
@@ -239,7 +240,7 @@ defmodule Cadence.Data.ProviderAdapters do
       ) do
     with {:ok, adapter_module} <- ProviderRegistry.fetch_module(adapter_key),
          true <-
-           function_exported?(adapter_module, :update_listener_authorization, 2) ||
+           Modules.exports?(adapter_module, :update_listener_authorization, 2) ||
              {:error, :unsupported_by_adapter},
          {:ok, provider_runtime} <-
            provider_runtime(

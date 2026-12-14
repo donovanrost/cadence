@@ -21,6 +21,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
   (`describe/1` is the real one; tests pass a map lookup).
   """
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Platform.Architecture.{Finding, Layer}
 
   @readers ~w(get_env fetch_env fetch_env! compile_env compile_env!)a
@@ -169,7 +170,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
       %{
         doc: moduledoc(module),
         callbacks?:
-          function_exported?(module, :behaviour_info, 1) and
+          Modules.exports?(module, :behaviour_info, 1) and
             module.behaviour_info(:callbacks) != []
       }
     end

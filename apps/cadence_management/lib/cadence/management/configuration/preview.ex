@@ -7,6 +7,7 @@ defmodule Cadence.Management.Configuration.Preview do
   side-effect rule, nothing a preview does is observable outside its transaction.
   """
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Management.Configuration.{Pipeline, Rollback}
   alias Cadence.Platform.Repo
 
@@ -70,7 +71,7 @@ defmodule Cadence.Management.Configuration.Preview do
   defp selections(organization_id, mission_id, result) do
     module = Application.get_env(:cadence_management, :configuration_generation)
 
-    if (checked?(result) and module) && function_exported?(module, :selections, 3),
+    if (checked?(result) and module) && Modules.exports?(module, :selections, 3),
       do: module.selections(organization_id, mission_id, result.entries),
       else: %{}
   end

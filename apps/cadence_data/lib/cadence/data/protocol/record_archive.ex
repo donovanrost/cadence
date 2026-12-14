@@ -8,6 +8,7 @@ defmodule Cadence.Data.Protocol.RecordArchive do
   persistence.
   """
 
+  alias Cadence.Boundary.Modules
   alias Ecto.Multi
 
   alias Cadence.Data.Protocol.Contracts.{PacketRecord, ProtocolAnomaly, TransferFrameRecord}
@@ -127,7 +128,7 @@ defmodule Cadence.Data.Protocol.RecordArchive do
   def child_spec(%{backend: backend, backend_opts: backend_opts}) do
     backend = ensure_backend_loaded!(backend)
 
-    if function_exported?(backend, :child_spec, 1) do
+    if Modules.exports?(backend, :child_spec, 1) do
       backend.child_spec(backend_opts)
     end
   end
@@ -423,7 +424,7 @@ defmodule Cadence.Data.Protocol.RecordArchive do
   def received_frames(mission_id, realized_contact_ids) do
     backend = backend(configured_policy())
 
-    if function_exported?(backend, :received_frames, 2),
+    if Modules.exports?(backend, :received_frames, 2),
       do: {:ok, backend.received_frames(mission_id, realized_contact_ids)},
       else: :unknown
   end
@@ -433,7 +434,7 @@ defmodule Cadence.Data.Protocol.RecordArchive do
   defp call_backend(%{backend_opts: backend_opts} = policy, function, args) do
     backend = backend(policy)
 
-    if function_exported?(backend, function, length(args) + 1) do
+    if Modules.exports?(backend, function, length(args) + 1) do
       apply(backend, function, args ++ [backend_opts])
     else
       apply(backend, function, args)
@@ -441,8 +442,8 @@ defmodule Cadence.Data.Protocol.RecordArchive do
   end
 
   defp backend_call_exported?(backend, function, arity) do
-    function_exported?(backend, function, arity + 1) or
-      function_exported?(backend, function, arity)
+    Modules.exports?(backend, function, arity + 1) or
+      Modules.exports?(backend, function, arity)
   end
 
   defp ensure_backend_loaded!(backend) when is_atom(backend) do
