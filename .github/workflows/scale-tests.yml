@@ -10,7 +10,7 @@ on:
         default: develop
         required: true
       filter:
-        description: "Mix tag filter (for example --only scale) or a test file path"
+        description: "Mix tag filter (for example --only scale; runs in every app that has such a test) or a test file path"
         type: string
         default: "--only scale"
       repeats:
@@ -69,9 +69,6 @@ jobs:
       - name: Tune Postgres for throwaway test data
         run: scripts/ci/tune_postgres.sh
       - uses: ./.github/actions/setup-cadence
-      - name: Prepare the test database
-        working-directory: apps/cadence
-        run: mix db.setup.test
       - name: Repeat the selected tests
         id: repeat
         env:

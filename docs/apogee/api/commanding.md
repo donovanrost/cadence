@@ -183,7 +183,7 @@ No side effects. Returns:
   `{from, until}` is the window.
   The read is of the targets' own passes only, and all of them (paged by the keyset until it is
   complete), so a mission with more than 500 passes in the window can't cut a target's pass off
-  (#1040). If it can't be completed (40 pages of 500, `config :cadence,
+  (#1040). If it can't be completed (40 pages of 500, `config :cadence_reads,
   :command_preflight_contact_pages`), the check is a `no_go` with `evidence.reason:
   "contact_read_truncated"` and no per-target rows: never a HOLD for "no contact" decided from a
   truncated read.
@@ -223,7 +223,7 @@ No side effects. Returns:
   transaction; measured at about 0.2 ms a member for preflight and 0.3 ms for submit (5,000 x 4 =
   20,000 members: 3.3 s and 6 s; 500 x 16: 1.7 s and 2.7 s), so the defaults leave more than 2x
   headroom under the 15 s transaction timeout. A deployment (never an organization, mission or
-  request) changes them with `config :cadence, :command_group_bounds`; past about 50,000 members
+  request) changes them with `config :cadence_control, :command_group_bounds`; past about 50,000 members
   the Repo's transaction timeout needs raising too. Over a bound is always loud: `size` `no_go` in
   preflight, `422 command_group_too_large` (the bounds and the draft's `targets` and `commands`
   in `details`) on create.

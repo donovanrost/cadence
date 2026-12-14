@@ -58,18 +58,15 @@ orchestrator's checkout.
 
    What `mix cadence.architecture.check` enforces (summary line: `dependency boundaries:` followed by
    counts that must all be 0, and nothing else):
-   - **Direction** (ADR-025 section 2) and **unclassified modules** (no `Cadence.<Layer>.` prefix).
+   - **Unclassified modules** (no `Cadence.<Layer>.` prefix). Direction and composition references are
+     Mix's since stage 2: a layer app has no dependency on a higher layer or the root (DEC-AZ-2).
    - **Surface** (ADR-025 section 4): another layer may reference only a plane or Platform feature's
      top module and `Contracts.*`. This holds for every plane and Platform feature; there is no
      exemption list. Reads features are never sinks of this rule (DEC-ORCH-17.2).
-   - **Composition reference**: no plane, Reads or Platform module may reference a composition module
-     (`Cadence.Application`, `ExtensionCatalog`, `Smoke.*`, Mix tasks, ...) except
-     `Cadence.RootComposition`. Reach an extension registry through a Platform port with a config key
-     (`Platform.ExtensionPorts`, DEC-Z1c-1). The check reads compiled references, so a module name in
-     a `@moduledoc` or string does not count.
    - **Contracts purity** (DEC-ORCH-20): a module under a feature's `Contracts` references only other
      `Contracts` modules, libraries and Platform top modules. Anything impure a Contracts module
-     needs (a query, a timer, a config read) goes to the owning feature's top module.
+     needs (a query, a timer, a config read) goes to the owning feature's top module. A Contracts module that calls
+     `Application.get_env/fetch_env/compile_env/...` or `System.get_env/...` fails (DEC-AZ-3).
    - **Schema internal**: a schema module (`use Ecto.Schema`) is internal to its feature; Reads
      reading is the one exception.
    - **Reads write**: Reads may read any schema but not write another layer's.

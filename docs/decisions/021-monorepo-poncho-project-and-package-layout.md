@@ -20,6 +20,12 @@ Workspace tooling and aggregate orchestration. Standalone child suites, the
 simulator production escript, the web production release, Workspace and
 architecture checks, and the authoritative root precommit gate all pass.
 
+Amended 2026-12-13 by [ADR-025](025-three-planes-platform-and-libraries.md) stage 2: the old
+`apps/cadence` is split into five layer applications plus a thin composition root, all under
+`apps/`. The layout, `apps/cadence`, configuration and dependency sections below describe the
+amended shape; the poncho rules (independent Mix state, explicit one-way path dependencies, a
+code-free Workspace root) are unchanged.
+
 This ADR amends [ADR-014](014-shared-ccsds-library-boundary.md) by classifying
 `ccsds` as a package rather than an umbrella application. It does not
 change ADR-014's protocol ownership or dependency direction.
@@ -75,9 +81,14 @@ The target layout is:
 ```text
 cadence/
 ├── apps/
-│   ├── cadence/
-│   ├── cadence_web/
-│   └── cadence_simulator/
+│   ├── cadence_platform/    layer: platform
+│   ├── cadence_data/        layer: data
+│   ├── cadence_management/  layer: management
+│   ├── cadence_control/     layer: control
+│   ├── cadence_reads/       layer: reads
+│   ├── cadence/             composition root
+│   ├── cadence_web/         edge: console, API, release entry point
+│   └── cadence_simulator/   edge: provider simulator
 ├── packages/
 │   ├── cadence_boundary/
 │   ├── cadence_capabilities/
@@ -139,11 +150,27 @@ A project belongs under `apps/` when it owns one or more of:
 
 The initial application set is:
 
-#### `apps/cadence`
+#### The layer apps and `apps/cadence`
 
-`cadence` owns the core domain, Postgres repository, management, control,
-runtime, projection, and job supervision trees. It remains independently
-startable and testable even when it is normally composed into the web release.
+Each ADR-025 layer is its own OTP application, tagged `{:layer, <layer>}` in its `mix.exs`:
+
+- `cadence_platform` owns tenancy, identity, the Repo, jobs and the shared infrastructure, and the
+  checker tasks (`cadence.architecture.check`, `cadence.db.migrate`);
+- `cadence_data` owns the runtime, ingest, telemetry and the archives;
+- `cadence_management` owns authored intent (it starts no process);
+- `cadence_control` owns execution, and translates Management's artifacts into Data's specs;
+- `cadence_reads` owns the read side the console queries.
+
+Each owns its `lib`, tests, migrations (`priv/repo/<layer>`), `config/layer.exs`, and its test
+database (`cadence_test_<stack>_<partition>`). A layer depends only on the layers below it
+(ADR-025 section 2), so the compiler and `mix workspace.check` enforce the direction.
+
+`cadence` is the composition root, tagged `{:layer, :composition}`. It holds `Cadence.Application`
+(the job supervisor, the post-start steps and the drain hook), `Cadence.RootComposition`,
+`Cadence.ExtensionCatalog`, `Cadence.Smoke.*`, the Mix tasks that need the whole system
+(`cadence.extensions.check`, `cadence.scale.run`, the BYO QuestDB smoke) and the integration tests
+that need more than one layer wired together. It depends on all five layers and remains independently
+startable and testable as a headless node.
 
 #### `apps/cadence_web`
 
@@ -217,7 +244,7 @@ in `apps/`:
 - `packages/cadence_flight_types` (`Cadence.Flight`): data-source, raw-evidence, listen-endpoint
   and provider-response vocabulary. Depends on `cadence_boundary`.
 
-`apps/cadence` depends on all four; `apps/cadence_web` on boundary, capabilities and flight types;
+the layer apps depend on the libraries they reference, and `apps/cadence` on all four; `apps/cadence_web` on boundary, capabilities and flight types;
 `apps/cadence_simulator` on boundary and capabilities. `LibraryPurity` in
 `mix cadence.architecture.check` enforces the package rules.
 
@@ -254,8 +281,9 @@ hidden shared lockfile contract.
 
 Configuration will be owned by the project that constructs the running system:
 
-- `cadence` owns standalone core defaults, repository configuration, and its
-  focused test configuration;
+- each layer app owns the `config :cadence_<layer>` keys it reads in its `config/layer.exs`, and
+  `cadence` imports them in dependency order and holds the composition block (the values a lower
+  layer reads through a documented port that name a higher layer's module);
 - `cadence_web` owns Phoenix configuration and the production Cadence server
   composition, including explicit overrides for its `cadence` dependency;
 - `cadence_simulator` owns all simulator configuration; and
@@ -283,8 +311,9 @@ apps/cadence_web
     └──> packages/cadence_catalog
 
 apps/cadence
-    ├──> packages/cadence_catalog
-    └──> packages/ccsds
+    └──> the five layer apps (and the packages they use)
+
+apps/cadence_reads ──> control ──> management, data ──> platform   (ADR-025 section 2)
 
 apps/cadence_simulator
     ├──> packages/cadence_catalog
@@ -301,7 +330,7 @@ clearer owner.
 
 Workspace layer checks remain the coarse project boundary. Cadence's plane and
 context architecture checks remain responsible for finer dependencies inside
-`apps/cadence`. The poncho layout does not authorize arbitrary cross-project
+the layer apps. The poncho layout does not authorize arbitrary cross-project
 calls or replace context-owned public APIs.
 
 ### 7. Project Separation Does Not Imply Service Separation
@@ -348,7 +377,7 @@ checks, and the authoritative root precommit gate before completion.
 
 The migration is complete when:
 
-- `apps/cadence`, `apps/cadence_web`, `apps/cadence_simulator`,
+- every project under `apps/` (the five layer apps, `cadence`, `cadence_web`, `cadence_simulator`),
   `packages/cadence_catalog`, and `packages/ccsds` each build and run
   focused tests from their own directory;
 - no child points `build_path`, `config_path`, `deps_path`, or `lockfile` at

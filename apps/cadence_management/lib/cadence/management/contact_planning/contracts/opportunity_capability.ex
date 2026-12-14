@@ -1,5 +1,9 @@
 defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapability do
-  @moduledoc "Core-owned, expiring capability for a provider opportunity reservation."
+  @moduledoc """
+  Core-owned, expiring capability for a provider opportunity reservation: a payload signed with a
+  secret the caller passes in. `Cadence.Management.ContactPlanning.sign_opportunity/2` and
+  `verify_opportunity/2` supply the configured secret.
+  """
 
   @salt "cadence-contact-opportunity-v1"
   @signature_bytes 32
@@ -7,23 +11,23 @@ defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapability do
   @minimum_secret_bytes 32
 
   @doc "Signs `payload`. `issued_at:` (Unix seconds, default now) dates it, for tests of expiry."
-  @spec sign(map(), keyword()) :: binary()
-  def sign(payload, opts \\ []) when is_map(payload) do
+  @spec sign(map(), binary(), keyword()) :: binary()
+  def sign(payload, secret, opts \\ []) when is_map(payload) do
     issued_at = Keyword.get_lazy(opts, :issued_at, fn -> System.system_time(:second) end)
     body = canonical_json!(Map.put(payload, "issued_at", issued_at))
-    signature = authenticate(body)
+    signature = authenticate(body, secret)
 
     Base.url_encode64(body <> signature, padding: false)
   end
 
-  @spec verify(binary(), keyword()) :: {:ok, map()} | {:error, term()}
-  def verify(token, opts \\ [])
+  @spec verify(binary(), binary(), keyword()) :: {:ok, map()} | {:error, term()}
+  def verify(token, secret, opts \\ [])
 
-  def verify(token, opts) when is_binary(token) do
+  def verify(token, secret, opts) when is_binary(token) do
     with {:ok, encoded} <- Base.url_decode64(token, padding: false),
          true <- byte_size(encoded) > @signature_bytes,
          {body, signature} <- split_signature(encoded),
-         true <- :crypto.hash_equals(signature, authenticate(body)),
+         true <- :crypto.hash_equals(signature, authenticate(body, secret)),
          {:ok, payload} <- Jason.decode(body),
          true <- is_map(payload),
          :ok <- valid_age(payload, Keyword.get(opts, :max_age, @default_max_age)) do
@@ -35,13 +39,14 @@ defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapability do
     end
   end
 
-  def verify(_token, _opts), do: {:error, :invalid_opportunity_capability}
+  def verify(_token, _secret, _opts), do: {:error, :invalid_opportunity_capability}
 
   defp split_signature(encoded) do
     :erlang.split_binary(encoded, byte_size(encoded) - @signature_bytes)
   end
 
-  defp authenticate(body), do: :crypto.mac(:hmac, :sha256, secret!(), @salt <> body)
+  defp authenticate(body, secret) when byte_size(secret) >= @minimum_secret_bytes,
+    do: :crypto.mac(:hmac, :sha256, secret, @salt <> body)
 
   defp valid_age(%{"issued_at" => issued_at}, max_age)
        when is_integer(issued_at) and is_integer(max_age) and max_age >= 0 do
@@ -82,11 +87,4 @@ defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapability do
   end
 
   defp canonical_json!(_value), do: raise(ArgumentError, "invalid opportunity capability payload")
-
-  defp secret! do
-    case Application.get_env(:cadence_management, :opportunity_capability_secret) do
-      secret when is_binary(secret) and byte_size(secret) >= @minimum_secret_bytes -> secret
-      _missing_or_short -> raise "Cadence opportunity capability secret is not configured"
-    end
-  end
 end

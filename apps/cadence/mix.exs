@@ -35,7 +35,7 @@ defmodule Cadence.MixProject do
 
   defp workspace do
     [
-      tags: [{:layer, :domain}],
+      tags: [{:layer, :composition}],
       affected_by: ["../../mix.exs", "../../.workspace.exs"]
     ]
   end

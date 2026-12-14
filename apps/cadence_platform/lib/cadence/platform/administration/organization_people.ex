@@ -19,7 +19,6 @@ defmodule Cadence.Platform.Administration.OrganizationPeople do
   alias Cadence.Platform.Missions
 
   alias Cadence.Platform.Accounts.{AccessEvents, MembershipAdministration}
-  alias Cadence.Platform.Accounts.Contracts.InvitationDelivery
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
 
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -313,7 +312,7 @@ defmodule Cadence.Platform.Administration.OrganizationPeople do
     do: Policy.authorize(scope, action, %{organization_id: organization_id})
 
   defp deliver(invitation, organization, token) do
-    case InvitationDelivery.deliver(invitation, organization, token) do
+    case Accounts.deliver_invitation(invitation, organization, token) do
       {:ok, _} -> :submitted
       _other -> :unavailable
     end

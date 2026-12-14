@@ -43,7 +43,12 @@ state is the [plane target architecture](./architecture/management-control-data-
 
 At the Workspace project level:
 
-- `apps/cadence` contains the domain: all five layers below.
+- Five layer apps hold the domain, one per layer below: `apps/cadence_platform`,
+  `apps/cadence_data`, `apps/cadence_management`, `apps/cadence_control` and `apps/cadence_reads`.
+  Each is its own OTP application with its own tests, migrations and config.
+- `apps/cadence` is the composition root: `Cadence.Application`, `Cadence.RootComposition`,
+  `Cadence.ExtensionCatalog`, the smoke checks, the Mix tasks that need the whole system, and the
+  integration tests that wire several layers together.
 - `apps/cadence_web` contains the Phoenix API, the console socket and the console shell.
 - `apps/cadence_simulator` contains the independently runnable external ground
   network simulator.
@@ -60,7 +65,7 @@ At the Workspace project level:
   - `cadence_flight_types` (`Cadence.Flight`): data-source, raw-evidence, listen-endpoint and
     provider-response vocabulary.
 
-Inside `apps/cadence` every module is `Cadence.<Layer>.<Feature>...`:
+In a layer app every module is `Cadence.<Layer>.<Feature>...`:
 
 | Layer | Decides | Examples of features |
 | --- | --- | --- |
@@ -71,7 +76,7 @@ Inside `apps/cadence` every module is `Cadence.<Layer>.<Feature>...`:
 | `Cadence.Reads` | nothing: screen queries, projections, the dashboard engine | `FleetStatus`, `AlarmEpisodes`, `MissionEvents`, `Dashboards`, `Passes` |
 
 Composition (`Cadence.Application`, `Cadence.RootComposition`, `Cadence.ExtensionCatalog`, smoke
-checks, Mix tasks) sits outside the layers. The web app is the transport edge: it parses
+checks, Mix tasks) sits outside the layers, in `apps/cadence`. The web app is the transport edge: it parses
 requests and calls a plane's public surface, Platform, or `Cadence.Reads`.
 
 The most important architectural rules:
@@ -100,31 +105,48 @@ Another layer reaches a feature only through its **top module** (for example
 `Cadence.Control.Commanding`) or its **`Contracts.*`** types (for example
 `Cadence.Management.Commanding.Contracts.ApprovedCommand`). A feature's Ecto schemas are private
 to it; only Reads reads another feature's tables, and never writes them.
-`mix cadence.architecture.check` enforces all of this (`planes/gate backend` runs it).
+
+Mix enforces the direction: a layer app does not depend on a higher layer or on the root, so a
+wrong-way reference fails `mix compile --warnings-as-errors`, and `mix workspace.check` refuses the
+dependency in `mix.exs`. `mix cadence.architecture.check` enforces what Mix cannot see (the surface,
+schema ownership, raw SQL tables, schema prefixes, config inversion, Reads writing nothing,
+Contracts purity, library purity); `planes/gate backend` runs it.
 
 ### 1.1a Running a layer's tests
 
-From the repo root, `mix test.platform`, `mix test.management`, `mix test.control`, `mix test.data`,
-`mix test.reads` and `mix test.root` run one app's tests (`apps/cadence/test/cadence/<home>/`, plus
-`plane_test/<layer>/` for a layer). `mix test.planes` runs the five `plane_test` suites alone, and a
-plain `mix test` runs everything.
+Run an app's tests from its own directory: `cd apps/cadence_platform && mix test`, likewise
+`cadence_data`, `cadence_management`, `cadence_control`, `cadence_reads`, and `apps/cadence` for the
+root and integration tests (add test file paths relative to that app to narrow the run). `mix test`
+creates and migrates the app's own test database first. Each app's stack has its own database,
+`cadence_test_<stack>_<partition>`, where `<stack>` is `platform`, `data`, `management`, `control`
+or `reads` for that layer app (holding the schemas of that layer and those below it) and `full` for
+the root, web and simulator, which run the whole node. The partition is `MIX_TEST_PARTITION`.
+From the repo root, `mix test.platform`, `mix test.data`, `mix test.management`, `mix test.control`,
+`mix test.reads` and `mix test.root` run one app's suite (a layer's also runs its no-start
+`plane_test/<layer>/` files), `mix test.planes` runs the no-start suites alone, and a plain `mix test`
+runs everything. Tests tagged `:scale` and `:questdb` are excluded by default; see
+`scripts/ci/run_scale_tests.py` for the scale selection, which spans every app.
 
-A test file lives in the folder of its **home**: the lowest app that can compile it, because every
-module it references (and every support module it uses) lives in that app or below. Platform is below
-Management and Data, which are below Control, then Reads, then the root; Management and Data do not
-see each other, so a test that needs both is Control's. A test of a Data module that also sets up a
-mission through Management therefore sits in `test/cadence/control/data/...` (the folder of the app,
-then the layer of the subject). Support modules follow the same rule in `test/support/<home>/`.
-`planes/scripts/TS/check_homes.exs` checks it from the compiled graph (run it in `apps/cadence` under
-`MIX_ENV=test`) and must report 0. A test of a lower layer that must name a higher layer's module
+Migrations are per layer: each app's `priv/repo/<layer>/` holds that layer's baseline and later
+migrations, and every table lives in its layer's Postgres schema (`platform`, `management`, `data`,
+`control`, `reads`). `mix cadence.db.migrate` (from any app) runs all five directories, lowest layer
+first; `mix db.setup.test` creates and migrates the test database.
+
+A test file lives in the lowest app that can compile it, because every module it references (and
+every support module it uses) lives in that app or below. Platform is below Management and Data,
+which are below Control, then Reads, then the root; Management and Data do not see each other, so a
+test that needs both is Control's. A test of a Data module that also sets up a mission through
+Management therefore sits in `apps/cadence_control/test/cadence/control/data/...` (the app, then the
+layer of the subject). Support modules follow the same rule. `planes/scripts/TS/check_homes.exs`
+checks it from the compiled graph (run it in an app under `MIX_ENV=test`) and must report 0. A test of a lower layer that must name a higher layer's module
 (for example to assert its supervisor is not running) names it as a string
 (`Cadence.TestSupport.NotRunning`), because a module name is a compile-time reference.
 
 Cases: `Cadence.DataCase` (Platform: the sandbox), `Cadence.RuntimeCase`, `Cadence.ConfigCase` and
 `Cadence.ProcessDataCase` (the mission runtime; Data's). A Control, Reads or root test passes
 `support: Cadence.ControlRuntimeTestSupport` so the case also stops Control's missions and settlers.
-The application is started by `mix test`; `plane_test/<layer>/boot_test.exs` starts one layer's
-supervisors by hand with the application down and asserts no higher layer came up.
+`mix test` starts the app under test and the layers below it. A layer's no-start `plane_test` files
+start its supervisors by hand with the application down and assert no higher layer came up.
 
 ### 1.2 Where a new thing goes
 
@@ -521,24 +543,28 @@ Cadence mission resources.
 
 ## 9. Where Code Lives
 
-When adding new code, these are the first places to look. All paths are under `apps/cadence/lib/cadence`
-unless they start with `apps/` or `packages/`.
+When adding new code, these are the first places to look. Paths are under the layer app's `lib/cadence`
+(`apps/cadence_<layer>/lib/cadence/<layer>/<feature>`) unless they start with `apps/` or `packages/`.
 
 ### By layer
 
 - `management/<feature>`: authoring and approval (`contracts/` holds the handoff values).
 - `control/<feature>`: execution, scheduling, reconciliation, spec building;
-  `control/supervisor.ex` starts control's processes.
+  `control/supervisor.ex` is Control's root.
 - `data/<feature>`: live execution; `data/runtime` is mission runtime supervision (workers under
   `Cadence.Data.Runtime`), `data/provider_adapters` the path-local delivery adapters.
 - `platform/<feature>`: tenancy, identity and infrastructure (`platform/persistence`, `platform/repo`,
   `platform/event_bus`, `platform/operational_events`).
 - `reads/<feature>`: queries and projections; `reads/dashboards` is the dashboard engine.
-- `application.ex`, `root_composition.ex`, `extension_catalog.ex`, `smoke/`: composition.
+- `apps/cadence/lib/cadence`: `application.ex`, `root_composition.ex`, `extension_catalog.ex`,
+  `smoke/` (composition) and `apps/cadence/lib/mix/tasks` (the root's Mix tasks).
 
 ### Runtime and supervision
 
-- `application.ex` starts the Platform, Management, Data, Control and Reads supervisors.
+- Each layer app starts its own tree (`Cadence.Platform.Supervisor`, `Cadence.Data.Supervisor`,
+  `Cadence.Control.ApplicationSupervisor`, `Cadence.Reads.ApplicationSupervisor`; Management starts
+  nothing), in OTP dependency order. `apps/cadence`'s `application.ex` then starts the job supervisor,
+  the post-start steps and the drain hook.
 - `data/runtime` for mission, contact and path workers.
 
 ### Provider adapters

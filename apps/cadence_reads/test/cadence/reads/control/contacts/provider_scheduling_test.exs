@@ -12,7 +12,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.ContactPlanning.Contracts.OpportunityCapability
+  alias Cadence.Management.ContactPlanning
 
   alias Cadence.Control.Contacts.{
     ContactRuntimeConfig,
@@ -267,7 +267,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
              )
 
     token =
-      OpportunityCapability.sign(%{
+      ContactPlanning.sign_opportunity(%{
         "organization_id" => c.organization_id,
         "mission_id" => c.mission_id,
         "spacecraft_id" => route.spacecraft_id,

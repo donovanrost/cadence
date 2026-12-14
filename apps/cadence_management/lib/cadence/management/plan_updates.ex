@@ -11,7 +11,7 @@ defmodule Cadence.Management.PlanUpdates do
   the console still refetches on reconnect.
   """
 
-  alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
+  alias Cadence.Management.ContactPlanning
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -42,7 +42,11 @@ defmodule Cadence.Management.PlanUpdates do
   @spec when_unconfirmed(binary(), binary(), DateTime.t()) :: :ok
   def when_unconfirmed(organization_id, mission_id, %DateTime{} = started_at) do
     due =
-      DateTime.add(started_at, ConfirmationWindow.window_ms() + @after_commit_ms, :millisecond)
+      DateTime.add(
+        started_at,
+        ContactPlanning.confirmation_window_ms() + @after_commit_ms,
+        :millisecond
+      )
 
     changed_after(
       organization_id,

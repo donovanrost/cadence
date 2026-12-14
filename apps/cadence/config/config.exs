@@ -98,7 +98,9 @@ config :cadence_management,
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
   configuration_generation: Cadence.Control.Configuration.Generation
 
-config :cadence,
-  generators: [timestamp_type: :utc_datetime_usec]
+# The root's own key (DEC-AZ-4): the allowlist `Cadence.ExtensionCatalog` serves as the registered
+# semantic algorithms. It is empty unless a test or an installation sets it; only the root reads
+# it, so it keeps the `:cadence` namespace.
+# config :cadence, :semantic_algorithm_implementations, %{}
 
 import_config "#{config_env()}.exs"

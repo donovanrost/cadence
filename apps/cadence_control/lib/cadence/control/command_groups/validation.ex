@@ -92,7 +92,11 @@ defmodule Cadence.Control.CommandGroups.Validation do
       validate_members(resolved, draft, org, mission, requested_by, now, snapshot)
 
     commands = policy_commands(draft.commands, members, snapshot)
-    policy = CommandPolicy.evaluate(commands, length(draft.targets))
+
+    policy =
+      CommandPolicy.evaluate(commands, length(draft.targets),
+        fleet_reach_threshold: ManagementCommanding.fleet_reach_threshold()
+      )
 
     %{
       snapshot: %{

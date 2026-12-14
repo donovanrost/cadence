@@ -21,25 +21,6 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     "lib/c.ex" => "Cadence.Control.Commanding.Contracts.Order"
   }
 
-  test "direction follows the ADR-025 table" do
-    graph = %{
-      "lib/a.ex" => %{"lib/b.ex" => "runtime", "lib/c.ex" => "runtime"},
-      "lib/b.ex" => %{},
-      "lib/c.ex" => %{}
-    }
-
-    modules = %{
-      "lib/a.ex" => "Cadence.Management.Settings.Thing",
-      "lib/b.ex" => "Cadence.Data.Telemetry",
-      "lib/c.ex" => "Cadence.Platform.Repo"
-    }
-
-    assert [%{kind: :direction, source_module: "Cadence.Management.Settings.Thing"} = finding] =
-             analyze(graph, modules).findings
-
-    assert finding.sink_module == "Cadence.Data.Telemetry"
-  end
-
   test "composition is exempt and unclassified modules fail" do
     graph = %{
       "lib/a.ex" => %{"lib/b.ex" => "runtime"},
@@ -81,34 +62,6 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     }
 
     assert analyze(graph, modules).findings == []
-  end
-
-  test "a plane, Reads or Platform module may reference only RootComposition" do
-    modules = %{
-      "lib/a.ex" => "Cadence.Data.Runtime.Supervisor",
-      "lib/r.ex" => "Cadence.RootComposition",
-      "lib/c.ex" => "Cadence.ExtensionCatalog",
-      "lib/w.ex" => "CadenceWeb.Thing"
-    }
-
-    allowed = %{"lib/a.ex" => %{"lib/r.ex" => "runtime"}}
-    assert analyze(allowed, modules).findings == []
-
-    for source <- [
-          "Cadence.Data.Thing",
-          "Cadence.Control.Thing",
-          "Cadence.Management.Thing",
-          "Cadence.Reads.Thing",
-          "Cadence.Platform.Thing"
-        ] do
-      graph = %{"lib/a.ex" => %{"lib/c.ex" => "runtime"}}
-
-      assert [%{kind: :composition_reference, sink_module: "Cadence.ExtensionCatalog"}] =
-               analyze(graph, Map.put(modules, "lib/a.ex", source)).findings
-    end
-
-    web = %{"lib/w.ex" => %{"lib/c.ex" => "runtime"}}
-    assert analyze(web, modules).findings == []
   end
 
   test "a schema is internal to its feature, except for Reads" do
@@ -246,13 +199,58 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     end
   end
 
+  describe "contracts environment reads" do
+    defp environment_findings(source, module \\ "Cadence.Control.Commanding.Contracts.Order") do
+      graph = %{"lib/c.ex" => %{}}
+
+      analyze(graph, %{"lib/c.ex" => module}, read_source: sources(%{"lib/c.ex" => source})).findings
+    end
+
+    test "a Contracts module may not read application or system environment" do
+      assert [%{kind: :contracts_purity, label: label}] =
+               environment_findings("""
+               defmodule Cadence.Control.Commanding.Contracts.Order do
+                 def window, do: Application.get_env(:cadence_control, :window, 10)
+               end
+               """)
+
+      assert label =~ "Application.get_env"
+
+      assert [%{kind: :contracts_purity}] =
+               environment_findings("""
+               defmodule Cadence.Control.Commanding.Contracts.Order do
+                 def home, do: System.fetch_env!("HOME")
+               end
+               """)
+    end
+
+    test "clock and id calls, docs and non-Contracts modules are not environment reads" do
+      clock = """
+      defmodule Cadence.Control.Commanding.Contracts.Order do
+        @moduledoc "Never calls Application.get_env/2."
+        def now, do: {DateTime.utc_now(), System.system_time(:second), System.unique_integer()}
+      end
+      """
+
+      assert environment_findings(clock) == []
+
+      reader = """
+      defmodule Cadence.Control.Commanding do
+        def window, do: Application.get_env(:cadence_control, :window, 10)
+      end
+      """
+
+      assert environment_findings(reader, "Cadence.Control.Commanding") == []
+    end
+  end
+
   describe "report" do
     defp report(opts \\ []) do
       graph = %{"lib/a.ex" => %{"lib/b.ex" => "runtime"}, "lib/b.ex" => %{}}
 
       modules = %{
-        "lib/a.ex" => "Cadence.Management.Settings.Thing",
-        "lib/b.ex" => "Cadence.Data.Telemetry"
+        "lib/a.ex" => "CadenceWeb.Thing",
+        "lib/b.ex" => "Cadence.Control.Commanding.Queue"
       }
 
       Report.build(analyze(graph, modules, opts))
@@ -263,12 +261,12 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
       analysis = analyze(graph, %{"lib/a.ex" => "Cadence.Control.A"})
       %{failures: [], lines: [summary]} = Report.build(analysis)
 
-      assert summary =~ "dependency boundaries: 0 wrong-way edges, 0 surface edges"
+      assert summary =~ "dependency boundaries: 0 surface edges"
 
       assert summary =~ "0 contracts purity edges"
 
       assert summary =~
-               "0 raw sql table edges, 0 schema prefix mismatches, 0 config inversion edges, 0 composition references."
+               "0 raw sql table edges, 0 schema prefix mismatches, 0 config inversion edges."
 
       refute Regex.match?(
                ~r/(^|[ ,])[1-9][0-9]* /,
@@ -279,9 +277,9 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     test "a finding fails and shows in the summary count" do
       %{failures: failures, lines: [summary | _]} = report()
 
-      assert summary =~ "1 wrong-way edges, 0 surface edges"
+      assert summary =~ "1 surface edges"
       assert [failure] = failures
-      assert failure =~ "direction: Cadence.Management.Settings.Thing -> Cadence.Data.Telemetry"
+      assert failure =~ "surface: CadenceWeb.Thing -> Cadence.Control.Commanding.Queue"
     end
   end
 end

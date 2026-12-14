@@ -1157,4 +1157,19 @@ defmodule Cadence.Platform.Accounts do
     end)
     |> Map.new()
   end
+
+  @doc """
+  Hands an invitation and its token to the configured delivery adapter
+  (`Cadence.Platform.Accounts.Contracts.InvitationDelivery`).
+  """
+  @spec deliver_invitation(struct(), struct(), binary()) :: {:ok, term()} | {:error, term()}
+  def deliver_invitation(invitation, organization, token) do
+    case Application.get_env(:cadence_platform, :organization_invitation_delivery) do
+      adapter when is_atom(adapter) and not is_nil(adapter) ->
+        adapter.deliver(invitation, organization, token)
+
+      _ ->
+        {:error, :invitation_delivery_unavailable}
+    end
+  end
 end

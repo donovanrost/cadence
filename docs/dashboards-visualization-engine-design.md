@@ -2483,7 +2483,7 @@ The matching bootstrapped binding is global flight telemetry:
 }
 ```
 
-`config :cadence, :data_sources` controls whether persisted bindings
+`config :cadence_reads, :data_sources` controls whether persisted bindings
 are used for resolution and whether these defaults are bootstrapped on
 application startup.
 

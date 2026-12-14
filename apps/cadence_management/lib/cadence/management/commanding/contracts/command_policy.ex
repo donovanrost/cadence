@@ -6,12 +6,12 @@ defmodule Cadence.Management.Commanding.Contracts.CommandPolicy do
   A second operator's GO is required when any command in the stack needs one
   on its own (critical, hazardous, critical/hazardous significance, or a
   confirmation/approval policy hint, the same predicate single requests use),
-  or when the group reaches `fleet_reach_threshold/0` targets or more.
+  or when the group reaches the fleet-reach threshold (`Cadence.Management.Commanding.fleet_reach_threshold/0`)
+  targets or more.
   Reasons carry stable keys plus facts; the UI words them.
   """
 
   @policy_version 1
-  @default_fleet_reach_threshold 10
 
   @type command :: %{
           required(:command_id) => binary(),
@@ -40,13 +40,14 @@ defmodule Cadence.Management.Commanding.Contracts.CommandPolicy do
       release_policy_hint in ["confirmation_required", "approval_required"]
   end
 
+  @doc "Options: `:fleet_reach_threshold` (required)."
   @spec evaluate([command()], non_neg_integer(), keyword()) :: %{
           second_go_required: boolean(),
           reasons: [reason()],
           policy_version: pos_integer()
         }
-  def evaluate(commands, target_count, opts \\ []) when is_list(commands) do
-    threshold = Keyword.get_lazy(opts, :fleet_reach_threshold, &fleet_reach_threshold/0)
+  def evaluate(commands, target_count, opts) when is_list(commands) do
+    threshold = Keyword.fetch!(opts, :fleet_reach_threshold)
 
     reasons =
       commands
@@ -57,23 +58,13 @@ defmodule Cadence.Management.Commanding.Contracts.CommandPolicy do
     %{second_go_required: reasons != [], reasons: reasons, policy_version: @policy_version}
   end
 
-  @doc "Configured fleet-reach threshold (`config :cadence_management, :command_group_fleet_reach_threshold`)."
-  @spec fleet_reach_threshold() :: pos_integer()
-  def fleet_reach_threshold,
-    do:
-      Application.get_env(
-        :cadence_management,
-        :command_group_fleet_reach_threshold,
-        @default_fleet_reach_threshold
-      )
-
-  @doc "The policies as data for the console's policy text (O4)."
-  @spec policies() :: [map()]
-  def policies do
+  @doc "The policies as data for the console's policy text (O4), at the given fleet-reach threshold."
+  @spec policies(pos_integer()) :: [map()]
+  def policies(fleet_reach_threshold) do
     [
       %{key: :command_classification, parameters: %{classifications: ~w(hazardous critical)}},
       %{key: :policy_hint, parameters: %{hints: ~w(confirmation_required approval_required)}},
-      %{key: :fleet_reach, parameters: %{threshold: fleet_reach_threshold()}},
+      %{key: :fleet_reach, parameters: %{threshold: fleet_reach_threshold}},
       %{key: :no_self_approval, parameters: %{}}
     ]
   end

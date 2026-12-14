@@ -24,7 +24,7 @@ defmodule Cadence.Control.Contacts.BookingResolutions do
 
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Control.Contacts.BookingResolutions.Row
-  alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
+  alias Cadence.Management.ContactPlanning, as: ManagementPlanning
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -165,7 +165,7 @@ defmodule Cadence.Control.Contacts.BookingResolutions do
 
   defp unconfirmed(item, opts) do
     cond do
-      ConfirmationWindow.overdue?(item, opts) -> :ok
+      ManagementPlanning.confirmation_overdue?(item, opts) -> :ok
       resolved = for_item(item) -> {:error, {:booking_already_resolved, resolved.actor_document}}
       true -> {:error, :booking_not_unconfirmed}
     end
