@@ -14,11 +14,29 @@ import subprocess
 import time
 
 
+def tagged_projects(root, tag):
+    """Every app under apps/ with a test file that carries the tag (`@tag`, `@moduletag`, `@describetag`)."""
+    name = re.escape(tag.split(":")[0])
+    pattern = re.compile(rf"@(?:module|describe)?tag\s+:{name}\b|@(?:module|describe)?tag\s+\[[^\]]*\b{name}:")
+    projects = []
+    for project in sorted((root / "apps").glob("*/")):
+        tests = project / "test"
+        if not (project / "mix.exs").is_file() or not tests.is_dir():
+            continue
+        if any(pattern.search(path.read_text(encoding="utf-8")) for path in tests.rglob("*_test.exs")):
+            projects.append(project)
+    return projects
+
+
 def selection(root, raw_filter):
+    """Return a list of (project, mix test arguments): a tag runs in every app that has such a test."""
     value = raw_filter.strip()
     tag = re.fullmatch(r"(?:--only\s+)?(\w+(?::[\w.-]+)?)", value)
     if tag:
-        return root / "apps/cadence", ["--only", tag[1]]
+        projects = tagged_projects(root, tag[1])
+        if not projects:
+            raise ValueError(f"No test in any app under apps/ carries the tag {tag[1]}")
+        return [(project, ["--only", tag[1]]) for project in projects]
 
     base = root / "apps/cadence" if value.startswith("test/") else root
     path = (base / value).resolve()
@@ -27,7 +45,7 @@ def selection(root, raw_filter):
             if project == root:
                 break
             if (project / "mix.exs").is_file() and path.is_relative_to(project / "test"):
-                return project, [str(path.relative_to(project)), "--include", "scale"]
+                return [(project, [str(path.relative_to(project)), "--include", "scale"])]
 
     raise ValueError("Choose a tag (for example --only scale) or an existing Mix test file")
 
@@ -50,22 +68,15 @@ def runner_info():
     }
 
 
-def repeat_tests(project, test_args, repeats, output, runner):
+def repeat_tests(selected, repeats, output, runner):
     formatter = Path(__file__).resolve().with_name("scale_test_formatter.exs")
-    command = [
-        "elixir", "-r", str(formatter), "-S", "mix", "test",
-        "--formatter", "ExUnit.CLIFormatter",
-        "--formatter", "Cadence.CI.ScaleTestFormatter",
-        "--seed", "0", "--max-cases", "1", "--no-color", *test_args,
-    ]
 
     results = []
     for index in range(1, repeats + 1):
         print(f"Scale repeat {index}/{repeats} on {runner['type']}", flush=True)
-        timings_path = output / f"run-{index}.jsonl"
         log_path = output / f"run-{index}.log"
-        timings_path.write_text("", encoding="utf-8")
-        env = dict(os.environ, SCALE_TEST_TIMINGS=str(timings_path))
+        timings = []
+        exit_code = 0
 
         with log_path.open("w", encoding="utf-8") as log:
             log.write(
@@ -74,17 +85,30 @@ def repeat_tests(project, test_args, repeats, output, runner):
             )
             log.flush()
             started = time.monotonic()
-            result = subprocess.run(command, cwd=project, env=env, stdout=log, stderr=subprocess.STDOUT)
+            for project, test_args in selected:
+                timings_path = output / f"run-{index}-{project.name}.jsonl"
+                timings_path.write_text("", encoding="utf-8")
+                env = dict(os.environ, SCALE_TEST_TIMINGS=str(timings_path))
+                command = [
+                    "elixir", "-r", str(formatter), "-S", "mix", "test",
+                    "--formatter", "ExUnit.CLIFormatter",
+                    "--formatter", "Cadence.CI.ScaleTestFormatter",
+                    "--seed", "0", "--max-cases", "1", "--no-color", *test_args,
+                ]
+                log.write(f"\n== {project.name} ==\n")
+                log.flush()
+                result = subprocess.run(command, cwd=project, env=env, stdout=log, stderr=subprocess.STDOUT)
+                exit_code = exit_code or result.returncode
+                timings += [json.loads(line) for line in timings_path.read_text(encoding="utf-8").splitlines()]
             seconds = time.monotonic() - started
 
-        timings = [json.loads(line) for line in timings_path.read_text(encoding="utf-8").splitlines()]
         results.append({
             "run": index,
             "wall_seconds": round(seconds, 3),
-            "exit_code": result.returncode,
+            "exit_code": exit_code,
             "timings": timings,
         })
-        print(f"Repeat {index}: {seconds:.2f} s, exit {result.returncode}, {len(timings)} timed tests")
+        print(f"Repeat {index}: {seconds:.2f} s, exit {exit_code}, {len(timings)} timed tests")
 
     return results
 
@@ -115,7 +139,7 @@ def markdown(report):
         f"Runner {cell(runner['type'])} (image {cell(runner['image_version'])}), "
         f"{cell(runner['cpu_model'])}, {runner['logical_cores']} logical cores.",
         "",
-        f"Commit {report['commit']} · Project {cell(report['project'])} · Filter {cell(report['filter'])}",
+        f"Commit {report['commit']} · Projects {cell(', '.join(report['projects']))} · Filter {cell(report['filter'])}",
         "",
         "| Run | Wall time (s) | Exit code | Timed tests |",
         "| ---: | ---: | ---: | ---: |",
@@ -159,10 +183,12 @@ def main():
 
     root = Path.cwd()
     try:
-        project, test_args = selection(root, args.filter)
+        selected = selection(root, args.filter)
     except ValueError as error:
         parser.error(str(error))
     if args.validate:
+        for project, test_args in selected:
+            print(f"{project.relative_to(root)}: mix test {' '.join(test_args)}")
         return 0
     if args.output is None:
         parser.error("--output is required when running tests")
@@ -171,11 +197,11 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     runner = runner_info()
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    results = repeat_tests(project, test_args, args.repeats, output, runner)
+    results = repeat_tests(selected, args.repeats, output, runner)
     report = {
         "commit": commit,
         "filter": args.filter,
-        "project": str(project.relative_to(root)),
+        "projects": [str(project.relative_to(root)) for project, _ in selected],
         "runner": runner,
         "runs": results,
         "tests": summarize(results),

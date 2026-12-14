@@ -87,7 +87,7 @@ unfinished `ci.yml` runs.
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | `cancel-closed-pr-runs.yml` | PR `closed` | Cancels the branch's unfinished `pull_request` runs of `ci.yml`. |
-| `scale-tests.yml` | manual (`ref`, `filter`, `repeats`) | Repeats `mix test` with the given filter (default `--only scale`, 3 times) on a hosted runner and uploads logs and timings (`scripts/ci/run_scale_tests.py`). |
+| `scale-tests.yml` | manual (`ref`, `filter`, `repeats`) | Repeats `mix test` with the given filter (default `--only scale`, 3 times; a tag runs in every app under `apps/` that has a test with it, each app on its own test database) on a hosted runner and uploads logs and timings (`scripts/ci/run_scale_tests.py`). |
 | `scale-scorecard.yml` | manual (`ref`, `spacecraft`, `shape`, `duration`) | Runs `mix cadence.scale.run` once per fleet size (default 50, 500, 1000; one at a time) on a hosted runner and publishes the scorecard to the job summary and an artifact (`scripts/ci/collect_scale_scorecard.py`). |
 | `xmllint-image-check.yml` | PR touching `.github/actions/install-xmllint/**` or this workflow (ready PRs only); manual | Checks the xmllint install action on the stock runner image and on one with no Ubuntu apt sources. Not part of `ci-ok`. |
 
