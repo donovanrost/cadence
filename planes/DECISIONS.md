@@ -919,3 +919,7 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - Context: `check_homes` reported it too high in `apps/cadence_management`: it needs only Platform. It is Management's double (it names the first-party adapter and family keys a Management profile uses), and Platform's `TestPorts` already exists beside it.
 - Choice: `# planes:home management` on the file, as on the Management boot test and `activation_governance_fixtures` (DEC-AP-5). `Cadence.Reads.TestPorts` is pinned the same way (it needs Data's double only).
 - Consequence: `check_homes` reports 0 in every app, `apps/cadence` included.
+
+## DEC-ORCH-29: AR accepted; AZ must fix scale-test selection (orchestrator, 2026-12-13)
+- Accepted (DEC-AR-1): Reads starts after Control and before the root's own processes. MS3 watches it with DEC-ORCH-27/28. Accepted (DEC-AR-3): `# planes:home` pins on the two test ports.
+- AZ, required: `scripts/ci/run_scale_tests.py` (and `scale-tests.yml`/`scale-scorecard.yml` if they assume one app) must select `:scale` tests across every app. After AR, `apps/cadence` owns none, so `--only scale` would run nothing.
