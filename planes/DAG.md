@@ -571,7 +571,7 @@ Each extraction:
 - proves with compile `-W` that no wrong-way call remains. A compile failure here means stage 1
   missed something: fix it in the right layer, never by adding a dep.
 
-**AZ Root app, checker trim, docs** · M · deps: AR
+**AZ Root app, checker trim, docs** · M · deps: AR (DONE)
 - What remains of `apps/cadence` becomes the composition root S0 chose, or goes away.
 - Trim `cadence.architecture.check` to the rules Mix doesn't enforce.
 - Update `docs/` (architecture guide, ADR-021's project layout, CLAUDE.md) and mark ADR-025
