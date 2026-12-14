@@ -10,9 +10,10 @@ created: 2026-12-12
 
 ## Status
 
-Accepted (stage 1 complete; stage 2 pending). Proposed 2026-12-12; stage 1 (namespaces inside
-`:cadence`) is built, and the strict public-surface rule for every feature is still being widened.
-Stage 2 (separate applications and per-layer Postgres schemas) has not started. It amends
+Accepted (stages 1 and 2 complete). Proposed 2026-12-12. Stage 1 put every module under its layer's
+namespace inside `:cadence` and made the public-surface rule strict for every feature. Stage 2
+extracted the five layer applications and gave each layer its own Postgres schema and migrations
+(see [Stage 2 as built](#stage-2-as-built)). It amends
 [ADR-015](015-management-control-data-plane-architecture.md) and replaces three
 of its choices:
 - where the read side sits;
@@ -195,10 +196,10 @@ Further rules:
 
 ### 3. Namespace is classification
 
-Every module in `apps/cadence/lib` is named `Cadence.<Layer>.<Feature>...`, where
+Every module in a layer app's `lib` is named `Cadence.<Layer>.<Feature>...`, where
 the layer is `Management`, `Control`, `Data`, `Platform` or `Reads`. Composition
-modules are the only exception: `Cadence.Application`, `Cadence.RootComposition`,
-`Cadence.ExtensionCatalog` and the smoke checks. The checker
+modules, which live in the root app `apps/cadence`, are the only exception: `Cadence.Application`,
+`Cadence.RootComposition`, `Cadence.ExtensionCatalog` and the smoke checks. The checker
 (`Cadence.Platform.Architecture.Layer`) classifies a module by its prefix, and the
 bounded context is the `<Feature>` segment. No path ledger exists.
 
@@ -224,17 +225,20 @@ module to hold to. A port behaviour that another layer implements is surface, so
 owning feature's `Contracts` (DEC-ORCH-19). The wrong-way baseline is empty: no edge against the
 direction table in section 2 is tolerated.
 
-The checker (`mix cadence.architecture.check`) enforces four further rules that keep the surface
-honest:
+After stage 2 Mix enforces the direction table in section 2 and the composition rule below: a
+layer app has no dependency on a higher layer or on the root, so a wrong-way reference fails
+`mix compile --warnings-as-errors`, and `mix workspace.check` refuses the wrong-way `deps` entry.
+The checker (`mix cadence.architecture.check`) enforces the rules Mix cannot see, which keep the
+surface honest:
 - **Raw SQL tables.** Table names in SQL strings and `x in "table"` sources have the same owners as
   schemas (taken from `__schema__(:source)`). A statement that joins several features' tables belongs
   in `Cadence.Reads`. Cross-feature SQL that a plane needs for an operational decision stays one
   statement in Reads, and the plane reaches it through a port behaviour in its own layer, wired by
   config (DEC-ORCH-19).
-- **Config inversion** (DEC-SP-4). A `config :cadence, :key, Module` that a layer reads with
-  `Application.get_env`, where that layer may not depend on the module, needs a behaviour with
+- **Config inversion** (DEC-SP-4). A `config :cadence_<layer>, :key, Module` that a layer reads
+  with `Application.get_env`, where that layer may not depend on the module, needs a behaviour with
   `@callback`s in the reader's layer or in Platform. Its `@moduledoc` carries the line
-  `Inversion (DEC-SP-4): config :cadence, :<key>`.
+  `Inversion (DEC-SP-4): config :cadence_<layer>, :<key>`.
 - **Reads writes nothing** (DEC-ORCH-22, DEC-ORCH-23). Reads may not write another layer's schema,
   and may not call a plane or Platform function whose name starts with a write verb, except four
   reviewed Platform entries (`OperationalEvents.persist_event`, `Jobs.enqueue` for its own rebuild,
@@ -242,10 +246,19 @@ honest:
   it does not see calls through `apply/3`, captures or a module in a variable, nor a write whose
   name is not a listed verb, so review still matters. Actions the console takes are the console's
   calls to the owning plane; Reads builds the items only.
-- **Composition.** No plane, Reads or Platform module may reference a composition module
-  (`Cadence.Application`, `ExtensionCatalog`, `Smoke.*`, Mix tasks) except
-  `Cadence.RootComposition`. An extension registry is reached through a Platform port with a config
-  key (`Platform.ExtensionPorts`).
+- **Contracts purity** (DEC-ORCH-20, DEC-AZ-3). A `Contracts` module references only other
+  `Contracts` modules, libraries and Platform top modules, and reads no application or system
+  environment (`Application.get_env/2`, `System.get_env/1` and the like). A configured value
+  reaches it from the feature's top module as an argument. Clock and id calls
+  (`DateTime.utc_now/0`, `System.system_time/1`) stay allowed as defaults.
+- **Schema prefix.** Every schema module's `@schema_prefix` is its layer's Postgres schema, and a
+  SQL qualifier is the owner's schema.
+
+**Composition.** No plane, Reads or Platform module may reference a composition module
+(`Cadence.Application`, `ExtensionCatalog`, `Smoke.*`, Mix tasks) except `Cadence.RootComposition`;
+an extension registry is reached through a Platform port with a config key
+(`Platform.ExtensionPorts`). Mix enforces this since stage 2, because no layer app depends on the
+root.
 
 ### 5. Schema ownership
 
@@ -315,20 +328,53 @@ types and control answers them.
   aliases.
 - Replace `PlaneBoundary`'s ledger with prefix classification.
 
-Stage 1 is built and is awaiting the strict public-surface rule for every feature (Z1), the
-per-layer test suites (T1) and these docs (Z2). Stage 1 is code-only: table names and migrations do not change. Dev databases
-need `dev/stack reset` afterwards, because queued jobs and persisted module
-names are not migrated.
+Stage 1 is built. It was code-only: table names and migrations did not change. Dev databases
+needed `dev/stack reset` afterwards, because queued jobs and persisted module names are not migrated.
 
-**Stage 2: separate applications.** Extract `cadence_platform`, then
-`cadence_data`, `cadence_management`, `cadence_control` and `cadence_reads`. Each
-is extracted only once its layer has zero violations, so Mix enforces the
-direction. Each app owns its migrations, and stage 2 also restructures the
-database:
-- squash migrations into one baseline per app;
-- give each layer its own Postgres schema (`platform.`, `management.`,
-  `control.`, `data.`, `reads.`);
-- rename tables whose names mislead.
+**Stage 2: separate applications.** Built; see below.
+
+### Stage 2 as built
+
+The code is the five layer applications, the root, the edge and the simulator, in dependency order:
+
+| App | Layer tag | Starts |
+|---|---|---|
+| `cadence_platform` | platform | `Cadence.Platform.Supervisor` (the shared processes) |
+| `cadence_data` | data | `Cadence.Data.Supervisor`: the runtime root, the loose children and Data's retention |
+| `cadence_management` | management | nothing (it owns no process; its boot check asserts it) |
+| `cadence_control` | control | `Cadence.Control.ApplicationSupervisor`: the Control root and its two sweepers |
+| `cadence_reads` | reads | `Cadence.Reads.ApplicationSupervisor`: the three caches and the two Reads supervisors |
+| `cadence` | composition | `Cadence.Application`: the job supervisor, the post-start steps and the drain hook |
+| `cadence_web`, `cadence_simulator` | application | the console edge and the simulator |
+
+Platform < {Data, Management} < Control < Reads < root < web. Management and Data never depend on each
+other. `.workspace.exs` and each `mix.exs` state the allowed dependencies, so a wrong-way
+dependency is refused by `mix workspace.check` and by the compiler.
+
+- **Postgres.** One `Cadence.Platform.Repo` (one pool, one sandbox: no transaction is split across
+  repos). Five Postgres schemas, `platform`, `management`, `data`, `control` and `reads`, named by
+  `@schema_prefix` on every schema module; there is no `search_path`, so an unqualified table fails
+  loudly, and raw SQL is qualified. Each app owns one baseline migration
+  (`apps/<app>/priv/repo/<layer>/`, versions `20261213000001` to `05`), and `mix cadence.db.migrate`
+  runs them lowest layer first. A read-only Reads database role is a follow-up (it needs a second
+  Repo).
+- **Configuration.** Each app owns `config :cadence_<layer>`; a layer reads its own app env or a
+  lower app's. Each layer's keys live in its `config/layer.exs`, imported in dependency order. The
+  root's `config/config.exs` holds the composition block: the values a lower layer reads through a
+  documented port and that name a higher layer's module. `:semantic_algorithm_implementations` is
+  the one key that stays `config :cadence`, because only the root's `ExtensionCatalog` reads it.
+- **Tests.** A test lives in the lowest app that can compile it, and runs on that app's database,
+  `cadence_test_<stack>_<partition>` (`platform`, `data`, `management`, `control`, `reads`, and `full`
+  for the root, web and simulator). `mix test` in an app runs its own suite; the root's remaining
+  tests are the composition and integration tests.
+- **Start order.** OTP's application order is the start order. It changed in three places, each
+  accepted (DEC-ORCH-27, -28, -29): the Reads caches start after the whole Data tree; Data's retention
+  sweepers start with Data; Control starts before the root's own processes (the pass-prediction
+  sweeper and the ephemeris-upload retrier start in Control's supervisor ahead of the job
+  supervisor), and Reads follows Control. None depends on anything above its layer.
+- **Checker.** The compile-time direction and composition rules were deleted; surface, schema
+  internal, Reads writes, raw SQL, schema prefix, config inversion, Contracts purity and library
+  purity remain. The gate summary line (`dependency boundaries:`) must report zero for each.
 
 ## Consequences
 
@@ -340,12 +386,12 @@ database:
   "exact runtime spec" handoff; the handoffs that must stay live are typed pushes and
   leases (section 6).
 - Pure domain code is reusable and testable without booting the app.
-- Stage 2 becomes a packaging step, not a redesign.
+- Stage 2 was a packaging step, not a redesign: Mix now enforces the direction between layers.
 
 ### Negative
 
-- Nearly every file in `apps/cadence` moves. Every in-flight branch that
-  touches it needs rebasing.
+- Nearly every file in the old `apps/cadence` moved, twice (stage 1, then the extraction into five
+  apps). Every in-flight branch that touches it needs rebasing.
 - Splitting dashboards (about 360 cross-layer edges before the split) and the
   exact-runtime-spec work were real design, not moves; a leased push costs a control
   reconciler and a fail-closed outage mode.
@@ -370,4 +416,4 @@ database:
 - **§13 "classify modules by plane namespace or an explicit temporary ownership
   map":** namespace only.
 - **Target architecture "Possible Umbrella End State":** replaced by stage 2
-  above.
+  above (built as the five layer apps in one workspace).

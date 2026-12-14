@@ -102,7 +102,7 @@ requirement. It becomes one row per `(template, version, occurrence_at, spacecra
   `{:template_fan_out_exceeded, n}` instead of silently truncating; the fleet start review
   applies the same cap summed over its templates and refuses with
   `{:fleet_planning_occurrence_limit_exceeded, count, limit}`, the whole count (U52). It's
-  `:cadence, :template_fan_out_limit`, default **50,000**, sized for the 2,000-spacecraft runtime
+  `:cadence_management, :template_fan_out_limit`, default **50,000**, sized for the 2,000-spacecraft runtime
   target × 3 contacts/day × the default 7-day horizon (42,000). Console drafts materialize one
   day. `Control.Scheduling.draft_template_estimate/3` gives the Start screen the same count for
   a day before anything runs: `{count, limit, capped: [%{template_id, limit, last_at}]}`, reading

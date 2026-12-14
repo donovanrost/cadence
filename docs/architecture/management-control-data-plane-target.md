@@ -17,8 +17,8 @@ into the design the code now follows. [ADR-025](../decisions/025-three-planes-pl
 decides where the layers sit and how the code expresses them, and supersedes the earlier version of
 this document wherever they differ: the read side is an edge layer (`Cadence.Reads`), identity and
 tenancy live in `Cadence.Platform`, plane membership is the module namespace, and pure shared code
-lives in packages. Stage 1 (namespaces inside `:cadence`) is built; stage 2 (separate applications
-and per-layer database schemas) is pending.
+lives in packages. Stage 1 (namespaces inside `:cadence`) and stage 2 (separate applications
+and per-layer database schemas) are both built.
 
 ```text
   EDGE       cadence_web (API, socket)  ·  Cadence.Reads
@@ -304,16 +304,18 @@ executes and reconciles, data runs.
 
 ## How It Is Built
 
-- **Stage 1 (built):** every module in `apps/cadence/lib` is `Cadence.<Layer>.<Feature>...`; the
+- **Stage 1 (built):** every module is `Cadence.<Layer>.<Feature>...`; the
   checker classifies by prefix, and the old path ledgers are gone. The public-surface rule covers every
   plane and Platform feature, and each layer's tests run alone (`mix test.<layer>`). Delegate facades
   and compatibility aliases were deleted; wrong-way dependencies were redesigned (the baseline is empty). Schemas are
   private to their feature; Reads reads them. Pure code moved to packages. Table names and migrations
   did not change.
-- **Stage 2 (pending):** extract `cadence_platform`, `cadence_data`, `cadence_management`,
-  `cadence_control` and `cadence_reads` as Mix applications, each only after its layer has zero
-  violations, so Mix enforces the direction; one Postgres schema per layer; squashed migrations per
-  app.
+- **Stage 2 (built):** `cadence_platform`, `cadence_data`, `cadence_management`, `cadence_control`
+  and `cadence_reads` are Mix applications under `apps/`, so Mix enforces the direction; the thin root
+  `apps/cadence` composes them (`Cadence.Application`, `RootComposition`, `ExtensionCatalog`). Each layer
+  owns one Postgres schema (`platform`, `management`, `data`, `control`, `reads`), one baseline
+  migration, its config namespace (`config :cadence_<layer>`) and its test database. See
+  [ADR-025](../decisions/025-three-planes-platform-and-libraries.md), "Stage 2 as built".
 
 ## End-State Completion Criteria
 
@@ -326,10 +328,10 @@ executes and reconciles, data runs.
 | Desired, applied and observed state are independently visible | built for generations, SCID routes and listener authorization |
 | Mission control and mission data-plane supervision are separate restart domains | built |
 | Cross-feature schema references are zero (Reads excepted) | built |
-| Architecture checks reject reverse dependencies | built; the baseline is empty |
+| Architecture checks reject reverse dependencies | built; Mix rejects them at compile time and the baseline is empty |
 | The public-surface rule covers every feature | built |
 | Each plane's tests can run without unrelated runtime setup | built |
-| An application split follows the dependency graph | pending (stage 2) |
+| An application split follows the dependency graph | built (stage 2): five layer apps, the root, the edge |
 
 ## Explicit Non-Goals
 

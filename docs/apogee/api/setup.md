@@ -1937,14 +1937,14 @@ P-521 and RSA of at least 3072 bits, with SHA-256 or stronger signatures. The le
 five minutes before issuance to allow for clock skew and expires within 30 days of issuance.
 A routine rotation retains the previous fingerprint for up to 24 hours, bounded by its
 certificate expiry. To enable issuance, set the application configuration
-`:cadence, :provider_delivery_issuer` with `issuer_reference` and a `secret_backend` that
+`:cadence_management, :provider_delivery_issuer` with `issuer_reference` and a `secret_backend` that
 resolves purpose `provider_delivery_issuer` to `certificate_pem` and `private_key_pem`.
 Provision a dedicated deployment client CA in that backend.
 
 To activate mTLS, select a delivery profile that advertises the mode for the enrolled binding.
 Cadence checks the credential's owning provider and transport at save and again at runtime.
 A listener resolves its server certificate, private key and trusted client CA from the
-`:cadence, :provider_delivery_listener` secret reference under purpose
+`:cadence_platform, :provider_delivery_listener` secret reference under purpose
 `provider_delivery_listener`. The material keys are `certificate_pem`, `private_key_pem`
 and `client_ca_pem`. Use a server certificate whose SAN matches the provider's target.
 Development stack startup creates separate local client and server roots and a loopback server

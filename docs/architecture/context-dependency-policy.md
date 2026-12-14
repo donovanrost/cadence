@@ -22,7 +22,7 @@ projections; synchronous calls use the callee's top module or its `Contracts.*` 
 
 ## The namespace is the classification
 
-Every module in `apps/cadence/lib` is named `Cadence.<Layer>.<Feature>...`.
+Every module in a layer app's `lib` (`apps/cadence_<layer>/lib`) is named `Cadence.<Layer>.<Feature>...`.
 
 | Layer prefix | Role |
 | --- | --- |
@@ -38,9 +38,9 @@ Also classified by where they live, not by prefix:
   `Cadence.Boundary`, `Cadence.Semantics`, `Cadence.Capability`, `Cadence.Flight`, and so on,
   never with a layer prefix.
 - **Web** is `cadence_web` (`CadenceWeb.*`).
-- **Composition** is a fixed list outside the layers: `Cadence.Application`,
-  `Cadence.RootComposition`, `Cadence.ExtensionCatalog`, smoke checks and Mix tasks. It may
-  reference any layer.
+- **Composition** is a fixed list outside the layers, in the root app `apps/cadence`:
+  `Cadence.Application`, `Cadence.RootComposition`, `Cadence.ExtensionCatalog`, smoke checks and Mix
+  tasks. It may reference any layer.
 
 The bounded context is the `<Feature>` segment. A feature that spans authorities is one feature
 name in each layer it touches: `Management.Commanding`, `Control.Commanding`, `Data.Commanding`.
@@ -59,6 +59,9 @@ root `Cadence` facade.
 | Platform | libraries |
 | libraries | other libraries |
 
+- Mix enforces this table (stage 2): each layer is its own app, and its `mix.exs` has no dependency on
+  a layer above it, so a wrong-way reference fails `mix compile --warnings-as-errors` and
+  `mix workspace.check`. The checker no longer has a direction rule.
 - No plane or Platform depends on Reads or web.
 - Management and Data never depend on each other. Control translates: it turns approved management
   artifacts into the specs, pushes and leases that data runs from (ADR-025 section 6).
@@ -105,10 +108,10 @@ holds a module of another layer is documented in the behaviour's moduledoc. The 
 `Data.Runtime.SessionQualification` (`:uplink_session_policy`). Everything else flows as specs, pushes
 and leases built by control.
 
-The checker states this as the **config inversion** rule (DEC-SP-4): a `config :cadence, :key, Module`
+The checker states this as the **config inversion** rule (DEC-SP-4): a `config :cadence_<layer>, :key, Module`
 that a layer reads with `Application.get_env`, where that layer may not depend on the module, needs a
 behaviour with `@callback`s in the reader's layer or in Platform, whose `@moduledoc` has the line
-`Inversion (DEC-SP-4): config :cadence, :<key>`. A port that another layer implements lives under the
+`Inversion (DEC-SP-4): config :cadence_<layer>, :<key>`. A port that another layer implements lives under the
 owning feature's `Contracts` (DEC-ORCH-19). The plane-side ports for Reads SQL (for example
 `Configuration.Contracts.GenerationBuilder`) follow it.
 
@@ -117,8 +120,16 @@ owning feature's `Contracts` (DEC-ORCH-19). The plane-side ports for Reads SQL (
 Composition modules (`Cadence.Application`, `Cadence.ExtensionCatalog`, `Smoke.*`, Mix tasks) wire the
 layers together. No plane, Reads or Platform module may reference one, except `Cadence.RootComposition`.
 A layer reaches an extension registry through a Platform port with a config key
-(`Platform.ExtensionPorts`). The check reads compiled references, so a module name in a `@moduledoc` or
-string does not count.
+(`Platform.ExtensionPorts`). Mix enforces this: no layer app depends on the root app, so a reference
+does not compile.
+
+## Contracts purity
+
+A `Contracts` module references only other `Contracts` modules, libraries and Platform top modules, and
+reads no application or system environment (`Application.get_env/2`, `System.get_env/1`, ...). A
+configured value reaches it from the feature's top module as an argument (for example
+`Management.Commanding.fleet_reach_threshold/0` passes the threshold to `CommandPolicy`). Clock and id
+calls such as `DateTime.utc_now/0` stay allowed as defaults (DEC-ORCH-20, DEC-ORCH-26).
 
 ## Libraries
 

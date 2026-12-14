@@ -20,9 +20,11 @@ Use this as a quick reference when you need to answer:
 
 ## 1. Runtime defaults in application-owned configuration
 
-The main runtime defaults currently live in:
-
-- [`apps/cadence/config/config.exs`](../../apps/cadence/config/config.exs)
+Each layer app owns the keys it reads, under its own application name
+(`config :cadence_platform`, `:cadence_data`, `:cadence_management`, `:cadence_control`,
+`:cadence_reads`), in its `config/layer.exs`. The root
+[`apps/cadence/config/config.exs`](../../apps/cadence/config/config.exs) imports them in dependency
+order and adds the composition block (values a lower layer reads that name a higher layer's module).
 
 The Phoenix composition root imports those core defaults and adds web policy in
 [`apps/cadence_web/config/config.exs`](../../apps/cadence_web/config/config.exs).
@@ -246,7 +248,7 @@ or adapter execution time.
 
 Profile-driven local tooling is loaded through:
 
-- [`Cadence.Platform.DevProfile`](../../apps/cadence/lib/cadence/platform/dev_profile.ex)
+- [`Cadence.Platform.DevProfile`](../../apps/cadence_platform/lib/cadence/platform/dev_profile.ex)
 
 Profiles live under:
 
@@ -394,7 +396,8 @@ configuration.
 
 Use this rule of thumb:
 
-- durable core defaults -> `apps/cadence/config/config.exs`
+- durable layer defaults -> the owning layer app's `config/layer.exs` (`config :cadence_<layer>`)
+- composition (a port's implementation in a higher layer) -> `apps/cadence/config/config.exs`
 - environment-sensitive product settings -> `apps/cadence_web/config/runtime.exs`
 - Phoenix and server composition -> `apps/cadence_web/config/`
 - local developer workflow defaults -> `dev/profiles/*.yaml`
@@ -414,7 +417,8 @@ When adding new configuration, decide:
 
 Then place it in:
 
-- `apps/cadence/config/config.exs`
+- the owning layer app's `config/layer.exs`
+- `apps/cadence/config/config.exs` (composition only)
 - `apps/cadence_web/config/runtime.exs`
 - another application-owned `config/` directory
 - `dev/profiles/*.yaml`

@@ -203,7 +203,7 @@ Endpoint, environment, and credential ownership is organization-scoped:
    `apps/cadence/config/dev.exs` enables this local backend; unset or disable
    `:provider_local_credentials` outside local environments. For production,
    choose **External secret manager** and
-   configure `config :cadence, :secrets` with `:secret_manager_url` (HTTPS by
+   configure `config :cadence_platform, :secrets` with `:secret_manager_url` (HTTPS by
    default) plus `:secret_manager_token` or `:secret_manager_token_env`.
 4. Define organization guardrails, validate the account, and grant an exact
    account version to the mission. Grant restrictions may only narrow account
