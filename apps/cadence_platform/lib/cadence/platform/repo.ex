@@ -15,8 +15,7 @@ defmodule Cadence.Platform.Repo do
     adapter: Ecto.Adapters.Postgres
 
   # Each layer's migrations are in its own app, `priv/repo/<layer>/migrations`. A layer that is not
-  # in the build (a lower app's test run) has no directory and contributes none. The layers not yet
-  # extracted still sit in the root app, `:cadence`; each extraction node names its own app here.
+  # in the build (a lower app's test run) has no directory and contributes none.
   @layer_apps [
     platform: :cadence_platform,
     management: :cadence_management,

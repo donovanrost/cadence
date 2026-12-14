@@ -8,8 +8,8 @@ import Config
 # One database per app stack (S0 design 7.1): a lower app's tests run on a database that has none
 # of the schemas above it. `platform` is the Platform app's own, `data` the Data app's (Platform and
 # Data schemas), `management` the Management app's (Platform and Management schemas), `control` the
-# Control app's (Platform, Management, Data and Control schemas); `full` is every project that runs
-# the layers still in the root app. Each extraction node adds its layer's stack here.
+# Control app's (Platform, Management, Data and Control schemas), `reads` the Reads app's (every
+# layer's schema); `full` is every project that runs the whole node (the root, web, simulator).
 partition = System.get_env("MIX_TEST_PARTITION", "")
 app = Mix.Project.config()[:app]
 
