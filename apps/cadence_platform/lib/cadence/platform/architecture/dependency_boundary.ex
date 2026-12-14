@@ -3,20 +3,24 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   Finds ADR-025 layer violations in the compiled production graph. Classification is by module
   prefix alone, and every finding fails on first appearance: there is no baseline.
 
+  Mix enforces the rest: a layer app cannot reference a module of a layer above it, nor the
+  composition root, because its `mix.exs` has no dependency that provides the module (an
+  undefined module fails `mix compile --warnings-as-errors`, and `mix workspace.check` refuses the
+  wrong-way dependency). The checker therefore has no direction or composition-reference rule
+  (DEC-AZ-2).
+
   Findings, by kind (`Cadence.Platform.Architecture.Finding`):
-    * `:direction`: an edge the direction table forbids;
     * `:surface`: a cross-layer edge into a plane or Platform feature's module that is neither its
       top module nor under `Contracts`; it applies to every plane and Platform feature, and Reads
       features are never sinks (DEC-ORCH-17.2);
-    * `:composition_reference`: a plane, Reads or Platform module referencing a composition module
-      other than `Cadence.RootComposition`. The check reads the compiled reference graph, so a
-      module name in a `@moduledoc` or other string is not a reference;
     * `:reads_write`: Reads writing another layer's schema, or calling a write function of a plane
       or Platform module (`Cadence.Platform.Architecture.ReadsWrites`);
     * `:schema_internal`: a schema module (`use Ecto.Schema`) referenced from another feature;
       Reads reading any schema is the one exception;
     * `:contracts_purity`: a `Contracts` module referencing anything but other `Contracts`
-      modules, libraries and Platform top modules (DEC-ORCH-20);
+      modules, libraries and Platform top modules (DEC-ORCH-20), or reading application or
+      system environment (`Application.get_env/fetch_env/compile_env/...`, `System.get_env/...`:
+      DEC-ORCH-26, DEC-AZ-3);
     * `:unclassified_module`: a module with no layer;
     * `:sql_table`: a SQL string naming another feature's table, or a table without its owner's
       schema (`SqlTables`);
@@ -28,13 +32,12 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   alias Cadence.Platform.Architecture.{
     CompiledGraph,
     ConfigInversion,
+    ContractsEnvironment,
     Finding,
     Layer,
     ReadsWrites,
     SqlTables
   }
-
-  @root_composition "Cadence.RootComposition"
 
   @type finding :: Finding.t()
 
@@ -65,6 +68,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
       edge_findings ++
         reads_write_findings(edges, info, read_source) ++
         contracts_purity_findings(edges, info) ++
+        contracts_environment_findings(files, read_source) ++
         classification_findings(info) ++
         sql_findings(files, Keyword.get(opts, :table_owners), read_source) ++
         inversion_findings(files, opts, read_source)
@@ -95,22 +99,9 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   defp schema?(nil), do: false
   defp schema?(source), do: String.contains?(source, "use Ecto.Schema")
 
-  defp layer_edge_findings(%{layer: ls} = source, %{layer: :composition} = sink, label)
-       when ls in [:management, :control, :data, :platform, :reads] do
-    if sink.module == @root_composition,
-      do: [],
-      else: [
-        Finding.between(:composition_reference, source, sink, "#{label}; #{ls} -> composition")
-      ]
-  end
-
   defp layer_edge_findings(%{layer: ls} = source, %{layer: lt} = sink, label)
        when not is_nil(ls) and not is_nil(lt) and ls != :composition and lt != :composition do
-    if ls != lt and not Layer.allowed?(ls, lt) do
-      [Finding.between(:direction, source, sink, "#{label}; #{ls} -> #{lt}")]
-    else
-      surface_findings(source, sink, label) ++ schema_findings(source, sink, label)
-    end
+    surface_findings(source, sink, label) ++ schema_findings(source, sink, label)
   end
 
   defp layer_edge_findings(_source, _sink, _label), do: []
@@ -149,6 +140,24 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
         info[s],
         info[t],
         "#{label}; a Contracts module references #{info[t].module}"
+      )
+    end
+  end
+
+  # A Contracts module reads no configuration or environment: the feature's top module reads it
+  # and passes the value in (DEC-ORCH-26). Clock and id calls (`DateTime.utc_now/0`,
+  # `System.system_time/1`) are values a contract may default.
+  defp contracts_environment_findings(files, read_source) do
+    for file <- files,
+        file.module != nil and Layer.contracts?(file.module),
+        call <- ContractsEnvironment.calls(read_source.(file.path) || "") do
+      Finding.build(
+        :contracts_purity,
+        file.path,
+        "(environment)",
+        file.module,
+        nil,
+        "a Contracts module reads the environment: #{call}"
       )
     end
   end

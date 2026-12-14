@@ -17,7 +17,6 @@ defmodule Cadence.Platform.Architecture.Report do
 
     summary =
       "Architecture dependency boundaries: " <>
-        "#{count.(:direction)} wrong-way edges, " <>
         "#{count.(:surface)} surface edges, " <>
         "#{count.(:reads_write)} reads write edges, " <>
         "#{count.(:schema_internal)} schema internal edges, " <>
@@ -25,8 +24,7 @@ defmodule Cadence.Platform.Architecture.Report do
         "#{count.(:unclassified_module)} unclassified modules, " <>
         "#{count.(:sql_table)} raw sql table edges, " <>
         "#{count.(:schema_prefix)} schema prefix mismatches, " <>
-        "#{count.(:config_inversion)} config inversion edges, " <>
-        "#{count.(:composition_reference)} composition references."
+        "#{count.(:config_inversion)} config inversion edges."
 
     %{
       failures: Enum.map(analysis.findings, &DependencyBoundary.format_finding/1),
