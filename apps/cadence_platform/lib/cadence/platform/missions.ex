@@ -7,6 +7,7 @@ defmodule Cadence.Platform.Missions do
 
   alias Ecto.Changeset
 
+  alias Cadence.Platform.Missions.ConsoleMissions
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Missions.MissionRow
   alias Cadence.Platform.Organizations
@@ -110,4 +111,12 @@ defmodule Cadence.Platform.Missions do
 
     %{total: Repo.aggregate(query, :count, :mission_id), items: items}
   end
+
+  @doc "`{slug, available, suggestion | nil}` for a mission slug in the organization."
+  def check_mission_slug(scope, organization_id, slug),
+    do: ConsoleMissions.slug(scope, organization_id, slug)
+
+  @doc "Creates a mission in the organization."
+  def create_mission(scope, organization_id, params),
+    do: ConsoleMissions.create(scope, organization_id, params)
 end

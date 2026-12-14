@@ -1,12 +1,12 @@
 defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
   @moduledoc """
   Platform administrators' writes for the console admin area (L7), each recorded in the platform
-  audit (`PlatformEvents`). Every call first checks `Access.authorize/1` (admin mode, an active
+  audit (`PlatformAudit`). Every call first checks `Access.authorize/1` (admin mode, an active
   platform admin), then reuses the organization-scoped function the People page uses, which a
   platform admin passes for any organization.
   """
 
-  alias Cadence.Platform.OrganizationPeople.{Directory, ServiceIdentityAdministration}
+  alias Cadence.Platform.OrganizationPeople
   alias Cadence.Platform.PlatformAdmins.{Access, OrganizationCreation, OrganizationInvitations}
   alias Cadence.Platform.PlatformAudit
 
@@ -62,7 +62,7 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
 
   def withdraw_invitation(scope, organization_id, invitation_id) do
     with {:ok, admin} <- Access.authorize(scope),
-         :ok <- Directory.revoke_invitation(scope, organization_id, invitation_id) do
+         :ok <- OrganizationPeople.revoke_invitation(scope, organization_id, invitation_id) do
       record(admin, "invitation_withdrawn", organization_id, {"invitation", invitation_id, nil})
       {:ok, %{id: invitation_id, state: "withdrawn"}}
     end
@@ -73,7 +73,11 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
 
     with {:ok, admin} <- Access.authorize(scope),
          {:ok, issued} <-
-           ServiceIdentityAdministration.create(scope, organization_id, people_params(input)) do
+           OrganizationPeople.create_service_identity(
+             scope,
+             organization_id,
+             people_params(input)
+           ) do
       identity = issued.service_identity
 
       record(
@@ -92,7 +96,7 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
 
   def rotate_service_identity(scope, organization_id, id) do
     with {:ok, admin} <- Access.authorize(scope),
-         {:ok, issued} <- ServiceIdentityAdministration.rotate(scope, organization_id, id) do
+         {:ok, issued} <- OrganizationPeople.rotate_service_identity(scope, organization_id, id) do
       record(
         admin,
         "service_identity_rotated",
@@ -108,7 +112,7 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
     with {:ok, admin} <- Access.authorize(scope),
          # The name is read before the revoke: a revoked identity is no longer listed.
          names = Auth.service_identity_names(organization_id, [id]),
-         :ok <- ServiceIdentityAdministration.revoke(scope, organization_id, id) do
+         :ok <- OrganizationPeople.revoke_service_identity(scope, organization_id, id) do
       record(
         admin,
         "service_identity_revoked",
@@ -123,12 +127,12 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
   @doc "Admin mode entered or left (the session's own action; the actor is the signed-in user)."
   def record_admin_mode(user_id, :entered, expires_at),
     do:
-      PlatformAudit.record(user_id, "admin_mode_entered", %{
+      PlatformAudit.record_event(user_id, "admin_mode_entered", %{
         details: %{"expires_at" => expires_at}
       })
 
   def record_admin_mode(user_id, :left, _expires_at),
-    do: PlatformAudit.record(user_id, "admin_mode_left", %{})
+    do: PlatformAudit.record_event(user_id, "admin_mode_left", %{})
 
   defp create(scope, name, slug) do
     case OrganizationCreation.create(scope, %{"display_name" => name, "slug" => slug}) do
@@ -181,7 +185,7 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
 
   defp record(admin, action, organization_id, target),
     do:
-      PlatformAudit.record(admin.user_id, action, %{
+      PlatformAudit.record_event(admin.user_id, action, %{
         organization_id: organization_id,
         target: target
       })

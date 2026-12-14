@@ -133,13 +133,14 @@ defmodule CadenceWeb.Console.DataSourceBindingsAPITest do
            } = switch
 
     assert [%{action: "platform_binding_switched", details: details}] =
-             AuditEvents.list(limit: 5) |> Enum.filter(&(&1.target_id == c.binding.binding_id))
+             AuditEvents.list_events(limit: 5)
+             |> Enum.filter(&(&1.target_id == c.binding.binding_id))
 
     assert details["reason"] == "Northlight takes the archive."
 
     # Admin › Audit (ux U53's line).
     assert [%{action: line}] =
-             AuditEvents.list(limit: 5)
+             AuditEvents.list_events(limit: 5)
              |> Enum.filter(&(&1.target_id == c.binding.binding_id))
              |> PlatformAudit.events()
 
@@ -193,7 +194,8 @@ defmodule CadenceWeb.Console.DataSourceBindingsAPITest do
     assert unchanged == c.binding.data_source_id
 
     assert [] =
-             AuditEvents.list(limit: 5) |> Enum.filter(&(&1.target_id == c.binding.binding_id))
+             AuditEvents.list_events(limit: 5)
+             |> Enum.filter(&(&1.target_id == c.binding.binding_id))
   end
 
   test "outside admin mode, a platform binding's history hides the admin, the reason and the counts",

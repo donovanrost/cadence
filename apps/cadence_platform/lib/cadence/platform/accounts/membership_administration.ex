@@ -12,7 +12,7 @@ defmodule Cadence.Platform.Accounts.MembershipAdministration do
 
   Each write records who made it and when in the row's metadata (`"audit"` on memberships,
   `"revoked_by"` / `"revoked_at"` on invitations), which `access_history/1` returns.
-  Callers authorize (`Cadence.Platform.OrganizationPeople.Directory`).
+  Callers authorize (`Cadence.Platform.OrganizationPeople`).
   """
 
   import Ecto.Query

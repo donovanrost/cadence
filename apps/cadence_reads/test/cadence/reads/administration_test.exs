@@ -1,10 +1,10 @@
-defmodule Cadence.Platform.Administration.PlatformNamesTest do
+defmodule Cadence.Reads.AdministrationTest do
   @moduledoc """
   #470: the platform admin area (Admin › Organizations, Service identities, Audit) may name
   anyone across organizations, because its readers are platform administrators in admin mode.
   That is enforced at the read, not only at the controller (api-ops): each read, and
-  `PlatformNames` itself, refuses any other scope. People are named by display name only, never
-  by email. Only `Cadence.Platform.Administration.*` may call `PlatformNames` (the guard below).
+  `Administration.platform_display_names/2` itself, refuses any other scope. People are named by display name only, never
+  by email. Only `Cadence.Reads.Administration.*` may call `platform_display_names` (the guard below).
   """
   use Cadence.DataCase, async: false
 
@@ -12,9 +12,9 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Platform.Administration.PlatformNames
   alias Cadence.Platform.PlatformAudit, as: AuditEvents
 
+  alias Cadence.Reads.Administration
   alias Cadence.Reads.PlatformDirectory
 
   alias Cadence.Reads.Administration.{
@@ -52,9 +52,10 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
   end
 
   describe "refused at the read for anyone but a platform admin in admin mode" do
-    test "PlatformNames", c do
+    test "platform_display_names", c do
       for scope <- [c.member, c.not_in_admin_mode, nil] do
-        assert {:error, :unavailable} = PlatformNames.display_names(scope, ["member-470"])
+        assert {:error, :unavailable} =
+                 Administration.platform_display_names(scope, ["member-470"])
       end
     end
 
@@ -69,9 +70,13 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
   end
 
   describe "names by display name only, never the email" do
-    test "PlatformNames: anyone, in any organization; nil without a display name", c do
+    test "platform_display_names: anyone, in any organization; nil without a display name", c do
       assert {:ok, names} =
-               PlatformNames.display_names(c.admin, ["admin-470", "member-470", "nameless-470p"])
+               Administration.platform_display_names(c.admin, [
+                 "admin-470",
+                 "member-470",
+                 "nameless-470p"
+               ])
 
       assert names == %{
                "admin-470" => "Ada Admin",
@@ -82,13 +87,13 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
 
     test "Admin › Audit names the platform admin who acted, never by email", c do
       :ok =
-        AuditEvents.record("nameless-470p", "organization_created", %{
+        AuditEvents.record_event("nameless-470p", "organization_created", %{
           organization_id: @org,
           target: {"organization", @org, "Org"}
         })
 
       :ok =
-        AuditEvents.record("admin-470", "organization_created", %{
+        AuditEvents.record_event("admin-470", "organization_created", %{
           organization_id: @org,
           target: {"organization", @org, "Org"}
         })
@@ -118,25 +123,24 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
     end
   end
 
-  test "only the administration modules (Platform and Reads) call PlatformNames or PlatformDirectory.display_names" do
+  test "only the administration modules (Platform and Reads) call platform_display_names" do
     # The Platform layer is its own app: scan its lib too.
     libs = [
-      Path.expand("../../../../../lib", __DIR__),
-      Path.expand("../../../../../../cadence_platform/lib", __DIR__)
+      Path.expand("../../../lib", __DIR__),
+      Path.expand("../../../../cadence_platform/lib", __DIR__)
     ]
 
     callers =
       for lib <- libs,
           file <- Path.wildcard(Path.join(lib, "**/*.ex")),
-          File.read!(file) =~ ~r/PlatformNames\.display_names|PlatformDirectory\.display_names/,
+          File.read!(file) =~ ~r/platform_display_names/,
           do: Path.relative_to(file, lib)
 
     assert callers != []
 
     for file <- callers do
       assert String.starts_with?(file, [
-               "cadence/platform/administration.ex",
-               "cadence/platform/administration/",
+               "cadence/reads/administration.ex",
                "cadence/reads/administration/"
              ]),
              "#{file} names people for platform admins only; customer reads use Accounts.ActorRef"

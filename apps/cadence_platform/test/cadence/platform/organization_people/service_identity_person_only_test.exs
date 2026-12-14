@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
+defmodule Cadence.Platform.OrganizationPeople.ServiceIdentityPersonOnlyTest do
   @moduledoc """
   #281: services never manage service identities. Listing, creating, rotating and revoking are a
   person's act (`actor_kind: :user`); a service identity holding `organization_admin` is refused
@@ -12,7 +12,7 @@ defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.{ServiceIdentity, ServiceIdentityRow}
-  alias Cadence.Platform.OrganizationPeople.{Directory, ServiceIdentityAdministration}
+  alias Cadence.Platform.OrganizationPeople
   alias Cadence.Platform.Policy
 
   @org "org-281"
@@ -39,7 +39,7 @@ defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
       before = count()
 
       assert {:error, :authenticated_user_required} =
-               ServiceIdentityAdministration.create(c.service, @org, %{
+               OrganizationPeople.create_service_identity(c.service, @org, %{
                  "name" => "Minted by a service",
                  "capabilities" => ["organization_admin"]
                })
@@ -51,21 +51,21 @@ defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
       digest = digest(c.target)
 
       assert {:error, :authenticated_user_required} =
-               ServiceIdentityAdministration.rotate(c.service, @org, c.target)
+               OrganizationPeople.rotate_service_identity(c.service, @org, c.target)
 
       assert digest(c.target) == digest
     end
 
     test "on revoke, and the identity stays active", c do
       assert {:error, :authenticated_user_required} =
-               ServiceIdentityAdministration.revoke(c.service, @org, c.target)
+               OrganizationPeople.revoke_service_identity(c.service, @org, c.target)
 
       assert {:ok, %{lifecycle_state: :active}} = Auth.fetch_service_identity(@org, c.target)
     end
 
     test "on list", c do
       assert {:error, :authenticated_user_required} =
-               Directory.service_identities(c.service, @org)
+               OrganizationPeople.organization_service_identities(c.service, @org)
     end
 
     test "by the policy itself, which the host-action path passes through", c do
@@ -80,7 +80,7 @@ defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
   describe "a person who is an organization admin still manages them" do
     test "create, rotate, list and revoke", c do
       assert {:ok, %{service_identity: %{id: id}, api_token: token}} =
-               ServiceIdentityAdministration.create(c.person, @org, %{
+               OrganizationPeople.create_service_identity(c.person, @org, %{
                  "name" => "Made by a person",
                  "capabilities" => ["organization_admin"]
                })
@@ -88,15 +88,15 @@ defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
       assert is_binary(token)
 
       assert {:ok, %{api_token: rotated}} =
-               ServiceIdentityAdministration.rotate(c.person, @org, id)
+               OrganizationPeople.rotate_service_identity(c.person, @org, id)
 
       assert rotated != token
 
       assert {:ok, %{service_identities: listed}} =
-               Directory.service_identities(c.person, @org)
+               OrganizationPeople.organization_service_identities(c.person, @org)
 
       assert Enum.any?(listed, &(&1.id == id))
-      assert :ok = ServiceIdentityAdministration.revoke(c.person, @org, id)
+      assert :ok = OrganizationPeople.revoke_service_identity(c.person, @org, id)
     end
   end
 

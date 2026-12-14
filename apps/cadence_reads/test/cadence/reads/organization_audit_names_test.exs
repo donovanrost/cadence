@@ -116,7 +116,7 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
   describe "the P1: a platform admin's act in the customer's own Audit" do
     test "carries neither their id, nor their name, nor their email" do
       :ok =
-        PlatformAudit.record("pat-470", "organization_created", %{
+        PlatformAudit.record_event("pat-470", "organization_created", %{
           organization_id: @org,
           target: {"organization", @org, "Org 470"}
         })

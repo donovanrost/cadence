@@ -225,7 +225,7 @@ defmodule CadenceWeb.Console.AdminAPITest do
 
     # A withdrawal (and any revoke recorded before the name was) has no name on record.
     :ok =
-      PlatformAudit.record(c.admin.user_id, "invitation_withdrawn", %{
+      PlatformAudit.record_event(c.admin.user_id, "invitation_withdrawn", %{
         organization_id: c.org.organization_id,
         target: {"invitation", "inv_unnamed", nil}
       })
