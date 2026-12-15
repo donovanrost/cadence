@@ -176,3 +176,12 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   has persisted, so a subscriber never sees a fact before its observation exists. A failed batch
   announces nothing until its retry succeeds. The watermark merge still runs before the publish.
   Listed for the user in the landing summary.
+
+## DEC-ORCH-8: S2 design review
+- One node, in commit order: the Providers move, then CommandWindow and OpportunityCapability, then
+  plan execution, then the outcome callback and resolution split, then the commanding batch.
+- DEC-S2-1: the booking-outcome callback keeps today's semantics. It runs synchronously in the
+  caller, and each plan write opens its own transaction, joining any outer one. ADR-026 decision 4
+  holds in substance: no asynchronous fact.
+- Remaining Ground network → Contacts edges (provider grants, provider events, mission providers) go
+  to X0, E6 and E7.

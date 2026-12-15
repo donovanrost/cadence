@@ -375,6 +375,9 @@ Like ADR-025's S0. The design settles everything an E node would otherwise impro
 - **The per-layer wiring modules** (`Control/Data/Reads.Application`, `.Supervisor`, `.Composition`;
   AM1 filed them under mission_runtime and workspace). They start every area's processes, so their
   lists split per area app, with the root composing the apps.
+- **The Ground network → Contacts edges S2 left** (`Providers` → `Contacts.ProviderGrants`,
+  `ProviderEvents` and `MissionProviders` → Contacts; see `nodes/S2.md`): re-home or invert them before
+  E6.
 - **Extraction order:** confirm or reorder E1–E12, with each E node's exact module list.
 - **The checker transition:** classification moves from module prefix to the area map, while the
   plane apps still hold some modules. Covered: schema-prefix rules while tables stay in layer schemas
