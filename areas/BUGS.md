@@ -1,3 +1,16 @@
 # Area split bugs
 
 Bugs found while executing [DAG.md](DAG.md) (format in [AGENT_GUIDE.md](AGENT_GUIDE.md)).
+
+## BUG-S4-1: the action-queue request costs 127 queries before S4a and 112 after, above the 50-per-request budget
+- Node / area: S4a / attention (the Now queue, `GET /api/v1/missions/:id/action-queue`)
+- Symptom: on an empty mission with read models seeded, the request runs 127 Repo queries before S4a and 112 after
+  (harness: a Repo telemetry counter around the request, `apps/cadence_web/test/cadence_web/console/attention_query_cost_test.exs`).
+  `Attention.load` alone went 52 -> 38 (the per-load counts pass is gone; a load derives its counts from the issues);
+  `Attention.counts` stays 24 and `GET /counts` 50. The count is fixed per source, not per spacecraft, but it is above
+  the 50-per-request budget, so the ADR-026 section 5 trigger for an Attention projection is met.
+- Suspected cause: each of the 19 sources reads on its own (items and resolutions are two passes), plus the queue's
+  own six builders (fleet, alarms, commands, readiness, contacts, change sets). No projection is built in S4 by decision.
+- Files: `apps/cadence_platform/lib/cadence/platform/attention.ex`, the `Reads.*Attention` sources,
+  `apps/cadence_reads/lib/cadence/reads/action_queue.ex`
+- Status: open

@@ -1,0 +1,72 @@
+defmodule CadenceWeb.Console.AttentionQueryCostTest do
+  @moduledoc """
+  What the attention read costs in database queries, on an empty mission with read models seeded:
+  one fixed number per registered source, never per spacecraft (ADR-026 section 5). The ceilings are
+  the measured values; a source that reads more per load fails here. BUG-S4-1 in `areas/BUGS.md`
+  records that the whole action-queue request is above the 50-query budget.
+  """
+  use CadenceWeb.ConnCase, async: false
+
+  alias Cadence.Platform.Attention
+  alias CadenceWeb.MissionReadModelFixtures
+  alias CadenceWeb.TestFixtures
+
+  # Measured at S4a. Before it: load 52, counts 24, GET /counts 50, GET /action-queue 127.
+  @load_ceiling 38
+  @counts_ceiling 24
+  @ops_counts_ceiling 50
+  @action_queue_ceiling 112
+
+  setup do
+    org = TestFixtures.persist_org!()
+    user = TestFixtures.persist_user!()
+    TestFixtures.grant_membership!(user, org)
+    mission = TestFixtures.persist_mission!(org)
+    MissionReadModelFixtures.seed_mission_read_models(org.organization_id, mission.mission_id)
+
+    conn = TestFixtures.member_conn(user)
+    base = "/api/v1/missions/#{mission.mission_id}"
+    scope = get(conn, base <> "/counts").assigns.current_scope
+
+    %{conn: conn, base: base, scope: scope, org: org.organization_id, mission: mission.mission_id}
+  end
+
+  test "Attention.load stays at its ceiling", c do
+    queries = count_queries(fn -> {:ok, _loaded} = Attention.load(c.scope, c.mission) end)
+    assert queries <= @load_ceiling, "Attention.load ran #{queries} queries"
+  end
+
+  test "Attention.counts stays at its ceiling", c do
+    queries = count_queries(fn -> Attention.counts(c.org, c.mission) end)
+    assert queries <= @counts_ceiling, "Attention.counts ran #{queries} queries"
+  end
+
+  test "GET /counts stays at its ceiling", c do
+    queries = count_queries(fn -> get(c.conn, c.base <> "/counts") end)
+    assert queries <= @ops_counts_ceiling, "GET /counts ran #{queries} queries"
+  end
+
+  test "GET /action-queue stays at its ceiling", c do
+    queries = count_queries(fn -> get(c.conn, c.base <> "/action-queue") end)
+    assert queries <= @action_queue_ceiling, "GET /action-queue ran #{queries} queries"
+  end
+
+  defp count_queries(fun) do
+    {:ok, counter} = Agent.start_link(fn -> 0 end)
+    id = "attention-query-cost-#{System.unique_integer([:positive])}"
+
+    :telemetry.attach(
+      id,
+      [:cadence, :repo, :query],
+      fn _event, _measurements, _meta, counter -> Agent.update(counter, &(&1 + 1)) end,
+      counter
+    )
+
+    try do
+      fun.()
+      Agent.get(counter, & &1)
+    after
+      :telemetry.detach(id)
+    end
+  end
+end
