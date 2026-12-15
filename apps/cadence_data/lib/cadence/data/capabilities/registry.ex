@@ -1,27 +1,18 @@
 defmodule Cadence.Data.Capabilities.Registry do
   @moduledoc """
-  Registry of first-party capability families available to the Cadence runtime.
+  Registry of the capability families available to the Cadence runtime: the ones the configured
+  runtime plug-ins provide (`Cadence.Data.Runtime.Plugins`). It names no family.
   """
 
   alias Cadence.Capability.{DefinitionRegistry, Descriptor, ValidationContext}
   alias Cadence.Capability.Dispatch.{BindingRule, CapabilityInstance}
-  alias Cadence.Data.Capabilities.ManagedApplications.{CFDPReceive, PacketCounter}
-  alias Cadence.Data.Capabilities.TransportExtensions.HeartbeatMonitor
-  alias Cadence.Data.Commanding.Runtime.UplinkGateway
-  alias Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandler
+  alias Cadence.Data.Runtime.Plugins
 
   @type t :: %{required(atom()) => module()}
 
+  @doc "The capability families of the configured runtime plug-ins (`Plugins.families/0`)."
   @spec default() :: t()
-  def default do
-    %{
-      definition_bound_telemetry: DefinitionBoundTelemetryHandler,
-      cfdp_receive: CFDPReceive,
-      packet_counter: PacketCounter,
-      heartbeat_monitor: HeartbeatMonitor,
-      uplink_gateway: UplinkGateway
-    }
-  end
+  def default, do: Plugins.families()
 
   @doc "The keys of the first-party transport-extension families."
   @spec transport_family_keys() :: [atom()]

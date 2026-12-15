@@ -54,7 +54,6 @@
   "Data.Cfdp" => {:mission_runtime, :runtime},
   "Data.Commanding" => {:commanding, :runtime},
   "Data.Composition" => {:mission_runtime, :runtime},
-  "Data.Contacts" => {:mission_runtime, :runtime},
   "Data.DerivedTelemetry" => {:telemetry, :runtime},
   "Data.Dispatch" => {:mission_runtime, :runtime},
   "Data.Ingress" => {:mission_runtime, :runtime},
