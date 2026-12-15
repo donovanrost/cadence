@@ -8,13 +8,13 @@ defmodule Cadence.Management.Configuration.Kinds do
   the participants, so it has no compile-time dependency on those contexts.
   """
 
-  alias Cadence.Management.Configuration.Participants
+  alias Cadence.Management.ActivationParticipants
 
   # Optional callbacks are probed with `function_exported?/3`, which is false for a module that
   # isn't loaded yet, so every kind is loaded here.
   @spec all() :: [module()]
   def all do
-    kinds = Enum.map(Participants.kinds(), &elem(&1, 0))
+    kinds = Enum.map(ActivationParticipants.kinds(), &elem(&1, 0))
     Enum.each(kinds, &Code.ensure_loaded!/1)
     kinds
   end

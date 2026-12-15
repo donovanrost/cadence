@@ -1,14 +1,14 @@
 defmodule Cadence.Management.Comms.ActivationParticipant do
   @moduledoc """
   Ground network's part in a configuration apply
-  (`Cadence.Management.Configuration.Contracts.ActivationParticipant`): its kinds (stations,
+  (`Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`): its kinds (stations,
   transports, a spacecraft's routes, the derived routes and the framing compatibility HOLDs).
 
   S1b adds what is still read through the `:config_users` and `:scid_sharing` ports (what uses a
   transport or station, which missions share a SCID).
   """
 
-  @behaviour Cadence.Management.Configuration.Contracts.ActivationParticipant
+  @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
   @impl true
   def key, do: :ground_network

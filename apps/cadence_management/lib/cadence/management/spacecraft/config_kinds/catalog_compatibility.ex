@@ -20,8 +20,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
   @behaviour Cadence.Platform.ConfigKind
 
   alias Cadence.Boundary.Modules
-  alias Cadence.Management.Configuration.Contracts.FleetDelta
-  alias Cadence.Management.Configuration.Participants
+  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.ConfigurationSettings
 
@@ -150,7 +150,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
   # What the other areas hold on a catalog change (commanding's waiting and in-flight commands).
   defp participant_items(organization_id, mission_id, delta) do
     organization_id
-    |> Participants.assess(mission_id, FleetDelta.only(delta, [:catalog_changed]))
+    |> ActivationParticipants.assess(mission_id, FleetDelta.only(delta, [:catalog_changed]))
     |> Map.fetch!(:holds)
   end
 

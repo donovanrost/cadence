@@ -1,0 +1,5 @@
+# S1a: the participant registry is a feature of its own, so other layers reach it through its top
+# module (the surface rule), and its behaviour and delta live under its Contracts.
+Cadence.Management.Configuration.Participants -> Cadence.Management.ActivationParticipants
+Cadence.Management.Configuration.Contracts.ActivationParticipant -> Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+Cadence.Management.Configuration.Contracts.FleetDelta -> Cadence.Management.ActivationParticipants.Contracts.FleetDelta

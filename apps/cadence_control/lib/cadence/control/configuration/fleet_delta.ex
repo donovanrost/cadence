@@ -1,6 +1,6 @@
 defmodule Cadence.Control.Configuration.FleetDelta do
   @moduledoc """
-  Builds the `Cadence.Management.Configuration.Contracts.FleetDelta` the activation participants
+  Builds the `Cadence.Management.ActivationParticipants.Contracts.FleetDelta` the activation participants
   read: which spacecraft an apply (or its preview) moves, and why. Fleet's own knowledge of the
   running entries, the effective catalog and the switches goes in; a participant never reads it.
 
@@ -9,7 +9,7 @@ defmodule Cadence.Control.Configuration.FleetDelta do
   """
 
   alias Cadence.Control.Configuration.Switches
-  alias Cadence.Management.Configuration.Contracts.FleetDelta
+  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
   alias Cadence.Management.SourceEndpoints
 
   @doc """

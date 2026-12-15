@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.Contracts.FleetDelta do
+defmodule Cadence.Management.ActivationParticipants.Contracts.FleetDelta do
   @moduledoc """
   What a configuration apply (or its preview) would change in the running fleet, as the
   activation participants (`ActivationParticipant`) see it. Fleet builds it from the active fleet

@@ -13,7 +13,7 @@ config :cadence_management,
   activation_governance: [approval_required: true],
   # #499: a tightening of a mission's approval setting suspends grants approved by one person.
   approval_tightening: Cadence.Management.PlanningPolicies.GrantSuspension,
-  # The activation participants (Cadence.Management.Configuration.Contracts.ActivationParticipant) list
+  # The activation participants (Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant) list
   # the mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
   # Management's own; the root's config adds the other layers' participants.
   activation_participants: [

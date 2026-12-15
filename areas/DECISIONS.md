@@ -53,3 +53,31 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   AZ updates the plug-in module pattern to `Cadence.<Area>.Runtime.*`.
 - The layer wiring modules (Application, Supervisor, Composition) go to X0. Monitoring authored layer
   versus models goes to S1.
+
+## DEC-S1-1: the authored layer and the monitoring generation stay with models and fleet
+- Context: the DAG listed `MonitoringGeneration` with the monitoring kinds as moving to Telemetry, and asked whether
+  `Management.AuthoredHead` and `AuthoredLayer` are Telemetry's authoring role.
+- Options: (a) move the kinds and the generation to telemetry; (b) move only the two monitoring kinds.
+- Choice (b), approved by the orchestrator for now. `AuthoredHead`, `AuthoredLayer`, `AuthoredVersions`,
+  `MonitoringGeneration` and `at_head/3` stay where they are and stay mapped `models`/`fleet`: they are the
+  version chain of mission-model compositions, and fleet's `Generation.at_head` and `Configuration.committed/1`
+  call them in the generic apply, so moving them would add fleet to telemetry edges or two more callbacks.
+- Consequence: S1c moves only `LimitDefinitionKind` and `MonitoringPolicyKind` (to `Control.Monitoring`); the
+  monitoring kind calls `MonitoringGeneration.compositions_in_use/2` (telemetry to fleet, allowed). X0 decides
+  their final area.
+
+## DEC-S1-2: participant order is ground network, fleet, contacts, commanding, telemetry
+- Context: the one global kinds list put `FramingCompatibility` (ground network) before `CatalogCompatibility`
+  (fleet) among the HOLDs, and the entity kinds of three areas interleaved.
+- Choice: the composition lists the participants in that order; a stable sort by phase (`:entity`, `:derived`,
+  `:holds`) then gives the same finalize order and the same HOLD order as the list did. Pinned by
+  `participants_order_test`.
+- Consequence: a new participant is placed by the order of the HOLDs it must keep.
+
+## DEC-S1-3: three after-activation stages, and the delta's endpoints
+- Context: the strict after-commit order (contacts kick, the kinds' `after_commit`, commanding's settle, the runtime
+  converge, the decom hook) needs a hook before and after `after_commit_kinds`.
+- Choice: `after_activation/3` is called with `stage` `:committed`, `:announced` and `:converged` (a third stage
+  beyond the design's two, as the orchestrator ruled "two registry calls around `after_commit_kinds`").
+  `FleetDelta` changes also carry `display_name` (a hold names Name + SCID).
+- Consequence: S1b's scheduler kick is `after_activation(:committed)`; S1c's decom hook is `:converged`.

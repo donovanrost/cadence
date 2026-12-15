@@ -9,7 +9,7 @@ edges, 1 cycles, 0 unmapped features`.
 
 Fleet defines one behaviour, **`Cadence.Management.Configuration.Contracts.ActivationParticipant`**, and
 each area that takes part in a configuration apply implements it in its own feature. A registry,
-**`Cadence.Management.Configuration.Participants`**, reads the composition list
+**`Cadence.Management.ActivationParticipants`**, reads the composition list
 `config :cadence_management, :activation_participants` and fans out. `Control.Configuration`,
 `Control.Configuration.Generation`, `Control.ActivationExecution` and Management's hold kinds ask the
 registry instead of naming commanding, contacts, ground network or telemetry code.

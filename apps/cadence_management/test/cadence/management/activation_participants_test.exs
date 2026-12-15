@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.ParticipantsTest do
+defmodule Cadence.Management.ActivationParticipantsTest do
   @moduledoc """
   The activation participant registry (ADR-026 S1): kinds by phase then registration order, the
   fan-out of `assess`, `on_apply`, `after_activation` and `uses`, and the five uses of a transport
@@ -6,11 +6,11 @@ defmodule Cadence.Management.Configuration.ParticipantsTest do
   """
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Management.Configuration.Contracts.FleetDelta
-  alias Cadence.Management.Configuration.Participants
+  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
 
   defmodule First do
-    @behaviour Cadence.Management.Configuration.Contracts.ActivationParticipant
+    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
     def key, do: :first
     def config_kinds, do: [{KindA, :holds}, {KindB, :entity}]
@@ -32,7 +32,7 @@ defmodule Cadence.Management.Configuration.ParticipantsTest do
   end
 
   defmodule Second do
-    @behaviour Cadence.Management.Configuration.Contracts.ActivationParticipant
+    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
     def key, do: :second
     def config_kinds, do: [{KindC, :derived}, {KindD, :entity}, {KindE, :holds}]
@@ -53,37 +53,51 @@ defmodule Cadence.Management.Configuration.ParticipantsTest do
   end
 
   test "kinds are ordered by phase, then by registration" do
-    assert Enum.map(Participants.kinds(), &elem(&1, 0)) == [KindB, KindD, KindC, KindA, KindE]
+    assert Enum.map(ActivationParticipants.kinds(), &elem(&1, 0)) == [
+             KindB,
+             KindD,
+             KindC,
+             KindA,
+             KindE
+           ]
   end
 
   test "assess concatenates holds (preview) and refusals (apply) in registration order" do
     assert %{holds: [:first_hold], refusals: []} =
-             Participants.assess("o", "m", %FleetDelta{mode: :preview})
+             ActivationParticipants.assess("o", "m", %FleetDelta{mode: :preview})
 
-    assert {:error, :first_refusal} = Participants.refusal("o", "m", %FleetDelta{})
+    assert {:error, :first_refusal} = ActivationParticipants.refusal("o", "m", %FleetDelta{})
   end
 
   test "on_apply keeps each output under its participant's key and ignores the rest" do
     assert {:ok, %{first: :first_output}} =
-             Participants.on_apply(:before_activation, "o", "m", %FleetDelta{}, %{})
+             ActivationParticipants.on_apply(:before_activation, "o", "m", %FleetDelta{}, %{})
 
     assert {:ok, %{}} =
-             Participants.on_apply(:configurations_compiled, "o", "m", %FleetDelta{}, %{})
+             ActivationParticipants.on_apply(
+               :configurations_compiled,
+               "o",
+               "m",
+               %FleetDelta{},
+               %{}
+             )
   end
 
   test "after_activation runs every participant and returns the first error" do
-    assert :ok = Participants.after_activation("o", "m", %{stage: :committed})
+    assert :ok = ActivationParticipants.after_activation("o", "m", %{stage: :committed})
     assert_received :first_ran
     assert_received :second_ran
 
-    assert {:error, :first_failed} = Participants.after_activation("o", "m", %{stage: :converged})
+    assert {:error, :first_failed} =
+             ActivationParticipants.after_activation("o", "m", %{stage: :converged})
+
     assert_received :second_ran
   end
 
   test "uses merge per id, and a transport or station always has its five uses" do
-    assert %{"s" => %{a: 1, b: 2}} = Participants.uses("o", "m", {:spacecraft, ["s"]})
+    assert %{"s" => %{a: 1, b: 2}} = ActivationParticipants.uses("o", "m", {:spacecraft, ["s"]})
 
-    assert %{"t" => uses} = Participants.uses("o", "m", {:transport, ["t"]})
+    assert %{"t" => uses} = ActivationParticipants.uses("o", "m", {:transport, ["t"]})
 
     assert uses.routes == %{count: 2, items: [:r]}
 
@@ -91,6 +105,6 @@ defmodule Cadence.Management.Configuration.ParticipantsTest do
              [:booked_passes, :listening_now, :profile_routes, :routes, :transports]
 
     assert %{"g" => %{booked_passes: %{count: 0, next_at: nil}}} =
-             Participants.uses("o", "m", {:ground_station, ["g"]})
+             ActivationParticipants.uses("o", "m", {:ground_station, ["g"]})
   end
 end

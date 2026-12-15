@@ -13,7 +13,7 @@ defmodule Cadence.Platform.ConfigKind do
   broadcast, call processes, spawn tasks or emit telemetry. Everything observable outside the
   database happens in the change set's after-commit tail, driven by `runtime_impact/3`.
 
-  Kinds are listed by the activation participants (`Cadence.Management.Configuration.Contracts.ActivationParticipant`),
+  Kinds are listed by the activation participants (`Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`),
   each with a phase (`:entity | :derived | :holds`).
   """
 

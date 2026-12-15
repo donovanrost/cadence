@@ -64,7 +64,7 @@ config :cadence_platform,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ]
 
-# The activation participants (Cadence.Management.Configuration.Contracts.ActivationParticipant),
+# The activation participants (Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase
 # and takes part in the apply. A list is replaced, not merged, so this one wins over Management's
 # own default.

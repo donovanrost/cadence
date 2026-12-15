@@ -13,8 +13,8 @@ defmodule Cadence.Control.Configuration do
 
   alias Cadence.Boundary.Modules
   alias Cadence.Control.ActivationGenerations
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Applications
-  alias Cadence.Management.Configuration.Participants
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -402,7 +402,7 @@ defmodule Cadence.Control.Configuration do
   # failure of the tail.
   defp after_activation(mission, result, stage) do
     :ok =
-      Participants.after_activation(
+      ActivationParticipants.after_activation(
         mission.organization_id,
         mission.mission_id,
         applied(result, stage)
@@ -447,7 +447,7 @@ defmodule Cadence.Control.Configuration do
                )
              end),
            :ok <-
-             Participants.after_activation(
+             ActivationParticipants.after_activation(
                mission.organization_id,
                mission.mission_id,
                result |> applied(:converged) |> Map.put(:binding_set, binding_set)

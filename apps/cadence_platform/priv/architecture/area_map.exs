@@ -80,6 +80,7 @@
   "Data.UplinkSessions" => {:mission_runtime, :runtime},
   "Management.Accountability" => {:platform, :authoring},
   "Management.ActivationLocks" => {:fleet, :authoring},
+  "Management.ActivationParticipants" => {:fleet, :authoring},
   "Management.ActivationPolicy" => {:fleet, :authoring},
   "Management.Activations" => {:fleet, :authoring},
   "Management.ApplicationInputs" => {:fleet, :authoring},

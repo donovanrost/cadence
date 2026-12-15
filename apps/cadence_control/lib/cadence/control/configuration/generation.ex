@@ -50,8 +50,8 @@ defmodule Cadence.Control.Configuration.Generation do
 
   alias Cadence.Control.ModelPromotion.{ApprovalGate, WithdrawnPins}
 
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Configuration.Participants
   alias Cadence.Management.CatalogApids
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
@@ -143,7 +143,7 @@ defmodule Cadence.Control.Configuration.Generation do
              {targets, switches},
              :apply
            ),
-         :ok <- Participants.refusal(org, set.mission_id, delta),
+         :ok <- ActivationParticipants.refusal(org, set.mission_id, delta),
          :ok <- telemetry_inputs(switches, active.entries),
          :ok <- telemetry_installed(org, set.mission_id, switches),
          apids = apid_changes(mission, touched, active.entries),
@@ -180,7 +180,7 @@ defmodule Cadence.Control.Configuration.Generation do
     set = input.set
 
     with {:ok, outputs} <-
-           Participants.on_apply(
+           ActivationParticipants.on_apply(
              :before_activation,
              set.organization_id,
              set.mission_id,

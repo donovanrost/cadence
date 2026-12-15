@@ -1,7 +1,7 @@
-defmodule Cadence.Management.Configuration.Participants do
+defmodule Cadence.Management.ActivationParticipants do
   @moduledoc """
   Registry and fan-out of the activation participants
-  (`Cadence.Management.Configuration.Contracts.ActivationParticipant`), configured with
+  (`Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`), configured with
   `config :cadence_management, :activation_participants, [Module, ...]`.
 
   The list order is the registration order. The change-set engine and the apply reach every area
@@ -11,7 +11,7 @@ defmodule Cadence.Management.Configuration.Participants do
   """
 
   alias Cadence.Boundary.Modules
-  alias Cadence.Management.Configuration.Contracts.FleetDelta
+  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
 
   @phases [:entity, :derived, :holds]
   @transport_uses %{
@@ -79,18 +79,17 @@ defmodule Cadence.Management.Configuration.Participants do
   @spec on_apply(atom(), String.t(), String.t(), FleetDelta.t(), map()) ::
           {:ok, %{atom() => term()}} | {:error, term()}
   def on_apply(stage, organization_id, mission_id, %FleetDelta{} = delta, ctx) do
-    Enum.reduce_while(all(), {:ok, %{}}, fn participant, {:ok, outputs} ->
-      if Modules.exports?(participant, :on_apply, 5) do
-        case participant.on_apply(stage, organization_id, mission_id, delta, ctx) do
-          :ok -> {:cont, {:ok, outputs}}
-          {:ok, output} -> {:cont, {:ok, Map.put(outputs, participant.key(), output)}}
-          {:error, reason} -> {:halt, {:error, reason}}
-        end
-      else
-        {:cont, {:ok, outputs}}
-      end
+    all()
+    |> Enum.filter(&Modules.exports?(&1, :on_apply, 5))
+    |> Enum.reduce_while({:ok, %{}}, fn participant, {:ok, outputs} ->
+      result = participant.on_apply(stage, organization_id, mission_id, delta, ctx)
+      collect(result, participant.key(), outputs)
     end)
   end
+
+  defp collect(:ok, _key, outputs), do: {:cont, {:ok, outputs}}
+  defp collect({:ok, output}, key, outputs), do: {:cont, {:ok, Map.put(outputs, key, output)}}
+  defp collect({:error, reason}, _key, _outputs), do: {:halt, {:error, reason}}
 
   @doc """
   Runs every participant's `after_activation/3` in registration order. `applied` carries the

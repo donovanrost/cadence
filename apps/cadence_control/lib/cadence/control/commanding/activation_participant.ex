@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Commanding.ActivationParticipant do
   @moduledoc """
   Commanding's part in a configuration apply (ADR-026 S1,
-  `Cadence.Management.Configuration.Contracts.ActivationParticipant`). A catalog change (#65) or
+  `Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`). A catalog change (#65) or
   commanding turned off (L22) on a spacecraft concerns the commands on its source endpoints:
 
   - `assess/3` in `:preview` words the HOLDs (`catalog_cancels_commands`,
@@ -19,12 +19,12 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   commanding's own tables.
   """
 
-  @behaviour Cadence.Management.Configuration.Contracts.ActivationParticipant
+  @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
   alias Cadence.Control.Commanding.Cancellation
   alias Cadence.Control.Commanding.Groups.Timeline
   alias Cadence.Control.Commanding.RequestActivity
-  alias Cadence.Management.Configuration.Contracts.FleetDelta
+  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
   alias Cadence.Platform.ScopedReadUpdates
 
   @impl true

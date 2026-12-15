@@ -1,10 +1,10 @@
-defmodule Cadence.Management.Configuration.Contracts.ActivationParticipant do
+defmodule Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant do
   @moduledoc """
   What an area contributes to a mission configuration apply (ADR-026 S1). Fleet owns the change-set
   engine and the activation; every other area that has something to say about it (commanding
   holds and cancels, contacts re-plan, ground network kinds, telemetry kinds and decom) implements
   this behaviour in its own feature, and the composition lists the implementations. Fleet's
-  engine and kinds call the registry (`Cadence.Management.Configuration.Participants`) and name
+  engine and kinds call the registry (`Cadence.Management.ActivationParticipants`) and name
   none of them.
 
   Inversion (DEC-SP-4): config :cadence_management, :activation_participants
@@ -60,7 +60,7 @@ defmodule Cadence.Management.Configuration.Contracts.ActivationParticipant do
   `:generation`, or a key a participant reacts to in `after_activation/3` (`:contacts`).
   """
 
-  alias Cadence.Management.Configuration.Contracts.FleetDelta
+  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
 
   @type phase :: :entity | :derived | :holds
   @type id :: String.t()

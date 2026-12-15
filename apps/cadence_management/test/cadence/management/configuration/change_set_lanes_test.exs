@@ -12,7 +12,7 @@ defmodule Cadence.Management.Configuration.ChangeSetLanesTest do
   alias Cadence.Platform.Repo
 
   defmodule MonitoringStubParticipant do
-    @behaviour Cadence.Management.Configuration.Contracts.ActivationParticipant
+    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
     def key, do: :monitoring_stub
 

@@ -18,9 +18,9 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
   alias Cadence.Management.Applications.Registry
-  alias Cadence.Management.Configuration.Contracts.FleetDelta
-  alias Cadence.Management.Configuration.Participants
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.ConfigurationSettings
 
@@ -74,7 +74,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility do
 
   defp participant_items(organization_id, mission_id, delta) do
     organization_id
-    |> Participants.assess(mission_id, FleetDelta.only(delta, [:commanding_off]))
+    |> ActivationParticipants.assess(mission_id, FleetDelta.only(delta, [:commanding_off]))
     |> Map.fetch!(:holds)
   end
 

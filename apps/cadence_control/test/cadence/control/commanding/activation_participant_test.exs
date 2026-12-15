@@ -7,7 +7,7 @@ defmodule Cadence.Control.Commanding.ActivationParticipantTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Control.Commanding.ActivationParticipant
-  alias Cadence.Management.Configuration.Contracts.FleetDelta
+  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
 
   defp change(reasons, endpoints \\ []) do
     %{
