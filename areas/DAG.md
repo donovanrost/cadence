@@ -23,7 +23,9 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 03b | S1b participants: contacts + ground network | S1 | todo |
 | 03c | S1c participants: telemetry | S1 | todo |
 | 04 | S2 ◆ contacts ↔ planning + commanding contract | AM1 | todo |
-| 05 | S3 ◆ runtime plug-ins | AM1 | running |
+| 05 | S3 ◆ runtime plug-ins (S3a: manifest, gateway, contacts fold) | AM1 | running |
+| 05b | S3b runtime: Sample/Profiler moves, output sinks, composition | S3 | todo |
+| 05c | S3c runtime: semantic-runtime re-home, seeds, generation hook | S3b | todo |
 | 06 | S4 ◆ attention (S4a: contract, sources, actors) | AM1 | running |
 | 06b | S4b attention queue kinds + ActionQueue + console `actions` | S4 | todo |
 | 07 | S5a observable kinds + OperationalState | AM1 | todo |
@@ -91,10 +93,11 @@ flowchart TD
   AM1 --> BS & S1 & S2 & S3 & S4 & S5a & S6
   S5a --> S5b
   S1 --> S1b & S1c
+  S3 --> S3b --> S3c
   S1 --> S7a --> S7b
   S1c --> S7b
   S4 --> S4b
-  BS & S1b & S1c & S2 & S3 & S4b & S5b & S6 & S7b --> MS1([MS1])
+  BS & S1b & S1c & S2 & S3c & S4b & S5b & S6 & S7b --> MS1([MS1])
   MS1 --> X0 --> E1 --> E2 --> E3 --> E4 --> E5 --> E6 --> E7 --> E8 --> E9 --> E10 --> E11 --> E12
   E12 --> DB --> AZ & CI
   E12 --> W1

@@ -80,3 +80,18 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   generation and the authored layer stay for now, and X0 decides their final area.
 - Split: S1 (S1a: framework plus commanding), then S1b (contacts and ground network) and S1c
   (telemetry), in parallel.
+
+## DEC-ORCH-6: S3 design review
+- A plug-in manifest (`Contracts.Plugin`, one per feature, listed in `config :cadence_data,
+  :runtime_plugins`). The engine's own families go through `BuiltIns`.
+- Output sinks: telemetry storage, then source watermarks, then semantic observations. Alarm episodes
+  stay in the observation transaction.
+- The watermark merge keeps running before storage's observation-facts publish, as today; the sink
+  contract gets the hook ordering it needs.
+- `Sample` → `Data.Runtime.Contracts.Sample` and `Profiler` → `Data.Ingress.Profiler`: the engine
+  owns its output type.
+- The semantic-runtime state moves into the engine as `Data.SemanticRuntime`. `Observations` and
+  `Alarms` stay in telemetry.
+- The COP-1 code left in `ProtocolCheckpoint`, `UplinkSessions` and the TCP adapter stays for now;
+  it is tied to ADR-026's COP-1 follow-up.
+- Split: S3 (S3a), then S3b, then S3c.
