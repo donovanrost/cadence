@@ -8,7 +8,7 @@ defmodule Cadence.Management.Applications.SaveTrailTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Configuration.LimitDefinitionKind
+  alias Cadence.Control.Monitoring.ConfigKinds.LimitDefinition, as: LimitDefinitionKind
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Data.Limits.GovernedLimitDefinitionRow, as: LimitRow

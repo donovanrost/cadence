@@ -21,8 +21,8 @@ defmodule Cadence.Control.Configuration.ParticipantsOrderTest do
     assert for(kind <- Kinds.all(), function_exported?(kind, :holds, 3), do: kind) == [
              Spacecraft.Spacecraft,
              Cadence.Management.Governance.DerivedTelemetryKind,
-             Cadence.Control.Configuration.LimitDefinitionKind,
-             Cadence.Control.Configuration.MonitoringPolicyKind,
+             Cadence.Control.Monitoring.ConfigKinds.LimitDefinition,
+             Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy,
              Comms.FramingCompatibility,
              Spacecraft.CatalogCompatibility,
              Spacecraft.SwitchCompatibility,

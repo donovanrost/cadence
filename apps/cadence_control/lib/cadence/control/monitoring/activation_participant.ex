@@ -18,9 +18,9 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
   def config_kinds do
     [
       # ... and limit definitions (DECISIONS #77, stage 2).
-      {Cadence.Control.Configuration.LimitDefinitionKind, :entity},
+      {Cadence.Control.Monitoring.ConfigKinds.LimitDefinition, :entity},
       # The monitoring lane (ADR-020 P3, #451): a mission's limits and alarm rules.
-      {Cadence.Control.Configuration.MonitoringPolicyKind, :entity}
+      {Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy, :entity}
     ]
   end
 end
