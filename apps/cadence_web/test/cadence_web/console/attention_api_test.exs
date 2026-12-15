@@ -6,9 +6,9 @@ defmodule CadenceWeb.Console.AttentionAPITest do
   alias Cadence.Control.Contacts.ContactStore
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Data.Protocol.RecordArchive.Quarantine
+  alias Cadence.Platform.Attention
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Platform.Attention
   alias CadenceWeb.TestFixtures
 
   setup do

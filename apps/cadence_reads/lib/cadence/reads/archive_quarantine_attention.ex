@@ -10,12 +10,12 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Attention.Contracts.Issue
-  alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Data.Protocol, as: DataProtocol
+  alias Cadence.Platform.Attention.Contracts.Action
+  alias Cadence.Platform.Attention.Contracts.Issue
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
   alias Cadence.Reads.AttentionIssue

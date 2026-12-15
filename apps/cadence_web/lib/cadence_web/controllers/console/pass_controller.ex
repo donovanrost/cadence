@@ -11,11 +11,18 @@ defmodule CadenceWeb.Console.PassController do
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Attention
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Policy
-  alias Cadence.Platform.Attention
-  alias Cadence.Reads.{AttentionObject, PassContactFields, Passes, PassUplink}
-  alias Cadence.Reads.ProviderChangeAttention
+
+  alias Cadence.Reads.{
+    AttentionObject,
+    PassContactFields,
+    Passes,
+    PassUplink,
+    ProviderChangeAttention
+  }
+
   alias CadenceWeb.Console.{PassJSON, PassListParams, Problem, WindowPageParams, WindowParams}
 
   @max_span_s 7 * 86_400

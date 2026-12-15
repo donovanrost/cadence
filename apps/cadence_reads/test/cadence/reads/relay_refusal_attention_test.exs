@@ -11,10 +11,10 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Platform.Attention
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.ActionQueue.Item
   alias Cadence.Reads.AttentionIssue
-  alias Cadence.Platform.Attention
   alias Cadence.Reads.RelayRefusalAttention
   alias Cadence.TestSupport.PhysicalSampleFixtures
 

@@ -167,7 +167,7 @@ false → Open plan).
 such a day just leaves the list with no resolved line. ux's words ("Nothing is left to plan for
 11-16.") stay specified for when a durable time exists; **readers shouldn't build a line for it now.**
 
-**Cost:** `Reads.Attention` wraps each load (and `/counts`) in `ReadMemo.with_memo/1`, so the source
+**Cost:** `Platform.Attention` wraps each load (and `/counts`) in `ReadMemo.with_memo/1`, so the source
 reads the days once per load, not three times. That read is the strip's: the plan list (one
 selected-opportunities query per plan, up to 100; 18 plans on dev) plus the demand. `approvers` is
 one member query per item.

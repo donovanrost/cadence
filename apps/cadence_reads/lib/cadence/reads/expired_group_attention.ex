@@ -13,8 +13,8 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
 
   @behaviour Cadence.Platform.Attention.Contracts.Source
 
-  alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Control.CommandGroups, as: ControlCommandGroups
+  alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.AttentionIssue

@@ -14,8 +14,8 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
   }
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Attention, as: AttentionRead
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.PassResolutionAttention, as: Attention
 
   setup do

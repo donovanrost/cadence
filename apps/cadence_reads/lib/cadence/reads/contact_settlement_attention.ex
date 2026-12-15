@@ -20,10 +20,10 @@ defmodule Cadence.Reads.ContactSettlementAttention do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
   alias Cadence.Reads.AttentionIssue

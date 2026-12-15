@@ -357,5 +357,5 @@
   "Reads.WatermarkEvents" => {:data_connections, :read},
   "Reads.WindowCursor" => {:contacts, :read},
   "Reads.WindowMoveEvents" => {:contacts, :read},
-  "Reads.WithdrawnApprovalAttention" => {:models, :read},
+  "Reads.WithdrawnApprovalAttention" => {:models, :read}
 }

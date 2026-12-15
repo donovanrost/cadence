@@ -93,7 +93,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   @impl true
   def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
 
-  # Yesterday to today + 2, read once per attention load: `Reads.Attention` wraps its load in
+  # Yesterday to today + 2, read once per attention load: `Platform.Attention` wraps its load in
   # `ReadMemo.with_memo/1`, so items, resolutions and counts share one read of the plans and the
   # demand (one plan-list read is a query per plan).
   defp days(org, mission, today) do

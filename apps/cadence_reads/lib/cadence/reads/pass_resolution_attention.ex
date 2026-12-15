@@ -2,7 +2,7 @@ defmodule Cadence.Reads.PassResolutionAttention do
   @moduledoc """
   The `pass_resolution` source of the mission attention read (DECISIONS #54): conflicts left
   by resolving unconfirmed bookings, and the operator actions on them (acknowledge, resolve).
-  The shape is the one every attention source gives `Cadence.Reads.Attention`. The actions
+  The shape is the one every attention source gives `Cadence.Platform.Attention`. The actions
   change the conflict row, so control does them (`Contacts.acknowledge_booking_conflict/3`,
   `Contacts.resolve_booking_conflict/4`, called by the console); this module answers with the item.
   """
@@ -11,8 +11,8 @@ defmodule Cadence.Reads.PassResolutionAttention do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Control.Contacts.BookingResolutions.Row
+  alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
   alias Cadence.Reads.AttentionIssue

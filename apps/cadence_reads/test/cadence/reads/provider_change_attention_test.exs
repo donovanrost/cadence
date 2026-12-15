@@ -7,8 +7,8 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
   alias Cadence.Reads.ProviderChangeAttention
 
   alias Cadence.Management.ProviderAudit
-  alias Cadence.ProviderChangeFixtures
   alias Cadence.Platform.Attention
+  alias Cadence.ProviderChangeFixtures
 
   test "a change awaiting approval is an item with what changed; deciding it resolves it" do
     c = ProviderChangeFixtures.setup_contact()
