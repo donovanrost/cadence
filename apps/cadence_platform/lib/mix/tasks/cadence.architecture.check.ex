@@ -136,23 +136,24 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
   end
 
   defp areas(repo_root, graph, modules, opts) do
-    strict = Keyword.get(opts, :areas_strict, false)
     result = Areas.analyze(graph, modules, AreaMap.load!(repo_root))
-    blocking = Areas.blocking(result, strict)
+    blocking = Areas.blocking(result, Keyword.get(opts, :areas_strict, false))
 
-    unless Keyword.get(opts, :summary, false) do
-      result
-      |> Map.values()
-      |> List.flatten()
-      |> Enum.sort_by(&{&1.kind, &1.message})
-      |> Enum.each(fn finding ->
-        level = if finding in blocking, do: "error: ", else: "info: "
-        Mix.shell().info(level <> finding.message)
-      end)
-    end
+    unless Keyword.get(opts, :summary, false), do: print_areas(result, blocking)
 
     Mix.shell().info(Areas.summary(result))
     Enum.map(blocking, & &1.message)
+  end
+
+  defp print_areas(result, blocking) do
+    result
+    |> Map.values()
+    |> List.flatten()
+    |> Enum.sort_by(&{&1.kind, &1.message})
+    |> Enum.each(fn finding ->
+      level = if finding in blocking, do: "error: ", else: "info: "
+      Mix.shell().info(level <> finding.message)
+    end)
   end
 
   defp library_purity(repo_root, opts) do
