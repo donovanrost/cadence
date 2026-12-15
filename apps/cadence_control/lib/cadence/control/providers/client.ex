@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ProviderClient do
+defmodule Cadence.Control.Providers.Client do
   @moduledoc """
   Provider-neutral control-plane boundary for external ground networks.
 

@@ -1,0 +1,3 @@
+Cadence.Control.Contacts.ProviderClient -> Cadence.Control.Providers.Client
+Cadence.Control.Contacts.ProviderClients.* -> Cadence.Control.Providers.Clients.*
+Cadence.Control.Contacts.ProviderScheduling.* -> Cadence.Control.Providers.Scheduling.*

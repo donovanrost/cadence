@@ -30,11 +30,12 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     ProviderChangeApprovals,
     ProviderReservationReconciler,
     ProviderReservations,
-    ProviderScheduling,
     ScheduledContactRevisions
   }
 
-  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
+  alias Cadence.Control.Providers.Scheduling
+
+  alias Cadence.Control.Providers.Clients.SimulatorHTTP
 
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Control.Providers.ProviderContact
@@ -417,7 +418,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     search_starts_at = DateTime.utc_now() |> DateTime.add(30) |> DateTime.truncate(:second)
 
     assert {:ok, %{opportunities: [opportunity | _rest]}} =
-             ProviderScheduling.search_opportunities(
+             Scheduling.search_opportunities(
                setup.organization_id,
                setup.mission_id,
                setup.route.route_key,

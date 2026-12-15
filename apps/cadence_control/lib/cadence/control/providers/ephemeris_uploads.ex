@@ -27,12 +27,12 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
 
   require Logger
 
-  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.{ElementSets, Ephemeris}
   alias Cadence.Control.ElementSets.OmmDocument
   alias Cadence.Control.Ephemeris.Contracts.Reasons
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.EphemerisUploads.Outcomes
+  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Platform.{EphemerisUploadJobs, ScopedReadUpdates}
   alias Cadence.Platform.Jobs
 
@@ -70,7 +70,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
       |> Map.new(&{&1.spacecraft_id, &1})
 
     with {:ok, routes, providers} <-
-           ProviderScheduling.list_ready_downlink_routes_for_fleet(
+           Scheduling.list_ready_downlink_routes_for_fleet(
              organization_id,
              mission_id,
              Map.keys(sets)

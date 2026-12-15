@@ -6,12 +6,13 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
   alias Cadence.Control.Contacts.{
     ProviderBooking,
     ProviderReservations,
-    ProviderScheduling,
     ScheduleCancellations,
     SearchOutputBound,
     SingleBookings,
     UplinkLegs
   }
+
+  alias Cadence.Control.Providers.Scheduling
 
   alias Cadence.Management.Comms
   alias Cadence.Platform.JSONBoundary
@@ -53,7 +54,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
          true <- is_map(params["route_evidence"]),
          {:ok, window} <- search_window(form),
          {:ok, found} <-
-           ProviderScheduling.search_opportunities(
+           Scheduling.search_opportunities(
              scope.organization_id,
              mission_id,
              form["route_key"],
@@ -172,7 +173,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
     with spacecraft_id when is_binary(spacecraft_id) <- payload["spacecraft_id"],
          route_key when is_binary(route_key) <- payload["route_key"],
          {:ok, route} <-
-           ProviderScheduling.resolve_ready_downlink_route(
+           Scheduling.resolve_ready_downlink_route(
              organization_id,
              mission_id,
              spacecraft_id,
@@ -206,7 +207,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
     if token_route(route) == signed_route, do: :ok, else: {:error, :route_changed}
   end
 
-  defp token_route(route), do: ProviderScheduling.route_evidence(route)
+  defp token_route(route), do: Scheduling.route_evidence(route)
 
   defp opportunity_current(%{
          "opportunity" => %{"expires_at" => expires, "availability" => availability}
@@ -322,7 +323,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
       "contract_version" => 1,
       "context" => %{"organization_id" => org, "mission_id" => mission},
       "search" => form,
-      "route" => ProviderScheduling.route_summary(route),
+      "route" => Scheduling.route_summary(route),
       "truncated" => Map.get(found, :truncated, false),
       "opportunities" =>
         Enum.map(opportunities, fn o ->

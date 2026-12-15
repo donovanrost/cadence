@@ -8,7 +8,8 @@ defmodule Cadence.Control.Contacts.ProviderBooking do
   """
 
   alias Cadence.Control.Contacts.Contracts.{ProviderReservation, ScheduledContact}
-  alias Cadence.Control.Contacts.{ProviderClients.Registry, ProviderReservations}
+  alias Cadence.Control.Contacts.ProviderReservations
+  alias Cadence.Control.Providers.Clients.Registry
 
   alias Cadence.Control.Contacts
 

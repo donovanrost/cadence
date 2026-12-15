@@ -15,7 +15,7 @@ defmodule Cadence.Control.Application do
   use Application
 
   alias Cadence.Control.Composition
-  alias Cadence.Control.Contacts.ProviderClients.OutboundGuard
+  alias Cadence.Control.Providers.Clients.OutboundGuard
 
   @supervisor Cadence.Control.ApplicationSupervisor
 

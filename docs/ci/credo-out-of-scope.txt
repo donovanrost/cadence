@@ -16,9 +16,9 @@ Credo.Check.Design.AliasUsage | apps/cadence_management/plane_test/management/ac
 Credo.Check.Design.AliasUsage | apps/cadence_management/plane_test/management/activation_governance_test.exs:17 | Nested modules could be aliased at the top of the invoking module. [trigger: Ecto.Adapters.SQL.Sandbox]
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:100 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Data.Runtime.MissionRuntime]
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:155 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Data.Runtime.Contracts.SourceRuntimeBases]
-Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:166 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Control.Contacts.ProviderScheduling]
+Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:166 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Control.Providers.Scheduling]
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:189 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Platform.Auth.Contracts.Scope]
-Credo.Check.Design.AliasUsage | dev/reflect_orbital/configuration.exs:23 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Control.Contacts.ProviderScheduling]
+Credo.Check.Design.AliasUsage | dev/reflect_orbital/configuration.exs:23 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Control.Providers.Scheduling]
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/live_contacts.exs:48 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Data.Runtime.MissionRuntime]
 Credo.Check.Design.AliasUsage | dev/sre_observability_demo.exs:1007 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Data.Telemetry.Profiler]
 

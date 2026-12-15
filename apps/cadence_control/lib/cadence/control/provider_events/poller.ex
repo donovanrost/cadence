@@ -3,7 +3,7 @@ defmodule Cadence.Control.ProviderEvents.Poller do
 
   use GenServer
 
-  alias Cadence.Control.Contacts.ProviderClients.Registry
+  alias Cadence.Control.Providers.Clients.Registry
 
   alias Cadence.Platform.RedactedJson
 

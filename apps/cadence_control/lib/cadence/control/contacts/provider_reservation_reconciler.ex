@@ -14,11 +14,12 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconciler do
   alias Cadence.Control.Contacts.Contracts.ProviderReservation
 
   alias Cadence.Control.Contacts.{
-    ProviderClients.Registry,
     ProviderReservationChanges,
     ProviderReservations,
     ReservationContactRepair
   }
+
+  alias Cadence.Control.Providers.Clients.Registry
 
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Control.Providers.{CredentialResolver, ProviderContact}

@@ -1,9 +1,9 @@
-defmodule Cadence.Control.Contacts.ProviderClients.SimulatorHTTP do
+defmodule Cadence.Control.Providers.Clients.SimulatorHTTP do
   @moduledoc "Req-backed client for Simulator Provider Contract v1."
 
-  @behaviour Cadence.Control.Contacts.ProviderClient
+  @behaviour Cadence.Control.Providers.Client
 
-  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP.Request
+  alias Cadence.Control.Providers.Clients.SimulatorHTTP.Request
 
   alias Cadence.Platform.RedactedJson
 

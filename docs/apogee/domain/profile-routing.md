@@ -35,7 +35,7 @@ Detail and refs: change-sets.md §1, plus these routing facts:
 - Saving materializes a new PathTemplate + LinkAssignment per direction **on every save and never
   retires the old ones**; orphans stay `active` (`L/comms/routing_rule_store.ex:288-390`).
 - The only runtime consumer is `ProviderScheduling.list_ready_downlink_routes/resolve_rule`
-  (`L/contacts/provider_scheduling.ex:75-314`), which handles downlink only. Contacts snapshot the
+  (`L/providers/scheduling.ex:75-314`), which handles downlink only. Contacts snapshot the
   path template at booking, so rule changes never touch booked contacts.
 - Rules pin a transport *version*, and nothing re-points them when the transport changes.
 - `PathTemplate` + `LinkSetup.apply_link_template/5` is an older template-to-many mechanism with

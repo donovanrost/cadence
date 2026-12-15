@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ProviderClientContractTest do
+defmodule Cadence.Control.Providers.ClientContractTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.TestSupport.FakeProviderClient

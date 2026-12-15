@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ProviderScheduling.RoutePins do
+defmodule Cadence.Control.Providers.Scheduling.RoutePins do
   @moduledoc """
   The immutable pins `ProviderScheduling` resolves a fleet's downlink routes against, loaded in
   bounded batches: link assignments, path templates, transport versions, the mission provider

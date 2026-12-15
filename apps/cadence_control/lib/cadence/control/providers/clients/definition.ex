@@ -1,7 +1,7 @@
-defmodule Cadence.Control.Contacts.ProviderClients.Definition do
+defmodule Cadence.Control.Providers.Clients.Definition do
   @moduledoc "Typed registry entry for one compiled provider control-plane connector."
 
-  alias Cadence.Control.Contacts.ProviderClient
+  alias Cadence.Control.Providers.Client
   alias Cadence.Management.Extensions.Contracts.ConfigurationDefinition
 
   @type t :: %__MODULE__{
@@ -59,10 +59,10 @@ defmodule Cadence.Control.Contacts.ProviderClients.Definition do
   def validate(_definition), do: {:error, :invalid_provider_connector_definition}
 
   defp valid_module?(module) when is_atom(module) and not is_nil(module) do
-    optional_callbacks = ProviderClient.behaviour_info(:optional_callbacks)
+    optional_callbacks = Client.behaviour_info(:optional_callbacks)
 
     Code.ensure_loaded?(module) and
-      ProviderClient.behaviour_info(:callbacks)
+      Client.behaviour_info(:callbacks)
       |> Enum.reject(&(&1 in optional_callbacks))
       |> Enum.all?(fn {function, arity} -> function_exported?(module, function, arity) end)
   end

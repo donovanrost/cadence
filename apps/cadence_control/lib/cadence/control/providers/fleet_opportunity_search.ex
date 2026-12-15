@@ -1,9 +1,9 @@
 defmodule Cadence.Control.Providers.FleetOpportunitySearch do
   @moduledoc false
 
-  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Opportunity
+  alias Cadence.Control.Providers.Scheduling
 
   @spacecraft_per_batch 16
 
@@ -41,7 +41,7 @@ defmodule Cadence.Control.Providers.FleetOpportunitySearch do
   defp prepare_windows(routes_by_window, opts) do
     Enum.reduce(routes_by_window, {[], %{}}, fn {{starts_at, ends_at} = original, routes},
                                                 {valid, errors} ->
-      case ProviderScheduling.search_window(starts_at, ends_at, opts) do
+      case Scheduling.search_window(starts_at, ends_at, opts) do
         {:ok, window} ->
           {[{original, window, routes} | valid], errors}
 
@@ -77,14 +77,14 @@ defmodule Cadence.Control.Providers.FleetOpportunitySearch do
     {min(@spacecraft_per_batch, spacecraft_limit), page_size}
   end
 
-  defp limits(_search, opts), do: {1, ProviderScheduling.result_limit(opts)}
+  defp limits(_search, opts), do: {1, Scheduling.result_limit(opts)}
 
   defp search_group({_window, {:error, reason}, spacecraft, _page_size}, _opts) do
     project_error(spacecraft, {:error, reason})
   end
 
   defp search_group({{_original, {from, to}}, {:ok, search}, spacecraft, page_size}, opts) do
-    limit = ProviderScheduling.result_limit(opts)
+    limit = Scheduling.result_limit(opts)
     search_page(search, spacecraft, page_size, from, to, limit)
   end
 
@@ -159,7 +159,7 @@ defmodule Cadence.Control.Providers.FleetOpportunitySearch do
   defp project_results(routes, response, from, to, limit) do
     Enum.map(
       routes,
-      &{&1.route_key, ProviderScheduling.search_result(response, &1, from, to, limit)}
+      &{&1.route_key, Scheduling.search_result(response, &1, from, to, limit)}
     )
   end
 

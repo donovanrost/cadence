@@ -3,7 +3,7 @@ defmodule Cadence.Management.Extensions.RegistryTest do
 
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
-  alias Cadence.Control.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
+  alias Cadence.Control.Providers.Clients.Registry, as: ProviderConnectorRegistry
   alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
   alias Cadence.Management.Applications.Registry, as: ApplicationRegistry
