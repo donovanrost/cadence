@@ -28,13 +28,6 @@ config :cadence_management,
        :provider_delivery_generations,
        Cadence.Reads.ProviderDeliveryGenerations
 
-# Which spacecraft have had traffic, for the archive HOLD (#49/#50).
-config :cadence_management, :spacecraft_traffic, Cadence.Control.Configuration.SpacecraftTraffic
-# Which other missions of the organization fly a SCID through a shared provider account, for
-# the same-SCID HOLD (ux U81 §1).
-config :cadence_management, :scid_sharing, Cadence.Control.Configuration.ScidSharing
-# What still uses a transport or ground station, for the archive refusal (ux U82).
-config :cadence_management, :config_users, Cadence.Control.Configuration.ConfigUsers
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
 config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 # The mission's catalog points for the derived_telemetry kind's checks (#77), so governance has no

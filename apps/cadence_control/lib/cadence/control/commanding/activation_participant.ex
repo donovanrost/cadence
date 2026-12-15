@@ -15,6 +15,9 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   - `after_activation(:announced)` announces what was canceled (`:commanding_changed`) and settles
     the command groups of the canceled requests, once the revision has committed.
 
+  - `uses/4` for a spacecraft says whether a command was ever requested on its source endpoints
+    (`commanded`) and how many wait to release (`waiting_requests`), for the archive HOLDs.
+
   Fleet reads the running entries and names the spacecraft in the delta; this module reads only
   commanding's own tables.
   """
@@ -25,6 +28,7 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   alias Cadence.Control.Commanding.Groups.Timeline
   alias Cadence.Control.Commanding.RequestActivity
   alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.ScopedReadUpdates
 
   @impl true
@@ -111,6 +115,35 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   end
 
   def after_activation(_org, _mission, _applied), do: :ok
+
+  @impl true
+  def uses(_org, _mission, {:spacecraft, []}, _opts), do: %{}
+
+  def uses(org, mission, {:spacecraft, ids}, _opts) do
+    wanted = MapSet.new(ids)
+
+    by_spacecraft =
+      org
+      |> SourceEndpoints.list_source_endpoints(mission)
+      |> Enum.filter(&MapSet.member?(wanted, &1.spacecraft_id))
+      |> Enum.group_by(& &1.spacecraft_id, & &1.source_endpoint_id)
+
+    all = by_spacecraft |> Map.values() |> List.flatten()
+    commanded = RequestActivity.endpoints_with_requests(org, mission, all)
+    waiting = RequestActivity.waiting_counts(org, mission, all)
+
+    Map.new(ids, fn id ->
+      refs = Map.get(by_spacecraft, id, [])
+
+      {id,
+       %{
+         commanded: Enum.any?(refs, &MapSet.member?(commanded, &1)),
+         waiting_requests: refs |> Enum.map(&Map.get(waiting, &1, 0)) |> Enum.sum()
+       }}
+    end)
+  end
+
+  def uses(_org, _mission, _subject, _opts), do: %{}
 
   defp endpoints(changes), do: Enum.flat_map(changes, & &1.source_endpoint_ids)
 

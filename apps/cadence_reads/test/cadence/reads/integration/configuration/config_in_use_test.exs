@@ -21,7 +21,7 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
   alias Cadence.Reads.ContactStartAttention
 
   alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.ConfigUsers
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.ProviderChangeFixtures
 
   setup do
@@ -103,8 +103,12 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
     booked = ProviderChangeFixtures.setup_contact()
     transport_id = booked.reservation.transport_id
 
-    assert %{booked_passes: %{count: 1, next_at: next_at}} =
-             ConfigUsers.transport_uses(booked.organization_id, booked.mission_id, transport_id)
+    assert %{^transport_id => %{booked_passes: %{count: 1, next_at: next_at}}} =
+             ActivationParticipants.uses(
+               booked.organization_id,
+               booked.mission_id,
+               {:transport, [transport_id]}
+             )
 
     assert DateTime.compare(next_at, booked.reservation.starts_at) == :eq
   end

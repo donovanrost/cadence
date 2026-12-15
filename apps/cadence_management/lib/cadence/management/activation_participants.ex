@@ -104,9 +104,30 @@ defmodule Cadence.Management.ActivationParticipants do
     |> Enum.find(:ok, &(&1 != :ok))
   end
 
+  @listed 3
+
+  @doc """
+  The shape of a use with items: `%{count, items}`, `count` the full number and `items` at most
+  three, only those `item` names (it returns nil for one whose line lacks the name it needs).
+  """
+  @spec listed([term()], (term() -> term())) :: %{count: non_neg_integer(), items: [term()]}
+  def listed(uses, item) do
+    %{
+      count: length(uses),
+      items: uses |> Enum.map(item) |> Enum.filter(& &1) |> Enum.take(@listed)
+    }
+  end
+
   @doc """
   What uses `subject`, merged over the participants: `%{id => %{use_key => value}}`. For a transport
-  or a ground station the five uses are always present.
+  or a ground station the five uses are always present. Subjects: `{:transport | :ground_station |
+  :spacecraft | :scid, [id]}`; options: `except:` (what the same stage deletes beside it, as
+  `{kind, entity_id}`).
+
+  Per subject the participants answer: a transport or station, `routes`, `profile_routes` and
+  `transports` (ground network) and `booked_passes` and `listening_now` (contacts); a spacecraft,
+  `reserved`, `booked_passes` and `earliest_pass_at` (contacts) and `commanded` and
+  `waiting_requests` (commanding); a SCID, `shared` (ground network).
   """
   @spec uses(String.t(), String.t(), tuple(), keyword()) :: %{term() => %{atom() => term()}}
   def uses(organization_id, mission_id, {kind, ids} = subject, opts \\ []) do

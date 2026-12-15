@@ -14,9 +14,11 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHolds do
   name, `name` nullable; the union on a folded item), `mission` (`%{id, name}` or nil) and
   `mission_count`. Sentences are ux's; an unnamed account is counted, never shown by id.
 
-  One read covers every SCID of the change set (#1049). The sharing read comes through the `:scid_sharing` adapter, so the spacecraft kind keeps no
-  compile-time edge to ground networks.
+  One read covers every SCID of the change set (#1049). The sharing read comes from the activation participants (the ground network's `:scid` uses),
+  so the spacecraft kind keeps no compile-time edge to ground networks.
   """
+
+  alias Cadence.Management.ActivationParticipants
 
   @reason :scid_shared_in_organization
 
@@ -25,19 +27,25 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHolds do
 
   @spec holds(binary(), binary(), [map()]) :: [map()]
   def holds(organization_id, mission_id, entries) do
-    case Application.get_env(:cadence_management, :scid_sharing) do
-      nil ->
-        []
+    new = new_scids(entries)
 
-      sharing ->
-        new = new_scids(entries)
+    shared =
+      case new do
+        [] ->
+          %{}
 
-        shared =
-          sharing.shared_many(organization_id, mission_id, Enum.uniq(Enum.map(new, &elem(&1, 1))))
+        _created ->
+          ActivationParticipants.uses(
+            organization_id,
+            mission_id,
+            {:scid, Enum.uniq(Enum.map(new, &elem(&1, 1)))}
+          )
+      end
 
-        for {id, scid} <- new, others = Map.get(shared, scid, []), others != [] do
-          item(id, scid, Enum.flat_map(others, & &1.provider_accounts), nil, length(others))
-        end
+    for {id, scid} <- new,
+        others = get_in(shared, [scid, :shared]) || [],
+        others != [] do
+      item(id, scid, Enum.flat_map(others, & &1.provider_accounts), nil, length(others))
     end
   end
 
