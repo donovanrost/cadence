@@ -9,18 +9,53 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
   and close are operator actions, audited in the item's resolution (actor, time, note).
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
+  alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ScheduleOperation
   alias Cadence.Management.Providers
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.JobOutcomeWords
 
   @source "job_outcome_unknown"
   @conflict "outcome_unknown"
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions,
+    do: [
+      %Action{name: :retry, input: :confirmation},
+      %Action{name: :resolve, input: :reason}
+    ]
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def outcome(:resolve, %Query{} = query, _before, %{job: job, row: row}),
+    do: {:ok, present(query, job, row)}
+
+  # The job goes back in the queue: the run is accepted, not finished.
+  def outcome(:retry, %Query{} = query, _before, %{job: job, row: row}) do
+    issue = present(query, job, row)
+    {:accepted, issue, %{run: %{job_id: issue.fields.item.job.id, status: "queued"}}}
+  end
+
+  defp present(query, job, row) do
+    item = decided_item(query.organization_id, query.mission_id, job, row)
+    AttentionIssue.present(__MODULE__, item, query)
+  end
+
+  @impl true
+  def pass_attached?, do: true
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -35,10 +70,12 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(_org, mission),
     do: %{open: length(Jobs.outcome_unknown_jobs(mission)), acknowledged: 0}
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(_org, mission, %DateTime{} = since) do
     for row <- Jobs.outcome_resolutions_since(mission, since) do
       %{

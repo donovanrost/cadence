@@ -7,9 +7,10 @@ defmodule CadenceWeb.Console.AttentionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.ActionQueue.AttentionItems
+  alias Cadence.Platform.Attention
+  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.ContactSettlementAttention
-  alias CadenceWeb.Console.AttentionActions
   alias CadenceWeb.Console.Problem
 
   @max_action_text 200
@@ -22,11 +23,18 @@ defmodule CadenceWeb.Console.AttentionController do
   """
   def settlement(conn, %{"reservation_id" => reservation_id})
       when is_binary(reservation_id) and reservation_id != "" do
-    org = scope(conn).organization_id
-    item = ContactSettlementAttention.for_reservation(org, mission_id(conn), reservation_id)
+    query = query(conn)
+
+    item =
+      ContactSettlementAttention.for_reservation(
+        query.organization_id,
+        query.mission_id,
+        reservation_id
+      )
 
     data =
-      item && AttentionItems.object(item, AttentionItems.lookups(org, mission_id(conn), [item]))
+      item &&
+        ContactSettlementAttention |> AttentionIssue.present(item, query) |> wire()
 
     json(conn, %{data: data})
   end
@@ -39,11 +47,7 @@ defmodule CadenceWeb.Console.AttentionController do
   def acknowledge(conn, %{"source" => source, "id" => id} = params) do
     with :ok <- no_actor(params),
          {:ok, source} <- source(source) do
-      case AttentionActions.acknowledge(source, scope(conn), mission_id(conn), id) do
-        {:error, :forbidden} when source == "contact_start" -> not_operator(conn)
-        {:error, :forbidden} when source == "ingress_backpressure" -> not_operator(conn, :lost)
-        result -> respond(conn, result)
-      end
+      respond(conn, Attention.act(:acknowledge, scope(conn), mission_id(conn), source, id, %{}))
     else
       {:error, reason} -> problem(conn, reason)
     end
@@ -53,70 +57,39 @@ defmodule CadenceWeb.Console.AttentionController do
     with :ok <- no_actor(params),
          {:ok, text} <- action_text(params["action_text"]),
          {:ok, source} <- source(source) do
-      respond(conn, AttentionActions.resolve(source, scope(conn), mission_id(conn), id, text))
+      respond(
+        conn,
+        Attention.act(:resolve, scope(conn), mission_id(conn), source, id, %{reason: text})
+      )
     else
       {:error, reason} -> problem(conn, reason)
     end
   end
 
-  # #71 replay stopped after 6 attempts: an operator starts it again (contact_settlement only).
-  def retry(conn, %{"source" => "contact_settlement", "id" => id} = params) do
-    case no_actor(params) do
-      :ok ->
-        respond_retry(
-          conn,
-          AttentionActions.retry("contact_settlement", scope(conn), mission_id(conn), id)
-        )
-
-      {:error, reason} ->
-        problem(conn, reason)
-    end
-  end
-
-  # DECISIONS #88 / ux U49: retry re-indexes quarantined archive entries synchronously and
-  # answers with the counts; the item is resolved when nothing still fails.
-  def retry(conn, %{"source" => "archive_quarantine", "id" => id} = params) do
+  # What retry means is the source's: a settlement replay stopped after 6 attempts (#71), quarantined
+  # archive entries re-indexed synchronously (DECISIONS #88, ux U49), an unknown-outcome job put
+  # back in the queue once the operator confirms it didn't happen (ux U54).
+  def retry(conn, %{"source" => source, "id" => id} = params) do
     with :ok <- no_actor(params),
-         {:ok, %{item: item, indexed: indexed, still_failing: still_failing}} <-
-           AttentionActions.retry("archive_quarantine", scope(conn), mission_id(conn), id) do
-      names = AttentionItems.lookups(scope(conn).organization_id, mission_id(conn), [item])
-
-      json(conn, %{
-        data: %{
-          item: AttentionItems.object(item, names),
-          indexed: indexed,
-          still_failing: still_failing
-        }
-      })
-    else
-      {:error, reason} -> problem(conn, reason)
-    end
-  end
-
-  # ux U54: retry a job whose outcome is unknown: the only way it runs again. The operator
-  # confirms they checked that it didn't happen; the note is optional.
-  def retry(conn, %{"source" => "job_outcome_unknown", "id" => id} = params) do
-    with :ok <- no_actor(params),
-         :ok <- confirmed(params["confirmed"]),
-         {:ok, note} <- optional_note(params["note"]),
-         {:ok, item} <-
-           AttentionActions.retry_job(scope(conn), mission_id(conn), id, note) do
-      names = AttentionItems.lookups(scope(conn).organization_id, mission_id(conn), [item])
-
-      conn
-      |> put_status(:accepted)
-      |> json(%{
-        data: %{
-          item: AttentionItems.object(item, names),
-          run: %{job_id: item.job.id, status: "queued"}
-        }
-      })
+         {:ok, source} <- source(source),
+         {:ok, input} <- retry_input(Attention.input_kind(source, :retry), params) do
+      respond(conn, Attention.act(:retry, scope(conn), mission_id(conn), source, id, input))
     else
       {:error, reason} -> problem(conn, reason)
     end
   end
 
   def retry(conn, _params), do: problem(conn, :attention_item_not_found)
+
+  defp retry_input(:none, _params), do: {:ok, %{}}
+
+  defp retry_input(:confirmation, params) do
+    with :ok <- confirmed(params["confirmed"]),
+         {:ok, note} <- optional_note(params["note"]),
+         do: {:ok, %{confirmed: true, note: note}}
+  end
+
+  defp retry_input(_unsupported, _params), do: {:error, :attention_item_not_found}
 
   defp confirmed(true), do: :ok
 
@@ -137,20 +110,11 @@ defmodule CadenceWeb.Console.AttentionController do
 
   defp optional_note(_other), do: {:error, {:invalid_params, %{"note" => "must be text"}}}
 
-  defp respond_retry(conn, {:error, {:retry_not_manual, item}}) do
-    names = AttentionItems.lookups(scope(conn).organization_id, mission_id(conn))
-    Problem.respond(conn, :retry_not_manual, %{"item" => AttentionItems.object(item, names)})
-  end
-
-  defp respond_retry(conn, result), do: respond(conn, result)
-
-  # Sources with operator actions (`AttentionActions`). contact_settlement: only a lost item can
-  # be acknowledged. U45: only a missed pass can be marked as seen. #83 / U47: only dropped frames
-  # are acknowledged. #88: archive_quarantine has no acknowledge; resolve discards, with the
-  # reason required. U75: an expired group is marked as seen. U81 §2: scid mismatch resolves at
-  # once on acknowledge.
+  # Sources with operator actions (the registered `Cadence.Platform.Attention.Contracts.Source`s
+  # that declare some): contact_settlement, contact_start, ingress_backpressure, archive_quarantine,
+  # job_outcome_unknown, expired_group, pass_resolution and contact_scid_mismatch.
   defp source(source) do
-    if AttentionActions.source?(source),
+    if Attention.acts?(source),
       do: {:ok, source},
       else: {:error, :attention_item_not_found}
   end
@@ -177,15 +141,31 @@ defmodule CadenceWeb.Console.AttentionController do
 
   defp too_long, do: %{"action_text" => "must be at most #{@max_action_text} characters"}
 
-  defp respond(conn, {:ok, item}) do
-    names = AttentionItems.lookups(scope(conn).organization_id, mission_id(conn), [item])
-    json(conn, %{data: AttentionItems.object(item, names)})
+  defp respond(conn, {:ok, issue}), do: json(conn, %{data: wire(issue)})
+
+  defp respond(conn, {:ok, issue, extra}),
+    do: json(conn, %{data: Map.put(extra, :item, wire(issue))})
+
+  defp respond(conn, {:accepted, issue, extra}) do
+    conn
+    |> put_status(:accepted)
+    |> json(%{data: Map.put(extra, :item, wire(issue))})
   end
 
+  defp respond(conn, {:error, {:retry_not_manual, issue}}),
+    do: Problem.respond(conn, :retry_not_manual, %{"item" => wire(issue)})
+
+  # ux U45, #83: who may mark a missed pass as seen, acknowledge lost telemetry.
+  defp respond(conn, {:error, {:forbidden, what}}), do: not_operator(conn, what)
   defp respond(conn, {:error, reason}), do: problem(conn, reason)
 
+  defp wire(issue), do: issue.fields.attention
+
+  defp query(conn),
+    do: Query.new(scope(conn), mission_id(conn), DateTime.utc_now())
+
   # ux U45: who may mark a missed pass as seen.
-  defp not_operator(conn, what \\ :missed_pass) do
+  defp not_operator(conn, what) do
     conn
     |> put_status(:forbidden)
     |> json(Problem.body("forbidden", not_operator_message(what), nil))

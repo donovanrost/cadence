@@ -20,6 +20,8 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
   Contract: docs/apogee/api/ops.md.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Control.Contacts
@@ -27,14 +29,34 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.AttentionIssue
 
   @source "listener_refusal"
   @metadata_key "listener_refusal"
   # How far back an ended contact's resolution is looked for (contacts last hours).
   @ended_lookback_s 2 * 24 * 3_600
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  # U50: the source decides P1 (not connected, or its own connection quiet, in the open window); a
+  # refused connection matters until the pass's LOS.
+  def rank(item, _now) do
+    p1? = Map.get(item, :p1) == true
+    {if(p1?, do: 1, else: 2), AttentionIssue.state(p1?), Map.get(item, :ends_at)}
+  end
+
+  @impl true
+  def pass_attached?, do: true
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -47,6 +69,7 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
   end
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     accepted =
       for %{refusals: %{resolved: %{at: at} = resolved}} = adapter <-
@@ -60,6 +83,7 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(_org, mission) do
     open =
       Enum.count(Contacts.listener_refusals(mission), &match?(%{refusals: %{resolved: nil}}, &1))

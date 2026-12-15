@@ -13,6 +13,37 @@ config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]
 config :cadence_platform, :derived_point_catalog, Cadence.Reads.PointCatalog
 config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 
+# The attention sources, their actors and the directory, as the root composes them
+# (apps/cadence/config/config.exs): this app's tests drive them through Cadence.Platform.Attention.
+config :cadence_platform,
+  attention_sources: [
+    Cadence.Reads.PassResolutionAttention,
+    Cadence.Reads.UplinkBlockedAttention,
+    Cadence.Reads.PassReleaseAttention,
+    Cadence.Reads.ContactSettlementAttention,
+    Cadence.Reads.ContactStartAttention,
+    Cadence.Reads.MissionRuntimeAttention,
+    Cadence.Reads.ActivationApplyAttention,
+    Cadence.Reads.ProviderChangeAttention,
+    Cadence.Reads.IngressBackpressureAttention,
+    Cadence.Reads.ArchiveQuarantineAttention,
+    Cadence.Reads.JobOutcomeUnknownAttention,
+    Cadence.Reads.ListenerRefusalAttention,
+    Cadence.Reads.ExpiredGroupAttention,
+    Cadence.Reads.PlanCoverageAttention,
+    Cadence.Reads.ScidMismatchAttention,
+    Cadence.Reads.WithdrawnApprovalAttention,
+    Cadence.Reads.ProviderEphemerisAttention,
+    Cadence.Reads.ProviderArchiveAttention,
+    Cadence.Reads.RelayRefusalAttention
+  ],
+  attention_actors: [
+    Cadence.Control.Contacts.AttentionActions,
+    Cadence.Control.Contacts.RuntimeAttentionActions,
+    Cadence.Control.CommandGroups.AttentionActions
+  ],
+  attention_directory: Cadence.Reads.AttentionDirectory
+
 config :cadence_management,
        :provider_delivery_generations,
        Cadence.Reads.ProviderDeliveryGenerations

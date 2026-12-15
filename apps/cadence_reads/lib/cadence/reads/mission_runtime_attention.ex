@@ -10,13 +10,34 @@ defmodule Cadence.Reads.MissionRuntimeAttention do
   else the next within 2 h; `Reads.MissionRuntimeAttention.NextPass`).
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
+  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.MissionRuntimeAttention.NextPass
   alias Cadence.Reads.MissionRuntimeStatus
 
   @source "mission_runtime"
   @resolved_window_s 60
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  # No spacecraft's telemetry is processed while it's open.
+  def rank(item, _now), do: {1, :critical, Map.get(item, :starts_at)}
+
+  # One item per mission; an open activation_apply item hides it.
+  def cause_key(_item), do: "mission_runtime"
+
+  @impl true
+  def superseded_by, do: ["activation_apply"]
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -27,6 +48,7 @@ defmodule Cadence.Reads.MissionRuntimeAttention do
   end
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     case MissionRuntimeStatus.status(org, mission) do
       %{state: "applied", recovered_at: %DateTime{} = at} ->
@@ -49,6 +71,7 @@ defmodule Cadence.Reads.MissionRuntimeAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission) do
     # From the status alone: the item's next_pass is a query, not needed for a count.
     open =

@@ -5,13 +5,31 @@ defmodule Cadence.Reads.UplinkBlockedAttention do
   it resolves when the uplink recovers or the pass ends (`resolved_by` kind `system`).
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   alias Cadence.Control.UplinkReadiness
+  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.CommandGroups.Waiting
   alias Cadence.Reads.Contacts.GroupPasses
 
   @source "uplink_blocked"
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  # Found by the pass's scheduled contact, not its reservation.
+  def pass_refs(item), do: %{reservation_id: nil, scheduled_contact_id: item.contact_id}
+
+  @impl true
+  def pass_attached?, do: true
 
   @spec items(binary(), binary(), atom()) :: [map()]
   def items(org, mission, table \\ UplinkReadiness.table()) do
@@ -34,6 +52,7 @@ defmodule Cadence.Reads.UplinkBlockedAttention do
   end
 
   @spec resolved_since(binary(), binary(), DateTime.t(), atom()) :: [map()]
+  @impl true
   def resolved_since(org, mission, since, table \\ UplinkReadiness.table()) do
     org
     |> UplinkReadiness.resolved_since(mission, since, table)
@@ -49,6 +68,7 @@ defmodule Cadence.Reads.UplinkBlockedAttention do
   end
 
   @spec counts(binary(), binary(), atom()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission, table \\ UplinkReadiness.table()),
     do: %{open: length(items(org, mission, table)), acknowledged: 0}
 

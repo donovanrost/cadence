@@ -19,22 +19,36 @@ defmodule Cadence.Reads.RelayRefusalAttention do
   `:attention_changed`; a refusal closing is derived at read time (the craft's telemetry arriving).
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.ReadMemo
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.ProtocolAnomalies.OpenRefusals
 
   @source "relay_refusal"
   @sample 10
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
 
   @doc "Open items, one per (relay endpoint, cause) group."
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission), do: org |> groups(mission) |> Enum.map(&item/1)
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(_org, _mission, _since), do: []
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission), do: %{open: org |> groups(mission) |> length(), acknowledged: 0}
 
   # One read of the open refusals per attention load, shared by the items and the counts.

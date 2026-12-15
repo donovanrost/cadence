@@ -11,12 +11,41 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
   `target_count`, `sent`, `total`, `expired_at`, `actions: ["acknowledge"]`.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
+  alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Control.CommandGroups, as: ControlCommandGroups
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.JsonDocument
+  alias Cadence.Reads.AttentionIssue
 
   @source "expired_group"
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions,
+    do: [
+      %Action{name: :acknowledge}
+    ]
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def outcome(:acknowledge, %Query{} = query, _before, %{event: event, actor: actor, at: at}) do
+    with {:ok, item} <-
+           resolved_item(query.organization_id, query.mission_id, event, actor, at),
+         do: {:ok, AttentionIssue.present(__MODULE__, item, query)}
+  end
+
+  # U75: caution when part of the group went out, info when none did.
+  def rank(item, _now) do
+    {2, if(Map.get(item, :severity) == "info", do: :info, else: :caution),
+     Map.get(item, :starts_at)}
+  end
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -27,10 +56,12 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission),
     do: %{open: org |> events(mission) |> Enum.reject(&seen?/1) |> length(), acknowledged: 0}
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     for event <- events(org, mission),
         payload = payload(event),
