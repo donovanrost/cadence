@@ -44,7 +44,7 @@ defmodule Cadence.Data.Supervisor do
     children =
       [
         # Node-wide, and after the repo: it writes pending watermarks when it stops (#690).
-        Cadence.Data.Telemetry.Storage.WatermarkCoalescer,
+        Cadence.Data.SourceWatermarks.WatermarkCoalescer,
         # Before the runtime: journal consumers subscribe to partitions' snapshot notices.
         Cadence.Data.Runtime.SemanticSnapshotNotifier,
         Cadence.Data.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,

@@ -16,10 +16,11 @@ defmodule Cadence.Data.Telemetry.Storage do
 
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent
 
+  alias Cadence.Data.SourceWatermarks.WatermarkCoalescer
+
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,
     ObservationIdentityStates,
-    WatermarkCoalescer,
     WriteContext
   }
 

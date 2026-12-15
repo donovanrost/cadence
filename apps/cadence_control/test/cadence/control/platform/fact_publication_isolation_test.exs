@@ -12,7 +12,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
   alias Cadence.Management.DataSources.Contracts.DataSourceEvent
   alias Cadence.Platform.EventBus
 
-  alias Cadence.Data.Telemetry.Storage.WatermarkCoalescer
+  alias Cadence.Data.SourceWatermarks.WatermarkCoalescer
 
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.ObservationsCommitted
