@@ -1,0 +1,2 @@
+# S3b: the watermark coalescer belongs to SourceWatermarks
+Cadence.Data.Telemetry.Storage.WatermarkCoalescer -> Cadence.Data.SourceWatermarks.WatermarkCoalescer

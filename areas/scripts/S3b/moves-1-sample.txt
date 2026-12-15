@@ -1,0 +1,2 @@
+# S3b: Sample is the engine's output record
+Cadence.Data.Telemetry.Contracts.Sample -> Cadence.Data.Runtime.Contracts.Sample
