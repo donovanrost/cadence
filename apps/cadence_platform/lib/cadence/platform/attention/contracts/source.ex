@@ -8,12 +8,15 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
     * `source/0`: the registered name (the `:source` of `/attention/:source/:id/...`).
     * `actions/0`: the operator actions the source supports; `[]` for a read-only source.
     * `issues/1`: the open and acknowledged issues, one per cause, with their own priority.
-    * `counts/2` and `resolved_since/3`: `%{open, acknowledged}` (cheap enough for `/counts`) and
-      the rows closed since a time (maps with `:id`, `:source`, `:resolved_by`, `:action`,
-      `:resolved_at`).
 
   Optional:
 
+    * `counts/2` and `resolved_since/3`: `%{open, acknowledged}` (cheap enough for `/counts`) and
+      the rows closed since a time (maps with `:id`, `:source`, `:resolved_by`, `:action`,
+      `:resolved_at`). A source without `counts/2` is not in `/counts`; one without a resolution
+      read closes nothing (the queue's alarms, stale craft and the like end when their cause does).
+    * `meta/1`: facts about the load that belong to no issue (the staleness threshold, a truncated
+      alarm list), merged into the load's `meta` for the console.
     * `resolved/2`: `resolved_since/3` for a source whose answer depends on the query's `now`.
     * `pass_attached?/0` (and `pass_issues/1` when the pass read sees more than `issues/1`): the
       source's issues carry `pass_refs` and show on pass rows.
@@ -34,6 +37,7 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
               %{open: non_neg_integer(), acknowledged: non_neg_integer()}
   @callback resolved_since(org :: binary(), mission :: binary(), since :: DateTime.t()) ::
               [map()]
+  @callback meta(Query.t()) :: map()
   @callback resolved(Query.t(), since :: DateTime.t()) :: [map()]
   @callback pass_attached?() :: boolean()
   @callback pass_issues(Query.t()) :: [Issue.t()]
@@ -45,7 +49,10 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
   @callback error(Action.name(), Query.t(), reason :: term()) :: term()
   @callback superseded_by() :: [String.t()]
 
-  @optional_callbacks resolved: 2,
+  @optional_callbacks counts: 2,
+                      resolved_since: 3,
+                      meta: 1,
+                      resolved: 2,
                       pass_attached?: 0,
                       pass_issues: 1,
                       issue: 2,

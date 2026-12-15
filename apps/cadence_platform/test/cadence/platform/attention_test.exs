@@ -77,6 +77,45 @@ defmodule Cadence.Platform.AttentionTest do
     def superseded_by, do: ["ready"]
   end
 
+  # A queue-style source: no counts, no resolutions, a meta and issues that name craft.
+  defmodule Silent do
+    @moduledoc false
+    @behaviour Cadence.Platform.Attention.Contracts.Source
+
+    @impl true
+    def source, do: "silent"
+    @impl true
+    def actions, do: []
+
+    @impl true
+    def issues(_query) do
+      [
+        %Issue{
+          source: "silent",
+          key: "s1",
+          id: "silent:s1",
+          kind: :stale,
+          priority: 1,
+          state: :critical,
+          spacecraft_ids: ["a", "ghost"]
+        },
+        %Issue{
+          source: "silent",
+          key: "s2",
+          id: "silent:s2",
+          kind: :stale,
+          priority: 3,
+          state: :off,
+          spacecraft_ids: ["b"],
+          acknowledged?: true
+        }
+      ]
+    end
+
+    @impl true
+    def meta(_query), do: %{stale_after_s: 900}
+  end
+
   defmodule Writer do
     @moduledoc false
     @behaviour Cadence.Platform.Attention.Contracts.Actor
@@ -98,6 +137,10 @@ defmodule Cadence.Platform.AttentionTest do
 
     @impl true
     def names(_org, _mission, ids), do: Map.new(ids, &{&1, %{id: &1, name: "n-#{&1}", scid: 1}})
+
+    @impl true
+    def members(_org, _mission, ids),
+      do: ids |> Enum.reject(&(&1 == "ghost")) |> Map.new(&{&1, %{id: &1, name: "n-#{&1}"}})
   end
 
   setup do
@@ -134,6 +177,26 @@ defmodule Cadence.Platform.AttentionTest do
 
     assert [%{source: "ready", key: "k0", action: "ended"}] = resolved
     assert counts == %{open: 1, acknowledged: 0}
+  end
+
+  test "a source without counts or resolutions loads, adds its meta and has its craft named", %{
+    scope: scope
+  } do
+    Application.put_env(:cadence_platform, :attention_sources, [Silent])
+
+    assert {:ok, plain} = Attention.load(scope, @mission)
+    assert plain.members == %{}
+    assert plain.meta == %{stale_after_s: 900}
+    assert plain.resolved == []
+    assert %DateTime{} = plain.observed_at
+    assert plain.counts == %{open: 1, acknowledged: 1}
+
+    assert {:ok, named} = Attention.load(scope, @mission, members: true)
+    assert Map.keys(named.members) == ["a", "b"]
+    # "ghost" has no member, so it is not a craft of the P1 count.
+    assert named.priorities == %{p1: 1, p2: 0, p3: 1, spacecraft_p1: 1}
+
+    assert Attention.counts(@org, @mission) == %{open: 0, acknowledged: 0}
   end
 
   test "counts sum the sources; a superseded source drops out while its superseder is open" do

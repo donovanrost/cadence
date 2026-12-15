@@ -95,7 +95,7 @@ config :cadence_platform,
     Cadence.Control.Contacts.RuntimeAttentionActions,
     Cadence.Control.CommandGroups.AttentionActions
   ],
-  attention_directory: Cadence.Reads.AttentionDirectory
+  attention_directory: Cadence.Reads.FleetStatus.Members
 
 # The activation participants (Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase

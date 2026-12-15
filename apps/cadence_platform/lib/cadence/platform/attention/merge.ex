@@ -17,14 +17,17 @@ defmodule Cadence.Platform.Attention.Merge do
     |> Enum.sort_by(&sort_key/1)
   end
 
-  @doc "`p1`, `p2`, `p3` and `spacecraft_p1` (distinct craft over the P1 issues)."
-  @spec counts([Issue.t()]) :: %{
+  @doc """
+  `p1`, `p2`, `p3` and `spacecraft_p1` (distinct craft over the P1 issues). With `known` (the ids the
+  consumer could name), only those craft count.
+  """
+  @spec counts([Issue.t()], MapSet.t() | nil) :: %{
           p1: non_neg_integer(),
           p2: non_neg_integer(),
           p3: non_neg_integer(),
           spacecraft_p1: non_neg_integer()
         }
-  def counts(issues) do
+  def counts(issues, known \\ nil) do
     frequencies = Enum.frequencies_by(issues, & &1.priority)
 
     %{
@@ -36,6 +39,7 @@ defmodule Cadence.Platform.Attention.Merge do
         |> Enum.filter(&(&1.priority == 1))
         |> Enum.flat_map(& &1.spacecraft_ids)
         |> Enum.uniq()
+        |> Enum.filter(&(is_nil(known) or MapSet.member?(known, &1)))
         |> length()
     }
   end

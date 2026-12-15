@@ -1,0 +1,5 @@
+# S4b: the helpers of the deleted action-queue move to the attention source that owns them.
+Cadence.Reads.ActionQueue.ContactStartItem -> Cadence.Reads.ContactStartAttention.Fields
+Cadence.Reads.ActionQueue.ScidMismatchItem -> Cadence.Reads.ScidMismatchAttention.Fields
+Cadence.Reads.ActionQueue.SourceKeys -> Cadence.Reads.AttentionObject.SourceKeys
+Cadence.Reads.ActionQueue.ListenerRefusalItemTest -> Cadence.Reads.ListenerRefusalObjectTest

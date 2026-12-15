@@ -42,7 +42,7 @@ config :cadence_platform,
     Cadence.Control.Contacts.RuntimeAttentionActions,
     Cadence.Control.CommandGroups.AttentionActions
   ],
-  attention_directory: Cadence.Reads.AttentionDirectory
+  attention_directory: Cadence.Reads.FleetStatus.Members
 
 config :cadence_management,
        :provider_delivery_generations,

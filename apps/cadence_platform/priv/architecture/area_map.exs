@@ -203,7 +203,6 @@
   "Reads.Application" => {:workspace, :read},
   "Reads.Applications" => {:fleet, :read},
   "Reads.ArchiveQuarantineAttention" => {:contacts, :read},
-  "Reads.AttentionDirectory" => {:fleet, :read},
   "Reads.AttentionIssue" => {:contacts, :read},
   "Reads.AttentionObject" => {:contacts, :read},
   "Reads.Catalog" => {:models, :read},
