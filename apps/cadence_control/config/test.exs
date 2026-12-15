@@ -34,24 +34,14 @@ config :cadence_management, :config_users, Cadence.Control.Configuration.ConfigU
 config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 config :cadence_management, :configuration_generation, Cadence.Control.Configuration.Generation
 
-# Management's change-set kinds with Control's two among them, in application order.
+# The activation participants, in registration order (each lists its change-set kinds).
 config :cadence_management,
-  configuration_kinds: [
-    Cadence.Management.GroundStations.ConfigKinds.GroundStation,
-    Cadence.Management.Comms.ConfigKinds.Transport,
-    Cadence.Management.SourceEndpoints.ConfigKind,
-    Cadence.Management.Spacecraft.ConfigKinds.Spacecraft,
-    Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile,
-    Cadence.Management.Spacecraft.ConfigKinds.SpacecraftOverride,
-    Cadence.Management.Governance.DerivedTelemetryKind,
-    Cadence.Control.Configuration.LimitDefinitionKind,
-    Cadence.Control.Configuration.MonitoringPolicyKind,
-    Cadence.Management.Comms.ConfigKinds.SpacecraftRoute,
-    Cadence.Management.Comms.ConfigKinds.SpacecraftRoutes,
-    Cadence.Management.Comms.ConfigKinds.FramingCompatibility,
-    Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility,
-    Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility,
-    Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility
+  activation_participants: [
+    Cadence.Management.Comms.ActivationParticipant,
+    Cadence.Management.Configuration.FleetParticipant,
+    Cadence.Control.Contacts.ActivationParticipant,
+    Cadence.Control.Commanding.ActivationParticipant,
+    Cadence.Control.Monitoring.ActivationParticipant
   ]
 
 # The operational event vocabularies of Platform's three layers below Reads

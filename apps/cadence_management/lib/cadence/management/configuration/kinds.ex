@@ -1,17 +1,20 @@
 defmodule Cadence.Management.Configuration.Kinds do
   @moduledoc """
-  Registry of `Cadence.Platform.ConfigKind` implementations, configured with
-  `config :cadence_management, :configuration_kinds, [Module, ...]`.
+  Registry of `Cadence.Platform.ConfigKind` implementations: the kinds the activation participants
+  contribute (`Participants.kinds/0`, `config :cadence_management, :activation_participants`),
+  ordered by phase and then by registration.
 
   Kinds live in the context that owns the entity. The change-set core reaches them only through
-  this configured list, so it has no compile-time dependency on those contexts.
+  the participants, so it has no compile-time dependency on those contexts.
   """
+
+  alias Cadence.Management.Configuration.Participants
 
   # Optional callbacks are probed with `function_exported?/3`, which is false for a module that
   # isn't loaded yet, so every kind is loaded here.
   @spec all() :: [module()]
   def all do
-    kinds = Application.get_env(:cadence_management, :configuration_kinds, [])
+    kinds = Enum.map(Participants.kinds(), &elem(&1, 0))
     Enum.each(kinds, &Code.ensure_loaded!/1)
     kinds
   end

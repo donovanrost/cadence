@@ -14,19 +14,19 @@ defmodule Cadence.Control.Configuration.Switches do
   and the spacecraft records.
   """
 
-  alias Cadence.Control.Commanding.RequestActivity
+  alias Cadence.Control.Configuration.FleetDelta
   alias Cadence.Control.SpacecraftConfiguration.Active
   alias Cadence.Management.Applications
-  alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Missions
 
   @keys ~w(commanding_enabled telemetry_enabled)
 
   @doc """
-  What an apply would do to the switches of `ids` (the L22 HOLDs): `%{commanding_off: [%{id,
-  name, waiting: [request], in_flight: [request]}], telemetry_off: [%{id, name}],
-  missing_inputs: [%{id, name}]}`.
+  What an apply would do to the switches of `ids` (the L22 HOLDs): `%{delta: FleetDelta.t(),
+  telemetry_off: [%{id, name}], missing_inputs: [%{id, name}], not_installed: [%{id, name}]}`.
+  The delta carries the commanding turned off (commanding's participant words its HOLDs); the rest
+  is telemetry's, still read here until S7b.
   """
   @spec impact(binary(), binary(), [binary()]) :: map()
   def impact(organization_id, mission_id, ids) do
@@ -39,17 +39,15 @@ defmodule Cadence.Control.Configuration.Switches do
     name = fn id -> spacecraft[id].display_name end
 
     %{
-      commanding_off:
-        Enum.map(commanding_off(targets), fn id ->
-          endpoints = endpoints(organization_id, mission_id, id)
-
-          %{
-            id: id,
-            name: name.(id),
-            waiting: RequestActivity.waiting(organization_id, mission_id, endpoints),
-            in_flight: RequestActivity.in_flight(organization_id, mission_id, endpoints)
-          }
-        end),
+      delta:
+        FleetDelta.build(
+          organization_id,
+          mission_id,
+          spacecraft,
+          entries,
+          {%{}, targets},
+          :preview
+        ),
       telemetry_off: Enum.map(telemetry_off(targets), &%{id: &1, name: name.(&1)}),
       missing_inputs:
         for(
@@ -96,12 +94,6 @@ defmodule Cadence.Control.Configuration.Switches do
     end
   end
 
-  defp endpoints(organization_id, mission_id, spacecraft_id) do
-    organization_id
-    |> SourceEndpoints.list_source_endpoints(mission_id, spacecraft_id: spacecraft_id)
-    |> Enum.map(& &1.source_endpoint_id)
-  end
-
   @doc "The switch keys, as in the spacecraft kind document and the configuration document."
   def keys, do: @keys
 
@@ -136,10 +128,6 @@ defmodule Cadence.Control.Configuration.Switches do
         into: %{},
         do: {key, set}
   end
-
-  @doc "The spacecraft among `targets` turning commanding off."
-  def commanding_off(targets),
-    do: for({id, %{"commanding_enabled" => false}} <- targets, do: id)
 
   @doc "The spacecraft among `targets` turning telemetry off."
   def telemetry_off(targets),

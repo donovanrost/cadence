@@ -13,8 +13,8 @@ defmodule Cadence.Control.Configuration do
 
   alias Cadence.Boundary.Modules
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.Commanding.Groups.Timeline
   alias Cadence.Management.Applications
+  alias Cadence.Management.Configuration.Participants
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -377,8 +377,9 @@ defmodule Cadence.Control.Configuration do
   # and reports the runtime degraded; the mission reconciler keeps retrying.
   defp post_commit(mission, change_set_id, result) do
     notify_runtime(mission, result.impacts)
+    after_activation(mission, result, :committed)
     after_commit_kinds(mission, Map.get(result, :committed, []))
-    announce_canceled(mission, result)
+    after_activation(mission, result, :announced)
     converge(mission, result)
   rescue
     error -> degraded_after_commit(mission, change_set_id, result, Exception.message(error))
@@ -395,13 +396,28 @@ defmodule Cadence.Control.Configuration do
     %{result | runtime: :degraded}
   end
 
-  # #65: commands a catalog change canceled with the apply (committed with it).
-  defp announce_canceled(mission, %{activation_payload: %{canceled_request_ids: [_ | _] = ids}}) do
-    ScopedReadUpdates.publish(:commanding_changed, mission.organization_id, mission.mission_id)
-    Timeline.settle_requests(mission.organization_id, mission.mission_id, ids)
+  # What the apply tells the activation participants at each stage of the after-commit tail
+  # (e.g. commanding announces the commands a catalog change canceled with the apply, #65). A
+  # participant's failure leaves the revision applied and the runtime degraded, like any other
+  # failure of the tail.
+  defp after_activation(mission, result, stage) do
+    :ok =
+      Participants.after_activation(
+        mission.organization_id,
+        mission.mission_id,
+        applied(result, stage)
+      )
   end
 
-  defp announce_canceled(_mission, _result), do: :ok
+  defp applied(result, stage) do
+    outputs =
+      case result.activation_payload do
+        %{outputs: outputs} -> outputs
+        _no_outputs -> %{}
+      end
+
+    %{stage: stage, origin: :change_set, impacts: result.impacts, outputs: outputs}
+  end
 
   # Admission and the generation were committed with the revision; here the runtime converges
   # on it. A failure leaves the revision applied and the runtime degraded; the mission
@@ -429,7 +445,13 @@ defmodule Cadence.Control.Configuration do
                  mission.organization_id,
                  mission.mission_id
                )
-             end) do
+             end),
+           :ok <-
+             Participants.after_activation(
+               mission.organization_id,
+               mission.mission_id,
+               result |> applied(:converged) |> Map.put(:binding_set, binding_set)
+             ) do
         :applied
       else
         _failed -> :degraded

@@ -5,10 +5,10 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
   It holds for review:
 
   - `catalog_change`: which spacecraft move from which catalog to which (acknowledge);
-  - `catalog_cancels_commands`: commands waiting to release on them, which the apply cancels
-    (`catalog_changed`) rather than let them fail closed at release (acknowledge);
-  - `catalog_command_in_flight`: a command releasing or radiating on them right now. Blocking:
-    the apply waits for it to finish;
+  - `catalog_cancels_commands` and `catalog_command_in_flight`: commanding's HOLDs for the
+    commands waiting on them (the apply cancels them) and releasing now (blocking). They come from
+    the activation participants (`Participants.assess/3`) and sit between the change and the
+    pending item, where they always were;
   - `catalog_configuration_pending`: a newer spacecraft configuration that isn't active yet.
     Blocking: activate or discard it first;
   - `model_approval_withdrawn` (E2, #546): touched spacecraft run a revision whose approval was
@@ -20,6 +20,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
   @behaviour Cadence.Platform.ConfigKind
 
   alias Cadence.Boundary.Modules
+  alias Cadence.Management.Configuration.Contracts.FleetDelta
+  alias Cadence.Management.Configuration.Participants
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.ConfigurationSettings
 
@@ -71,8 +73,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
     case builder.catalog_impact(organization_id, mission_id, touched) do
       %{changes: changes} = impact when map_size(changes) > 0 ->
         change_items(changes, Map.get(impact, :labels, %{})) ++
-          waiting_items(impact.waiting) ++
-          in_flight_items(impact.in_flight) ++
+          participant_items(organization_id, mission_id, impact.delta) ++
           pending_items(impact.pending) ++
           unapproved_items(Map.get(impact, :unapproved, []), Map.get(impact, :labels, %{}))
 
@@ -146,30 +147,11 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
   defp rev(number) when is_integer(number), do: "rev #{number}"
   defp rev(_number), do: "revision"
 
-  defp waiting_items([]), do: []
-
-  defp waiting_items(requests) do
-    [
-      item(:catalog_cancels_commands, [], false, %{
-        requests: requests,
-        sentence:
-          "#{plural(length(requests), "command")} waiting to release on these spacecraft " <>
-            "will be canceled when this applies (catalog changed)."
-      })
-    ]
-  end
-
-  defp in_flight_items([]), do: []
-
-  defp in_flight_items(requests) do
-    [
-      item(:catalog_command_in_flight, [], true, %{
-        requests: requests,
-        sentence:
-          "#{plural(length(requests), "command")} on these spacecraft #{verb(requests)} " <>
-            "releasing or radiating now. Apply when #{if length(requests) == 1, do: "it", else: "they"} finish."
-      })
-    ]
+  # What the other areas hold on a catalog change (commanding's waiting and in-flight commands).
+  defp participant_items(organization_id, mission_id, delta) do
+    organization_id
+    |> Participants.assess(mission_id, FleetDelta.only(delta, [:catalog_changed]))
+    |> Map.fetch!(:holds)
   end
 
   defp pending_items([]), do: []
@@ -201,10 +183,4 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
 
   defp count([_one]), do: "1 spacecraft"
   defp count(ids), do: "#{length(ids)} spacecraft"
-
-  defp plural(1, word), do: "1 #{word}"
-  defp plural(n, word), do: "#{n} #{word}s"
-
-  defp verb([_one]), do: "is"
-  defp verb(_many), do: "are"
 end

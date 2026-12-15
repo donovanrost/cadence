@@ -36,15 +36,22 @@ defmodule Cadence.Control.Configuration.Generation do
     SpacecraftDrafts
   }
 
-  alias Cadence.Control.Commanding.{Cancellation, RequestActivity}
   alias Cadence.Management.Catalog
   alias Cadence.Management.ChangeSetSpacecraft
   alias Cadence.Management.FleetSnapshot
 
-  alias Cadence.Control.Configuration.{Apids, MonitoringGeneration, Selections, Switches}
+  alias Cadence.Control.Configuration.{
+    Apids,
+    FleetDelta,
+    MonitoringGeneration,
+    Selections,
+    Switches
+  }
+
   alias Cadence.Control.ModelPromotion.{ApprovalGate, WithdrawnPins}
 
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Management.Configuration.Participants
   alias Cadence.Management.CatalogApids
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
@@ -124,11 +131,19 @@ defmodule Cadence.Control.Configuration.Generation do
 
     with {:ok, mission} <- Missions.fetch_mission(org, set.mission_id),
          {:ok, %{activation: %{}} = active} <- Active.load(mission),
-         targets = catalog_targets(mission, touched, active.entries),
-         switches = switch_targets(mission, touched, active.entries),
-         commanding_off = Switches.commanding_off(switches),
-         :ok <- nothing_in_flight(org, set.mission_id, Map.keys(targets)),
-         :ok <- nothing_in_flight(org, set.mission_id, commanding_off, :commanding),
+         {:ok, spacecraft} = running_spacecraft(mission, touched, active.entries),
+         targets = catalog_targets_of(mission, spacecraft, active.entries),
+         switches = Switches.targets(spacecraft, active.entries),
+         delta =
+           FleetDelta.build(
+             org,
+             set.mission_id,
+             spacecraft,
+             active.entries,
+             {targets, switches},
+             :apply
+           ),
+         :ok <- Participants.refusal(org, set.mission_id, delta),
          :ok <- telemetry_inputs(switches, active.entries),
          :ok <- telemetry_installed(org, set.mission_id, switches),
          apids = apid_changes(mission, touched, active.entries),
@@ -147,10 +162,7 @@ defmodule Cadence.Control.Configuration.Generation do
 
       org
       |> changed_entries(set.mission_id, touched, base, active.entries)
-      |> activate_changed(input, active, binding_set, %{
-        catalog_changed: Map.keys(targets),
-        commanding_disabled: commanding_off
-      })
+      |> activate_changed(input, active, binding_set, delta)
     else
       {:ok, _no_active_activation} -> {:ok, nil}
       {:error, reason} -> {:error, reason}
@@ -161,35 +173,26 @@ defmodule Cadence.Control.Configuration.Generation do
        when changed == %{},
        do: {:ok, nil}
 
-  # Commands not yet released on a spacecraft whose catalog changes (#65) or whose commanding is
-  # turned off (L22) are canceled with the apply, each with its reason.
-  defp activate_changed(changed, input, active, binding_set, cancel) do
-    with {:ok, by_catalog} <- cancel_waiting(input, cancel.catalog_changed, "catalog_changed"),
-         {:ok, by_switch} <-
-           cancel_waiting(
-             input,
-             cancel.commanding_disabled -- cancel.catalog_changed,
-             "commanding_disabled"
+  # The participants' work in the apply's transaction before the activation is recorded: commands
+  # not yet released on a spacecraft whose catalog changes (#65) or whose commanding is turned off
+  # (L22) are canceled with the apply, each with its reason (commanding's participant).
+  defp activate_changed(changed, input, active, binding_set, delta) do
+    set = input.set
+
+    with {:ok, outputs} <-
+           Participants.on_apply(
+             :before_activation,
+             set.organization_id,
+             set.mission_id,
+             delta,
+             %{set: set}
            ),
          {:ok, result} <- activate(input, active, binding_set, changed) do
-      {:ok, Map.put(result, :canceled_request_ids, by_catalog ++ by_switch)}
+      {:ok, Map.put(result, :outputs, outputs)}
     end
   end
 
   ## Switches (L22)
-
-  defp switch_targets(mission, ids, entries) do
-    ids = Enum.filter(ids, &Map.has_key?(entries, &1))
-
-    {:ok, spacecraft} =
-      Spacecraft.fetch_spacecrafts_in_batches(
-        mission.organization_id,
-        mission.mission_id,
-        ids
-      )
-
-    Switches.targets(spacecraft, entries)
-  end
 
   # Telemetry turned on decodes what the configuration names; without packet inputs there's
   # nothing to decode, so the apply refuses (the preview shows it as a blocking HOLD).
@@ -324,15 +327,25 @@ defmodule Cadence.Control.Configuration.Generation do
   def catalog_changes(_organization_id, _mission_id, []), do: %{}
 
   def catalog_changes(organization_id, mission_id, ids) do
+    organization_id |> catalog_state(mission_id, ids) |> elem(0)
+  end
+
+  # `{changes, spacecraft, entries}`: what `catalog_changes/3` answers, with the spacecraft
+  # records and the running entries it read.
+  defp catalog_state(organization_id, mission_id, ids) do
     with {:ok, mission} <- Missions.fetch_mission(organization_id, mission_id),
-         {:ok, %{activation: %{}} = active} <- Active.load(mission) do
-      mission
-      |> catalog_targets(ids, active.entries)
-      |> Map.new(fn {id, to} ->
-        {id, %{from: active.entries[id]["catalog_revision_id"], to: to}}
-      end)
+         {:ok, %{activation: %{}} = active} <- Active.load(mission),
+         {:ok, spacecraft} <- running_spacecraft(mission, ids, active.entries) do
+      changes =
+        mission
+        |> catalog_targets_of(spacecraft, active.entries)
+        |> Map.new(fn {id, to} ->
+          {id, %{from: active.entries[id]["catalog_revision_id"], to: to}}
+        end)
+
+      {changes, spacecraft, active.entries}
     else
-      _no_active_activation -> %{}
+      _no_active_activation -> {%{}, %{}, %{}}
     end
   end
 
@@ -364,20 +377,30 @@ defmodule Cadence.Control.Configuration.Generation do
 
   @doc """
   What applying a catalog change to `ids` would do (the catalog compatibility HOLDs, #65):
-  `%{changes: %{id => %{from, to}}, waiting: [request], in_flight: [request], pending: [id]}`.
-  `pending` are spacecraft with a newer configuration that isn't active yet.
+  `%{changes: %{id => %{from, to}}, delta: FleetDelta.t(), pending: [id]}` and the labels and
+  unapproved targets. `delta` is what the activation participants assess (commanding's waiting and
+  in-flight commands are its HOLDs, not this builder's). `pending` are spacecraft with a newer
+  configuration that isn't active yet.
   """
   @spec catalog_impact(String.t(), String.t(), [String.t()]) :: map()
   def catalog_impact(organization_id, mission_id, ids) do
-    changes = catalog_changes(organization_id, mission_id, ids)
+    {changes, spacecraft, entries} = catalog_state(organization_id, mission_id, ids)
     changed = Map.keys(changes)
-    endpoints = endpoints(organization_id, mission_id, changed)
+
+    delta =
+      FleetDelta.build(
+        organization_id,
+        mission_id,
+        spacecraft,
+        entries,
+        {Map.new(changes, fn {id, %{to: to}} -> {id, to} end), %{}},
+        :preview
+      )
 
     %{
       changes: changes,
+      delta: delta,
       labels: revision_labels(organization_id, mission_id, changes),
-      waiting: RequestActivity.waiting(organization_id, mission_id, endpoints),
-      in_flight: RequestActivity.in_flight(organization_id, mission_id, endpoints),
       pending: pending_configuration(organization_id, mission_id, changed),
       unapproved: ApprovalGate.unapproved_targets(organization_id, mission_id, changes)
     }
@@ -415,43 +438,22 @@ defmodule Cadence.Control.Configuration.Generation do
   defp newer_configuration?(latest, entry),
     do: latest.configuration_revision_id != (entry || %{})["configuration_revision_id"]
 
-  defp catalog_targets(mission, ids, entries) do
-    ids = Enum.filter(ids, &Map.has_key?(entries, &1))
+  # The spacecraft among `ids` that have an active fleet entry.
+  defp running_spacecraft(mission, ids, entries) do
+    Spacecraft.fetch_spacecrafts_in_batches(
+      mission.organization_id,
+      mission.mission_id,
+      Enum.filter(ids, &Map.has_key?(entries, &1))
+    )
+  end
 
-    {:ok, spacecraft} =
-      Spacecraft.fetch_spacecrafts_in_batches(
-        mission.organization_id,
-        mission.mission_id,
-        ids
-      )
-
+  defp catalog_targets_of(mission, spacecraft, entries) do
     effective = CatalogAuthority.effective_many(mission, Map.new(spacecraft))
 
     for {id, to} <- effective,
         to != nil and to != entries[id]["catalog_revision_id"],
         into: %{},
         do: {id, to}
-  end
-
-  # #65: a spacecraft releasing or radiating a command right now keeps its catalog until that
-  # finishes (the preview shows it as a blocking HOLD; this guards the race).
-  defp nothing_in_flight(org, mission_id, ids, why \\ :catalog)
-
-  defp nothing_in_flight(_org, _mission_id, [], _why), do: :ok
-
-  defp nothing_in_flight(org, mission_id, ids, why) do
-    case RequestActivity.in_flight(org, mission_id, endpoints(org, mission_id, ids)) do
-      [] ->
-        :ok
-
-      requests ->
-        reason =
-          if why == :commanding,
-            do: :commanding_command_in_flight,
-            else: :catalog_command_in_flight
-
-        {:error, {reason, Enum.map(requests, & &1.command_request_id)}}
-    end
   end
 
   # D3 (#544): select again under the activation lock (this transaction holds it) and refuse
@@ -619,42 +621,6 @@ defmodule Cadence.Control.Configuration.Generation do
         persisted.version
       )
     end
-  end
-
-  # #65: commands not yet released on a spacecraft whose catalog changes are canceled with the
-  # apply, so they don't fail closed at release (mid-pass) or trip stop-on-failure.
-  defp cancel_waiting(_input, [], _reason), do: {:ok, []}
-
-  defp cancel_waiting(%{set: set}, ids, reason) do
-    org = set.organization_id
-
-    waiting =
-      org
-      |> RequestActivity.waiting(set.mission_id, endpoints(org, set.mission_id, ids))
-      |> Enum.map(& &1.command_request_id)
-
-    outcome =
-      Cancellation.cancel(
-        org,
-        set.mission_id,
-        waiting,
-        reason <> ": " <> set.change_set_id,
-        %{
-          "actor_kind" => "system",
-          "id" => "change_set:" <> set.change_set_id
-        }
-      )
-
-    {:ok, outcome.canceled}
-  end
-
-  defp endpoints(org, mission_id, ids) do
-    wanted = MapSet.new(ids)
-
-    org
-    |> SourceEndpoints.list_source_endpoints(mission_id)
-    |> Enum.filter(&MapSet.member?(wanted, &1.spacecraft_id))
-    |> Enum.map(& &1.source_endpoint_id)
   end
 
   @doc false

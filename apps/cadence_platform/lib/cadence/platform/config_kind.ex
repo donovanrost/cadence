@@ -13,7 +13,8 @@ defmodule Cadence.Platform.ConfigKind do
   broadcast, call processes, spawn tasks or emit telemetry. Everything observable outside the
   database happens in the change set's after-commit tail, driven by `runtime_impact/3`.
 
-  Inversion (DEC-SP-4): config :cadence_management, :configuration_kinds
+  Kinds are listed by the activation participants (`Cadence.Management.Configuration.Contracts.ActivationParticipant`),
+  each with a phase (`:entity | :derived | :holds`).
   """
 
   @type document :: %{optional(String.t()) => term()}
@@ -72,9 +73,12 @@ defmodule Cadence.Platform.ConfigKind do
   @callback summary(action(), previous :: document() | nil, proposed :: document() | nil) ::
               String.t()
 
-  @doc "What the after-commit tail must notify."
+  @doc """
+  What the after-commit tail must notify: `:none`, `:generation`, or a key an activation
+  participant reacts to in its `after_activation/3` (`:contacts` today). The vocabulary is open.
+  """
   @callback runtime_impact(action(), previous :: document() | nil, proposed :: document() | nil) ::
-              :generation | :contacts | :none
+              atom()
 
   @doc "Per-spacecraft effect of the change, for previews (`changes N · keeps M`)."
   @callback effect(
@@ -100,7 +104,7 @@ defmodule Cadence.Platform.ConfigKind do
   must notify. Field errors make the run a NO-GO.
   """
   @callback finalize(organization_id :: String.t(), mission_id :: String.t(), [entry()]) ::
-              {:ok, [entry()], [:generation | :contacts]} | {:error, [field_error()]}
+              {:ok, [entry()], [atom()]} | {:error, [field_error()]}
 
   @doc """
   Compatibility HOLDs for a run, after finalize: things that will apply but deserve an explicit

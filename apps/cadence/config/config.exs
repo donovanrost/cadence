@@ -64,36 +64,17 @@ config :cadence_platform,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ]
 
-# The full list of mission change-set kinds in application order (Cadence.Platform.ConfigKind):
-# Management's own kinds with Control's two (limit definitions, monitoring policy) among them. A
-# list is replaced, not merged, so this one wins over Management's own default.
+# The activation participants (Cadence.Management.Configuration.Contracts.ActivationParticipant),
+# in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase
+# and takes part in the apply. A list is replaced, not merged, so this one wins over Management's
+# own default.
 config :cadence_management,
-  configuration_kinds: [
-    Cadence.Management.GroundStations.ConfigKinds.GroundStation,
-    # Composition: provider-managed transports cross Ground Networks and Comms (comms parity 2).
-    Cadence.Management.Comms.ConfigKinds.Transport,
-    Cadence.Management.SourceEndpoints.ConfigKind,
-    Cadence.Management.Spacecraft.ConfigKinds.Spacecraft,
-    Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile,
-    Cadence.Management.Spacecraft.ConfigKinds.SpacecraftOverride,
-    # App configuration through change sets (DECISIONS #77): derived telemetry points.
-    Cadence.Management.Governance.DerivedTelemetryKind,
-    # ... and limit definitions (DECISIONS #77, stage 2).
-    Cadence.Control.Configuration.LimitDefinitionKind,
-    # The monitoring lane (ADR-020 P3, #451): a mission's limits and alarm rules.
-    Cadence.Control.Configuration.MonitoringPolicyKind,
-    # A spacecraft's own extra routes (DECISIONS #3 per-spacecraft overrides; profile-routing.md §2.2).
-    Cadence.Management.Comms.ConfigKinds.SpacecraftRoute,
-    # Derived: re-materializes profile routes after the ops above (finalize/3).
-    Cadence.Management.Comms.ConfigKinds.SpacecraftRoutes,
-    # Derived: framing compatibility HOLDs when the profile becomes framing authority.
-    Cadence.Management.Comms.ConfigKinds.FramingCompatibility,
-    # Derived: catalog compatibility HOLDs when spacecraft move to another catalog (#36/#65).
-    Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility,
-    # Derived: commanding and telemetry switch HOLDs (L22).
-    Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility,
-    # Derived: handled APIDs HOLDs (L22).
-    Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility
+  activation_participants: [
+    Cadence.Management.Comms.ActivationParticipant,
+    Cadence.Management.Configuration.FleetParticipant,
+    Cadence.Control.Contacts.ActivationParticipant,
+    Cadence.Control.Commanding.ActivationParticipant,
+    Cadence.Control.Monitoring.ActivationParticipant
   ],
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
   configuration_generation: Cadence.Control.Configuration.Generation

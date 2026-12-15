@@ -11,6 +11,15 @@ defmodule Cadence.Management.Configuration.ChangeSetLanesTest do
   alias Cadence.Management.Configuration.{ChangeSetRow, ChangeSetStore, Kinds, Staging, Status}
   alias Cadence.Platform.Repo
 
+  defmodule MonitoringStubParticipant do
+    @behaviour Cadence.Management.Configuration.Contracts.ActivationParticipant
+
+    def key, do: :monitoring_stub
+
+    def config_kinds,
+      do: [{Cadence.Management.Configuration.ChangeSetLanesTest.MonitoringStubKind, :entity}]
+  end
+
   defmodule MonitoringStubKind do
     @moduledoc false
     def kind, do: "monitoring_lane_stub"
@@ -91,15 +100,18 @@ defmodule Cadence.Management.Configuration.ChangeSetLanesTest do
 
   describe "a staging request goes to one lane" do
     setup do
-      previous = Application.get_env(:cadence_management, :configuration_kinds, [])
+      previous = Application.get_env(:cadence_management, :activation_participants, [])
 
       Application.put_env(
         :cadence_management,
-        :configuration_kinds,
-        previous ++ [MonitoringStubKind]
+        :activation_participants,
+        previous ++ [MonitoringStubParticipant]
       )
 
-      on_exit(fn -> Application.put_env(:cadence_management, :configuration_kinds, previous) end)
+      on_exit(fn ->
+        Application.put_env(:cadence_management, :activation_participants, previous)
+      end)
+
       :ok
     end
 
