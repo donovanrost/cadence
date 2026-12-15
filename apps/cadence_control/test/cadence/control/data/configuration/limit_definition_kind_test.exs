@@ -21,15 +21,6 @@ defmodule Cadence.Data.Configuration.LimitDefinitionKindTest do
 
   setup do
     on_exit(with_approval_required(false))
-    kinds = Application.get_env(:cadence_management, :configuration_kinds, [])
-
-    Application.put_env(
-      :cadence_management,
-      :configuration_kinds,
-      Enum.uniq(kinds ++ [ConfigKind])
-    )
-
-    on_exit(fn -> Application.put_env(:cadence_management, :configuration_kinds, kinds) end)
 
     %{organization_id: org, mission_id: mission} = configuration_mission("limits")
     ctx = %{org: org, mission: mission, alice: member_scope(org, :member, "Alice")}

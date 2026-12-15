@@ -32,6 +32,7 @@
   "Control.MissionProviders" => {:ground_network, :orchestration},
   "Control.Missions" => {:mission_runtime, :orchestration},
   "Control.ModelPromotion" => {:models, :orchestration},
+  "Control.Monitoring" => {:telemetry, :orchestration},
   "Control.PassPrediction" => {:ground_network, :orchestration},
   "Control.PassResultsCloseOut" => {:contacts, :orchestration},
   "Control.PlatformBindings" => {:data_connections, :orchestration},
@@ -78,6 +79,7 @@
   "Data.UplinkSessions" => {:mission_runtime, :runtime},
   "Management.Accountability" => {:platform, :authoring},
   "Management.ActivationLocks" => {:fleet, :authoring},
+  "Management.ActivationParticipants" => {:fleet, :authoring},
   "Management.ActivationPolicy" => {:fleet, :authoring},
   "Management.Activations" => {:fleet, :authoring},
   "Management.ApplicationInputs" => {:fleet, :authoring},
@@ -353,5 +355,5 @@
   "Reads.WatermarkEvents" => {:data_connections, :read},
   "Reads.WindowCursor" => {:contacts, :read},
   "Reads.WindowMoveEvents" => {:contacts, :read},
-  "Reads.WithdrawnApprovalAttention" => {:attention, :read},
+  "Reads.WithdrawnApprovalAttention" => {:attention, :read}
 }

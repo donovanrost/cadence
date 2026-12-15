@@ -109,7 +109,7 @@ defmodule Cadence.Management.Configuration.Rollback do
   # refuse staging, and reverting the source reverts them.
   @derived ~w(spacecraft_routes)
 
-  # Dependency order (parents first). The `configuration_kinds` registry isn't one.
+  # Dependency order (parents first). The kinds registry isn't one.
   @dependency ~w(ground_station transport spacecraft_profile spacecraft spacecraft_override)
 
   # Creates parents-first, then updates parents-first, then deletes children-first: a re-created

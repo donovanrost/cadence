@@ -3,10 +3,9 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility do
   Derived check (L22): HOLDs when a change set turns a spacecraft's commanding or telemetry
   switch. Sentences are ux's (U40):
 
-  - `commanding_command_in_flight` (blocking): a command is being sent to a spacecraft whose
-    commanding the set turns off. Abort it or wait for it to finish.
-  - `commanding_disabled_cancels_commands` (acknowledge): commands waiting to be sent to it are
-    canceled when the set applies (`commanding_disabled`).
+  - `commanding_command_in_flight` (blocking) and `commanding_disabled_cancels_commands`
+    (acknowledge): commanding's HOLDs for a spacecraft whose commanding the set turns off. They
+    come from the activation participants (`Participants.assess/3`), ahead of the telemetry ones.
   - `telemetry_disabled` (acknowledge): after the apply its telemetry isn't decoded.
   - `telemetry_packet_inputs_required` (blocking): telemetry turned on for a spacecraft whose
     configuration names no packets to decode.
@@ -19,6 +18,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
   alias Cadence.Management.Applications.Registry
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.ConfigurationSettings
@@ -62,7 +63,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility do
            Application.get_env(:cadence_management, :configuration_generation) do
       impact = builder.switch_impact(organization_id, mission_id, touched)
 
-      Enum.flat_map(impact.commanding_off, &commanding_items/1) ++
+      participant_items(organization_id, mission_id, impact.delta) ++
         Enum.map(impact.telemetry_off, &telemetry_off_item/1) ++
         Enum.map(impact.missing_inputs, &missing_inputs_item/1) ++
         not_installed_items(impact.not_installed)
@@ -71,30 +72,10 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility do
     end
   end
 
-  defp commanding_items(%{id: id, name: name, waiting: waiting, in_flight: in_flight}) do
-    sending =
-      for request <- in_flight do
-        item(:commanding_command_in_flight, id, true, %{
-          requests: [request],
-          sentence:
-            "Commanding can't be turned off for #{name} while “#{request.command_name}” is " <>
-              "being sent to it. Abort that request or wait for it to finish."
-        })
-      end
-
-    canceled =
-      if waiting == [],
-        do: [],
-        else: [
-          item(:commanding_disabled_cancels_commands, id, false, %{
-            requests: waiting,
-            sentence:
-              "Turning commanding off cancels #{commands(length(waiting))} to be sent to " <>
-                "#{name} when this is applied."
-          })
-        ]
-
-    sending ++ canceled
+  defp participant_items(organization_id, mission_id, delta) do
+    organization_id
+    |> ActivationParticipants.assess(mission_id, FleetDelta.only(delta, [:commanding_off]))
+    |> Map.fetch!(:holds)
   end
 
   defp telemetry_off_item(%{id: id, name: name}),
@@ -142,9 +123,6 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility do
       {:error, _reason} -> nil
     end
   end
-
-  defp commands(1), do: "1 command waiting"
-  defp commands(n), do: "#{n} commands waiting"
 
   defp item(reason, spacecraft_id, blocking, extra) do
     Map.merge(

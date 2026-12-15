@@ -49,20 +49,11 @@ defmodule Cadence.Management.Configuration.ApidGenerationTest do
   setup do
     # The APID HOLDs and reader are configured in config.exs after the 11-14 freeze; until then
     # the test registers them.
-    kinds = Application.get_env(:cadence_management, :configuration_kinds)
     apids = Application.get_env(:cadence_management, :catalog_apids)
-
-    Application.put_env(
-      :cadence_management,
-      :configuration_kinds,
-      Enum.uniq(kinds ++ [Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility])
-    )
 
     Application.put_env(:cadence_management, :catalog_apids, Cadence.Management.CatalogApids)
 
     on_exit(fn ->
-      Application.put_env(:cadence_management, :configuration_kinds, kinds)
-
       if apids,
         do: Application.put_env(:cadence_management, :catalog_apids, apids),
         else: Application.delete_env(:cadence_management, :catalog_apids)
