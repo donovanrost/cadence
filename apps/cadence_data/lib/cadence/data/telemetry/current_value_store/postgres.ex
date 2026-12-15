@@ -7,8 +7,8 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore.Postgres do
 
   import Ecto.Query
 
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
-  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.SelectionPolicy
   alias Cadence.Data.Telemetry.Contracts.SourceFilters
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow

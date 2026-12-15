@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.Storage.WatermarkCoalescer do
+defmodule Cadence.Data.SourceWatermarks.WatermarkCoalescer do
   @moduledoc """
   Coalesces source-watermark observations in memory and writes them in bulk.
 

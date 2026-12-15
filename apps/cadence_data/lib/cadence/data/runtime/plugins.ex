@@ -34,6 +34,41 @@ defmodule Cadence.Data.Runtime.Plugins do
     end)
   end
 
+  @doc """
+  Every plug-in's composed policy, in plug-in order: `compose/2` of each (an empty map for one
+  that has none).
+  """
+  @spec compose_all(keyword(), map()) :: [{module(), map()}]
+  def compose_all(opts, shared) when is_list(opts) and is_map(shared) do
+    Enum.map(all(), fn plugin ->
+      if function_exported?(plugin, :compose, 2),
+        do: {plugin, plugin.compose(opts, shared)},
+        else: {plugin, %{}}
+    end)
+  end
+
+  @doc "The output sink modules of every plug-in, in plug-in order."
+  @spec sinks() :: [module()]
+  def sinks, do: Enum.flat_map(all(), &optional(&1, :output_sinks, []))
+
+  @doc "The children the plug-ins contribute to one group, in plug-in order."
+  @spec children(Cadence.Data.Runtime.Contracts.Plugin.group(), [{module(), map()}]) :: [term()]
+  def children(group, plugins) when is_list(plugins) do
+    plugins
+    |> Enum.flat_map(fn {plugin, policy} ->
+      if function_exported?(plugin, :children, 2), do: plugin.children(group, policy), else: []
+    end)
+    |> Enum.reject(&is_nil/1)
+  end
+
+  @doc "The retention rules of every plug-in, in plug-in order."
+  @spec retention_rules() :: [module()]
+  def retention_rules, do: Enum.flat_map(all(), &optional(&1, :retention_rules, []))
+
+  defp optional(plugin, function, default) do
+    if function_exported?(plugin, function, 0), do: apply(plugin, function, []), else: default
+  end
+
   defp provided_families(plugin) do
     if function_exported?(plugin, :families, 0), do: plugin.families(), else: %{}
   end

@@ -45,7 +45,7 @@ defmodule Cadence.Data.Replay do
 
   alias Cadence.Data.MissionGenerations, as: RuntimeMissions
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
 
   @doc "One replay run by id."
   @spec fetch_run(binary()) :: {:ok, Run.t()} | {:error, term()}

@@ -19,7 +19,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspection do
 
   alias Cadence.Management.Dashboards.Contracts.DataContext
 
-  alias Cadence.Data.Telemetry.Contracts.{PhysicalSampleQuery, Sample}
+  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
 
   alias Cadence.Reads.Dashboards.SourceRegistry.{
     AdapterOptions,

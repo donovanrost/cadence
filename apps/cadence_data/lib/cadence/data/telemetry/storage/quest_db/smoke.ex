@@ -3,7 +3,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.Smoke do
   End-to-end smoke check for Cadence-managed QuestDB telemetry storage.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
 
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,

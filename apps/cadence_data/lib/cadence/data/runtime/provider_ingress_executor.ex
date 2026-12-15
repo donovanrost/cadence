@@ -12,13 +12,12 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
   alias Cadence.Platform.SnapshotCall
 
+  alias Cadence.Data.Ingress.Profiler, as: TelemetryProfiler
   alias Cadence.Data.IngressJournal.IngestTelemetry
   alias Cadence.Data.Runtime, as: RuntimeBoundary
   alias Cadence.Data.Runtime.{IngressEvidence, IngressPersistenceProjector, ProcessedIngressBatch}
   alias Cadence.Data.Runtime.ProviderIngressExecutor.Instrumentation
-  alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
-  alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
+  alias Cadence.Data.Runtime.Sinks
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability
   alias Cadence.Platform.Observability.Contracts.AsyncContext
@@ -37,8 +36,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
           realized_contact_id: binary(),
           path_id: binary(),
           provider_binding_id: binary(),
-          current_value_store_policy: CurrentValueStore.policy(),
-          telemetry_storage_policy: TelemetryStorage.policy(),
+          persistence_policy: RuntimePersistence.policy(),
           persistence_projector_name: GenServer.server(),
           persistence_projector_pid: pid() | nil,
           persistence_projector_monitor_ref: reference() | nil,
@@ -163,14 +161,8 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
     {:ok,
      %{
        organization_id: Keyword.get(opts, :organization_id),
-       telemetry_storage_policy:
-         Keyword.get_lazy(opts, :telemetry_storage_policy, &TelemetryStorage.configured_policy/0),
-       current_value_store_policy:
-         Keyword.get_lazy(
-           opts,
-           :current_value_store_policy,
-           &CurrentValueStore.configured_policy/0
-         ),
+       persistence_policy:
+         Keyword.get_lazy(opts, :persistence_policy, &RuntimePersistence.configured_policy/0),
        profiler: Keyword.get(opts, :profiler, TelemetryProfiler),
        mission_id: Keyword.fetch!(opts, :mission_id),
        realized_contact_id: Keyword.fetch!(opts, :realized_contact_id),
@@ -929,14 +921,17 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
     [processing_result | Map.get(processing_result, :relayed_results, [])]
     |> Enum.reduce_while({:ok, 0}, fn result, {:ok, count} ->
       with {:ok, telemetry_samples} <-
-             extract_telemetry_samples(resolved_raw_evidence.mission_id, result),
+             extract_telemetry_samples(
+               resolved_raw_evidence.mission_id,
+               result,
+               state.persistence_policy.sinks
+             ),
            :ok <-
              maybe_record_current_values(
                resolved_raw_evidence,
                telemetry_samples,
                state.organization_id,
-               state.current_value_store_policy,
-               state.telemetry_storage_policy
+               state.persistence_policy.sinks
              ) do
         {:cont, {:ok, count + length(telemetry_samples)}}
       else
@@ -945,26 +940,20 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
     end)
   end
 
-  defp extract_telemetry_samples(mission_id, processing_result) do
+  defp extract_telemetry_samples(mission_id, processing_result, sinks) do
     TelemetryProfiler.with_runtime_component(
       mission_id,
       :telemetry_sample_extraction,
       fn ->
         Instrumentation.trace_stage(
           "cadence.telemetry.ingress.extract_samples",
-          fn -> RuntimePersistence.telemetry_samples(processing_result.outputs) end
+          fn -> RuntimePersistence.telemetry_samples(sinks, processing_result.outputs) end
         )
       end
     )
   end
 
-  defp maybe_record_current_values(
-         %RawEvidence{},
-         telemetry_samples,
-         _organization_id,
-         _current_value_store_policy,
-         _telemetry_storage_policy
-       )
+  defp maybe_record_current_values(%RawEvidence{}, telemetry_samples, _organization_id, _sinks)
        when telemetry_samples == [],
        do: :ok
 
@@ -972,16 +961,14 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
          %RawEvidence{} = resolved_raw_evidence,
          telemetry_samples,
          organization_id,
-         current_value_store_policy,
-         telemetry_storage_policy
+         sinks
        ) do
-    if CurrentValueStore.hot_path_safe?(current_value_store_policy) do
+    if Sinks.hot_path?(sinks) do
       record_hot_path_current_values(
         resolved_raw_evidence,
         telemetry_samples,
         organization_id,
-        current_value_store_policy,
-        telemetry_storage_policy
+        sinks
       )
     else
       :ok
@@ -992,54 +979,21 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
          %RawEvidence{} = resolved_raw_evidence,
          telemetry_samples,
          organization_id,
-         current_value_store_policy,
-         telemetry_storage_policy
+         sinks
        ) do
     TelemetryProfiler.with_runtime_component(
       resolved_raw_evidence.mission_id,
       :current_value_record,
       fn ->
         Instrumentation.trace_stage("cadence.telemetry.ingress.record_current_values", fn ->
-          resolved_raw_evidence
-          |> enriched_current_samples(
-            telemetry_samples,
-            organization_id,
-            telemetry_storage_policy
+          Sinks.record_hot_path(
+            sinks,
+            %{raw_evidence: resolved_raw_evidence, organization_id: organization_id},
+            telemetry_samples
           )
-          |> record_enriched_current_values(current_value_store_policy)
         end)
       end
     )
-  end
-
-  defp enriched_current_samples(
-         %RawEvidence{} = resolved_raw_evidence,
-         telemetry_samples,
-         organization_id,
-         telemetry_storage_policy
-       ) do
-    TelemetryStorage.enrich_samples(
-      telemetry_storage_policy,
-      telemetry_samples,
-      current_value_storage_opts(resolved_raw_evidence, organization_id)
-    )
-  end
-
-  defp record_enriched_current_values({:ok, enriched_samples}, current_value_store_policy) do
-    CurrentValueStore.record_samples(current_value_store_policy, enriched_samples)
-  end
-
-  defp record_enriched_current_values({:error, reason}, _current_value_store_policy),
-    do: {:error, reason}
-
-  defp current_value_storage_opts(%RawEvidence{} = resolved_raw_evidence, organization_id) do
-    [
-      organization_id: organization_id,
-      source_endpoint_id:
-        resolved_raw_evidence.source_endpoint_ref || resolved_raw_evidence.source_ref,
-      recorded_at: resolved_raw_evidence.receipt_time
-    ]
-    |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
   end
 
   defp elapsed_us(started_at) do

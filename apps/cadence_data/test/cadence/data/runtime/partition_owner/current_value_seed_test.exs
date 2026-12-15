@@ -7,10 +7,11 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeedTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed
-  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
+  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
 
   @mission "mission-seed-start"
@@ -79,7 +80,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeedTest do
       persist_runtime_records?: true,
       partition_key: PartitionKey.new(%{affinity: :source_endpoint, value: "station-1"}),
       active_activation: %{organization_id: @org},
-      persistence_policy: %{telemetry_storage: c.storage}
+      persistence_policy: %{sinks: [{TelemetrySink, c.storage}]}
     }
   end
 
@@ -183,7 +184,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeedTest do
 
     assert :ok =
              CurrentValueSeed.start(
-               %{state(c) | persistence_policy: %{telemetry_storage: postgres}},
+               %{state(c) | persistence_policy: %{sinks: [{TelemetrySink, postgres}]}},
                history_store_policy: history(exec),
                spread_ms: 0,
                notify: self()

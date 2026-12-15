@@ -10,7 +10,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.FrameBuilder do
     TelemetryActions
   }
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext
 
   @spec latest(

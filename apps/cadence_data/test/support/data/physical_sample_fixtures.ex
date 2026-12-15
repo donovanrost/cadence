@@ -1,7 +1,8 @@
 defmodule Cadence.TestSupport.PhysicalSampleFixtures do
   @moduledoc false
 
-  alias Cadence.Data.Telemetry.Contracts.{PhysicalSampleQuery, Sample}
+  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.Telemetry.Storage.QuestDB.PhysicalSampleReader
 
   def attrs(overrides \\ %{}) do

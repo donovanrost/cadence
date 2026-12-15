@@ -18,7 +18,7 @@ defmodule Cadence.Data.SourceWatermarks do
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Data.SourceState.Contracts.Facts
-  alias Cadence.Data.SourceWatermarks.{EventRow, StatusRow}
+  alias Cadence.Data.SourceWatermarks.{EventRow, StatusRow, WatermarkCoalescer}
   alias Cadence.Platform.Repo
 
   @type record_result ::
@@ -173,6 +173,26 @@ defmodule Cadence.Data.SourceWatermarks do
       row -> {:ok, StatusRow.to_domain(row)}
     end
   end
+
+  @doc """
+  Merges observed attributes into the coalescer's pending window (#690): in memory, written in
+  bulk later, so there is no database work here and no row shared between paths.
+  """
+  @spec observe_many([map()], keyword()) :: :ok
+  def observe_many(attributes, opts) when is_list(attributes) and is_list(opts) do
+    Enum.each(attributes, &WatermarkCoalescer.observe(&1, opts))
+  end
+
+  @doc """
+  Writes the pending source-watermark window of a mission (the end-of-pass flush of #690): the
+  entry point for callers outside Data, so the coalescer's own module stays internal.
+  """
+  @spec flush_mission(binary() | nil) :: :ok | {:error, term()}
+  def flush_mission(mission_id), do: WatermarkCoalescer.flush_mission(mission_id)
+
+  @doc "Writes the pending source-watermark window of one status row."
+  @spec flush_key(binary()) :: :ok | {:error, term()}
+  def flush_key(source_watermark_key), do: WatermarkCoalescer.flush_key(source_watermark_key)
 
   @spec enabled?(keyword()) :: boolean()
   def enabled?(opts \\ []) when is_list(opts) do

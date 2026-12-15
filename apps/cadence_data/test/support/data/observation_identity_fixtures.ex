@@ -4,7 +4,7 @@ defmodule Cadence.TestSupport.ObservationIdentityFixtures do
   (the first-seen rule, 11-17).
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
 
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow

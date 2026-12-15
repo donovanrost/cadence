@@ -7,11 +7,11 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Runtime, as: ContactsRuntime
+  alias Cadence.Data.Ingress.Profiler
   alias Cadence.Data.MissionGenerations
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Telemetry.Profiler
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.SourceEndpoints

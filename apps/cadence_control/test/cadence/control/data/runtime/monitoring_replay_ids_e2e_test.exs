@@ -35,6 +35,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Data.ProcessNamespace
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
 
   alias Cadence.Data.Runtime.{
     MissionAdmission,
@@ -439,10 +440,16 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
     {:ok, spec} = MissionCoordinator.active_spec(mission)
     configured = Persistence.configured_policy()
 
-    policy = %{
-      configured
-      | telemetry_storage: %{configured.telemetry_storage | current_value_store_policy: cache}
-    }
+    sinks =
+      Enum.map(configured.sinks, fn
+        {TelemetrySink, storage} ->
+          {TelemetrySink, %{storage | current_value_store_policy: cache}}
+
+        other ->
+          other
+      end)
+
+    policy = %{configured | sinks: sinks}
 
     capture_log(fn ->
       {:ok, owner} =

@@ -3,8 +3,8 @@ defmodule Cadence.Data.IngressJournal.IngestTelemetryTest do
 
   alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.IngressJournal.IngestTelemetry
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Runtime.IngressJournalConsumer
-  alias Cadence.Data.Telemetry.Contracts.Sample
 
   test "counts a processing result's frames, packets and samples (not other outputs)" do
     result = %{

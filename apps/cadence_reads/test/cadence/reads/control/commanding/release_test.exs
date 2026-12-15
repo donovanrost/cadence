@@ -41,9 +41,9 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
 
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
-  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft

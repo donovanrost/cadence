@@ -12,11 +12,10 @@ defmodule Cadence.Data.Runtime.Persistence do
     DownlinkObservation
   }
 
+  alias Cadence.Data.Composition
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
-  alias Cadence.Data.Semantics.AlarmRules
-  alias Cadence.Data.Semantics.Observations
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.EventBus
@@ -38,13 +37,13 @@ defmodule Cadence.Data.Runtime.Persistence do
 
   alias Cadence.Data.Runtime.{DownlinkRecords, ManagedRecords, TransportRecords}
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
-  alias Cadence.Data.Telemetry.Storage
+  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Runtime.Sinks
 
   @type policy :: %{
           required(:ingress_archive) => IngressArchive.policy(),
           required(:record_archive) => RecordArchive.policy(),
-          required(:telemetry_storage) => Storage.policy(),
+          required(:sinks) => Sinks.t(),
           required(:event_bus) => EventBus.server()
         }
 
@@ -96,7 +95,8 @@ defmodule Cadence.Data.Runtime.Persistence do
   @spec persist_processing_results(policy(), [map()], keyword()) :: :ok | {:error, term()}
   def persist_processing_results(%{} = policy, processing_results, opts)
       when is_list(processing_results) and is_list(opts) do
-    with {:ok, prepared_results} <- prepare_processing_results(processing_results) do
+    with {:ok, prepared_results} <-
+           prepare_processing_results(policy.sinks, processing_results) do
       persist_prepared_processing_results(policy, prepared_results, opts,
         archive_raw_evidence?: true
       )
@@ -117,16 +117,21 @@ defmodule Cadence.Data.Runtime.Persistence do
           :ok | {:error, term()}
   def persist_semantic_processing_results(%{} = policy, processing_results, opts)
       when is_list(processing_results) and is_list(opts) do
-    with {:ok, prepared_results} <- prepare_processing_results(processing_results) do
+    with {:ok, prepared_results} <-
+           prepare_processing_results(policy.sinks, processing_results) do
       persist_prepared_processing_results(policy, prepared_results, opts,
         archive_raw_evidence?: false
       )
     end
   end
 
-  @spec telemetry_samples([term()]) :: {:ok, [Sample.t()]} | {:error, term()}
-  def telemetry_samples(outputs) when is_list(outputs) do
-    validate_outputs(outputs)
+  @doc """
+  The outputs every sink of the policy consumes, or `{:unsupported_output, output}` for the first
+  one no sink accepts: checked before anything is written.
+  """
+  @spec telemetry_samples(Sinks.t(), [term()]) :: {:ok, [Sample.t()]} | {:error, term()}
+  def telemetry_samples(sinks, outputs) when is_list(sinks) and is_list(outputs) do
+    validate_outputs(sinks, outputs)
   end
 
   @spec persist_semantic_timer_result(MissionRuntimeSpec.t(), Result.t(), [Sample.t()], keyword()) ::
@@ -174,15 +179,17 @@ defmodule Cadence.Data.Runtime.Persistence do
       telemetry_samples: samples,
       semantic_result: result,
       observation_context: MissionRuntimeSpec.observation_context(runtime_spec),
-      alarm_rules: AlarmRules.for_result(runtime_spec.runtime_plans, result),
       # The timer streams' ordinals (DECISIONS #99), resolved by the partition owner.
       effect_ordinals: Keyword.get(opts, :effect_ordinals, %{})
     }
 
-    case Storage.persist_prepared_results(policy.telemetry_storage, [prepared], recorded_at: at) do
-      :ok -> Observations.persist_many([prepared])
-      {:error, reason} -> {:error, reason}
-    end
+    prepared =
+      Map.merge(
+        prepared,
+        Sinks.annotate_all(policy.sinks, %{plans: runtime_spec.runtime_plans, result: result})
+      )
+
+    Sinks.persist_all(policy.sinks, [prepared], recorded_at: at, event_bus: policy.event_bus)
   end
 
   @spec persist_managed_runtime_records(
@@ -341,17 +348,15 @@ defmodule Cadence.Data.Runtime.Persistence do
     end
   end
 
-  defp validate_outputs(outputs) when is_list(outputs) do
+  defp validate_outputs(sinks, outputs) when is_list(outputs) do
     outputs
-    |> Enum.reduce_while({:ok, []}, fn
-      %Sample{} = sample, {:ok, acc} ->
-        {:cont, {:ok, [sample | acc]}}
-
-      output, _acc ->
-        {:halt, {:error, {:unsupported_output, output}}}
+    |> Enum.reduce_while({:ok, []}, fn output, {:ok, acc} ->
+      if Sinks.accepts?(sinks, output),
+        do: {:cont, {:ok, [output | acc]}},
+        else: {:halt, {:error, {:unsupported_output, output}}}
     end)
     |> case do
-      {:ok, samples} -> {:ok, Enum.reverse(samples)}
+      {:ok, outputs} -> {:ok, Enum.reverse(outputs)}
       {:error, reason} -> {:error, reason}
     end
   end
@@ -405,29 +410,21 @@ defmodule Cadence.Data.Runtime.Persistence do
   end
 
   @doc false
-  @spec policy(IngressArchive.policy(), RecordArchive.policy(), Storage.policy(), keyword()) ::
+  @spec policy(IngressArchive.policy(), RecordArchive.policy(), Sinks.t(), keyword()) ::
           policy()
-  def policy(%{} = ingress_archive, %{} = record_archive, %{} = telemetry_storage, opts \\ [])
-      when is_list(opts) do
-    event_bus = Keyword.get(opts, :event_bus, Map.get(telemetry_storage, :event_bus, EventBus))
-
+  def policy(%{} = ingress_archive, %{} = record_archive, sinks, opts \\ [])
+      when is_list(sinks) and is_list(opts) do
     %{
       ingress_archive: ingress_archive,
       record_archive: record_archive,
-      telemetry_storage: Map.put(telemetry_storage, :event_bus, event_bus),
-      event_bus: event_bus
+      sinks: sinks,
+      event_bus: Keyword.get(opts, :event_bus, EventBus)
     }
   end
 
   @doc false
   @spec configured_policy() :: policy()
-  def configured_policy do
-    policy(
-      IngressArchive.configured_policy(),
-      RecordArchive.configured_policy(),
-      Storage.configured_policy()
-    )
-  end
+  def configured_policy, do: Composition.from_application().runtime_persistence_policy
 
   defp add_prepared_processing_result_inserts(policy, %Multi{} = multi, prepared_results)
        when is_list(prepared_results) do
@@ -470,8 +467,12 @@ defmodule Cadence.Data.Runtime.Persistence do
              archive_records_batch(prepared_results)
            ),
          :ok <- flush_archives(RecordArchive, policy.record_archive, prepared_results),
-         :ok <- Storage.persist_prepared_results(policy.telemetry_storage, prepared_results, opts),
-         :ok <- Observations.persist_many(prepared_results) do
+         :ok <-
+           Sinks.persist_all(
+             policy.sinks,
+             prepared_results,
+             Keyword.put(opts, :event_bus, policy.event_bus)
+           ) do
       publish_processing_results(policy.event_bus, prepared_results)
     end
   end
@@ -512,7 +513,7 @@ defmodule Cadence.Data.Runtime.Persistence do
     end)
   end
 
-  defp prepare_processing_results(processing_results) do
+  defp prepare_processing_results(sinks, processing_results) do
     processing_results
     |> expand_relayed_results()
     |> Enum.reduce_while({:ok, []}, fn
@@ -526,7 +527,7 @@ defmodule Cadence.Data.Runtime.Persistence do
       {:ok, acc}
       when is_list(packet_records) and is_list(transfer_frame_records) and
              is_list(protocol_anomalies) and is_list(outputs) ->
-        case telemetry_samples(outputs) do
+        case telemetry_samples(sinks, outputs) do
           {:ok, telemetry_samples} ->
             {:cont,
              {:ok,

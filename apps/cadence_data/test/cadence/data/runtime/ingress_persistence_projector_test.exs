@@ -2,8 +2,8 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjectorTest do
   use Cadence.UnitCase, async: false
 
   alias Cadence.ControllableRuntimePersistence
+  alias Cadence.Data.Ingress.Profiler
   alias Cadence.Data.Runtime.{IngressPersistenceProjector, ProcessedIngressBatch}
-  alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
@@ -310,8 +310,7 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjectorTest do
         path_id: "path-ingress-projector",
         provider_binding_id: "provider-ingress-projector",
         profiler: :disabled,
-        persistence_policy: policies.persistence,
-        current_value_store_policy: policies.current_value_store
+        persistence_policy: policies.persistence
       ],
       opts
     )

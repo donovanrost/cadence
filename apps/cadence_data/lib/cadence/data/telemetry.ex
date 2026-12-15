@@ -4,14 +4,15 @@ defmodule Cadence.Data.Telemetry do
   observation writer that persists them, plus the QuestDB schema they sit on.
 
   Keyed reads over these stores are `Cadence.Data.TelemetryQuery`. This module holds what is not a
-  read: replacing the current values a projection computed, flushing source watermarks, the runtime
-  health snapshot, store policies, and the QuestDB schema and SQL entry points control provisions
+  read: replacing the current values a projection computed, the runtime health snapshot, store policies, and the QuestDB schema and SQL entry points control provisions
   and probes with. The value types (`Sample`, the facts, selection helpers) are
   `Cadence.Data.Telemetry.Contracts.*`.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Composition
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, RuntimeHealth, Storage}
+  alias Cadence.Data.Telemetry.Runtime.Plugin
   alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator}
 
   @type current_value_store_policy :: CurrentValueStore.policy()
@@ -31,12 +32,20 @@ defmodule Cadence.Data.Telemetry do
   def replace_current_values_for_scope(mission_id, samples, opts),
     do: CurrentValueStore.replace_values_for_scope(mission_id, samples, opts)
 
-  @doc "Flushes one source's pending watermark."
-  def flush_source_watermark(source_watermark_key),
-    do: Storage.flush_source_watermark(source_watermark_key)
+  @doc """
+  The telemetry policies a Data composition captured, as the options a Reads composition takes
+  (`:current_value_store_policy`, `:telemetry_storage_policy`, `:history_store_policy`).
+  """
+  @spec composed_policies(Composition.t()) :: keyword()
+  def composed_policies(%Composition{} = composition) do
+    policy = Composition.plugin_policy(composition, Plugin)
 
-  @doc "Flushes the pending source watermarks of a mission."
-  def flush_source_watermarks(mission_id), do: Storage.flush_source_watermarks(mission_id)
+    [
+      current_value_store_policy: policy.current_value_store_policy,
+      telemetry_storage_policy: policy.telemetry_storage_policy,
+      history_store_policy: policy.history_store_policy
+    ]
+  end
 
   @doc "The telemetry runtime health snapshot."
   def runtime_health_snapshot, do: RuntimeHealth.snapshot()

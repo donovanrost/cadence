@@ -10,9 +10,9 @@ defmodule Cadence.Reads.PointConditionsScaleTest do
 
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Store.LatestStateRow
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
-  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.Management.Spacecraft

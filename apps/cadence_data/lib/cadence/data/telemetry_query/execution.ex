@@ -4,7 +4,7 @@ defmodule Cadence.Data.TelemetryQuery.Execution do
   # for latest and history one batch read of the observation identity states on the samples.
   # Reads wraps every call in its own timeout and circuit breaker; nothing here spawns a process.
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore}
   alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Result, Target}

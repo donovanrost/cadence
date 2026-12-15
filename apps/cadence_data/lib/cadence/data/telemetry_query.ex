@@ -21,8 +21,8 @@ defmodule Cadence.Data.TelemetryQuery do
   and `Result` do not change.
   """
 
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
-  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, PointLatest, SampleRecords}
   alias Cadence.Data.Telemetry.{SpacecraftReceipts, Storage}
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates

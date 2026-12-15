@@ -1,7 +1,8 @@
 defmodule Cadence.Data.Telemetry.Contracts.SourceFiltersTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Telemetry.Contracts.{Sample, SourceFilters}
+  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.SourceFilters
 
   test "normalizes singular and plural source endpoint filters" do
     assert %{source_endpoint_ids: ["endpoint-a"]} =

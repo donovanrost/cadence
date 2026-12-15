@@ -140,8 +140,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutorTest do
            path_id: "path-ingress-executor",
            provider_binding_id: "provider-ingress-executor",
            persistence_projector_name: :missing_projector,
-           current_value_store_policy: policies.current_value_store,
-           telemetry_storage_policy: policies.telemetry_storage
+           persistence_policy: policies.persistence
          ],
          opts
        )}
@@ -158,8 +157,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutorTest do
        realized_contact_id: "contact-ingress-projector",
        path_id: "path-ingress-projector",
        provider_binding_id: "provider-ingress-projector",
-       persistence_policy: policies.persistence,
-       current_value_store_policy: policies.current_value_store}
+       persistence_policy: policies.persistence}
     )
   end
 

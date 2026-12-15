@@ -17,6 +17,7 @@ defmodule Cadence.RootComposition do
 
   alias Cadence.Control.Composition, as: ControlComposition
   alias Cadence.Data.Composition, as: DataComposition
+  alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.Platform.Composition, as: PlatformComposition
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Reads.Composition, as: ReadsComposition
@@ -87,11 +88,7 @@ defmodule Cadence.RootComposition do
     reads =
       builder.(
         ReadsComposition,
-        Keyword.merge(event_bus_opts,
-          current_value_store_policy: data.current_value_store_policy,
-          telemetry_storage_policy: data.telemetry_storage_policy,
-          history_store_policy: data.history_store_policy
-        )
+        Keyword.merge(event_bus_opts, DataTelemetry.composed_policies(data))
       )
 
     %__MODULE__{platform: platform, data: data, control: control, reads: reads}

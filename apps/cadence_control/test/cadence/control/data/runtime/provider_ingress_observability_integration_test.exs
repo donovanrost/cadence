@@ -63,8 +63,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressObservabilityIntegrationTest do
        realized_contact_id: "contact-provider-ingress-trace-" <> suffix,
        path_id: "path-provider-ingress-trace-" <> suffix,
        provider_binding_id: "provider-binding-ingress-trace-" <> suffix,
-       persistence_policy: policies.persistence,
-       current_value_store_policy: policies.current_value_store}
+       persistence_policy: policies.persistence}
     )
 
     start_supervised!(
@@ -75,8 +74,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressObservabilityIntegrationTest do
        path_id: "path-provider-ingress-trace-" <> suffix,
        provider_binding_id: "provider-binding-ingress-trace-" <> suffix,
        persistence_projector_name: projector_name,
-       current_value_store_policy: policies.current_value_store,
-       telemetry_storage_policy: policies.telemetry_storage}
+       persistence_policy: policies.persistence}
     )
 
     raw_evidence =

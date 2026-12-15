@@ -21,7 +21,7 @@ defmodule Cadence.Data.Replay.Store do
     ManagedTimerEvent
   }
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Platform.Repo
 
   @spec list_runs(binary(), binary(), keyword()) :: [Run.t()]

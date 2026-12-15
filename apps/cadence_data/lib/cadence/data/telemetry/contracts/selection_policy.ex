@@ -7,7 +7,7 @@ defmodule Cadence.Data.Telemetry.Contracts.SelectionPolicy do
   revisions, but callers must opt into that behavior explicitly.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
 
   @type view :: :canonical | :as_recorded | :all_revisions | :recomputed
   @type validity_state :: :canonical | :duplicate | :conflict | :superseded | :advisory

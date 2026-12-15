@@ -1,7 +1,8 @@
 defmodule Cadence.Data.Telemetry.Contracts.SelectionPolicyTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Telemetry.Contracts.{Sample, SelectionPolicy}
+  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.SelectionPolicy
 
   test "defaults operational reads to canonical samples" do
     assert SelectionPolicy.validity_state_filter([]) == :canonical

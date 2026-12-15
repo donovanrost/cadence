@@ -7,8 +7,8 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore.ETS do
 
   @behaviour Cadence.Data.Telemetry.CurrentValueStore
 
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.{LatestProjectionOrder, SelectionPolicy, SourceFilters}
-  alias Cadence.Data.Telemetry.Contracts.Sample
 
   @mission_scope_key "__mission__"
   @table_name :cadence_telemetry_current_values

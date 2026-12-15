@@ -8,7 +8,7 @@ defmodule Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery do
   this lookup into a latest/canonical/history read.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
 
   @identities [
     :organization_id,

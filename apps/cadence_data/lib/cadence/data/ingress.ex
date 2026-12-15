@@ -8,11 +8,11 @@ defmodule Cadence.Data.Ingress do
   plane.
   """
 
+  alias Cadence.Data.Ingress.Profiler, as: TelemetryProfiler
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.IngressBackpressureMonitor
   alias Cadence.Data.Runtime.IngressEvidence
   alias Cadence.Data.Runtime.Persistence
-  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Flight.Ingress.RawEvidence
 
   @doc """

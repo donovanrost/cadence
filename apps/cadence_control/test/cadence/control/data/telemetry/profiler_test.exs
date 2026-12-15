@@ -1,9 +1,9 @@
-defmodule Cadence.Data.Telemetry.ProfilerTest do
+defmodule Cadence.Data.Ingress.ProfilerTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Ingress, as: ControlIngress
-  alias Cadence.Data.Telemetry.Profiler
+  alias Cadence.Data.Ingress.Profiler
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint

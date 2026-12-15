@@ -23,7 +23,9 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed do
   require Logger
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.Sinks
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
+  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
 
   @default_spread_ms 2_000
 
@@ -59,7 +61,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed do
       match?(%{backend: HistoryStore.QuestDB}, history) and
       match?(
         %{current_value_store_policy: %{backend: CurrentValueStore.ETS}},
-        state.persistence_policy.telemetry_storage
+        Sinks.state(state.persistence_policy.sinks, TelemetrySink)
       )
   end
 
@@ -71,7 +73,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed do
       organization_id: state.active_activation.organization_id,
       source_endpoint_id: state.partition_key.value,
       partition_id: PartitionKey.identifier(state.partition_key),
-      storage_policy: state.persistence_policy.telemetry_storage,
+      storage_policy: Sinks.state(state.persistence_policy.sinks, TelemetrySink),
       history: history
     }
   end

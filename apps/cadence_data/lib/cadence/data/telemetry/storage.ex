@@ -19,11 +19,11 @@ defmodule Cadence.Data.Telemetry.Storage do
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,
     ObservationIdentityStates,
-    WatermarkCoalescer,
     WriteContext
   }
 
-  alias Cadence.Data.Telemetry.Contracts.{Facts, ObservationsCommitted, Sample}
+  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.{Facts, ObservationsCommitted}
   alias Cadence.Data.Telemetry.CurrentValueStore
 
   @default_realm :flight
@@ -84,18 +84,6 @@ defmodule Cadence.Data.Telemetry.Storage do
     end)
   end
 
-  @doc """
-  Writes the pending source-watermark window of a mission (the end-of-pass flush of #690): the
-  data plane's entry point for callers outside it, so the coalescer's own module stays internal.
-  """
-  @spec flush_source_watermarks(binary() | nil) :: :ok | {:error, term()}
-  def flush_source_watermarks(mission_id), do: WatermarkCoalescer.flush_mission(mission_id)
-
-  @doc "Writes the pending source-watermark window of one status row."
-  @spec flush_source_watermark(binary()) :: :ok | {:error, term()}
-  def flush_source_watermark(source_watermark_key),
-    do: WatermarkCoalescer.flush_key(source_watermark_key)
-
   @spec enrich_samples([Sample.t()], keyword()) :: {:ok, [Sample.t()]} | {:error, term()}
   def enrich_samples(samples, opts \\ []) when is_list(samples) and is_list(opts) do
     enrich_samples(configured_policy(), samples, opts)
@@ -127,20 +115,65 @@ defmodule Cadence.Data.Telemetry.Storage do
       when is_list(prepared_results) and is_list(opts) do
     opts = with_event_bus(opts, policy.event_bus)
 
-    with {:ok, envelopes} <- prepared_envelopes(policy, prepared_results, opts) do
-      persist_envelope_groups(policy, envelopes, opts)
+    with {:ok, persisted} <- write_prepared_results(policy, prepared_results, opts) do
+      finish_writes(policy, persisted, opts)
     end
   end
 
-  defp persist_envelope_groups(policy, envelopes, opts) do
+  @doc """
+  Writes the prepared results' observations (the history, the identity states, the current
+  values) and announces nothing: the runtime's output sink (`Telemetry.Runtime.OutputSink`)
+  persists with this and publishes after every sink has persisted. Returns what the later steps
+  need: the written envelopes by mission (`:observation_envelopes`) and the source-watermark
+  attributes (`:source_watermarks`).
+  """
+  @spec write_prepared_results(policy(), [map()], keyword()) ::
+          {:ok, %{observation_envelopes: [[ObservationEnvelope.t()]], source_watermarks: [map()]}}
+          | {:error, term()}
+  def write_prepared_results(%{} = policy, prepared_results, opts)
+      when is_list(prepared_results) and is_list(opts) do
+    opts = with_event_bus(opts, policy.event_bus)
+
+    with {:ok, envelopes} <- prepared_envelopes(policy, prepared_results, opts) do
+      write_envelope_groups(policy, envelopes, opts)
+    end
+  end
+
+  @doc "Announces the observations a `write_prepared_results/3` wrote (`ObservationsCommitted`)."
+  @spec publish_written(policy(), map(), keyword()) :: :ok
+  def publish_written(%{} = policy, %{observation_envelopes: groups}, opts) when is_list(opts) do
+    opts = with_event_bus(opts, policy.event_bus)
+    Enum.each(groups, &publish_observation_facts(policy, &1, opts))
+  end
+
+  # The whole write path for a caller with no sinks: write, merge the source watermarks, announce.
+  defp finish_writes(policy, %{source_watermarks: watermarks} = persisted, opts) do
+    SourceWatermarks.observe_many(watermarks, opts)
+    publish_written(policy, persisted, opts)
+  end
+
+  defp write_envelope_groups(policy, envelopes, opts) do
     envelopes
     |> Enum.group_by(& &1.mission_id)
-    |> Enum.reduce_while(:ok, fn {_mission_id, mission_envelopes}, :ok ->
-      case persist_envelopes_and_publish(policy, mission_envelopes, opts) do
-        :ok -> {:cont, :ok}
+    |> Enum.reduce_while({:ok, []}, fn {_mission_id, mission_envelopes}, {:ok, groups} ->
+      case persist_mission_envelopes(policy, mission_envelopes, opts) do
+        :ok -> {:cont, {:ok, [mission_envelopes | groups]}}
         {:error, reason} -> {:halt, {:error, reason}}
       end
     end)
+    |> case do
+      {:ok, groups} -> {:ok, written(Enum.reverse(groups), opts)}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp written(groups, opts) do
+    watermarks =
+      if SourceWatermarks.enabled?(opts),
+        do: Enum.flat_map(groups, &source_watermark_attributes/1),
+        else: []
+
+    %{observation_envelopes: groups, source_watermarks: watermarks}
   end
 
   defp prepared_envelopes(policy, prepared_results, opts) do
@@ -282,14 +315,9 @@ defmodule Cadence.Data.Telemetry.Storage do
 
   defp persist_mission_samples(policy, [%Sample{} | _rest] = samples, opts) do
     with {:ok, context} <- write_context(policy, List.first(samples), opts),
-         {:ok, envelopes} <- ObservationEnvelope.batch_from_samples(context, samples, opts) do
-      persist_envelopes_and_publish(policy, envelopes, opts)
-    end
-  end
-
-  defp persist_envelopes_and_publish(policy, envelopes, opts) do
-    with :ok <- persist_mission_envelopes(policy, envelopes, opts) do
-      publish_observation_facts(policy, envelopes, opts)
+         {:ok, envelopes} <- ObservationEnvelope.batch_from_samples(context, samples, opts),
+         {:ok, persisted} <- write_envelope_groups(policy, envelopes, opts) do
+      finish_writes(policy, persisted, opts)
     end
   end
 
@@ -301,9 +329,8 @@ defmodule Cadence.Data.Telemetry.Storage do
   end
 
   defp persist_mission_envelope_projections(policy, envelopes, opts) do
-    with :ok <- ObservationIdentityStates.record_envelopes(envelopes, opts),
-         :ok <- record_current_values(policy, envelopes, opts) do
-      record_data_source_watermarks(envelopes, opts)
+    with :ok <- ObservationIdentityStates.record_envelopes(envelopes, opts) do
+      record_current_values(policy, envelopes, opts)
     end
   end
 
@@ -327,24 +354,11 @@ defmodule Cadence.Data.Telemetry.Storage do
     end
   end
 
-  defp record_data_source_watermarks([], _opts), do: :ok
-
-  defp record_data_source_watermarks(envelopes, opts) do
-    if SourceWatermarks.enabled?(opts) do
-      record_data_source_watermark_groups(envelopes, opts)
-    else
-      :ok
-    end
-  end
-
-  defp record_data_source_watermark_groups(envelopes, opts) do
-    attributes =
-      envelopes
-      |> Enum.group_by(&source_watermark_group_key/1)
-      |> Enum.map(fn {_group_key, group} -> source_watermark_attrs(group) end)
-
-    # Merged in memory and written in bulk (#690): no database work, and no row shared by paths.
-    Enum.each(attributes, &WatermarkCoalescer.observe(&1, opts))
+  # Merged in memory and written in bulk (#690) by the watermark sink: nothing is written here.
+  defp source_watermark_attributes(envelopes) do
+    envelopes
+    |> Enum.group_by(&source_watermark_group_key/1)
+    |> Enum.map(fn {_group_key, group} -> source_watermark_attrs(group) end)
   end
 
   defp write_context(policy, %Sample{mission_id: mission_id}, opts) do

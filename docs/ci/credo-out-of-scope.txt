@@ -20,7 +20,7 @@ Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:166 | Nested 
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:189 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Platform.Auth.Contracts.Scope]
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/configuration.exs:23 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Control.Contacts.ProviderScheduling]
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/live_contacts.exs:48 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Data.Runtime.MissionRuntime]
-Credo.Check.Design.AliasUsage | dev/sre_observability_demo.exs:1007 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Data.Telemetry.Profiler]
+Credo.Check.Design.AliasUsage | dev/sre_observability_demo.exs:1007 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Data.Ingress.Profiler]
 
 ## Credo.Check.Readability.AliasOrder (1)
 Credo.Check.Readability.AliasOrder | dev/sre_observability_demo.exs:5 | The alias `` is not alphabetically ordered among its group.

@@ -13,6 +13,7 @@ defmodule Cadence.Reads.Composition do
   """
 
   alias Cadence.Data.Composition, as: DataComposition
+  alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.Reads.MissionHealthSampler
 
@@ -131,13 +132,7 @@ defmodule Cadence.Reads.Composition do
     )
   end
 
-  defp data_policy_opts(%DataComposition{} = data) do
-    [
-      current_value_store_policy: data.current_value_store_policy,
-      telemetry_storage_policy: data.telemetry_storage_policy,
-      history_store_policy: data.history_store_policy
-    ]
-  end
+  defp data_policy_opts(%DataComposition{} = data), do: DataTelemetry.composed_policies(data)
 
   defp default_dashboard_runtime_composition(
          current_value_store_policy,

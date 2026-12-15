@@ -22,6 +22,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.TestSupport.TelemetryPersistencePolicies
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 
@@ -564,7 +565,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
       File.rm_rf!(protocol_base_path)
     end)
 
-    RuntimePersistence.policy(
+    TelemetryPersistencePolicies.persistence(
       ingress_archive_policy,
       record_archive_policy,
       storage_policy,

@@ -2,17 +2,13 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader do
   @moduledoc """
   Reads Cadence telemetry observations from QuestDB.
 
-  The reader returns `Cadence.Data.Telemetry.Contracts.Sample` for compatibility with the
+  The reader returns `Cadence.Data.Runtime.Contracts.Sample` for compatibility with the
   existing history APIs. Richer dashboard frame reads can build on the same
   query shape later.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.{
-    EffectiveSelection,
-    Sample,
-    SelectionPolicy,
-    SourceFilters
-  }
+  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.{EffectiveSelection, SelectionPolicy, SourceFilters}
 
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates
   alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationProvenance, RestClient, SQL}

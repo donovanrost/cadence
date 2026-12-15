@@ -15,13 +15,13 @@ defmodule Cadence.Data.Telemetry.StorageTest do
   }
 
   alias Cadence.Data.SourceWatermarks.EventRow
-  alias Cadence.Data.Telemetry.Storage.WatermarkCoalescer
+  alias Cadence.Data.SourceWatermarks.WatermarkCoalescer
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.Storage
 
