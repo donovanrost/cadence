@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.ActionQueue.ContactStartItem do
+defmodule Cadence.Reads.ContactStartAttention.StartFields do
   @moduledoc """
   The `contact_start` attention source on the wire (ux U45; domain's
   `Cadence.Reads.ContactStartAttention`): a contact that failed to start. `not_started` while
