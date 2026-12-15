@@ -46,7 +46,7 @@ config :cadence_data, :runtime_plugins, [
   Cadence.Data.Capabilities.BuiltIns,            # cfdp_receive, packet_counter, heartbeat_monitor (engine's own)
   Cadence.Data.Telemetry.Runtime.Plugin,         # definition_bound_telemetry; storage sink; children; retention
   Cadence.Data.SourceWatermarks.Runtime.Plugin,  # watermark sink; coalescer child; retention
-  Cadence.Data.Semantics.Runtime.Plugin,         # observations sink (alarm episodes); generation_applied
+  Cadence.Data.Semantics.Runtime.Plugin,         # observations sink (alarm episodes)
   Cadence.Data.Commanding.Runtime.Plugin         # uplink_gateway
 ]
 ```
