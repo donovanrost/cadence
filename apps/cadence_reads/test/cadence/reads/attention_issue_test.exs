@@ -3,7 +3,7 @@ defmodule Cadence.Reads.AttentionIssueTest do
 
   alias Cadence.Platform.Attention.Contracts.Resolution
   alias Cadence.Platform.Attention.{Merge, Registry}
-  alias Cadence.Reads.ActionQueue.Item
+  alias Cadence.Reads.FleetStatus.Members
   alias Cadence.Reads.{AttentionIssue, AttentionObject}
 
   @now ~U[2026-11-09 18:00:00Z]
@@ -12,7 +12,7 @@ defmodule Cadence.Reads.AttentionIssueTest do
 
   defp names do
     member =
-      Item.member(%{
+      Members.member(%{
         id: "sc-1",
         name: "EARENDIL-001",
         scid: 1,
@@ -187,7 +187,7 @@ defmodule Cadence.Reads.AttentionIssueTest do
 
     assert {down.priority, up.priority} == {1, 2}
     assert down.id == "attention:activation_apply:activation_request_1"
-    # The issue names its craft by id; the queue names them (`ActionQueue.AttentionIssues`).
+    # The issue names its craft by id; the load names them (`Attention.load` with `members: true`).
     assert down.spacecraft_ids == ["sc-1", "sc-gone"]
     assert down.supersedes == ["mission_runtime"]
 

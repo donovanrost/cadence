@@ -192,7 +192,6 @@
   "Platform.SettingsAccess" => {:platform, :platform},
   "Platform.SnapshotCall" => {:platform, :platform},
   "Platform.Supervisor" => {:platform, :platform},
-  "Reads.ActionQueue" => {:attention, :read},
   "Reads.ActivationApplyAttention" => {:fleet, :read},
   "Reads.Administration" => {:workspace, :read},
   "Reads.AlarmEpisodes" => {:telemetry, :read},

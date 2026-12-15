@@ -189,7 +189,7 @@ defmodule Cadence.Platform.AttentionTest do
     assert plain.meta == %{stale_after_s: 900}
     assert plain.resolved == []
     assert %DateTime{} = plain.observed_at
-    assert plain.counts == %{open: 1, acknowledged: 1}
+    assert plain.counts == %{open: 0, acknowledged: 0}
 
     assert {:ok, named} = Attention.load(scope, @mission, members: true)
     assert Map.keys(named.members) == ["a", "b"]

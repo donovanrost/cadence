@@ -20,7 +20,7 @@ defmodule Cadence.Platform.Attention do
 
   @doc """
   `{:ok, loaded}`: the merged open and acknowledged `issues`, those `resolved` in the last 60 s (for
-  the fade-out), `counts` (`%{open, acknowledged}` of the issues), `priorities` (`Merge.counts/2`),
+  the fade-out), `counts` (`%{open, acknowledged}` of the issues of the sources that count, as `counts/2` has them), `priorities` (`Merge.counts/2`),
   the sources' `meta` merged, `observed_at` and, with `members: true`, the `members` the directory
   names for the craft the issues name (`%{id => member}`). Option `:now`.
   """
@@ -52,8 +52,15 @@ defmodule Cadence.Platform.Attention do
   end
 
   # The counts of the issues in hand, so a load asks no source again; `counts/2` is the cheap
-  # path for `/counts`.
+  # path for `/counts`. As there, only the sources that count: the queue's own kinds are not
+  # "needs acknowledgement" issues.
   defp derived_counts(issues) do
+    counted =
+      Registry.sources()
+      |> Enum.filter(&Source.implements?(&1, :counts, 2))
+      |> MapSet.new(& &1.source())
+
+    issues = Enum.filter(issues, &MapSet.member?(counted, &1.source))
     acknowledged = Enum.count(issues, & &1.acknowledged?)
     %{open: length(issues) - acknowledged, acknowledged: acknowledged}
   end

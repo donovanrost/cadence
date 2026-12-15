@@ -51,7 +51,8 @@ defmodule Cadence.Reads.Commands.QueueSource do
         Enum.map(rows, & &1.target)
       )
 
-    failed(rows, query.now, endpoints) ++ approval(query)
+    failed(rows, query.now, failure_lookback_s(), endpoints) ++
+      approval(CommandGroups.list(org, query.mission_id, query.viewer_user_id, awaiting_me: true))
   end
 
   @doc "Lookback for failed commands, in seconds."
@@ -64,8 +65,10 @@ defmodule Cadence.Reads.Commands.QueueSource do
         @default_failure_lookback_s
       )
 
-  defp failed(rows, now, endpoints) do
-    cutoff = DateTime.add(now, -failure_lookback_s())
+  @doc "Pure: the failed-command issues of `rows` (`Commands.snapshot/3`'s) at `now`; `endpoints` is target to craft."
+  @spec failed([map()], DateTime.t(), pos_integer(), %{binary() => binary()}) :: [Issue.t()]
+  def failed(rows, now, lookback_s, endpoints) do
+    cutoff = DateTime.add(now, -lookback_s)
 
     rows
     |> Enum.filter(&recent_failure?(&1, cutoff))
@@ -84,7 +87,11 @@ defmodule Cadence.Reads.Commands.QueueSource do
         cause_key: id,
         since: hd(group).occurred_at,
         count: length(group),
-        spacecraft_ids: group |> Enum.map(&Map.get(endpoints, &1.target)) |> Enum.reject(&is_nil/1) |> Enum.uniq(),
+        spacecraft_ids:
+          group
+          |> Enum.map(&Map.get(endpoints, &1.target))
+          |> Enum.reject(&is_nil/1)
+          |> Enum.uniq(),
         fields: %{
           command: %{id: command_id, name: hd(group).command_name},
           outcome: status,
@@ -99,13 +106,9 @@ defmodule Cadence.Reads.Commands.QueueSource do
       DateTime.compare(row.occurred_at, cutoff) != :lt
   end
 
-  # A decision waiting on the viewer: command groups awaiting their GO.
-  defp approval(%Query{} = query) do
-    groups =
-      CommandGroups.list(query.organization_id, query.mission_id, query.viewer_user_id,
-        awaiting_me: true
-      )
-
+  @doc "Pure: the one issue for the command `groups` awaiting the viewer (none for no group)."
+  @spec approval([map()]) :: [Issue.t()]
+  def approval(groups) do
     case groups do
       [] ->
         []

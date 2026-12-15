@@ -53,6 +53,12 @@ defmodule Cadence.Reads.AlarmEpisodes.QueueSource do
       |> Map.fetch!(:spacecraft)
       |> MapSet.new(& &1.id)
 
+    build(episodes, in_fleet)
+  end
+
+  @doc "Pure: the issues of `episodes`, those of craft in the `in_fleet` set of ids."
+  @spec build([map()], MapSet.t()) :: [Issue.t()]
+  def build(episodes, in_fleet) do
     {flight, alarms} =
       episodes
       |> Enum.filter(&queued?(&1, in_fleet))
@@ -111,7 +117,9 @@ defmodule Cadence.Reads.AlarmEpisodes.QueueSource do
   defp flight({severity, name, value}, worst) do
     first = hd(worst)
     value_json = Jason.encode!(value)
-    issue = common(worst, severity, "flight_event:#{severity}:#{name}:#{value_json}", :flight_event)
+
+    issue =
+      common(worst, severity, "flight_event:#{severity}:#{name}:#{value_json}", :flight_event)
 
     put_fields(%{issue | lead?: true}, %{
       source: :catalog_monitoring,

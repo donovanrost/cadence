@@ -154,6 +154,12 @@ const itemReader = d.object({
   event: d.optional(d.nullable(d.object({ value_json: d.string, entered_at: d.timestamp }))),
   /** U39 change_set_stale (api 8d): null on other kinds. */
   change_set: d.optional(d.nullable(changeSetReader)),
+  /**
+   * What the item's source accepts now (S4): `POST .../attention/:source/:id/<action>`. `[]` for the
+   * queue kinds that act through their own endpoints. A word this console doesn't know reads as
+   * unknown text and acts on nothing.
+   */
+  actions: d.optional(d.array(d.knownText(["acknowledge", "resolve", "retry"] as const), 10)),
 });
 export type ServerItem = Decoded<typeof itemReader>;
 

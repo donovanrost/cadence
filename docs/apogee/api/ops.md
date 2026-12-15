@@ -361,6 +361,12 @@ throttled to about 10 s (stale groups change with time).
 ```
 
 Every item has every field; fields that don't apply to its `kind` are `null` (or `[]` for lists).
+Every item also has `actions`: the operator actions its source accepts now, from
+`acknowledge`, `resolve` and `retry` (`[]` for a kind with none: alarms, stale craft, commands and the
+other queue kinds act through their own endpoints). The action routes are
+`POST .../attention/:source/:id/{acknowledge,resolve,retry}` (see Attention below). The items come from
+`Cadence.Platform.Attention.load/3`: each area's source (the queue kinds are sources of telemetry,
+commanding, workspace, fleet and contacts) assigns its own priority.
 
 | kind | priority | state | grouped by | filled fields |
 | --- | --- | --- | --- | --- |

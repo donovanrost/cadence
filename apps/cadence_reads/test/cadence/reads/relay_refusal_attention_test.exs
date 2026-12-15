@@ -13,7 +13,7 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Attention
   alias Cadence.Platform.ReadMemo
-  alias Cadence.Reads.ActionQueue.Item
+  alias Cadence.Reads.FleetStatus.Members
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.RelayRefusalAttention
   alias Cadence.TestSupport.PhysicalSampleFixtures
@@ -114,7 +114,7 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
     [item] = RelayRefusalAttention.items(c.org, c.mission)
 
     member = fn id, name, scid ->
-      Item.member(%{
+      Members.member(%{
         id: id,
         name: name,
         scid: scid,

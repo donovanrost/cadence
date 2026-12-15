@@ -240,8 +240,11 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
     # The provider confirms the cancel after all: that resolves the cancel_failed conflict.
     assert {:ok, _} = provider_says(c, c.second.provider_reservation_id, "canceled")
 
-    assert {:ok, %{issues: [], resolved: [resolved], counts: %{open: 0, acknowledged: 0}}} =
+    assert {:ok, %{issues: issues, resolved: [resolved], counts: %{open: 0, acknowledged: 0}}} =
              AttentionRead.load(c.member_scope, c.mission_id)
+
+    # The queue's own kinds (setup findings and the like) are issues of the load too.
+    assert [] == Enum.filter(issues, &(&1.kind == :attention))
 
     assert %{source: "pass_resolution", action: "canceled", resolved_by: %{"kind" => "provider"}} =
              resolved

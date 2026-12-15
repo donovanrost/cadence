@@ -3,12 +3,28 @@ defmodule CadenceWeb.Console.ActionQueueController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.ActionQueue
-  alias CadenceWeb.Console.ActionQueueJSON
+  alias Cadence.Platform.Attention
+  alias Cadence.Reads.AttentionObject
+  alias CadenceWeb.Console.{ActionQueueJSON, Problem}
 
   def show(conn, _params) do
-    queue = ActionQueue.load(conn.assigns.current_scope, conn.assigns.current_mission.mission_id)
+    scope = conn.assigns.current_scope
+    mission_id = conn.assigns.current_mission.mission_id
 
-    json(conn, %{data: ActionQueueJSON.queue(queue)})
+    case Attention.load(scope, mission_id, members: true) do
+      {:ok, loaded} ->
+        json(conn, %{data: ActionQueueJSON.queue(loaded, resolved(scope, mission_id, loaded))})
+
+      {:error, reason} ->
+        Problem.respond(conn, reason)
+    end
+  end
+
+  # The fade-out entries, named: stations and providers are looked up only when something resolved.
+  defp resolved(_scope, _mission_id, %{resolved: []}), do: []
+
+  defp resolved(scope, mission_id, %{resolved: resolved}) do
+    names = AttentionObject.lookups(scope.organization_id, mission_id)
+    Enum.map(resolved, &AttentionObject.resolved(&1, names))
   end
 end

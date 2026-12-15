@@ -1,8 +1,8 @@
-defmodule Cadence.Reads.ActionQueue.ChangeSetItemsTest do
-  @moduledoc "BACKLOG 8d: a change set staged for more than 24 h is one P3 Now item."
+defmodule Cadence.Reads.ChangeSetViewer.QueueSourceTest do
+  @moduledoc "BACKLOG 8d: a change set staged for more than 24 h is one P3 Now issue."
   use ExUnit.Case, async: true
 
-  alias Cadence.Reads.ActionQueue.ChangeSetItems
+  alias Cadence.Reads.ChangeSetViewer.QueueSource
 
   @now ~U[2026-11-13 12:00:00.000000Z]
   @author %{kind: "user", id: "user-1", name: "Mira K."}
@@ -25,7 +25,7 @@ defmodule Cadence.Reads.ActionQueue.ChangeSetItemsTest do
   test "the oldest staged change past 24 h raises one P3 item" do
     oldest = DateTime.add(hours_ago(24), -1)
 
-    assert [item] = ChangeSetItems.items(set([hours_ago(2), oldest]), @now)
+    assert [issue] = QueueSource.issues(set([hours_ago(2), oldest]), @now)
 
     assert %{
              id: "change_set_stale:change_set-1",
@@ -34,21 +34,23 @@ defmodule Cadence.Reads.ActionQueue.ChangeSetItemsTest do
              state: :off,
              since: ^oldest,
              count: 2,
-             spacecraft: [],
-             change_set: %{
-               id: "change_set-1",
-               state: :open,
-               staged_count: 2,
-               base_revision: 5,
-               oldest_staged_at: ^oldest,
-               authors: [@author]
+             spacecraft_ids: [],
+             fields: %{
+               change_set: %{
+                 id: "change_set-1",
+                 state: :open,
+                 staged_count: 2,
+                 base_revision: 5,
+                 oldest_staged_at: ^oldest,
+                 authors: [@author]
+               }
              }
-           } = item
+           } = issue
   end
 
   test "nothing at exactly 24 h, with nothing staged, or with no active set" do
-    assert [] = ChangeSetItems.items(set([hours_ago(24)]), @now)
-    assert [] = ChangeSetItems.items(set([]), @now)
-    assert [] = ChangeSetItems.items(nil, @now)
+    assert [] = QueueSource.issues(set([hours_ago(24)]), @now)
+    assert [] = QueueSource.issues(set([]), @now)
+    assert [] = QueueSource.issues(nil, @now)
   end
 end

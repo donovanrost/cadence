@@ -24,10 +24,13 @@ defmodule Cadence.Reads.Readiness.QueueSource do
   def actions, do: []
 
   @impl true
-  def issues(%Query{} = query) do
-    query.organization_id
-    |> Readiness.evaluate(query.mission_id)
-    |> Map.fetch!(:findings)
+  def issues(%Query{} = query),
+    do: build(Readiness.evaluate(query.organization_id, query.mission_id).findings)
+
+  @doc "Pure: the setup issues of readiness `findings`."
+  @spec build([map()]) :: [Issue.t()]
+  def build(findings) do
+    findings
     |> Enum.filter(&(&1.severity in @setup_severities))
     |> Enum.map(fn finding ->
       id = "setup:#{finding.id}"

@@ -28,10 +28,11 @@ defmodule Cadence.Reads.FleetStatus.QueueSource do
   def meta(%Query{} = query), do: %{stale_after_s: fleet(query).stale_after_s}
 
   @impl true
-  def issues(%Query{} = query) do
-    spacecraft = fleet(query).spacecraft
-    stale(spacecraft) ++ never_heard(spacecraft)
-  end
+  def issues(%Query{} = query), do: build(fleet(query).spacecraft)
+
+  @doc "Pure: the freshness issues of the fleet's rows."
+  @spec build([map()]) :: [Issue.t()]
+  def build(spacecraft), do: stale(spacecraft) ++ never_heard(spacecraft)
 
   defp fleet(%Query{} = query),
     do: Members.fleet(query.organization_id, query.mission_id, now: query.now)
