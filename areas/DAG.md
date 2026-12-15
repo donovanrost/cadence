@@ -17,7 +17,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 
 | # | Node | Deps | State |
 |---|---|---|---|
-| 01 | AM1 area map + checker | — | todo |
+| 01 | AM1 area map + checker | — | running |
 | 02 | BS ◆ Boundary spike | AM1 | todo |
 | 03 | S1 ◆ activation participants | AM1 | todo |
 | 04 | S2 ◆ contacts ↔ planning + commanding contract | AM1 | todo |
