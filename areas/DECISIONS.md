@@ -15,3 +15,33 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - Context: the user, 12-15: "All this will be merged into develop when the whole DAG is done."
 - Choice: the milestones run full local suites and `scripts/gate all`. Nothing is pushed. After X2 the
   orchestrator merges `areas/integration` into local `develop`.
+
+## DEC-AM1-1: the area map lives in `apps/cadence_platform/priv/architecture/area_map.exs`
+- Context: the checker needs a checked-in map of `{area, role}` per feature.
+- Choice: an Elixir data file (`%{"<Layer>.<Feature>" => {area, role}}`, the key is `Layer.feature_key/1`), read with
+  `Code.eval_file` from the repo root by `Cadence.Platform.Architecture.AreaMap`. One line per feature, so it merges
+  line by line. A `# planned:` comment marks the five Platform flight features.
+- Consequence: a new feature needs its entry in the same commit (an unmapped feature, or an entry whose feature is
+  gone, fails the check). X0 moves classification from the module prefix to this map; the file moves with the check.
+
+## DEC-AM1-2: the areas counts are their own summary line, edges are feature pairs, roles are never deduplicated
+- Context: `scripts/gate` fails when any number after `dependency boundaries:` on that line is non-zero, so counts
+  appended to that line would fail the gate while the findings are informational.
+- Choice: `Architecture areas: N cross-area edges, N role edges, N cycles, N unmapped features.` is printed on the
+  line after the boundaries line. One finding per (source feature, sink feature), with the number of referencing
+  file pairs as its weight. Details:
+  - any area may reference `attention`'s top module and `Contracts`; a module `Cadence.<Layer>.<Feature>.Runtime.*`
+    (a runtime plug-in) may reference `mission_runtime`;
+  - the three role rules apply to every cross-feature edge, so an edge can be both a cross-area and a role finding;
+  - a `runtime` feature may reference a `runtime` feature of its own area (sibling plug-ins in one `Runtime`
+    namespace), which the DAG text does not say; every other target must be `mission_runtime`, `platform` or a
+    `Contracts` module;
+  - cycles are the strongly connected components of all cross-area edges (including those into `platform`).
+- Consequence: `--areas-strict` (AZ) makes cross-area, role and cycle findings fail. AZ may want to extend the plug-in
+  rule to the `Cadence.<Area>.Runtime.*` namespace once the areas exist (phase 2).
+
+## DEC-AM1-3: judgement calls in the area map
+- Context: `research/assignment.tsv` is provisional; every feature was re-read against ADR-026 section 1. 155 of the
+  340 changed (12 of them only the rename `data_sources` to `data_connections`). The report lists the calls.
+- Choice and consequence: see `areas/nodes/AM1.md`, "Judgement calls". They only decide where a feature's findings
+  show up; each moves with one line of the map.
