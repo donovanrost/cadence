@@ -1,8 +1,10 @@
-defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
+defmodule Cadence.Reads.AttentionIssueTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Reads.ActionQueue
-  alias Cadence.Reads.ActionQueue.{AttentionItems, Item}
+  alias Cadence.Platform.Attention.Contracts.Resolution
+  alias Cadence.Platform.Attention.{Merge, Registry}
+  alias Cadence.Reads.ActionQueue.Item
+  alias Cadence.Reads.{AttentionIssue, AttentionObject}
 
   @now ~U[2026-11-09 18:00:00Z]
 
@@ -50,12 +52,19 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
     }
   end
 
-  defp build(items, resolved \\ []),
-    do: AttentionItems.build(%{items: items, resolved: resolved}, names(), @now)
+  defp issues(items) do
+    Enum.map(items, fn item ->
+      {:ok, module} = Registry.source(item.source)
+      AttentionIssue.issue(module, item, names(), @now)
+    end)
+  end
+
+  defp resolved(rows),
+    do: Enum.map(rows, &AttentionObject.resolved(Resolution.from_row(&1), names()))
 
   test "a pass within 2 h, or under way, is P1; a later one is P2" do
-    %{items: [soon, under_way, later]} =
-      build([
+    [soon, under_way, later] =
+      issues([
         attention("a", 2 * 3600),
         attention("b", -120),
         attention("c", 2 * 3600 + 1)
@@ -66,22 +75,27 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
     assert %{priority: 2, state: :caution} = later
   end
 
-  test "rows name the spacecraft, station and provider, with the pass start as due_at" do
-    %{items: [item]} = build([attention("a", 600)])
+  test "issues name their spacecraft, station and provider, with the pass start as due_at" do
+    [item] = issues([attention("a", 600)])
 
     assert %{
              kind: :attention,
              source: "pass_resolution",
+             key: "a",
              count: 1,
              due_at: due_at,
              since: since,
-             spacecraft: [%{id: "sc-1", name: "EARENDIL-001", scid: 1, episode_id: nil}],
-             attention: %{
-               id: "a",
-               conflict: "contradicts_attestation",
-               contact_id: "contact-a",
-               station: %{code: "SVB-1", name: "Svalbard 1"},
-               provider: %{id: "northlight", name: "Northlight"}
+             spacecraft_ids: ["sc-1"],
+             actions: [:acknowledge, :resolve],
+             fields: %{
+               source: "pass_resolution",
+               attention: %{
+                 id: "a",
+                 conflict: "contradicts_attestation",
+                 contact_id: "contact-a",
+                 station: %{code: "SVB-1", name: "Svalbard 1"},
+                 provider: %{id: "northlight", name: "Northlight"}
+               }
              }
            } = item
 
@@ -90,25 +104,17 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
   end
 
   test "acknowledged attention sorts after open attention of the same priority" do
-    %{items: items, resolved: resolved} =
-      build([attention("acked", 3 * 3600, state: "acknowledged"), attention("open", 4 * 3600)])
+    merged =
+      Merge.merge(
+        issues([attention("acked", 3 * 3600, state: "acknowledged"), attention("open", 4 * 3600)])
+      )
 
-    queue =
-      ActionQueue.build(%{
-        fleet: %{stale_after_s: 900, spacecraft: []},
-        now: @now,
-        failure_lookback_s: 86_400,
-        limits_configured?: true,
-        viewer_user_id: "viewer",
-        attention: %{items: items, resolved: resolved}
-      })
-
-    assert Enum.map(queue.items, & &1.id) == [
+    assert Enum.map(merged, & &1.id) == [
              "attention:pass_resolution:open",
              "attention:pass_resolution:acked"
            ]
 
-    assert queue.counts.p2 == 2
+    assert Merge.counts(merged).p2 == 2
   end
 
   test "a pass_release item carries its cancel outcome as release; others have release nil" do
@@ -122,15 +128,14 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
         provider_reason: "conflict"
       })
 
-    %{items: [released, resolution]} = build([release, attention("a", 600)])
+    [released, resolution] = issues([release, attention("a", 600)])
 
     assert %{
              id: "attention:pass_release:r",
-             attention: %{release: %{outcome: "refused", reason: "conflict"}}
-           } =
-             released
+             fields: %{attention: %{release: %{outcome: "refused", reason: "conflict"}}}
+           } = released
 
-    assert resolution.attention.release == nil
+    assert resolution.fields.attention.release == nil
   end
 
   test "resolved entries match row ids and say who or what closed them" do
@@ -144,7 +149,7 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
         %{id: id, source: "pass_resolution", resolved_by: by, action: action, resolved_at: @now}
       end)
 
-    %{resolved: [user, provider, system]} = build([], resolved)
+    [user, provider, system] = resolved(resolved)
 
     assert %{id: "attention:pass_resolution:u", resolved_by: %{kind: "user", name: "Mira K."}} =
              user
@@ -177,13 +182,14 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
       }
     end
 
-    %{items: [down]} = build([stuck.(true)], [])
-    %{items: [up]} = build([stuck.(false)], [])
+    [down] = issues([stuck.(true)])
+    [up] = issues([stuck.(false)])
 
     assert {down.priority, up.priority} == {1, 2}
     assert down.id == "attention:activation_apply:activation_request_1"
-    # Members the fleet knows; one that left it is skipped here (names come from load/4).
-    assert [%{id: "sc-1"}] = down.spacecraft
+    # The issue names its craft by id; the queue names them (`ActionQueue.AttentionIssues`).
+    assert down.spacecraft_ids == ["sc-1", "sc-gone"]
+    assert down.supersedes == ["mission_runtime"]
 
     assert %{
              retryable: true,
@@ -192,7 +198,7 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
              runtime_not_applied: true,
              contact_id: nil,
              starts_at: nil
-           } = down.attention
+           } = down.fields.attention
   end
 
   test "a provider change: approval P2 until its deadline, then P3; acknowledgement P3" do
@@ -213,15 +219,12 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
       }
     end
 
-    %{items: items} =
-      build(
-        [
-          change.("approval_required", at(600)),
-          change.("approval_required", at(-600)),
-          change.("acknowledgment_required", at(600))
-        ],
-        []
-      )
+    items =
+      issues([
+        change.("approval_required", at(600)),
+        change.("approval_required", at(-600)),
+        change.("acknowledgment_required", at(600))
+      ])
 
     assert Enum.map(items, & &1.priority) == [2, 3, 3]
     assert hd(items).due_at == at(600)
@@ -248,7 +251,7 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
       resolved_at: @now
     }
 
-    %{resolved: [line, plain]} = build([], [coverage, other])
+    [line, plain] = resolved([coverage, other])
 
     assert %{
              action: "day_ended",
@@ -264,9 +267,9 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
   test "the console reads one provider-change state: expired when the pass ended undecided" do
     pending = %{id: "c", state: "pending_approval", expired: false}
 
-    assert AttentionItems.provider_change(pending).state == "pending_approval"
-    assert AttentionItems.provider_change(%{pending | expired: true}).state == "expired"
-    assert AttentionItems.provider_change(nil) == nil
+    assert AttentionObject.provider_change(pending).state == "pending_approval"
+    assert AttentionObject.provider_change(%{pending | expired: true}).state == "expired"
+    assert AttentionObject.provider_change(nil) == nil
   end
 
   test "a provider_ephemeris group is one P2 row naming its provider, sample and count (#972)" do
@@ -286,8 +289,7 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
       resolution: nil
     }
 
-    assert %{items: [row]} =
-             AttentionItems.build(%{items: [item], resolved: []}, names(), @now)
+    assert [row] = issues([item])
 
     assert %{
              id:
@@ -296,13 +298,15 @@ defmodule Cadence.Reads.ActionQueue.AttentionItemsTest do
              state: :caution,
              count: 1,
              due_at: nil,
-             spacecraft: [%{id: "sc-1", name: "EARENDIL-001"}],
-             attention: %{
-               conflict: "not_ready",
-               provider: %{id: "northlight", name: "Northlight"},
-               spacecraft_count: 37,
-               reason: "mission_provider_not_validated",
-               next_retry_at: retry
+             spacecraft_ids: ["sc-1"],
+             fields: %{
+               attention: %{
+                 conflict: "not_ready",
+                 provider: %{id: "northlight", name: "Northlight"},
+                 spacecraft_count: 37,
+                 reason: "mission_provider_not_validated",
+                 next_retry_at: retry
+               }
              }
            } = row
 

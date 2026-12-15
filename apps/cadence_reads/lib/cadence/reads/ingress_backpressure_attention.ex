@@ -125,21 +125,6 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
   end
 
   @doc """
-  The item id's parts, `{:ok, conflict, realized_contact_id, provider_binding_id}`, or
-  `attention_item_not_found`.
-  """
-  @spec parse_id(binary()) :: {:ok, binary(), binary(), binary()} | {:error, term()}
-  def parse_id(id) do
-    case String.split(id, ":", parts: 3) do
-      [conflict, contact, binding] when contact != "" and binding != "" ->
-        {:ok, conflict, contact, binding}
-
-      _other ->
-        {:error, :attention_item_not_found}
-    end
-  end
-
-  @doc """
   The item of lost telemetry an operator acknowledged (the console wrote it through
   `Cadence.Data.Ingress.acknowledge_dropped_frames/3`; `drop` is what it returned).
   """

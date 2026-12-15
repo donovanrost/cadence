@@ -14,6 +14,7 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
 
   Optional:
 
+    * `resolved/2`: `resolved_since/3` for a source whose answer depends on the query's `now`.
     * `pass_attached?/0` (and `pass_issues/1` when the pass read sees more than `issues/1`): the
       source's issues carry `pass_refs` and show on pass rows.
     * `issue/2`: one issue by key, when that is cheaper than filtering `issues/1`.
@@ -33,6 +34,7 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
               %{open: non_neg_integer(), acknowledged: non_neg_integer()}
   @callback resolved_since(org :: binary(), mission :: binary(), since :: DateTime.t()) ::
               [map()]
+  @callback resolved(Query.t(), since :: DateTime.t()) :: [map()]
   @callback pass_attached?() :: boolean()
   @callback pass_issues(Query.t()) :: [Issue.t()]
   @callback issue(Query.t(), key :: binary()) :: Issue.t() | nil
@@ -43,10 +45,16 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
   @callback error(Action.name(), Query.t(), reason :: term()) :: term()
   @callback superseded_by() :: [String.t()]
 
-  @optional_callbacks pass_attached?: 0,
+  @optional_callbacks resolved: 2,
+                      pass_attached?: 0,
                       pass_issues: 1,
                       issue: 2,
                       outcome: 4,
                       error: 3,
                       superseded_by: 0
+
+  @doc "Whether `module` implements the optional callback `function/arity` (loads the module first)."
+  @spec implements?(module(), atom(), arity()) :: boolean()
+  def implements?(module, function, arity),
+    do: Code.ensure_loaded?(module) and function_exported?(module, function, arity)
 end

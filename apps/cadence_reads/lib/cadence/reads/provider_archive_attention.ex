@@ -14,6 +14,10 @@ defmodule Cadence.Reads.ProviderArchiveAttention do
   def actions, do: []
 
   @impl true
+  def resolved(%Query{} = query, %DateTime{} = since),
+    do: resolved_since(query.organization_id, query.mission_id, since, query.now)
+
+  @impl true
   def issues(%Query{} = query),
     do:
       AttentionIssue.build(

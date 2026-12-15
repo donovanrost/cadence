@@ -15,7 +15,8 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
   alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.MissionProviders
   alias Cadence.Management.{ProviderAudit, Providers}
-  alias Cadence.Reads.{Attention, ProviderArchiveAttention}
+  alias Cadence.Platform.Attention
+  alias Cadence.Reads.ProviderArchiveAttention
   alias Cadence.TestSupport.FakeProviderClient
   alias Ecto.Adapters.SQL.Sandbox
 
@@ -168,8 +169,8 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
     assert audit.actor_document["id"] == c.scope.user.user_id
     assert Enum.sort(audit.decision_document["reservation_ids"]) == Enum.sort(ids)
 
-    assert {:ok, %{items: items}} = Attention.load(c.scope, c.mission_id)
-    assert [finding] = Enum.filter(items, &(&1.source == "provider_archive"))
+    assert {:ok, %{issues: issues}} = Attention.load(c.scope, c.mission_id)
+    assert [finding] = for(%{source: "provider_archive"} = issue <- issues, do: issue.fields.item)
     assert finding.title == "Bookings left with archived provider #{c.provider.display_name}"
     assert finding.reservation_count == 2
     assert Enum.map(finding.passes, & &1.id) == ids
@@ -214,7 +215,7 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
     assert %{open: 1} =
              ProviderArchiveAttention.counts(c.organization_id, c.mission_id, just_before_end)
 
-    assert {[], [%{id: ^provider_id, action: "expired", resolved_at: ^last_end}]} =
+    assert {[], [%{key: ^provider_id, action: "expired", resolved_at: ^last_end}]} =
              archive_attention(c, last_end)
 
     assert %{open: 0} = ProviderArchiveAttention.counts(c.organization_id, c.mission_id, last_end)
@@ -266,9 +267,12 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
   end
 
   defp archive_attention(c, now) do
-    {:ok, %{items: items, resolved: resolved}} = Attention.load(c.scope, c.mission_id, now: now)
+    {:ok, %{issues: issues, resolved: resolved}} =
+      Attention.load(c.scope, c.mission_id, now: now)
+
     from_archive? = &(&1.source == "provider_archive")
-    {Enum.filter(items, from_archive?), Enum.filter(resolved, from_archive?)}
+    items = for issue <- issues, from_archive?.(issue), do: issue.fields.item
+    {items, Enum.filter(resolved, from_archive?)}
   end
 
   defp book(c, seconds, opts \\ []) do

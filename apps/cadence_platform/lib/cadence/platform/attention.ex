@@ -10,7 +10,7 @@ defmodule Cadence.Platform.Attention do
   Updates publish `:attention_changed` on the mission's read-updates topic (the actors do).
   """
 
-  alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query, Resolution}
+  alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query, Resolution, Source}
   alias Cadence.Platform.Attention.{Merge, Registry}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
@@ -19,8 +19,8 @@ defmodule Cadence.Platform.Attention do
   @resolved_window_s 60
 
   @doc """
-  `{:ok, %{issues, resolved}}`: the merged open and acknowledged issues and those resolved in the
-  last 60 s (for the fade-out). Option `:now`.
+  `{:ok, %{issues, resolved, counts}}`: the merged open and acknowledged issues, those resolved in
+  the last 60 s (for the fade-out) and `%{open, acknowledged}` of the issues. Option `:now`.
   """
   @spec load(Scope.t(), binary(), keyword()) :: {:ok, map()} | {:error, term()}
   def load(%Scope{} = scope, mission_id, opts \\ []) do
@@ -32,19 +32,32 @@ defmodule Cadence.Platform.Attention do
       # One memo per load, so a source reads once for its issues and its resolutions. Nothing here
       # writes.
       ReadMemo.with_memo(fn ->
+        issues = Registry.sources() |> Enum.flat_map(& &1.issues(query)) |> Merge.merge()
+
         {:ok,
          %{
-           issues: Registry.sources() |> Enum.flat_map(& &1.issues(query)) |> Merge.merge(),
-           resolved: Enum.flat_map(Registry.sources(), &resolved(&1, query, since))
+           issues: issues,
+           resolved: Enum.flat_map(Registry.sources(), &resolved(&1, query, since)),
+           counts: derived_counts(issues)
          }}
       end)
     end
   end
 
+  # The counts of the issues in hand, so a load asks no source again; `counts/2` is the cheap
+  # path for `/counts`.
+  defp derived_counts(issues) do
+    acknowledged = Enum.count(issues, & &1.acknowledged?)
+    %{open: length(issues) - acknowledged, acknowledged: acknowledged}
+  end
+
   defp resolved(source, %Query{} = query, since) do
-    query.organization_id
-    |> source.resolved_since(query.mission_id, since)
-    |> Enum.map(&Resolution.from_row/1)
+    rows =
+      if Source.implements?(source, :resolved, 2),
+        do: source.resolved(query, since),
+        else: source.resolved_since(query.organization_id, query.mission_id, since)
+
+    Enum.map(rows, &Resolution.from_row/1)
   end
 
   @doc "Open and acknowledged counts across sources; cheap enough for `/counts`."
@@ -65,7 +78,7 @@ defmodule Cadence.Platform.Attention do
 
   # A source hides itself from the counts while a superseding source has an open issue.
   defp superseded?(module, by_source) do
-    function_exported?(module, :superseded_by, 0) and
+    Source.implements?(module, :superseded_by, 0) and
       Enum.any?(module.superseded_by(), fn name ->
         match?({_module, %{open: open}} when open > 0, Map.get(by_source, name))
       end)
@@ -93,7 +106,7 @@ defmodule Cadence.Platform.Attention do
         ReadMemo.with_memo(fn ->
           Registry.sources()
           |> Enum.filter(&attached?/1)
-          |> Enum.sort_by(&function_exported?(&1, :pass_issues, 1))
+          |> Enum.sort_by(&Source.implements?(&1, :pass_issues, 1))
           |> Enum.flat_map(&pass_issues(&1, query))
           |> Enum.filter(&on_pass?(&1, reservations, contacts))
         end)
@@ -103,10 +116,10 @@ defmodule Cadence.Platform.Attention do
   end
 
   defp attached?(module),
-    do: function_exported?(module, :pass_attached?, 0) and module.pass_attached?()
+    do: Source.implements?(module, :pass_attached?, 0) and module.pass_attached?()
 
   defp pass_issues(module, query) do
-    if function_exported?(module, :pass_issues, 1),
+    if Source.implements?(module, :pass_issues, 1),
       do: module.pass_issues(query),
       else: module.issues(query)
   end
@@ -126,7 +139,7 @@ defmodule Cadence.Platform.Attention do
   end
 
   defp issue_of(module, query, key) do
-    if function_exported?(module, :issue, 2),
+    if Source.implements?(module, :issue, 2),
       do: module.issue(query, key),
       else: query |> module.issues() |> Enum.find(&(&1.key == key))
   end
@@ -168,7 +181,7 @@ defmodule Cadence.Platform.Attention do
          {:ok, actor} <- found(Registry.actor(source)),
          :ok <- authorize(scope, mission_id) do
       query = Query.new(scope, mission_id, DateTime.utc_now())
-      before = if function_exported?(module, :issue, 2), do: module.issue(query, key)
+      before = if Source.implements?(module, :issue, 2), do: module.issue(query, key)
 
       case actor.act(action, source, scope, mission_id, key, input, before) do
         {:ok, outcome} -> module.outcome(action, query, before, outcome)
@@ -181,7 +194,7 @@ defmodule Cadence.Platform.Attention do
   defp found(:error), do: {:error, :attention_item_not_found}
 
   defp error(module, action, query, reason) do
-    if function_exported?(module, :error, 3),
+    if Source.implements?(module, :error, 3),
       do: module.error(action, query, reason),
       else: reason
   end

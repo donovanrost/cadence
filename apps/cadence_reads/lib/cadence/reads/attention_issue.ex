@@ -14,7 +14,7 @@ defmodule Cadence.Reads.AttentionIssue do
   raw `item` (for callers that need a source's own keys, such as the pass read).
   """
 
-  alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query}
+  alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query, Source}
   alias Cadence.Reads.AttentionObject
 
   @p1_horizon_s 2 * 3600
@@ -44,7 +44,9 @@ defmodule Cadence.Reads.AttentionIssue do
   def state(true), do: :critical
   def state(false), do: :caution
 
-  defp issue(module, item, names, now) do
+  @doc "The issue of one raw `item` of `module`, with `names` (`Cadence.Reads.AttentionObject.lookups/3`)."
+  @spec issue(module(), map(), map(), DateTime.t()) :: Issue.t()
+  def issue(module, item, names, now) do
     {priority, state, due_at} = rank(module, item, now)
     source = item.source
 
@@ -74,13 +76,13 @@ defmodule Cadence.Reads.AttentionIssue do
   end
 
   defp rank(module, item, now) do
-    if function_exported?(module, :rank, 2),
+    if Source.implements?(module, :rank, 2),
       do: module.rank(item, now),
       else: default_rank(item, now)
   end
 
   defp optional(module, function, item, default) do
-    if function_exported?(module, function, 1),
+    if Source.implements?(module, function, 1),
       do: apply(module, function, [item]),
       else: default
   end
