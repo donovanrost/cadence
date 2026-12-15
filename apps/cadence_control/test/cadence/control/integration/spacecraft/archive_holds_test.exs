@@ -7,16 +7,23 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
 
   alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.SpacecraftTraffic
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Spacecraft.ConfigKinds.ArchiveHolds
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   defmodule AheadTraffic do
     @moduledoc false
-    def with_traffic(_org, _mission, ids), do: MapSet.new(ids)
+    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
-    def archive_blockers(_org, _mission, _ids),
-      do: %{
+    @impl true
+    def key, do: :ahead_traffic
+
+    @impl true
+    def config_kinds, do: []
+
+    @impl true
+    def uses(_org, _mission, {:spacecraft, ids}, _opts) do
+      ahead = %{
         "sc-busy" => %{
           waiting_requests: 2,
           booked_passes: 3,
@@ -24,12 +31,27 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
         },
         "sc-one" => %{waiting_requests: 0, booked_passes: 1, earliest_pass_at: nil}
       }
+
+      Map.new(ids, &{&1, Map.merge(%{reserved: true}, Map.get(ahead, &1, %{}))})
+    end
+
+    def uses(_org, _mission, _subject, _opts), do: %{}
   end
 
   setup do
-    previous = Application.get_env(:cadence_management, :spacecraft_traffic)
-    Application.put_env(:cadence_management, :spacecraft_traffic, AheadTraffic)
-    on_exit(fn -> Application.put_env(:cadence_management, :spacecraft_traffic, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_participants)
+
+    Application.put_env(
+      :cadence_management,
+      :activation_participants,
+      previous ++ [AheadTraffic]
+    )
+
+    on_exit(fn ->
+      Application.put_env(:cadence_management, :activation_participants, previous)
+    end)
+
+    %{participants: previous}
   end
 
   defp archive(id, name),
@@ -84,7 +106,7 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
            ]) == []
   end
 
-  test "an archived spacecraft is never a release target" do
+  test "an archived spacecraft is never a release target", %{participants: participants} do
     on_exit(with_approval_required(false))
     %{organization_id: org, mission_id: mission} = configuration_mission("archived")
     alice = member_scope(org, :member, "Alice")
@@ -98,9 +120,19 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
       })
 
     [id] = staged.entity_ids
-    # The real adapter's queries: nothing waits on, or is booked for, a new spacecraft.
-    assert SpacecraftTraffic.archive_blockers(org, mission, [id]) == %{}
-    assert SpacecraftTraffic.with_traffic(org, mission, [id]) == MapSet.new()
+    # The real participants' queries: nothing waits on, or is booked for, a new spacecraft.
+    Application.put_env(:cadence_management, :activation_participants, participants)
+
+    assert ActivationParticipants.uses(org, mission, {:spacecraft, [id]}) == %{
+             id => %{
+               reserved: false,
+               booked_passes: 0,
+               earliest_pass_at: nil,
+               commanded: false,
+               waiting_requests: 0
+             }
+           }
+
     assert ReleaseTargetGuard.live(org, mission, id) == :ok
 
     assert {:ok, _archived} =

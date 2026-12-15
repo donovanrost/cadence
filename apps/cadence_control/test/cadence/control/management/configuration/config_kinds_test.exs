@@ -147,8 +147,19 @@ defmodule Cadence.Management.Configuration.ConfigKindsTest do
   describe "archiving spacecraft (#49/#50)" do
     defmodule BusyTraffic do
       @moduledoc false
-      def with_traffic(_org, _mission, ids), do: MapSet.new(ids)
-      def archive_blockers(_org, _mission, _ids), do: %{}
+      @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+
+      @impl true
+      def key, do: :busy_traffic
+
+      @impl true
+      def config_kinds, do: []
+
+      @impl true
+      def uses(_org, _mission, {:spacecraft, ids}, _opts),
+        do: Map.new(ids, &{&1, %{reserved: true}})
+
+      def uses(_org, _mission, _subject, _opts), do: %{}
     end
 
     test "deleting a spacecraft archives it: gone from lists, still found by id", ctx do
@@ -177,9 +188,17 @@ defmodule Cadence.Management.Configuration.ConfigKindsTest do
 
     test "archiving a spacecraft with traffic holds", ctx do
       [id] = apply_ops(ctx, "Add", [create("spacecraft", spacecraft_doc("ARCHIVE-2", 902))])
-      previous = Application.get_env(:cadence_management, :spacecraft_traffic)
-      Application.put_env(:cadence_management, :spacecraft_traffic, BusyTraffic)
-      on_exit(fn -> Application.put_env(:cadence_management, :spacecraft_traffic, previous) end)
+      previous = Application.get_env(:cadence_management, :activation_participants)
+
+      Application.put_env(
+        :cadence_management,
+        :activation_participants,
+        previous ++ [BusyTraffic]
+      )
+
+      on_exit(fn ->
+        Application.put_env(:cadence_management, :activation_participants, previous)
+      end)
 
       assert {:ok, %{verdict: :hold, checks: checks}} =
                Configuration.preview(

@@ -91,8 +91,19 @@ defmodule Cadence.Management.Configuration.RollbackTest do
 
   defmodule BusyTraffic do
     @moduledoc false
-    def with_traffic(_org, _mission, ids), do: MapSet.new(ids)
-    def archive_blockers(_org, _mission, _ids), do: %{}
+    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+
+    @impl true
+    def key, do: :busy_traffic
+
+    @impl true
+    def config_kinds, do: []
+
+    @impl true
+    def uses(_org, _mission, {:spacecraft, ids}, _opts),
+      do: Map.new(ids, &{&1, %{reserved: true}})
+
+    def uses(_org, _mission, _subject, _opts), do: %{}
   end
 
   test "rolling back a spacecraft's creation archives it; with traffic that's a HOLD", ctx do
@@ -101,9 +112,12 @@ defmodule Cadence.Management.Configuration.RollbackTest do
         %{kind: "spacecraft", action: :create, document: spacecraft_doc("ROLLBACK-1", 911)}
       ])
 
-    previous = Application.get_env(:cadence_management, :spacecraft_traffic)
-    Application.put_env(:cadence_management, :spacecraft_traffic, BusyTraffic)
-    on_exit(fn -> Application.put_env(:cadence_management, :spacecraft_traffic, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_participants)
+    Application.put_env(:cadence_management, :activation_participants, previous ++ [BusyTraffic])
+
+    on_exit(fn ->
+      Application.put_env(:cadence_management, :activation_participants, previous)
+    end)
 
     assert {:ok,
             %{ops: [%{kind: "spacecraft", action: "delete", entity_id: ^id}], preview: preview}} =

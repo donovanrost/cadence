@@ -8,9 +8,11 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ArchiveHolds do
     archive. Details carry the count and the earliest start.
   - `spacecraft_has_traffic` (acknowledge): it has had traffic; it's archived, not removed.
 
-  The traffic reads come through the `:spacecraft_traffic` adapter, so the spacecraft kind keeps
-  no compile-time edge to contacts or commanding.
+  The traffic reads come from the activation participants (contacts: reservations; commanding:
+  requests), so the spacecraft kind keeps no compile-time edge to either.
   """
+
+  alias Cadence.Management.ActivationParticipants
 
   @spec holds(binary(), binary(), [map()]) :: [map()]
   def holds(organization_id, mission_id, entries) do
@@ -19,24 +21,33 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ArchiveHolds do
           into: %{},
           do: {id, (Map.get(entry, :previous) || %{})["display_name"] || id}
 
-    case {Map.keys(names), Application.get_env(:cadence_management, :spacecraft_traffic)} do
-      {[], _traffic} ->
+    case Map.keys(names) do
+      [] ->
         []
 
-      {_ids, nil} ->
-        []
+      ids ->
+        uses = ActivationParticipants.uses(organization_id, mission_id, {:spacecraft, ids})
 
-      {ids, traffic} ->
-        busy = traffic.with_traffic(organization_id, mission_id, ids)
-        blockers = traffic.archive_blockers(organization_id, mission_id, ids)
-
-        Enum.flat_map(ids, &spacecraft_holds(&1, names[&1], Map.get(blockers, &1), busy))
+        Enum.flat_map(ids, &spacecraft_holds(&1, names[&1], Map.get(uses, &1, %{})))
     end
   end
 
-  defp spacecraft_holds(id, name, blockers, busy) do
-    past = if MapSet.member?(busy, id), do: [past_traffic(id, name)], else: []
-    ahead(id, name, blockers) ++ past
+  defp spacecraft_holds(id, name, uses) do
+    past = if traffic?(uses), do: [past_traffic(id, name)], else: []
+    ahead(id, name, blockers(uses)) ++ past
+  end
+
+  defp traffic?(uses), do: Map.get(uses, :reserved, false) or Map.get(uses, :commanded, false)
+
+  # What is still ahead of the spacecraft; nil when nothing is.
+  defp blockers(uses) do
+    blockers = %{
+      waiting_requests: Map.get(uses, :waiting_requests, 0),
+      booked_passes: Map.get(uses, :booked_passes, 0),
+      earliest_pass_at: Map.get(uses, :earliest_pass_at)
+    }
+
+    if blockers.waiting_requests == 0 and blockers.booked_passes == 0, do: nil, else: blockers
   end
 
   defp ahead(_id, _name, nil), do: []

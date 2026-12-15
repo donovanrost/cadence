@@ -17,6 +17,7 @@ defmodule Cadence.Management.GroundStations.ConfigKinds.GroundStation do
 
   import Ecto.Query
 
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore, StationGeometry}
 
@@ -74,8 +75,8 @@ defmodule Cadence.Management.GroundStations.ConfigKinds.GroundStation do
 
   @impl true
   # Archiving: refused while anything still uses it (director 11-16, ux U82), at stage
-  # (stage_check/4) and again here, which re-runs at preview and apply. The uses come through the
-  # :config_users adapter (Cadence.Control.Configuration.ConfigUsers), so comms needs no edge to contacts.
+  # (stage_check/4) and again here, which re-runs at preview and apply. The uses come from the
+  # activation participants, so this kind needs no edge to contacts.
   def validate(organization_id, mission_id, :delete, entity_id, previous, nil) do
     case uses(organization_id, mission_id, entity_id) do
       nil ->
@@ -226,15 +227,16 @@ defmodule Cadence.Management.GroundStations.ConfigKinds.GroundStation do
     %{kind: "ground_station", id: id, name: name}
   end
 
-  # nil when nothing uses it (or no adapter is configured).
+  # nil when nothing uses it; otherwise every use (from the activation participants).
   defp uses(organization_id, mission_id, station_id, deleting \\ MapSet.new()) do
-    with users when users != nil <- Application.get_env(:cadence_management, :config_users),
-         uses = users.station_uses(organization_id, mission_id, station_id, except: deleting),
-         true <- users.in_use?(uses) do
-      uses
-    else
-      _free -> nil
-    end
+    uses =
+      organization_id
+      |> ActivationParticipants.uses(mission_id, {:ground_station, [station_id]},
+        except: deleting
+      )
+      |> Map.fetch!(station_id)
+
+    if Enum.any?(uses, fn {_kind, %{count: count}} -> count > 0 end), do: uses
   end
 
   @impl true

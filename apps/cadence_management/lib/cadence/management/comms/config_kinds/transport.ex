@@ -21,6 +21,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.Transport do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Comms.Contracts.{ListenerChoice, Transport}
   alias Cadence.Management.Comms.{ListenClaims, RoutingRuleStore, TransportKind, TransportStore}
   alias Cadence.Management.GroundStations.GroundStationStore
@@ -338,13 +339,12 @@ defmodule Cadence.Management.Comms.ConfigKinds.Transport do
       else: :ok
   end
 
-  # Through the :config_users adapter (Cadence.Control.Configuration.ConfigUsers), so this kind has no
-  # compile-time edge to Control. Without one configured there's nothing to check.
+  # What uses it, from the activation participants (ground network, contacts): every use key is
+  # always present.
   defp uses(organization_id, mission_id, transport_id, opts) do
-    case Application.get_env(:cadence_management, :config_users) do
-      nil -> %{}
-      users -> users.transport_uses(organization_id, mission_id, transport_id, opts)
-    end
+    organization_id
+    |> ActivationParticipants.uses(mission_id, {:transport, [transport_id]}, opts)
+    |> Map.fetch!(transport_id)
   end
 
   defp in_use?(uses), do: Enum.any?(uses, fn {_kind, %{count: count}} -> count > 0 end)

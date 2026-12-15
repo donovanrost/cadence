@@ -4,11 +4,14 @@ defmodule Cadence.Management.Comms.ActivationParticipant do
   (`Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`): its kinds (stations,
   transports, a spacecraft's routes, the derived routes and the framing compatibility HOLDs).
 
-  S1b adds what is still read through the `:config_users` and `:scid_sharing` ports (what uses a
-  transport or station, which missions share a SCID).
+  It answers `uses/4` for a transport or station (its routes, profile routes and a station's
+  transports) and for a SCID (which other missions of the organization share a provider account with
+  it).
   """
 
   @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+
+  alias Cadence.Management.Comms.{ConfigUses, ScidSharing}
 
   @impl true
   def key, do: :ground_network
@@ -27,4 +30,19 @@ defmodule Cadence.Management.Comms.ActivationParticipant do
       {Cadence.Management.Comms.ConfigKinds.FramingCompatibility, :holds}
     ]
   end
+
+  @impl true
+  def uses(org, mission, {:transport, ids}, opts),
+    do: ConfigUses.transport_uses(org, mission, ids, opts)
+
+  def uses(org, mission, {:ground_station, ids}, opts),
+    do: ConfigUses.station_uses(org, mission, ids, opts)
+
+  def uses(org, mission, {:scid, scids}, _opts) do
+    org
+    |> ScidSharing.shared_many(mission, scids)
+    |> Map.new(fn {scid, shared} -> {scid, %{shared: shared}} end)
+  end
+
+  def uses(_org, _mission, _subject, _opts), do: %{}
 end

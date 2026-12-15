@@ -4,7 +4,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.ScidSharing
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity
 
@@ -23,22 +23,36 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
 
   defmodule Sharing do
     @moduledoc false
-    def shared_many(_org, _mission, scids),
+    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+
+    @impl true
+    def key, do: :sharing
+
+    @impl true
+    def config_kinds, do: []
+
+    @impl true
+    def uses(_org, _mission, {:scid, scids}, _opts),
       do:
         for(
           scid <- scids,
           shared = Process.get({:shared, scid}, []),
           shared != [],
           into: %{},
-          do: {scid, shared}
+          do: {scid, %{shared: shared}}
         )
+
+    def uses(_org, _mission, _subject, _opts), do: %{}
   end
 
   describe "holds/3 (the kind's folded item)" do
     setup do
-      previous = Application.get_env(:cadence_management, :scid_sharing)
-      Application.put_env(:cadence_management, :scid_sharing, Sharing)
-      on_exit(fn -> Application.put_env(:cadence_management, :scid_sharing, previous) end)
+      previous = Application.get_env(:cadence_management, :activation_participants)
+      Application.put_env(:cadence_management, :activation_participants, previous ++ [Sharing])
+
+      on_exit(fn ->
+        Application.put_env(:cadence_management, :activation_participants, previous)
+      end)
     end
 
     test "a create whose SCID another mission flies through a shared account" do
@@ -153,10 +167,12 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
     end
 
     test "only another mission of the organization on a shared account counts", ctx do
-      assert ScidSharing.shared_many(ctx.org, ctx.alpha, [42, 43]) == %{
-               42 => [
-                 %{mission_id: ctx.bravo, provider_accounts: [%{id: ctx.ksat, name: "KSAT"}]}
-               ]
+      assert ActivationParticipants.uses(ctx.org, ctx.alpha, {:scid, [42, 43]}) == %{
+               42 => %{
+                 shared: [
+                   %{mission_id: ctx.bravo, provider_accounts: [%{id: ctx.ksat, name: "KSAT"}]}
+                 ]
+               }
              }
     end
 

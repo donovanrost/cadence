@@ -24,8 +24,7 @@ defmodule Cadence.Control.Configuration do
 
   alias Cadence.Control.Configuration.AuthoredVersions
   alias Cadence.Control.Configuration.{Rollback, SpacecraftOps}
-  alias Cadence.Control.Configuration.ScidSharing
-  alias Cadence.Control.Contacts.Scheduler
+  alias Cadence.Control.Configuration.ScidSharingView
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Platform.ScopedReadUpdates
@@ -144,7 +143,7 @@ defmodule Cadence.Control.Configuration do
         outcome_opts(opts, mission, prepared)
       )
       |> with_outcome(opts)
-      |> ScidSharing.for_viewer(scope, mission)
+      |> ScidSharingView.for_viewer(scope, mission)
     end
   end
 
@@ -161,7 +160,7 @@ defmodule Cadence.Control.Configuration do
         outcome_opts(opts, mission, ops)
       )
       |> with_outcome(opts)
-      |> ScidSharing.for_viewer(scope, mission)
+      |> ScidSharingView.for_viewer(scope, mission)
     end
   end
 
@@ -199,7 +198,7 @@ defmodule Cadence.Control.Configuration do
       end
       |> committed()
       |> after_apply(mission, change_set_id)
-      |> ScidSharing.for_viewer(scope, mission)
+      |> ScidSharingView.for_viewer(scope, mission)
     end
   end
 
@@ -222,7 +221,7 @@ defmodule Cadence.Control.Configuration do
       end
       |> committed()
       |> after_apply(mission, change_set_id)
-      |> ScidSharing.for_viewer(scope, mission)
+      |> ScidSharingView.for_viewer(scope, mission)
     end
   end
 
@@ -376,7 +375,6 @@ defmodule Cadence.Control.Configuration do
   # exit while notifying or converging (a pool timeout under load) leaves the revision applied
   # and reports the runtime degraded; the mission reconciler keeps retrying.
   defp post_commit(mission, change_set_id, result) do
-    notify_runtime(mission, result.impacts)
     after_activation(mission, result, :committed)
     after_commit_kinds(mission, Map.get(result, :committed, []))
     after_activation(mission, result, :announced)
@@ -472,11 +470,6 @@ defmodule Cadence.Control.Configuration do
         module.after_commit(mission.organization_id, mission.mission_id, kind_entries)
       end
     end)
-  end
-
-  defp notify_runtime(mission, impacts) do
-    if :contacts in impacts, do: Scheduler.notify_contact_changed(mission.mission_id)
-    :ok
   end
 
   defp progress(change_set_id, key, state) do

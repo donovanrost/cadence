@@ -28,9 +28,6 @@ config :cadence_platform, :extension_ports, Cadence.Data.TestPorts
 
 # Data reads the session policy and Management reads five values whose modules Control owns.
 config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
-config :cadence_management, :spacecraft_traffic, Cadence.Control.Configuration.SpacecraftTraffic
-config :cadence_management, :scid_sharing, Cadence.Control.Configuration.ScidSharing
-config :cadence_management, :config_users, Cadence.Control.Configuration.ConfigUsers
 config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 config :cadence_management, :configuration_generation, Cadence.Control.Configuration.Generation
 
