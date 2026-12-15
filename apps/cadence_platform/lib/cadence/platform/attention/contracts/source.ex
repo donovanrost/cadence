@@ -20,6 +20,8 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
     * `outcome/4` and `error/3`: build the answer to an action from what the `Actor` wrote. Reads
       builds the item; it writes nothing.
     * `superseded_by/0`: sources whose open issues hide this source's in `/counts` too.
+
+  Inversion (DEC-SP-4): config :cadence_platform, :attention_sources
   """
 
   alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query, Resolution}

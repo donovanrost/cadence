@@ -11,6 +11,8 @@ defmodule Cadence.Platform.Attention.Contracts.Actor do
 
   Errors are the atoms the console already maps, or `{:forbidden, what}` for a refusal with its own
   words.
+
+  Inversion (DEC-SP-4): config :cadence_platform, :attention_actors
   """
 
   alias Cadence.Platform.Attention.Contracts.{Action, Issue}
