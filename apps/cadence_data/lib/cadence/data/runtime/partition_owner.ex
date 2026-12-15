@@ -28,8 +28,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Data.Protocol.Contracts.{ScidRefused, ScidRoutes, ScidRoutesBasis}
   alias Cadence.Data.Protocol.{SpacePacketDecoder, TMFrameIngress, TMFramePipeline}
 
+  alias Cadence.Data.Ingress.Profiler, as: TelemetryProfiler
   alias Cadence.Data.Runtime.Contracts.Sample
-  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
 
   alias Cadence.Data.ProcessNamespace
 

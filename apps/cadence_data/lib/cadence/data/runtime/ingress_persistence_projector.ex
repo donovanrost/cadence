@@ -10,10 +10,10 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjector do
 
   require Logger
 
+  alias Cadence.Data.Ingress.Profiler, as: TelemetryProfiler
   alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.Runtime.ProcessedIngressBatch
   alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability
   alias Cadence.Platform.SnapshotCall

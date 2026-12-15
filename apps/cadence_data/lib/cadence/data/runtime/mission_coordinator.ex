@@ -10,6 +10,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinator do
   require Logger
 
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Data.Ingress.Profiler, as: TelemetryProfiler
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Cluster
@@ -21,7 +22,6 @@ defmodule Cadence.Data.Runtime.MissionCoordinator do
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Runtime.PartitionOwner
   alias Cadence.Data.Runtime.PartitionRouter
-  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Flight.Ingress.RawEvidence
 
   @type state :: %{

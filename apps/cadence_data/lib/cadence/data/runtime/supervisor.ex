@@ -113,7 +113,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
   defp profiler_children(_opts, _policies, %Composition{profiler: :disabled}), do: []
 
   defp profiler_children(opts, policies, %Composition{} = composition) do
-    [{Cadence.Data.Telemetry.Profiler, profiler_child_opts(opts, policies, composition)}]
+    [{Cadence.Data.Ingress.Profiler, profiler_child_opts(opts, policies, composition)}]
   end
 
   # The in-memory health view of the runtime's schedulers and dispatchers: a data process.

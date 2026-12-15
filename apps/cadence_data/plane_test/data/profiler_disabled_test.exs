@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Telemetry.ProfilerDisabledTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.Telemetry.Profiler
+  alias Cadence.Data.Ingress.Profiler
   alias Cadence.Flight.Ingress.RawEvidence
 
   def handle_profiler_event(event, measurements, metadata, test_pid) do

@@ -2,8 +2,8 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjectorTest do
   use Cadence.UnitCase, async: false
 
   alias Cadence.ControllableRuntimePersistence
+  alias Cadence.Data.Ingress.Profiler
   alias Cadence.Data.Runtime.{IngressPersistenceProjector, ProcessedIngressBatch}
-  alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 

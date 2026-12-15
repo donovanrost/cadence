@@ -127,7 +127,7 @@ defmodule Cadence.Data.Composition do
     profiler_child_opts =
       opts
       |> Keyword.get(:profiler_child_opts, [])
-      |> Keyword.put_new(:name, Cadence.Data.Telemetry.Profiler)
+      |> Keyword.put_new(:name, Cadence.Data.Ingress.Profiler)
       |> Keyword.put(:ingress_archive_policy, ingress_archive_policy)
       |> Keyword.put(:record_archive_policy, record_archive_policy)
 

@@ -33,7 +33,7 @@ defmodule Cadence.Data.Runtime.MissionRuntime do
          [
            mission_id: mission_id,
            process_namespace: process_namespace,
-           profiler: Keyword.get(runtime_opts, :profiler, Cadence.Data.Telemetry.Profiler)
+           profiler: Keyword.get(runtime_opts, :profiler, Cadence.Data.Ingress.Profiler)
          ] ++ Keyword.take(runtime_opts, [:partition_stable_ms])}
       ]
       |> Enum.reject(&is_nil/1)

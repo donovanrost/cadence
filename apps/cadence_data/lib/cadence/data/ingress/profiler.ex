@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.Profiler do
+defmodule Cadence.Data.Ingress.Profiler do
   @moduledoc """
   Lightweight downlink-ingress profiler for the current Cadence runtime.
 

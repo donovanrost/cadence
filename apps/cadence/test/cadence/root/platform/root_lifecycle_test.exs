@@ -26,6 +26,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Data.Runtime.Contracts.{ProcessingResultsPersisted, RealizedContactRuntimeSpec}
   alias Cadence.Data.Runtime.MissionRuntime
 
+  alias Cadence.Data.Ingress.Profiler
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.IngressJournal.{FileSystem, Identity}
   alias Cadence.Data.Protocol.RecordArchive
@@ -33,7 +34,6 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Data.Runtime.Contracts.TransportRecordsPersisted
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.HistoryStore
-  alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Platform.Repo
   alias Cadence.RootComposition

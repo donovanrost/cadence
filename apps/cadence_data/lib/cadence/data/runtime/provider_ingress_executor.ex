@@ -12,12 +12,12 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
   alias Cadence.Platform.SnapshotCall
 
+  alias Cadence.Data.Ingress.Profiler, as: TelemetryProfiler
   alias Cadence.Data.IngressJournal.IngestTelemetry
   alias Cadence.Data.Runtime, as: RuntimeBoundary
   alias Cadence.Data.Runtime.{IngressEvidence, IngressPersistenceProjector, ProcessedIngressBatch}
   alias Cadence.Data.Runtime.ProviderIngressExecutor.Instrumentation
   alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability

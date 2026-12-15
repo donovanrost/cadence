@@ -35,7 +35,8 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
     TransportBindingSpec
   }
 
-  alias Cadence.Data.Telemetry.{CurrentValueStore, Profiler, Storage}
+  alias Cadence.Data.Ingress.Profiler
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
 
   @type state :: %{
           process_namespace: ProcessNamespace.t(),
