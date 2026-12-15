@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Runtime.Contracts.DownlinkRecordsPersisted do
   @moduledoc "Data-plane fact emitted after downlink combiner records commit."
 
-  alias Cadence.Data.Contacts.Contracts.{
+  alias Cadence.Data.Runtime.Contracts.{
     CombinedDownlinkRecord,
     DownlinkDiagnostic,
     DownlinkObservation

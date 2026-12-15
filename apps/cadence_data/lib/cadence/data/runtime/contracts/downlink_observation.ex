@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Contacts.Contracts.DownlinkObservation do
+defmodule Cadence.Data.Runtime.Contracts.DownlinkObservation do
   @moduledoc """
   Canonical contact-level observation contributed by one downlink path.
   """

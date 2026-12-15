@@ -6,7 +6,7 @@ defmodule Cadence.Data.Runtime.DownlinkCombiner do
 
   use GenServer
 
-  alias Cadence.Data.Contacts.Contracts.{
+  alias Cadence.Data.Runtime.Contracts.{
     CombinedDownlinkRecord,
     DownlinkDiagnostic,
     DownlinkObservation

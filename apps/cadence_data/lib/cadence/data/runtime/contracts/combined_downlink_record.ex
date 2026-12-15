@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Contacts.Contracts.CombinedDownlinkRecord do
+defmodule Cadence.Data.Runtime.Contracts.CombinedDownlinkRecord do
   @moduledoc """
   Canonical merged operational downlink record chosen by the contact combiner.
   """
