@@ -14,15 +14,24 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     * `--xref-json` - verify a prepared JSON graph against current domain and web compiler references
     * `--skip-dependencies` - run only the advisory source-size diagnostic
     * `--summary` - print counts without listing every finding
+    * `--areas-strict` - fail on the informational areas findings too (cross-area edges, role
+      edges, area cycles); unmapped features always fail
     * `--strict` - fail when any source-size finding is present
 
   Every dependency finding fails; there is no baseline and no exempt feature. The dependency check also runs `Cadence.Platform.Architecture.LibraryPurity` over
   `packages/*/lib`.
+
+  The areas section (`Cadence.Platform.Architecture.Areas`, ADR-026) reads the area map,
+  `apps/cadence_platform/priv/architecture/area_map.exs`. A feature missing from the map, or a map
+  entry for a feature that is gone, fails. Cross-area edges, role edges and area cycles are printed
+  as `info:` and counted on the `Architecture areas:` line until `--areas-strict` makes them fail.
   """
 
   use Mix.Task
 
   alias Cadence.Platform.Architecture.{
+    AreaMap,
+    Areas,
     CompiledGraph,
     ConfigInversion,
     DependencyBoundary,
@@ -41,7 +50,8 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     xref_json: :string,
     skip_dependencies: :boolean,
     summary: :boolean,
-    strict: :boolean
+    strict: :boolean,
+    areas_strict: :boolean
   ]
 
   @impl true
@@ -122,7 +132,28 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     end
 
     Enum.each(report.lines, fn line -> Mix.shell().info(line) end)
-    report.failures ++ library_purity(repo_root, opts)
+    report.failures ++ areas(repo_root, graph, modules, opts) ++ library_purity(repo_root, opts)
+  end
+
+  defp areas(repo_root, graph, modules, opts) do
+    result = Areas.analyze(graph, modules, AreaMap.load!(repo_root))
+    blocking = Areas.blocking(result, Keyword.get(opts, :areas_strict, false))
+
+    unless Keyword.get(opts, :summary, false), do: print_areas(result, blocking)
+
+    Mix.shell().info(Areas.summary(result))
+    Enum.map(blocking, & &1.message)
+  end
+
+  defp print_areas(result, blocking) do
+    result
+    |> Map.values()
+    |> List.flatten()
+    |> Enum.sort_by(&{&1.kind, &1.message})
+    |> Enum.each(fn finding ->
+      level = if finding in blocking, do: "error: ", else: "info: "
+      Mix.shell().info(level <> finding.message)
+    end)
   end
 
   defp library_purity(repo_root, opts) do
