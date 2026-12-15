@@ -126,8 +126,9 @@ orchestration, Data runtime, Reads read, Platform platform). The calls the DAG t
   `# planned:` comment.
 
 ## Gate
-`GATE_BASE=areas/integration scripts/gate backend`: see the final message for the exit code (run last, after this
-report was committed).
+`GATE_BASE=areas/integration scripts/gate backend`: exit 0, green (every step ok). The first run was red on one
+credo nesting finding in the task's areas printer, fixed before the final run. The architecture check printed
+`Architecture areas: 167 cross-area edges, 8 role edges, 1 cycles, 0 unmapped features.` and 0 on every blocking count.
 
 ## Targeted tests
 `cd apps/cadence_platform && mix test test/cadence/platform/architecture/`: 66 passed (13 new `AreasTest`, 3 new
