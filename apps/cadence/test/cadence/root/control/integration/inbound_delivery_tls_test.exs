@@ -13,11 +13,11 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   alias Cadence.Boundary.Ids
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Control.DeliveryListeners.Reconciler
-  alias Cadence.Data.Runtime, as: DataRuntime
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.ProviderAdapters
   alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.Data.Runtime, as: DataRuntime
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Runtime.{ProfileAcceptor, ProviderIngressExecutor}
   alias Cadence.DeliveryCredentialFixtures

@@ -53,3 +53,17 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   AZ updates the plug-in module pattern to `Cadence.<Area>.Runtime.*`.
 - The layer wiring modules (Application, Supervisor, Composition) go to X0. Monitoring authored layer
   versus models goes to S1.
+
+## DEC-S3-1: the runtime plug-in manifest is a config list; its order is the contribution order
+- Context: ADR-026 S3, the capability registry was a literal map in `Data.Capabilities.Registry`.
+- Choice: `config :cadence_data, :runtime_plugins, [modules]` in `cadence_data/config/layer.exs` (like `job_handlers`); each module implements `Cadence.Data.Runtime.Contracts.Plugin` (S3a: `families/0`). `Cadence.Data.Runtime.Plugins` reads and validates it; a family key provided twice raises. `Registry.default/0` returns `Plugins.families/0`. The engine's own families are the `Cadence.Data.Capabilities.BuiltIns` plug-in.
+- Consequence: S3b adds sink, children, retention and compose callbacks to the same behaviour. At E1 the key moves to the root's composition block and needs the DEC-SP-4 port line.
+
+## DEC-S3-2: COP-1: the gateway is Commanding's, the checkpoint machinery the engine's
+- Context: ADR-026 open question "is COP-1 Commanding's or the runtime's protocol".
+- Choice: `UplinkGateway` (+ `Checkpoint`) is `Cadence.Data.Commanding.Runtime.UplinkGateway`, provided by `Cadence.Data.Commanding.Runtime.Plugin`. `ProtocolCheckpoint`, `UplinkSessions.clcw_report` and the TCP adapter's CLCW ingest keep their COP-1 knowledge for now (D3); they name only the CCSDS package, so the checker does not see them.
+- Consequence: a later node may add generic `TransportExtension` callbacks (`automatic_checkpoint?/1`, `checkpoint_timer_keys/1`, a term codec); checkpoint documents are versioned (`cop1_fop_v1`), so it is behaviour-sensitive.
+
+## DEC-S3-3: Data.Contacts is gone; its API is Data.Runtime and Data.IngressJournal
+- Choice: contracts to `Data.Runtime.Contracts`; lifecycle calls use the existing `Data.Runtime.*_realized_contact*`; new `Data.Runtime.{contact_backlog, contact_incomplete_at_end, contact_scid_checks, listener_refusals}` (bodies in `Runtime.ContactApi`); the journal-disk functions are `Data.IngressJournal.{enabled?, journaled_stream_ids, volume, stored_streams, open?, stored_stream_drain, reclaim_stored_stream}`.
+- Consequence: the `Data.Contacts` area-map entry is removed.
