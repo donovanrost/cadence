@@ -17,12 +17,12 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 
 | # | Node | Deps | State |
 |---|---|---|---|
-| 01 | AM1 area map + checker | — | running |
+| 01 | AM1 area map + checker | — | merged |
 | 02 | BS ◆ Boundary spike | AM1 | todo |
-| 03 | S1 ◆ activation participants | AM1 | todo |
+| 03 | S1 ◆ activation participants | AM1 | running |
 | 04 | S2 ◆ contacts ↔ planning + commanding contract | AM1 | todo |
-| 05 | S3 ◆ runtime plug-ins | AM1 | todo |
-| 06 | S4 ◆ attention | AM1 | todo |
+| 05 | S3 ◆ runtime plug-ins | AM1 | running |
+| 06 | S4 ◆ attention | AM1 | running |
 | 07 | S5a observable kinds + OperationalState | AM1 | todo |
 | 08 | S5b audit and event-log projections | S5a | todo |
 | 09 | S6 fleet directory | AM1 | todo |
@@ -211,6 +211,9 @@ the area map for anything it moves, and reports its area-finding burn-down.
   the same facts in the same order.
 - The design may propose splitting the node (for example S1a framework plus commanding, S1b contacts
   and ground network, S1c telemetry); the orchestrator then adds nodes.
+- AM1 filed `Management.AuthoredHead` and `AuthoredLayer` (the authored monitoring layer of limits
+  and alarm rules) under `models`. Decide whether they are Telemetry's authoring role, since the
+  monitoring kinds move to Telemetry. Update the map either way.
 - Tests: every `Control.Configuration`, `Management.Configuration`, activation, model promotion,
   commanding cancellation, limit-kind and monitoring test file (list them in the design).
 
@@ -360,6 +363,9 @@ Like ADR-025's S0. The design settles everything an E node would otherwise impro
   - `Cadence.RootComposition` registrations: capability families, sinks, activation participants,
     attention sources, observable kinds, settings sections, booking-outcome callbacks;
   - test DB names (`cadence_test_<app>_<p>`) and test support.
+- **The per-layer wiring modules** (`Control/Data/Reads.Application`, `.Supervisor`, `.Composition`;
+  AM1 filed them under mission_runtime and workspace). They start every area's processes, so their
+  lists split per area app, with the root composing the apps.
 - **Extraction order:** confirm or reorder E1–E12, with each E node's exact module list.
 - **The checker transition:** classification moves from module prefix to the area map, while the
   plane apps still hold some modules. Covered: schema-prefix rules while tables stay in layer schemas

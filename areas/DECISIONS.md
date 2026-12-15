@@ -45,3 +45,11 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   340 changed (12 of them only the rename `data_sources` to `data_connections`). The report lists the calls.
 - Choice and consequence: see `areas/nodes/AM1.md`, "Judgement calls". They only decide where a feature's findings
   show up; each moves with one line of the map.
+
+## DEC-ORCH-3: AM1 review
+- The area counts print on their own line (`Architecture areas: …`), so the gate's
+  `boundaries:` parse stays blocking-only. Accepted.
+- A runtime feature may reference a runtime feature of its own area (sibling plug-ins). Accepted;
+  AZ updates the plug-in module pattern to `Cadence.<Area>.Runtime.*`.
+- The layer wiring modules (Application, Supervisor, Composition) go to X0. Monitoring authored layer
+  versus models goes to S1.
