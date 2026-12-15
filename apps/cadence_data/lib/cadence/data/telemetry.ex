@@ -4,8 +4,7 @@ defmodule Cadence.Data.Telemetry do
   observation writer that persists them, plus the QuestDB schema they sit on.
 
   Keyed reads over these stores are `Cadence.Data.TelemetryQuery`. This module holds what is not a
-  read: replacing the current values a projection computed, flushing source watermarks, the runtime
-  health snapshot, store policies, and the QuestDB schema and SQL entry points control provisions
+  read: replacing the current values a projection computed, the runtime health snapshot, store policies, and the QuestDB schema and SQL entry points control provisions
   and probes with. The value types (`Sample`, the facts, selection helpers) are
   `Cadence.Data.Telemetry.Contracts.*`.
   """
@@ -30,6 +29,22 @@ defmodule Cadence.Data.Telemetry do
           :ok | {:error, term()}
   def replace_current_values_for_scope(mission_id, samples, opts),
     do: CurrentValueStore.replace_values_for_scope(mission_id, samples, opts)
+
+  @doc """
+  The telemetry policies a Data composition captured, as the options a Reads composition takes
+  (`:current_value_store_policy`, `:telemetry_storage_policy`, `:history_store_policy`).
+  """
+  @spec composed_policies(Cadence.Data.Composition.t()) :: keyword()
+  def composed_policies(%Cadence.Data.Composition{} = composition) do
+    policy =
+      Cadence.Data.Composition.plugin_policy(composition, Cadence.Data.Telemetry.Runtime.Plugin)
+
+    [
+      current_value_store_policy: policy.current_value_store_policy,
+      telemetry_storage_policy: policy.telemetry_storage_policy,
+      history_store_policy: policy.history_store_policy
+    ]
+  end
 
   @doc "The telemetry runtime health snapshot."
   def runtime_health_snapshot, do: RuntimeHealth.snapshot()
