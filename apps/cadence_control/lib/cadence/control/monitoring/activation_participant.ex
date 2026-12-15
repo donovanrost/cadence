@@ -2,14 +2,23 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
   @moduledoc """
   Telemetry & monitoring's part in a configuration apply
   (`Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`): the limit definition and
-  monitoring policy kinds (the derived telemetry kind is listed by fleet's participant until S1c).
+  monitoring policy kinds, the packet-input resync and the decommutation hook. The derived
+  telemetry kind stays with fleet's participant: it is a `Management.Governance` module, which a
+  Control feature may not name (the surface rule).
 
-  S1c moves `LimitDefinitionKind` and `MonitoringPolicyKind` into this feature, and adds the decom
-  hook (`after_activation(:converged)`) and the packet-input resync
-  (`on_apply(:configurations_compiled)`).
+    * `on_apply(:configurations_compiled)`, inside the apply's transaction: re-points the packet
+      inputs of the spacecraft whose configuration revisions the apply derived (`ctx` carries the
+      `:mission`, the derived `:rows` and the per-catalog inputs the apply loaded).
+    * `after_activation(:converged)`, once the runtime applied the generation (in a change-set
+      apply and in an activation execution): records that the decommutation binding set applied.
+      `applied` carries the `:binding_set`, the `:applied` metadata (`{:fleet, entries}` or the
+      activation's metadata) and `:fetch_active`, control's lookup of the active activation.
   """
 
   @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+
+  alias Cadence.Management.ApplicationInputs
+  alias Cadence.Management.Applications
 
   @impl true
   def key, do: :telemetry
@@ -23,4 +32,25 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
       {Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy, :entity}
     ]
   end
+
+  @impl true
+  def on_apply(:configurations_compiled, _org, _mission, _delta, %{
+        mission: mission,
+        rows: rows,
+        inputs_by_catalog: inputs_by_catalog
+      }),
+      do: ApplicationInputs.resync_packet_inputs(mission, rows, inputs_by_catalog)
+
+  def on_apply(_stage, _org, _mission, _delta, _ctx), do: :ok
+
+  @impl true
+  def after_activation(_org, _mission, %{
+        stage: :converged,
+        binding_set: binding_set,
+        applied: applied,
+        fetch_active: fetch_active
+      }),
+      do: Applications.decom_activation_applied(binding_set, applied, fetch_active)
+
+  def after_activation(_org, _mission, _applied), do: :ok
 end

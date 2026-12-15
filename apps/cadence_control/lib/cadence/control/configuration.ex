@@ -14,7 +14,6 @@ defmodule Cadence.Control.Configuration do
   alias Cadence.Boundary.Modules
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.Applications
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -438,17 +437,21 @@ defmodule Cadence.Control.Configuration do
              ),
            {:ok, entries} <- FleetSnapshot.entries(activation.metadata),
            :ok <-
-             Applications.decom_activation_applied(binding_set, {:fleet, entries}, fn ->
-               ActivationGenerations.fetch_active_activation(
-                 mission.organization_id,
-                 mission.mission_id
-               )
-             end),
-           :ok <-
              ActivationParticipants.after_activation(
                mission.organization_id,
                mission.mission_id,
-               result |> applied(:converged) |> Map.put(:binding_set, binding_set)
+               result
+               |> applied(:converged)
+               |> Map.merge(%{
+                 binding_set: binding_set,
+                 applied: {:fleet, entries},
+                 fetch_active: fn ->
+                   ActivationGenerations.fetch_active_activation(
+                     mission.organization_id,
+                     mission.mission_id
+                   )
+                 end
+               })
              ) do
         :applied
       else

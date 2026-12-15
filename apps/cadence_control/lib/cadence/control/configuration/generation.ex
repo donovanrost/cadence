@@ -155,6 +155,7 @@ defmodule Cadence.Control.Configuration.Generation do
              mission,
              active.entries,
              derivations,
+             delta,
              Map.put(input, :selected, selected)
            ),
          {:ok, binding_set} <- next_binding_set(mission, active, items) do
@@ -472,11 +473,11 @@ defmodule Cadence.Control.Configuration.Generation do
     )
   end
 
-  defp derive_configurations(_mission, _entries, derivations, _input)
+  defp derive_configurations(_mission, _entries, derivations, _delta, _input)
        when map_size(derivations) == 0,
        do: {:ok, []}
 
-  defp derive_configurations(mission, entries, derivations, input) do
+  defp derive_configurations(mission, entries, derivations, delta, input) do
     ids = Map.keys(derivations)
     org = mission.organization_id
     mid = mission.mission_id
@@ -504,7 +505,14 @@ defmodule Cadence.Control.Configuration.Generation do
              {latest, historical, sources},
              input
            ),
-         :ok <- ApplicationInputs.resync_packet_inputs(mission, rows, inputs_by_catalog(cache)) do
+         {:ok, _outputs} <-
+           ActivationParticipants.on_apply(
+             :configurations_compiled,
+             org,
+             mid,
+             delta,
+             %{mission: mission, rows: rows, inputs_by_catalog: inputs_by_catalog(cache)}
+           ) do
       bases = ApplicationInputs.bases(mission, ids)
 
       SpacecraftAssignments.append(
