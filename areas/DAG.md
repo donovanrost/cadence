@@ -26,8 +26,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 05 | S3 ◆ runtime plug-ins (S3a: manifest, gateway, contacts fold) | AM1 | merged |
 | 05b | S3b runtime: Sample/Profiler moves, output sinks, composition | S3 | running |
 | 05c | S3c runtime: semantic-runtime re-home, seeds, generation hook | S3b | todo |
-| 06 | S4 ◆ attention (S4a: contract, sources, actors) | AM1 | running |
-| 06b | S4b attention queue kinds + ActionQueue + console `actions` | S4 | todo |
+| 06 | S4 ◆ attention (S4a: contract, sources, actors) | AM1 | merged |
+| 06b | S4b attention queue kinds + ActionQueue + console `actions` | S4 | running |
 | 07 | S5a observable kinds + OperationalState | AM1 | todo |
 | 08 | S5b audit and event-log projections | S5a | todo |
 | 09 | S6 fleet directory | AM1 | todo |
