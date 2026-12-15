@@ -10,7 +10,7 @@ defmodule Cadence.Data.Telemetry do
   `Cadence.Data.Telemetry.Contracts.*`.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, RuntimeHealth, Storage}
   alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator}
 

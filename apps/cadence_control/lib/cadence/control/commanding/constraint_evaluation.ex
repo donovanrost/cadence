@@ -6,7 +6,7 @@ defmodule Cadence.Control.Commanding.ConstraintEvaluation do
 
   alias Cadence.Catalog.Command.Compiler.ConstraintPlan
   alias Cadence.Catalog.Command.MatchCriteria
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.TelemetryQuery
 
   @spec validate(binary(), binary(), [ConstraintPlan.t()]) :: :ok | {:error, term()}

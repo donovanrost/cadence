@@ -5,7 +5,7 @@ defmodule Cadence.Reads.FleetReceiptsTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.CurrentValueStore.{ETS, Postgres}
   alias Cadence.Reads.{DurableReceiptCache, FleetStatus}

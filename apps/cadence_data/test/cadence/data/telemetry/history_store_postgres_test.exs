@@ -4,7 +4,7 @@ defmodule Cadence.Data.Telemetry.HistoryStorePostgresTest do
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.Protocol.Contracts.PacketRecord
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.Data.Telemetry.HistoryStore.Postgres
   alias Cadence.Flight.Ingress.RawEvidence

@@ -6,7 +6,7 @@ defmodule Cadence.Data.Telemetry.Contracts.SourceFilters do
   storage layers persist the same identity as `:binding_id`.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
 
   @type t :: %{
           optional(:realm) => binary(),

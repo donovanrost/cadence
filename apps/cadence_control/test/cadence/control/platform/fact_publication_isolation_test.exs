@@ -14,7 +14,8 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
   alias Cadence.Data.Telemetry.Storage.WatermarkCoalescer
 
-  alias Cadence.Data.Telemetry.Contracts.{ObservationsCommitted, Sample}
+  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.ObservationsCommitted
   alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
 
   test "committed transitions for one source identity publish only to their selected bus" do

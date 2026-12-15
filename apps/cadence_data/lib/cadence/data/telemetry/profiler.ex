@@ -840,7 +840,7 @@ defmodule Cadence.Data.Telemetry.Profiler do
     }
   end
 
-  defp telemetry_sample?(%Cadence.Data.Telemetry.Contracts.Sample{}), do: true
+  defp telemetry_sample?(%Cadence.Data.Runtime.Contracts.Sample{}), do: true
   defp telemetry_sample?(_output), do: false
 
   defp emit_ingress_result(%RawEvidence{} = raw_evidence, opts) do

@@ -29,8 +29,8 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.IngressJournal.{FileSystem, Identity}
   alias Cadence.Data.Protocol.RecordArchive
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Runtime.Contracts.TransportRecordsPersisted
-  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.Data.Telemetry.Profiler

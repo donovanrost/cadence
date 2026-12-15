@@ -38,7 +38,7 @@ defmodule Cadence.Data.Runtime.Persistence do
 
   alias Cadence.Data.Runtime.{DownlinkRecords, ManagedRecords, TransportRecords}
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage
 
   @type policy :: %{

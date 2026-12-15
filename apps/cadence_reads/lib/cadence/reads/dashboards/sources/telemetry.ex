@@ -9,9 +9,10 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry do
 
   @behaviour Cadence.Reads.Dashboards.SourceRegistry.SampleInspection
 
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
-  alias Cadence.Data.Telemetry.Contracts.{PhysicalSampleQuery, Sample}
+  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.TelemetryQuery
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Result, SampleQuery}
   alias Cadence.Management.Dashboards.Contracts.DataContext

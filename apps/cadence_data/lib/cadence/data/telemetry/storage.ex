@@ -23,7 +23,8 @@ defmodule Cadence.Data.Telemetry.Storage do
     WriteContext
   }
 
-  alias Cadence.Data.Telemetry.Contracts.{Facts, ObservationsCommitted, Sample}
+  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.{Facts, ObservationsCommitted}
   alias Cadence.Data.Telemetry.CurrentValueStore
 
   @default_realm :flight

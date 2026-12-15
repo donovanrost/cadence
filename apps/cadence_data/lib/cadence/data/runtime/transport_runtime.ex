@@ -44,7 +44,7 @@ defmodule Cadence.Data.Runtime.TransportRuntime do
   }
 
   alias Cadence.Data.Runtime.CapabilityRegistry
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
 
   @type state :: %{
           process_namespace: ProcessNamespace.t(),

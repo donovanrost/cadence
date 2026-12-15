@@ -9,7 +9,7 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.Reads.Dashboards.ResolutionContext
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Reads.Dashboards.Workspace
   alias CadenceWeb.TestFixtures
 

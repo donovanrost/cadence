@@ -4,7 +4,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.DerivedSamples do
   shares its trigger's time, identity ref and (#1078 E1a) origin.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Semantics.Update
 
   @doc """

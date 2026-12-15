@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.PointHistory.StatesTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Reads.PointHistory.States
   alias Cadence.Reads.PointInfo
 

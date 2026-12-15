@@ -7,7 +7,7 @@ defmodule Cadence.Data.Telemetry.Contracts.EffectiveSelection do
   decision can promote a row without mutating immutable history.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.SelectionPolicy
 
   @noncanonical_decisions ["mark_conflict", "mark_superseded", "mark_advisory"]

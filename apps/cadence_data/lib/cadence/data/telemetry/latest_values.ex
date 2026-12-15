@@ -8,10 +8,10 @@ defmodule Cadence.Data.Telemetry.LatestValues do
 
   alias Cadence.Platform.Jobs
 
+  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.Data.Telemetry.Contracts.EffectiveSelection
   alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
-  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.SourceFilters
   alias Cadence.Data.Telemetry.LatestValues.{RebuildRunRow, Run}
   alias Cadence.Data.TelemetryQuery
