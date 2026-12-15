@@ -23,8 +23,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 03b | S1b participants: contacts + ground network | S1 | todo |
 | 03c | S1c participants: telemetry | S1 | todo |
 | 04 | S2 ◆ contacts ↔ planning + commanding contract | AM1 | todo |
-| 05 | S3 ◆ runtime plug-ins (S3a: manifest, gateway, contacts fold) | AM1 | running |
-| 05b | S3b runtime: Sample/Profiler moves, output sinks, composition | S3 | todo |
+| 05 | S3 ◆ runtime plug-ins (S3a: manifest, gateway, contacts fold) | AM1 | merged |
+| 05b | S3b runtime: Sample/Profiler moves, output sinks, composition | S3 | running |
 | 05c | S3c runtime: semantic-runtime re-home, seeds, generation hook | S3b | todo |
 | 06 | S4 ◆ attention (S4a: contract, sources, actors) | AM1 | running |
 | 06b | S4b attention queue kinds + ActionQueue + console `actions` | S4 | todo |
