@@ -19,7 +19,9 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 |---|---|---|---|
 | 01 | AM1 area map + checker | — | merged |
 | 02 | BS ◆ Boundary spike | AM1 | todo |
-| 03 | S1 ◆ activation participants | AM1 | running |
+| 03 | S1 ◆ activation participants (S1a: framework + commanding) | AM1 | running |
+| 03b | S1b participants: contacts + ground network | S1 | todo |
+| 03c | S1c participants: telemetry | S1 | todo |
 | 04 | S2 ◆ contacts ↔ planning + commanding contract | AM1 | todo |
 | 05 | S3 ◆ runtime plug-ins | AM1 | running |
 | 06 | S4 ◆ attention (S4a: contract, sources, actors) | AM1 | running |
@@ -28,7 +30,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 08 | S5b audit and event-log projections | S5a | todo |
 | 09 | S6 fleet directory | AM1 | todo |
 | 10 | S7a Platform flight features home | S1 | todo |
-| 11 | S7b settings sections + Applications split | S1, S7a | todo |
+| 11 | S7b settings sections + Applications split | S1c, S7a | todo |
 | 12 | MS1 milestone | BS, S1–S7b, S4b | todo |
 | 13 | X0 ◆ extraction design + checker transition | MS1 | todo |
 | 14 | E1 ■ Mission runtime app | X0 | todo |
@@ -88,9 +90,11 @@ Size: **S** less than half a session · **M** about one session · **L** a long 
 flowchart TD
   AM1 --> BS & S1 & S2 & S3 & S4 & S5a & S6
   S5a --> S5b
+  S1 --> S1b & S1c
   S1 --> S7a --> S7b
+  S1c --> S7b
   S4 --> S4b
-  BS & S1 & S2 & S3 & S4b & S5b & S6 & S7b --> MS1([MS1])
+  BS & S1b & S1c & S2 & S3 & S4b & S5b & S6 & S7b --> MS1([MS1])
   MS1 --> X0 --> E1 --> E2 --> E3 --> E4 --> E5 --> E6 --> E7 --> E8 --> E9 --> E10 --> E11 --> E12
   E12 --> DB --> AZ & CI
   E12 --> W1

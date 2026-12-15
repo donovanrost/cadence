@@ -67,3 +67,16 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - The action-queue request is measured at 127 queries (about 103 after S4), above the 50 budget. That
   meets ADR-026 §5's trigger for the projection. Logged as BUG-S4-1 for after the DAG, not built
   now.
+
+## DEC-ORCH-5: S1 design review
+- `ActivationParticipant` lives in `Management.Configuration.Contracts`, with a registry wired from
+  the root config. It replaces `:configuration_kinds`, `:config_users`, `:spacecraft_traffic` and
+  `:scid_sharing`.
+- These callback changes are approved because they keep behaviour identical: staged `on_apply/5`,
+  `after_activation` at `:committed` and `:converged`, the assess mode in the delta, and `uses` as a
+  map.
+- The after-commit order stays strict: two registry calls around `after_commit_kinds`.
+- DEC-S1-1: only the two monitoring kinds move to `Control.Monitoring` (telemetry). The monitoring
+  generation and the authored layer stay for now, and X0 decides their final area.
+- Split: S1 (S1a: framework plus commanding), then S1b (contacts and ground network) and S1c
+  (telemetry), in parallel.
