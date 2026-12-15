@@ -2,20 +2,45 @@ defmodule Cadence.Reads.PassResolutionAttention do
   @moduledoc """
   The `pass_resolution` source of the mission attention read (DECISIONS #54): conflicts left
   by resolving unconfirmed bookings, and the operator actions on them (acknowledge, resolve).
-  The shape is the one every attention source gives `Cadence.Reads.Attention`. The actions
+  The shape is the one every attention source gives `Cadence.Platform.Attention`. The actions
   change the conflict row, so control does them (`Contacts.acknowledge_booking_conflict/3`,
   `Contacts.resolve_booking_conflict/4`, called by the console); this module answers with the item.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Control.Contacts.BookingResolutions.Row
+  alias Cadence.Platform.Attention.Contracts.Action
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.AttentionIssue
 
   @source "pass_resolution"
   @live ~w(open acknowledged)
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions,
+    do: [
+      %Action{name: :acknowledge},
+      %Action{name: :resolve, input: :reason}
+    ]
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def outcome(action, %Query{} = query, _before, %Row{} = row)
+      when action in [:acknowledge, :resolve],
+      do: {:ok, AttentionIssue.present(__MODULE__, item(row), query)}
+
+  @impl true
+  def pass_attached?, do: true
 
   @doc "Open and acknowledged conflicts, soonest pass first."
   @spec items(binary(), binary()) :: [map()]
@@ -30,6 +55,7 @@ defmodule Cadence.Reads.PassResolutionAttention do
 
   @doc "Conflicts resolved since `since`, with who or what resolved them."
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     Row
     |> where([r], r.organization_id == ^org and r.mission_id == ^mission)
@@ -49,6 +75,7 @@ defmodule Cadence.Reads.PassResolutionAttention do
 
   @doc "`%{open: n, acknowledged: n}` in one grouped query."
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: non_neg_integer()}
+  @impl true
   def counts(org, mission) do
     counts =
       Row

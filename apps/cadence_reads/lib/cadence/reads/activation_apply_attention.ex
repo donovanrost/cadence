@@ -12,18 +12,40 @@ defmodule Cadence.Reads.ActivationApplyAttention do
   activation rows use the same ones.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationExecution.ExecutionRow
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.AttentionIssue
+  alias Cadence.Reads.MissionRuntimeStatus
 
   @source "activation_apply"
   @resolved_window_s 60
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  # P1 while an apply that would bring the runtime up is stuck (ux U41).
+  def rank(item, _now) do
+    p1? = Map.get(item, :runtime_not_applied) == true
+    {if(p1?, do: 1, else: 2), AttentionIssue.state(p1?), Map.get(item, :starts_at)}
+  end
+
+  # One row for one cause: the apply failure carries the runtime's not-applied state.
+  def supersedes(_item), do: ["mission_runtime"]
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -35,9 +57,20 @@ defmodule Cadence.Reads.ActivationApplyAttention do
     |> Enum.reject(&superseded_at(&1, executions))
     |> Enum.sort_by(&since/1, DateTime)
     |> Enum.map(&item/1)
+    |> flag_runtime(org, mission)
+  end
+
+  # While an apply is stuck, its item says whether the runtime is also not applied (it hides the
+  # runtime's own item); one row for one cause.
+  defp flag_runtime([], _org, _mission), do: []
+
+  defp flag_runtime(items, org, mission) do
+    not_applied? = match?(%{state: "not_applied"}, MissionRuntimeStatus.status(org, mission))
+    Enum.map(items, &Map.put(&1, :runtime_not_applied, not_applied?))
   end
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     executions = executions(org, mission)
 
@@ -56,6 +89,7 @@ defmodule Cadence.Reads.ActivationApplyAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
 
   defp executions(org, mission) do

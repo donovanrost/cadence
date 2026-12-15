@@ -6,10 +6,9 @@ defmodule CadenceWeb.Console.AttentionAPITest do
   alias Cadence.Control.Contacts.ContactStore
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Data.Protocol.RecordArchive.Quarantine
+  alias Cadence.Platform.Attention
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Reads.ActionQueue.AttentionItems
-  alias Cadence.Reads.Attention
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -104,8 +103,8 @@ defmodule CadenceWeb.Console.AttentionAPITest do
     id = c.reservation.provider_reservation_id
     pass = %{id: id, scheduled_contact_id: c.reservation.scheduled_contact_id}
 
-    assert {:ok, %{items: items}} = Attention.load(c.admin_scope, c.mission_id)
-    expected = Enum.filter(items, &(Map.get(&1, :provider_reservation_id) == id))
+    assert {:ok, %{issues: issues}} = Attention.load(c.admin_scope, c.mission_id)
+    expected = Enum.filter(issues, &(&1.pass_refs.reservation_id == id))
 
     assert Enum.map(expected, & &1.source) ==
              ~w(pass_resolution contact_settlement archive_quarantine)
@@ -115,15 +114,9 @@ defmodule CadenceWeb.Console.AttentionAPITest do
     assert %{"data" => %{"attentions" => attentions}} =
              c |> conn() |> get(c.base <> "/passes/#{id}") |> json_response(200)
 
-    names = AttentionItems.lookups(c.organization_id, c.mission_id, expected)
-
     expected_wire =
-      for item <- expected do
-        {priority, due_at} = AttentionItems.rank(item, now)
-
-        item
-        |> AttentionItems.object(names)
-        |> Map.merge(%{priority: priority, due_at: due_at})
+      for issue <- expected do
+        Map.merge(issue.fields.attention, %{priority: issue.priority, due_at: issue.due_at})
       end
       |> Jason.encode!()
       |> Jason.decode!()

@@ -11,9 +11,10 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Platform.Attention
   alias Cadence.Platform.ReadMemo
-  alias Cadence.Reads.ActionQueue.{AttentionItems, Item}
-  alias Cadence.Reads.Attention
+  alias Cadence.Reads.ActionQueue.Item
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.RelayRefusalAttention
   alias Cadence.TestSupport.PhysicalSampleFixtures
 
@@ -133,18 +134,20 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
       providers: %{}
     }
 
-    assert %{items: [row]} =
-             AttentionItems.build(%{items: [item], resolved: []}, names, DateTime.utc_now())
+    row = AttentionIssue.issue(RelayRefusalAttention, item, names, DateTime.utc_now())
 
     assert %{
              id: "attention:relay_refusal:relay-1:partition_not_running",
              priority: 2,
-             attention: %{
-               conflict: "partition_not_running",
-               relay: %{id: "relay-1"},
-               spacecraft_count: 2,
-               reason: "partition_not_running",
-               refusals: 2
+             spacecraft_ids: ["craft-1", "craft-2"],
+             fields: %{
+               attention: %{
+                 conflict: "partition_not_running",
+                 relay: %{id: "relay-1"},
+                 spacecraft_count: 2,
+                 reason: "partition_not_running",
+                 refusals: 2
+               }
              }
            } = row
   end

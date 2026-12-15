@@ -12,8 +12,11 @@ defmodule Cadence.Control.Contacts.AttentionActions do
   Reads source builds the resolved item from them.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Actor
+
   import Ecto.Query
 
+  alias Cadence.Control.Contacts.BookingResolutions
   alias Cadence.Control.Contacts.ContactSettlement
   alias Cadence.Control.Contacts.ContactStore
 
@@ -29,6 +32,42 @@ defmodule Cadence.Control.Contacts.AttentionActions do
   alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
+
+  @contact_sources ~w(pass_resolution contact_settlement contact_start contact_scid_mismatch)
+
+  @impl true
+  def sources, do: @contact_sources
+
+  @doc """
+  The `Cadence.Platform.Attention.Contracts.Actor` entry: routes an operator action on a contact
+  attention source to the write below. A missed pass is marked as seen by operators only
+  (`{:forbidden, :missed_pass}`).
+  """
+  @impl true
+  def act(:acknowledge, "pass_resolution", scope, mission, key, _input, _before),
+    do: BookingResolutions.acknowledge_conflict(scope, mission, key)
+
+  def act(:resolve, "pass_resolution", scope, mission, key, %{reason: text}, _before),
+    do: BookingResolutions.resolve_conflict(scope, mission, key, text)
+
+  def act(:acknowledge, "contact_settlement", scope, mission, key, _input, _before),
+    do: acknowledge_lost_settlement(scope, mission, key)
+
+  def act(:retry, "contact_settlement", scope, mission, key, _input, _before),
+    do: retry_settlement(scope, mission, key)
+
+  def act(:acknowledge, "contact_start", scope, mission, key, _input, _before) do
+    case acknowledge_missed_start(scope, mission, key) do
+      {:error, :forbidden} -> {:error, {:forbidden, :missed_pass}}
+      other -> other
+    end
+  end
+
+  def act(:acknowledge, "contact_scid_mismatch", scope, mission, key, _input, _before),
+    do: acknowledge_scid_mismatch(scope, mission, key)
+
+  def act(_action, _source, _scope, _mission, _key, _input, _before),
+    do: {:error, :attention_item_not_found}
 
   @type acknowledged(contact) :: {:ok, %{contact: contact, actor: map(), at: DateTime.t()}}
 

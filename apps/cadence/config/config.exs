@@ -64,6 +64,39 @@ config :cadence_platform,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ]
 
+# What needs an operator (Cadence.Platform.Attention): every area's issue sources (the read side)
+# and the actors that perform their operator actions (the write side). Attention names none of
+# them; this list is the composition, set only here. A root test fails when a module does not
+# implement its behaviour. Platform's directory names spacecraft until the fleet directory (S6).
+config :cadence_platform,
+  attention_sources: [
+    Cadence.Reads.PassResolutionAttention,
+    Cadence.Reads.UplinkBlockedAttention,
+    Cadence.Reads.PassReleaseAttention,
+    Cadence.Reads.ContactSettlementAttention,
+    Cadence.Reads.ContactStartAttention,
+    Cadence.Reads.MissionRuntimeAttention,
+    Cadence.Reads.ActivationApplyAttention,
+    Cadence.Reads.ProviderChangeAttention,
+    Cadence.Reads.IngressBackpressureAttention,
+    Cadence.Reads.ArchiveQuarantineAttention,
+    Cadence.Reads.JobOutcomeUnknownAttention,
+    Cadence.Reads.ListenerRefusalAttention,
+    Cadence.Reads.ExpiredGroupAttention,
+    Cadence.Reads.PlanCoverageAttention,
+    Cadence.Reads.ScidMismatchAttention,
+    Cadence.Reads.WithdrawnApprovalAttention,
+    Cadence.Reads.ProviderEphemerisAttention,
+    Cadence.Reads.ProviderArchiveAttention,
+    Cadence.Reads.RelayRefusalAttention
+  ],
+  attention_actors: [
+    Cadence.Control.Contacts.AttentionActions,
+    Cadence.Control.Contacts.RuntimeAttentionActions,
+    Cadence.Control.CommandGroups.AttentionActions
+  ],
+  attention_directory: Cadence.Reads.AttentionDirectory
+
 # The activation participants (Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase
 # and takes part in the apply. A list is replaced, not merged, so this one wins over Management's

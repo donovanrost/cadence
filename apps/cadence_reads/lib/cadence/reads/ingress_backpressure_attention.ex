@@ -23,20 +23,52 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
   docs/apogee/api/ops.md.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Data.Ingress, as: RuntimeIngress
+  alias Cadence.Platform.Attention.Contracts.Action
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.AttentionIssue
 
   @source "ingress_backpressure"
   @disk_id "journal_disk"
   @p1_ratio 0.95
   @recent_drop_s 300
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions,
+    do: [
+      %Action{name: :acknowledge}
+    ]
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def outcome(:acknowledge, %Query{} = query, _before, drop) do
+    item = acknowledged_item(query.organization_id, query.mission_id, drop)
+    {:ok, AttentionIssue.present(__MODULE__, item, query)}
+  end
+
+  # #83: buffer pressure and lost frames are about now, not a coming pass, so nothing is due. The
+  # source decides P1 (buffer >= 95% or rising during the pass; a recent drop mid-pass).
+  def rank(item, _now) do
+    p1? = Map.get(item, :p1) == true
+    {if(p1?, do: 1, else: 2), AttentionIssue.state(p1?), nil}
+  end
+
+  @impl true
+  def pass_attached?, do: true
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -51,6 +83,7 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
   end
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(_org, mission, %DateTime{} = since) do
     for %{key: {_mission, contact, binding}} = entry <-
           RuntimeIngress.backpressure(mission).resolved,
@@ -78,6 +111,7 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: non_neg_integer()}
+  @impl true
   def counts(_org, mission) do
     snapshot = RuntimeIngress.backpressure(mission)
     acknowledged = Enum.count(snapshot.drops, &(&1.acknowledged_by != nil))
@@ -88,21 +122,6 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
           if(snapshot.disk, do: 1, else: 0),
       acknowledged: acknowledged
     }
-  end
-
-  @doc """
-  The item id's parts, `{:ok, conflict, realized_contact_id, provider_binding_id}`, or
-  `attention_item_not_found`.
-  """
-  @spec parse_id(binary()) :: {:ok, binary(), binary(), binary()} | {:error, term()}
-  def parse_id(id) do
-    case String.split(id, ":", parts: 3) do
-      [conflict, contact, binding] when contact != "" and binding != "" ->
-        {:ok, conflict, contact, binding}
-
-      _other ->
-        {:error, :attention_item_not_found}
-    end
   end
 
   @doc """

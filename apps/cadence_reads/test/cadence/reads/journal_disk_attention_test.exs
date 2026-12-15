@@ -11,7 +11,8 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: Monitor
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Reads.ActionQueue.{AttentionItems, Item}
+  alias Cadence.Reads.ActionQueue.Item
+  alias Cadence.Reads.AttentionObject
   alias Cadence.Reads.IngressBackpressureAttention
 
   defmodule FakeJournal do
@@ -170,7 +171,7 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
       ]
 
       wire =
-        AttentionItems.object(put_in(item, [:journal_disk, :holders], holders), names)
+        AttentionObject.object(put_in(item, [:journal_disk, :holders], holders), names)
 
       for key <- [
             :contact_id,

@@ -9,8 +9,9 @@ defmodule CadenceWeb.Console.ProviderChangeController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.Contacts
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Reads.ActionQueue.AttentionItems
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.ProviderChangeAttention
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -44,6 +45,8 @@ defmodule CadenceWeb.Console.ProviderChangeController do
     end
   end
 
+  defp query(conn), do: Query.new(scope(conn), mission(conn), DateTime.utc_now())
+
   defp current(conn, id) do
     case ProviderChangeAttention.item(org(conn), mission(conn), id) do
       nil ->
@@ -51,7 +54,7 @@ defmodule CadenceWeb.Console.ProviderChangeController do
 
       item ->
         ConfigJSON.encode(
-          AttentionItems.object(item, AttentionItems.lookups(org(conn), mission(conn)))
+          AttentionIssue.present(ProviderChangeAttention, item, query(conn)).fields.attention
         )
     end
   end

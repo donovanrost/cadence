@@ -21,20 +21,34 @@ defmodule Cadence.Reads.ProviderEphemerisAttention do
   `:attention_changed` when an outcome changes.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
+  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.Ephemeris.Findings
 
   @source "provider_ephemeris"
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
 
   @doc "Open items, one per (provider, cause[, reason]) group."
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission), do: org |> Findings.groups(mission) |> Enum.map(&item/1)
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(_org, _mission, _since), do: []
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission),
     do: %{open: length(Findings.groups(org, mission)), acknowledged: 0}
 

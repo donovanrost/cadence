@@ -9,7 +9,7 @@ defmodule Cadence.Reads.ExpiredGroupAttentionTest do
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Reads.Attention
+  alias Cadence.Platform.Attention
   alias Cadence.Reads.CommandGroups.Rows
   alias Cadence.Reads.ExpiredGroupAttention
 
@@ -59,8 +59,8 @@ defmodule Cadence.Reads.ExpiredGroupAttentionTest do
            } = item
 
     assert %{open: 1} = ExpiredGroupAttention.counts(c.org, c.mission)
-    assert {:ok, %{items: items}} = Attention.load(c.scope, c.mission)
-    assert Enum.any?(items, &(&1.source == "expired_group" and &1.id == id))
+    assert {:ok, %{issues: issues}} = Attention.load(c.scope, c.mission)
+    assert Enum.any?(issues, &(&1.source == "expired_group" and &1.key == id))
 
     assert {:ok, %{state: "resolved", resolution: %{action: "acknowledged"}}} =
              acknowledge_expired(c.scope, c.mission, id)

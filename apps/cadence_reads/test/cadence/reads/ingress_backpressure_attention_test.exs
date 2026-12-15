@@ -2,13 +2,13 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
   @moduledoc "The ingress_backpressure attention source (DECISIONS #83, ux U47)."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Ingress
   alias Cadence.Data.Ingress.ReceiveBackpressure
   alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: BackpressureMonitor
   alias Cadence.Management.Applications.TelemetryDecomFixtures
-  alias Cadence.Reads.ActionQueue.AttentionItems
+  alias Cadence.Platform.Attention
+  alias Cadence.Reads.AttentionObject
   alias Cadence.Reads.IngressBackpressureAttention, as: BackpressureAttention
 
   setup do
@@ -182,8 +182,8 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
     :ok = BackpressureMonitor.sample_now()
 
     [item] = BackpressureAttention.items(ctx.organization_id, ctx.mission_id)
-    names = AttentionItems.lookups(ctx.organization_id, ctx.mission_id, [item])
-    object = AttentionItems.object(item, names)
+    names = AttentionObject.lookups(ctx.organization_id, ctx.mission_id, [item])
+    object = AttentionObject.object(item, names)
 
     for key <- [:station, :provider, :starts_at, :provider_message, :resolution, :reservation_id] do
       assert Map.has_key?(object, key), "missing shared field #{key}"
@@ -308,15 +308,8 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
   # The operator's acknowledgement of lost telemetry: only `frames_dropped` items are
   # acknowledgeable (a filling buffer clears itself).
   defp acknowledge_drop(scope, mission, id) do
-    actor = %{"kind" => "user", "id" => scope.user.user_id, "name" => scope.user.display_name}
-
-    with {:ok, "frames_dropped", contact, binding} <- BackpressureAttention.parse_id(id),
-         {:ok, drop} <-
-           Ingress.acknowledge_dropped_frames(mission, {mission, contact, binding}, actor) do
-      {:ok, BackpressureAttention.acknowledged_item(scope.organization_id, mission, drop)}
-    else
-      {:ok, _other_conflict, _contact, _binding} -> {:error, :attention_item_not_found}
-      {:error, reason} -> {:error, reason}
-    end
+    with {:ok, issue} <-
+           Attention.act(:acknowledge, scope, mission, "ingress_backpressure", id, %{}),
+         do: {:ok, issue.fields.item}
   end
 end

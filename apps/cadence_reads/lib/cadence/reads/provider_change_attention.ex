@@ -15,13 +15,17 @@ defmodule Cadence.Reads.ProviderChangeAttention do
   as `expired_undecided` (#133).
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
   alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.AttentionIssue
 
   @source "provider_change"
   @open %{
@@ -45,7 +49,49 @@ defmodule Cadence.Reads.ProviderChangeAttention do
     "status" => "Status"
   }
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def pass_attached?, do: true
+
+  @impl true
+  def pass_issues(%Query{} = query),
+    do:
+      AttentionIssue.build(__MODULE__, pass_items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def issue(%Query{} = query, id) do
+    case item(query.organization_id, query.mission_id, id) do
+      nil -> nil
+      item -> AttentionIssue.present(__MODULE__, item, query)
+    end
+  end
+
+  # fe-ops (L14): a provider change to acknowledge, or one that failed, is P3; an approval P2
+  # until its deadline passes (ux U44: the provider decides then), then P3. Due at its deadline
+  # (the provider applies or drops it then).
+  def rank(%{conflict: "approval_required"} = item, now) do
+    priority =
+      case Map.get(item, :deadline_at) do
+        %DateTime{} = deadline -> if DateTime.compare(deadline, now) == :gt, do: 2, else: 3
+        _none -> 2
+      end
+
+    {priority, :caution, deadline_or_start(item)}
+  end
+
+  def rank(item, _now), do: {3, :caution, deadline_or_start(item)}
+
+  defp deadline_or_start(%{deadline_at: %DateTime{} = deadline}), do: deadline
+  defp deadline_or_start(item), do: Map.get(item, :starts_at)
 
   @doc "Now's items: open changes whose pass hasn't ended."
   @spec items(binary(), binary()) :: [map()]
@@ -101,6 +147,7 @@ defmodule Cadence.Reads.ProviderChangeAttention do
     do: Contacts.provider_pass_ended?(%{ends_at: ends_at}, now)
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     rows =
       ProviderReservationChangeRow
@@ -127,6 +174,7 @@ defmodule Cadence.Reads.ProviderChangeAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission) do
     now = DateTime.utc_now()
 

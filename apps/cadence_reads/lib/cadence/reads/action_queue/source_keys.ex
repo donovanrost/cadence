@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.ActionQueue.SourceKeys do
   @moduledoc """
   The source-specific keys an attention item carries on the wire, beside the shared ones
-  (`Cadence.Reads.ActionQueue.AttentionItems.object/2`), for the sources that flatten as is.
-  `contact_start` and `provider_change` shape theirs in `AttentionItems`.
+  (`Cadence.Reads.AttentionObject.object/2`), for the sources that flatten as is.
+  `contact_start` and `provider_change` shape theirs in `AttentionObject`.
   """
 
   @keys %{

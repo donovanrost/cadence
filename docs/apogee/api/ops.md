@@ -403,7 +403,7 @@ Every item has every field; fields that don't apply to its `kind` are `null` (or
   - Missed passes and stations are derived (below). Alarm items come from **alarm episodes** (both
     sources, DECISIONS #17).
 - **`attention` items (DECISIONS #54, U31).** One item per open or acknowledged item from domain's
-  attention read (`Cadence.Reads.Attention`), never grouped. The queue's `invalidate` list includes
+  attention read (`Cadence.Platform.Attention`), never grouped. The queue's `invalidate` list includes
   `attention`:
   - `id` `attention:<source>:<attention id>`; `kind` `attention`; `source` is the subkind
     (`pass_resolution` for now).

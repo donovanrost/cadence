@@ -6,7 +6,8 @@ defmodule Cadence.Reads.ActionQueue.ListenerRefusalItemTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Reads.ActionQueue.AttentionItems
+  alias Cadence.Platform.Attention.Contracts.Resolution
+  alias Cadence.Reads.{AttentionObject, ListenerRefusalAttention}
 
   @now ~U[2026-11-14 12:12:00Z]
   defp names,
@@ -45,10 +46,11 @@ defmodule Cadence.Reads.ActionQueue.ListenerRefusalItemTest do
 
   test "P1 when domain says so, P2 otherwise; due at LOS; the U50 fields go through" do
     for {p1, priority} <- [{true, 1}, {false, 2}] do
-      assert {^priority, ~U[2026-11-14 12:18:57Z]} = AttentionItems.rank(refusal(p1), @now)
+      assert {^priority, _state, ~U[2026-11-14 12:18:57Z]} =
+               ListenerRefusalAttention.rank(refusal(p1), @now)
     end
 
-    object = AttentionItems.object(refusal(true), names())
+    object = AttentionObject.object(refusal(true), names())
 
     assert %{
              source: "listener_refusal",
@@ -77,11 +79,10 @@ defmodule Cadence.Reads.ActionQueue.ListenerRefusalItemTest do
       }
     end
 
-    %{resolved: [booked, hand]} =
-      AttentionItems.build(
-        %{items: [], resolved: [entry.("res-008"), entry.(nil)]},
-        names(),
-        @now
+    [booked, hand] =
+      Enum.map(
+        [entry.("res-008"), entry.(nil)],
+        &AttentionObject.resolved(Resolution.from_row(&1), names())
       )
 
     assert %{booked: true, reservation_id: "res-008", resolved_by: %{kind: "system"}} = booked

@@ -11,11 +11,18 @@ defmodule CadenceWeb.Console.PassController do
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Attention
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Policy
-  alias Cadence.Reads.ActionQueue.AttentionItems
-  alias Cadence.Reads.{Attention, PassContactFields, Passes, PassUplink}
-  alias Cadence.Reads.ProviderChangeAttention
+
+  alias Cadence.Reads.{
+    AttentionObject,
+    PassContactFields,
+    Passes,
+    PassUplink,
+    ProviderChangeAttention
+  }
+
   alias CadenceWeb.Console.{PassJSON, PassListParams, Problem, WindowPageParams, WindowParams}
 
   @max_span_s 7 * 86_400
@@ -83,7 +90,10 @@ defmodule CadenceWeb.Console.PassController do
     conn
     |> with_replacements(result)
     |> with_attention(conn, resolutions)
-    |> with_readiness(conn, Map.new(blocked, &{&1.contact_id, &1}))
+    |> with_readiness(
+      conn,
+      Map.new(blocked, &{&1.pass_refs.scheduled_contact_id, &1.fields.item})
+    )
     |> with_releasable(conn)
     |> with_bookers(org_id(conn))
     |> with_contact_fields(conn)
@@ -262,7 +272,7 @@ defmodule CadenceWeb.Console.PassController do
     |> ProviderChangeAttention.pass_history(mission_id(conn), reservation_id)
     |> Enum.map(fn change ->
       change
-      |> AttentionItems.provider_change()
+      |> AttentionObject.provider_change()
       |> Map.update(:resolution, nil, &resolution/1)
     end)
   end
@@ -283,21 +293,16 @@ defmodule CadenceWeb.Console.PassController do
     %{result | passes: Enum.map(passes, &Map.merge(&1, %{attention: nil, attentions: []}))}
   end
 
-  defp with_attention(%{passes: passes} = result, conn, items) do
-    now = DateTime.utc_now()
-    names = AttentionItems.lookups(org_id(conn), mission_id(conn), items)
-
+  defp with_attention(%{passes: passes} = result, _conn, issues) do
     by_reservation =
-      items
-      |> Enum.map(fn item ->
-        {priority, due_at} = AttentionItems.rank(item, now)
-
-        {item,
-         item |> AttentionItems.object(names) |> Map.merge(%{priority: priority, due_at: due_at})}
+      issues
+      |> Enum.map(fn issue ->
+        {issue,
+         Map.merge(issue.fields.attention, %{priority: issue.priority, due_at: issue.due_at})}
       end)
-      |> Enum.sort_by(fn {item, object} -> order(item, object) end)
+      |> Enum.sort_by(fn {issue, object} -> order(issue, object) end)
       |> Enum.group_by(
-        fn {item, _object} -> Map.get(item, :provider_reservation_id) end,
+        fn {issue, _object} -> issue.pass_refs.reservation_id end,
         &elem(&1, 1)
       )
 
@@ -312,9 +317,9 @@ defmodule CadenceWeb.Console.PassController do
   end
 
   # A null due_at sorts after any time; on a tie, a contact that didn't start comes first.
-  defp order(item, %{priority: priority, due_at: due_at}) do
+  defp order(issue, %{priority: priority, due_at: due_at}) do
     due = if due_at, do: {0, DateTime.to_unix(due_at, :microsecond)}, else: {1, 0}
-    {priority, due, if(item.source == "contact_start", do: 0, else: 1)}
+    {priority, due, if(issue.source == "contact_start", do: 0, else: 1)}
   end
 
   # U33: live uplink readiness per pass.

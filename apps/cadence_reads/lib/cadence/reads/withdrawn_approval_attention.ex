@@ -13,13 +13,25 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
   is what the next staging would select (the way out), or nil when nothing approved is left.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog
+  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
   @source "model_approval_withdrawn"
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
 
   @doc "Open items, one per affected craft."
   @spec items(binary(), binary()) :: [map()]
@@ -42,9 +54,11 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
   end
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(_org, _mission, _since), do: []
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
 
   defp item(spacecraft_id, pin, compositions, catalogs) do

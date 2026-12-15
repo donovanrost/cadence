@@ -1,27 +1,43 @@
 defmodule Cadence.Reads.AttentionOverlapTest do
-  @moduledoc "One row for one cause: an open activation_apply item carries a not-applied runtime."
+  @moduledoc "One row for one cause: an open activation_apply issue hides the not-applied runtime."
   use ExUnit.Case, async: true
 
-  alias Cadence.Reads.Attention
+  alias Cadence.Platform.Attention.Merge
+  alias Cadence.Reads.{ActivationApplyAttention, AttentionIssue, MissionRuntimeAttention}
+  alias Cadence.Reads.PassReleaseAttention
 
-  @runtime %{id: "mission-1", source: "mission_runtime"}
-  @apply %{id: "activation_request_1", source: "activation_apply"}
-  @other %{id: "res-1", source: "pass_release"}
+  @now ~U[2026-11-09 18:00:00Z]
+  defp names, do: %{spacecraft: %{}, station: &%{ref: &1}, providers: %{}}
 
-  test "an open activation_apply item replaces mission_runtime and says the runtime isn't applied" do
-    assert [
-             %{source: "activation_apply", runtime_not_applied: true},
-             %{source: "pass_release"} = other
-           ] = Attention.one_row_per_cause([@runtime, @apply, @other])
-
-    refute Map.has_key?(other, :runtime_not_applied)
+  defp issue(module, item) do
+    base = %{state: "open", raised_at: @now}
+    AttentionIssue.issue(module, Map.merge(base, item), names(), @now)
   end
 
-  test "without a runtime item the activation item says the runtime is applied" do
-    assert [%{runtime_not_applied: false}] = Attention.one_row_per_cause([@apply])
+  defp runtime, do: issue(MissionRuntimeAttention, %{id: "mission-1", source: "mission_runtime"})
+
+  defp apply_issue(runtime_not_applied) do
+    issue(ActivationApplyAttention, %{
+      id: "activation_request_1",
+      source: "activation_apply",
+      runtime_not_applied: runtime_not_applied
+    })
   end
 
-  test "without an activation_apply item mission_runtime stays" do
-    assert Attention.one_row_per_cause([@runtime, @other]) == [@runtime, @other]
+  defp other, do: issue(PassReleaseAttention, %{id: "res-1", source: "pass_release"})
+
+  test "an open activation_apply issue replaces mission_runtime" do
+    assert ["activation_apply", "pass_release"] =
+             [runtime(), apply_issue(true), other()] |> Merge.merge() |> Enum.map(& &1.source)
+  end
+
+  test "the activation issue is P1 only while the runtime isn't applied" do
+    assert apply_issue(true).priority == 1
+    assert apply_issue(false).priority == 2
+  end
+
+  test "without an activation_apply issue mission_runtime stays, P1" do
+    assert [%{source: "mission_runtime", priority: 1}, %{source: "pass_release"}] =
+             Merge.merge([runtime(), other()])
   end
 end

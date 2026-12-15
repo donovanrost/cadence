@@ -16,17 +16,66 @@ defmodule Cadence.Reads.ContactSettlementAttention do
   operator action; acknowledging a recoverable item, and `resolve/4`, are not found.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Attention.Contracts.Action
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.AttentionIssue
 
   @source "contact_settlement"
   @epoch ~U[1970-01-01 00:00:00Z]
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions,
+    do: [
+      %Action{name: :acknowledge},
+      %Action{name: :retry}
+    ]
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def outcome(:acknowledge, %Query{} = query, _before, %{contact: contact, actor: actor, at: at}),
+    do: {:ok, AttentionIssue.present(__MODULE__, resolved_item(contact, actor, at), query)}
+
+  def outcome(:retry, %Query{} = query, _before, %RealizedContact{} = updated),
+    do: {:ok, present_open(query, updated)}
+
+  # Retry before the replay gave up: the open item says what is still happening.
+  @impl true
+  def error(:retry, %Query{} = query, {:retry_not_manual, %RealizedContact{} = contact}),
+    do: {:retry_not_manual, present_open(query, contact)}
+
+  def error(_action, _query, reason), do: reason
+
+  defp present_open(query, contact),
+    do:
+      AttentionIssue.present(
+        __MODULE__,
+        open_item(query.organization_id, query.mission_id, contact),
+        query
+      )
+
+  # The pass is over: never P1. Due at the next attempt Cadence will make (future); a settlement
+  # handed to an operator is due at its last attempt (past), so those rank first (ux U37).
+  def rank(%{retry: "manual"} = item, _now),
+    do: {2, :caution, Map.get(item, :last_attempt_at) || item.raised_at}
+
+  def rank(item, _now), do: {2, :caution, Map.get(item, :next_attempt_at) || item.starts_at}
+
+  @impl true
+  def pass_attached?, do: true
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -70,6 +119,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
   end
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     replayed =
       for contact <- in_state(org, mission, "settled"),
@@ -132,6 +182,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
       item(contact, Map.get(reservations(org, mission, [contact]), contact.scheduled_contact_id))
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission) do
     open =
       org

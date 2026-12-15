@@ -25,14 +25,22 @@ defmodule Cadence.Reads.ActionQueue do
   propagation data exist (M7, D1).
 
   Missed passes and stations with issues come from `ActionQueue.ContactItems`, and
-  needs-acknowledgment items from `ActionQueue.AttentionItems`. Not derived: no-ACK retries,
+  needs-acknowledgment items from `Cadence.Platform.Attention` (`ActionQueue.AttentionIssues`). Not derived: no-ACK retries,
   because there's no automatic retry (DECISIONS #69).
   """
 
   alias Cadence.Control.Commanding
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Reads.ActionQueue.{AlarmItems, AttentionItems, ChangeSetItems, ContactItems, Item}
+  alias Cadence.Platform.ReadMemo
+
+  alias Cadence.Reads.ActionQueue.{
+    AlarmItems,
+    AttentionIssues,
+    ChangeSetItems,
+    ContactItems,
+    Item
+  }
 
   alias Cadence.Reads.{
     AlarmEpisodes,
@@ -65,7 +73,10 @@ defmodule Cadence.Reads.ActionQueue do
 
   @doc "Loads every input and builds the queue for the scope's user."
   @spec load(Scope.t(), binary(), keyword()) :: map()
-  def load(%Scope{organization_id: organization_id} = scope, mission_id, opts \\ []) do
+  def load(%Scope{} = scope, mission_id, opts \\ []),
+    do: ReadMemo.with_memo(fn -> load_all(scope, mission_id, opts) end)
+
+  defp load_all(%Scope{organization_id: organization_id} = scope, mission_id, opts) do
     viewer_user_id = scope.user && scope.user.user_id
     {episodes, truncated?} = episodes(scope, mission_id)
     requests = Commanding.list_command_requests(organization_id, mission_id)
@@ -81,7 +92,7 @@ defmodule Cadence.Reads.ActionQueue do
 
     build(%{
       fleet: fleet,
-      attention: AttentionItems.load(scope, mission_id, fleet, now),
+      attention: AttentionIssues.load(scope, mission_id, fleet, now),
       contact_items: ContactItems.load(scope, mission_id, fleet, now, lookback_s),
       change_set_items: ChangeSetItems.load(organization_id, mission_id, now),
       episodes: episodes,

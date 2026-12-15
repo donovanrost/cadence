@@ -40,7 +40,7 @@ Checked only for reservations carrying `operator_resolution`. Nothing is ever re
 
 A failed cancel raises `cancel_failed` at once.
 
-## Attention (`Reads.Attention`, #54)
+## Attention (`Platform.Attention`, #54)
 
 Mission-level "needs acknowledgment" items across sources. `pass_resolution` is the only source
 today; another joins by implementing `source/0`, `items/2`, `resolved_since/3` and `counts/2`.

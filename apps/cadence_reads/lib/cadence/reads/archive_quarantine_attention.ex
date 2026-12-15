@@ -6,19 +6,76 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   them once the cause is fixed (synchronous) or discards them with a reason. No acknowledge.
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Data.Protocol, as: DataProtocol
+  alias Cadence.Platform.Attention.Contracts.Action
+  alias Cadence.Platform.Attention.Contracts.Issue
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.AttentionIssue
 
   @source "archive_quarantine"
   @conflict "quarantined"
   @epoch ~U[1970-01-01 00:00:00Z]
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions,
+    do: [
+      %Action{name: :retry},
+      %Action{name: :resolve, input: :reason}
+    ]
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def issue(%Query{} = query, id) do
+    with {:ok, {contact_id, code}} <- DataProtocol.parse_quarantine_item_id(id),
+         %{} = item <- open_item(query.organization_id, query.mission_id, contact_id, code) do
+      AttentionIssue.present(__MODULE__, item, query)
+    else
+      _none -> nil
+    end
+  end
+
+  # Discard: the entries left the quarantine, unarchived.
+  @impl true
+  def outcome(:resolve, %Query{} = query, %Issue{fields: %{item: item}}, %{
+        actor: actor,
+        note: note
+      }),
+      do: {:ok, present(query, resolved_item(item, "discarded", actor, note))}
+
+  # Retry: the item is resolved (`retried`) when nothing still fails; otherwise it is the open item
+  # with its `last_retry`.
+  def outcome(:retry, %Query{} = query, %Issue{fields: %{item: before}}, result) do
+    %{actor: actor, indexed: indexed, still_failing: still, contact_id: contact_id, code: code} =
+      result
+
+    item =
+      open_item(query.organization_id, query.mission_id, contact_id, code) ||
+        resolved_item(before, "retried", actor, nil)
+
+    {:ok, present(query, item), %{indexed: indexed, still_failing: still}}
+  end
+
+  defp present(query, item), do: AttentionIssue.present(__MODULE__, item, query)
+
+  # #88: nothing is lost, so nothing is due (ux U49: P2, after anything due).
+  def rank(_item, _now), do: {2, :caution, nil}
+
+  @impl true
+  def pass_attached?, do: true
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -30,9 +87,11 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(_org, mission, %DateTime{} = since) do
     for resolution <- DataProtocol.quarantine_resolutions_since(mission, since) do
       %{

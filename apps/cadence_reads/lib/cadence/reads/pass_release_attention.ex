@@ -12,16 +12,31 @@ defmodule Cadence.Reads.PassReleaseAttention do
   some other way, or the pass ends; then it resolves (`resolved_by` kind `system`).
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.AttentionIssue
 
   @source "pass_release"
   @ended ~w(canceled completed rejected failed abandoned_by_archive)a
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def pass_attached?, do: true
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -35,6 +50,7 @@ defmodule Cadence.Reads.PassReleaseAttention do
   end
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     now = DateTime.utc_now()
 
@@ -53,6 +69,7 @@ defmodule Cadence.Reads.PassReleaseAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
 
   defp failed_cancels(org, mission) do

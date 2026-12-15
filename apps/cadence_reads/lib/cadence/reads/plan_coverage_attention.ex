@@ -23,10 +23,14 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   zero just leaves the list: no durable time says when (no `nothing_left` line yet).
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.ReadMemo
+  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.{ContactPlanDays, PlanApproval}
 
   @source "plan_coverage"
@@ -35,7 +39,22 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   @p1_s 6 * 3600
   @covered [:executing, :unconfirmed, :partially_reserved, :reserved, :windows_closed, :failed]
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  # U61: the source decides P1 (from the first window - 6 h); the countdown runs to the day's first
+  # window.
+  def rank(item, _now) do
+    p1? = Map.get(item, :p1) == true
+    {if(p1?, do: 1, else: 2), AttentionIssue.state(p1?), Map.get(item, :first_window_at)}
+  end
 
   @doc "Open items, today to today + 2. Option `:now`."
   @spec items(binary(), binary(), keyword()) :: [map()]
@@ -59,6 +78,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   attention read's window is 60 s). Option `:now`.
   """
   @spec resolved_since(binary(), binary(), DateTime.t(), keyword()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since, opts \\ []) do
     now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
     today = DateTime.to_date(now)
@@ -70,9 +90,10 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
 
-  # Yesterday to today + 2, read once per attention load: `Reads.Attention` wraps its load in
+  # Yesterday to today + 2, read once per attention load: `Platform.Attention` wraps its load in
   # `ReadMemo.with_memo/1`, so items, resolutions and counts share one read of the plans and the
   # demand (one plan-list read is a query per plan).
   defp days(org, mission, today) do

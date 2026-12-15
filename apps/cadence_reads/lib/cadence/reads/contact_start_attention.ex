@@ -20,10 +20,15 @@ defmodule Cadence.Reads.ContactStartAttention do
   on its booking with `realized_contact_id` null (`ContactStartAttention.Unrealized`).
   """
 
+  @behaviour Cadence.Platform.Attention.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
+  alias Cadence.Platform.Attention.Contracts.Action
+  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Reads.AttentionIssue
 
   alias Cadence.Control.Contacts.Contracts.{
     ContactStartFailure,
@@ -38,7 +43,33 @@ defmodule Cadence.Reads.ContactStartAttention do
   @source "contact_start"
   @epoch ~U[1970-01-01 00:00:00Z]
 
+  @impl true
   def source, do: @source
+
+  @impl true
+  def actions,
+    do: [
+      %Action{name: :acknowledge}
+    ]
+
+  @impl true
+  def issues(%Query{} = query),
+    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+
+  @impl true
+  def outcome(:acknowledge, %Query{} = query, _before, %{contact: contact, actor: actor, at: at}) do
+    item = resolved_item(contact, query.organization_id, query.mission_id, actor, at)
+    {:ok, AttentionIssue.present(__MODULE__, item, query)}
+  end
+
+  # U45: P1 while Cadence is still trying to start the pass; P2 once it's missed. Lost at LOS.
+  def rank(item, _now) do
+    p1? = item.conflict == "not_started"
+    {if(p1?, do: 1, else: 2), AttentionIssue.state(p1?), Map.get(item, :ends_at)}
+  end
+
+  @impl true
+  def pass_attached?, do: true
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
@@ -64,6 +95,7 @@ defmodule Cadence.Reads.ContactStartAttention do
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
+  @impl true
   def counts(org, mission),
     do: %{
       open: length(open_contacts(org, mission)) + Unrealized.count(org, mission),
@@ -71,6 +103,7 @@ defmodule Cadence.Reads.ContactStartAttention do
     }
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
+  @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     for contact <- with_failure(org, mission),
         failure = contact.metadata["start_failure"],

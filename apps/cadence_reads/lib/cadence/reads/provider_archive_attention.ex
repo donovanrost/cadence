@@ -1,9 +1,30 @@
 defmodule Cadence.Reads.ProviderArchiveAttention do
   @moduledoc "One attention item per provider until the last abandoned booking's window ends."
 
-  alias Cadence.Control.Contacts
+  @behaviour Cadence.Platform.Attention.Contracts.Source
 
+  alias Cadence.Control.Contacts
+  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Reads.AttentionIssue
+
+  @impl true
   def source, do: "provider_archive"
+
+  @impl true
+  def actions, do: []
+
+  @impl true
+  def resolved(%Query{} = query, %DateTime{} = since),
+    do: resolved_since(query.organization_id, query.mission_id, since, query.now)
+
+  @impl true
+  def issues(%Query{} = query),
+    do:
+      AttentionIssue.build(
+        __MODULE__,
+        items(query.organization_id, query.mission_id, query.now),
+        query
+      )
 
   def items(org, mission, now \\ DateTime.utc_now()) do
     org
@@ -31,6 +52,7 @@ defmodule Cadence.Reads.ProviderArchiveAttention do
     end)
   end
 
+  @impl true
   def counts(org, mission, now \\ DateTime.utc_now()) do
     %{
       open: Contacts.abandoned_provider_count(org, mission, now),
@@ -38,6 +60,7 @@ defmodule Cadence.Reads.ProviderArchiveAttention do
     }
   end
 
+  @impl true
   def resolved_since(org, mission, since, now \\ DateTime.utc_now()) do
     for {provider_id, expired_at} <-
           Contacts.expired_provider_abandonments(org, mission, since, now) do
