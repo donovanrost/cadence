@@ -13,7 +13,7 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjector do
   alias Cadence.Data.Ingress.Profiler, as: TelemetryProfiler
   alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.Runtime.ProcessedIngressBatch
-  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Data.Runtime.Sinks
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability
   alias Cadence.Platform.SnapshotCall
@@ -33,7 +33,6 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjector do
           profiler: TelemetryProfiler.dependency(),
           persistence_module: module(),
           persistence_policy: Persistence.policy(),
-          current_value_store_policy: CurrentValueStore.policy(),
           queue: :queue.queue(ProcessedIngressBatch.t()),
           queue_depth: non_neg_integer(),
           processing?: boolean(),
@@ -146,12 +145,6 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjector do
        persistence_module: Keyword.get(opts, :persistence_module, Persistence),
        persistence_policy:
          Keyword.get_lazy(opts, :persistence_policy, &Persistence.configured_policy/0),
-       current_value_store_policy:
-         Keyword.get_lazy(
-           opts,
-           :current_value_store_policy,
-           &CurrentValueStore.configured_policy/0
-         ),
        queue: :queue.new(),
        queue_depth: 0,
        processing?: false,
@@ -500,8 +493,7 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjector do
        ) do
     TelemetryProfiler.with_stage(:persistence, fn ->
       opts = [
-        record_current_values?:
-          not CurrentValueStore.hot_path_safe?(state.current_value_store_policy),
+        record_current_values?: not Sinks.hot_path?(state.persistence_policy.sinks),
         organization_id: state.organization_id
       ]
 

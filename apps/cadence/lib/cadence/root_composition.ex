@@ -84,13 +84,15 @@ defmodule Cadence.RootComposition do
         )
       )
 
+    telemetry = DataComposition.plugin_policy(data, Cadence.Data.Telemetry.Runtime.Plugin)
+
     reads =
       builder.(
         ReadsComposition,
         Keyword.merge(event_bus_opts,
-          current_value_store_policy: data.current_value_store_policy,
-          telemetry_storage_policy: data.telemetry_storage_policy,
-          history_store_policy: data.history_store_policy
+          current_value_store_policy: telemetry.current_value_store_policy,
+          telemetry_storage_policy: telemetry.telemetry_storage_policy,
+          history_store_policy: telemetry.history_store_policy
         )
       )
 

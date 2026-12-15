@@ -31,13 +31,6 @@ defmodule Cadence.Data.Telemetry do
   def replace_current_values_for_scope(mission_id, samples, opts),
     do: CurrentValueStore.replace_values_for_scope(mission_id, samples, opts)
 
-  @doc "Flushes one source's pending watermark."
-  def flush_source_watermark(source_watermark_key),
-    do: Storage.flush_source_watermark(source_watermark_key)
-
-  @doc "Flushes the pending source watermarks of a mission."
-  def flush_source_watermarks(mission_id), do: Storage.flush_source_watermarks(mission_id)
-
   @doc "The telemetry runtime health snapshot."
   def runtime_health_snapshot, do: RuntimeHealth.snapshot()
 

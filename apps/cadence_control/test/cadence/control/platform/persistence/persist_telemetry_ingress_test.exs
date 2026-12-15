@@ -23,7 +23,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressTest do
     policies = TelemetryPersistencePolicies.postgres()
 
     persistence_policy =
-      RuntimePersistence.policy(
+      TelemetryPersistencePolicies.persistence(
         policies.ingress_archive,
         policies.record_archive,
         policies.telemetry_storage,

@@ -224,7 +224,12 @@ defmodule Cadence.Reads.TelemetryTest do
     assert {:ok, result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(evidence)
 
-    assert {:ok, samples} = RuntimePersistence.telemetry_samples(result.outputs)
+    assert {:ok, samples} =
+             RuntimePersistence.telemetry_samples(
+               RuntimePersistence.configured_policy().sinks,
+               result.outputs
+             )
+
     samples
   end
 

@@ -17,11 +17,14 @@ config :cadence_data, :job_handlers, %{
 }
 
 # The runtime plug-ins (Cadence.Data.Runtime.Contracts.Plugin): what each area contributes to the
-# Mission runtime. The deployment supplies the list; the engine names no family. After the
+# Mission runtime. The deployment supplies the list; the engine names no family. The order is the
+# order the output sinks run in: telemetry storage, source watermarks, semantic observations. After the
 # extraction the root's composition block supplies it.
 config :cadence_data, :runtime_plugins, [
   Cadence.Data.Capabilities.BuiltIns,
   Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Data.SourceWatermarks.Runtime.Plugin,
+  Cadence.Data.Semantics.Runtime.Plugin,
   Cadence.Data.Commanding.Runtime.Plugin
 ]
 

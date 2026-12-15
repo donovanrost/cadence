@@ -2,6 +2,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
+  alias Cadence.TestSupport.TelemetryPersistencePolicies
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Data.Telemetry.Storage
@@ -564,7 +565,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
       File.rm_rf!(protocol_base_path)
     end)
 
-    RuntimePersistence.policy(
+    TelemetryPersistencePolicies.persistence(
       ingress_archive_policy,
       record_archive_policy,
       storage_policy,

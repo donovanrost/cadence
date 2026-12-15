@@ -3,7 +3,8 @@ defmodule Cadence.TestSupport.TelemetryPersistencePolicies do
 
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.Protocol.RecordArchive
-  alias Cadence.Data.Runtime.Persistence
+  alias Cadence.Data.Runtime.{Persistence, Plugins, Sinks}
+  alias Cadence.Platform.EventBus
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   def postgres(opts \\ []) do
@@ -37,7 +38,24 @@ defmodule Cadence.TestSupport.TelemetryPersistencePolicies do
       history_store: history_store,
       ingress_archive: ingress_archive,
       record_archive: record_archive,
-      persistence: Persistence.policy(ingress_archive, record_archive, telemetry_storage)
+      persistence: persistence(ingress_archive, record_archive, telemetry_storage)
     }
+  end
+
+  @doc """
+  A runtime persistence policy whose sinks are the configured plug-ins' over the given telemetry
+  storage policy, which takes the policy's event bus (`:event_bus`, default the platform's).
+  Nothing is composed, so a pairing the composition would refuse can be built.
+  """
+  def persistence(ingress_archive, record_archive, telemetry_storage, opts \\ []) do
+    event_bus = Keyword.get(opts, :event_bus, EventBus)
+    policy = %{telemetry_storage_policy: Map.put(telemetry_storage, :event_bus, event_bus)}
+
+    Persistence.policy(
+      ingress_archive,
+      record_archive,
+      Sinks.init_all(Enum.map(Plugins.all(), &{&1, policy})),
+      event_bus: event_bus
+    )
   end
 end

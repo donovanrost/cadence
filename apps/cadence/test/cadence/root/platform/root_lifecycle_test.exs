@@ -178,14 +178,15 @@ defmodule Cadence.Platform.RootLifecycleTest do
     sample = sample(mission_id, raw_value)
 
     assert :ok =
-             CurrentValueStore.record_samples(composition.data.current_value_store_policy, [
+             CurrentValueStore.record_samples(telemetry(composition).current_value_store_policy, [
                sample
              ])
 
-    assert :ok = HistoryStore.persist_samples(composition.data.history_store_policy, [sample])
+    assert :ok =
+             HistoryStore.persist_samples(telemetry(composition).history_store_policy, [sample])
 
     assert CurrentValueStore.latest_value(
-             composition.data.current_value_store_policy,
+             telemetry(composition).current_value_store_policy,
              mission_id,
              sample.point_id,
              []
@@ -193,7 +194,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert [stored] =
              HistoryStore.sample_history(
-               composition.data.history_store_policy,
+               telemetry(composition).history_store_policy,
                mission_id,
                sample.point_id,
                order: :asc,
@@ -207,7 +208,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     assert :ok = Profiler.record_projected_persistence(profiler, mission_id, count, count * 100)
     assert Profiler.snapshot(profiler, mission_id).stages.persistence.count == count
 
-    runtime_health = composition.data.runtime_health_child_opts[:name]
+    runtime_health = telemetry(composition).runtime_health_child_opts[:name]
 
     assert :ok =
              RuntimeHealth.execute(
@@ -385,7 +386,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
           instance.addresses.current_store,
           instance.addresses.history_store,
           composition.data.profiler_child_opts[:name],
-          composition.data.runtime_health_child_opts[:name],
+          telemetry(composition).runtime_health_child_opts[:name],
           RuntimeCache.server(composition.reads.dashboard_runtime_composition.runtime_cache),
           composition.reads.dashboard_runtime_composition.source_circuit_breaker,
           composition.control.command_process_namespace.dispatcher,
@@ -432,12 +433,12 @@ defmodule Cadence.Platform.RootLifecycleTest do
     survivor_sample = sample(mission_id, 30)
 
     assert :ok =
-             CurrentValueStore.record_samples(composition.data.current_value_store_policy, [
+             CurrentValueStore.record_samples(telemetry(composition).current_value_store_policy, [
                survivor_sample
              ])
 
     assert CurrentValueStore.latest_value(
-             composition.data.current_value_store_policy,
+             telemetry(composition).current_value_store_policy,
              mission_id,
              survivor_sample.point_id,
              []
@@ -933,4 +934,11 @@ defmodule Cadence.Platform.RootLifecycleTest do
       projections_domain_consumer: __MODULE__.BravoProjectionsDomainConsumer
     }
   end
+
+  defp telemetry(composition),
+    do:
+      Cadence.Data.Composition.plugin_policy(
+        composition.data,
+        Cadence.Data.Telemetry.Runtime.Plugin
+      )
 end

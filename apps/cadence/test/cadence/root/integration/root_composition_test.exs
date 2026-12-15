@@ -31,7 +31,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert composition.reads.event_bus == composition.platform.event_bus
 
     assert composition.reads.dashboard_runtime_composition.telemetry_storage_policy ==
-             composition.data.telemetry_storage_policy
+             telemetry(composition).telemetry_storage_policy
   end
 
   test "each layer declares its job handlers under its own key and the root merges them" do
@@ -77,16 +77,16 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert bravo.data.record_archive_policy.backend_opts[:base_path] ==
              "/tmp/cadence-root-composition-bravo/records"
 
-    assert alpha.data.current_value_store_policy.backend_opts[:table_name] ==
+    assert telemetry(alpha).current_value_store_policy.backend_opts[:table_name] ==
              :cadence_root_composition_alpha_current_values
 
-    assert bravo.data.current_value_store_policy.backend_opts[:table_name] ==
+    assert telemetry(bravo).current_value_store_policy.backend_opts[:table_name] ==
              :cadence_root_composition_bravo_current_values
 
-    assert alpha.data.history_store_policy.backend_opts[:table_name] ==
+    assert telemetry(alpha).history_store_policy.backend_opts[:table_name] ==
              :cadence_root_composition_alpha_history
 
-    assert bravo.data.history_store_policy.backend_opts[:table_name] ==
+    assert telemetry(bravo).history_store_policy.backend_opts[:table_name] ==
              :cadence_root_composition_bravo_history
 
     assert alpha.data.runtime_persistence_policy.event_bus == alpha.platform.event_bus
@@ -101,11 +101,11 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert alpha.data.ingress_archive_consumer_policy.archive_policy ==
              alpha.data.ingress_archive_policy
 
-    assert alpha.data.telemetry_storage_policy.current_value_store_policy ==
-             alpha.data.current_value_store_policy
+    assert telemetry(alpha).telemetry_storage_policy.current_value_store_policy ==
+             telemetry(alpha).current_value_store_policy
 
-    assert bravo.data.telemetry_storage_policy.current_value_store_policy ==
-             bravo.data.current_value_store_policy
+    assert telemetry(bravo).telemetry_storage_policy.current_value_store_policy ==
+             telemetry(bravo).current_value_store_policy
 
     assert RuntimeCache.server(alpha.reads.dashboard_runtime_composition.runtime_cache) ==
              __MODULE__.AlphaDashboardCache
@@ -229,7 +229,7 @@ defmodule Cadence.Integration.RootCompositionTest do
         event_bus: addresses.wrong_event_bus,
         ingress_archive: :wrong_ingress_archive,
         record_archive: :wrong_record_archive,
-        telemetry_storage: :wrong_telemetry_storage
+        sinks: :wrong_sinks
       },
       ingress_archive_consumer_policy: %{archive_policy: :wrong_ingress_archive},
       profiler_child_opts: [name: addresses.profiler],
@@ -392,4 +392,11 @@ defmodule Cadence.Integration.RootCompositionTest do
       journal_path: "/tmp/cadence-root-composition-bravo/journal"
     }
   end
+
+  defp telemetry(composition),
+    do:
+      Cadence.Data.Composition.plugin_policy(
+        composition.data,
+        Cadence.Data.Telemetry.Runtime.Plugin
+      )
 end

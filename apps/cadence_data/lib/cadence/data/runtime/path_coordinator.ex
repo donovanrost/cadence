@@ -36,7 +36,6 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
   }
 
   alias Cadence.Data.Ingress.Profiler
-  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
 
   @type state :: %{
           process_namespace: ProcessNamespace.t(),
@@ -52,8 +51,6 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
           clock_mode: :live | :replay,
           initial_time: DateTime.t(),
           persistence_policy: map(),
-          current_value_store_policy: map(),
-          telemetry_storage_policy: map(),
           ingress_journal_policy: IngressJournal.policy(),
           ingress_archive_consumer_policy: map(),
           profiler: Profiler.dependency(),
@@ -145,18 +142,6 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
           opts,
           :persistence_policy,
           &Persistence.configured_policy/0
-        ),
-      current_value_store_policy:
-        Keyword.get_lazy(
-          opts,
-          :current_value_store_policy,
-          &CurrentValueStore.configured_policy/0
-        ),
-      telemetry_storage_policy:
-        Keyword.get_lazy(
-          opts,
-          :telemetry_storage_policy,
-          &Storage.configured_policy/0
         ),
       ingress_journal_policy:
         Keyword.get_lazy(opts, :ingress_journal_policy, &IngressJournal.configured_policy/0),
@@ -504,7 +489,6 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
        path_id: state.path.path_id,
        provider_binding_id: provider_binding.provider_binding_id,
        persistence_policy: state.persistence_policy,
-       current_value_store_policy: state.current_value_store_policy,
        profiler: state.profiler}
 
     case DynamicSupervisor.start_child(
@@ -538,8 +522,7 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
        realized_contact_id: state.realized_contact_id,
        path_id: state.path.path_id,
        provider_binding_id: provider_binding.provider_binding_id,
-       telemetry_storage_policy: state.telemetry_storage_policy,
-       current_value_store_policy: state.current_value_store_policy,
+       persistence_policy: state.persistence_policy,
        profiler: state.profiler,
        persistence_projector_name:
          MissionRuntime.provider_persistence_projector_name(

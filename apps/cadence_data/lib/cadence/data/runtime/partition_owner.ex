@@ -51,7 +51,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
 
   alias Cadence.Semantics
 
-  alias Cadence.Data.Semantics.{AlarmRules, Carry, Store}
+  alias Cadence.Data.Runtime.Sinks
+  alias Cadence.Data.Semantics.{Carry, Store}
   alias Cadence.Semantics.{PlanDecoder, PlanSource, Result, Scope, State, Update}
 
   alias Cadence.Platform.ReplayId
@@ -799,8 +800,14 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
            ) do
       dispatch_decisions = Enum.map(dispatch_result.dispatch_results, & &1.dispatch_decision)
 
+      annotations =
+        Sinks.annotate_all(next_state.persistence_policy.sinks, %{
+          plans: next_state.plan_index,
+          result: semantic_result
+        })
+
       {:ok,
-       %{
+       Map.merge(annotations, %{
          raw_evidence: raw_evidence,
          packet_records: decode_result.packet_records,
          relayed_packet_records: Map.get(decode_result, :relayed_packet_records, []),
@@ -820,9 +827,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
          effect_ordinals: effect_ordinals,
          observation_context:
            MissionRuntimeSpec.observation_context(next_state.active_activation),
-         alarm_rules: AlarmRules.for_result(next_state.plan_index, semantic_result),
          runtime_records: all_runtime_records
-       }, %{next_state | pending_runtime_records: pending_runtime_records}}
+       }), %{next_state | pending_runtime_records: pending_runtime_records}}
     end
   end
 

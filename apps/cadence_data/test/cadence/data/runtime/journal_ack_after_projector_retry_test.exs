@@ -120,7 +120,6 @@ defmodule Cadence.Data.Runtime.JournalAckAfterProjectorRetryTest do
        provider_binding_id: "provider-retry-ack",
        profiler: :disabled,
        persistence_policy: policies.persistence,
-       current_value_store_policy: policies.current_value_store,
        persistence_module: ControllableRuntimePersistence,
        retry_delay_ms: 1}
     )

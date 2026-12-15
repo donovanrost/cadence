@@ -1,25 +1,21 @@
 defmodule Cadence.Data.Runtime.PersistencePolicyTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.Runtime.Persistence
-  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
+  alias Cadence.Data.Composition
+  alias Cadence.Data.Runtime.Sinks
+  alias Cadence.Data.Telemetry.Runtime.OutputSink
+  alias Cadence.Data.Telemetry.Runtime.Plugin
 
   test "one captured event bus governs runtime and nested telemetry publications" do
-    current_value_store =
-      CurrentValueStore.policy(module: Cadence.Data.Telemetry.CurrentValueStore.Postgres)
+    composition = Composition.new!(event_bus: :bus_a)
 
-    storage =
-      Storage.policy([], current_value_store_policy: current_value_store, event_bus: :bus_a)
+    policy = composition.runtime_persistence_policy
 
-    inherited = Persistence.policy(%{}, %{}, storage)
+    assert policy.event_bus == :bus_a
 
-    assert inherited.event_bus == :bus_a
-    assert inherited.telemetry_storage.event_bus == :bus_a
+    assert Composition.plugin_policy(composition, Plugin).telemetry_storage_policy.event_bus ==
+             :bus_a
 
-    overridden = Persistence.policy(%{}, %{}, storage, event_bus: :bus_b)
-
-    assert overridden.event_bus == :bus_b
-    assert overridden.telemetry_storage.event_bus == :bus_b
-    assert storage.event_bus == :bus_a
+    assert Sinks.state(policy.sinks, OutputSink).event_bus == :bus_a
   end
 end

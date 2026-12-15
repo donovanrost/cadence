@@ -310,8 +310,7 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjectorTest do
         path_id: "path-ingress-projector",
         provider_binding_id: "provider-ingress-projector",
         profiler: :disabled,
-        persistence_policy: policies.persistence,
-        current_value_store_policy: policies.current_value_store
+        persistence_policy: policies.persistence
       ],
       opts
     )

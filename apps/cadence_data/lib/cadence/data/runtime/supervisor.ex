@@ -10,9 +10,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
   alias Cadence.Data.Composition
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.Contracts.SessionQualification
-  alias Cadence.Data.Runtime.{ProfileAcceptor, SessionReadiness}
-
-  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
+  alias Cadence.Data.Runtime.{Plugins, ProfileAcceptor, SessionReadiness}
 
   def child_spec(opts) do
     composition = composition(opts)
@@ -102,11 +100,10 @@ defmodule Cadence.Data.Runtime.Supervisor do
 
       :error ->
         profiler_children(opts, policies, composition) ++
-          runtime_health_children(composition) ++
-          telemetry_fact_consumer_children(composition) ++
+          Plugins.children(:observers, composition.plugins) ++
           ingress_archive_children(policies) ++
           protocol_record_archive_children(policies) ++
-          telemetry_backend_children(policies)
+          Plugins.children(:backends, composition.plugins)
     end
   end
 
@@ -114,23 +111,6 @@ defmodule Cadence.Data.Runtime.Supervisor do
 
   defp profiler_children(opts, policies, %Composition{} = composition) do
     [{Cadence.Data.Ingress.Profiler, profiler_child_opts(opts, policies, composition)}]
-  end
-
-  # The in-memory health view of the runtime's schedulers and dispatchers: a data process.
-  defp runtime_health_children(%Composition{} = composition),
-    do: [{Cadence.Data.Telemetry.RuntimeHealth, composition.runtime_health_child_opts}]
-
-  # Keeps the latest-value projection in step with the observation identity selections (Z1r).
-  defp telemetry_fact_consumer_children(%Composition{} = composition),
-    do: [{Cadence.Data.Telemetry.FactConsumer, composition.telemetry_fact_consumer_opts}]
-
-  defp telemetry_backend_children(policies) do
-    [
-      CurrentValueStore.child_spec(policies.current_value_store),
-      HistoryStore.child_spec(policies.history_store),
-      Storage.child_spec(policies.telemetry_storage)
-    ]
-    |> Enum.reject(&is_nil/1)
   end
 
   defp ingress_archive_children(policies) do
@@ -145,9 +125,6 @@ defmodule Cadence.Data.Runtime.Supervisor do
 
   defp persistence_policies(_opts, %Composition{} = composition) do
     %{
-      current_value_store: composition.current_value_store_policy,
-      telemetry_storage: composition.telemetry_storage_policy,
-      history_store: composition.history_store_policy,
       ingress_archive: composition.ingress_archive_policy,
       record_archive: composition.record_archive_policy,
       runtime_persistence: composition.runtime_persistence_policy,
@@ -171,8 +148,6 @@ defmodule Cadence.Data.Runtime.Supervisor do
     |> Keyword.get(:mission_runtime_opts, [])
     |> Keyword.put(:process_namespace, process_namespace)
     |> Keyword.put(:persistence_policy, policies.runtime_persistence)
-    |> Keyword.put(:current_value_store_policy, policies.current_value_store)
-    |> Keyword.put(:telemetry_storage_policy, policies.telemetry_storage)
     |> Keyword.put(:ingress_journal_policy, composition.ingress_journal_policy)
     |> Keyword.put(:ingress_archive_consumer_policy, policies.ingress_archive_consumer)
     |> Keyword.put(:profiler, composition.profiler)
