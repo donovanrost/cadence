@@ -53,3 +53,17 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   AZ updates the plug-in module pattern to `Cadence.<Area>.Runtime.*`.
 - The layer wiring modules (Application, Supervisor, Composition) go to X0. Monitoring authored layer
   versus models goes to S1.
+
+## DEC-ORCH-4: S4 design review
+- The contract lives in `Cadence.Platform.Attention` for now (generic, no flight logic). E2 extracts
+  it to the Attention app.
+- Read side: the `Reads.*Attention` sources. Act side: Actors in the owning plane features.
+- The wire shape is preserved and gains a per-item `actions` field (Option A). Option B, a `detail`
+  nesting, is a follow-up.
+- Split: S4 (S4a: contract, sources, actors) then S4b (queue kinds, ActionQueue deletion, console).
+- Area calls: the ingest-side sources and job-outcome sources go to contacts; setup goes to
+  workspace.
+- Issue flags `acknowledged?` and `lead?` are accepted.
+- The action-queue request is measured at 127 queries (about 103 after S4), above the 50 budget. That
+  meets ADR-026 §5's trigger for the projection. Logged as BUG-S4-1 for after the DAG, not built
+  now.
