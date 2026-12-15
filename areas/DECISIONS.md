@@ -157,3 +157,16 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-S4-6: `Directory` stands in for the fleet directory
 - `Reads.AttentionDirectory` names spacecraft (id, name, scid) in one batched read; S6 repoints `:attention_directory` at the fleet directory.
+
+## DEC-S4b-1: the queue kinds are attention sources; `Attention.load` is the queue
+- Context: S4's table makes alarms, flight events, stale and never-heard craft, limits, failed commands, approvals, setup, change sets, missed passes and stations sources of their areas.
+- Choice: seven `Reads.*.QueueSource` modules (telemetry 3, commanding, workspace, fleet, contacts) register in `:attention_sources` beside the 19. `Source.counts/2` and `resolved_since/3` became optional (a queue source has neither, so `/counts` and the `resolved` list are unchanged), and `Source.meta/1` is new and optional (`stale_after_s`, `failure_lookback_s`, `alarms_truncated`, `missed_pass_horizon_s`). `Attention.load` returns `priorities` (`Merge.counts`), `meta`, `observed_at` and, with `members: true`, the directory's `members`. Its open/acknowledged `counts` still derive only from sources that count.
+- Consequence: the controller is `Attention.load(scope, mission, members: true)` plus the named `resolved` entries; wire shape unchanged, `actions` added per item.
+
+## DEC-S4b-2: the directory also names queue members
+- Choice: `Directory.members/3` (id to the queue member: name, SCID, plane, freshness, violating points; the fleet facts are nil outside the fleet) joins `names/3`; `Reads.FleetStatus.Members` (telemetry) replaces `Reads.AttentionDirectory` and shares one memoized `FleetStatus.load` with the telemetry sources. Alarm episode facts per member travel in the issue's `fields.member_extras`.
+- Consequence: only the alarm source (it needs the fleet's craft to filter episodes) reads the fleet; the commanding and contacts sources name craft by id through the directory, so they add no cross-area edge. A failed command or a station issue on a craft that left the fleet (archived) now names it (before it was dropped from the members); every other member is as before.
+
+## DEC-S4b-3: helpers moved to the sources that own them
+- `ActionQueue.ContactStartItem` and `ScidMismatchItem` became `ContactStartAttention.StartFields` and `ScidMismatchAttention.MismatchFields`, `SourceKeys` became `AttentionObject.SourceKeys` (manifest `areas/scripts/S4b/moves.txt`). `Reads.AttentionIssue`/`AttentionObject` stay with contacts; dissolving them into the sources stays with E2.
+
