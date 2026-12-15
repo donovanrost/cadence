@@ -3,7 +3,9 @@ defmodule Cadence.Integration.RootCompositionTest do
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
+  alias Cadence.Data.Composition, as: DataComposition
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.Data.Telemetry.Runtime.Plugin, as: TelemetryPlugin
   alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition}
   alias Cadence.RootComposition
 
@@ -394,9 +396,5 @@ defmodule Cadence.Integration.RootCompositionTest do
   end
 
   defp telemetry(composition),
-    do:
-      Cadence.Data.Composition.plugin_policy(
-        composition.data,
-        Cadence.Data.Telemetry.Runtime.Plugin
-      )
+    do: DataComposition.plugin_policy(composition.data, TelemetryPlugin)
 end

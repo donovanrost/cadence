@@ -109,3 +109,16 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-S3-3: Data.Contacts is gone; its API is Data.Runtime and Data.IngressJournal
 - Choice: contracts to `Data.Runtime.Contracts`; lifecycle calls use the existing `Data.Runtime.*_realized_contact*`; new `Data.Runtime.{contact_backlog, contact_incomplete_at_end, contact_scid_checks, listener_refusals}` (bodies in `Runtime.ContactApi`); the journal-disk functions are `Data.IngressJournal.{enabled?, journaled_stream_ids, volume, stored_streams, open?, stored_stream_drain, reclaim_stored_stream}`.
 - Consequence: the `Data.Contacts` area-map entry is removed.
+
+## DEC-S3-4: output sinks persist in plug-in order, then publish after all of them (S3b)
+- Context: DEC-ORCH-6: the watermark merge must keep running before storage's observation-facts publish.
+- Choice: `OutputSink.persist/4` runs for every sink in plug-in order (telemetry storage, source watermarks, semantic observations); only then `publish/3` runs for every sink in the same order. The telemetry sink's `persist/4` writes the history, identity states and current values and hands the watermark attributes on (`persisted[:source_watermarks]`); the watermark sink merges them; the telemetry sink's `publish/3` announces `ObservationsCommitted`.
+- Consequence: one observable change. The facts used to be published before `Observations.persist_many`; they are now published after it, so a batch that fails in Observations announces nothing (it used to announce and then retry). Facts still follow the watermark merge. A multi-mission batch writes every mission group before it announces any (the groups used to write and announce one after the other). Pinned by `runtime/sinks_test.exs` and `runtime/output_sinks_order_test.exs`.
+
+## DEC-S3-5: the sink states live in the persistence policy; Data.Composition holds plug-in policies (S3b)
+- Choice: `Persistence.policy/4` takes `sinks :: [{module, state}]` (key `:sinks`) instead of the telemetry storage policy. `Data.Composition` loses its telemetry policy fields and gains `plugins :: [{plugin, policy}]` (`Composition.plugin_policy/2`); each plug-in's `compose/2` reads the option keys tests already pass. `Data.Telemetry.composed_policies/1` hands the telemetry ones to the Reads and root compositions. The executor and projector take `:persistence_policy` only (no `:current_value_store_policy`/`:telemetry_storage_policy`).
+- Consequence: tests that built an executor, projector or persistence policy with the telemetry policies build the policy with `TelemetryPersistencePolicies.persistence/4` (test support) or `Composition`.
+
+## DEC-S3-6: Storage keeps its whole write path for callers with no sinks (S3b)
+- Choice: `Storage.persist_prepared_results/3` and `persist_samples/3` (the QuestDB history store's path) still write, merge watermarks and announce in one call, over the same `write_prepared_results/3` and `publish_written/3` the sink uses. `Storage` therefore still references `SourceWatermarks` (one `Data.Telemetry -> Data.SourceWatermarks` role edge).
+- Consequence: removing that edge needs the history store's write to go through the sinks (a later node).

@@ -9,9 +9,9 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeedTest do
   alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed
-  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
+  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
 
   @mission "mission-seed-start"

@@ -12,6 +12,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
+  alias Cadence.Data.Composition, as: DataComposition
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Contracts.Facts
@@ -34,6 +35,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Data.Runtime.Contracts.TransportRecordsPersisted
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.HistoryStore
+  alias Cadence.Data.Telemetry.Runtime.Plugin, as: TelemetryPlugin
   alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Platform.Repo
   alias Cadence.RootComposition
@@ -936,9 +938,5 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp telemetry(composition),
-    do:
-      Cadence.Data.Composition.plugin_policy(
-        composition.data,
-        Cadence.Data.Telemetry.Runtime.Plugin
-      )
+    do: DataComposition.plugin_policy(composition.data, TelemetryPlugin)
 end

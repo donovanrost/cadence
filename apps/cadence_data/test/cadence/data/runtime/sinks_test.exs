@@ -1,7 +1,10 @@
 defmodule Cadence.Data.Runtime.SinksTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.Runtime.{Persistence, Sinks}
+  alias Cadence.Data.Runtime.{Persistence, Plugins, Sinks}
+  alias Cadence.Data.Semantics.Runtime.OutputSink, as: ObservationSink
+  alias Cadence.Data.SourceWatermarks.Runtime.OutputSink, as: WatermarkSink
+  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.Flight.Ingress.RawEvidence
 
   defmodule Recorder do
@@ -108,10 +111,10 @@ defmodule Cadence.Data.Runtime.SinksTest do
   end
 
   test "the configured sinks are telemetry storage, then source watermarks, then observations" do
-    assert Cadence.Data.Runtime.Plugins.sinks() == [
-             Cadence.Data.Telemetry.Runtime.OutputSink,
-             Cadence.Data.SourceWatermarks.Runtime.OutputSink,
-             Cadence.Data.Semantics.Runtime.OutputSink
+    assert Plugins.sinks() == [
+             TelemetrySink,
+             WatermarkSink,
+             ObservationSink
            ]
   end
 end

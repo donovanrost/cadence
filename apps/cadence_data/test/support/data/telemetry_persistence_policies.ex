@@ -4,8 +4,8 @@ defmodule Cadence.TestSupport.TelemetryPersistencePolicies do
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Runtime.{Persistence, Plugins, Sinks}
-  alias Cadence.Platform.EventBus
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
+  alias Cadence.Platform.EventBus
 
   def postgres(opts \\ []) do
     current_value_store =

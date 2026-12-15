@@ -9,8 +9,10 @@ defmodule Cadence.Data.Telemetry do
   `Cadence.Data.Telemetry.Contracts.*`.
   """
 
+  alias Cadence.Data.Composition
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, RuntimeHealth, Storage}
+  alias Cadence.Data.Telemetry.Runtime.Plugin
   alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator}
 
   @type current_value_store_policy :: CurrentValueStore.policy()
@@ -34,10 +36,9 @@ defmodule Cadence.Data.Telemetry do
   The telemetry policies a Data composition captured, as the options a Reads composition takes
   (`:current_value_store_policy`, `:telemetry_storage_policy`, `:history_store_policy`).
   """
-  @spec composed_policies(Cadence.Data.Composition.t()) :: keyword()
-  def composed_policies(%Cadence.Data.Composition{} = composition) do
-    policy =
-      Cadence.Data.Composition.plugin_policy(composition, Cadence.Data.Telemetry.Runtime.Plugin)
+  @spec composed_policies(Composition.t()) :: keyword()
+  def composed_policies(%Composition{} = composition) do
+    policy = Composition.plugin_policy(composition, Plugin)
 
     [
       current_value_store_policy: policy.current_value_store_policy,

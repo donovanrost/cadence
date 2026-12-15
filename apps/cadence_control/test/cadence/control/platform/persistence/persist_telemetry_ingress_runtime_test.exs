@@ -2,7 +2,6 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
-  alias Cadence.TestSupport.TelemetryPersistencePolicies
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Data.Telemetry.Storage
@@ -23,6 +22,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.TestSupport.TelemetryPersistencePolicies
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

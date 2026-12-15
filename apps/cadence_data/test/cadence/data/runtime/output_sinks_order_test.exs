@@ -22,18 +22,17 @@ defmodule Cadence.Data.Runtime.OutputSinksOrderTest do
     @moduledoc false
     @behaviour Cadence.Data.Runtime.Contracts.OutputSink
 
+    alias Cadence.Data.SourceWatermarks
+
     @impl true
     def init(test), do: test
 
     @impl true
     def persist(test, _prepared, _opts, persisted) do
-      :ok = Cadence.Data.SourceWatermarks.flush_mission("mission-sink-order")
+      :ok = SourceWatermarks.flush_mission("mission-sink-order")
 
       statuses =
-        Cadence.Data.SourceWatermarks.list_source_watermark_statuses(
-          "org-sink-order",
-          "mission-sink-order"
-        )
+        SourceWatermarks.list_source_watermark_statuses("org-sink-order", "mission-sink-order")
 
       send(test, {:probe_persist, length(statuses), Map.keys(persisted) |> Enum.sort()})
       {:ok, persisted}
