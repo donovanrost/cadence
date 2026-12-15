@@ -53,3 +53,23 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   AZ updates the plug-in module pattern to `Cadence.<Area>.Runtime.*`.
 - The layer wiring modules (Application, Supervisor, Composition) go to X0. Monitoring authored layer
   versus models goes to S1.
+
+## DEC-S4-1: the attention contract lives in `Cadence.Platform.Attention`
+- Context: Reads has no authority, so an action must run in the owning plane feature; Attention may depend only on Platform.
+- Options: contract in Reads, in Control, in a new app now. Choice: Platform (area map `{:attention, :platform}`); E2 moves it to the Attention app as `Cadence.Attention`.
+- Consequence: any area implements `Contracts.Source` (read side) and `Contracts.Actor` (act side); the root lists them under `:attention_sources`, `:attention_actors`, `:attention_directory`.
+
+## DEC-S4-2: two behaviours, generic `act`
+- `Attention.act/6` resolves the source, authorizes `:operate_mission`, finds the issue as it was (`Source.issue/2`), has the registered actor write and the source build the answer (`outcome/4`, `error/3`). Reads writes nothing; web names no source.
+
+## DEC-S4-3: the console wire shape is preserved (Option A)
+- The per-kind keys stay in `ActionQueueJSON`, taken from `issue.fields`; the attention routes, bodies and errors are unchanged. Option B (nested `detail`, about 12k lines of `features/now`) is a follow-up. `actions` per item is added in S4b.
+
+## DEC-S4-4: sources by owning area
+- ingress_backpressure, archive_quarantine, listener_refusal, job_outcome_unknown and station issues are `contacts` (they name the pass; Mission runtime may depend only on Platform and Telemetry not on Contacts); setup is `workspace`. The rest follow `S4-design.md` section 4. The generic builders `Reads.AttentionIssue` / `AttentionObject` sit in `contacts` until S4b and E2.
+
+## DEC-S4-5: a load derives its counts from the issues
+- `Attention.load` no longer asks every source for counts (nothing read them); `Attention.counts/2` stays the cheap `/counts` path with `superseded_by/0` for the hidden runtime count.
+
+## DEC-S4-6: `Directory` stands in for the fleet directory
+- `Reads.AttentionDirectory` names spacecraft (id, name, scid) in one batched read; S6 repoints `:attention_directory` at the fleet directory.
