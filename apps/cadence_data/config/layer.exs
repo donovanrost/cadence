@@ -16,6 +16,15 @@ config :cadence_data, :job_handlers, %{
   telemetry_latest_limit_state_rebuild: {Cadence.Data.Limits.LatestStates, :execute_enqueued_run}
 }
 
+# The runtime plug-ins (Cadence.Data.Runtime.Contracts.Plugin): what each area contributes to the
+# Mission runtime. The deployment supplies the list; the engine names no family. After the
+# extraction the root's composition block supplies it.
+config :cadence_data, :runtime_plugins, [
+  Cadence.Data.Capabilities.BuiltIns,
+  Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Data.Commanding.Runtime.Plugin
+]
+
 # os_mon runs for disksup only: the ingress journal reads its own disk on demand
 # (Cadence.Data.IngressJournal.Volume, ux U66). No cpu/mem/os supervisors; its periodic check is
 # hourly and its almost-full alarm threshold is 100 %, so it never raises alarms of its own.

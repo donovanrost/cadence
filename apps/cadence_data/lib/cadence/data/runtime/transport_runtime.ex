@@ -12,7 +12,7 @@ defmodule Cadence.Data.Runtime.TransportRuntime do
   alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
   alias Cadence.Data.Capabilities.{ExecutionContext, ExecutionResult}
 
-  alias Cadence.Data.Contacts.Contracts.{
+  alias Cadence.Data.Runtime.Contracts.{
     CombinedDownlinkRecord,
     DownlinkDiagnostic,
     DownlinkObservation

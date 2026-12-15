@@ -4,10 +4,10 @@ defmodule Cadence.Data.MissionRecords do
   combined downlink records and their diagnostics, and the managed capabilities' action requests.
 
   Each is one store read of a mission's rows. The runtime writes them through its own persistence;
-  the value types are `Cadence.Data.Contacts.Contracts.*` and `Cadence.Data.Runtime.Contracts.*`.
+  the value types are `Cadence.Data.Runtime.Contracts.*` and `Cadence.Data.Runtime.Contracts.*`.
   """
 
-  alias Cadence.Data.Contacts.Contracts.{CombinedDownlinkRecord, DownlinkDiagnostic}
+  alias Cadence.Data.Runtime.Contracts.{CombinedDownlinkRecord, DownlinkDiagnostic}
   alias Cadence.Data.Runtime.Contracts.ManagedActionRequest
   alias Cadence.Data.Runtime.{DownlinkRecords, ManagedRecords}
 

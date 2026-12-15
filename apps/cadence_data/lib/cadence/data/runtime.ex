@@ -10,6 +10,7 @@ defmodule Cadence.Data.Runtime do
   alias Cadence.Data.Protocol.Contracts.ProtocolAnomaly
   alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
   alias Cadence.Data.Runtime.Cluster
+  alias Cadence.Data.Runtime.ContactApi
   alias Cadence.Data.Runtime.ContactCoordinator
   alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
@@ -662,6 +663,33 @@ defmodule Cadence.Data.Runtime do
       ContactCoordinator.advance_time(realized_contact_runtime, target_time)
     end
   end
+
+  @doc "What the running contact hasn't stored yet: `%{journals, persistence_errors}` (#71)."
+  @spec contact_backlog(binary(), binary()) :: map()
+  def contact_backlog(mission_id, realized_contact_id),
+    do: ContactApi.backlog(mission_id, realized_contact_id)
+
+  @doc "What the contact's journal consumers gave up at the end (`ContactBacklog.incomplete_at_end/3`)."
+  @spec contact_incomplete_at_end(binary(), binary()) :: [map()]
+  def contact_incomplete_at_end(mission_id, realized_contact_id),
+    do: ContactApi.incomplete_at_end(mission_id, realized_contact_id)
+
+  @doc "The contact's frame-SCID cross-check tallies (`ContactBacklog.scid_checks/3`, #102)."
+  @spec contact_scid_checks(binary(), binary()) :: [map()]
+  def contact_scid_checks(mission_id, realized_contact_id),
+    do: ContactApi.scid_checks(mission_id, realized_contact_id)
+
+  @doc """
+  The mission's shared-listener adapters and Own listeners that refused a second connection,
+  cluster-wide (see `Cadence.Data.Runtime.ContactApi`). Starts nothing.
+  """
+  @spec listener_refusals(binary()) :: [map()]
+  def listener_refusals(mission_id), do: ContactApi.listener_refusals(mission_id)
+
+  @doc "`listener_refusals/1` for one contact (its settler reads it at LOS)."
+  @spec listener_refusals(binary(), binary()) :: [map()]
+  def listener_refusals(mission_id, realized_contact_id),
+    do: ContactApi.listener_refusals(mission_id, realized_contact_id)
 
   @spec realized_contact_running?(binary(), binary()) :: boolean()
   def realized_contact_running?(mission_id, realized_contact_id)

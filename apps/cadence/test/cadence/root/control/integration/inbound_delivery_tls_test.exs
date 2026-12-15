@@ -13,11 +13,11 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   alias Cadence.Boundary.Ids
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Control.DeliveryListeners.Reconciler
-  alias Cadence.Data.Contacts
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.ProviderAdapters
   alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.Data.Runtime, as: DataRuntime
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Runtime.{ProfileAcceptor, ProviderIngressExecutor}
   alias Cadence.DeliveryCredentialFixtures
@@ -254,7 +254,7 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
     assert_rejected(connect(port, material))
 
     assert eventually(fn ->
-             rows = Contacts.listener_refusals(a.mission)
+             rows = DataRuntime.listener_refusals(a.mission)
 
              length(rows) == 2 and
                Enum.all?(rows, &(&1.refusals_per_minute.tls_handshake_failed == 1))

@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpecTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Data.Contacts, as: RuntimeContacts
+  alias Cadence.Data.Runtime, as: DataRuntime
   alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.TestSupport.NotRunning
 
@@ -32,9 +32,9 @@ defmodule Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpecTest do
                metadata: %{"source" => "isolated-test"}
              })
 
-    assert {:ok, _runtime} = RuntimeContacts.start(spec)
+    assert {:ok, _runtime} = DataRuntime.start_realized_contact(spec)
 
-    assert {:ok, snapshot} = RuntimeContacts.snapshot(mission_id, "contact-a")
+    assert {:ok, snapshot} = DataRuntime.realized_contact_snapshot(mission_id, "contact-a")
     assert snapshot.realized_contact_id == "contact-a"
     assert snapshot.path_count == 1
     assert hd(snapshot.paths).path_id == "downlink-primary"

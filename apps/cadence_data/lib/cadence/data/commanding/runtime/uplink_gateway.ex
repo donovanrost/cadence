@@ -1,5 +1,5 @@
 # credo:disable-for-this-file Credo.Check.Refactor.Nesting
-defmodule Cadence.Data.Capabilities.TransportExtensions.UplinkGateway do
+defmodule Cadence.Data.Commanding.Runtime.UplinkGateway do
   @moduledoc """
   Transport extension that frames command payloads into CCSDS TC transfer frames.
 
@@ -15,7 +15,7 @@ defmodule Cadence.Data.Capabilities.TransportExtensions.UplinkGateway do
   alias Cadence.Capability.TransportExtensions.UplinkGateway.Configuration
   alias Cadence.Data.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer}
   alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
-  alias Cadence.Data.Capabilities.TransportExtensions.UplinkGateway.Checkpoint
+  alias Cadence.Data.Commanding.Runtime.UplinkGateway.Checkpoint
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SpacePacket
   alias CCSDS.SpacePacket.{Codec, Sequence}

@@ -5,9 +5,9 @@ defmodule Cadence.Data.Runtime.ContactCoordinator do
 
   use GenServer
 
-  alias Cadence.Data.Contacts.Contracts.DownlinkObservation
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.Contracts.ContactPathSpec
+  alias Cadence.Data.Runtime.Contracts.DownlinkObservation
   alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Data.Runtime.DownlinkCombiner
   alias Cadence.Data.Runtime.MissionRuntime

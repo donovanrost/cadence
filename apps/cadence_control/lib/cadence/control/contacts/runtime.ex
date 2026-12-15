@@ -9,7 +9,8 @@ defmodule Cadence.Control.Contacts.Runtime do
   alias Cadence.Control.Contacts.{ListenerRefusals, ProviderReservations}
 
   alias Cadence.Control.DeliveryListeners
-  alias Cadence.Data.Contacts, as: RuntimeContacts
+  alias Cadence.Data.IngressJournal
+  alias Cadence.Data.Runtime, as: DataRuntime
   alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
@@ -24,7 +25,7 @@ defmodule Cadence.Control.Contacts.Runtime do
     # other's peer (fail closed).
     with :ok <- Comms.check_listen_paths(realized_contact.mission_id, realized_contact.paths),
          {:ok, %RealizedContactRuntimeSpec{} = spec} <- runtime_spec(realized_contact) do
-      RuntimeContacts.start(spec)
+      DataRuntime.start_realized_contact(spec)
     end
   end
 
@@ -36,58 +37,59 @@ defmodule Cadence.Control.Contacts.Runtime do
   def start_replay(%RealizedContact{} = realized_contact) do
     with {:ok, %RealizedContactRuntimeSpec{} = spec} <-
            runtime_spec(realized_contact, intake?: false) do
-      RuntimeContacts.start(spec)
+      DataRuntime.start_realized_contact(spec)
     end
   end
 
   @spec stop_realized_contact(binary(), binary()) :: :ok | {:error, term()}
   def stop_realized_contact(mission_id, realized_contact_id),
-    do: RuntimeContacts.stop(mission_id, realized_contact_id)
+    do: DataRuntime.stop_realized_contact(mission_id, realized_contact_id)
 
   @spec stop_realized_contact_sync(binary(), binary()) :: :ok | {:error, term()}
   def stop_realized_contact_sync(mission_id, realized_contact_id),
-    do: RuntimeContacts.stop_sync(mission_id, realized_contact_id)
+    do: DataRuntime.stop_realized_contact_sync(mission_id, realized_contact_id)
 
   @spec quiesce_realized_contact(binary(), binary()) :: :ok | {:error, term()}
   def quiesce_realized_contact(mission_id, realized_contact_id),
-    do: RuntimeContacts.quiesce(mission_id, realized_contact_id)
+    do: DataRuntime.quiesce_realized_contact(mission_id, realized_contact_id)
 
   @spec terminate_realized_contact(binary(), binary()) :: :ok | {:error, term()}
   def terminate_realized_contact(mission_id, realized_contact_id),
-    do: RuntimeContacts.terminate(mission_id, realized_contact_id)
+    do: DataRuntime.terminate_realized_contact(mission_id, realized_contact_id)
 
   @spec realized_contact_journal_backlog(binary(), binary()) :: map()
   def realized_contact_journal_backlog(mission_id, realized_contact_id),
-    do: RuntimeContacts.backlog(mission_id, realized_contact_id)
+    do: DataRuntime.contact_backlog(mission_id, realized_contact_id)
 
   @spec realized_contact_incomplete_at_end(binary(), binary()) :: [map()]
   def realized_contact_incomplete_at_end(mission_id, realized_contact_id),
-    do: RuntimeContacts.incomplete_at_end(mission_id, realized_contact_id)
+    do: DataRuntime.contact_incomplete_at_end(mission_id, realized_contact_id)
 
   @spec realized_contact_scid_checks(binary(), binary()) :: [map()]
   def realized_contact_scid_checks(mission_id, realized_contact_id),
-    do: RuntimeContacts.scid_checks(mission_id, realized_contact_id)
+    do: DataRuntime.contact_scid_checks(mission_id, realized_contact_id)
 
   @spec ingress_journal_enabled?() :: boolean()
-  def ingress_journal_enabled?, do: RuntimeContacts.journal_enabled?()
+  def ingress_journal_enabled?, do: IngressJournal.enabled?()
 
   @spec journaled_realized_contact_ids(binary()) :: MapSet.t(binary())
-  def journaled_realized_contact_ids(mission_id), do: RuntimeContacts.journaled_ids(mission_id)
+  def journaled_realized_contact_ids(mission_id),
+    do: IngressJournal.journaled_stream_ids(mission_id)
 
   @spec stored_ingress_journals(binary()) :: [map()]
-  def stored_ingress_journals(mission_id), do: RuntimeContacts.stored_journals(mission_id)
+  def stored_ingress_journals(mission_id), do: IngressJournal.stored_streams(mission_id)
 
   @doc "The ingress journal's disk (Runtime.Contacts.journal_volume/1, ux U66)."
   @spec ingress_journal_volume(keyword()) :: {:ok, map()} | :unknown
-  def ingress_journal_volume(opts \\ []), do: RuntimeContacts.journal_volume(opts)
+  def ingress_journal_volume(opts \\ []), do: IngressJournal.volume(opts)
 
   @doc "The mission's shared-listener adapters and their refusals (Runtime.Contacts, ux U50)."
   @spec listener_refusals(binary()) :: [map()]
-  def listener_refusals(mission_id), do: RuntimeContacts.listener_refusals(mission_id)
+  def listener_refusals(mission_id), do: DataRuntime.listener_refusals(mission_id)
 
   @spec listener_refusals(binary(), binary()) :: [map()]
   def listener_refusals(mission_id, realized_contact_id),
-    do: RuntimeContacts.listener_refusals(mission_id, realized_contact_id)
+    do: DataRuntime.listener_refusals(mission_id, realized_contact_id)
 
   @doc """
   Second connections refused for a contact (ux U50 Technical details): live while it runs, else
@@ -104,25 +106,26 @@ defmodule Cadence.Control.Contacts.Runtime do
 
   @spec ingress_journal_open?(binary(), binary()) :: boolean()
   def ingress_journal_open?(mission_id, realized_contact_id),
-    do: RuntimeContacts.journal_open?(mission_id, realized_contact_id)
+    do: IngressJournal.open?(mission_id, realized_contact_id)
 
   @spec stored_ingress_journal_drain(map()) ::
           {:drained, non_neg_integer()} | {:not_drained, term(), non_neg_integer()}
-  def stored_ingress_journal_drain(stream), do: RuntimeContacts.stored_journal_drain(stream)
+  def stored_ingress_journal_drain(stream), do: IngressJournal.stored_stream_drain(stream)
 
   @spec reclaim_stored_ingress_journal(map()) :: :ok | {:error, term()}
-  def reclaim_stored_ingress_journal(stream), do: RuntimeContacts.reclaim_stored_journal(stream)
+  def reclaim_stored_ingress_journal(stream), do: IngressJournal.reclaim_stored_stream(stream)
 
   @spec running_realized_contact_ids(binary()) :: [binary()]
-  def running_realized_contact_ids(mission_id), do: RuntimeContacts.running_ids(mission_id)
+  def running_realized_contact_ids(mission_id),
+    do: DataRuntime.running_realized_contact_ids(mission_id)
 
   @spec realized_contact_running?(binary(), binary()) :: boolean()
   def realized_contact_running?(mission_id, realized_contact_id),
-    do: RuntimeContacts.running?(mission_id, realized_contact_id)
+    do: DataRuntime.realized_contact_running?(mission_id, realized_contact_id)
 
   @spec realized_contact_snapshot(binary(), binary()) :: {:ok, map()} | {:error, term()}
   def realized_contact_snapshot(mission_id, realized_contact_id),
-    do: RuntimeContacts.snapshot(mission_id, realized_contact_id)
+    do: DataRuntime.realized_contact_snapshot(mission_id, realized_contact_id)
 
   defp runtime_spec(realized_contact, opts \\ []) do
     RealizedContactRuntimeSpec.new(%{
