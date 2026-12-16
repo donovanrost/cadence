@@ -1,4 +1,4 @@
-defmodule Cadence.Management.DataBindingPlatformInvariantTest do
+defmodule Cadence.DataConnections.DataSources.BindingPlatformInvariantTest do
   @moduledoc """
   A platform-wide binding (no organization) serves every tenant that falls back to it, so the
   store keeps it platform-wide and lets it point only at a platform-shared source, whatever the

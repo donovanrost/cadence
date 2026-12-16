@@ -53,6 +53,7 @@
   "Data.Telemetry" => {:telemetry, :runtime, "Telemetry.Storage"},
   "Data.TelemetryQuery" => {:telemetry, :runtime, "Telemetry.Query"},
   "DataConnections.Application" => {:data_connections, :orchestration},
+  "DataConnections.AuditSources" => {:data_connections, :read},
   "DataConnections.Composition" => {:data_connections, :orchestration},
   "DataConnections.DataSourceCredentials" => {:data_connections, :authoring},
   "DataConnections.DataSourceDirectory" => {:data_connections, :read},

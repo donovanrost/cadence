@@ -1,8 +1,8 @@
-defmodule Cadence.Reads.OrganizationAudit.DataSourceEvents do
+defmodule Cadence.DataConnections.AuditSources.DataSourceEvents do
   @moduledoc """
   Data source definition changes for the organization audit (`kind: "data"`). Owned by Data
-  connections (`Reads.DataSources.Inventory`). Pages newest first until a page reaches back past
-  `since`.
+  connections (`Cadence.DataConnections.DataSourceViews.Inventory`). Pages newest first until a
+  page reaches back past `since`.
   """
 
   @behaviour Cadence.Contribution.Audit.Source

@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.SourceCredentialsTest do
+defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.DataConnections.DataSourceCredentials, as: SourceCredentials

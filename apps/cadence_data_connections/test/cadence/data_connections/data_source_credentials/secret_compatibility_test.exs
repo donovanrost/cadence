@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.SourceCredentialSecretCompatibilityTest do
+defmodule Cadence.DataConnections.DataSourceCredentials.SecretCompatibilityTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Flight.DataSources.ResolvedSourceCredential
