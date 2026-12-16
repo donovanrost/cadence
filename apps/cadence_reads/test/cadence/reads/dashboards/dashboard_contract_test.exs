@@ -1,6 +1,7 @@
 defmodule Cadence.Reads.Dashboards.DashboardContractTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.TestSupport.TelemetryStub
 
   alias Cadence.Management.Dashboards.DocumentCodec
@@ -103,38 +104,41 @@ defmodule Cadence.Reads.Dashboards.DashboardContractTest do
 
   test "validates planned source requests emitted by the engine planner" do
     request =
-      PlannedSourceRequest.new(%{
-        "request_id" => "source-request-1",
-        "organization_id" => "org-dashboards",
-        "mission_id" => "mission-dashboards",
-        "logical_source" => "telemetry",
-        "observables" => ["tlm.hk.battery_voltage"],
-        "scope_context" => %{
-          "primary" => %{"kind" => "spacecraft", "mode" => "one", "ids" => ["sc_001"]}
+      PlannedSourceRequest.new(
+        %{
+          "request_id" => "source-request-1",
+          "organization_id" => "org-dashboards",
+          "mission_id" => "mission-dashboards",
+          "logical_source" => "telemetry",
+          "observables" => ["tlm.hk.battery_voltage"],
+          "scope_context" => %{
+            "primary" => %{"kind" => "spacecraft", "mode" => "one", "ids" => ["sc_001"]}
+          },
+          "time_context" => %{"mode" => "archive", "axis" => "receipt_time"},
+          "data_context" => %{"realm" => "flight"},
+          "limit_context" => %{"semantics_mode" => "observed"},
+          "value_type" => "engineering",
+          "sampling" => %{"mode" => "latest", "target_points" => 1},
+          "source_dependencies" => [
+            %{
+              "logical_source" => "telemetry",
+              "reason" => "limit_latest_sample_input",
+              "products" => ["latest_sample"],
+              "sampling" => %{"mode" => "latest"}
+            }
+          ],
+          "overlays" => ["limits"],
+          "consumers" => [
+            %{
+              "placement_id" => "placement-battery",
+              "role" => "primary",
+              "widget_type_id" => "cadence.value_tile"
+            }
+          ],
+          "metadata" => %{"capability_provenance" => %{"binding_id" => "flight-telemetry"}}
         },
-        "time_context" => %{"mode" => "archive", "axis" => "receipt_time"},
-        "data_context" => %{"realm" => "flight"},
-        "limit_context" => %{"semantics_mode" => "observed"},
-        "value_type" => "engineering",
-        "sampling" => %{"mode" => "latest", "target_points" => 1},
-        "source_dependencies" => [
-          %{
-            "logical_source" => "telemetry",
-            "reason" => "limit_latest_sample_input",
-            "products" => ["latest_sample"],
-            "sampling" => %{"mode" => "latest"}
-          }
-        ],
-        "overlays" => ["limits"],
-        "consumers" => [
-          %{
-            "placement_id" => "placement-battery",
-            "role" => "primary",
-            "widget_type_id" => "cadence.value_tile"
-          }
-        ],
-        "metadata" => %{"capability_provenance" => %{"binding_id" => "flight-telemetry"}}
-      })
+        AdapterSelection.logical_sources()
+      )
 
     assert %PlannedSourceRequest{
              logical_source: :telemetry,

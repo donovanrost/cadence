@@ -12,7 +12,6 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
   alias Cadence.Contribution.Dashboards.ScopeContext
 
-  alias Cadence.Control.Commanding
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OperationalEvents
 
@@ -474,19 +473,22 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
     |> Enum.reject(fn {_key, value} -> is_nil(value) end)
   end
 
-  defp default_command_verifier_instances(organization_id, mission_id, opts) do
+  @doc """
+  The command verifier instances of `:command_release_attempt_ids` (in `opts`), from the module registered in
+  `config :cadence_reads, :runtime_activity_outcomes` (`Cadence.Contribution.RuntimeActivityOutcomes`); none
+  when no ids are given or nothing is registered. The default of the `:command_verifier_instances_fun` option.
+  """
+  @spec default_command_verifier_instances(binary(), binary(), keyword()) :: [struct() | map()]
+  def default_command_verifier_instances(organization_id, mission_id, opts) do
     case Keyword.get(opts, :command_release_attempt_ids, []) do
       [] ->
         []
 
       command_release_attempt_ids when is_list(command_release_attempt_ids) ->
-        Enum.flat_map(command_release_attempt_ids, fn command_release_attempt_id ->
-          Commanding.list_command_verifier_instances(
-            organization_id,
-            mission_id,
-            command_release_attempt_id: command_release_attempt_id
-          )
-        end)
+        case Application.get_env(:cadence_reads, :runtime_activity_outcomes) do
+          nil -> []
+          outcomes -> outcomes.outcomes(organization_id, mission_id, command_release_attempt_ids)
+        end
     end
   end
 

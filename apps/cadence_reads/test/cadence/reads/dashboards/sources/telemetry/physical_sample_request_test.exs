@@ -3,6 +3,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.PhysicalSampleRequestTest d
 
   import Cadence.Reads.Dashboards.SourceRegistryFixtures
 
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Contribution.Dashboards.{DataContext, ScopeContext, TimeContext}
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Reads.Dashboards.{Engine, ResolvedSourceBinding}
@@ -199,7 +200,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.PhysicalSampleRequestTest d
     source_request(
       Keyword.merge([scope_context: %ScopeContext{}, time_context: time()], overrides)
     )
-    |> PlannedSourceRequest.normalize()
+    |> PlannedSourceRequest.normalize(AdapterSelection.logical_sources())
   end
 
   defp time,

@@ -4,6 +4,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspectionTest do
   import Cadence.Reads.Dashboards.SourceRegistryFixtures,
     only: [source_request: 1, data_binding: 1, data_source: 2]
 
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
 
   alias Cadence.Reads.Dashboards.{
@@ -437,7 +438,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspectionTest do
           to: ~U[2026-09-08 12:01:00Z]
         }
       )
-      |> PlannedSourceRequest.normalize()
+      |> PlannedSourceRequest.normalize(AdapterSelection.logical_sources())
 
   defp resolved_binding,
     do: %ResolvedSourceBinding{

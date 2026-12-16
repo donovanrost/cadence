@@ -1,6 +1,7 @@
 defmodule Cadence.Reads.Dashboards.Sources.EventsOperationalReplayTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Contribution.Dashboards.{Field, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{ResolvedSourceBinding, SourceResult}
 
@@ -310,38 +311,41 @@ defmodule Cadence.Reads.Dashboards.Sources.EventsOperationalReplayTest do
          replay_run_id,
          products \\ [:mission_timeline]
        ) do
-    PlannedSourceRequest.new(%{
-      request_id: "events-replay-operational-request",
-      organization_id: organization_id,
-      mission_id: mission_id,
-      logical_source: :events,
-      scope_context: %{
+    PlannedSourceRequest.new(
+      %{
+        request_id: "events-replay-operational-request",
         organization_id: organization_id,
         mission_id: mission_id,
-        primary: %{kind: "mission", mode: "one", ids: [mission_id]}
-      },
-      time_context: %{
-        mode: :replay_run,
-        axis: :occurred_at,
-        from: ~U[2026-06-30 12:00:00Z],
-        to: ~U[2026-06-30 12:10:00Z],
-        replay_run_id: replay_run_id
-      },
-      data_context: %{
-        realm: :replay,
-        replay_run_id: replay_run_id,
-        source_contexts: %{
-          events: %{
-            data_source_id: "replay-events-projection",
-            source_binding_id: "replay-events",
-            dataset: "replay_mission_events",
-            replay_run_id: replay_run_id
+        logical_source: :events,
+        scope_context: %{
+          organization_id: organization_id,
+          mission_id: mission_id,
+          primary: %{kind: "mission", mode: "one", ids: [mission_id]}
+        },
+        time_context: %{
+          mode: :replay_run,
+          axis: :occurred_at,
+          from: ~U[2026-06-30 12:00:00Z],
+          to: ~U[2026-06-30 12:10:00Z],
+          replay_run_id: replay_run_id
+        },
+        data_context: %{
+          realm: :replay,
+          replay_run_id: replay_run_id,
+          source_contexts: %{
+            events: %{
+              data_source_id: "replay-events-projection",
+              source_binding_id: "replay-events",
+              dataset: "replay_mission_events",
+              replay_run_id: replay_run_id
+            }
           }
-        }
+        },
+        sampling: %{mode: :event_history, products: products, limit: 25},
+        overlays: []
       },
-      sampling: %{mode: :event_history, products: products, limit: 25},
-      overlays: []
-    })
+      AdapterSelection.logical_sources()
+    )
   end
 
   defp replay_source_binding(organization_id, mission_id) do
