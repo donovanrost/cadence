@@ -66,11 +66,13 @@ defmodule Cadence.Fleet.Supervisor do
 
     children = [
       {Registry, keys: :unique, name: process_namespace.registry},
-      {DynamicSupervisor,
-       id: @mission_supervisor_id,
-       strategy: :one_for_one,
-       name: process_namespace.mission_supervisor,
-       extra_arguments: [mission_runtime_opts]}
+      Supervisor.child_spec(
+        {DynamicSupervisor,
+         strategy: :one_for_one,
+         name: process_namespace.mission_supervisor,
+         extra_arguments: [mission_runtime_opts]},
+        id: @mission_supervisor_id
+      )
     ]
 
     Supervisor.init(children, strategy: :one_for_one)

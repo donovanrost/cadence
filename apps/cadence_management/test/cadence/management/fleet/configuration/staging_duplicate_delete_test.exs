@@ -1,3 +1,5 @@
+# planes:home management
+# The ground station kind this test stages is registered in Management's config.
 defmodule Cadence.Fleet.Configuration.StagingDuplicateDeleteTest do
   @moduledoc "A delete its author already staged adds nothing (fe-setup, qa: a double-submitted Archive)."
   use Cadence.DataCase, async: false

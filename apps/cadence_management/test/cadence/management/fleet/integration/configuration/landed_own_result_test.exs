@@ -1,3 +1,5 @@
+# planes:home management
+# The ground station kind this test stages is registered in Management's config.
 defmodule Cadence.Integration.Configuration.LandedOwnResultTest do
   @moduledoc """
   #261: when a submit or review loses its database connection mid-transaction, the recovery

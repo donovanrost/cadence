@@ -23,6 +23,9 @@ config :cadence_fleet, :approval_tightening, Cadence.TestSupport.ApprovalTighten
 # every area's processes).
 config :cadence_fleet, :mission_control, start_mission_recovery?: false
 
-# What the mission reconciler tells when a generation is applied (the root's config names Telemetry's
-# observer); this app's tests register what they need.
-config :cadence_fleet, :generation_observers, []
+# The Fleet area's own operational event vocabularies (Cadence.Platform.OperationalEvents.Contracts.Vocabulary).
+config :cadence_platform,
+  operational_event_vocabularies: [
+    Cadence.Models.Catalog.Contracts.OperationalEvents,
+    Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents
+  ]
