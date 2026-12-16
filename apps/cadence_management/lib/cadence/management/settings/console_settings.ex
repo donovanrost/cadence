@@ -15,23 +15,14 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.SettingsAccess
 
-  alias Cadence.Management.ActivationPolicy.ApprovalAccess
-  alias Cadence.Management.ConfigurationSettings.Section
   alias Cadence.Management.Settings
   alias Cadence.Management.Settings.History
 
-  @configuration %{
-    id: "cadence.configuration",
-    title: "Configuration",
-    description: "How applying a change set reaches the running mission."
-  }
-
   @spec load(Scope.t(), binary() | nil) :: {:ok, map()} | {:error, term()}
   def load(%Scope{} = scope, mission_id) do
-    with {:ok, %{sections: registered}} <- Settings.load(scope, mission_id, "cadence.governance") do
+    with {:ok, _listed} <- Settings.list_sections(scope, mission_id) do
       sections =
-        (registered ++ [@configuration])
-        |> Enum.filter(&Map.has_key?(fields(), &1.id))
+        (Enum.filter(registered(), & &1.listed) ++ Enum.reject(registered(), & &1.listed))
         |> Enum.flat_map(&section(scope, mission_id, &1))
 
       {:ok,
@@ -92,38 +83,8 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
 
   # -- fields --------------------------------------------------------------------------------
 
-  defp fields do
-    %{
-      "cadence.governance" => [
-        enum(
-          "approval_requirement",
-          "Approval for changes and app activations",
-          [
-            {"direct", "Applies without approval"},
-            {"independent", "Needs a second person's approval"}
-          ],
-          help:
-            "Covers change sets in Setup › Changes, spacecraft configuration reviews, and app " <>
-              "settings that need activation, such as decom. App settings that save " <>
-              "immediately, such as limits, aren't covered."
-        )
-      ],
-      "cadence.pass_review" => [
-        number("pass_realized_threshold", "A pass counts as realized at",
-          help: "The share of its planned window it must fly."
-        ),
-        number("realization_target", "Fleet realization target")
-      ],
-      "cadence.configuration" => [
-        field(
-          "profile_framing_generations",
-          "Profile framing changes reach the runtime",
-          :boolean,
-          help: "Applying a change to a profile's framing also activates it for its spacecraft."
-        )
-      ]
-    }
-  end
+  # The sections areas register that the console has fields for.
+  defp registered, do: Enum.reject(Settings.registered_sections(), &(&1.fields == []))
 
   @allow_override %{
     path: "allow_override",
@@ -138,41 +99,10 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
   }
 
   defp section_fields(section_id) do
-    case Map.fetch(fields(), section_id) do
-      {:ok, list} -> {:ok, list}
-      :error -> {:error, :unknown_settings_section}
+    case Enum.find(registered(), &(&1.id == section_id)) do
+      nil -> {:error, :unknown_settings_section}
+      section -> {:ok, section.fields}
     end
-  end
-
-  defp enum(path, label, options, opts),
-    do:
-      field(path, label, :enum,
-        enum: Enum.map(options, fn {value, text} -> %{value: value, label: text} end),
-        help: Keyword.get(opts, :help)
-      )
-
-  # Shares between 0 and 1: the console shows and accepts percentages (unit "ratio").
-  defp number(path, label, opts \\ []),
-    do:
-      field(
-        path,
-        label,
-        :number,
-        opts |> Keyword.put(:range, %{min: 0, max: 1}) |> Keyword.put(:unit, "ratio")
-      )
-
-  defp field(path, label, type, opts) do
-    %{
-      path: path,
-      label: label,
-      type: type,
-      unit: Keyword.get(opts, :unit),
-      enum: Keyword.get(opts, :enum),
-      range: Keyword.get(opts, :range),
-      required: false,
-      help: Keyword.get(opts, :help),
-      visible_when: nil
-    }
   end
 
   # -- read ----------------------------------------------------------------------------------
@@ -191,7 +121,7 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
     set_here = if snapshot.source == "overridden", do: snapshot.saved || %{}, else: %{}
 
     fields =
-      Enum.map(fields()[id], fn field ->
+      Enum.map(section.fields, fn field ->
         Map.merge(field, %{
           value: effective[field.path],
           source: source(mission_id, Map.has_key?(set_here, field.path)),
@@ -216,22 +146,18 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
       key: id,
       title: section.title,
       purpose: section.description,
-      fields: governed(scope, mission_id, id, fields, snapshot),
+      fields: governed(scope, mission_id, section, fields, snapshot),
       locked: mission_id != nil and snapshot.source == "enforced",
       version: version(scope.organization_id, mission_id, id, snapshot)
     }
   end
 
-  # #233: the approval setting's fields say what THIS viewer may change (allowed_values,
-  # can_inherit); other fields carry neither key (no field-level limit).
-  defp governed(scope, mission_id, "cadence.governance", fields, snapshot),
-    do:
-      Enum.map(
-        fields,
-        &Map.merge(&1, ApprovalAccess.flags(scope, mission_id, &1.path, snapshot))
-      )
+  # #233: a section may say what THIS viewer may change per field (the approval setting's
+  # allowed_values, can_inherit); other fields carry no field-level limit.
+  defp governed(_scope, _mission_id, %{field_flags: nil}, fields, _snapshot), do: fields
 
-  defp governed(_scope, _mission_id, _id, fields, _snapshot), do: fields
+  defp governed(scope, mission_id, %{field_flags: flags}, fields, snapshot),
+    do: Enum.map(fields, &Map.merge(&1, flags.(scope, mission_id, &1.path, snapshot)))
 
   # Per field: a mission's field is its own only when its override sets that path.
   defp source(nil, _set_here?), do: "organization"
@@ -252,22 +178,30 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
 
   # -- write ---------------------------------------------------------------------------------
 
-  defp snapshot(scope, mission_id, "cadence.configuration") do
-    with :ok <- SettingsAccess.authorize(scope, :read_settings, mission_id),
-         do: {:ok, Section.settings_snapshot(scope.organization_id, mission_id)}
-  end
-
+  # An unlisted section is read and written through its own provider; a listed one through
+  # `Settings`, which also reads its history.
   defp snapshot(scope, mission_id, section_id) do
-    with {:ok, %{settings: settings}} <- Settings.load(scope, mission_id, section_id) do
-      if is_map(settings), do: {:ok, settings}, else: {:error, :settings_unavailable}
+    case Enum.find(registered(), &(&1.id == section_id)) do
+      %{listed: false, provider: provider} ->
+        with :ok <- SettingsAccess.authorize(scope, :read_settings, mission_id),
+             do: {:ok, provider.settings_snapshot(scope.organization_id, mission_id)}
+
+      _listed ->
+        with {:ok, %{settings: settings}} <- Settings.load(scope, mission_id, section_id) do
+          if is_map(settings), do: {:ok, settings}, else: {:error, :settings_unavailable}
+        end
     end
   end
 
-  defp write(scope, mission_id, "cadence.configuration", token, input, _opts),
-    do: Section.save(scope, mission_id, token, input)
+  defp write(scope, mission_id, section_id, token, input, opts) do
+    case Enum.find(registered(), &(&1.id == section_id)) do
+      %{listed: false, provider: provider} ->
+        provider.save(scope, mission_id, token, input)
 
-  defp write(scope, mission_id, section_id, token, input, opts),
-    do: Settings.save(scope, mission_id, section_id, token, input, opts)
+      _listed ->
+        Settings.save(scope, mission_id, section_id, token, input, opts)
+    end
+  end
 
   defp known_paths(values, field_list, mission_id) do
     allowed =
