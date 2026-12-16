@@ -9,7 +9,7 @@ defmodule Cadence.Control.Bookings.ProviderArchives do
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Management.FleetDirectory
+  alias Cadence.Fleet.Directory
   alias Cadence.Platform.Repo
 
   @sample_size 10
@@ -172,7 +172,7 @@ defmodule Cadence.Control.Bookings.ProviderArchives do
   @doc false
   def named_passes(org, mission, passes) do
     ids = Enum.map(passes, & &1.spacecraft_id)
-    {:ok, spacecraft} = FleetDirectory.spacecraft_by_ids(org, mission, ids)
+    {:ok, spacecraft} = Directory.spacecraft_by_ids(org, mission, ids)
 
     Enum.map(passes, fn pass ->
       craft = spacecraft[pass.spacecraft_id]

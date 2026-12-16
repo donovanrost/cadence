@@ -9,11 +9,11 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: CatalogFixtures
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias CadenceWeb.TestFixtures

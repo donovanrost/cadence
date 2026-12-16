@@ -12,8 +12,8 @@ defmodule Cadence.Management.ContactRequirements.TemplateDaysTest do
     TemplateDays
   }
 
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

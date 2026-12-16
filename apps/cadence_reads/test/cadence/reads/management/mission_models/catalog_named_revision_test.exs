@@ -12,10 +12,10 @@ defmodule Cadence.Models.MissionModels.CatalogNamedRevisionTest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationExecution.Resume
-  alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Governance
-  alias Cadence.Management.ModelRevisionDecisions
+  alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.{ModelRevisions, RevisionRow}

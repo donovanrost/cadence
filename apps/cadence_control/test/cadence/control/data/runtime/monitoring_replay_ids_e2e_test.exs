@@ -21,13 +21,13 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
   alias Cadence.Control.ScidRoutes.Reconciler, as: ScidRoutesReconciler
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ReplayId

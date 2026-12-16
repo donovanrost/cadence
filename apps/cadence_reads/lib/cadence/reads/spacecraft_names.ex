@@ -12,7 +12,7 @@ defmodule Cadence.Reads.SpacecraftNames do
   Rows are `%{"id", "name", "scid"}` from `SpacecraftStore` (no metadata loaded).
   """
 
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Reads.SpacecraftCursor
 
   @max_ids 100

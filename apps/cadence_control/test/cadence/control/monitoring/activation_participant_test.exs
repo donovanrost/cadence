@@ -6,7 +6,7 @@ defmodule Cadence.Control.Monitoring.ActivationParticipantTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Control.Monitoring.ActivationParticipant
-  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
+  alias Cadence.Fleet.ActivationParticipants.Contracts.FleetDelta
 
   test "it is registered as :telemetry and lists the derived point and the two monitoring kinds" do
     assert ActivationParticipant.key() == :telemetry

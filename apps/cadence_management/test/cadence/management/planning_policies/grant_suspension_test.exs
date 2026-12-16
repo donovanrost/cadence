@@ -21,8 +21,7 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
     GrantSuspension
   }
 
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Governance.ApprovalTightening
+  alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Management.PlanningPolicies.Store.AutomationGrantRow
   alias Cadence.Platform.ScopedSettings
   alias Ecto.Adapters.SQL.Sandbox
@@ -153,9 +152,9 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
       grant = issue!(c)
       {:error, {_code, %{digest: digest}}} = pin(c, c.approver, "independent")
 
-      previous = Application.get_env(:cadence_management, :approval_tightening)
-      Application.put_env(:cadence_management, :approval_tightening, __MODULE__.FailingTightening)
-      on_exit(fn -> Application.put_env(:cadence_management, :approval_tightening, previous) end)
+      previous = Application.get_env(:cadence_fleet, :approval_tightening)
+      Application.put_env(:cadence_fleet, :approval_tightening, __MODULE__.FailingTightening)
+      on_exit(fn -> Application.put_env(:cadence_fleet, :approval_tightening, previous) end)
 
       assert {:error, :injected_after_suspending} =
                pin(c, c.approver, "independent", acknowledged: digest)
@@ -174,15 +173,15 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
 
   # api-ops: a missing registration would suspend nothing (fail open), so it's pinned.
   test "the approval setting's tightening hook is GrantSuspension" do
-    assert ApprovalTightening.implementation() == GrantSuspension
+    assert ActivationPolicy.approval_tightening() == GrantSuspension
   end
 
   # ca-security: with nothing registered, a tightening is refused (fail closed), not let through.
   test "a tightening save with no hook registered is refused, writing nothing", c do
     grant = issue!(c)
-    previous = Application.get_env(:cadence_management, :approval_tightening)
-    Application.delete_env(:cadence_management, :approval_tightening)
-    on_exit(fn -> Application.put_env(:cadence_management, :approval_tightening, previous) end)
+    previous = Application.get_env(:cadence_fleet, :approval_tightening)
+    Application.delete_env(:cadence_fleet, :approval_tightening)
+    on_exit(fn -> Application.put_env(:cadence_fleet, :approval_tightening, previous) end)
 
     assert {:error, :approval_tightening_unavailable} = pin(c, c.approver, "independent")
     assert requirement(c) == "direct"
@@ -347,7 +346,7 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
 
   defmodule FailingTightening do
     @moduledoc false
-    @behaviour Cadence.Management.Governance.ApprovalTightening
+    @behaviour Cadence.Fleet.Governance.Contracts.ApprovalTightening
 
     alias Cadence.Management.PlanningPolicies.GrantSuspension
 

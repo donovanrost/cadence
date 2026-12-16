@@ -9,6 +9,7 @@ import_config "../../cadence_platform/config/config.exs"
 import_config "../../cadence_mission_runtime/config/layer.exs"
 import_config "../../cadence_data/config/layer.exs"
 import_config "../../cadence_models/config/layer.exs"
+import_config "../../cadence_fleet/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -149,14 +150,14 @@ config :cadence_control,
 config :cadence_reads,
   pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
 
-# The activation participants (Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant),
+# The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase
 # and takes part in the apply. A list is replaced, not merged, so this one wins over Management's
 # own default.
-config :cadence_management,
+config :cadence_fleet,
   activation_participants: [
     Cadence.Management.Comms.ActivationParticipant,
-    Cadence.Management.Configuration.FleetParticipant,
+    Cadence.Fleet.ChangeSets.FleetParticipant,
     Cadence.Control.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,
     Cadence.Control.Monitoring.ActivationParticipant

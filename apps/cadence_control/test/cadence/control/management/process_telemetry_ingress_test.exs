@@ -2,10 +2,10 @@ defmodule Cadence.Management.ProcessTelemetryIngressTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Telemetry.PacketDefinition
 

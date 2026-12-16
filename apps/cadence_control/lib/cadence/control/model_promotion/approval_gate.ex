@@ -13,7 +13,7 @@ defmodule Cadence.Control.ModelPromotion.ApprovalGate do
   """
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
 
@@ -200,8 +200,8 @@ defmodule Cadence.Control.ModelPromotion.ApprovalGate do
   end
 
   defp metadata_entries(metadata) do
-    if FleetSnapshot.fleet?(metadata) do
-      case FleetSnapshot.entries(metadata) do
+    if Snapshot.fleet?(metadata) do
+      case Snapshot.entries(metadata) do
         {:ok, entries} -> entries
         _unreadable -> %{}
       end

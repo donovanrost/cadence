@@ -18,11 +18,11 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   alias Cadence.Reads.Dashboards.{DashboardAction, DataLinkInspector}
 
   alias Cadence.Control.Schedule
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Comms
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
 
   @spec resolve(DataLink.t(), binary(), binary()) ::
           {:ok, DataLinkInspector.t()} | {:error, DataLinkInspector.t()}

@@ -3,11 +3,11 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   import Ecto.Query
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
-  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.ConfigurationFixtures
   alias Cadence.Management.Comms.Contracts.Transport
@@ -31,9 +31,9 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
   alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Management.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient
 
   @now ~U[2026-07-16 20:00:00.000000Z]

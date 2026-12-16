@@ -19,13 +19,13 @@ defmodule Cadence.MissionRuntime.Engine.ManagedActionRequestReplayE2ETest do
     CapabilityInstance
   }
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
 
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
 
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
 

@@ -3,9 +3,9 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressConfigCompatibilit
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Governance.BindingSetRow
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.BindingSetRow
   alias Cadence.Telemetry.PacketDefinition
 
   test "processes and persists evidence under an activated persisted binding set version" do

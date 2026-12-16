@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.TelemetryDecom.Packets do
   @moduledoc "The packets (one row per APID) a catalog revision's telemetry plan defines, for a spacecraft's setup."
 
-  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
   alias Cadence.Management.TelemetryDecom
 
   @doc "The APIDs of `catalog_id`'s telemetry plan, at most 2048, for a spacecraft the viewer may configure."

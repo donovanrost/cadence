@@ -6,7 +6,7 @@ defmodule Cadence.GroupReleaseFixtures do
 
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.Platform.Jobs
@@ -18,10 +18,10 @@ defmodule Cadence.GroupReleaseFixtures do
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   @org "org-group-release"

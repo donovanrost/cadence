@@ -16,7 +16,7 @@ defmodule Cadence.Integration.DevSeedGuardTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Governance.DecisionRecord
+  alias Cadence.Fleet.Governance.Contracts.DecisionRecord
 
   @dev Path.expand("../../../../../../../dev", __DIR__)
 
@@ -57,10 +57,10 @@ defmodule Cadence.Integration.DevSeedGuardTest do
 
   defp decision_names do
     tables = MapSet.new(DecisionRecord.tables())
-    # The decision tables span the layers' apps: Management's and Control's schemas.
+    # The decision tables span the layers' apps: Fleet's, Management's and Control's schemas.
     modules =
       Enum.flat_map(
-        ~w(cadence_management cadence_control cadence)a,
+        ~w(cadence_fleet cadence_management cadence_control cadence)a,
         &Application.spec(&1, :modules)
       )
 

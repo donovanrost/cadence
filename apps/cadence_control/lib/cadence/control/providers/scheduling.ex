@@ -18,11 +18,11 @@ defmodule Cadence.Control.Providers.Scheduling do
   alias Cadence.Control.Providers, as: ProviderControl
 
   alias Cadence.Control.Providers.{Opportunity, ProviderContext}
-  alias Cadence.Management.FleetDirectory
+  alias Cadence.Fleet.Directory
   alias Cadence.Platform.RedactedJson
 
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
 
   @default_result_limit 100
   @maximum_horizon_seconds 7 * 24 * 60 * 60
@@ -74,7 +74,7 @@ defmodule Cadence.Control.Providers.Scheduling do
   @doc false
   def list_ready_downlink_routes_for_fleet(organization_id, mission_id, spacecraft_ids) do
     with {:ok, spacecraft} <-
-           FleetDirectory.spacecraft_by_ids(
+           Directory.spacecraft_by_ids(
              organization_id,
              mission_id,
              spacecraft_ids

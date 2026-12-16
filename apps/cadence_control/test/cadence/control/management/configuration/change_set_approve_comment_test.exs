@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.ChangeSetApproveCommentTest do
+defmodule Cadence.Fleet.ChangeSets.ChangeSetApproveCommentTest do
   @moduledoc """
   #521 (#313 K9, ux): a comment is optional on Approve and required only for Send back. An
   approve without one (absent, empty or whitespace) applies and records NULL, never an empty
@@ -14,13 +14,13 @@ defmodule Cadence.Management.Configuration.ChangeSetApproveCommentTest do
   alias Cadence.Control.ActivationRequests.Rows
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Activations.ActivationDecisionRow
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Configuration.{ReviewRow, Status}
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Activations.ActivationDecisionRow
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ChangeSets.{ReviewRow, Status}
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
   setup do

@@ -7,10 +7,10 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
   alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Control.ModelPromotion.SpacecraftBindings
   alias Cadence.Control.SpacecraftConfiguration
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
@@ -23,15 +23,15 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
   alias Cadence.Reads.TelemetryDecom.Configs
 
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
 
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
   alias Cadence.Control.SpacecraftConfiguration.Review, as: ConfigurationReview
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
 
   setup do
     org = "org-spacecraft-activation"
@@ -416,17 +416,17 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
   test "activation still requires the exact artifacts stored during import", c do
     save(c, c.first, c.revision)
     assert {:ok, request} = review(c, c.first)
-    assert {:ok, entry} = FleetSnapshot.entry(request.metadata, c.first.spacecraft_id)
+    assert {:ok, entry} = Snapshot.entry(request.metadata, c.first.spacecraft_id)
     refute Map.has_key?(entry, "mission_model_comparison")
     assert :ok = SpacecraftBindings.validate(c.org, c.mission.mission_id, request.metadata)
 
     # Tamper with the stored entries: validation reads what the fleet holds.
-    {:ok, entries} = FleetSnapshot.entries(request.metadata)
+    {:ok, entries} = Snapshot.entries(request.metadata)
     path = [c.first.spacecraft_id, "mission_model"]
 
     tampered = fn entries ->
-      {:ok, fleet} = FleetSnapshot.store(c.mission.mission_id, entries)
-      FleetSnapshot.metadata(fleet, nil)
+      {:ok, fleet} = Snapshot.store(c.mission.mission_id, entries)
+      Snapshot.metadata(fleet, nil)
     end
 
     wrong_revision =

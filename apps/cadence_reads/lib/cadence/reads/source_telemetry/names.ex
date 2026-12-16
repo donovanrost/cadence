@@ -4,9 +4,9 @@ defmodule Cadence.Reads.SourceTelemetry.Names do
   kind present, never one per source. A link isn't named by an id: `nil` (the console words it from its endpoints). An id the store doesn't hold is `nil`, never the id.
   """
 
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.SourceEndpoints
 
   @type t :: %{optional(binary()) => %{optional(binary()) => binary() | nil}}
 

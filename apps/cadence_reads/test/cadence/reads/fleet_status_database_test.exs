@@ -7,8 +7,8 @@ defmodule Cadence.Reads.FleetStatusDatabaseTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Limits.Store.{FleetSummary, LatestStateRow}
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.FleetStatus
 

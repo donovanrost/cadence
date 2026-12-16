@@ -14,8 +14,8 @@ defmodule Cadence.Control.Bookings.SingleBookings.Routes do
   alias Cadence.Control.Bookings.SingleBookings.Search
   alias Cadence.Control.Bookings.UplinkLegs
   alias Cadence.Control.Providers.Scheduling
+  alias Cadence.Fleet.Directory
   alias Cadence.Management.Comms
-  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -49,7 +49,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Routes do
     do: {:error, {:invalid, %{"spacecraft_id" => "Choose a spacecraft"}}}
 
   defp spacecraft(org, mission, id) do
-    case FleetDirectory.fetch_spacecraft(org, mission, id) do
+    case Directory.fetch_spacecraft(org, mission, id) do
       {:ok, sc} -> {:ok, sc}
       _missing -> {:error, :not_found}
     end

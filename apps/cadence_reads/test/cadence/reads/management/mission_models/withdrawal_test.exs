@@ -18,9 +18,9 @@ defmodule Cadence.Models.MissionModels.WithdrawalTest do
   alias Cadence.CompositionFixtures
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
@@ -29,10 +29,10 @@ defmodule Cadence.Models.MissionModels.WithdrawalTest do
   alias Cadence.Control.Configuration.Selections
   alias Cadence.Control.ModelPromotion.{ApprovalGate, Withdrawal, WithdrawnPins}
 
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.ModelRevisionDecisions
-  alias Cadence.Management.ModelRevisionDecisions.DecisionRow
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.ModelRevisionDecisions
+  alias Cadence.Fleet.ModelRevisionDecisions.DecisionRow
   alias Cadence.Models.MissionModels
   alias Cadence.Models.MissionModels.{Compositions, RevisionRow, Selection}
   alias Cadence.Reads.{SpacecraftDirectory, WithdrawnApprovalAttention}

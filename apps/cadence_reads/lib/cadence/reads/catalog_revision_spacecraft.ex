@@ -15,9 +15,9 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
   """
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.Catalog
   alias Cadence.Reads.SpacecraftCursor
 
@@ -67,7 +67,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
   defp active(organization_id, mission_id, catalog_revision_id) do
     case ControlActivations.fetch_active_basis(organization_id, mission_id) do
       {:ok, activation} ->
-        FleetSnapshot.spacecraft_on_catalog(activation.metadata, catalog_revision_id)
+        Snapshot.spacecraft_on_catalog(activation.metadata, catalog_revision_id)
 
       {:error, _none} ->
         []

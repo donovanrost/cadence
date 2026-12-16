@@ -30,7 +30,7 @@ defmodule Cadence.Reads.EventLog do
     SpacecraftMetadata
   }
 
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
 
   @kinds ~w(limit flight_event contact command config operator data)
   @no_names %{spacecraft: %{}, users: %{}, dashboards: %{}, contacts: %{}, stations: %{}}

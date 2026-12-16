@@ -11,8 +11,8 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoutes do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Comms.RouteMaterializer
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.ConfigFields, as: F
 
   @impl true
@@ -71,7 +71,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoutes do
   defp affected(organization_id, mission_id, entries) do
     if Enum.any?(entries, &changes_route_topology?/1) do
       organization_id
-      |> SpacecraftStore.list_spacecraft(mission_id)
+      |> Spacecraft.list_spacecraft(mission_id)
       |> Enum.reject(&is_nil(&1.spacecraft_type_id))
       |> Enum.map(& &1.spacecraft_id)
     else
@@ -103,7 +103,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoutes do
        do: [id]
 
   defp spacecraft_of(org, mission, %{kind: "spacecraft_profile", entity_id: id}),
-    do: org |> SpacecraftStore.list_pinned_to_profile(mission, id) |> Enum.map(& &1.spacecraft_id)
+    do: org |> Spacecraft.list_pinned_to_profile(mission, id) |> Enum.map(& &1.spacecraft_id)
 
   defp spacecraft_of(_org, _mission, _entry), do: []
 end

@@ -8,7 +8,7 @@ defmodule Cadence.Reads.OrganizationAudit.RevisionEvents do
   @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Contribution.Audit.Event
-  alias Cadence.Management.Configuration
+  alias Cadence.Fleet.ChangeSets
 
   @page 200
 
@@ -20,7 +20,7 @@ defmodule Cadence.Reads.OrganizationAudit.RevisionEvents do
 
   defp revisions(organization_id, mission_id, since, before) do
     opts = if before, do: [limit: @page, before: before], else: [limit: @page]
-    page = Configuration.list_revisions(organization_id, mission_id, opts)
+    page = ChangeSets.list_revisions(organization_id, mission_id, opts)
     oldest = List.last(page)
 
     applied = Enum.filter(page, & &1.applied_at)

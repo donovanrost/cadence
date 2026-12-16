@@ -9,8 +9,9 @@ defmodule Cadence.Management.Comms.ConfigKinds.FramingCompatibility do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Fleet.ChangeSets
+  alias Cadence.Fleet.ConfigurationSettings
   alias Cadence.Management.Comms.FramingDrift
-  alias Cadence.Management.ConfigurationSettings
   alias Cadence.Platform.ConfigFields, as: F
 
   @impl true
@@ -64,12 +65,8 @@ defmodule Cadence.Management.Comms.ConfigKinds.FramingCompatibility do
   # hold. No builder configured means no framing generation, so nothing to hold.
   defp framing_changes([], _organization_id, _mission_id), do: []
 
-  defp framing_changes(ids, organization_id, mission_id) do
-    case Application.get_env(:cadence_management, :configuration_generation) do
-      nil -> []
-      builder -> builder.changed_spacecraft(organization_id, mission_id, ids)
-    end
-  end
+  defp framing_changes(ids, organization_id, mission_id),
+    do: ChangeSets.changed_spacecraft(organization_id, mission_id, ids)
 
   # DECISIONS #40: fail closed when the transport framing can't be determined.
   defp unverified_item(%{profile: profile, cause: cause, spacecraft_count: count}) do

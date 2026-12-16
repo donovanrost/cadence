@@ -635,7 +635,7 @@ Rules (v1), by area:
 
 ## `GET /api/v1/missions/:mission_id/profiles/:profile_id`
 
-Profile detail with **schema-driven sections** (`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`, profile-routing
+Profile detail with **schema-driven sections** (`Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema`, profile-routing
 §3), so the form is generated from the server. Refetch on `invalidate` with `spacecraft` or
 `configuration`.
 

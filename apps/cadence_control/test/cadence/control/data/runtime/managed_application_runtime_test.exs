@@ -10,9 +10,9 @@ defmodule Cadence.MissionRuntime.Engine.ManagedApplicationRuntimeTest do
     CapabilityInstance
   }
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
 
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
 
   alias Cadence.Flight.Ingress.RawEvidence
 
@@ -22,8 +22,8 @@ defmodule Cadence.MissionRuntime.Engine.ManagedApplicationRuntimeTest do
     ManagedTimerEventRow
   }
 
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Telemetry.PacketDefinition
 

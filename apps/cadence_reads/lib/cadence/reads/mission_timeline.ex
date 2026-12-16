@@ -8,7 +8,7 @@ defmodule Cadence.Reads.MissionTimeline do
   """
 
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Management.FleetDirectory
+  alias Cadence.Fleet.Directory
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.{ConfigRevisionEvents, MissionEvents, OffPlanBookingEvents}
   alias Cadence.Reads.MissionEvents.Projection, as: MissionEventProjection
@@ -237,7 +237,7 @@ defmodule Cadence.Reads.MissionTimeline do
     ids =
       entries |> Enum.filter(&is_nil(&1.spacecraft_id)) |> Enum.flat_map(&source_endpoint_refs/1)
 
-    FleetDirectory.spacecraft_ids_of_source_endpoints(organization_id, mission_id, ids)
+    Directory.spacecraft_ids_of_source_endpoints(organization_id, mission_id, ids)
   end
 
   defp enrich_spacecraft(%Entry{spacecraft_id: nil} = entry, endpoint_spacecraft) do

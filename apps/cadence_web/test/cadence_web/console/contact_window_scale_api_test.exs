@@ -2,9 +2,9 @@ defmodule CadenceWeb.Console.ContactWindowScaleAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.GroundStationStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures

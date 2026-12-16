@@ -7,7 +7,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Occupancy do
   import Ecto.Query
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Management.FleetDirectory
+  alias Cadence.Fleet.Directory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.JsonDocument
@@ -143,7 +143,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Occupancy do
 
   defp names(organization_id, mission_id, rows) do
     ids = rows |> Enum.map(& &1.spacecraft_id) |> Enum.uniq()
-    {:ok, found} = FleetDirectory.spacecraft_by_ids(organization_id, mission_id, ids)
+    {:ok, found} = Directory.spacecraft_by_ids(organization_id, mission_id, ids)
     Map.new(found, fn {id, sc} -> {id, sc.display_name} end)
   end
 

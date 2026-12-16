@@ -20,8 +20,8 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   """
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.ModelRevisionDecisions
+  alias Cadence.Fleet.ModelRevisionDecisions
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Accounts
@@ -104,7 +104,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   def affected(organization_id, mission_id) do
     with {:ok, activation} <-
            ActivationGenerations.fetch_active_activation(organization_id, mission_id),
-         {:ok, entries} <- FleetSnapshot.entries(activation.metadata) do
+         {:ok, entries} <- Snapshot.entries(activation.metadata) do
       running = Map.new(entries, fn {id, entry} -> {id, revision(entry)} end)
       bases = bases(organization_id, mission_id, running)
 
@@ -127,7 +127,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   # `activation`: the one the caller already holds (under the command-basis lock), else the active one.
   defp running(organization_id, mission_id, spacecraft_ids, held) do
     with {:ok, activation} <- held_or_active(held, organization_id, mission_id),
-         {:ok, entries} <- FleetSnapshot.entries_for(activation.metadata, spacecraft_ids) do
+         {:ok, entries} <- Snapshot.entries_for(activation.metadata, spacecraft_ids) do
       for {id, entry} <- entries,
           revision = revision(entry),
           is_binary(revision),

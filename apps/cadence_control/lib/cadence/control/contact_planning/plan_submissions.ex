@@ -9,7 +9,7 @@ defmodule Cadence.Control.ContactPlanning.PlanSubmissions do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Control.ContactPlanning.Store.PlanSubmissionRow
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Platform.Repo
 
   @doc "Records the next round for the plan."

@@ -12,7 +12,7 @@ defmodule Cadence.Management.PacketBindings do
 
   import Ecto.Query
 
-  alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
+  alias Cadence.Fleet.Applications
 
   alias Cadence.Management.PacketBindings.Contracts.{
     PacketBinding,
@@ -20,19 +20,19 @@ defmodule Cadence.Management.PacketBindings do
     PacketBindingResource
   }
 
-  alias Cadence.Management.Applications.Contracts.{
+  alias Cadence.Fleet.Applications.Contracts.{
     ApplicationDefinition,
     ApplicationInstallation,
     ConsoleContext
   }
 
-  alias Cadence.Management.ConfigurationLock
+  alias Cadence.Fleet.ConfigurationLock
 
   alias Cadence.Capability.PacketInputDefinition
 
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
-  alias Cadence.Management.FleetDirectory
-  alias Cadence.Management.FleetDirectory.Contracts.SourceEndpointRef
+  alias Cadence.Fleet.Directory
+  alias Cadence.Fleet.Directory.Contracts.SourceEndpointRef
   alias Cadence.Management.PacketBindings.{BindingRow, ConfigurationRow, ResourceRow}
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Contracts.Revision
@@ -107,10 +107,10 @@ defmodule Cadence.Management.PacketBindings do
     installation_ids =
       Enum.map(replacements, fn {input, _, _} -> input.application_installation_id end)
 
-    installations = ApplicationInstallations.installed_by_ids(org, mission, installation_ids)
+    installations = Applications.installed_by_ids(org, mission, installation_ids)
 
     source_ids = for {_, %{source_endpoint_ref: id}, _} <- replacements, is_binary(id), do: id
-    endpoints = FleetDirectory.source_endpoints_by_ids(org, mission, Enum.uniq(source_ids))
+    endpoints = Directory.source_endpoints_by_ids(org, mission, Enum.uniq(source_ids))
 
     with {:ok, rows} <- resync_rows(mission, replacements, installations, endpoints) do
       persist_resync_rows(rows)
@@ -418,7 +418,7 @@ defmodule Cadence.Management.PacketBindings do
   defp normalize_configuration_transaction({:error, reason}), do: {:error, reason}
 
   defp fetch_scoped_installation(current_scope, console_context, installation_id) do
-    with {:ok, installations} <- ApplicationInstallations.list(current_scope, console_context),
+    with {:ok, installations} <- Applications.list_installations(current_scope, console_context),
          %ApplicationInstallation{lifecycle_state: :installed} = installation <-
            Enum.find(installations, &(&1.application_installation_id == installation_id)) do
       {:ok, installation}
@@ -443,7 +443,7 @@ defmodule Cadence.Management.PacketBindings do
 
     with input_id when is_binary(input_id) and input_id != "" <- input_id,
          {:ok, %ApplicationDefinition{} = definition} <-
-           Registry.fetch_available(
+           Applications.fetch_available(
              installation.application_key,
              installation.application_version
            ),
@@ -537,7 +537,7 @@ defmodule Cadence.Management.PacketBindings do
        )
        when is_binary(source_endpoint_ref) and source_endpoint_ref != "" do
     with {:ok, %SourceEndpointRef{} = endpoint} <-
-           FleetDirectory.fetch_source_endpoint(
+           Directory.fetch_source_endpoint(
              organization_id,
              mission_id,
              source_endpoint_ref

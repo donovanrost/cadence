@@ -8,7 +8,7 @@ defmodule Cadence.Management.PlanningPolicies.Store.AutomationGrantDecisionRow d
   import Ecto.Changeset
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Governance.DecisionRecord
+  alias Cadence.Fleet.Governance.Contracts.DecisionRecord
 
   @primary_key {:automation_grant_decision_id, :string, autogenerate: false}
 

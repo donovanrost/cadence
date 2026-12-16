@@ -37,7 +37,7 @@ defmodule Cadence.Reads.PassesTest do
       reservations: reservations,
       stations: [station("gs-svalbard", "SVL", "Svalbard")],
       spacecraft: [
-        %Cadence.Management.Spacecraft{
+        %Cadence.Fleet.Spacecraft{
           spacecraft_id: "sc1",
           mission_id: "m1",
           display_name: "SC-1",

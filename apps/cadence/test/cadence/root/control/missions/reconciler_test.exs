@@ -12,7 +12,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.MissionGenerations

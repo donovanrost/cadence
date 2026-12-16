@@ -11,8 +11,8 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleasedTest do
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Reads.CommandGroups
 
   @craft 4

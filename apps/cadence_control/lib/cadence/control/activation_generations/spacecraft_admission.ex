@@ -2,16 +2,16 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
   @moduledoc "Atomically admits an exact reviewed spacecraft revision before recording its activation."
 
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
-  alias Cadence.Management.ChangeSetSpacecraft
-  alias Cadence.Management.ConfigurationLock
-  alias Cadence.Management.ConfigurationReviews
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
-  alias Cadence.Management.SpacecraftTypes
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Fleet.ChangeSetSpacecraft
+  alias Cadence.Fleet.ConfigurationLock
+  alias Cadence.Fleet.ConfigurationReviews
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Fleet.SpacecraftTypes
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Models.AuthoredHead
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
@@ -35,7 +35,7 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
       ids = ChangeSetSpacecraft.spacecraft_ids(org, attrs.mission_id, metadata)
 
       with true <- ids != [] and length(ids) == ChangeSetSpacecraft.count(metadata),
-           {:ok, entries} <- FleetSnapshot.entries(metadata),
+           {:ok, entries} <- Snapshot.entries(metadata),
            {:ok, mission} <- Missions.fetch_mission(org, attrs.mission_id),
            {:ok, active} <- ConfigurationActive.load(mission),
            true <- Map.drop(entries, ids) == Map.drop(active.entries, ids),
@@ -69,7 +69,7 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
       ids = ChangeSetSpacecraft.spacecraft_ids(org, attrs.mission_id, metadata)
 
       with true <- ids != [] and length(ids) == ChangeSetSpacecraft.count(metadata),
-           {:ok, entries} <- FleetSnapshot.entries(metadata),
+           {:ok, entries} <- Snapshot.entries(metadata),
            {:ok, mission} <- Missions.fetch_mission(org, attrs.mission_id),
            {:ok, active} <- ConfigurationActive.load(mission),
            true <- Map.drop(entries, ids) == Map.drop(active.entries, ids),
@@ -103,7 +103,7 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
       with {:ok, evidence} <-
              ConfigurationReviews.evidence(attrs.organization_id, attrs.mission_id, metadata),
            ids = evidence |> Map.keys() |> Enum.sort(),
-           {:ok, entries} <- FleetSnapshot.entries(metadata),
+           {:ok, entries} <- Snapshot.entries(metadata),
            {:ok, mission} <- Missions.fetch_mission(attrs.organization_id, attrs.mission_id),
            {:ok, active} <- ConfigurationActive.load(mission),
            true <- Map.drop(entries, ids) == Map.drop(active.entries, ids) do

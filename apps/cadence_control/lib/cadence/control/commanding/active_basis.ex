@@ -12,8 +12,8 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ModelPromotion
   alias Cadence.Control.ModelPromotion.SpacecraftBindings
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Management.Commanding.Contracts.AuthoringIdentity
-  alias Cadence.Management.FleetSnapshot
   alias Cadence.Semantics.MissionModelPlanDecoder
 
   @doc """
@@ -59,8 +59,8 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   # equal, so it doesn't void a pending GO or a create in flight; a change to any of them changes
   # it. Model approval isn't in it (`ModelApprovalGate` reads the effective statuses).
   defp command_identity(%{metadata: metadata} = activation, basis) do
-    if FleetSnapshot.fleet?(metadata) do
-      with {:ok, digest} <- FleetSnapshot.command_digest(metadata), do: {:ok, {:fleet, digest}}
+    if Snapshot.fleet?(metadata) do
+      with {:ok, digest} <- Snapshot.command_digest(metadata), do: {:ok, {:fleet, digest}}
     else
       # A single-model activation has no per-craft entries to narrow to, and a monitoring apply
       # only moves a fleet: any new generation of it voids pending work, as before #1107.
@@ -71,14 +71,14 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   def fetch_command_runtime_basis(organization_id, mission_id, source_endpoint_id) do
     with {:ok, activation} <-
            ActivationGenerations.fetch_active_activation(organization_id, mission_id) do
-      if FleetSnapshot.fleet?(activation.metadata),
+      if Snapshot.fleet?(activation.metadata),
         do: command_runtime_basis(activation, source_endpoint_id),
         else: ModelPromotion.runtime_basis(activation)
     end
   end
 
   defp command_runtime_basis(activation, source) do
-    case FleetSnapshot.entry_for_source(activation.metadata, source) do
+    case Snapshot.entry_for_source(activation.metadata, source) do
       {:ok, %{"commanding_enabled" => true}} ->
         SpacecraftBindings.runtime_basis(activation, source)
 
@@ -95,7 +95,7 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   def for_targets(%{activation: %{metadata: metadata} = activation} = snapshot, targets) do
     ids = Enum.map(targets, & &1.source_endpoint_id)
 
-    if FleetSnapshot.fleet?(metadata) do
+    if Snapshot.fleet?(metadata) do
       bases = SpacecraftBindings.command_bases(activation, ids)
 
       catalogs =

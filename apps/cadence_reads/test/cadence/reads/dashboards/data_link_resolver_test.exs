@@ -1,5 +1,5 @@
 defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Reads.Limits, as: LimitReads
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
@@ -28,8 +28,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
   alias Cadence.Data.Limits.Contracts.Definition
   alias Cadence.Data.Limits.{DefinitionLifecycle, Store}
 
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Repo
 
   test "resolves command queue entry links from persisted mission-scoped queue rows" do

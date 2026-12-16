@@ -4,7 +4,7 @@ defmodule Cadence.Reads.PointCatalogTest do
   @moduletag :runtime
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.Reads.PointCatalog
   alias Cadence.Telemetry.PacketDefinition
 

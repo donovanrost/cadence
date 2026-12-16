@@ -17,11 +17,11 @@ defmodule CadenceWeb.Console.ActionQueueCharacterizationTest do
   alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.Settlement.PassResults.Row, as: PassResult
   alias Cadence.Data.Alarms.{EpisodeRow, Episodes}
-  alias Cadence.Management.Configuration.{ChangeRow, ChangeSetRow}
+  alias Cadence.Fleet.ChangeSets.{ChangeRow, ChangeSetRow}
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.GroundStationStore
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Platform.Repo
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures

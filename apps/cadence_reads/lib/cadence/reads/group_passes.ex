@@ -9,7 +9,7 @@ defmodule Cadence.Reads.GroupPasses do
   """
 
   alias Cadence.Control.UplinkReadiness
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Reads.CommandGroups.Waiting
   alias Cadence.Reads.UplinkPasses
 

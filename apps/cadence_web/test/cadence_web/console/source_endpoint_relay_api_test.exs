@@ -1,8 +1,8 @@
 defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   @path "relay.origin_spacecraft_ids"
@@ -14,9 +14,9 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
     TestFixtures.grant_membership!(author, org, role: :organization_admin)
     TestFixtures.grant_membership!(reviewer, org, role: :organization_admin)
     mission = TestFixtures.persist_mission!(org)
-    config = Application.get_env(:cadence_management, :activation_governance, [])
-    Application.put_env(:cadence_management, :activation_governance, approval_required: true)
-    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, config) end)
+    config = Application.get_env(:cadence_fleet, :activation_governance, [])
+    Application.put_env(:cadence_fleet, :activation_governance, approval_required: true)
+    on_exit(fn -> Application.put_env(:cadence_fleet, :activation_governance, config) end)
 
     context = %{
       org: org.organization_id,

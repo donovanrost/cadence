@@ -19,7 +19,7 @@ defmodule Cadence.Control.Missions.Reconciler do
   alias Cadence.Control.Missions.RuntimeStatus
   alias Cadence.Control.ModelPromotion
   alias Cadence.Control.ScidRoutes.Reconciler, as: ScidRoutesReconciler
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.MissionRuntime.Engine.Contracts.GenerationApplied
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.MissionGenerations, as: RuntimeMissions

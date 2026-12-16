@@ -1,32 +1,32 @@
-defmodule Cadence.Management.Configuration.CatalogGenerationTest do
+defmodule Cadence.Fleet.ChangeSets.CatalogGenerationTest do
   @moduledoc "Catalog-path generations (DECISIONS #36/#65)."
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ActivationGenerations.Receipts
-  alias Cadence.Management.Applications.ApplicationInstallations
-  alias Cadence.Management.Applications.Contracts.ConsoleContext
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Applications.ApplicationInstallations
+  alias Cadence.Fleet.Applications.Contracts.ConsoleContext
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.PacketBindings
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Missions
 
   alias Cadence.Control.SpacecraftConfiguration.Review
 
-  alias Cadence.Management.{CatalogAuthority, SpacecraftAssignments, SpacecraftDrafts}
+  alias Cadence.Fleet.{CatalogAuthority, SpacecraftAssignments, SpacecraftDrafts}
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.ModelPromotion.ApprovalGate
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.MissionModelApproval
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Engine.MissionCoordinator
@@ -92,7 +92,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     assert generation > before.generation
 
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, c.craft.spacecraft_id)
     assert entry["catalog_revision_id"] == c.rev2
 
     # 2026-11-12: the generation's hash is the persisted binding set's, so a restart can
@@ -135,7 +135,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     assert {:ok, %{"catalog_revision_id" => rev1}} =
-             FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+             Snapshot.entry(active.metadata, c.craft.spacecraft_id)
 
     assert rev1 == c.rev1
     assert_projected(c, c.rev1)
@@ -173,7 +173,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     assert {:ok, running} =
              ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
-    assert {:ok, entry} = FleetSnapshot.entry(running.metadata, c.craft.spacecraft_id)
+    assert {:ok, entry} = Snapshot.entry(running.metadata, c.craft.spacecraft_id)
     refute Map.has_key?(entry["document"], "telemetry_source_endpoint_id")
   end
 
@@ -349,7 +349,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     # The default baseline for its approval: no earlier import in its database, so the revision
     # the fleet runs now.
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+    {:ok, entry} = Snapshot.entry(active.metadata, c.craft.spacecraft_id)
 
     assert ApprovalGate.default_baseline(
              c.org,
@@ -425,7 +425,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
   test "a running model nobody approved is grandfathered: other changes still apply", c do
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+    {:ok, entry} = Snapshot.entry(active.metadata, c.craft.spacecraft_id)
     running = entry["mission_model"]["revision_id"]
 
     Repo.query!(

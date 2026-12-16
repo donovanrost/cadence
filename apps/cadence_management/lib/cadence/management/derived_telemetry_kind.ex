@@ -19,7 +19,7 @@ defmodule Cadence.Management.DerivedTelemetryKind do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.SaveTrail
   alias Cadence.Semantics.Derived.{Definition, ExpressionParser}

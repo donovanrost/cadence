@@ -16,8 +16,8 @@ defmodule Cadence.Integration.Configuration.LandedOwnResultTest do
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger, ReviewRow, Submission}
-  alias Cadence.Management.ConfigurationAccess
+  alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger, ReviewRow, Submission}
+  alias Cadence.Fleet.ConfigurationAccess
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("landed-261")

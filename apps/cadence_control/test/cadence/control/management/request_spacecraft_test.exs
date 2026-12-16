@@ -1,10 +1,10 @@
-defmodule Cadence.Management.RequestSpacecraftTest do
+defmodule Cadence.Fleet.RequestSpacecraftTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.ActivationExecution.Description
-  alias Cadence.Management.{ChangeSetSpacecraft, ConfigurationReviews, RequestSpacecraft}
+  alias Cadence.Fleet.{ChangeSetSpacecraft, ConfigurationReviews, RequestSpacecraft}
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("request-craft")

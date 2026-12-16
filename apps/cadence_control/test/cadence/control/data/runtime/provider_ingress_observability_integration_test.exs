@@ -4,15 +4,15 @@ defmodule Cadence.MissionRuntime.Engine.ProviderIngressObservabilityIntegrationT
   @moduletag :integration
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
 
   alias Cadence.MissionRuntime.Engine.{IngressPersistenceProjector, ProviderIngressExecutor}
 
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 

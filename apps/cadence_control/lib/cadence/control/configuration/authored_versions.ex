@@ -26,7 +26,7 @@ defmodule Cadence.Control.Configuration.AuthoredVersions do
   apply's transaction, under the mission head lock.
   """
 
-  alias Cadence.Management.Configuration, as: ManagedConfiguration
+  alias Cadence.Fleet.ChangeSets, as: ManagedConfiguration
   alias Cadence.Models.AuthoredHead
 
   @commit_constraints %{

@@ -6,9 +6,9 @@ defmodule Cadence.Reads.CommandRequestHistory.Contacts do
   """
 
   alias Cadence.Control.Schedule
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.WindowMoveEvents
 
   @spec load(binary(), binary(), [binary() | nil], binary() | nil) :: map()

@@ -16,9 +16,8 @@ defmodule Cadence.Management.Comms.RoutingRuleStore do
   alias Cadence.Management.Contacts.Contracts.{LinkAssignment, PathTemplate}
   alias Cadence.Management.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
 
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.BulkLookup
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
@@ -406,7 +405,7 @@ defmodule Cadence.Management.Comms.RoutingRuleStore do
       )
 
     organization_id
-    |> SpacecraftStore.active_fleet_query(mission_id)
+    |> Spacecraft.active_fleet_query(mission_id)
     |> join(:left, [s], r in subquery(routes), on: r.spacecraft_id == s.spacecraft_id)
     |> select([_s, r], %{
       routing_rule_count: fragment("COALESCE(SUM(?), 0)::bigint", r.enabled),
@@ -484,7 +483,7 @@ defmodule Cadence.Management.Comms.RoutingRuleStore do
 
   defp prepare_rule(%RoutingRule{} = rule) do
     with {:ok, %Spacecraft{} = _spacecraft} <-
-           SpacecraftStore.fetch_spacecraft(
+           Spacecraft.fetch_spacecraft(
              rule.organization_id,
              rule.mission_id,
              rule.spacecraft_id
@@ -508,7 +507,7 @@ defmodule Cadence.Management.Comms.RoutingRuleStore do
 
   defp materialize_runtime_compatibility(%RoutingRule{} = rule) do
     with {:ok, %Spacecraft{} = spacecraft} <-
-           SpacecraftStore.fetch_spacecraft(
+           Spacecraft.fetch_spacecraft(
              rule.organization_id,
              rule.mission_id,
              rule.spacecraft_id

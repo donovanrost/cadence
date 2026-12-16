@@ -2,7 +2,7 @@ defmodule Cadence.Control.Configuration.Generation do
   @moduledoc """
   Builds the runtime activation for a change-set apply (DECISIONS #33/#35/#36/#65,
   `docs/apogee/domain/framing-ingress.md`, `catalog-generations.md`). Behind the per-mission flag
-  `Cadence.Management.ConfigurationSettings.profile_framing_generations?/2`.
+  `Cadence.Fleet.ConfigurationSettings.profile_framing_generations?/2`.
 
   Runs **inside** the apply transaction: when it fails, nothing of the change set is applied.
   For the spacecraft the set touched that have an active fleet entry:
@@ -29,15 +29,15 @@ defmodule Cadence.Control.Configuration.Generation do
 
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
 
-  alias Cadence.Management.{
+  alias Cadence.Fleet.{
     ApplicationInputs,
     CatalogAuthority,
     SpacecraftAssignments,
     SpacecraftDrafts
   }
 
-  alias Cadence.Management.ChangeSetSpacecraft
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.ChangeSetSpacecraft
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Models.Catalog
 
   alias Cadence.Control.Configuration.{
@@ -50,13 +50,13 @@ defmodule Cadence.Control.Configuration.Generation do
 
   alias Cadence.Control.ModelPromotion.{ApprovalGate, WithdrawnPins}
 
-  alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.ConfigurationSettings
-  alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.ConfigurationSettings
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Models.CatalogApids
   alias Cadence.Platform.Missions
 
@@ -645,7 +645,7 @@ defmodule Cadence.Control.Configuration.Generation do
              active.entries,
              binding_set
            ),
-         {:ok, fleet} <- FleetSnapshot.store(mission_id, Map.merge(active.entries, changed)),
+         {:ok, fleet} <- Snapshot.store(mission_id, Map.merge(active.entries, changed)),
          {:ok, change_set} <- store_changed(input, changed),
          metadata = metadata(fleet, Map.put(change_set, "lane", input.set.lane)),
          {:ok, request} <-
@@ -684,7 +684,7 @@ defmodule Cadence.Control.Configuration.Generation do
 
   defp metadata(fleet, change_set) do
     fleet
-    |> FleetSnapshot.metadata(nil)
+    |> Snapshot.metadata(nil)
     |> Map.put("change_set", change_set)
   end
 

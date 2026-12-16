@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Comms.ActivationParticipant do
   @moduledoc """
   Ground network's part in a configuration apply
-  (`Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`): its kinds (stations,
+  (`Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant`): its kinds (stations,
   transports, a spacecraft's routes, the derived routes and the framing compatibility HOLDs).
 
   It answers `uses/4` for a transport or station (its routes, profile routes and a station's
@@ -9,7 +9,7 @@ defmodule Cadence.Management.Comms.ActivationParticipant do
   it).
   """
 
-  @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+  @behaviour Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant
 
   alias Cadence.Management.Comms.{ConfigUses, ScidSharing}
 

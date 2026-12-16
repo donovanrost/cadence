@@ -22,10 +22,10 @@ defmodule Cadence.Control.ActivationExecution do
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
-  alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.Activations.Contracts.ApprovedActivation
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.Activations.Contracts.ApprovedActivation
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Snapshot
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
@@ -346,7 +346,7 @@ defmodule Cadence.Control.ActivationExecution do
 
   # TelemetryDecom runs in the data plane and can't read stored fleets; hand it the entries.
   defp applied(%{"spacecraft_configuration_version" => 2} = metadata) do
-    case FleetSnapshot.entries(metadata) do
+    case Snapshot.entries(metadata) do
       {:ok, entries} -> {:fleet, entries}
       {:error, _reason} -> metadata
     end

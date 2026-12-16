@@ -9,13 +9,13 @@ defmodule Cadence.Control.ModelPromotion.Withdrawal do
   rows FOR SHARE under those locks, so it either sees the withdrawal or finishes before it.
   """
 
-  alias Cadence.Management.ActivationLocks
-  alias Cadence.Management.ConfigurationLock
-  alias Cadence.Management.ModelRevisionDecisions
+  alias Cadence.Fleet.ActivationLocks
+  alias Cadence.Fleet.ConfigurationLock
+  alias Cadence.Fleet.ModelRevisionDecisions
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
-  @doc "See `Cadence.Management.ModelRevisionDecisions.withdraw/5`."
+  @doc "See `Cadence.Fleet.ModelRevisionDecisions.withdraw/5`."
   @spec withdraw(Scope.t(), binary(), binary(), term(), keyword()) ::
           {:ok, term()} | {:error, term()}
   def withdraw(%Scope{} = scope, mission_id, revision_id, reason, opts \\ []) do

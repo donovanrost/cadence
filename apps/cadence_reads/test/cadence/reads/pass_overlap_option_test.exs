@@ -21,7 +21,7 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
     ProviderProfile
   }
 
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Reads.{CommandPreflight, Passes, PassUplink}
 
   @tables ~r/contact_(provider_profiles|path_templates|transport_profiles)/

@@ -67,6 +67,7 @@ config :cadence_web, CadenceWeb.Endpoint,
   reloadable_apps: [
     :cadence_platform,
     :cadence_mission_runtime,
+    :cadence_fleet,
     :cadence_data,
     :cadence_management,
     :cadence_control,

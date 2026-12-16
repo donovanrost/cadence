@@ -8,8 +8,8 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
   """
 
   alias Cadence.Control.ActivationExecution.Description
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Models.Catalog
 
   @plain ~w(approved_activation_content_mismatch change_set_activation_stale
@@ -128,7 +128,7 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
   end
 
   defp fleet_models(metadata) do
-    case FleetSnapshot.entries(metadata) do
+    case Snapshot.entries(metadata) do
       {:ok, entries} ->
         entries
         |> Enum.map(fn {_id, entry} -> get_in(entry, ["mission_model", "revision_id"]) end)

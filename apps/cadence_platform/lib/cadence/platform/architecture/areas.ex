@@ -20,8 +20,8 @@ defmodule Cadence.Platform.Architecture.Areas do
     * `:area_cycle`: a strongly connected component of more than one area in the graph of all
       cross-area references.
 
-  The fleet directory (`AreaMap.directory_module?/1`: `Cadence.Management.FleetDirectory`, later
-  `Cadence.Fleet.Directory`, and its `Contracts`, ADR-026 section 4) is the one identity read any
+  The fleet directory (`AreaMap.directory_module?/1`: `Cadence.Fleet.Directory`
+  and its `Contracts`, ADR-026 section 4) is the one identity read any
   area may make: references to it are neither area edges nor part of a cycle.
 
   The pseudo-area `:wiring` (the Control wiring features until W1 splits them) may reference every

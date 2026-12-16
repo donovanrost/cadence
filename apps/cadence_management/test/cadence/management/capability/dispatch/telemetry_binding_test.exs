@@ -7,8 +7,8 @@ defmodule Cadence.Management.Capability.Dispatch.TelemetryBindingTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Capability.Dispatch.TelemetryBinding
-  alias Cadence.Management.Applications.TelemetryDecomFixtures
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
   alias Cadence.Models.Catalog

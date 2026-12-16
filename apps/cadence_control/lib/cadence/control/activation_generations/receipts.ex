@@ -5,7 +5,7 @@ defmodule Cadence.Control.ActivationGenerations.Receipts do
 
   alias Cadence.Control.ActivationGenerations.BindingSetActivationRow
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -187,7 +187,7 @@ defmodule Cadence.Control.ActivationGenerations.Receipts do
     fleet_sha = fleet_sha_at_query(org, mission, at)
 
     org
-    |> FleetSnapshot.revision_assignments_query(mission, fleet_sha)
+    |> Snapshot.revision_assignments_query(mission, fleet_sha)
     |> subquery()
   end
 

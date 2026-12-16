@@ -6,9 +6,9 @@ defmodule Cadence.Reads.ProfileDirectory do
   `last_change` (as the detail's). Callers authorize first.
   """
 
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Models.Catalog
   alias Cadence.Models.CatalogCompositions
   alias Cadence.Reads.CatalogRollout

@@ -17,7 +17,7 @@ defmodule Cadence.Management.GroundStations.ConfigKinds.GroundStation do
 
   import Ecto.Query
 
-  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Fleet.ActivationParticipants
   alias Cadence.Management.GroundStations.ConfigKinds.GroundStationSchema
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore, StationGeometry}

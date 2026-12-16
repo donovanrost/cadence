@@ -20,7 +20,7 @@ defmodule Cadence.Reads.ActivationApplyAttention do
   alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationExecution.ExecutionRow
-  alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Fleet.Activations, as: ManagementActivations
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionRuntimeStatus

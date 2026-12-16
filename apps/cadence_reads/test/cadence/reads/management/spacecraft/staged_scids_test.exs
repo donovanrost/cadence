@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Spacecraft.StagedScidsTest do
+defmodule Cadence.Fleet.Spacecraft.StagedScidsTest do
   @moduledoc """
   S9 (#313, U20): the next free SCID comes from the server, and a SCID another change already
   staged (or another op of the same request) uses is refused at stage, with mms-ux's words.
@@ -14,9 +14,9 @@ defmodule Cadence.Management.Spacecraft.StagedScidsTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.StagedScids
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.StagedScids
   alias Cadence.Reads.SpacecraftDirectory
 
   setup do

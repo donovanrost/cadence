@@ -1,20 +1,20 @@
 defmodule Cadence.Reads.Spacecraft.Configuration do
   @moduledoc "Spacecraft workspace read model with explicit saved and active configuration evidence."
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Platform.Policy
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ModelPromotion
   alias Cadence.Control.SpacecraftConfiguration
-  alias Cadence.Management.CatalogAuthority
-  alias Cadence.Management.ConfigurationLock
-  alias Cadence.Management.ConfigurationReviews
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Fleet.CatalogAuthority
+  alias Cadence.Fleet.ConfigurationLock
+  alias Cadence.Fleet.ConfigurationReviews
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
   alias Cadence.Models.CatalogCompositions
   alias Cadence.Models.CatalogSystems
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
@@ -243,7 +243,7 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
         state: state,
         requester_id: request.requester_actor_id,
         version:
-          case FleetSnapshot.entry(request.metadata, id) do
+          case Snapshot.entry(request.metadata, id) do
             {:ok, entry} -> entry["configuration_version"]
             {:error, _} -> nil
           end

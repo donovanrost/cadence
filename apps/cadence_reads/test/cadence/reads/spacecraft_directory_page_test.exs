@@ -7,12 +7,12 @@ defmodule Cadence.Reads.SpacecraftDirectoryPageTest do
 
   import Cadence.ConfigurationFixtures
 
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Repo
   alias Cadence.Reads.SpacecraftDirectory
 

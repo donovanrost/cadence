@@ -7,8 +7,8 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   Unsupported source/scope semantics are errors, never mission-wide fallbacks.
   """
   alias Cadence.Control.Schedule
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy

@@ -12,9 +12,9 @@ defmodule Cadence.Management.Comms.UplinkResolution do
   and is recorded as evidence.
   """
 
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.Comms.Contracts.RoutingRule
   alias Cadence.Management.Comms.RoutingRuleStore
-  alias Cadence.Management.SourceEndpoints
 
   @uplink_directions [:outbound, :bidirectional]
 

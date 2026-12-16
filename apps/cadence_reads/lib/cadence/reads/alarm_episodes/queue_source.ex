@@ -25,7 +25,7 @@ defmodule Cadence.Reads.AlarmEpisodes.QueueSource do
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
   alias Cadence.Attention.Issues.Contracts.{Issue, Query}
-  alias Cadence.Management.FleetDirectory
+  alias Cadence.Fleet.Directory
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AlarmEpisodes
 
@@ -49,7 +49,7 @@ defmodule Cadence.Reads.AlarmEpisodes.QueueSource do
 
     in_fleet =
       query.organization_id
-      |> FleetDirectory.spacecraft(query.mission_id)
+      |> Directory.spacecraft(query.mission_id)
       |> MapSet.new(& &1.spacecraft_id)
 
     build(episodes, in_fleet)

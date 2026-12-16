@@ -17,9 +17,9 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   """
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Fleet.Directory
   alias Cadence.Management.Comms
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
-  alias Cadence.Management.FleetDirectory
 
   @type reason ::
           {:release_target_spacecraft_unknown, binary()}
@@ -33,7 +33,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   @doc "The spacecraft a source endpoint belongs to."
   @spec target(binary(), binary(), binary()) :: {:ok, binary()} | {:error, reason()}
   def target(org, mission, source_endpoint_ref) do
-    case FleetDirectory.fetch_source_endpoint(org, mission, source_endpoint_ref) do
+    case Directory.fetch_source_endpoint(org, mission, source_endpoint_ref) do
       {:ok, %{spacecraft_id: id}} when is_binary(id) -> {:ok, id}
       _unknown -> {:error, {:release_target_spacecraft_unknown, source_endpoint_ref}}
     end
@@ -42,7 +42,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   @doc "Refuses an archived target spacecraft (L22). An unknown one is left to the other checks."
   @spec live(binary(), binary(), binary()) :: :ok | {:error, reason()}
   def live(org, mission, target) do
-    case FleetDirectory.fetch_spacecraft(org, mission, target) do
+    case Directory.fetch_spacecraft(org, mission, target) do
       {:ok, %{lifecycle_state: :archived}} -> {:error, {:spacecraft_archived, target}}
       _active_or_unknown -> :ok
     end
@@ -81,7 +81,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   @doc "The spacecraft of each source endpoint, in one read: `%{source_endpoint_id => spacecraft_id}`."
   @spec owners(binary(), binary(), [binary()]) :: %{binary() => binary()}
   def owners(org, mission, refs),
-    do: FleetDirectory.spacecraft_ids_of_source_endpoints(org, mission, refs)
+    do: Directory.spacecraft_ids_of_source_endpoints(org, mission, refs)
 
   @doc "Every check, for one release target."
   @spec check(binary(), binary(), binary(), RealizedContact.t(), Path.t(), TransportBinding.t()) ::
@@ -115,7 +115,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   defp gateway(org, mission, target, %TransportBinding{} = binding) do
     with {:ok, scid} <- binding_scid(binding.configuration),
          {:ok, %{scid: target_scid}} when is_integer(target_scid) <-
-           FleetDirectory.fetch_spacecraft(org, mission, target) do
+           Directory.fetch_spacecraft(org, mission, target) do
       if scid == target_scid,
         do: :ok,
         else: {:error, {:release_gateway_not_target_spacecraft, binding.transport_binding_id}}
@@ -142,7 +142,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   defp parse_scid(_other), do: :unknown
 
   defp endpoint_owner(org, mission, ref) do
-    case FleetDirectory.fetch_source_endpoint(org, mission, ref) do
+    case Directory.fetch_source_endpoint(org, mission, ref) do
       {:ok, %{spacecraft_id: id}} -> id
       _unknown -> nil
     end

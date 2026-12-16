@@ -9,7 +9,7 @@ defmodule Cadence.Reads.TelemetryObservables.ConstellationHealth do
   alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
   alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Semantics
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Reads.MonitoredParameters
 
   @state_severity %{red: 3, yellow: 2, blue: 1, green: 0}

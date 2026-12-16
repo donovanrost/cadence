@@ -14,12 +14,12 @@ defmodule Cadence.Reads.SpacecraftDetail do
   Statuses: `ready | blocker | caution | not_set_up`.
   """
 
+  alias Cadence.Fleet.{SourceEndpoints, Spacecraft}
+  alias Cadence.Fleet.SpacecraftTypes
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.Comms
   alias Cadence.Management.Comms.Contracts.RoutingRule
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.{SourceEndpoints, Spacecraft}
-  alias Cadence.Management.SpacecraftTypes
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Reads.{SpacecraftMetadata, TelemetryReceipts}
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_not_found}

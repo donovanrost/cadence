@@ -22,11 +22,11 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoute do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Comms.ConfigKinds.SpacecraftRouteSchema
   alias Cadence.Management.Comms.{RoutePlan, RoutingRuleStore, TransportStore}
   alias Cadence.Management.Comms.RoutingRuleStore.Batch
   alias Cadence.Management.GroundStations.GroundStationStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.ConfigFields, as: F
 
   @fields ~w(spacecraft_id ground_station_id transport_id downlink uplink display_name
@@ -83,7 +83,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoute do
     transport_ids = Enum.map(documents, & &1["transport_id"]) |> Enum.reject(&is_nil/1)
 
     with {:ok, spacecraft} <-
-           SpacecraftStore.fetch_spacecrafts_in_batches(org, mission, spacecraft_ids) do
+           Spacecraft.fetch_spacecrafts_in_batches(org, mission, spacecraft_ids) do
       context =
         GroundStationStore.fetch_ground_stations(org, mission, station_ids)
         |> RoutePlan.context(
@@ -289,7 +289,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoute do
   def runtime_impact(_action, _previous, _proposed), do: :contacts
 
   defp spacecraft(organization_id, mission_id, %{"spacecraft_id" => spacecraft_id}) do
-    case SpacecraftStore.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
+    case Spacecraft.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
       {:ok, spacecraft} -> {:ok, spacecraft}
       {:error, _missing} -> unknown_spacecraft()
     end

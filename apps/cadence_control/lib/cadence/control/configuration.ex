@@ -13,13 +13,13 @@ defmodule Cadence.Control.Configuration do
 
   alias Cadence.Boundary.Modules
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.Configuration, as: ManagedConfiguration
+  alias Cadence.Fleet.ChangeSets, as: ManagedConfiguration
 
-  alias Cadence.Management.ConfigurationAccess
+  alias Cadence.Fleet.ConfigurationAccess
 
   alias Cadence.Control.Configuration.AuthoredVersions
   alias Cadence.Control.Configuration.{Rollback, SpacecraftOps}
@@ -435,7 +435,7 @@ defmodule Cadence.Control.Configuration do
                activation,
                binding_set
              ),
-           {:ok, entries} <- FleetSnapshot.entries(activation.metadata),
+           {:ok, entries} <- Snapshot.entries(activation.metadata),
            :ok <-
              ActivationParticipants.after_activation(
                mission.organization_id,

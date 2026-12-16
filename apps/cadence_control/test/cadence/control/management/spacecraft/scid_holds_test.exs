@@ -1,10 +1,10 @@
-defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
+defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ScidHoldsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Fleet.ActivationParticipants
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity
 
@@ -17,13 +17,13 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
 
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.ConfigKinds.ScidHolds
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.ConfigKinds.ScidHolds
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
 
   defmodule Sharing do
     @moduledoc false
-    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+    @behaviour Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant
 
     @impl true
     def key, do: :sharing
@@ -47,11 +47,11 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
 
   describe "holds/3 (the kind's folded item)" do
     setup do
-      previous = Application.get_env(:cadence_management, :activation_participants)
-      Application.put_env(:cadence_management, :activation_participants, previous ++ [Sharing])
+      previous = Application.get_env(:cadence_fleet, :activation_participants)
+      Application.put_env(:cadence_fleet, :activation_participants, previous ++ [Sharing])
 
       on_exit(fn ->
-        Application.put_env(:cadence_management, :activation_participants, previous)
+        Application.put_env(:cadence_fleet, :activation_participants, previous)
       end)
     end
 

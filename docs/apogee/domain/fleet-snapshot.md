@@ -7,7 +7,7 @@ Owner: **domain**. Status: **built** (`ddc72c2e`, DECISIONS #23). Reviewer: dire
   `%{"review" => %{"mission_id", "sha256", "count"}, "base_activation_id" => _}`; the evidence
   (the reviewed configuration revision and token of each spacecraft) lives in
   `spacecraft_configuration_reviews` / `spacecraft_configuration_review_members`, keyed by
-  content hash like the fleet and read through `Cadence.Management.ConfigurationReviews`. A review
+  content hash like the fleet and read through `Cadence.Fleet.ConfigurationReviews`. A review
   of one spacecraft is a set of one. Both tables carry `organization_id` (`NOT NULL`, composite FK
   to the mission, same sync trigger as the fleet tables); every read takes the request's own
   organization and mission, refuses a reference naming another mission, and filters on both.
@@ -16,7 +16,7 @@ Owner: **domain**. Status: **built** (`ddc72c2e`, DECISIONS #23). Reviewer: dire
   index on the review's sha.
 - **A change set's changed spacecraft are rows too.** The generation's `"change_set"` metadata is
   `%{"id", "revision", "count"}`; the changed craft are in `activation_change_set_spacecraft`
-  (read through `Cadence.Management.ChangeSetSpacecraft`). `Cadence.Management.RequestSpacecraft` answers
+  (read through `Cadence.Fleet.ChangeSetSpacecraft`). `Cadence.Fleet.RequestSpacecraft` answers
   "how many" (from the metadata alone), "which" and "which requests touch this craft" (one query
   per kind) for any request, so the 64 KiB command-basis bound never depends on fleet size.
 - **No caps.** The 2,000-spacecraft / 8,000-source / 16 MiB fleet bounds and the 500-spacecraft
@@ -33,7 +33,7 @@ Owner: **domain**. Status: **built** (`ddc72c2e`, DECISIONS #23). Reviewer: dire
   `activation_fleet_entries` (per mission, by entry hash) and `activation_fleet_members`
   (GIN on `source_endpoint_ids`). Requests, approvals and activations all resolve the same way,
   from metadata alone.
-- **No backfill.** v1 rows stay readable through `Cadence.Management.FleetSnapshot`, and a mission
+- **No backfill.** v1 rows stay readable through `Cadence.Fleet.Snapshot`, and a mission
   moves to v2 on its next activation. The review evidence still lives in metadata (about 100 KB
   for a 500-spacecraft batch); the command-basis size filter accepts v1 and v2.
 - **The data plane never reads the tables.** `Control.Activations` hands `TelemetryDecom` the

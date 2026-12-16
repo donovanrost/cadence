@@ -7,8 +7,8 @@ defmodule Cadence.Reads.ScidMismatchTimelineTest do
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Settlement.ScidMismatch
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Reads.EventLog
 
   @org "org-scid-timeline"

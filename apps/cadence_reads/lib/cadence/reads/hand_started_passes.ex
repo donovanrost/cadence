@@ -16,10 +16,10 @@ defmodule Cadence.Reads.HandStartedPasses do
   """
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Contacts.PassWindows
   alias Cadence.Reads.{ContactStart, PassRow}
 

@@ -10,8 +10,8 @@ defmodule Cadence.Reads.PointConditionsTest do
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Data.Telemetry.{CurrentValueStore, SampleRecords}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Platform.ExtensionPorts

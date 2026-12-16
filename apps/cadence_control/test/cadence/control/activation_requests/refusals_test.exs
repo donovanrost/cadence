@@ -3,7 +3,7 @@ defmodule Cadence.Control.ActivationRequests.RefusalsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.ActivationRequests.Refusals
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
 
   setup do
     id = Integer.to_string(System.unique_integer([:positive]))

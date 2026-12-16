@@ -18,7 +18,7 @@ defmodule Cadence.Reads.Commands.QueueSource do
 
   alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Control.Commanding
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Reads.{CommandGroups, Commands}
 
   @source "command_queue"

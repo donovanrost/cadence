@@ -17,9 +17,9 @@ defmodule CadenceWeb.Console.TransportListenerAPITest do
     TestFixtures.grant_membership!(author, org)
     TestFixtures.grant_membership!(reviewer, org)
     mission = TestFixtures.persist_mission!(org)
-    previous = Application.get_env(:cadence_management, :activation_governance, [])
-    Application.put_env(:cadence_management, :activation_governance, approval_required: true)
-    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_fleet, :activation_governance, [])
+    Application.put_env(:cadence_fleet, :activation_governance, approval_required: true)
+    on_exit(fn -> Application.put_env(:cadence_fleet, :activation_governance, previous) end)
 
     %{
       org: org.organization_id,

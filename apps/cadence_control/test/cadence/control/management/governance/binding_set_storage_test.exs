@@ -1,5 +1,5 @@
 # planes:home control
-defmodule Cadence.Management.Governance.BindingSetStorageTest do
+defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
   @moduledoc """
   #447 (phase 4a, config-materialization-model.md §4 step 1): a binding-set version is stored as
   one content-addressed artifact per distinct configuration plus a membership list, not as the
@@ -14,9 +14,9 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.{BindingSetRow, CapabilityInstanceRow}
-  alias Cadence.Management.Governance.Persistence, as: GovernancePersistence
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Governance.{BindingSetRow, CapabilityInstanceRow}
+  alias Cadence.Fleet.Governance.Persistence, as: GovernancePersistence
   alias Cadence.MissionRuntime.Engine.Contracts.{BindingSetIndex, PartitionKey}
   alias Cadence.Models.PacketDefinitions
   alias Cadence.Telemetry.PacketDefinition
@@ -164,10 +164,10 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
 
   describe "the equivalence verifier (#447)" do
     test "is on for every test, and every persist is read back and compared with its rows" do
-      assert Application.get_env(:cadence_management, :binding_set_storage_verifier) ==
+      assert Application.get_env(:cadence_fleet, :binding_set_storage_verifier) ==
                BindingSetEquivalence
 
-      assert Application.get_env(:cadence_management, :binding_set_storage_raise_on_fallback) ==
+      assert Application.get_env(:cadence_fleet, :binding_set_storage_raise_on_fallback) ==
                true
 
       set = fleet("fleet", 1, 6)
@@ -233,7 +233,7 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
   end
 
   describe "the member digest (#450, commanding)" do
-    alias Cadence.Management.Governance.BindingSetStorage
+    alias Cadence.Fleet.Governance.BindingSetStorage
 
     test "a membership version stores its member count and members hash, a rows version neither" do
       assert {:ok, _} = Governance.persist_binding_set(@org, fleet("fleet", 1, 6))
@@ -529,10 +529,10 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
 
     test "a version whose endpoint appears outside the four known fields is stored as rows, and raises under test unless asked not to" do
       # The suite raises on a fallback (config/test.exs); this test is about the fallback itself.
-      Application.put_env(:cadence_management, :binding_set_storage_raise_on_fallback, false)
+      Application.put_env(:cadence_fleet, :binding_set_storage_raise_on_fallback, false)
 
       on_exit(fn ->
-        Application.put_env(:cadence_management, :binding_set_storage_raise_on_fallback, true)
+        Application.put_env(:cadence_fleet, :binding_set_storage_raise_on_fallback, true)
       end)
 
       ref = make_ref()

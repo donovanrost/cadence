@@ -9,7 +9,7 @@ defmodule Cadence.Management.PlanningPolicies.FleetPlanningPoliciesTest do
   alias Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicyDocument
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Management.PlanningPolicies.Store.FleetPlanningPolicyApprovalRow
   alias Cadence.Platform.JsonDocument
   alias Cadence.PolicyReviewer

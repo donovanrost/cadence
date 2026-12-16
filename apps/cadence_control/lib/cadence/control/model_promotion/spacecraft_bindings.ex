@@ -2,13 +2,13 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   @moduledoc "Admits the exact model assigned to each spacecraft in an activation generation."
 
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.FleetDirectory
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.Directory
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
 
   def validate(organization_id, mission_id, metadata) do
-    with {:ok, entries} <- FleetSnapshot.entries(metadata),
+    with {:ok, entries} <- Snapshot.entries(metadata),
          :ok <- validate_entries(organization_id, mission_id, entries) do
       validate_models(organization_id, mission_id, entries)
     end
@@ -22,9 +22,9 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
     ids = entries |> Map.keys() |> Enum.sort()
 
     with {:ok, spacecraft} <-
-           FleetDirectory.spacecraft_by_ids(organization_id, mission_id, ids) do
+           Directory.spacecraft_by_ids(organization_id, mission_id, ids) do
       endpoints =
-        FleetDirectory.source_endpoints_by_spacecraft(organization_id, mission_id, ids)
+        Directory.source_endpoints_by_spacecraft(organization_id, mission_id, ids)
 
       context = %{spacecraft: spacecraft, endpoints: endpoints}
       each_entry(ids, entries, {organization_id, mission_id}, context)
@@ -124,7 +124,7 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   defp catalog_model?(_organization_id, _mission_id, _catalog, _revision_id), do: false
 
   def runtime_basis(activation) do
-    with {:ok, entries} <- FleetSnapshot.entries(activation.metadata),
+    with {:ok, entries} <- Snapshot.entries(activation.metadata),
          {:ok, bases} <- resolve_entries(activation, entries) do
       # The complete source map is part of the receiver's runtime identity. A
       # partition must select its own entry before executing any model plan.
@@ -134,7 +134,7 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   end
 
   def runtime_basis(activation, source_endpoint_id) do
-    with {:ok, entry} <- FleetSnapshot.entry_for_source(activation.metadata, source_endpoint_id) do
+    with {:ok, entry} <- Snapshot.entry_for_source(activation.metadata, source_endpoint_id) do
       ModelPromotion.runtime_basis(%{activation | metadata: entry})
     end
   end
@@ -160,7 +160,7 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   """
   @spec command_bases(map(), [binary()]) :: %{binary() => {:ok, map()} | {:error, term()}}
   def command_bases(activation, source_ids) do
-    case FleetSnapshot.entries_for_sources(activation.metadata, source_ids) do
+    case Snapshot.entries_for_sources(activation.metadata, source_ids) do
       {:ok, entries} ->
         loaded =
           entries
@@ -196,7 +196,7 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   defp commanding_entry?({_id, entry}), do: entry["commanding_enabled"]
 
   defp command_entry(metadata, nil) do
-    with {:ok, entries} <- FleetSnapshot.commanding_entries(metadata) do
+    with {:ok, entries} <- Snapshot.commanding_entries(metadata) do
       case entries
            |> Enum.sort()
            |> Enum.find(&commanding_entry?/1) do
@@ -206,7 +206,7 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
     end
   end
 
-  defp command_entry(metadata, source), do: FleetSnapshot.entry_for_source(metadata, source)
+  defp command_entry(metadata, source), do: Snapshot.entry_for_source(metadata, source)
 
   defp resolve_entries(activation, entries) do
     entries

@@ -7,13 +7,13 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
 
   alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Configuration
-  alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.Spacecraft.ConfigKinds.ArchiveHolds
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.Spacecraft.ConfigKinds.ArchiveHolds
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
 
   defmodule AheadTraffic do
     @moduledoc false
-    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+    @behaviour Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant
 
     @impl true
     def key, do: :ahead_traffic
@@ -39,16 +39,16 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
   end
 
   setup do
-    previous = Application.get_env(:cadence_management, :activation_participants)
+    previous = Application.get_env(:cadence_fleet, :activation_participants)
 
     Application.put_env(
-      :cadence_management,
+      :cadence_fleet,
       :activation_participants,
       previous ++ [AheadTraffic]
     )
 
     on_exit(fn ->
-      Application.put_env(:cadence_management, :activation_participants, previous)
+      Application.put_env(:cadence_fleet, :activation_participants, previous)
     end)
 
     %{participants: previous}
@@ -121,7 +121,7 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
 
     [id] = staged.entity_ids
     # The real participants' queries: nothing waits on, or is booked for, a new spacecraft.
-    Application.put_env(:cadence_management, :activation_participants, participants)
+    Application.put_env(:cadence_fleet, :activation_participants, participants)
 
     assert ActivationParticipants.uses(org, mission, {:spacecraft, [id]}) == %{
              id => %{

@@ -6,8 +6,8 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningScaleTest do
   alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.FleetStartFixtures, as: Fixtures
-  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.PolicyReviewer
 
   @moduletag timeout: 600_000

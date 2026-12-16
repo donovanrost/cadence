@@ -3,7 +3,7 @@ defmodule Cadence.Control.ElementSetsTest do
 
   alias Cadence.Control.ElementSets
   alias Cadence.Control.ElementSets.Contracts.ElementSet
-  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo
 
   @actor %{"actor_kind" => "user", "user_id" => "user-element-sets"}

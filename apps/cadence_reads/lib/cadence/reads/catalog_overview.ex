@@ -9,7 +9,7 @@ defmodule Cadence.Reads.CatalogOverview do
   revision diff are not produced by the importers yet, so they are `nil`.
   """
 
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Contracts.{Artifact, ImportRun, Revision}
   alias Cadence.Models.CatalogDiff

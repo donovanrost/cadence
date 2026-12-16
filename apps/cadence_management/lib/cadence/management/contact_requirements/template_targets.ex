@@ -17,9 +17,8 @@ defmodule Cadence.Management.ContactRequirements.TemplateTargets do
   spacecraft. `normalize/1` and `select/2` are pure.
   """
 
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Platform.JsonDocument
 
   @max_ids 10_000
@@ -84,17 +83,17 @@ defmodule Cadence.Management.ContactRequirements.TemplateTargets do
   @doc "The spacecraft a target is evaluated over (profile pins via the store)."
   @spec candidates(binary(), binary(), map()) :: [Spacecraft.t()]
   def candidates(organization_id, mission_id, %{"kind" => "profile", "spacecraft_type_id" => id}),
-    do: SpacecraftStore.list_pinned_to_profile(organization_id, mission_id, id)
+    do: Spacecraft.list_pinned_to_profile(organization_id, mission_id, id)
 
   def candidates(organization_id, mission_id, _target),
-    do: SpacecraftStore.list_spacecraft(organization_id, mission_id)
+    do: Spacecraft.list_spacecraft(organization_id, mission_id)
 
   @doc "Checks references: the profile exists and every listed or excluded id is a mission spacecraft."
   @spec validate(binary(), binary(), map()) :: :ok | {:error, term()}
   def validate(organization_id, mission_id, target) do
     known =
       organization_id
-      |> SpacecraftStore.list_spacecraft(mission_id)
+      |> Spacecraft.list_spacecraft(mission_id)
       |> MapSet.new(& &1.spacecraft_id)
 
     ids = Map.get(target, "spacecraft_ids", []) ++ Map.get(target, "exclude_spacecraft_ids", [])
@@ -108,7 +107,7 @@ defmodule Cadence.Management.ContactRequirements.TemplateTargets do
   end
 
   defp profile_exists(organization_id, mission_id, %{"kind" => "profile"} = target) do
-    case SpacecraftTypeStore.fetch_spacecraft_type(
+    case SpacecraftTypes.fetch_spacecraft_type(
            organization_id,
            mission_id,
            target["spacecraft_type_id"]

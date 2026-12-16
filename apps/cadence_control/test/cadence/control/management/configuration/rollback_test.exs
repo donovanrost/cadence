@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.RollbackTest do
+defmodule Cadence.Fleet.ChangeSets.RollbackTest do
   @moduledoc "Change-set rollback (change-sets.md §8, DECISIONS #49)."
   use Cadence.DataCase, async: false
 
@@ -8,8 +8,8 @@ defmodule Cadence.Management.Configuration.RollbackTest do
 
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.GroundStations.GroundStationStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission()
@@ -91,7 +91,7 @@ defmodule Cadence.Management.Configuration.RollbackTest do
 
   defmodule BusyTraffic do
     @moduledoc false
-    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+    @behaviour Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant
 
     @impl true
     def key, do: :busy_traffic
@@ -112,11 +112,11 @@ defmodule Cadence.Management.Configuration.RollbackTest do
         %{kind: "spacecraft", action: :create, document: spacecraft_doc("ROLLBACK-1", 911)}
       ])
 
-    previous = Application.get_env(:cadence_management, :activation_participants)
-    Application.put_env(:cadence_management, :activation_participants, previous ++ [BusyTraffic])
+    previous = Application.get_env(:cadence_fleet, :activation_participants)
+    Application.put_env(:cadence_fleet, :activation_participants, previous ++ [BusyTraffic])
 
     on_exit(fn ->
-      Application.put_env(:cadence_management, :activation_participants, previous)
+      Application.put_env(:cadence_fleet, :activation_participants, previous)
     end)
 
     assert {:ok,

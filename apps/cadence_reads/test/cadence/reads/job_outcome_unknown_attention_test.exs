@@ -4,7 +4,7 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
 
   import Ecto.Query
 
-  alias Cadence.Management.Applications.TelemetryDecomFixtures
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.BackgroundJobRow
   alias Cadence.Reads.{JobOutcomeUnknownAttention, JobOutcomeWords}

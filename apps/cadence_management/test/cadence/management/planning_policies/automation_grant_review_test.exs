@@ -19,7 +19,7 @@ defmodule Cadence.Management.PlanningPolicies.AutomationGrantReviewTest do
 
   alias Cadence.Management.PlanningPolicies.Contracts.AutomationGrant
 
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Management.PlanningPolicies.Store.AutomationGrantRow
 
   setup do

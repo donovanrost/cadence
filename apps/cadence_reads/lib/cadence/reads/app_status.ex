@@ -18,10 +18,10 @@ defmodule Cadence.Reads.AppStatus do
 
   alias Cadence.Platform.Accounts
 
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications, as: ManagedApplications
-  alias Cadence.Management.Applications.Contracts.{ApplicationDefinition, ConsoleContext}
-  alias Cadence.Management.RequestSpacecraft
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications, as: ManagedApplications
+  alias Cadence.Fleet.Applications.Contracts.{ApplicationDefinition, ConsoleContext}
+  alias Cadence.Fleet.RequestSpacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Applications
 

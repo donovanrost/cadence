@@ -10,7 +10,7 @@ defmodule Cadence.Reads.TelemetryApplyRefusals do
       EARENDIL-312 until its packet inputs are set up."
   """
 
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
 
   @typedoc """
   A refusal as data (api-ops, ca-ux on #556): `why` is the reason clause (no opener, no period),

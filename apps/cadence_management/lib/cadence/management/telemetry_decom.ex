@@ -17,29 +17,29 @@ defmodule Cadence.Management.TelemetryDecom do
 
   The application is headless (#669): it declares no surfaces and no actions, and the console's
   spacecraft configuration and activation screens drive it through
-  `Cadence.Management.Applications.SpacecraftConfiguration`.
+  `Cadence.Fleet.Applications.SpacecraftConfiguration`.
   """
 
-  @behaviour Cadence.Management.Applications.Contracts.DefinitionSource
+  @behaviour Cadence.Fleet.Applications.Contracts.DefinitionSource
 
   alias Cadence.Management.PacketBindingInputs,
     as: ConfigurationApplications
 
-  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Management.Applications.MissionBindingContribution
+  alias Cadence.Fleet.Applications.Contracts.MissionBindingContribution
 
-  alias Cadence.Management.Applications.Contracts.ApplicationDefinition
+  alias Cadence.Fleet.Applications.Contracts.ApplicationDefinition
 
-  alias Cadence.Management.Applications.Contracts.ResourceClaimDefinition
-  alias Cadence.Management.Applications.Contracts.ResourceContract
+  alias Cadence.Fleet.Applications.Contracts.ResourceClaimDefinition
+  alias Cadence.Fleet.Applications.Contracts.ResourceContract
   alias Cadence.Management.PacketBindings
 
-  alias Cadence.Management.ConfigurationLock
+  alias Cadence.Fleet.ConfigurationLock
 
   alias Cadence.Capability.Dispatch.TelemetryBinding
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.TelemetryDecom.APIDSelection
   alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
   alias Cadence.Models.Catalog

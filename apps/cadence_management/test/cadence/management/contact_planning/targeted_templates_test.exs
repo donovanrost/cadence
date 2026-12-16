@@ -2,7 +2,7 @@ defmodule Cadence.Management.ContactPlanning.TargetedTemplatesTest do
   @moduledoc "CP3: templates that target a profile, a plane or a list (DECISIONS #37)."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -14,7 +14,7 @@ defmodule Cadence.Management.ContactPlanning.TargetedTemplatesTest do
     TemplateTargets
   }
 
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
 
   @organization_id "org-targeted-templates"
   @mission_id "mission-targeted-templates"

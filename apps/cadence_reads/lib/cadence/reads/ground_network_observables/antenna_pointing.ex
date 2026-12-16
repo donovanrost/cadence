@@ -9,7 +9,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Reads.GroundNetworkObservables.{AntennaPointingFrames, AntennaPointingRows}
 
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
   @behaviour Cadence.Contribution.Dashboards.ObservableKind

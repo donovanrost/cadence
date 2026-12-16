@@ -16,12 +16,12 @@ defmodule Cadence.Control.Execution.ContactStartTest do
   alias Cadence.Control.Schedule.{ContactStore, Scheduler}
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.Settlement.AttentionActions
-  alias Cadence.Management.Applications.TelemetryDecomFixtures
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
-  alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Reads.Contacts.ListenerOverlap
   alias Cadence.Reads.ContactStartAttention

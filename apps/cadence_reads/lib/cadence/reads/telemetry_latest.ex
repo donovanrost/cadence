@@ -10,7 +10,7 @@ defmodule Cadence.Reads.TelemetryLatest do
   point's own stale timeout, else the fleet's (`stale_after_s/0`).
   """
 
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.Telemetry
 

@@ -8,8 +8,8 @@ defmodule Cadence.Models.MissionModelsTest do
   alias Cadence.Control.Missions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.Governance
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
@@ -21,13 +21,13 @@ defmodule Cadence.Models.MissionModelsTest do
   @organization_id "org-mission-models"
 
   setup do
-    previous_governance = Application.get_env(:cadence_management, :activation_governance, [])
-    Application.put_env(:cadence_management, :activation_governance, approval_required: true)
+    previous_governance = Application.get_env(:cadence_fleet, :activation_governance, [])
+    Application.put_env(:cadence_fleet, :activation_governance, approval_required: true)
     mission_id = "mission-models-#{System.unique_integer([:positive])}"
     persist_mission_scope(@organization_id, mission_id)
 
     on_exit(fn ->
-      Application.put_env(:cadence_management, :activation_governance, previous_governance)
+      Application.put_env(:cadence_fleet, :activation_governance, previous_governance)
       Missions.stop(mission_id)
       Engine.stop_mission(mission_id)
     end)

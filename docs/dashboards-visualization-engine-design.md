@@ -893,7 +893,7 @@ Current v0 runtime invalidation coverage:
 | --- | --- | --- | --- | --- |
 | dashboard version changed | `dashboard_version_changed/2` | plan | n/a | wired from `Cadence.Management.Dashboards.DocumentStore` |
 | catalog revision activated/superseded | `catalog_revision_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Models.Catalog` |
-| limit definition activated/superseded/disabled/reverted | `limit_definition_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Management.Governance` |
+| limit definition activated/superseded/disabled/reverted | `limit_definition_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Fleet.Governance` |
 | data source or binding changed | typed `Cadence.Management.DataSources.Contracts.Facts` | plan, source result, frame | n/a | wired from `Cadence.Management.DataSources`; binding writes record `data_source_binding_events` |
 | source watermark advanced/regressed | `source_watermark_changed/2` | source result, frame | live | wired from `Cadence.Data.Telemetry.Storage` |
 | data correction/backfill accepted | `historical_data_changed/2` | source result, frame | snapshot | wired from `Cadence.Data.Telemetry.Storage` |
@@ -4671,5 +4671,5 @@ and the dashboards owner's backlog.
 `Cadence.Reads.{Telemetry,Limits}` ·
 `Cadence.Data.Limits.Contracts.Event` (+ `telemetry_limit_events`, `telemetry_latest_limit_states`) ·
 `Cadence.Data.DerivedTelemetry` · `Cadence.Control.Contacts.{ScheduledContact,RealizedContact}` ·
-`Cadence.Reads.MissionEvents` · `Cadence.Management.Spacecraft` / `Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType` ·
+`Cadence.Reads.MissionEvents` · `Cadence.Fleet.Spacecraft` / `Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType` ·
 the console's `features/dashboards`.

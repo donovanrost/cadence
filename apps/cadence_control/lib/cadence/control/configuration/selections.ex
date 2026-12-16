@@ -13,8 +13,8 @@ defmodule Cadence.Control.Configuration.Selections do
   """
 
   alias Cadence.Control.ModelPromotion.WithdrawnPins
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
 

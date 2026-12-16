@@ -25,7 +25,7 @@ defmodule Cadence.Control.PassPrediction.Recompute do
 
   alias Cadence.Control.ElementSets
   alias Cadence.Control.PassPrediction.{Basis, Compute, Settings, Store}
-  alias Cadence.Management.FleetDirectory
+  alias Cadence.Fleet.Directory
   alias Cadence.Management.GroundStations
   alias Cadence.Platform.Repo
 
@@ -184,7 +184,7 @@ defmodule Cadence.Control.PassPrediction.Recompute do
   # Only active spacecraft are predicted: an archived one keeps its element sets (history) but
   # gets no passes, and its run only deletes them.
   defp active_sets(org, mission, ids \\ nil) do
-    active = org |> FleetDirectory.spacecraft(mission) |> MapSet.new(& &1.spacecraft_id)
+    active = org |> Directory.spacecraft(mission) |> MapSet.new(& &1.spacecraft_id)
 
     sets =
       if ids,

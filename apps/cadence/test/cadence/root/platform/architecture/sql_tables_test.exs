@@ -96,12 +96,11 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
 
   test "any feature may read the fleet directory's views" do
     owners = %{
-      "fleet_spacecraft_directory" =>
-        {"Cadence.Management.FleetDirectory.SpacecraftView", "management"}
+      "fleet_spacecraft_directory" => {"Cadence.Fleet.Directory.SpacecraftView", "management"}
     }
 
     thing = file("Cadence.Control.Thing", :control)
-    files = [thing, file("Cadence.Management.FleetDirectory.SpacecraftView", :management)]
+    files = [thing, file("Cadence.Fleet.Directory.SpacecraftView", :management)]
     only = fn code -> fn path -> if path == thing.path, do: code end end
 
     read =

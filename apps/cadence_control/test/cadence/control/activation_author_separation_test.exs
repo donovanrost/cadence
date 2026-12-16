@@ -9,17 +9,17 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.SpacecraftConfiguration.{Active, Authors, Review}
-  alias Cadence.Management.{SpacecraftAssignments, SpacecraftDrafts}
+  alias Cadence.Fleet.{SpacecraftAssignments, SpacecraftDrafts}
 
   alias Cadence.Platform.Missions
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.ConfigurationReviews
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ConfigurationReviews
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Repo

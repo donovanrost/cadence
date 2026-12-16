@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.TelemetryPointController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Reads.PointSearch
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

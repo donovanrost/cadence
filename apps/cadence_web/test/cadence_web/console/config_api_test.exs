@@ -13,8 +13,8 @@ defmodule CadenceWeb.Console.ConfigAPITest do
     TestFixtures.grant_membership!(bob, org)
     mission = TestFixtures.persist_mission!(org)
 
-    previous = Application.get_env(:cadence_management, :activation_governance, [])
-    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_fleet, :activation_governance, [])
+    on_exit(fn -> Application.put_env(:cadence_fleet, :activation_governance, previous) end)
 
     %{
       alice: alice,
@@ -26,10 +26,7 @@ defmodule CadenceWeb.Console.ConfigAPITest do
   end
 
   defp approval_required(required?),
-    do:
-      Application.put_env(:cadence_management, :activation_governance,
-        approval_required: required?
-      )
+    do: Application.put_env(:cadence_fleet, :activation_governance, approval_required: required?)
 
   defp station_op(name),
     do: %{

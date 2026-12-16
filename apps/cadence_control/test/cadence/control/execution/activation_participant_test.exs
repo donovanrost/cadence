@@ -3,7 +3,7 @@ defmodule Cadence.Control.Execution.ActivationParticipantTest do
 
   alias Cadence.Control.Commanding.ActivationParticipant, as: Commanding
   alias Cadence.Control.Execution.ActivationParticipant, as: Contacts
-  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Fleet.ActivationParticipants
 
   test "only the committed stage with a contacts impact kicks the scheduler; nothing else acts" do
     assert :ok =

@@ -6,12 +6,12 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   import ExUnit.Callbacks, only: [start_supervised!: 1, stop_supervised: 1]
 
   alias Cadence.Control.Schedule
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Management.Governance
   alias Cadence.Management.Providers
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -38,8 +38,8 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceSimulator.Provider.Orchestrator
 

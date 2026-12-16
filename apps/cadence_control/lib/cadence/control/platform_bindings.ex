@@ -11,9 +11,9 @@ defmodule Cadence.Control.PlatformBindings do
   @behaviour Cadence.Control.DataSourceWrites.Contracts.SwitchGuard
 
   alias Cadence.Control.Bookings
+  alias Cadence.Fleet.Directory
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
-  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.Accounts
@@ -304,7 +304,7 @@ defmodule Cadence.Control.PlatformBindings do
   defp spacecraft_name(_org, _mission, nil), do: nil
 
   defp spacecraft_name(org, mission, spacecraft_id) do
-    case FleetDirectory.spacecraft_by_ids(org, mission, [spacecraft_id]) do
+    case Directory.spacecraft_by_ids(org, mission, [spacecraft_id]) do
       {:ok, %{^spacecraft_id => craft}} -> craft.display_name
       _missing -> spacecraft_id
     end

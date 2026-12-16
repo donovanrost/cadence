@@ -6,12 +6,12 @@ defmodule Cadence.Management.ContactPlanning.PlanningBasisTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.ContactPlanning
   alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
   alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

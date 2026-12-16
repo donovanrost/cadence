@@ -6,7 +6,7 @@ defmodule Cadence.Management.ContactRequirements.TemplateDayReviewTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -14,9 +14,9 @@ defmodule Cadence.Management.ContactRequirements.TemplateDayReviewTest do
   alias Cadence.Management.ContactPlanning.Contracts.ContactPlanVersion
   alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
 
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Management.ContactRequirements.{RequirementListing, TemplateDayReview}
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
 

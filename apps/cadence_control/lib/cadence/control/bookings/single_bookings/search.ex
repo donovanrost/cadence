@@ -11,7 +11,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
   alias Cadence.Control.Bookings.SingleBookings.Occupancy
   alias Cadence.Control.Providers.Scheduling
 
-  alias Cadence.Management.FleetDirectory
+  alias Cadence.Fleet.Directory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
 
@@ -149,7 +149,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
   end
 
   defp spacecraft(org, mission, id) when is_binary(id) do
-    case FleetDirectory.fetch_spacecraft(org, mission, id) do
+    case Directory.fetch_spacecraft(org, mission, id) do
       {:ok, sc} -> {:ok, sc}
       _missing -> {:error, :not_found}
     end

@@ -48,7 +48,20 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_control, :ephemeris_pairs}, Cadence.Reads.Ephemeris.Pairs},
     {{:cadence_management, :provider_delivery_generations},
      Cadence.Reads.ProviderDeliveryGenerations},
-    {{:cadence_management, :configuration_generation}, Cadence.Control.Configuration.Generation},
+    {{:cadence_fleet, :configuration_generation}, Cadence.Control.Configuration.Generation},
+    {{:cadence_fleet, :activation_participants},
+     [
+       Cadence.Management.Comms.ActivationParticipant,
+       Cadence.Fleet.ChangeSets.FleetParticipant,
+       Cadence.Control.Execution.ActivationParticipant,
+       Cadence.Control.Commanding.ActivationParticipant,
+       Cadence.Control.Monitoring.ActivationParticipant
+     ]},
+    {{:cadence_fleet, :approval_tightening}, Cadence.Management.PlanningPolicies.GrantSuspension},
+    {{:cadence_fleet, :spacecraft_archive_listeners},
+     [Cadence.Management.PassPredictionJobs.SpacecraftArchiveListener]},
+    {{:cadence_fleet, :application_definitions}, [Cadence.Management.TelemetryDecom]},
+    {{:cadence_fleet, :application_input_sources}, [Cadence.Management.PacketBindingInputs]},
     {{:cadence_reads, :pass_contributions},
      [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]},
     {{:cadence_reads, :application_status_providers},
@@ -68,7 +81,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     test "#{env}: the participants, attention sources and actors and vocabularies are registered" do
       config = read(unquote(env))
 
-      assert [_ | _] = get_in(config, [:cadence_management, :activation_participants])
+      assert [_ | _] = get_in(config, [:cadence_fleet, :activation_participants])
       assert [_ | _] = get_in(config, [:cadence_attention, :attention_actors])
       assert [_ | _] = get_in(config, [:cadence_attention, :attention_sources])
       assert [_ | _] = get_in(config, [:cadence_platform, :operational_event_vocabularies])

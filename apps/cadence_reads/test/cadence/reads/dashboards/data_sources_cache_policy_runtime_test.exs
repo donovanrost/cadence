@@ -6,8 +6,8 @@ defmodule Cadence.Reads.Dashboards.DataSourcesCachePolicyRuntimeTest do
   alias Cadence.TestSupport.TelemetryStub
 
   alias Cadence.Contribution.Dashboards.{EvidenceRef, Frame}
+  alias Cadence.Fleet.Governance
   alias Cadence.Management.DataSources
-  alias Cadence.Management.Governance
   alias Cadence.Reads.Dashboards.SourceRegistry
 
   alias Cadence.Flight.DataSources.DataBinding

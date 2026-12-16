@@ -6,10 +6,10 @@ defmodule Cadence.Control.Providers.SchedulingTest do
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Management.Providers
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
 
@@ -26,10 +26,10 @@ defmodule Cadence.Control.Providers.SchedulingTest do
 
   alias Cadence.Control.Configuration
   alias Cadence.Control.Providers.FleetOpportunitySearch
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.ConfigLabels
   alias Cadence.TestSupport.FakeProviderClient
 

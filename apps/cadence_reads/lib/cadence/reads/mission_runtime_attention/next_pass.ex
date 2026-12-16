@@ -13,7 +13,7 @@ defmodule Cadence.Reads.MissionRuntimeAttention.NextPass do
 
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Reads.Contacts.OverlappingContacts
   alias Cadence.Reads.EventContacts
 

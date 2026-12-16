@@ -9,11 +9,10 @@ defmodule Cadence.Management.Comms.FramingDrift do
   fields.
   """
 
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @fields [
     {"frame_size", nil},
@@ -38,13 +37,13 @@ defmodule Cadence.Management.Comms.FramingDrift do
 
     spacecraft =
       organization_id
-      |> SpacecraftStore.list_spacecraft(mission_id)
+      |> Spacecraft.list_spacecraft(mission_id)
       |> Enum.reject(&is_nil(&1.spacecraft_type_id))
       |> Enum.filter(&(only == :all or &1.spacecraft_id in only))
 
     ids = Enum.map(spacecraft, & &1.spacecraft_id)
     profiles = profiles(organization_id, mission_id, spacecraft)
-    overrides = Overrides.list(organization_id, mission_id, ids)
+    overrides = Spacecraft.list_overrides(organization_id, mission_id, ids)
     rules = RoutingRuleStore.list_routing_rules_for_spacecrafts(organization_id, mission_id, ids)
 
     spacecraft
@@ -82,7 +81,7 @@ defmodule Cadence.Management.Comms.FramingDrift do
 
     spacecraft =
       organization_id
-      |> SpacecraftStore.list_spacecraft(mission_id)
+      |> Spacecraft.list_spacecraft(mission_id)
       |> Enum.filter(&(&1.spacecraft_id in only and not is_nil(&1.spacecraft_type_id)))
 
     rules =
@@ -132,7 +131,7 @@ defmodule Cadence.Management.Comms.FramingDrift do
           do: profile_pin(craft)
 
     {:ok, profiles} =
-      SpacecraftTypeStore.fetch_spacecraft_type_versions_in_batches(
+      SpacecraftTypes.fetch_spacecraft_type_versions_in_batches(
         organization_id,
         mission_id,
         pins

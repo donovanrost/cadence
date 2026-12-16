@@ -50,7 +50,7 @@ config :cadence_mission_runtime,
        Cadence.Control.UplinkQualification.Session
 
 config :cadence_models, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
-config :cadence_management, :configuration_generation, Cadence.Control.Configuration.Generation
+config :cadence_fleet, :configuration_generation, Cadence.Control.Configuration.Generation
 
 # Contacts announces a settled or lost booking to the listeners registered here.
 config :cadence_control,
@@ -64,10 +64,10 @@ config :cadence_control,
   archive_listener: Cadence.Control.Execution.ProviderArchiveReservations
 
 # The activation participants, in registration order (each lists its change-set kinds).
-config :cadence_management,
+config :cadence_fleet,
   activation_participants: [
     Cadence.Management.Comms.ActivationParticipant,
-    Cadence.Management.Configuration.FleetParticipant,
+    Cadence.Fleet.ChangeSets.FleetParticipant,
     Cadence.Control.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,
     Cadence.Control.Monitoring.ActivationParticipant

@@ -1,5 +1,5 @@
 defmodule Cadence.Data.LimitsTest do
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService

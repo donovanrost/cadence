@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
+defmodule Cadence.Fleet.Applications.SpacecraftConfigurationBasesTest do
   @moduledoc """
   A fleet's application bases, batched (`ApplicationInputs.bases/2`), are the per-spacecraft ones
   (`basis/2`) on a mixed fleet, and the scoped, batched packet reads return what the mission-wide,
@@ -6,20 +6,20 @@ defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Management.Applications.ApplicationInstallations
-  alias Cadence.Management.Applications.Contracts.ConsoleContext
+  alias Cadence.Fleet.Applications.ApplicationInstallations
+  alias Cadence.Fleet.Applications.Contracts.ConsoleContext
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.PacketBindings
-  alias Cadence.Management.SourceEndpoints
 
   alias Cadence.Platform.Missions
 
   import Ecto.Query
 
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Management.PacketBindingInputs
   alias Cadence.Management.PacketBindings.ConfigurationRow
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Models.TelemetryProjection
   alias Cadence.Platform.JsonDocument
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.DerivedTelemetryKindTest do
+defmodule Cadence.Fleet.ChangeSets.DerivedTelemetryKindTest do
   @moduledoc """
   Derived telemetry points through change sets (DECISIONS #77, stage 1): create, edit and retire
   keep the definition's versions; ids and expressions are checked; retiring a point another
@@ -12,9 +12,9 @@ defmodule Cadence.Management.Configuration.DerivedTelemetryKindTest do
   import Ecto.Query
 
   alias Cadence.Control.Configuration
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Governance.GovernedDerivedTelemetryDefinitionRow
   alias Cadence.Management.DerivedTelemetryKind, as: ConfigKind
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.GovernedDerivedTelemetryDefinitionRow
 
   setup do
     on_exit(with_approval_required(false))

@@ -2,11 +2,11 @@ defmodule Cadence.Management.ProvidersTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Control.Providers.CredentialResolver
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do

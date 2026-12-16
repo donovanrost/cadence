@@ -2,10 +2,10 @@ defmodule Cadence.Management.PassPredictionJobs.SpacecraftArchiveListener do
   @moduledoc """
   Ground network's reaction to an archive: the archived spacecraft's future predicted passes go
   (#891), so a pass-prediction run is staged for them in the archive's transaction. Registered
-  with `config :cadence_management, :spacecraft_archive_listeners`.
+  with `config :cadence_fleet, :spacecraft_archive_listeners`.
   """
 
-  @behaviour Cadence.Management.Spacecraft.Contracts.ArchiveListener
+  @behaviour Cadence.Fleet.Spacecraft.Contracts.ArchiveListener
 
   alias Cadence.Management.PassPredictionJobs
 

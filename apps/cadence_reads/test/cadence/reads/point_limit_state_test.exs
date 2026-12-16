@@ -9,7 +9,7 @@ defmodule Cadence.Reads.PointLimitStateTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Data.Semantics.Observations
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Reads.PointLimitState
 

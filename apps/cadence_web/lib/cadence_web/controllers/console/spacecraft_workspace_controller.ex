@@ -13,8 +13,8 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
   require Logger
 
   alias Cadence.Control.SpacecraftConfiguration, as: Control
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.Catalog
   alias Cadence.Reads.ModelApplyRefusals
   alias Cadence.Reads.Spacecraft.Configuration

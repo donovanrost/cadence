@@ -9,8 +9,8 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationExecution.{Description, ExecutionView}
   alias Cadence.Control.ActivationRequests.ConfigurationChanges
-  alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Missions

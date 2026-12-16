@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.CommandGroupRequestCostTest do
   @ceilings %{preflight: 50, create: 85, go: 78}
 
   alias Cadence.{CommandAuthoringFixtures, ExactCommandAuthoringFixtures}
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
   alias CadenceWeb.TestFixtures
 
   setup do

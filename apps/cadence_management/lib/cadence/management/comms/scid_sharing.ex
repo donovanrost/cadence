@@ -7,11 +7,11 @@ defmodule Cadence.Management.Comms.ScidSharing do
   A mission "uses" an account when any of its non-archived providers is on it, whether or not a
   transport selects that provider today (lead: over-counting is fine for a warning; a transport
   can only pick one of its own mission's providers). Asked through
-  `Cadence.Management.ActivationParticipants.uses/4` for `{:scid, scids}`.
+  `Cadence.Fleet.ActivationParticipants.uses/4` for `{:scid, scids}`.
   """
 
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.{ProviderAccounts, Providers}
-  alias Cadence.Management.Spacecraft
 
   @type account :: %{id: binary(), name: binary() | nil}
   @type shared :: %{mission_id: binary(), provider_accounts: [account()]}

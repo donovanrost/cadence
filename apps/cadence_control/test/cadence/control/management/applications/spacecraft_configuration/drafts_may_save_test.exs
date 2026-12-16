@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.SpacecraftConfiguration.DraftsMaySaveTest do
+defmodule Cadence.Fleet.Applications.SpacecraftConfiguration.DraftsMaySaveTest do
   @moduledoc """
   Lead on #620: the workspace snapshot's `can_save` and `Drafts.save` share one check,
   `Drafts.may_save?/2`, which `authorize/3` runs, so the two can't drift.
@@ -6,7 +6,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.DraftsMaySaveT
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Auth.Contracts.Scope
 
   test "a member who may operate the mission may save; another mission's scope or no person may not" do

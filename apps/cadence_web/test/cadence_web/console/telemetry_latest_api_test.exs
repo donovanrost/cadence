@@ -3,8 +3,8 @@ defmodule CadenceWeb.Console.TelemetryLatestAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   setup do

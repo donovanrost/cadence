@@ -16,8 +16,8 @@ defmodule CadenceWeb.Console.PredictedPassController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.PassPrediction
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{PredictedPassJSON, Problem}
 

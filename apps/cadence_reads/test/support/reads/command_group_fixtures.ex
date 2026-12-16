@@ -11,15 +11,15 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Control.Configuration.AuthoredVersions
   alias Cadence.Control.ModelPromotion.Withdrawal
   alias Cadence.ExactCommandAuthoringFixtures
+  alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger}
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.Management.Contacts
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval
   alias Cadence.Models.MissionModels
   alias Cadence.Models.MissionModels.Compositions
@@ -103,11 +103,11 @@ defmodule Cadence.CommandGroupFixtures do
          }}
       end)
 
-    {:ok, fleet} = FleetSnapshot.store(c.mission, entries)
+    {:ok, fleet} = Snapshot.store(c.mission, entries)
 
     Repo.update!(
       Ecto.Changeset.change(row,
-        metadata: JsonDocument.wrap_value(Map.merge(metadata, FleetSnapshot.metadata(fleet, nil)))
+        metadata: JsonDocument.wrap_value(Map.merge(metadata, Snapshot.metadata(fleet, nil)))
       )
     )
 

@@ -8,15 +8,15 @@ defmodule Cadence.Reads.ConfigLabels do
   spacecraft-keyed kind (overrides, routes) takes the spacecraft's name. Unknown ones stay nil.
 
   Labels come from the kind's edit schema (`ConfigKindSchema`); kinds without one fall back to the
-  labels their editors already use: a profile's fields from `Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`
+  labels their editors already use: a profile's fields from `Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema`
   (`frame_parameters.frame_size` is "TM frame length", bytes), an override's from the profile
   field it overrides, and a spacecraft's from a small map. A label may carry `format`
   (`"version"`: show 4 as "v4").
   """
 
-  alias Cadence.Management.Configuration
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
+  alias Cadence.Fleet.ChangeSets
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Reads.ConfigKindSchema
 
   @spacecraft_keyed ~w(spacecraft_override spacecraft_routes)
@@ -205,7 +205,7 @@ defmodule Cadence.Reads.ConfigLabels do
 
   defp load_names(organization_id, mission_id, kind, ids, items) do
     loaded =
-      case Configuration.fetch_kind(kind) do
+      case ChangeSets.fetch_kind(kind) do
         {:ok, module} -> module.load(organization_id, mission_id, ids)
         _unknown -> %{}
       end
@@ -244,7 +244,7 @@ defmodule Cadence.Reads.ConfigLabels do
   end
 
   defp kind_module(kind) do
-    case Configuration.fetch_kind(kind) do
+    case ChangeSets.fetch_kind(kind) do
       {:ok, module} -> module
       _unknown -> nil
     end

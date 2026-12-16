@@ -15,7 +15,7 @@ defmodule Cadence.Management.PlanningPolicies.PlanningGrantDecisions do
     GrantOperations
   }
 
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Management.PlanningPolicies.GrantSeparation
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
