@@ -1,0 +1,3 @@
+# The pass contribution behaviour is Contacts' port (config :cadence_contacts, :pass_contributions):
+# the checker's inversion rule wants the reader's own behaviour, so it leaves the contributions package.
+Cadence.Contribution.PassContribution -> Cadence.Contacts.PassContributions.Contracts.PassContribution @ cadence_contacts

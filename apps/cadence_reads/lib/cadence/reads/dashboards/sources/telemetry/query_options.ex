@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.QueryOptions do
   alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{ResolveWarning, TelemetryActions}
 
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Schedule
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Target}
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext
 

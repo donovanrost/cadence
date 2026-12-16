@@ -13,28 +13,28 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
 
   # {app, key} => the value a dev or prod node must have.
   @registrations [
-    {{:cadence_control, :booking_outcome_listeners},
+    {{:cadence_contacts, :booking_outcome_listeners},
      [
-       Cadence.Control.Execution.LostBookingContacts,
+       Cadence.Contacts.Execution.LostBookingContacts,
        Cadence.Control.ContactPlanning.BookingOutcomeListener
      ]},
-    {{:cadence_control, :contact_reconciler}, Cadence.Control.Execution},
+    {{:cadence_contacts, :contact_reconciler}, Cadence.Contacts.Execution},
     {{:cadence_ground_network, :grant_revocation_listener},
-     Cadence.Control.Bookings.ProviderGrants},
-    {{:cadence_ground_network, :reservation_listener}, Cadence.Control.Bookings.ProviderEvents},
+     Cadence.Contacts.Bookings.ProviderGrants},
+    {{:cadence_ground_network, :reservation_listener}, Cadence.Contacts.Bookings.ProviderEvents},
     {{:cadence_ground_network, :archive_listener},
-     Cadence.Control.Execution.ProviderArchiveReservations},
+     Cadence.Contacts.Execution.ProviderArchiveReservations},
     {{:cadence_fleet, :mission_processes},
      [
        Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
-       Cadence.Control.Schedule.MissionProcess
+       Cadence.Contacts.Schedule.MissionProcess
      ]},
     {{:cadence_data_connections, :questdb_schema}, Cadence.Control.TelemetryProbes.QuestDBSchema},
     {{:cadence_models, :withdrawn_decisions}, Cadence.Fleet.ModelPromotion.WithdrawnPins},
     {{:cadence_attention, :attention_directory}, Cadence.Reads.FleetStatus.Members},
     {{:cadence_data_connections, :switch_guard}, Cadence.Control.PlatformBindings},
     {{:cadence_mission_runtime, :uplink_session_policy},
-     Cadence.Control.UplinkQualification.Session},
+     Cadence.Contacts.UplinkQualification.Session},
     {{:cadence_mission_runtime, :runtime_plugins},
      [
        Cadence.MissionRuntime.Capabilities.BuiltIns,
@@ -53,7 +53,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      [
        Cadence.GroundNetwork.Comms.ActivationParticipant,
        Cadence.Fleet.ChangeSets.FleetParticipant,
-       Cadence.Control.Execution.ActivationParticipant,
+       Cadence.Contacts.Execution.ActivationParticipant,
        Cadence.Control.Commanding.ActivationParticipant,
        Cadence.Control.Monitoring.ActivationParticipant
      ]},
@@ -62,7 +62,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      [Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener]},
     {{:cadence_fleet, :application_definitions}, [Cadence.Management.TelemetryDecom]},
     {{:cadence_fleet, :application_input_sources}, [Cadence.Management.PacketBindingInputs]},
-    {{:cadence_reads, :pass_contributions},
+    {{:cadence_contacts, :pass_contributions},
      [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]},
     {{:cadence_fleet, :application_status_providers},
      %{"cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status}}

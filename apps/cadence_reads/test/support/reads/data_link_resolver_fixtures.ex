@@ -1,5 +1,5 @@
 defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Schedule
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Reads.Telemetry, as: TelemetryReads
@@ -17,7 +17,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.Path

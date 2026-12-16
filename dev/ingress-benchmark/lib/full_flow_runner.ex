@@ -4,9 +4,9 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Control.Schedule.Runtime, as: ContactsRuntime
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Schedule.Runtime, as: ContactsRuntime
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
@@ -248,8 +248,8 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
 
     Application.put_env(:cadence_platform, Repo, repo_config)
     Application.put_env(:cadence_platform, :start_background_jobs, false)
-    Application.put_env(:cadence_control, :contact_scheduler, enabled: false)
-    Application.put_env(:cadence_control, :provider_reservation_reconciler, enabled: false)
+    Application.put_env(:cadence_contacts, :contact_scheduler, enabled: false)
+    Application.put_env(:cadence_contacts, :provider_reservation_reconciler, enabled: false)
     Application.put_env(:cadence_control, :command_dispatcher, enabled: false)
     Application.put_env(:cadence_control, :command_verifier_scheduler, enabled: false)
     Application.put_env(:cadence_data_connections, :data_source_probe_scheduler, enabled?: false)

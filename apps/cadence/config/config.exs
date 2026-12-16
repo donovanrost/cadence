@@ -12,6 +12,7 @@ import_config "../../cadence_models/config/layer.exs"
 import_config "../../cadence_fleet/config/layer.exs"
 import_config "../../cadence_data_connections/config/layer.exs"
 import_config "../../cadence_ground_network/config/layer.exs"
+import_config "../../cadence_contacts/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -38,7 +39,7 @@ config :cadence_mission_runtime, :runtime_plugins, [
 # Control owns it.
 config :cadence_mission_runtime,
        :uplink_session_policy,
-       Cadence.Control.UplinkQualification.Session
+       Cadence.Contacts.UplinkQualification.Session
 
 # The module that answers the runtime activity dashboard's command outcome columns
 # (Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes). Commanding implements it; a deployment without
@@ -57,7 +58,7 @@ config :cadence_fleet, :generation_observers, [Cadence.Control.Alarms.Generation
 # fails when the line is missing in dev or prod.
 config :cadence_fleet, :mission_processes, [
   Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
-  Cadence.Control.Schedule.MissionProcess
+  Cadence.Contacts.Schedule.MissionProcess
 ]
 
 # The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
@@ -90,7 +91,7 @@ config :cadence_platform,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
-    Cadence.Control.Schedule.Contracts.OperationalEvents,
+    Cadence.Contacts.Schedule.Contracts.OperationalEvents,
     Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
     Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,
@@ -103,24 +104,24 @@ config :cadence_platform,
 # implement its behaviour. Platform's directory names spacecraft until the fleet directory (S6).
 config :cadence_attention,
   attention_sources: [
-    Cadence.Reads.PassResolutionAttention,
+    Cadence.Contacts.PassResolutionAttention,
     Cadence.Reads.UplinkBlockedAttention,
-    Cadence.Reads.PassReleaseAttention,
-    Cadence.Reads.ContactSettlementAttention,
-    Cadence.Reads.ContactStartAttention,
-    Cadence.Reads.MissionRuntimeAttention,
+    Cadence.Contacts.PassReleaseAttention,
+    Cadence.Contacts.ContactSettlementAttention,
+    Cadence.Contacts.ContactStartAttention,
+    Cadence.Contacts.MissionRuntimeAttention,
     Cadence.Fleet.ActivationApplyAttention,
-    Cadence.Reads.ProviderChangeAttention,
-    Cadence.Reads.IngressBackpressureAttention,
-    Cadence.Reads.ArchiveQuarantineAttention,
-    Cadence.Reads.JobOutcomeUnknownAttention,
-    Cadence.Reads.ListenerRefusalAttention,
+    Cadence.Contacts.ProviderChangeAttention,
+    Cadence.Contacts.IngressBackpressureAttention,
+    Cadence.Contacts.ArchiveQuarantineAttention,
+    Cadence.Contacts.JobOutcomeUnknownAttention,
+    Cadence.Contacts.ListenerRefusalAttention,
     Cadence.Reads.ExpiredGroupAttention,
     Cadence.Reads.PlanCoverageAttention,
-    Cadence.Reads.ScidMismatchAttention,
+    Cadence.Contacts.ScidMismatchAttention,
     Cadence.Fleet.WithdrawnApprovalAttention,
     Cadence.GroundNetwork.ProviderEphemerisAttention,
-    Cadence.Reads.ProviderArchiveAttention,
+    Cadence.Contacts.ProviderArchiveAttention,
     Cadence.Reads.RelayRefusalAttention,
     Cadence.Reads.AlarmEpisodes.QueueSource,
     Cadence.Reads.FleetStatus.QueueSource,
@@ -128,39 +129,39 @@ config :cadence_attention,
     Cadence.Reads.Commands.QueueSource,
     Cadence.Reads.Readiness.QueueSource,
     Cadence.Fleet.ChangeSetViewer.QueueSource,
-    Cadence.Reads.ContactStations.QueueSource
+    Cadence.Contacts.ContactStations.QueueSource
   ],
   attention_actors: [
-    Cadence.Control.Settlement.AttentionActions,
-    Cadence.Control.Execution.RuntimeAttentionActions,
+    Cadence.Contacts.Settlement.AttentionActions,
+    Cadence.Contacts.Execution.RuntimeAttentionActions,
     Cadence.Control.CommandGroups.AttentionActions
   ],
   attention_directory: Cadence.Reads.FleetStatus.Members
 
-# Who hears a provider booking's late outcome (Cadence.Control.Bookings.Contracts.BookingOutcomeListener),
+# Who hears a provider booking's late outcome (Cadence.Contacts.Bookings.Contracts.BookingOutcomeListener),
 # in this order: Execution cancels the lost booking's contact, then Contact planning moves the plan
 # item an uncertain or lost booking belongs to. Bookings names no listener; without this line a lost
 # booking leaves its contact open and never reaches its plan. The contact scheduler's reconciler
-# (Cadence.Control.Schedule.Contracts.Reconciler) is Execution; the scheduler fails loudly without it.
-config :cadence_control,
+# (Cadence.Contacts.Schedule.Contracts.Reconciler) is Execution; the scheduler fails loudly without it.
+config :cadence_contacts,
   booking_outcome_listeners: [
-    Cadence.Control.Execution.LostBookingContacts,
+    Cadence.Contacts.Execution.LostBookingContacts,
     Cadence.Control.ContactPlanning.BookingOutcomeListener
   ],
-  contact_reconciler: Cadence.Control.Execution
+  contact_reconciler: Cadence.Contacts.Execution
 
 # Ground network's three listener ports (grant revocation, provider events, mission provider
 # archive) are implemented by Contacts, which owns the reservations they touch; the calls fail
 # loudly when one is missing.
 config :cadence_ground_network,
-  grant_revocation_listener: Cadence.Control.Bookings.ProviderGrants,
-  reservation_listener: Cadence.Control.Bookings.ProviderEvents,
-  archive_listener: Cadence.Control.Execution.ProviderArchiveReservations
+  grant_revocation_listener: Cadence.Contacts.Bookings.ProviderGrants,
+  reservation_listener: Cadence.Contacts.Bookings.ProviderEvents,
+  archive_listener: Cadence.Contacts.Execution.ProviderArchiveReservations
 
-# What other areas add to a pass (Cadence.Contribution.PassContribution), in order: Commanding's uplink
+# What other areas add to a pass (Cadence.Contacts.PassContributions.Contracts.PassContribution), in order: Commanding's uplink
 # readiness and queued commands, then Contact planning's plan and requirement names. Contacts' pass
 # read names neither; a deployment without one leaves it out and the fields are absent.
-config :cadence_reads,
+config :cadence_contacts,
   pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
 
 # The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant),
@@ -171,7 +172,7 @@ config :cadence_fleet,
   activation_participants: [
     Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant,
-    Cadence.Control.Execution.ActivationParticipant,
+    Cadence.Contacts.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,
     Cadence.Control.Monitoring.ActivationParticipant
   ]

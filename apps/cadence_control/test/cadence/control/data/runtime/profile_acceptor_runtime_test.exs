@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.MissionRuntime.Engine.ProfileAcceptorRuntimeTest do
   @moduledoc """
   DECISIONS #87 (A), through real contacts: two overlapping passes for two spacecraft on ONE
@@ -8,15 +9,15 @@ defmodule Cadence.MissionRuntime.Engine.ProfileAcceptorRuntimeTest do
 
   import Cadence.SharedListenerFixtures
 
-  alias Cadence.Control.Execution
+  alias Cadence.Contacts.Execution
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.ProfileAcceptor
   alias Cadence.MissionRuntime.ProcessNamespace
   alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
 
   setup do
-    settlement = Application.get_env(:cadence_control, :contact_settlement)
-    Application.put_env(:cadence_control, :contact_settlement, deadline_ms: 2_000)
+    settlement = Application.get_env(:cadence_contacts, :contact_settlement)
+    Application.put_env(:cadence_contacts, :contact_settlement, deadline_ms: 2_000)
     on_exit(fn -> restore(:contact_settlement, settlement) end)
 
     ctx = fixture!()

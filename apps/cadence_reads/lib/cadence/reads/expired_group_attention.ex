@@ -15,9 +15,9 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
 
   alias Cadence.Attention.Issues.Contracts.Action
   alias Cadence.Attention.Issues.Contracts.Query
+  alias Cadence.Contacts.AttentionIssue
   alias Cadence.Control.CommandGroups, as: ControlCommandGroups
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.AttentionIssue
 
   @source "expired_group"
 

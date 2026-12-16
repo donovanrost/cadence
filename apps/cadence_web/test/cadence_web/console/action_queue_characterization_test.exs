@@ -12,10 +12,10 @@ defmodule CadenceWeb.Console.ActionQueueCharacterizationTest do
 
   import Ecto.Query, only: [from: 2]
 
+  alias Cadence.Contacts.Bookings.BookingResolutions.Row, as: BookingRow
+  alias Cadence.Contacts.Bookings.ProviderReservations
+  alias Cadence.Contacts.Settlement.PassResults.Row, as: PassResult
   alias Cadence.Control.Alarms
-  alias Cadence.Control.Bookings.BookingResolutions.Row, as: BookingRow
-  alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Control.Settlement.PassResults.Row, as: PassResult
   alias Cadence.Data.Alarms.{EpisodeRow, Episodes}
   alias Cadence.Fleet.ChangeSets.{ChangeRow, ChangeSetRow}
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint

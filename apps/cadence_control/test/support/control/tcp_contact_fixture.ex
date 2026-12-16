@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.TestSupport.TCPContactFixture do
   @moduledoc """
   A live TCP downlink contact for end-to-end ingest tests: one spacecraft, an HK packet (APID 42,
@@ -10,9 +11,9 @@ defmodule Cadence.TestSupport.TCPContactFixture do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint

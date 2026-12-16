@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.PassReservationController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.PassReservation
+  alias Cadence.Contacts.PassReservation
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def show(conn, %{"id" => id} = params) do

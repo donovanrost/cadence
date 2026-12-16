@@ -3,14 +3,14 @@ defmodule CadenceWeb.Console.SpacecraftUplinkAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.{CommandAuthoringFixtures, CommandGroupFixtures, ExactCommandAuthoringFixtures}
-  alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
+  alias Cadence.Contacts.Schedule.ContactStore.ScheduledContactRow
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
 
   alias Cadence.Control.Commanding.{CommandQueueEntryRow, CommandReleaseAttemptRow}
   alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
+  alias Cadence.Contacts.UplinkReadiness
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.UplinkReadiness
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

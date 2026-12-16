@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.PassUplink do
   @moduledoc """
   Uplink readiness for the console (ux U33, DECISIONS #58), from domain's live readiness view
-  (`Cadence.Control.UplinkReadiness`, refreshed every 15 s):
+  (`Cadence.Contacts.UplinkReadiness`, refreshed every 15 s):
 
     * on pass rows: `uplink_readiness` `%{state, reason, since, command_groups_queued}`, or
       `nil` when the pass has no live uplink session (future, downlink-only, not booked);
@@ -13,11 +13,12 @@ defmodule Cadence.Reads.PassUplink do
   the groups it holds back; none listed means none queued) and `nil` otherwise.
   """
 
-  alias Cadence.Control.Bookings
-  alias Cadence.Control.UplinkReadiness
+  alias Cadence.Contacts.Bookings
+  alias Cadence.Contacts.Passes
+  alias Cadence.Contacts.UplinkReadiness
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
-  alias Cadence.Reads.{CommandGroups, Passes, UplinkContacts}
+  alias Cadence.Reads.{CommandGroups, UplinkContacts}
   alias Cadence.Reads.GroupPasses
   alias Cadence.Reads.UplinkPasses
 

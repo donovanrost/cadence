@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.ActionQueueController do
   use CadenceWeb, :controller
 
   alias Cadence.Attention.Issues
-  alias Cadence.Reads.AttentionObject
+  alias Cadence.Contacts.AttentionObject
   alias CadenceWeb.Console.{ActionQueueJSON, Problem}
 
   def show(conn, _params) do

@@ -18,17 +18,17 @@ defmodule Cadence.Control.CommandGroups.GroupRelease do
   when the first member stops.
   """
 
+  alias Cadence.Contacts.Schedule
   alias Cadence.Control.Commanding.Release
-  alias Cadence.Control.Schedule
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.Commanding.{Cancellation, ReleaseTargetGuard, ReleaseTargetSelection}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.ScopedReadUpdates
 

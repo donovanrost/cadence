@@ -11,13 +11,13 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
 
-  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.LinkAssignment
 
   alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Reads.Dashboards.{DashboardAction, DataLinkInspector}
 
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Schedule
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.GroundNetwork.Comms

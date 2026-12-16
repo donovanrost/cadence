@@ -1,4 +1,5 @@
-defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
+# planes:home reads
+defmodule Cadence.Contacts.Settlement.ListenerRefusalsTest do
   @moduledoc """
   ux U50 `listener_refusal`, through real contacts on one shared listener (#87): a connection
   no pass expects raises one item per open pass on the listener; the pass's own connection
@@ -9,15 +10,15 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
 
   import Cadence.SharedListenerFixtures
 
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule.Runtime, as: ContactsRuntime
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule.Runtime, as: ContactsRuntime
   alias Cadence.MissionRuntime.Engine
 
-  alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Control.Settlement.{ContactSettlement, ListenerRefusals}
+  alias Cadence.Contacts.ListenerRefusalAttention
+  alias Cadence.Contacts.Schedule.ContactStore
+  alias Cadence.Contacts.Settlement.{ContactSettlement, ListenerRefusals}
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.ProviderProfile
   alias Cadence.GroundNetwork.LinkProfiles.ProfileStore
-  alias Cadence.Reads.ListenerRefusalAttention
 
   alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
 

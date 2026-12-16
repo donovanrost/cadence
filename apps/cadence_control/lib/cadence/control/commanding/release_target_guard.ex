@@ -16,7 +16,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   refused too (`spacecraft_archived`, L22): nothing is sent to a spacecraft nobody lists.
   """
 
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.Comms
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}

@@ -1,12 +1,13 @@
+# planes:home reads
 defmodule Cadence.GroundNetwork.GroundStations.PassReviewStationsTest do
   @moduledoc "Station identity in pass review resolves by id, code or provider ref (as /passes)."
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Control.Settlement.PassResults.Row
+  alias Cadence.Contacts.PassReview
+  alias Cadence.Contacts.Settlement.PassResults.Row
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.GroundNetwork.GroundStations.GroundStationStore
-  alias Cadence.Reads.PassReview
 
   setup do
     c = CommandReviewFixtures.scope!()

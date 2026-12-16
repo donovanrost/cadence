@@ -1,15 +1,15 @@
 defmodule CadenceWeb.Console.StationAvailabilityController do
   @moduledoc """
   Ground-station availability (scheduling S7, DECISIONS #39/#44) over
-  `Cadence.GroundNetwork.GroundStations.StationAvailability` and `Cadence.Reads.StationImpact`.
+  `Cadence.GroundNetwork.GroundStations.StationAvailability` and `Cadence.Contacts.StationImpact`.
   Contract: docs/apogee/api/contacts.md. Operators are the session user.
   """
 
   use CadenceWeb, :controller
 
+  alias Cadence.Contacts.StationImpact
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.StationWindowActors
-  alias Cadence.Reads.StationImpact
   alias CadenceWeb.Console.{Problem, StationAvailabilityJSON, WindowParams}
 
   @kinds ~w(outage maintenance degraded)

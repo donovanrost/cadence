@@ -3,8 +3,8 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
 
   import Ecto.Query
 
+  alias Cadence.Contacts.Schedule
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Schedule
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Jobs
@@ -12,10 +12,10 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   alias Cadence.TestSupport.LayerJobRunner
   alias Cadence.TestSupport.MissionModelBuilders
 
+  alias Cadence.Contacts.Schedule.ContactStore
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Commanding.ContactFactConsumer
   alias Cadence.Control.Commanding.{Dispatcher, DispatchSupervisor, ProcessNamespace}
-  alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}

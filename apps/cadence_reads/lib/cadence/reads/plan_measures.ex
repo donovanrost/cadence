@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PlanMeasures do
     offer) among passes not yet sent to the provider, overall and per provider.
   """
 
-  alias Cadence.Control.Bookings
+  alias Cadence.Contacts.Bookings
   alias Cadence.Management.ContactPlanning.Contracts.ContactGaps
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
 

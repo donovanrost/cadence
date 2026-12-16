@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.Fleet.Applications.SpacecraftConfigurationBasesTest do
   @moduledoc """
   A fleet's application bases, batched (`ApplicationInputs.bases/2`), are the per-spacecraft ones

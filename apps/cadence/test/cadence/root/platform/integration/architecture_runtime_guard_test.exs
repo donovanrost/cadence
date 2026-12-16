@@ -7,7 +7,7 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
   @runtime_owners [
     %{
       name: "contact scheduler",
-      path: "lib/cadence/control/schedule/scheduler.ex",
+      path: "lib/cadence/contacts/schedule/scheduler.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "await_settled",
@@ -118,10 +118,12 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
   end
 
   test "application defaults configure slow safety scans, not primary polling loops" do
-    # The Platform app owns `background_jobs`, the Control app the schedulers and the dispatcher.
+    # The Platform app owns `background_jobs`, the Contacts app the contact scheduler and the Control
+    # app the dispatcher.
     config =
       read_app_file!("config/config.exs") <>
         File.read!(Path.expand("../../../../../../cadence_platform/config/config.exs", __DIR__)) <>
+        File.read!(Path.expand("../../../../../../cadence_contacts/config/layer.exs", __DIR__)) <>
         File.read!(Path.expand("../../../../../../cadence_control/config/layer.exs", __DIR__))
 
     for config_key <- @config_guarded_keys do
@@ -133,13 +135,13 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     refute config =~ ~r/(^|[^A-Za-z0-9_])poll_interval_ms:/m
   end
 
-  # A file of this app, or, when it is not here, of the Platform or Control app (their own projects).
+  # A file of this app, or, when it is not here, of the Platform, Contacts or Control app (their own projects).
   defp read_app_file!(relative_path) do
     apps = Path.expand("../../../../../..", __DIR__)
 
     path =
       Enum.find_value(
-        ["cadence", "cadence_platform", "cadence_control", "cadence_fleet"],
+        ["cadence", "cadence_platform", "cadence_contacts", "cadence_control", "cadence_fleet"],
         fn app ->
           candidate = Path.expand(Path.join([apps, app, relative_path]))
           if File.regular?(candidate), do: candidate

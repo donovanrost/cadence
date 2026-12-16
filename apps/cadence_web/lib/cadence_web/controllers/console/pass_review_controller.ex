@@ -1,12 +1,12 @@
 defmodule CadenceWeb.Console.PassReviewController do
   @moduledoc """
   K3 "Close the books" (scheduling S9, DECISIONS #47/#48) over
-  `Cadence.Reads.PassReview`. Contract: docs/apogee/api/contacts.md.
+  `Cadence.Contacts.PassReview`. Contract: docs/apogee/api/contacts.md.
   """
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.PassReview
+  alias Cadence.Contacts.PassReview
   alias CadenceWeb.Console.{Problem, WindowParams}
 
   @spans %{"day" => 1, "week" => 7, "month" => 30}

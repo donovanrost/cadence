@@ -4,8 +4,8 @@ defmodule Cadence.GroupReleaseFixtures do
   uplink path and gateway), and armed command groups on it (U46 group release).
   """
 
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Contracts.Artifact
@@ -15,9 +15,9 @@ defmodule Cadence.GroupReleaseFixtures do
 
   alias Cadence.Boundary.Ids
   alias Cadence.CommandMemberFixtures
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}

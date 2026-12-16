@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.MissionRuntime.Engine.ContactRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
@@ -5,8 +6,8 @@ defmodule Cadence.MissionRuntime.Engine.ContactRuntimeTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
 
   alias Cadence.MissionRuntime.Engine.Contracts.{
     CombinedDownlinkRecord,

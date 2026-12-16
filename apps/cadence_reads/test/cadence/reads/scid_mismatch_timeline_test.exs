@@ -5,8 +5,8 @@ defmodule Cadence.Reads.ScidMismatchTimelineTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Control.Settlement.ScidMismatch
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Settlement.ScidMismatch
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Reads.EventLog

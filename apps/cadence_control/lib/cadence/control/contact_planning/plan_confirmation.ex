@@ -6,7 +6,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
   say which passes wait on which provider instead of guessing from reservation states.
   """
 
-  alias Cadence.Control.Bookings
+  alias Cadence.Contacts.Bookings
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Management.ApprovedPlans

@@ -26,11 +26,11 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
   alias Cadence.Attention.Issues.Contracts.Query
+  alias Cadence.Contacts.AttentionIssue
   alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.ReadMemo
-  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.{ContactPlanDays, PlanApproval}
 
   @source "plan_coverage"

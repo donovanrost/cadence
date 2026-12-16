@@ -2,8 +2,8 @@ defmodule Cadence.Control.Commanding.ReleaseTargetContactTest do
   @moduledoc "#38: a contact counts for a target only when every endpoint it serves is the target's."
   use ExUnit.Case, async: true
 
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Commanding.ReleaseTargetGuard
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
 
   defp contact(refs),
     do: %RealizedContact{realized_contact_id: "rc-1", source_endpoint_refs: refs}

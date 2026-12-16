@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.Integration.Configuration.CatalogGenerationMonitoringTest do
   @moduledoc """
   2026-11-12 (director, api-ops): a catalog-path generation re-admitted from the store still

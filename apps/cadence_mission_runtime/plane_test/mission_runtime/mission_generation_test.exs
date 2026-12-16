@@ -35,7 +35,7 @@ defmodule Cadence.MissionRuntime.Engine.MissionGenerationTest do
 
     refute Enum.any?(Supervisor.which_children(mission_runtime), fn
              {_id, _pid, _type, modules} ->
-               Module.concat(["Cadence", "Control", "Schedule", "Scheduler"]) in modules
+               Module.concat(["Cadence", "Contacts", "Schedule", "Scheduler"]) in modules
            end)
 
     NotRunning.assert_not_running([

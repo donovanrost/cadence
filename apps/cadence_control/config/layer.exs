@@ -7,8 +7,6 @@ import Config
 # The Control layer's durable job handlers, by job type (Cadence.Platform.Jobs.Handler). The root
 # merges every layer's map in dependency order (Cadence.RootComposition.job_handlers/0).
 config :cadence_control, :job_handlers, %{
-  contact_schedule_operation:
-    {Cadence.Control.Bookings.ScheduleOperations, :execute_enqueued_run},
   replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run}
 }
 
@@ -22,13 +20,6 @@ config :cadence_data_connections, :switch_guard, Cadence.Control.PlatformBinding
 config :cadence_data_connections, :questdb_schema, Cadence.Control.TelemetryProbes.QuestDBSchema
 
 config :cadence_control,
-  contact_scheduler: [enabled: true, safety_poll_interval_ms: 60_000],
-  contact_scheduler_global_safety: [enabled: false, safety_poll_interval_ms: 300_000],
-  provider_reservation_reconciler: [
-    enabled: true,
-    safety_poll_interval_ms: 5_000,
-    max_concurrency: 4
-  ],
   command_dispatcher: [
     enabled: true,
     safety_poll_interval_ms: 60_000,
@@ -37,4 +28,4 @@ config :cadence_control,
   command_verifier_scheduler: [enabled: true, safety_poll_interval_ms: 60_000]
 
 # No prod.exs: production values are runtime config (the web project's runtime.exs).
-if config_env() in [:dev, :test], do: import_config("#{config_env()}.exs")
+if config_env() == :test, do: import_config("test.exs")

@@ -6,9 +6,10 @@ defmodule Cadence.Reads.EventLog.DensityCounts do
   (applied configuration revisions, off-plan bookings) are read as entries, as on the page.
   """
 
+  alias Cadence.Contacts.OffPlanBookingEvents
   alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Fleet.ConfigRevisionEvents
-  alias Cadence.Reads.{EventDensity, EventLog, OffPlanBookingEvents}
+  alias Cadence.Reads.{EventDensity, EventLog}
   alias Cadence.Reads.EventLog.RawKinds
 
   @spec density(binary(), binary(), map()) :: map()

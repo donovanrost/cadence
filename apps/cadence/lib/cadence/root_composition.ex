@@ -6,8 +6,8 @@ defmodule Cadence.RootComposition do
   Each area owns its own composition value and its supervisor takes only that value:
   `platform` (`Cadence.Platform.Composition`), `mission_runtime` (`Cadence.MissionRuntime.Composition`),
   `fleet` (`Cadence.Fleet.Composition`), `data_connections` (`Cadence.DataConnections.Composition`),
-  `ground_network` (`Cadence.GroundNetwork.Composition`), `contacts` and `commanding` (each
-  `Cadence.Control.<Area>Supervisor.Composition`) and `workspace` (`Cadence.Reads.Composition`).
+  `ground_network` (`Cadence.GroundNetwork.Composition`), `contacts` (`Cadence.Contacts.Composition`),
+  `commanding` (`Cadence.Control.CommandingSupervisor.Composition`) and `workspace` (`Cadence.Reads.Composition`).
   This module builds them in dependency order and passes what an area needs from the ones below:
   the event bus from Platform to all, the runtime's process namespace (and, to Contacts, its
   uplink session policy) from Mission runtime to Fleet and Contacts, Fleet's process namespace to
@@ -20,10 +20,11 @@ defmodule Cadence.RootComposition do
   addresses or storage paths.
   """
 
+  alias Cadence.Contacts.Application, as: ContactsApplication
+  alias Cadence.Contacts.Composition, as: ContactsComposition
+  alias Cadence.Contacts.Supervisor, as: ContactsSupervisor
   alias Cadence.Control.CommandingSupervisor
   alias Cadence.Control.CommandingSupervisor.Composition, as: CommandingComposition
-  alias Cadence.Control.ContactsSupervisor
-  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.DataConnections.Composition, as: DataConnectionsComposition
   alias Cadence.DataConnections.Supervisor, as: DataConnectionsSupervisor
@@ -46,6 +47,7 @@ defmodule Cadence.RootComposition do
     :cadence_models,
     :cadence_data_connections,
     :cadence_ground_network,
+    :cadence_contacts,
     :cadence_data,
     :cadence_control,
     :cadence_reads
@@ -109,7 +111,8 @@ defmodule Cadence.RootComposition do
   @doc """
   What drain stops, in order: `{supervisor, child id}` pairs for `Supervisor.terminate_child/2`.
   Mission recovery stops first (it only starts missions; the root application's supervisor runs it),
-  then each area's supervisor in reverse start order: Commanding, Contacts, Ground network
+  then each area's supervisor in reverse start order: Commanding, Contacts (the area's whole
+  supervisor, under the application's), Ground network
   (the provider event ingestion, under the area's supervisor), Data connections (the probe
   scheduler, under the area's supervisor), then Fleet's mission supervisor. Reads and Platform are not
   drained, and the mission runtime drains after them (`Cadence.MissionRuntime.Engine.drain/1`).
@@ -121,7 +124,7 @@ defmodule Cadence.RootComposition do
     [
       {@root_supervisor, Recovery},
       {root, CommandingSupervisor},
-      {root, ContactsSupervisor},
+      {ContactsApplication.supervisor_name(), ContactsSupervisor},
       {GroundNetworkSupervisor.name(), GroundNetworkSupervisor.ingestion_supervisor_id()},
       {DataConnectionsSupervisor.name(), DataConnectionsSupervisor.probe_scheduler_id()},
       {FleetSupervisor.name(), FleetSupervisor.mission_supervisor_id()}

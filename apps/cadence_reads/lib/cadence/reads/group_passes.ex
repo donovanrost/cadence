@@ -8,7 +8,7 @@ defmodule Cadence.Reads.GroupPasses do
   `readiness`. Groups are keyed by their first target; `targets` lists every target.
   """
 
-  alias Cadence.Control.UplinkReadiness
+  alias Cadence.Contacts.UplinkReadiness
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Reads.CommandGroups.Waiting
   alias Cadence.Reads.UplinkPasses

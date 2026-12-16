@@ -111,7 +111,7 @@ Here's the flow:
 1. **Basis.** When the provider connects, the TCP adapter registers the session. Its basis now
    includes the connection's **peer address**. The session's `basis_sha256` changes with every
    incarnation, so it serves as a fresh challenge.
-2. **Driver.** `Cadence.Control.UplinkQualification`, a composition-level process, finds blocked
+2. **Driver.** `Cadence.Contacts.UplinkQualification`, a composition-level process, finds blocked
    provider-managed uplink sessions. For each one it calls the provider:
 
    `POST /provider/v1/contacts/:id/uplink-attestation {challenge, purpose: fencing | protocol}`
@@ -123,7 +123,7 @@ Here's the flow:
    `farm` is its FARM state, which `protocol` attestations report.
 3. **Recovery.** The driver runs `begin_recovery` (fencing) and then `complete_recovery`
    (protocol), and re-qualifies before the 5-minute evidence window ends.
-4. **Policy.** `Cadence.Control.UplinkQualification.Session` is the configured
+4. **Policy.** `Cadence.Contacts.UplinkQualification.Session` is the configured
    `SessionQualification`. It accepts only when all of these hold:
    - the signature verifies under the credential of the provider that booked the session's
      contact;

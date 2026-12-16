@@ -42,7 +42,7 @@ end
 if config_env() == :prod do
   case System.get_env("CADENCE_OPPORTUNITY_CAPABILITY_SECRET") do
     secret when is_binary(secret) and byte_size(secret) >= 32 ->
-      config :cadence_control, :opportunity_capability_secret, secret
+      config :cadence_contacts, :opportunity_capability_secret, secret
 
     _missing_or_short ->
       raise "CADENCE_OPPORTUNITY_CAPABILITY_SECRET must be set to at least 32 bytes in production"

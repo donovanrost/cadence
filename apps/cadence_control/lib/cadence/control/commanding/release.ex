@@ -7,10 +7,10 @@ defmodule Cadence.Control.Commanding.Release do
 
   require Logger
 
+  alias Cadence.Contacts.Execution
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.Groups.Halt
   alias Cadence.Control.Commanding.Groups.Timeline
-  alias Cadence.Control.Execution
   alias Ecto.Multi
 
   alias Cadence.Control.Commanding.{
@@ -43,7 +43,7 @@ defmodule Cadence.Control.Commanding.Release do
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.ModelPromotion
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
   alias Cadence.Models.MissionModels

@@ -35,7 +35,7 @@ config :cadence_management,
   # the order Settings lists them: governance, pass review, then the unlisted configuration section.
   settings_sections: [
     Cadence.Fleet.ActivationPolicy.SettingsSections,
-    Cadence.Management.PassReviewSettings.SettingsSections,
+    Cadence.Contacts.PassReviewSettings.SettingsSections,
     Cadence.Fleet.ConfigurationSettings.SettingsSections
   ]
 

@@ -11,7 +11,7 @@ defmodule Cadence.Control.Commanding.ReleaseArtifacts do
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
 
   @type release_context :: %{

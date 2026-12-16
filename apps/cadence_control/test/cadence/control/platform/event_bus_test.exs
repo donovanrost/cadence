@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.Platform.EventBusTest do
   use ExUnit.Case, async: false
   use GenServer
@@ -10,7 +11,7 @@ defmodule Cadence.Platform.EventBusTest do
   @fact_facades [
     {Cadence.Fleet.ActivationGenerations.Contracts.Facts, {:cadence, :activations, :facts}},
     {Cadence.Models.Catalog.Contracts.Facts, {:cadence, :catalog, :facts}},
-    {Cadence.Control.Schedule.Contracts.Facts, {:cadence, :contacts, :facts}},
+    {Cadence.Contacts.Schedule.Contracts.Facts, {:cadence, :contacts, :facts}},
     {Cadence.DataConnections.DataSources.Contracts.Facts, {:cadence, :data_sources, :facts}},
     {Cadence.Data.Limits.Contracts.Facts, {:cadence, :limits, :facts}},
     {Cadence.MissionRuntime.Engine.Contracts.Facts, {:cadence, :runtime, :facts}},

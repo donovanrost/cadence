@@ -1,4 +1,5 @@
-defmodule Cadence.Control.Execution.ContactStartTest do
+# planes:home reads
+defmodule Cadence.Contacts.Execution.ContactStartTest do
   @moduledoc """
   ux U45: a pass whose runtime can't start is retried while its window is open and shown on Now,
   never lost silently. P9CS night (11-14): EARENDIL-006's pass on the Santiago listen profile held
@@ -11,11 +12,14 @@ defmodule Cadence.Control.Execution.ContactStartTest do
   @moduletag :ingest_journal_matrix
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.{ContactStore, Scheduler}
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.Control.Settlement.AttentionActions
+  alias Cadence.Contacts.ContactStartAttention
+  alias Cadence.Contacts.ContactViews.ListenerOverlap
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.PassListenerOverlap
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.{ContactStore, Scheduler}
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
+  alias Cadence.Contacts.Settlement.AttentionActions
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
@@ -23,17 +27,14 @@ defmodule Cadence.Control.Execution.ContactStartTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
   alias Cadence.MissionRuntime.Engine
-  alias Cadence.Reads.Contacts.ListenerOverlap
-  alias Cadence.Reads.ContactStartAttention
-  alias Cadence.Reads.PassListenerOverlap
   alias Cadence.Telemetry.PacketDefinition
 
   @frame_size 10
   @apid 42
 
   setup do
-    settlement = Application.get_env(:cadence_control, :contact_settlement)
-    Application.put_env(:cadence_control, :contact_settlement, deadline_ms: 2_000)
+    settlement = Application.get_env(:cadence_contacts, :contact_settlement)
+    Application.put_env(:cadence_contacts, :contact_settlement, deadline_ms: 2_000)
     on_exit(fn -> restore(:contact_settlement, settlement) end)
 
     fixture!()
@@ -408,8 +409,8 @@ defmodule Cadence.Control.Execution.ContactStartTest do
     end
   end
 
-  defp restore(key, nil), do: Application.delete_env(:cadence_control, key)
-  defp restore(key, value), do: Application.put_env(:cadence_control, key, value)
+  defp restore(key, nil), do: Application.delete_env(:cadence_contacts, key)
+  defp restore(key, value), do: Application.put_env(:cadence_contacts, key, value)
 
   # The operator's "mark as seen": control writes it, the Reads source builds the item.
   defp acknowledge_start(scope, mission, id) do

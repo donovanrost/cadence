@@ -17,8 +17,8 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
   also checks later provider answers against it and keeps the conflicts they can raise (#54).
   """
 
-  alias Cadence.Control.Bookings
-  alias Cadence.Control.Bookings.Contracts.{BookingResolution, ProviderReservation}
+  alias Cadence.Contacts.Bookings
+  alias Cadence.Contacts.Bookings.Contracts.{BookingResolution, ProviderReservation}
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Management.ContactPlanning, as: ManagementPlanning
   alias Cadence.Platform.Auth.Contracts.Scope

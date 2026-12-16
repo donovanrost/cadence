@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
 
   import Cadence.ReadyProviderFixtures
 
-  alias Cadence.Control.Bookings.ProviderReservations
+  alias Cadence.Contacts.Bookings.ProviderReservations
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.GroundNetwork.Comms.Transports

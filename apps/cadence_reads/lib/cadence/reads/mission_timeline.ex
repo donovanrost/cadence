@@ -7,11 +7,12 @@ defmodule Cadence.Reads.MissionTimeline do
   on identity collisions so richer family-specific entries remain canonical.
   """
 
+  alias Cadence.Contacts.OffPlanBookingEvents
   alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Fleet.ConfigRevisionEvents
   alias Cadence.Fleet.Directory
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Reads.{MissionEvents, OffPlanBookingEvents}
+  alias Cadence.Reads.MissionEvents
   alias Cadence.Reads.MissionEvents.Projection, as: MissionEventProjection
 
   @spec list_for_mission(binary(), binary(), keyword()) :: [Entry.t()]
@@ -25,7 +26,7 @@ defmodule Cadence.Reads.MissionTimeline do
 
   `config_revisions: true` also merges applied configuration revisions
   (`Cadence.Fleet.ConfigRevisionEvents`; mission-wide, so not with a `spacecraft_id` filter).
-  `off_plan_bookings: true` merges off-plan bookings (`Cadence.Reads.OffPlanBookingEvents`, L15).
+  `off_plan_bookings: true` merges off-plan bookings (`Cadence.Contacts.OffPlanBookingEvents`, L15).
   """
   def page_for_mission(organization_id, mission_id, opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)

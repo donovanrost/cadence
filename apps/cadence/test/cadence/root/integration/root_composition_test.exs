@@ -20,30 +20,30 @@ defmodule Cadence.Integration.RootCompositionTest do
 
   test "the composition registers Execution then Contact planning to hear a lost booking, in that order" do
     assert [
-             Cadence.Control.Execution.LostBookingContacts,
+             Cadence.Contacts.Execution.LostBookingContacts,
              Cadence.Control.ContactPlanning.BookingOutcomeListener
            ] ==
-             Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
+             Application.fetch_env!(:cadence_contacts, :booking_outcome_listeners)
   end
 
   test "the composition registers Commanding's then Contact planning's pass contributions" do
     assert [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking] ==
-             Application.fetch_env!(:cadence_reads, :pass_contributions)
+             Application.fetch_env!(:cadence_contacts, :pass_contributions)
   end
 
   test "the composition registers Execution as the contact scheduler's reconciler" do
-    assert Cadence.Control.Execution ==
-             Application.fetch_env!(:cadence_control, :contact_reconciler)
+    assert Cadence.Contacts.Execution ==
+             Application.fetch_env!(:cadence_contacts, :contact_reconciler)
   end
 
   test "the composition registers Contacts for Ground network's three ports" do
-    assert Cadence.Control.Bookings.ProviderGrants ==
+    assert Cadence.Contacts.Bookings.ProviderGrants ==
              Application.fetch_env!(:cadence_ground_network, :grant_revocation_listener)
 
-    assert Cadence.Control.Bookings.ProviderEvents ==
+    assert Cadence.Contacts.Bookings.ProviderEvents ==
              Application.fetch_env!(:cadence_ground_network, :reservation_listener)
 
-    assert Cadence.Control.Execution.ProviderArchiveReservations ==
+    assert Cadence.Contacts.Execution.ProviderArchiveReservations ==
              Application.fetch_env!(:cadence_ground_network, :archive_listener)
   end
 
@@ -55,7 +55,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert %Cadence.Fleet.Composition{} = composition.fleet
     assert %Cadence.DataConnections.Composition{} = composition.data_connections
     assert %Cadence.GroundNetwork.Composition{} = composition.ground_network
-    assert %Cadence.Control.ContactsSupervisor.Composition{} = composition.contacts
+    assert %Cadence.Contacts.Composition{} = composition.contacts
     assert %Cadence.Control.CommandingSupervisor.Composition{} = composition.commanding
     assert %Cadence.Reads.Composition{} = composition.workspace
 
@@ -74,6 +74,21 @@ defmodule Cadence.Integration.RootCompositionTest do
 
     assert composition.workspace.dashboard_runtime_composition.telemetry_storage_policy ==
              telemetry(composition).telemetry_storage_policy
+  end
+
+  test "the drain stops the whole Contacts area through the application's supervisor, between Commanding and Ground network" do
+    order = composition(:alpha) |> RootComposition.drain_order() |> Enum.map(&elem(&1, 1))
+
+    assert [
+             Cadence.Fleet.MissionControl.Recovery,
+             Cadence.Control.CommandingSupervisor,
+             Cadence.Contacts.Supervisor
+             | _ground_network_and_below
+           ] = order
+
+    assert {Cadence.Contacts.ApplicationSupervisor, Cadence.Contacts.Supervisor} in RootComposition.drain_order(
+             composition(:alpha)
+           )
   end
 
   test "each layer declares its job handlers under its own key and the root merges them" do

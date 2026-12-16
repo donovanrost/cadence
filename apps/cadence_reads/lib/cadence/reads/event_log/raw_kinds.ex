@@ -10,8 +10,9 @@ defmodule Cadence.Reads.EventLog.RawKinds do
       revisions and off-plan bookings.
   """
 
+  alias Cadence.Contacts.OffPlanBookingEvents
   alias Cadence.Fleet.ConfigRevisionEvents
-  alias Cadence.Reads.{EventDensity, EventLog, OffPlanBookingEvents}
+  alias Cadence.Reads.{EventDensity, EventLog}
   alias Cadence.Reads.EventLog.DensityCounts
 
   @max 20

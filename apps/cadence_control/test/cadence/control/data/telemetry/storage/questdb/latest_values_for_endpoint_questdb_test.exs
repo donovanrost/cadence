@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.Data.Telemetry.Storage.QuestDB.LatestValuesForEndpointTest do
   @moduledoc """
   The statement a starting partition seeds its current values with (#831), against a real QuestDB:

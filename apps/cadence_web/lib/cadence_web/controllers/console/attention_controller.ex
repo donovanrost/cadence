@@ -9,8 +9,8 @@ defmodule CadenceWeb.Console.AttentionController do
 
   alias Cadence.Attention.Issues
   alias Cadence.Attention.Issues.Contracts.Query
-  alias Cadence.Reads.AttentionIssue
-  alias Cadence.Reads.ContactSettlementAttention
+  alias Cadence.Contacts.AttentionIssue
+  alias Cadence.Contacts.ContactSettlementAttention
   alias CadenceWeb.Console.Problem
 
   @max_action_text 200

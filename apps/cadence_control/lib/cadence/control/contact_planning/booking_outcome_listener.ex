@@ -4,7 +4,7 @@ defmodule Cadence.Control.ContactPlanning.BookingOutcomeListener do
   plan's execution items and re-projected onto the plan (`ContactPlanExecutions`):
 
   This is Contact planning's listener for the booking outcomes Contacts announces
-  (`Cadence.Control.Bookings.Contracts.BookingOutcomeListener`); it is registered in the
+  (`Cadence.Contacts.Bookings.Contracts.BookingOutcomeListener`); it is registered in the
   composition, so Contacts names no plan.
 
   - `booking_settled/1`: an `uncertain` item (the provider hadn't answered when execution ended)
@@ -14,11 +14,11 @@ defmodule Cadence.Control.ContactPlanning.BookingOutcomeListener do
     with code `booking_lost` (qa #22), so repairs can re-plan the lost pass.
   """
 
-  @behaviour Cadence.Control.Bookings.Contracts.BookingOutcomeListener
+  @behaviour Cadence.Contacts.Bookings.Contracts.BookingOutcomeListener
 
   import Ecto.Query
 
-  alias Cadence.Control.Bookings.Contracts.ProviderReservation
+  alias Cadence.Contacts.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
   alias Cadence.Platform.Repo

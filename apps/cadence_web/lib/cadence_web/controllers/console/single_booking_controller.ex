@@ -3,16 +3,16 @@ defmodule CadenceWeb.Console.SingleBookingController do
   §11 L15 single bookings (fe-ops' docs/apogee/plans/single-bookings.md; contract contacts.md
   §Book a pass): search one spacecraft's offers across its ready routes, and book one outside any
   plan. Release is the passes read's `POST /passes/:id/release` (the booker, else
-  manage_missions). `Cadence.Control.Bookings.SingleBookings` does the work; route keys and evidence stay
+  manage_missions). `Cadence.Contacts.Bookings.SingleBookings` does the work; route keys and evidence stay
   inside the signed token.
   """
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.Bookings
+  alias Cadence.Contacts.Bookings
+  alias Cadence.Contacts.{Passes, PassListenerOverlap}
   alias Cadence.GroundNetwork.PassGeometry
   alias Cadence.Platform.Accounts
-  alias Cadence.Reads.{Passes, PassListenerOverlap}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def search(conn, params) do
