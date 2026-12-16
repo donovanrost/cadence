@@ -1,5 +1,3 @@
-# planes:home reads
-# Pinned: it needs the switch guard, which Control.PlatformBindings implements (it moves with E11b).
 defmodule Cadence.DataConnections.DataSourceWritesTest do
   use Cadence.DataCase, async: false
 

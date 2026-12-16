@@ -4,6 +4,12 @@ import Config
 config :cadence_commanding, command_dispatcher: [enabled: false]
 config :cadence_commanding, command_verifier_scheduler: [enabled: false]
 
+# The organization audit builds its entries on every read in tests (the bound is tested on its own).
+config :cadence_workspace, organization_audit_ttl_ms: 0
+
+# ... and reads the whole history again (an overlap of ten years): tests insert rows at any time.
+config :cadence_workspace, organization_audit_overlap_ms: 315_360_000_000
+
 # A dashboard source that fails does not open the circuit in tests.
 config :cadence_workspace, dashboard_source_circuit_breaker: [enabled?: false]
 
@@ -12,6 +18,9 @@ config :cadence_workspace, dashboard_source_circuit_breaker: [enabled?: false]
 # its double answers with the real source-adapter policy. The root's config names the real
 # catalog and the full lists after this one.
 config :cadence_platform, :extension_ports, Cadence.Workspace.TestPorts
+
+# Who guards a switch of a platform-wide data binding, as the root composes it.
+config :cadence_data_connections, :switch_guard, Cadence.Workspace.PlatformBindings
 
 # The runtime plug-ins this app's tests run with (Cadence.MissionRuntime.Engine.Contracts.Plugin), in
 # sink order: they run a real runtime, so they name the same list as the root's config.
@@ -71,15 +80,43 @@ config :cadence_fleet,
     Cadence.Telemetry.Monitoring.ActivationParticipant
   ]
 
-# The attention sources and actors of the areas below, as the root composes them without the ones
-# Workspace's own screens add. A list is replaced, not merged.
+# The attention sources, their actors and the directory, as the root composes them
+# (apps/cadence/config/config.exs): a list is replaced, not merged.
 config :cadence_attention,
   attention_sources: [
+    Cadence.Contacts.PassResolutionAttention,
     Cadence.Commanding.UplinkBlockedAttention,
+    Cadence.Contacts.PassReleaseAttention,
+    Cadence.Contacts.ContactSettlementAttention,
+    Cadence.Contacts.ContactStartAttention,
+    Cadence.Contacts.MissionRuntimeAttention,
+    Cadence.Fleet.ActivationApplyAttention,
+    Cadence.Contacts.ProviderChangeAttention,
+    Cadence.Contacts.IngressBackpressureAttention,
+    Cadence.Contacts.ArchiveQuarantineAttention,
+    Cadence.Contacts.JobOutcomeUnknownAttention,
+    Cadence.Contacts.ListenerRefusalAttention,
     Cadence.Commanding.ExpiredGroupAttention,
-    Cadence.Commanding.Commands.QueueSource
+    Cadence.ContactPlanning.PlanCoverageAttention,
+    Cadence.Contacts.ScidMismatchAttention,
+    Cadence.Fleet.WithdrawnApprovalAttention,
+    Cadence.GroundNetwork.ProviderEphemerisAttention,
+    Cadence.Contacts.ProviderArchiveAttention,
+    Cadence.Telemetry.RelayRefusalAttention,
+    Cadence.Telemetry.AlarmEpisodes.QueueSource,
+    Cadence.Workspace.FleetStatus.QueueSource,
+    Cadence.Telemetry.MonitoredParameters.QueueSource,
+    Cadence.Commanding.Commands.QueueSource,
+    Cadence.Workspace.Readiness.QueueSource,
+    Cadence.Fleet.ChangeSetViewer.QueueSource,
+    Cadence.Contacts.ContactStations.QueueSource
   ],
-  attention_actors: [Cadence.Commanding.CommandGroups.AttentionActions]
+  attention_actors: [
+    Cadence.Contacts.Settlement.AttentionActions,
+    Cadence.Contacts.Execution.RuntimeAttentionActions,
+    Cadence.Commanding.CommandGroups.AttentionActions
+  ],
+  attention_directory: Cadence.Workspace.FleetStatus.Members
 
 # The operational event vocabularies this app's tests register with the store
 # (Cadence.Platform.OperationalEvents.Contracts.Vocabulary): the areas below.

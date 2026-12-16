@@ -1,7 +1,7 @@
 defmodule Cadence.Workspace.OrganizationAudit.Sources do
   @moduledoc """
   Runs the registered organization audit sources (`Contracts.Source`, listed in
-  `config :cadence_reads, :organization_audit_sources`, in the order the log merges them).
+  `config :cadence_workspace, :organization_audit_sources`, in the order the log merges them).
 
   `collect/2` asks every source for every mission of the organization and for the organization
   itself, drops what is before `since`, gives a mission's events its mission (named as the
@@ -26,7 +26,7 @@ defmodule Cadence.Workspace.OrganizationAudit.Sources do
 
   @doc "The configured sources, in merge order."
   @spec modules() :: [module()]
-  def modules, do: Application.fetch_env!(:cadence_reads, :organization_audit_sources)
+  def modules, do: Application.fetch_env!(:cadence_workspace, :organization_audit_sources)
 
   @doc "Every entry at or after `since` (all of them for nil)."
   @spec collect(binary(), DateTime.t() | nil) :: [entry()]

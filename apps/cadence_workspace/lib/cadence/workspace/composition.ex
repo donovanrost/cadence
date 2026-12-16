@@ -32,7 +32,7 @@ defmodule Cadence.Workspace.Composition do
 
   @type t :: %__MODULE__{}
 
-  @doc "Builds the Reads composition from explicit options, reading no configuration."
+  @doc "Builds the Workspace composition from explicit options, reading no configuration."
   @spec new!(keyword()) :: t()
   def new!(opts \\ []) when is_list(opts) do
     event_bus = Keyword.get(opts, :event_bus, Cadence.Platform.EventBus)
@@ -88,21 +88,7 @@ defmodule Cadence.Workspace.Composition do
   end
 
   @doc """
-  The options `Cadence.Workspace.Dashboards.Supervisor` starts from: its name, the dashboards'
-  runtime composition, the event bus and the runtime fact consumer's options.
-  """
-  @spec dashboards_supervisor_opts(t()) :: keyword()
-  def dashboards_supervisor_opts(%__MODULE__{} = composition) do
-    [
-      name: composition.dashboards_supervisor_name,
-      runtime: composition.dashboard_runtime_composition,
-      event_bus: composition.event_bus,
-      fact_consumer_opts: composition.dashboard_runtime_fact_consumer_opts
-    ]
-  end
-
-  @doc """
-  Captures the production Reads composition from application config. Explicit options replace
+  Captures the production Workspace composition from application config. Explicit options replace
   captured values and are intended for tests and alternate roots.
   """
   @spec from_application(keyword()) :: t()

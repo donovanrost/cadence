@@ -59,7 +59,7 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
       assert Accounts.resolve_actor(@org, "rae-470") == %{kind: "user", id: nil, name: nil}
     end
 
-    test "only Reads.OrganizationAudit calls Accounts.ever_member_names/2" do
+    test "only Workspace.OrganizationAudit calls Accounts.ever_member_names/2" do
       callers =
         for file <- Path.wildcard(Path.join(lib(), "**/*.ex")),
             File.read!(file) =~ "ever_member_names(",
@@ -67,8 +67,8 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
             do: Path.relative_to(file, lib())
 
       assert callers == [
-               "cadence/reads/organization_audit.ex",
-               "cadence/reads/organization_audit/access_events.ex"
+               "cadence/workspace/organization_audit.ex",
+               "cadence/workspace/organization_audit/access_events.ex"
              ]
     end
   end

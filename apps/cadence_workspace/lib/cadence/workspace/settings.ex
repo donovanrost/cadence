@@ -69,7 +69,7 @@ defmodule Cadence.Workspace.Settings do
   """
   @spec registered_sections() :: [SectionDefinition.t()]
   def registered_sections do
-    for source <- Application.get_env(:cadence_management, :settings_sections, []),
+    for source <- Application.get_env(:cadence_workspace, :settings_sections, []),
         section <- source.settings_sections(),
         do: section
   end

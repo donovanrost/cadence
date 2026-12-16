@@ -46,7 +46,12 @@ defmodule Cadence.Workspace.DashboardDefinitions.Contracts.FactsTest do
       Composition.new!(dashboard_runtime_composition: RuntimeComposition.new!(opts))
 
     {:ok, {_flags, specs}} =
-      DashboardsSupervisor.init(Composition.dashboards_supervisor_opts(composition))
+      DashboardsSupervisor.init(
+        name: composition.dashboards_supervisor_name,
+        runtime: composition.dashboard_runtime_composition,
+        event_bus: composition.event_bus,
+        fact_consumer_opts: composition.dashboard_runtime_fact_consumer_opts
+      )
 
     Enum.map(specs, fn
       {module, _opts} -> module

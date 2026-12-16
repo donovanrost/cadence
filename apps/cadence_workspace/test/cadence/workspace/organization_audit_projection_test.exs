@@ -118,8 +118,8 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
     count = length(list(%{}))
     assert Repo.aggregate(BuildRow, :count) == 1
 
-    Application.put_env(:cadence_reads, :organization_audit_ttl_ms, 60_000)
-    on_exit(fn -> Application.put_env(:cadence_reads, :organization_audit_ttl_ms, 0) end)
+    Application.put_env(:cadence_workspace, :organization_audit_ttl_ms, 60_000)
+    on_exit(fn -> Application.put_env(:cadence_workspace, :organization_audit_ttl_ms, 0) end)
 
     AccountEvents.record("mira-s5b", "mira-s5b", "password_changed", %{})
     assert length(list(%{})) == count
@@ -174,10 +174,10 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
 
   describe "refresh asks for what is new" do
     setup do
-      Application.put_env(:cadence_reads, :organization_audit_overlap_ms, 1_000)
+      Application.put_env(:cadence_workspace, :organization_audit_overlap_ms, 1_000)
 
       on_exit(fn ->
-        Application.put_env(:cadence_reads, :organization_audit_overlap_ms, 315_360_000_000)
+        Application.put_env(:cadence_workspace, :organization_audit_overlap_ms, 315_360_000_000)
       end)
     end
 

@@ -4,6 +4,7 @@ defmodule Cadence.Workspace.FactConsumersTest do
   alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.Platform.EventBus
+  alias Cadence.TestSupport.NotRunning
   alias Cadence.Workspace.FactConsumers.{Domain, Runtime}
 
   alias Cadence.Telemetry.Storage.Contracts.ObservationIdentitySelectionChanged
@@ -14,9 +15,9 @@ defmodule Cadence.Workspace.FactConsumersTest do
   }
 
   test "projects committed facts without starting authoritative plane services" do
-    assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor"])
 
     start_supervised!(EventBus)
     test_pid = self()
@@ -62,8 +63,8 @@ defmodule Cadence.Workspace.FactConsumersTest do
     assert :ok = Cadence.Fleet.ActivationGenerations.Contracts.Facts.publish(activation)
     assert_receive {:domain_fact, ^activation}
 
-    assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor"])
   end
 end

@@ -12,7 +12,7 @@ defmodule Cadence.Workspace.OrganizationAudit.Projection do
   window, actor, kinds and mission filters, order and paging all happen in SQL.
 
   `ensure_fresh/1` bounds staleness: entries last built longer ago than
-  `config :cadence_reads, :organization_audit_ttl_ms` are refreshed by the next read (0 refreshes on
+  `config :cadence_workspace, :organization_audit_ttl_ms` are refreshed by the next read (0 refreshes on
   every read). What an incremental refresh does not do, and a full `rebuild/1` does: drop an entry
   whose source row was deleted, re-word an old sentence that bakes in a name (a spacecraft, a
   mission's name inside an approval-setting line) after the name changed, and fold a command
@@ -201,8 +201,8 @@ defmodule Cadence.Workspace.OrganizationAudit.Projection do
     do: Enum.find(@keys, &(Atom.to_string(&1) == key)) || String.to_existing_atom(key)
 
   defp ttl_ms,
-    do: Application.get_env(:cadence_reads, :organization_audit_ttl_ms, @default_ttl_ms)
+    do: Application.get_env(:cadence_workspace, :organization_audit_ttl_ms, @default_ttl_ms)
 
   defp overlap_ms,
-    do: Application.get_env(:cadence_reads, :organization_audit_overlap_ms, @default_overlap_ms)
+    do: Application.get_env(:cadence_workspace, :organization_audit_overlap_ms, @default_overlap_ms)
 end

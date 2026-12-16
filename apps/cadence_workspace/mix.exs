@@ -22,13 +22,14 @@ defmodule CadenceWorkspace.MixProject do
     [preferred_envs: ["db.setup.test": :test]]
   end
 
-  # The Workspace area (ADR-026): what the console shows and composes from the other areas. This first
-  # half holds the dashboards (their definitions, the Reads engine, operational evidence and
-  # intervals, source telemetry) and the mission events they read. It has no application of its own
-  # yet: the dashboards' processes are started by `Cadence.Workspace.Application` until E11b moves the
-  # wiring here (DEC-E11a-2).
+  # The Workspace area (ADR-026): what the console shows and composes from the other areas. Its
+  # application starts the projection fact consumers, the mission-health sampler and the
+  # dashboards' supervisor, after every area below it.
   def application do
-    [extra_applications: [:logger, :ssl, :crypto]]
+    [
+      extra_applications: [:logger, :ssl, :crypto],
+      mod: {Cadence.Workspace.Application, []}
+    ]
   end
 
   defp elixirc_paths(:test), do: ["lib", "test/support"]

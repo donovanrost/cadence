@@ -23,14 +23,5 @@ config :cadence_fleet,
     Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener
   ]
 
-config :cadence_management,
-  # The settings sections each area registers (Cadence.Contribution.Settings.SectionSource), in
-  # the order Settings lists them: governance, pass review, then the unlisted configuration section.
-  settings_sections: [
-    Cadence.Fleet.ActivationPolicy.SettingsSections,
-    Cadence.Contacts.PassReviewSettings.SettingsSections,
-    Cadence.Fleet.ConfigurationSettings.SettingsSections
-  ]
-
 # No prod.exs: production values are runtime config (the web project's runtime.exs).
 if config_env() == :test, do: import_config("test.exs")

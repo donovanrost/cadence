@@ -20,7 +20,6 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.Workspace.Composition
   alias Cadence.Workspace.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
   alias Cadence.Workspace.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
 
@@ -206,7 +205,10 @@ defmodule Cadence.Platform.RootLifecycleTest do
       dashboards:
         start_supervised!(
           {Cadence.Workspace.Dashboards.Supervisor,
-           Composition.dashboards_supervisor_opts(composition.workspace)}
+           name: composition.workspace.dashboards_supervisor_name,
+           runtime: composition.workspace.dashboard_runtime_composition,
+           event_bus: composition.workspace.event_bus,
+           fact_consumer_opts: composition.workspace.dashboard_runtime_fact_consumer_opts}
         )
     }
   end

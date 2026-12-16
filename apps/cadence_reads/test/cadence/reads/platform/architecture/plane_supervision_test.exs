@@ -1,10 +1,12 @@
+# planes:home reads
+# Pinned: it restarts Control's and Workspace's supervisors in one run, so it needs both apps; E12 homes it in the root integration tests.
 defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   use Cadence.UnitCase, async: false
 
   # Every layer is its own application (Cadence.Platform.Application, Cadence.MissionRuntime.Application,
   # Cadence.Control.Application, Cadence.Workspace.Application), so no layer's supervisor is a child of
   # another's. Data's runtime root is a child of Data's own supervisor, Control's root of the
-  # Control application's, Reads' two supervisors of the Reads application's.
+  # Control application's, Workspace's two supervisors of the Workspace application's.
   @root_supervisors [
     Cadence.Workspace.Supervisor,
     Cadence.Workspace.Dashboards.Supervisor
@@ -14,7 +16,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     on_exit(fn ->
       Enum.each(
         @root_supervisors,
-        &ensure_child_started!(Cadence.Reads.ApplicationSupervisor, &1)
+        &ensure_child_started!(Cadence.Workspace.ApplicationSupervisor, &1)
       )
 
       ensure_child_started!(Cadence.Control.ApplicationSupervisor, Cadence.Control.Supervisor)
@@ -30,7 +32,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
 
   test "root supervision exposes the ADR-015 plane restart domains" do
     child_ids =
-      Cadence.Reads.ApplicationSupervisor
+      Cadence.Workspace.ApplicationSupervisor
       |> Supervisor.which_children()
       |> Enum.map(fn {id, _pid, _type, _modules} -> id end)
 

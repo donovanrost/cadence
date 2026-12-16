@@ -12,6 +12,7 @@
     :contacts,
     :contact_planning,
     :telemetry,
-    :commanding
+    :commanding,
+    :workspace
   ]
 }

@@ -123,7 +123,7 @@ defmodule Cadence.Workspace.AdministrationTest do
     end
   end
 
-  test "only the administration modules (Platform and Reads) call platform_display_names" do
+  test "only the administration modules (Platform and Workspace) call platform_display_names" do
     # The Platform layer is its own app: scan its lib too.
     libs = [
       Path.expand("../../../lib", __DIR__),
@@ -140,8 +140,8 @@ defmodule Cadence.Workspace.AdministrationTest do
 
     for file <- callers do
       assert String.starts_with?(file, [
-               "cadence/reads/administration.ex",
-               "cadence/reads/administration/"
+               "cadence/workspace/administration.ex",
+               "cadence/workspace/administration/"
              ]),
              "#{file} names people for platform admins only; customer reads use Accounts.ActorRef"
     end

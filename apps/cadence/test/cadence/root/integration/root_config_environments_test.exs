@@ -129,6 +129,24 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
       assert [_ | _] = get_in(config, [:cadence_workspace, :dashboard_source_execution])
       assert [_ | _] = get_in(config, [:cadence_workspace, :dashboard_source_readiness_policy])
     end
+
+    test "#{env}: the organization audit's sources are the registered list, in merge order" do
+      sources = get_in(read(unquote(env)), [:cadence_workspace, :organization_audit_sources])
+
+      assert length(sources) == 15
+      assert hd(sources) == Cadence.Fleet.AuditSources.RevisionEvents
+      assert List.last(sources) == Cadence.Workspace.OrganizationAudit.PlatformEvents
+      assert Cadence.Commanding.AuditSources.CommandEvents in sources
+      assert Cadence.Fleet.AuditSources.ModelEvents in sources
+    end
+
+    test "#{env}: the settings sections the areas register are set" do
+      assert [
+               Cadence.Fleet.ActivationPolicy.SettingsSections,
+               Cadence.Contacts.PassReviewSettings.SettingsSections,
+               Cadence.Fleet.ConfigurationSettings.SettingsSections
+             ] == get_in(read(unquote(env)), [:cadence_workspace, :settings_sections])
+    end
   end
 
   test "every registration a layer's test config makes for a port is also made outside the test environment" do

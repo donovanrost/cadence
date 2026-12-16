@@ -1,6 +1,3 @@
-# planes:home reads
-# Pinned: it needs the dashboards' runtime cache and invalidation consumer, which Cadence.Workspace.Application
-# starts until the Workspace wiring moves (E11b).
 defmodule Cadence.Workspace.DashboardDefinitions.DocumentStoreTest do
   use Cadence.DataCase, async: false
 

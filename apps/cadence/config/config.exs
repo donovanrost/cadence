@@ -19,7 +19,6 @@ import_config "../../cadence_commanding/config/layer.exs"
 import_config "../../cadence_workspace/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
-import_config "../../cadence_reads/config/layer.exs"
 
 # Composition (the root's config): the values a lower layer reads through a documented port
 # (DEC-SP-4, `Inversion (DEC-SP-4): config <app>, :<key>` in the port's moduledoc) but whose
@@ -80,6 +79,10 @@ config :cadence_fleet,
 # The QuestDB schema a managed QuestDB source is provisioned with
 # (Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema): the telemetry store's.
 config :cadence_data_connections, :questdb_schema, Cadence.Telemetry.Probes.QuestDBSchema
+
+# Who guards a switch of a platform-wide data binding
+# (Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard): the Workspace's blast-radius check.
+config :cadence_data_connections, :switch_guard, Cadence.Workspace.PlatformBindings
 
 # The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
 # `status_query_id` of the application definition that declares them: Telemetry's decommutation

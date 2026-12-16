@@ -114,7 +114,7 @@ defmodule Cadence.RootComposition do
   then each area's supervisor in reverse start order: Commanding, Contacts (the area's whole
   supervisor, under the application's), Ground network
   (the provider event ingestion, under the area's supervisor), Data connections (the probe
-  scheduler, under the area's supervisor), then Fleet's mission supervisor. Reads and Platform are not
+  scheduler, under the area's supervisor), then Fleet's mission supervisor. Workspace and Platform are not
   drained, and the mission runtime drains after them (`Cadence.MissionRuntime.Engine.drain/1`).
   """
   @spec drain_order(t()) :: [{Supervisor.supervisor(), term()}]
