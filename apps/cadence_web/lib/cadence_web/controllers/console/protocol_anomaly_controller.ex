@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.ProtocolAnomalyController do
 
   alias Cadence.Data.Protocol.Contracts.ProtocolAnomaly
   alias Cadence.Reads.ProtocolAnomalies
-  alias Cadence.Reads.ProtocolAnomalies.OpenRefusals
+  alias Cadence.Reads.RelayRefusalAttention.OpenRefusals
   alias CadenceWeb.Console.{Problem, ProtocolAnomalyJSON, WindowParams}
 
   @kinds Enum.map(ProtocolAnomaly.kinds(), &Atom.to_string/1)

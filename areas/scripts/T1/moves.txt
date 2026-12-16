@@ -1,0 +1,3 @@
+# T1: the open-refusal read judges "heard" by telemetry receipts, so it belongs to the telemetry area's
+# RelayRefusalAttention feature (its only reader besides the console controller), not to ProtocolAnomalies.
+Cadence.Reads.ProtocolAnomalies.OpenRefusals -> Cadence.Reads.RelayRefusalAttention.OpenRefusals

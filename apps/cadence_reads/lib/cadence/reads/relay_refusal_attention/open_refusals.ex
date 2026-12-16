@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.ProtocolAnomalies.OpenRefusals do
+defmodule Cadence.Reads.RelayRefusalAttention.OpenRefusals do
   @moduledoc """
   Which origin craft are refused through which relay *now* (#1211), for an attention item: the
   `relay_origin_unavailable` refusals the relay hand-off wrote (#1078 E1b, #1190).

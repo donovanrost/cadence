@@ -392,3 +392,14 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-X1-4: the move tool rekeys the area map by feature, and re-sorts the entries
 - Choice: after a non-dry run, an entry whose feature (`Layer.Feature`) moved whole to one new feature takes the new key and loses its string target; `:split` entries are an error; a feature moved in part or into several features is a note. The entry block is re-sorted by key (two pre-existing out-of-order keys moved: `Management.FleetDirectory` and `Reads.TelemetryLatest`).
+
+## DEC-T1-1: the receipts read becomes `Reads.TelemetryReceipts`; the open-refusal read moves to `RelayRefusalAttention`
+- Context: the design says `ProtocolAnomalies` "drops its `FleetStatus` read", but `OpenRefusals` judges "heard" by `FleetStatus.last_received_with_status`, and `ProtocolAnomalies` (mission_runtime) may depend on nothing in telemetry or workspace.
+- Options: pass the receipts in from callers (`RelayRefusalAttention`, a telemetry feature, would then reach `FleetStatus` in workspace: the edge moves, not goes); keep `OpenRefusals` and read telemetry (a new mission_runtime -> telemetry edge).
+- Choice: `last_received_by_spacecraft/2`, `last_received_with_status/2`, the live-inputs read (`live/2`) and the durable receipts cache moved out of `FleetStatus` into a new telemetry feature `Cadence.Reads.TelemetryReceipts` (`FleetStatus`, `SpacecraftDetail`, `SpacecraftDirectory`, `Administration.ConsoleRuntime` call it). `ProtocolAnomalies.OpenRefusals` moved to `Cadence.Reads.RelayRefusalAttention.OpenRefusals` (its only readers are that attention source and the console controller). The durable cache key is now `{TelemetryReceipts, :durable, org, mission}`. `ProtocolAnomalies.Names` (fleet directory, ids of the shown rows only) replaces `EntityNames` for it; `EntityNames` stays for `RawObservations`.
+- Consequence: `Reads.ProtocolAnomalies` references only Platform and Management. `Reads.TelemetryReceipts` is mapped `{:telemetry, :read}`.
+
+## DEC-T1-2: `AlarmEpisodes.QueueSource` reads the in-fleet ids from `FleetDirectory`
+- Context: the `AlarmEpisodes -> FleetStatus` edge was `QueueSource` calling `FleetStatus.Members.fleet` (a full `FleetStatus.load`, memoized per attention load) only to know which craft are active.
+- Choice: `FleetDirectory.spacecraft/2` (active craft of the mission, one statement). Same id set as `Spacecraft.list_spacecraft` (active); when no other source loaded the fleet this load it is cheaper, when one did it is one extra small statement.
+- Consequence: none downstream.

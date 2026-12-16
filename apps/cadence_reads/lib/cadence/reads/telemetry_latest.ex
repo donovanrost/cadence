@@ -11,8 +11,8 @@ defmodule Cadence.Reads.TelemetryLatest do
   """
 
   alias Cadence.Management.Spacecraft
-  alias Cadence.Reads.Telemetry
   alias Cadence.Reads.PointCatalog
+  alias Cadence.Reads.Telemetry
 
   @default_stale_after_s 900
   @max_points 10

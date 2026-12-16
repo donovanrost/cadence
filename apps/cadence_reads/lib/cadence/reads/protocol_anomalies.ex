@@ -5,10 +5,11 @@ defmodule Cadence.Reads.ProtocolAnomalies do
   carried for an origin craft that were refused (`relay_origin_unavailable`, `relay_origin_archived`,
   `relay_origin_unroutable`).
 
-  Three reads, none per spacecraft (500 is the floor): `list/3` (one newest-first page),
-  `summary/3` (findings grouped by kind and cause) and `open_refusals/2`
-  (`Cadence.Reads.ProtocolAnomalies.OpenRefusals`). Names (spacecraft name + SCID, endpoint label)
-  are resolved once per read, never per row. The wire carries keys; the words are the console's.
+  Two reads, none per spacecraft (500 is the floor): `list/3` (one newest-first page) and
+  `summary/3` (findings grouped by kind and cause). The refusals still open now, which need the
+  craft's telemetry receipts, are `Cadence.Reads.RelayRefusalAttention.OpenRefusals`. Names
+  (spacecraft name + SCID, endpoint label) come from the fleet directory, resolved once per read for
+  the ids it shows, never per row. The wire carries keys; the words are the console's.
   """
 
   import Ecto.Query
