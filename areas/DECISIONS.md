@@ -487,3 +487,12 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - G1b: DEC-G1b-1 is accepted: one registered module per port, read with `fetch_env!`, registered in
   the root block and in the prod-like root config test. E6 and C1 keep the keys.
 - F1a design: approved with `PacketDefinitions.DefinitionRow`/`FieldRow` and short decision names.
+
+## DEC-F1a-1: ModelRevisionDecisions reaches MissionModels rows through locked-revision operations
+- Context: the design moved `MissionModels.RevisionDecisions` to Fleet whole, but it read and wrote `RevisionRow`, `RuntimePlanRow` and `DecisionRow` (schemas private to their feature); the checker reported 3 schema-internal edges.
+- Options: leave the module in Models (keeps the 2 Fleet edges); move the row operations to Fleet (would take `RevisionRow` out of Models); give `MissionModels` a small public surface.
+- Choice: `MissionModels` gains `with_locked_revision/4` (transaction, FOR UPDATE, hands a `Contracts.LockedRevision` with an opaque row), `transition_revision/4`, `runtime_plans_ready?/3`, `withdrawn_revision_ids/3` (an `Ecto.Query` used in a subquery, so `withdrawals/3` stays one statement) and keeps `list_model_decisions/2` (a read of revision rows only, body moved back from the decisions module). `DecisionRow` (table `mission_model_decisions`, only written and read by the decisions module) moved to `ModelRevisionDecisions.DecisionRow`.
+- Consequence: E3 (Models) keeps these operations in `Models.MissionModels`; E4a moves `ModelRevisionDecisions` with its `DecisionRow`. `Reads.OrganizationAudit.ModelEvents` still calls `MissionModels.list_model_decisions/2` (Workspace -> Models).
+
+## DEC-F1a-2: packet-definition rows are private to `Management.PacketDefinitions`
+- Choice: `Governance` persists and loads packet definitions through `PacketDefinitions.persist/2`, `persist_all/2`, `fetch/1`, `fetch_all/1`; `Governance.resolve_packet_definition_versions/4` is deleted for `PacketDefinitions.resolve_versions/4`. Row modules renamed `DefinitionRow`, `FieldRow`.
