@@ -1,6 +1,6 @@
 defmodule Cadence.ContactPlanning.Plans.PlanningBasisTest do
   @moduledoc """
-  `Management.ContactPlanning.planning_basis/3`: the policy version and requirements a planner
+  `ContactPlanning.Plans.planning_basis/3`: the policy version and requirements a planner
   works from, and what has drifted from its pins (Z1-S5b; it replaces control's own reads of the
   requirement and policy stores).
   """

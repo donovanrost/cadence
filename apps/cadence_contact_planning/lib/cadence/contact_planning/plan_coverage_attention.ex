@@ -6,7 +6,7 @@ defmodule Cadence.ContactPlanning.PlanCoverageAttention do
   `YYYY-MM-DD`.
 
   The day and its plan come from `Reads.ContactPlanDays` (the K1 strip's own rule, so the strip
-  and Now agree). The plan's state is the derived one (`Control.ContactPlanning.plan_state/5`). A day
+  and Now agree). The plan's state is the derived one (`Planner.plan_state/5`). A day
   is **covered**, so no item, when that state is `executing`, `unconfirmed`, `partially_reserved`,
   `reserved`, `windows_closed` or `failed` (unbooked passes have their own items), or `approved` within
   2 minutes of its approval (booking starts in well under a second). It stays open for no plan,

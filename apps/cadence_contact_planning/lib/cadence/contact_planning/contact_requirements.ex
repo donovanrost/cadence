@@ -60,7 +60,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements do
   def review_template_days(organization_id, mission_id, template_id, now),
     do: TemplateDayReview.review(organization_id, mission_id, template_id, now)
 
-  # The reviewed manual fleet start (`Control.ContactPlanning.FleetPlanningStarts`) composes these
+  # The reviewed manual fleet start (`Planner.FleetPlanningStarts`) composes these
   # in one control transaction: the exact inputs, the template materialization, the supersession
   # of what the new fan-out replaces, and the review shown to the operator.
 

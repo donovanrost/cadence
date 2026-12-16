@@ -2,7 +2,7 @@ defmodule Cadence.ContactPlanning.RequirementList do
   @moduledoc """
   Contact requirement reads for the planning screens that no write path uses: exact pinned
   versions. Moved out of
-  `Management.ContactRequirements` (Z1-S5c), statements unchanged; Reads may read its rows.
+  `ContactPlanning.ContactRequirements` (Z1-S5c), statements unchanged; Reads may read its rows.
   """
 
   import Ecto.Query

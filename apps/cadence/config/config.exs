@@ -13,6 +13,7 @@ import_config "../../cadence_fleet/config/layer.exs"
 import_config "../../cadence_data_connections/config/layer.exs"
 import_config "../../cadence_ground_network/config/layer.exs"
 import_config "../../cadence_contacts/config/layer.exs"
+import_config "../../cadence_contact_planning/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -60,6 +61,11 @@ config :cadence_fleet, :mission_processes, [
   Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
   Cadence.Contacts.Schedule.MissionProcess
 ]
+
+# #499: a tightening of a mission's approval setting suspends grants approved by one person
+# (Contact planning's `PlanningPolicies.GrantSuspension` implements Fleet's port).
+config :cadence_fleet,
+  approval_tightening: Cadence.ContactPlanning.PlanningPolicies.GrantSuspension
 
 # The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
 # `status_query_id` of the application definition that declares them: Telemetry's decommutation

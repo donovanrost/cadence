@@ -1,6 +1,6 @@
 # Day plan lifecycle and the 'no approved plan' Now item (domain, 11-15; ux U61)
 
-Status: **the source is built** (`Cadence.Reads.PlanCoverageAttention`, branch
+Status: **the source is built** (`Cadence.ContactPlanning.PlanCoverageAttention`, branch
 `domain/plan-coverage`, landing after api's 901cd1e0d), with lead's stalled-booking rule (11-16).
 The lifecycle guards below are on `domain/day-plan-lifecycle`. It's an attention source like U47/U54.
 **Readers: the shape is the one under "Fields (as built)"; it supersedes the 11-15 proposal.**

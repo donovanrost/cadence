@@ -20,6 +20,7 @@ defmodule CadenceWorkspace.MixProject do
     data_connections: [],
     ground_network: [],
     contacts: [],
+    contact_planning: [],
     data: [
       "plane_test/data",
       "test/cadence/data/mission_runtime/engine/ingress_persistence_projector_test.exs",

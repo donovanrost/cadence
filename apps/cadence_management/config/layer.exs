@@ -10,8 +10,6 @@ import Config
 # own area's `layer.exs`, or to the root's composition block, when that feature leaves this app. The
 # root's `root_config_environments_test` pins them for dev and prod (BUG-X0-1).
 config :cadence_fleet,
-  # #499: a tightening of a mission's approval setting suspends grants approved by one person.
-  approval_tightening: Cadence.ContactPlanning.PlanningPolicies.GrantSuspension,
   # The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant)
   # list the mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
   # The root's config adds the other layers' participants.

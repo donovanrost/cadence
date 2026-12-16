@@ -1,7 +1,7 @@
 defmodule Cadence.ContactPlanning.AuditSources.PlanEvents do
   @moduledoc """
   Contact plan approval decisions for the organization audit (`kind: "contacts"`): "Approved
-  contact plan v3". Owned by Contact planning (`Management.ContactPlanning`). Every plan, every
+  contact plan v3". Owned by Contact planning (`ContactPlanning.Plans`). Every plan, every
   decision; `ContactPlanning` has no "since", so the projection drops the older ones.
   """
 
