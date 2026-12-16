@@ -11,6 +11,8 @@ defmodule Cadence.Control.Schedule.ReconcilerPortTest do
     @moduledoc false
     @behaviour Cadence.Control.Schedule.Contracts.Reconciler
 
+    alias Cadence.Control.Schedule.ReconcilerPortTest
+
     @impl true
     def reconcile(reference_time) do
       send(
@@ -18,7 +20,7 @@ defmodule Cadence.Control.Schedule.ReconcilerPortTest do
         {:reconciled, nil, reference_time}
       )
 
-      {:ok, Cadence.Control.Schedule.ReconcilerPortTest.summary()}
+      {:ok, ReconcilerPortTest.summary()}
     end
 
     @impl true
@@ -28,7 +30,7 @@ defmodule Cadence.Control.Schedule.ReconcilerPortTest do
         {:reconciled, mission_id, reference_time}
       )
 
-      {:ok, Cadence.Control.Schedule.ReconcilerPortTest.summary()}
+      {:ok, ReconcilerPortTest.summary()}
     end
   end
 

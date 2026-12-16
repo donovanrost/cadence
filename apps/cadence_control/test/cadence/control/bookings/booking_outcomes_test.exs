@@ -6,6 +6,7 @@ defmodule Cadence.Control.Bookings.BookingOutcomesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
+  alias Cadence.Control.Bookings.BookingOutcomes
   alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.ContactPlanning.BookingOutcomeListener
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
@@ -160,12 +161,12 @@ defmodule Cadence.Control.Bookings.BookingOutcomesTest do
     Application.put_env(:cadence_control, :booking_outcome_listeners, [Recorder, Second])
     on_exit(fn -> Application.delete_env(:cadence_control, :recorder_lost_result) end)
 
-    assert :ok = Cadence.Control.Bookings.BookingOutcomes.lost(reservation)
+    assert :ok = BookingOutcomes.lost(reservation)
     assert_received {:lost, :recorder}
     assert_received {:lost, :second}
 
     Application.put_env(:cadence_control, :recorder_lost_result, {:error, :cancel_failed})
-    assert {:error, :cancel_failed} = Cadence.Control.Bookings.BookingOutcomes.lost(reservation)
+    assert {:error, :cancel_failed} = BookingOutcomes.lost(reservation)
     assert_received {:lost, :recorder}
     refute_received {:lost, :second}
 
