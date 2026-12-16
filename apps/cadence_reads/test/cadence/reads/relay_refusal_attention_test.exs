@@ -13,8 +13,8 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Attention
   alias Cadence.Platform.ReadMemo
-  alias Cadence.Reads.FleetStatus.Members
   alias Cadence.Reads.AttentionIssue
+  alias Cadence.Reads.FleetStatus.Members
   alias Cadence.Reads.RelayRefusalAttention
   alias Cadence.TestSupport.PhysicalSampleFixtures
 

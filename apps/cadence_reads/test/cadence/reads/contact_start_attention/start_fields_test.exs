@@ -2,8 +2,8 @@ defmodule Cadence.Reads.ContactStartAttention.StartFieldsTest do
   @moduledoc "U45 contact_start on Now: P1 not_started / P2 missed, due at LOS, holder named."
   use ExUnit.Case, async: true
 
-  alias Cadence.Reads.FleetStatus.Members
   alias Cadence.Reads.{AttentionIssue, AttentionObject, ContactStartAttention}
+  alias Cadence.Reads.FleetStatus.Members
 
   @now ~U[2026-11-14 01:30:00Z]
 
