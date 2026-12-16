@@ -13,7 +13,7 @@ defmodule Cadence.Reads.OrganizationAudit do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.OrganizationAudit.{Projection, Sources}
+  alias Cadence.Reads.OrganizationAudit.Projection
 
   @included ~w(config commanding access alarms contacts data provider_accounts account platform)
   @missing []
@@ -38,37 +38,6 @@ defmodule Cadence.Reads.OrganizationAudit do
       next_offset: if(more?, do: opts.offset + length(page))
     }
   end
-
-  @doc false
-  # S5b: the request-time merge the projection replaced; removed once the projection is pinned.
-  def list_by_merge(organization_id, opts) do
-    events =
-      organization_id
-      |> Sources.collect(opts)
-      |> Enum.map(&elem(&1, 1))
-      |> Enum.filter(&keep?(&1, opts))
-      |> Enum.sort_by(& &1.at, {:desc, DateTime})
-
-    page = events |> Enum.drop(opts.offset) |> Enum.take(opts.limit) |> named(organization_id)
-    next = opts.offset + length(page)
-
-    %{
-      events: page,
-      sources: %{included: @included, missing: @missing},
-      next_offset: if(next < length(events), do: next)
-    }
-  end
-
-  defp keep?(event, opts) do
-    in_window?(event.at, opts[:from], opts[:to]) and
-      (is_nil(opts[:actor_id]) or (event.actor || %{})[:id] == opts[:actor_id]) and
-      (opts[:kinds] in [nil, []] or event.kind in opts[:kinds])
-  end
-
-  defp in_window?(at, from, to),
-    do:
-      (is_nil(from) or not DateTime.before?(at, from)) and
-        (is_nil(to) or DateTime.before?(at, to))
 
   # An event of a mission's own sources names its mission as the organization names it now.
   defp mission_names(organization_id, page) do
