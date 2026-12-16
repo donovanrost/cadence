@@ -8,7 +8,7 @@ Status: DONE
 - Audit source (DEC-E6a-3): `Reads.OrganizationAudit.ProviderAccountEvents` is `GroundNetwork.AuditSources.ProviderAccountEvents` (map: `GroundNetwork.AuditSources` read).
 - Tests homed (DEC-E6a-4): 22 test files and `ReadyProviderFixtures` in the area, two doubles (`GroundNetwork.TestPorts`, `ProviderDeliveryGenerationsDouble`); `StationAvailabilityTest` stays in Management; one plane test pinned to Management.
 - `ground_network` is not in `strict_areas` (E6b adds it).
-- `git diff --shortstat areas/integration...HEAD`: 403 files changed, 1488 insertions(+), 1087 deletions(-) (before this report).
+- `git diff --shortstat areas/integration...HEAD`: 404 files changed, 1545 insertions(+), 1103 deletions(-).
 
 ## Area findings
 Before 0 cross-area edges, 1 role edge, 0 cycles, 0 unmapped; after 0 / 1 / 0 / 0 (the role edge is `Data.Telemetry -> DataConnections.SourceWatermarks`, E9). Blocking counts 0 straight after the move. `cadence_ground_network` depends on no plane app and on no area but Models and Fleet (Mission runtime and Attention come with Fleet).
@@ -20,7 +20,7 @@ Moved bodies unchanged. Differences: only config namespaces of two keys (same va
 `GATE_BASE=areas/integration scripts/gate backend`: GREEN, run after the last code change (credo exit 0; the first run failed on the alias findings above, fixed).
 
 ## Targeted tests
-Full suites: `cadence_ground_network` 120, `cadence_management` 368, `cadence_control` 1034 (15 excluded), `cadence_reads` 1750 (10 excluded), `cadence_data` 467, `cadence_platform` 375, `cadence_fleet` 278, root 152, `cadence_web` 905, `cadence_simulator` 217; `mix test.planes` all pass (including the area's boot test). Management plus the area: 488 (486 before plus two boot-test tests... 368 + 120). `check_test_homes`: 0 violations in the area, management, control, reads and root.
+Full suites: `cadence_ground_network` 120, `cadence_management` 368, `cadence_control` 1034 (15 excluded), `cadence_reads` 1750 (10 excluded), `cadence_data` 467, `cadence_platform` 375, `cadence_fleet` 278, root 152, `cadence_web` 905, `cadence_simulator` 217; `mix test.planes` all pass (including the area's boot test). Management plus the area: 488 (486 before, plus the two boot tests). `check_test_homes`: 0 violations in the area, management, control, reads and root.
 
 ## Out-of-scope edits
 Platform `layer_test` fixture string; root `operational_event_vocabularies_test` app list; docs and `dev/` scripts that name moved modules (rewritten by the tool); Control and simulator alias fixes above.
