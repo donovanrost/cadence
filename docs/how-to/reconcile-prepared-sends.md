@@ -44,7 +44,7 @@ execution outcome here. Sources are `operator_evidence`, `provider_receipt`,
 Observation times must be UTC and cannot be in the future. Optional `note` is
 bounded. Caller-supplied actors, dispositions and review manifests are rejected.
 
-For evidence in `Cadence.GroundNetwork.ProviderEvents.EvidenceStore`, optionally supply
+For evidence in `Cadence.GroundNetwork.ProviderEvidenceStore`, optionally supply
 `provider_evidence_id`; the API verifies organization scope and the stored content
 hash against `evidence_sha256`. An external reference/hash without this ID is an
 administrator's attestation, not a receipt fetched or independently verified by

@@ -40,8 +40,8 @@ the same wire behavior.
 ## 2. Implement the Provider Client
 
 Implement
-[`Cadence.GroundNetwork.Providers.Client`](../../apps/cadence_control/lib/cadence/control/providers/client.ex)
-under `apps/cadence_control/lib/cadence/control/providers/clients/`.
+[`Cadence.GroundNetwork.Providers.Client`](../../apps/cadence_ground_network/lib/cadence/ground_network/providers/client.ex)
+under `apps/cadence_ground_network/lib/cadence/ground_network/provider_clients/`.
 
 The current canonical operations are:
 
@@ -56,7 +56,7 @@ The current canonical operations are:
 - optional provider event polling.
 
 The simulator reference implementation is
-[`Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP`](../../apps/cadence_control/lib/cadence/control/providers/clients/simulator_http.ex).
+[`Cadence.GroundNetwork.ProviderClients.SimulatorHTTP`](../../apps/cadence_ground_network/lib/cadence/ground_network/provider_clients/simulator_http.ex).
 It uses `Req`; new HTTP clients must also use the existing `Req` dependency.
 
 Provider Clients receive a `Cadence.GroundNetwork.Providers.ProviderContext`. They do not
@@ -121,7 +121,7 @@ acknowledgment-required, or a non-approvable configuration failure.
 ## 5. Register the provider type explicitly
 
 Add the client to
-[`Cadence.GroundNetwork.Providers.Clients.Registry`](../../apps/cadence_control/lib/cadence/control/providers/clients/registry.ex).
+[`Cadence.GroundNetwork.ProviderClients`](../../apps/cadence_ground_network/lib/cadence/ground_network/provider_clients.ex).
 Then extend the allow-listed provider types and `client_for/1` mapping used by
 the Provider Account and Mission Provider boundaries.
 

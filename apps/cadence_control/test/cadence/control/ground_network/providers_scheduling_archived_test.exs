@@ -8,7 +8,7 @@ defmodule Cadence.GroundNetwork.Providers.SchedulingArchivedTest do
 
   alias Cadence.ContactScheduleFixtures
   alias Cadence.Control.Bookings.SingleBookings.Search
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.TestSupport.FakeProviderClient
 
@@ -30,7 +30,7 @@ defmodule Cadence.GroundNetwork.Providers.SchedulingArchivedTest do
 
   test "the route list refuses the route with mission_provider_archived on its rule", c do
     assert {:ok, %{routes: [], findings: findings}} =
-             Scheduling.list_ready_downlink_routes(
+             ProviderScheduling.list_ready_downlink_routes(
                c.organization_id,
                c.mission_id,
                c.spacecraft.spacecraft_id
@@ -44,7 +44,7 @@ defmodule Cadence.GroundNetwork.Providers.SchedulingArchivedTest do
 
   test "the fleet route list (fleet search, plans, ephemeris uploads) offers nothing", c do
     assert {:ok, routes, _providers} =
-             Scheduling.list_ready_downlink_routes_for_fleet(
+             ProviderScheduling.list_ready_downlink_routes_for_fleet(
                c.organization_id,
                c.mission_id,
                [c.spacecraft.spacecraft_id]
@@ -55,7 +55,7 @@ defmodule Cadence.GroundNetwork.Providers.SchedulingArchivedTest do
 
   test "plan execution's route resolution and an opportunity search never reach it", c do
     assert {:error, :provider_scheduling_route_not_ready} =
-             Scheduling.resolve_ready_downlink_route(
+             ProviderScheduling.resolve_ready_downlink_route(
                c.organization_id,
                c.mission_id,
                c.spacecraft.spacecraft_id,
@@ -65,7 +65,7 @@ defmodule Cadence.GroundNetwork.Providers.SchedulingArchivedTest do
     starts_at = DateTime.utc_now() |> DateTime.add(120) |> DateTime.truncate(:second)
 
     assert {:error, :provider_scheduling_route_not_ready} =
-             Scheduling.search_opportunities(
+             ProviderScheduling.search_opportunities(
                c.organization_id,
                c.mission_id,
                c.route.route_key,

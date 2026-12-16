@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetwork.ProviderEvents.EvidenceRow do
+defmodule Cadence.GroundNetwork.ProviderEvidenceStore.EvidenceRow do
   @moduledoc false
 
   use Ecto.Schema

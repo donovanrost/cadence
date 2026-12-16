@@ -1,17 +1,18 @@
-defmodule Cadence.GroundNetwork.Providers.Clients.SimulatorHTTPTest do
+defmodule Cadence.GroundNetwork.ProviderClients.SimulatorHTTPTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP
+  alias Cadence.GroundNetwork.ProviderClients.SimulatorHTTP
 
   alias Cadence.GroundNetwork.ProviderEvents.Event
 
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
 
+  alias Cadence.GroundNetwork.ProviderContact
+
   alias Cadence.GroundNetwork.Providers.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
-    ProviderContact,
     ProviderContext
   }
 

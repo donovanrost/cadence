@@ -14,8 +14,8 @@ defmodule Cadence.ExtensionCatalog do
   alias Cadence.Fleet.Applications.Registry, as: ApplicationRegistry
   alias Cadence.GroundNetwork.Comms.TransportKind
   alias Cadence.GroundNetwork.Comms.TransportKind.Definition, as: TransportKindDefinition
-  alias Cadence.GroundNetwork.Providers.Clients.Definition, as: ProviderConnectorDefinition
-  alias Cadence.GroundNetwork.Providers.Clients.Registry, as: ProviderConnectorRegistry
+  alias Cadence.GroundNetwork.ProviderClients, as: ProviderConnectorRegistry
+  alias Cadence.GroundNetwork.ProviderClients.Definition, as: ProviderConnectorDefinition
   alias Cadence.MissionRuntime.Capabilities.Registry, as: CapabilityRegistry
   alias Cadence.MissionRuntime.ProviderAdapters
 

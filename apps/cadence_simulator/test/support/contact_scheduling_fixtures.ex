@@ -28,11 +28,11 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     ProviderReservations
   }
 
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.GroundNetwork.Comms.Transports
-  alias Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP
+  alias Cadence.GroundNetwork.ProviderClients.SimulatorHTTP
 
   alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.GroundNetwork.ProviderEvents
@@ -73,7 +73,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     starts_at = DateTime.utc_now() |> DateTime.add(30) |> DateTime.truncate(:second)
 
     assert {:ok, %{opportunities: [opportunity | _rest]}} =
-             Scheduling.search_opportunities(
+             ProviderScheduling.search_opportunities(
                setup.organization_id,
                setup.mission_id,
                setup.route.route_key,
@@ -340,7 +340,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              RoutingRuleStore.create_routing_rule(setup.organization_id, rule)
 
     assert {:ok, %{routes: [route], findings: []}} =
-             Scheduling.list_ready_downlink_routes(
+             ProviderScheduling.list_ready_downlink_routes(
                setup.organization_id,
                setup.mission_id,
                spacecraft.spacecraft_id

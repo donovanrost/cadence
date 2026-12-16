@@ -11,7 +11,7 @@ defmodule CadenceSimulator.Provider.EphemerisIntegrationTest do
 
   alias Cadence.GroundNetwork.ElementSets.Contracts.ElementSet
   alias Cadence.GroundNetwork.ElementSets.OmmDocument
-  alias Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP
+  alias Cadence.GroundNetwork.ProviderClients.SimulatorHTTP
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.GroundNetwork.Providers.ProviderContext
   alias CadenceSimulator.Provider

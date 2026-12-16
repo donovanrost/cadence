@@ -7,7 +7,7 @@ defmodule Cadence.GroundNetwork.ProviderAuditTest do
   alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.GroundNetwork.ProviderAudit.EntryRow, as: ProviderAuditEntryRow
   alias Cadence.GroundNetwork.ProviderEvents.Evidence
-  alias Cadence.GroundNetwork.ProviderEvents.EvidenceRow, as: ProviderEvidenceRow
+  alias Cadence.GroundNetwork.ProviderEvidenceStore.EvidenceRow, as: ProviderEvidenceRow
   alias Cadence.Platform.OperationalEvents
 
   @recorded_at ~U[2026-07-15 13:00:00.000000Z]

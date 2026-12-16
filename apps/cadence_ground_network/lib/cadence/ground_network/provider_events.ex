@@ -16,7 +16,8 @@ defmodule Cadence.GroundNetwork.ProviderEvents do
   alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.GroundNetwork.ProviderCursors
   alias Cadence.GroundNetwork.ProviderCursors.Contracts.Cursor
-  alias Cadence.GroundNetwork.ProviderEvents.{Event, EvidenceStore, InboxEntry}
+  alias Cadence.GroundNetwork.ProviderEvents.{Event, InboxEntry}
+  alias Cadence.GroundNetwork.ProviderEvidenceStore
 
   alias Cadence.GroundNetwork.ProviderEvents.InboxRow, as: ProviderEventInboxRow
   alias Cadence.Platform.JsonDocument
@@ -261,13 +262,13 @@ defmodule Cadence.GroundNetwork.ProviderEvents do
 
   defp prepare_delivery(scope, delivery, opts) do
     sanitized = delivery |> external_document() |> RedactedJson.sanitize()
-    canonical = EvidenceStore.canonical_document(sanitized)
+    canonical = ProviderEvidenceStore.canonical_document(sanitized)
     content_sha256 = sha256(canonical)
     payload_document = bounded_payload(sanitized, canonical, content_sha256)
     received_at = now(opts)
 
     with {:ok, evidence} <-
-           EvidenceStore.persist(
+           ProviderEvidenceStore.persist(
              value(scope, :organization_id),
              value(scope, :provider_account_id),
              %{

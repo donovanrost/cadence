@@ -2,7 +2,7 @@ defmodule Cadence.GroundNetwork.ProviderCredentialsTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.GroundNetwork.{ProviderAudit, ProviderCredentials}
-  alias Cadence.GroundNetwork.Providers.CredentialResolver
+  alias Cadence.GroundNetwork.ProviderCredentialResolver
 
   @organization_id "org-provider-credentials"
   @account_id "provider-account-one"
@@ -76,7 +76,7 @@ defmodule Cadence.GroundNetwork.ProviderCredentialsTest do
     refute inspect(resolved) =~ "provider-control-plane-secret"
 
     assert {:ok, "provider-control-plane-secret"} =
-             CredentialResolver.resolve(@credential_ref, opts)
+             ProviderCredentialResolver.resolve(@credential_ref, opts)
 
     assert {:ok, rotated} =
              ProviderCredentials.rotate(

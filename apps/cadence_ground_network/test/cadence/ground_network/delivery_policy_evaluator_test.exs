@@ -1,7 +1,7 @@
-defmodule Cadence.GroundNetwork.Providers.DeliveryPolicyEvaluatorTest do
+defmodule Cadence.GroundNetwork.DeliveryPolicyEvaluatorTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.GroundNetwork.Providers.DeliveryPolicyEvaluator
+  alias Cadence.GroundNetwork.DeliveryPolicyEvaluator
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.DeliveryPolicy
 
   test "classifies operational-only updates as observation" do

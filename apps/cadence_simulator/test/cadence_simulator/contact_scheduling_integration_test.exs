@@ -36,13 +36,13 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Control.Schedule.ScheduledContactRevisions
 
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
 
-  alias Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP
+  alias Cadence.GroundNetwork.ProviderClients.SimulatorHTTP
 
   alias Cadence.GroundNetwork.{ProviderAudit, ProviderCredentials}
+  alias Cadence.GroundNetwork.ProviderContact
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
-  alias Cadence.GroundNetwork.Providers.ProviderContact
 
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.Providers
@@ -417,7 +417,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     search_starts_at = DateTime.utc_now() |> DateTime.add(30) |> DateTime.truncate(:second)
 
     assert {:ok, %{opportunities: [opportunity | _rest]}} =
-             Scheduling.search_opportunities(
+             ProviderScheduling.search_opportunities(
                setup.organization_id,
                setup.mission_id,
                setup.route.route_key,

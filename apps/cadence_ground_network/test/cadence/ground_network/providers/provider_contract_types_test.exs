@@ -7,11 +7,12 @@ defmodule Cadence.GroundNetwork.Providers.ProviderContractTypesTest do
 
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
 
+  alias Cadence.GroundNetwork.ProviderContact
+
   alias Cadence.GroundNetwork.Providers.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
-    ProviderContact,
     ServiceProfile
   }
 

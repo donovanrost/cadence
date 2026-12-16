@@ -9,7 +9,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
 
   alias Cadence.Control.Bookings.{ScheduleCommands, UplinkLegs}
   alias Cadence.Control.Bookings.SingleBookings.Occupancy
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
 
   alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.GroundStations
@@ -48,7 +48,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
     with {:ok, query} <- query(params),
          {:ok, sc} <- spacecraft(org, mission, query.spacecraft_id),
          {:ok, %{routes: ready, findings: findings}} <-
-           Scheduling.list_ready_downlink_routes(org, mission, sc.spacecraft_id),
+           ProviderScheduling.list_ready_downlink_routes(org, mission, sc.spacecraft_id),
          {:ok, routes} <- chosen(ready, query.route_keys),
          {:ok, found, failed, truncated} <- search_routes(scope, mission, query, routes) do
       offers =
@@ -173,7 +173,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
              "starts_at" => DateTime.to_iso8601(query.from),
              "ends_at" => DateTime.to_iso8601(query.to)
            },
-           "route_evidence" => Scheduling.route_evidence(route)
+           "route_evidence" => ProviderScheduling.route_evidence(route)
          })}
       end)
 

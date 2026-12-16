@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetwork.Providers.ProviderContact do
+defmodule Cadence.GroundNetwork.ProviderContact do
   @moduledoc "Validated external Contact with independent contact, pass, and delivery state."
 
   alias Cadence.Flight.GroundNetworks.Validation

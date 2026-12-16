@@ -3,12 +3,13 @@ defmodule Cadence.TestSupport.FakeProviderClient do
 
   @behaviour Cadence.GroundNetwork.Providers.Client
 
+  alias Cadence.GroundNetwork.ProviderContact
+
   alias Cadence.GroundNetwork.Providers.{
     DeliveryDescriptor,
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
-    ProviderContact,
     ServiceProfile
   }
 

@@ -3,9 +3,9 @@ defmodule Cadence.GroundNetwork.ProviderSetupTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.GroundNetwork.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.ProviderCredentialResolver
   alias Cadence.GroundNetwork.Providers
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
-  alias Cadence.GroundNetwork.Providers.CredentialResolver
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.TestSupport.FakeProviderClient
@@ -295,7 +295,7 @@ defmodule Cadence.GroundNetwork.ProviderSetupTest do
   describe "credential references" do
     test "resolves configured and environment-backed secrets without accepting literals" do
       resolver =
-        CredentialResolver.resolver(
+        ProviderCredentialResolver.resolver(
           provider_credential_configuration: %{
             local: [enabled: true],
             credentials: %{"simulator" => "configured"}

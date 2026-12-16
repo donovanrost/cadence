@@ -8,7 +8,7 @@ defmodule Cadence.Platform.Extensions.RegistryTest do
   alias Cadence.Fleet.ApplicationViews, as: ApplicationReads
   alias Cadence.Flight.DataSources.AdapterRegistry
   alias Cadence.GroundNetwork.Comms.TransportKind
-  alias Cadence.GroundNetwork.Providers.Clients.Registry, as: ProviderConnectorRegistry
+  alias Cadence.GroundNetwork.ProviderClients, as: ProviderConnectorRegistry
   alias Cadence.Management.Dashboards.Contracts.WidgetRegistry
 
   alias Cadence.Platform.Extensions.{

@@ -30,7 +30,7 @@ defmodule Cadence.Control.Commanding do
   alias Cadence.Control.Commanding.VerifierStore
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Commanding, as: DataCommanding
-  alias Cadence.GroundNetwork.ProviderEvents.EvidenceStore
+  alias Cadence.GroundNetwork.ProviderEvidenceStore
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
@@ -77,7 +77,7 @@ defmodule Cadence.Control.Commanding do
          %{"provider_evidence_id" => id} = evidence
        )
        when is_binary(id) do
-    with {:ok, stored} <- EvidenceStore.fetch(organization, id),
+    with {:ok, stored} <- ProviderEvidenceStore.fetch(organization, id),
          true <- stored.content_sha256 == evidence["evidence_sha256"] do
       :ok
     else

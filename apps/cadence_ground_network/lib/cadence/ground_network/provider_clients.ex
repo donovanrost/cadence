@@ -1,8 +1,8 @@
-defmodule Cadence.GroundNetwork.Providers.Clients.Registry do
+defmodule Cadence.GroundNetwork.ProviderClients do
   @moduledoc "Compile-time registry for provider control-plane clients."
 
-  alias Cadence.GroundNetwork.Providers.Clients.Definition
-  alias Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP
+  alias Cadence.GroundNetwork.ProviderClients.Definition
+  alias Cadence.GroundNetwork.ProviderClients.SimulatorHTTP
 
   alias Cadence.Platform.Extensions.Contracts.{
     ConfigurationDefinition,

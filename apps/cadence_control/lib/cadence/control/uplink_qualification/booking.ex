@@ -8,9 +8,9 @@ defmodule Cadence.Control.UplinkQualification.Booking do
 
   alias Cadence.Control.Bookings
   alias Cadence.Control.Schedule
+  alias Cadence.GroundNetwork.ProviderClients
+  alias Cadence.GroundNetwork.ProviderCredentialResolver
   alias Cadence.GroundNetwork.Providers
-  alias Cadence.GroundNetwork.Providers.Clients.Registry
-  alias Cadence.GroundNetwork.Providers.CredentialResolver
   alias Cadence.GroundNetwork.ProviderSetup
 
   @type t :: %{
@@ -55,7 +55,7 @@ defmodule Cadence.Control.UplinkQualification.Booking do
              reservation.provider_version
            ),
          {:ok, context} <- Providers.context_from_provider(provider),
-         {:ok, client} <- Registry.fetch(context) do
+         {:ok, client} <- ProviderClients.fetch(context) do
       {:ok,
        %{
          organization_id: realized.organization_id,
@@ -70,7 +70,7 @@ defmodule Cadence.Control.UplinkQualification.Booking do
          ends_at: reservation.ends_at,
          context: context,
          client: client,
-         call_opts: [credential_resolver: CredentialResolver.resolver([])]
+         call_opts: [credential_resolver: ProviderCredentialResolver.resolver([])]
        }}
     else
       {:error, reason} -> {:error, reason}

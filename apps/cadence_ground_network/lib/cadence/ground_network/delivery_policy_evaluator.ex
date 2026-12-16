@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetwork.Providers.DeliveryPolicyEvaluator do
+defmodule Cadence.GroundNetwork.DeliveryPolicyEvaluator do
   @moduledoc "Pure classification of authoritative provider Contact changes."
 
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.DeliveryPolicy

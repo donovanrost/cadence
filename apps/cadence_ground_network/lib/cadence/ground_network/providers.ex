@@ -9,7 +9,7 @@ defmodule Cadence.GroundNetwork.Providers do
 
   alias Cadence.Boundary.Ids
   alias Cadence.GroundNetwork.GroundStations
-  alias Cadence.GroundNetwork.Providers.Clients.Registry
+  alias Cadence.GroundNetwork.ProviderClients
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.RedactedJson
@@ -17,8 +17,9 @@ defmodule Cadence.GroundNetwork.Providers do
 
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
 
+  alias Cadence.GroundNetwork.ProviderCredentialResolver
+
   alias Cadence.GroundNetwork.Providers.{
-    CredentialResolver,
     DeliveryProfile,
     ProviderCapabilities,
     ProviderContext,
@@ -138,7 +139,8 @@ defmodule Cadence.GroundNetwork.Providers do
     end
   end
 
-  defp grant_listener, do: Application.fetch_env!(:cadence_ground_network, :grant_revocation_listener)
+  defp grant_listener,
+    do: Application.fetch_env!(:cadence_ground_network, :grant_revocation_listener)
 
   defp fetch_provider_version(organization_id, mission_id, provider_id, version)
        when is_integer(version) and version > 0 do
@@ -153,7 +155,7 @@ defmodule Cadence.GroundNetwork.Providers do
       call_opts =
         opts
         |> Keyword.drop([:client, :provider_version])
-        |> Keyword.put_new(:credential_resolver, CredentialResolver.resolver(opts))
+        |> Keyword.put_new(:credential_resolver, ProviderCredentialResolver.resolver(opts))
 
       {:ok, context, call_opts}
     end
@@ -162,7 +164,7 @@ defmodule Cadence.GroundNetwork.Providers do
   defp resolve_client(context, opts) do
     case Keyword.fetch(opts, :client) do
       {:ok, client} -> {:ok, client}
-      :error -> Registry.fetch(context)
+      :error -> ProviderClients.fetch(context)
     end
   end
 
@@ -349,7 +351,7 @@ defmodule Cadence.GroundNetwork.Providers do
     opts
     |> Keyword.drop([:client, :now])
     |> Keyword.put_new(:request_id, Ids.new("provider_request"))
-    |> Keyword.put_new(:credential_resolver, CredentialResolver.resolver(opts))
+    |> Keyword.put_new(:credential_resolver, ProviderCredentialResolver.resolver(opts))
   end
 
   defp require_inventory_discovery(%ProviderCapabilities{} = capabilities) do

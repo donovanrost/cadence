@@ -4,7 +4,7 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.SpacecraftDrafts
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Actor
   alias Cadence.Models.Catalog.Contracts.Artifact
@@ -26,7 +26,7 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
     |> Enum.with_index(1)
     |> Enum.each(fn {craft, index} ->
       {:ok, %{routes: routes, findings: []}} =
-        Scheduling.list_ready_downlink_routes(
+        ProviderScheduling.list_ready_downlink_routes(
           F.organization_id(),
           F.mission_id(),
           craft.spacecraft_id

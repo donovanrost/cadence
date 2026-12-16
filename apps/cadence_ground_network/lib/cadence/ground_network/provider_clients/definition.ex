@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetwork.Providers.Clients.Definition do
+defmodule Cadence.GroundNetwork.ProviderClients.Definition do
   @moduledoc "Typed registry entry for one compiled provider control-plane connector."
 
   alias Cadence.GroundNetwork.Providers.Client

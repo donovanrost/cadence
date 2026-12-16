@@ -10,14 +10,14 @@ defmodule Cadence.Control.Bookings.ProviderBooking do
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.GroundNetwork.Providers.Clients.Registry
+  alias Cadence.GroundNetwork.ProviderClients
 
   alias Cadence.Control.Schedule
 
   alias Cadence.GroundNetwork.Providers, as: ProviderControl
 
+  alias Cadence.GroundNetwork.{ProviderContact, ProviderCredentialResolver}
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
-  alias Cadence.GroundNetwork.Providers.{CredentialResolver, ProviderContact}
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
@@ -458,7 +458,7 @@ defmodule Cadence.Control.Bookings.ProviderBooking do
   defp resolve_client(context, opts) do
     case Keyword.fetch(opts, :client) do
       {:ok, client} -> {:ok, client}
-      :error -> Registry.fetch(context)
+      :error -> ProviderClients.fetch(context)
     end
   end
 
@@ -467,7 +467,7 @@ defmodule Cadence.Control.Bookings.ProviderBooking do
       call_opts =
         opts
         |> Keyword.drop([:client, :provider_version])
-        |> Keyword.put_new(:credential_resolver, CredentialResolver.resolver(opts))
+        |> Keyword.put_new(:credential_resolver, ProviderCredentialResolver.resolver(opts))
 
       {:ok, context, call_opts}
     end

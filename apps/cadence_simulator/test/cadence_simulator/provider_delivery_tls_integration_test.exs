@@ -12,9 +12,9 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Dev.Seed.DeliveryTLS, as: SeedEnrollment
   alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.ProviderClients.SimulatorHTTP
   alias Cadence.GroundNetwork.Providers
-  alias Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.MissionRuntime
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
@@ -221,7 +221,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
 
   defp book!(setup, start_after) do
     {:ok, %{opportunities: [opportunity | _]}} =
-      Scheduling.search_opportunities(
+      ProviderScheduling.search_opportunities(
         setup.organization_id,
         setup.mission_id,
         setup.route.route_key,

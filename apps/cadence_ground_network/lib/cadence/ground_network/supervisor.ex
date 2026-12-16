@@ -14,8 +14,8 @@ defmodule Cadence.GroundNetwork.Supervisor do
 
   alias Cadence.GroundNetwork.Composition
   alias Cadence.GroundNetwork.PassPrediction.Maintenance
+  alias Cadence.GroundNetwork.ProviderClients.OutboundGuard
   alias Cadence.GroundNetwork.ProviderEvents.IngestionSupervisor
-  alias Cadence.GroundNetwork.Providers.Clients.OutboundGuard
   alias Cadence.GroundNetwork.Providers.EphemerisUploads.Retrier
 
   @doc "The name the application's supervisor registers under."

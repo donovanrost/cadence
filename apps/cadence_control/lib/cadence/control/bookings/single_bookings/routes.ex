@@ -17,7 +17,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Routes do
   alias Cadence.GroundNetwork.Comms
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -29,7 +29,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Routes do
            Policy.authorize(scope, :operate_mission, %{organization_id: org, mission_id: mission}),
          {:ok, sc} <- spacecraft(org, mission, spacecraft_id),
          {:ok, %{routes: routes, findings: findings}} <-
-           Scheduling.list_ready_downlink_routes(org, mission, sc.spacecraft_id) do
+           ProviderScheduling.list_ready_downlink_routes(org, mission, sc.spacecraft_id) do
       stations = GroundStations.station_ref_index(org, mission)
       pins = pins(org, mission, sc.spacecraft_id)
       uplink = UplinkLegs.uplink_stations(org, mission, sc.spacecraft_id)

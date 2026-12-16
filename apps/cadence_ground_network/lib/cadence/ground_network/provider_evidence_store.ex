@@ -1,11 +1,11 @@
-defmodule Cadence.GroundNetwork.ProviderEvents.EvidenceStore do
+defmodule Cadence.GroundNetwork.ProviderEvidenceStore do
   @moduledoc "Organization-scoped storage for sanitized provider evidence."
 
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
   alias Cadence.GroundNetwork.ProviderEvents.Evidence
-  alias Cadence.GroundNetwork.ProviderEvents.EvidenceRow, as: ProviderEvidenceRow
+  alias Cadence.GroundNetwork.ProviderEvidenceStore.EvidenceRow, as: ProviderEvidenceRow
   alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.Repo
 

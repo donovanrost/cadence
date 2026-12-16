@@ -33,7 +33,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisUploads do
   alias Cadence.GroundNetwork.EphemerisUploadJobs
   alias Cadence.GroundNetwork.Providers
   alias Cadence.GroundNetwork.Providers.EphemerisUploads.Outcomes
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -71,7 +71,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisUploads do
       |> Map.new(&{&1.spacecraft_id, &1})
 
     with {:ok, routes, providers} <-
-           Scheduling.list_ready_downlink_routes_for_fleet(
+           ProviderScheduling.list_ready_downlink_routes_for_fleet(
              organization_id,
              mission_id,
              Map.keys(sets)

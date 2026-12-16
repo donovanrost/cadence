@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetwork.Providers.CredentialResolver do
+defmodule Cadence.GroundNetwork.ProviderCredentialResolver do
   @moduledoc "Provider control-plane adapter for the shared credential registry."
 
   alias Cadence.GroundNetwork.ProviderCredentials

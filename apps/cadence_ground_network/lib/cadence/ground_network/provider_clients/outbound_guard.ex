@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetwork.Providers.Clients.OutboundGuard do
+defmodule Cadence.GroundNetwork.ProviderClients.OutboundGuard do
   @moduledoc """
   The network boundary of every provider HTTP call (api-ops' security sweep, 11-15). A provider
   account's address is typed by an organization admin, so Cadence must not let it reach the
@@ -260,7 +260,10 @@ defmodule Cadence.GroundNetwork.Providers.Clients.OutboundGuard do
   end
 
   defp configured_allow,
-    do: :cadence_ground_network |> Application.get_env(:provider_outbound, []) |> Keyword.get(:allow, [])
+    do:
+      :cadence_ground_network
+      |> Application.get_env(:provider_outbound, [])
+      |> Keyword.get(:allow, [])
 
   # An IPv4-mapped (::ffff:a.b.c.d) or well-known NAT64 (64:ff9b::a.b.c.d) address is the IPv4
   # address inside it.

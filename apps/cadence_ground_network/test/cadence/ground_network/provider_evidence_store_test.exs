@@ -1,7 +1,7 @@
-defmodule Cadence.GroundNetwork.ProviderEvents.EvidenceStoreTest do
+defmodule Cadence.GroundNetwork.ProviderEvidenceStoreTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.GroundNetwork.ProviderEvents.EvidenceStore
+  alias Cadence.GroundNetwork.ProviderEvidenceStore
 
   @captured_at ~U[2026-07-15 12:00:00.000000Z]
 
@@ -9,22 +9,22 @@ defmodule Cadence.GroundNetwork.ProviderEvents.EvidenceStoreTest do
     left = %{"z" => [3, %{"b" => true, "a" => nil}], "a" => 1}
     right = %{"a" => 1, "z" => [3, %{"a" => nil, "b" => true}]}
 
-    assert EvidenceStore.canonical_document(left) ==
-             EvidenceStore.canonical_document(right)
+    assert ProviderEvidenceStore.canonical_document(left) ==
+             ProviderEvidenceStore.canonical_document(right)
 
-    assert EvidenceStore.hash_document(left) == EvidenceStore.hash_document(right)
+    assert ProviderEvidenceStore.hash_document(left) == ProviderEvidenceStore.hash_document(right)
 
     assert {:ok, first} =
-             EvidenceStore.persist("org-evidence", "account-one", evidence_attrs(left))
+             ProviderEvidenceStore.persist("org-evidence", "account-one", evidence_attrs(left))
 
     assert {:ok, duplicate} =
-             EvidenceStore.persist("org-evidence", "account-one", evidence_attrs(right))
+             ProviderEvidenceStore.persist("org-evidence", "account-one", evidence_attrs(right))
 
     assert duplicate.provider_evidence_id == first.provider_evidence_id
     assert duplicate.content_sha256 == first.content_sha256
 
     assert {:ok, other_account} =
-             EvidenceStore.persist("org-evidence", "account-two", evidence_attrs(right))
+             ProviderEvidenceStore.persist("org-evidence", "account-two", evidence_attrs(right))
 
     refute other_account.provider_evidence_id == first.provider_evidence_id
   end
@@ -39,7 +39,7 @@ defmodule Cadence.GroundNetwork.ProviderEvents.EvidenceStoreTest do
     }
 
     assert {:ok, evidence} =
-             EvidenceStore.persist(
+             ProviderEvidenceStore.persist(
                "org-redaction",
                "account-one",
                evidence_attrs(document)
@@ -57,17 +57,17 @@ defmodule Cadence.GroundNetwork.ProviderEvents.EvidenceStoreTest do
     refute inspect(evidence) =~ "nested-secret"
 
     assert {:ok, fetched} =
-             EvidenceStore.fetch("org-redaction", evidence.provider_evidence_id)
+             ProviderEvidenceStore.fetch("org-redaction", evidence.provider_evidence_id)
 
     assert fetched.document == evidence.document
-    assert fetched.content_sha256 == EvidenceStore.hash_document(evidence.document)
+    assert fetched.content_sha256 == ProviderEvidenceStore.hash_document(evidence.document)
   end
 
   test "bounds inline evidence and external references never carry access credentials" do
     oversized = %{"payload" => String.duplicate("x", 262_145)}
 
     assert {:error, :evidence_document_too_large} =
-             EvidenceStore.persist(
+             ProviderEvidenceStore.persist(
                "org-bounds",
                "account-one",
                evidence_attrs(oversized)
@@ -83,20 +83,20 @@ defmodule Cadence.GroundNetwork.ProviderEvents.EvidenceStoreTest do
     }
 
     assert {:ok, external} =
-             EvidenceStore.persist("org-bounds", "account-one", external_attrs)
+             ProviderEvidenceStore.persist("org-bounds", "account-one", external_attrs)
 
     assert external.storage_kind == :external
     assert external.document == nil
 
     assert {:error, :external_object_ref_contains_query} =
-             EvidenceStore.persist(
+             ProviderEvidenceStore.persist(
                "org-bounds",
                "account-one",
                %{external_attrs | external_object_ref: "s3://bucket/key?token=secret"}
              )
 
     assert {:error, :unapproved_external_object_ref} =
-             EvidenceStore.persist(
+             ProviderEvidenceStore.persist(
                "org-bounds",
                "account-one",
                %{external_attrs | external_object_ref: "https://example.test/evidence"}
@@ -105,21 +105,21 @@ defmodule Cadence.GroundNetwork.ProviderEvents.EvidenceStoreTest do
 
   test "fetch and list operations are organization and account scoped" do
     assert {:ok, evidence} =
-             EvidenceStore.persist(
+             ProviderEvidenceStore.persist(
                "org-scope-a",
                "account-one",
                evidence_attrs(%{"id" => "event-1"})
              )
 
     assert {:error, :not_found} =
-             EvidenceStore.fetch("org-scope-b", evidence.provider_evidence_id)
+             ProviderEvidenceStore.fetch("org-scope-b", evidence.provider_evidence_id)
 
     assert [listed] =
-             EvidenceStore.list("org-scope-a", provider_account_id: "account-one")
+             ProviderEvidenceStore.list("org-scope-a", provider_account_id: "account-one")
 
     assert listed.provider_evidence_id == evidence.provider_evidence_id
-    assert EvidenceStore.list("org-scope-a", provider_account_id: "account-two") == []
-    assert EvidenceStore.list("org-scope-b") == []
+    assert ProviderEvidenceStore.list("org-scope-a", provider_account_id: "account-two") == []
+    assert ProviderEvidenceStore.list("org-scope-b") == []
   end
 
   defp evidence_attrs(document) do

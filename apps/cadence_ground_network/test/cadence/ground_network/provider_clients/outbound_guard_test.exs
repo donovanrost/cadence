@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetwork.Providers.Clients.OutboundGuardTest do
+defmodule Cadence.GroundNetwork.ProviderClients.OutboundGuardTest do
   @moduledoc """
   Provider HTTP calls never reach the platform's own network (api-ops' security sweep, 11-15):
   resolved before connecting, sent to the checked address, reserved ranges refused unless the
@@ -6,7 +6,7 @@ defmodule Cadence.GroundNetwork.Providers.Clients.OutboundGuardTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.GroundNetwork.Providers.Clients.OutboundGuard
+  alias Cadence.GroundNetwork.ProviderClients.OutboundGuard
 
   defp resolver(map), do: fn host -> Map.fetch(map, host) |> wrap() end
   defp wrap({:ok, addresses}), do: {:ok, addresses}

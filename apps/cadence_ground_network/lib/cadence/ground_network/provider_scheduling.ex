@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetwork.Providers.Scheduling do
+defmodule Cadence.GroundNetwork.ProviderScheduling do
   @moduledoc """
   Resolves durable mission routing into provider opportunity-search routes.
 
@@ -12,8 +12,8 @@ defmodule Cadence.GroundNetwork.Providers.Scheduling do
 
   alias Cadence.GroundNetwork.Comms
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.LinkAssignment
-  alias Cadence.GroundNetwork.Providers.Clients.Registry
-  alias Cadence.GroundNetwork.Providers.Scheduling.RoutePins
+  alias Cadence.GroundNetwork.ProviderClients
+  alias Cadence.GroundNetwork.ProviderScheduling.RoutePins
 
   alias Cadence.GroundNetwork.Providers, as: ProviderControl
 
@@ -310,7 +310,7 @@ defmodule Cadence.GroundNetwork.Providers.Scheduling do
          {:ok, runtime_profile} <- runtime_profile(transport, pins.profiles),
          :ok <- runtime_profile_pin(runtime_profile, assignment, template),
          {:ok, context} <- ProviderContext.from_mission_provider(provider),
-         {:ok, client} <- Registry.fetch(context) do
+         {:ok, client} <- ProviderClients.fetch(context) do
       {:ok,
        ready_route(%{
          spacecraft: spacecraft,

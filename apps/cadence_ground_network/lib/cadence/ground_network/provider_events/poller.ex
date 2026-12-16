@@ -3,16 +3,17 @@ defmodule Cadence.GroundNetwork.ProviderEvents.Poller do
 
   use GenServer
 
-  alias Cadence.GroundNetwork.Providers.Clients.Registry
+  alias Cadence.GroundNetwork.ProviderClients
 
   alias Cadence.Platform.RedactedJson
 
   alias Cadence.GroundNetwork.{ProviderAccounts, ProviderAudit}
   alias Cadence.GroundNetwork.ProviderAccounts.Contracts.ProviderAccountVersion
   alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
+  alias Cadence.GroundNetwork.ProviderCredentialResolver
   alias Cadence.GroundNetwork.ProviderCursors
   alias Cadence.GroundNetwork.ProviderEvents
-  alias Cadence.GroundNetwork.Providers.{CredentialResolver, ProviderContext}
+  alias Cadence.GroundNetwork.Providers.ProviderContext
 
   alias Cadence.Platform.JsonDocument
 
@@ -103,7 +104,7 @@ defmodule Cadence.GroundNetwork.ProviderEvents.Poller do
   end
 
   defp resolve_page_credential(version, opts) do
-    resolver = CredentialResolver.resolver(opts)
+    resolver = ProviderCredentialResolver.resolver(opts)
 
     case resolver.(version.credential_ref) do
       {:ok, material} when is_binary(material) and material != "" ->
@@ -125,7 +126,7 @@ defmodule Cadence.GroundNetwork.ProviderEvents.Poller do
   defp resolve_client(context, opts) do
     case Keyword.fetch(opts, :client) do
       {:ok, client} -> {:ok, client}
-      :error -> Registry.fetch(context)
+      :error -> ProviderClients.fetch(context)
     end
   end
 

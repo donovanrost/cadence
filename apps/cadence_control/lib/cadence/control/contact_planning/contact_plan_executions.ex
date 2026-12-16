@@ -21,7 +21,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   alias Cadence.Control.Bookings
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
 
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
 
@@ -343,7 +343,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   defp resolve_exact_route(snapshot, opts) do
     resolver =
-      Keyword.get(opts, :resolve_route, &Scheduling.resolve_ready_downlink_route/4)
+      Keyword.get(opts, :resolve_route, &ProviderScheduling.resolve_ready_downlink_route/4)
 
     binding = snapshot.route_binding_document
 

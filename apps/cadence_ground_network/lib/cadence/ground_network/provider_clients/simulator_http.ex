@@ -1,9 +1,9 @@
-defmodule Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP do
+defmodule Cadence.GroundNetwork.ProviderClients.SimulatorHTTP do
   @moduledoc "Req-backed client for Simulator Provider Contract v1."
 
   @behaviour Cadence.GroundNetwork.Providers.Client
 
-  alias Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP.Request
+  alias Cadence.GroundNetwork.ProviderClients.SimulatorHTTP.Request
 
   alias Cadence.Platform.RedactedJson
 
@@ -11,11 +11,12 @@ defmodule Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP do
 
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
 
+  alias Cadence.GroundNetwork.ProviderContact
+
   alias Cadence.GroundNetwork.Providers.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
-    ProviderContact,
     ProviderContext,
     ServiceProfile
   }

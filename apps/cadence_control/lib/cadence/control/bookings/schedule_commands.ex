@@ -12,7 +12,7 @@ defmodule Cadence.Control.Bookings.ScheduleCommands do
     UplinkLegs
   }
 
-  alias Cadence.GroundNetwork.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
 
   alias Cadence.GroundNetwork.Comms
   alias Cadence.Platform.JSONBoundary
@@ -54,7 +54,7 @@ defmodule Cadence.Control.Bookings.ScheduleCommands do
          true <- is_map(params["route_evidence"]),
          {:ok, window} <- search_window(form),
          {:ok, found} <-
-           Scheduling.search_opportunities(
+           ProviderScheduling.search_opportunities(
              scope.organization_id,
              mission_id,
              form["route_key"],
@@ -173,7 +173,7 @@ defmodule Cadence.Control.Bookings.ScheduleCommands do
     with spacecraft_id when is_binary(spacecraft_id) <- payload["spacecraft_id"],
          route_key when is_binary(route_key) <- payload["route_key"],
          {:ok, route} <-
-           Scheduling.resolve_ready_downlink_route(
+           ProviderScheduling.resolve_ready_downlink_route(
              organization_id,
              mission_id,
              spacecraft_id,
@@ -207,7 +207,7 @@ defmodule Cadence.Control.Bookings.ScheduleCommands do
     if token_route(route) == signed_route, do: :ok, else: {:error, :route_changed}
   end
 
-  defp token_route(route), do: Scheduling.route_evidence(route)
+  defp token_route(route), do: ProviderScheduling.route_evidence(route)
 
   defp opportunity_current(%{
          "opportunity" => %{"expires_at" => expires, "availability" => availability}
@@ -323,7 +323,7 @@ defmodule Cadence.Control.Bookings.ScheduleCommands do
       "contract_version" => 1,
       "context" => %{"organization_id" => org, "mission_id" => mission},
       "search" => form,
-      "route" => Scheduling.route_summary(route),
+      "route" => ProviderScheduling.route_summary(route),
       "truncated" => Map.get(found, :truncated, false),
       "opportunities" =>
         Enum.map(opportunities, fn o ->
