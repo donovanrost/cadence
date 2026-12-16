@@ -51,3 +51,10 @@ Bugs found while executing [DAG.md](DAG.md) (format in [AGENT_GUIDE.md](AGENT_GU
 ## BUG-E12-1: a test restored the wrong config namespace
 - Node / area: E12 / contacts. `profile_acceptor_runtime_test` put `:contact_settlement` under `:cadence_contacts` and restored it under `:cadence_control`, so `deadline_ms: 2_000` leaked into later tests of the run. Fixed in the moved test (restore under `:cadence_contacts`).
 - Status: fixed.
+
+## BUG-ORCH-E12: dissolved app dirs left behind locally broke the gate
+- After E12 merged, the orchestrator worktree kept the untracked `deps/`, `_build/` and `tmp/` of the
+  four deleted apps. The gate's `apps/*` loop found them and failed.
+- Fix: delete the leftover dirs (local only; git never had them). Any other worktree created before
+  E12 needs the same. CI is unaffected.
+- Status: fixed locally.
