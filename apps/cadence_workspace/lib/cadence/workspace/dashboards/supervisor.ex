@@ -3,18 +3,19 @@ defmodule Cadence.Workspace.Dashboards.Supervisor do
   Starts the dashboards' runtime processes: the frame cache, the source circuit breaker and the
   fact consumer that invalidates both when a dashboard version changes.
 
-  These processes hold plans and frames derived from cross-plane reads, so they are Reads state
+  These processes hold plans and frames derived from cross-area reads, so they are Workspace state
   (DEC-ORCH-12.2). The supervisor is an Application sibling of `Cadence.Reads.Supervisor`, with
   its own restart domain: a crash here never restarts the projection consumers, and the other way
-  round.
+  round. It is given everything it starts from (`:name`, `:runtime`, `:event_bus`,
+  `:fact_consumer_opts`) and reads no composition of its own: until E11b moves the wiring into
+  this app, `Cadence.Reads.Composition.dashboards_supervisor_opts/1` builds the options
+  (DEC-E11a-2).
 
   The fact consumer starts whenever runtime invalidation is on, with the cache off too, because
   the console's refresh broadcast depends on it (DEC-B1-3).
   """
 
   use Supervisor
-
-  alias Cadence.Reads.Composition
 
   alias Cadence.Workspace.Dashboards.{
     RuntimeCache,
@@ -25,31 +26,25 @@ defmodule Cadence.Workspace.Dashboards.Supervisor do
 
   @doc false
   def child_spec(opts) do
-    composition = composition(opts)
-
     %{
-      id: composition.dashboards_supervisor_name,
-      start: {__MODULE__, :start_link, [Keyword.put(opts, :composition, composition)]},
+      id: Keyword.fetch!(opts, :name),
+      start: {__MODULE__, :start_link, [opts]},
       type: :supervisor
     }
   end
 
   @doc false
-  def start_link(opts \\ []) do
-    composition = composition(opts)
-    opts = Keyword.put(opts, :composition, composition)
-
-    Supervisor.start_link(__MODULE__, opts, name: composition.dashboards_supervisor_name)
+  def start_link(opts) do
+    Supervisor.start_link(__MODULE__, opts, name: Keyword.fetch!(opts, :name))
   end
 
   @impl true
   def init(opts) do
-    composition = composition(opts)
-    dashboard_runtime = composition.dashboard_runtime_composition
+    %RuntimeComposition{} = dashboard_runtime = Keyword.fetch!(opts, :runtime)
 
     children =
       cache_children(dashboard_runtime) ++
-        fact_consumer_children(dashboard_runtime, composition) ++
+        fact_consumer_children(dashboard_runtime, opts) ++
         circuit_breaker_children(dashboard_runtime)
 
     Supervisor.init(children, strategy: :one_for_one)
@@ -63,15 +58,13 @@ defmodule Cadence.Workspace.Dashboards.Supervisor do
     end
   end
 
-  defp fact_consumer_children(
-         %RuntimeComposition{} = dashboard_runtime,
-         %Composition{} = root
-       ) do
+  defp fact_consumer_children(%RuntimeComposition{} = dashboard_runtime, opts) do
     if dashboard_runtime.runtime_invalidation? do
       [
         {RuntimeFactConsumer,
-         root.dashboard_runtime_fact_consumer_opts
-         |> Keyword.put(:event_bus, root.event_bus)
+         opts
+         |> Keyword.fetch!(:fact_consumer_opts)
+         |> Keyword.put(:event_bus, Keyword.fetch!(opts, :event_bus))
          |> Keyword.put(:enabled?, dashboard_runtime.runtime_invalidation?)
          |> Keyword.put(:runtime_cache, dashboard_runtime.runtime_invalidation_cache)}
       ]
@@ -85,13 +78,6 @@ defmodule Cadence.Workspace.Dashboards.Supervisor do
       [{SourceCircuitBreaker, composition.source_circuit_breaker_child_opts}]
     else
       []
-    end
-  end
-
-  defp composition(opts) do
-    case Keyword.fetch(opts, :composition) do
-      {:ok, %Composition{} = composition} -> composition
-      :error -> Composition.from_application([])
     end
   end
 end

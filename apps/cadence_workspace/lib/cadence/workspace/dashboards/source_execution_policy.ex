@@ -144,13 +144,13 @@ defmodule Cadence.Workspace.Dashboards.SourceExecutionPolicy do
 
   defp app_policy do
     execution_config =
-      :cadence_reads
+      :cadence_workspace
       |> Application.get_env(:dashboard_source_execution, [])
       |> Map.new()
       |> normalize_policy()
 
     circuit_config =
-      :cadence_reads
+      :cadence_workspace
       |> Application.get_env(:dashboard_source_circuit_breaker, [])
       |> Map.new()
       |> normalize_policy()

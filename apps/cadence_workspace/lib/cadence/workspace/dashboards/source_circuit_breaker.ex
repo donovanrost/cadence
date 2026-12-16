@@ -276,7 +276,7 @@ defmodule Cadence.Workspace.Dashboards.SourceCircuitBreaker do
   end
 
   defp configured_opts(opts) do
-    :cadence_reads
+    :cadence_workspace
     |> Application.get_env(:dashboard_source_circuit_breaker, [])
     |> Keyword.merge(opts)
   end

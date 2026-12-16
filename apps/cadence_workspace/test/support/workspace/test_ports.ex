@@ -1,12 +1,12 @@
-# planes:home reads
-defmodule Cadence.Reads.TestPorts do
+# planes:home workspace
+defmodule Cadence.Workspace.TestPorts do
   @moduledoc """
-  The `Cadence.Platform.ExtensionPorts` implementation Reads' own test run configures
-  (`config :cadence_platform, :extension_ports, Cadence.Reads.TestPorts` in this app's
+  The `Cadence.Platform.ExtensionPorts` implementation the Workspace app's own test run configures
+  (`config :cadence_platform, :extension_ports, Cadence.Workspace.TestPorts` in this app's
   `config/test.exs`).
 
-  Reads owns the logical sources' modules, so this double answers with the deployment's real
-  source-adapter policy (`config :cadence_reads, :data_source_adapters`) and one definition per
+  The Workspace area owns the logical sources' modules, so this double answers with the deployment's real
+  source-adapter policy (`config :cadence_workspace, :data_source_adapters`) and one definition per
   configured source. Data's registries behind the provider adapter and transport family keys are
   `Cadence.MissionRuntime.TestPorts`'. The real catalog (`Cadence.ExtensionCatalog`) lives in the root, so a
   test that needs installed applications, transport kinds or registered algorithms is a root test.
@@ -22,7 +22,7 @@ defmodule Cadence.Reads.TestPorts do
 
   @impl true
   def adapter_policy do
-    :cadence_reads
+    :cadence_workspace
     |> Application.get_env(:data_source_adapters, [])
     |> AdapterRegistry.policy()
   end
@@ -31,7 +31,7 @@ defmodule Cadence.Reads.TestPorts do
   def source_adapters do
     policy = adapter_policy()
 
-    for {logical_source, config} <- Application.get_env(:cadence_reads, :data_source_adapters, []),
+    for {logical_source, config} <- Application.get_env(:cadence_workspace, :data_source_adapters, []),
         {:ok, definition} <-
           [AdapterRegistry.fetch_definition(logical_source, config[:version], policy)],
         do: definition

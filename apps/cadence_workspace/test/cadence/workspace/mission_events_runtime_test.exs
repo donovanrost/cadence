@@ -245,7 +245,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:reads), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:workspace), claimed_job.job_id)
 
     assert completed_job.status == :completed
 

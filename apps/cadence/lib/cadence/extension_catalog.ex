@@ -378,7 +378,7 @@ defmodule Cadence.ExtensionCatalog do
   @spec transport_family_keys() :: [atom()]
   def transport_family_keys, do: CapabilityRegistry.transport_family_keys()
 
-  @configured_adapters Application.compile_env(:cadence_reads, :data_source_adapters, [])
+  @configured_adapters Application.compile_env(:cadence_workspace, :data_source_adapters, [])
 
   @doc "The deployment's source-adapter policy, built from the `:data_source_adapters` config."
   @spec adapter_policy() :: AdapterRegistry.policy()

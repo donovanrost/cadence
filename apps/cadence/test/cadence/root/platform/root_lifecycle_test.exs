@@ -204,7 +204,8 @@ defmodule Cadence.Platform.RootLifecycleTest do
         ),
       dashboards:
         start_supervised!(
-          {Cadence.Workspace.Dashboards.Supervisor, composition: composition.workspace}
+          {Cadence.Workspace.Dashboards.Supervisor,
+           Cadence.Reads.Composition.dashboards_supervisor_opts(composition.workspace)}
         )
     }
   end

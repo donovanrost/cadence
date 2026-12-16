@@ -57,7 +57,7 @@ defmodule TS.Homes do
     "Mix.Tasks.Cadence.Architecture.Check" => :platform,
     "Mix.Tasks.Cadence.Db.Migrate" => :platform,
     "Mix.Tasks.Cadence.Config.FramingDrift" => :management,
-    "Mix.Tasks.Cadence.Dashboards.Validate" => :management,
+    "Mix.Tasks.Cadence.Dashboards.Validate" => :workspace,
     "Mix.Tasks.Cadence.Profile" => :data,
     "Mix.Tasks.Cadence.Questdb.Migrate" => :telemetry,
     "Mix.Tasks.Cadence.Questdb.Smoke" => :telemetry,

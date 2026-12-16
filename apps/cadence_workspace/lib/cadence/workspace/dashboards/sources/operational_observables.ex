@@ -5,7 +5,7 @@ defmodule Cadence.Workspace.Dashboards.Sources.OperationalObservables do
 
   The source names no observable kind. Each kind (constellation health, contact phase, link RF,
   connection, transport bitrate, command queue depth, ...) belongs to the product area that owns
-  its data and is registered in `config :cadence_reads, :operational_observable_kinds`; the
+  its data and is registered in `config :cadence_workspace, :operational_observable_kinds`; the
   source, `ProductPolicy`, `RevisionPolicy` and `AggregateProducts` read it through `Kinds`.
   """
 

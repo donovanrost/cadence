@@ -7,7 +7,6 @@ config :cadence_platform, :extension_ports, Cadence.Management.TestPorts
 # Management's own operational event vocabularies (Cadence.Platform.OperationalEvents.Contracts.Vocabulary).
 config :cadence_platform,
   operational_event_vocabularies: [
-    Cadence.Workspace.DashboardDefinitions.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
     Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents

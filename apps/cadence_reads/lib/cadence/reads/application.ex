@@ -23,7 +23,7 @@ defmodule Cadence.Reads.Application do
 
     children = [
       {Cadence.Reads.Supervisor, composition: composition},
-      {Cadence.Workspace.Dashboards.Supervisor, composition: composition}
+      {Cadence.Workspace.Dashboards.Supervisor, Composition.dashboards_supervisor_opts(composition)}
     ]
 
     Supervisor.start_link(children, strategy: :one_for_one, name: @supervisor)

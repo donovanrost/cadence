@@ -6,8 +6,6 @@ config :cadence_reads, organization_audit_ttl_ms: 0
 # ... and reads the whole history again (an overlap of ten years): tests insert rows at any time.
 config :cadence_reads, organization_audit_overlap_ms: 315_360_000_000
 
-config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]
-
 # Ports and composition values a layer below reads but Reads implements (DEC-SP-4): this app's
 # tests name Reads' own modules. The layers below set their own doubles and values first; the
 # root's config names the real catalog after this one.
@@ -73,6 +71,24 @@ config :cadence_attention,
   ],
   attention_directory: Cadence.Reads.FleetStatus.Members
 
-# Reads owns the logical sources, so its tests resolve them from the real adapter policy; Data's
-# registries sit behind the same double.
-config :cadence_platform, :extension_ports, Cadence.Reads.TestPorts
+# The Workspace area owns the logical sources, so Reads' tests resolve them from the real adapter
+# policy; the Mission runtime's registries sit behind the same double.
+config :cadence_platform, :extension_ports, Cadence.Workspace.TestPorts
+
+# The operational event vocabularies the layers and areas below Reads register, with the dashboards'
+# (Cadence.Platform.OperationalEvents.Contracts.Vocabulary): a list is replaced, not merged.
+config :cadence_platform,
+  operational_event_vocabularies: [
+    Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
+    Cadence.DataConnections.SourceState.Contracts.SourceStateEvents,
+    Cadence.Workspace.DashboardDefinitions.Contracts.OperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
+    Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
+    Cadence.Models.Catalog.Contracts.OperationalEvents,
+    Cadence.Contacts.Schedule.Contracts.OperationalEvents,
+    Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
+    Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents,
+    Cadence.Telemetry.Limits.Contracts.OperationalEvents,
+    Cadence.Telemetry.Storage.Contracts.OperationalEvents
+  ]

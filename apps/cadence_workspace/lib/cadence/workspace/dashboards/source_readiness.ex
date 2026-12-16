@@ -44,7 +44,7 @@ defmodule Cadence.Workspace.Dashboards.SourceReadiness do
 
   @spec configured_policy() :: policy()
   def configured_policy do
-    :cadence_reads
+    :cadence_workspace
     |> Application.get_env(:dashboard_source_readiness_policy, [])
     |> normalize_policy()
   end

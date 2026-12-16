@@ -137,9 +137,9 @@ defmodule Cadence.Workspace.Dashboards.RuntimeComposition do
   """
   @spec from_application(keyword()) :: t()
   def from_application(opts \\ []) when is_list(opts) do
-    cache_config = Application.get_env(:cadence_reads, :dashboard_runtime_cache, [])
-    invalidation_config = Application.get_env(:cadence_reads, :dashboard_runtime_invalidation, [])
-    circuit_config = Application.get_env(:cadence_reads, :dashboard_source_circuit_breaker, [])
+    cache_config = Application.get_env(:cadence_workspace, :dashboard_runtime_cache, [])
+    invalidation_config = Application.get_env(:cadence_workspace, :dashboard_runtime_invalidation, [])
+    circuit_config = Application.get_env(:cadence_workspace, :dashboard_source_circuit_breaker, [])
     health_config = Application.get_env(:cadence_data_connections, :data_source_health_events, [])
 
     watermark_config =

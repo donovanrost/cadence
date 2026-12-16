@@ -50,7 +50,7 @@ defmodule Cadence.RootComposition do
     :cadence_ground_network,
     :cadence_contacts,
     :cadence_telemetry,
-    :cadence_reads
+    :cadence_workspace
   ]
 
   @fields [

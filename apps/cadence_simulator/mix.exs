@@ -54,6 +54,7 @@ defmodule CadenceSimulator.MixProject do
        path: "../cadence_contact_planning", env: Mix.env(), only: :test},
       {:cadence_telemetry, path: "../cadence_telemetry", env: Mix.env(), only: :test},
       {:cadence_commanding, path: "../cadence_commanding", env: Mix.env(), only: :test},
+      {:cadence_workspace, path: "../cadence_workspace", env: Mix.env(), only: :test},
       {:cadence_data, path: "../cadence_data", env: Mix.env(), only: :test},
       {:cadence_management, path: "../cadence_management", env: Mix.env(), only: :test},
       {:cadence_reads, path: "../cadence_reads", env: Mix.env(), only: :test},

@@ -296,16 +296,16 @@ defmodule Cadence.Workspace.Dashboards.Sources.OperationalObservablesKindsTest d
     end
 
     test "are the only thing that backs an observable" do
-      original = Application.fetch_env!(:cadence_reads, :operational_observable_kinds)
+      original = Application.fetch_env!(:cadence_workspace, :operational_observable_kinds)
 
       on_exit(fn ->
-        Application.put_env(:cadence_reads, :operational_observable_kinds, original)
+        Application.put_env(:cadence_workspace, :operational_observable_kinds, original)
       end)
 
       without_queue =
         Enum.reject(original, &(&1 == Cadence.Commanding.CommandObservables.CommandQueueDepth))
 
-      Application.put_env(:cadence_reads, :operational_observable_kinds, without_queue)
+      Application.put_env(:cadence_workspace, :operational_observable_kinds, without_queue)
 
       refute OperationalObservables.backed_observable?("commanding.queue_depth")
       assert OperationalObservables.backed_observable?("contacts.phase")
