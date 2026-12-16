@@ -6,7 +6,7 @@ defmodule Cadence.Management.Governance.ScopedSettingsTest do
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance
   alias Cadence.Management.PassReviewSettings
-  alias Cadence.Management.Settings.PassReviewSection
+  alias Cadence.Management.PassReviewSettings.Section
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -106,7 +106,7 @@ defmodule Cadence.Management.Governance.ScopedSettingsTest do
     pass_review = PassReviewSettings.load(c.org, c.mission)
 
     assert {:ok, revision} =
-             PassReviewSection.save(c.scope, c.mission, pass_review.token, %{
+             Section.save(c.scope, c.mission, pass_review.token, %{
                "value" => %{"pass_realized_threshold" => 0.9}
              })
 

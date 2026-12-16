@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Settings.ApprovalAccessTest do
+defmodule Cadence.Management.ActivationPolicy.ApprovalAccessTest do
   @moduledoc """
   #233 (user ruling 11-18): the console's Settings read says what THIS viewer may change in the
   approval setting, and it never disagrees with `ActivationPolicy.save/4`: every value offered
@@ -8,7 +8,7 @@ defmodule Cadence.Management.Settings.ApprovalAccessTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Settings.ApprovalAccess
+  alias Cadence.Management.ActivationPolicy.ApprovalAccess
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

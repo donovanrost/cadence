@@ -23,6 +23,18 @@ config :cadence_management,
   # Spacecraft archive listeners (Cadence.Management.Spacecraft.Contracts.ArchiveListener): ground network
   # recomputes the predicted passes of archived spacecraft.
   spacecraft_archive_listeners: [Cadence.Management.PassPredictionJobs.SpacecraftArchiveListener],
+  # Application definitions (Cadence.Management.Applications.Contracts.DefinitionSource): the telemetry
+  # decommutation application is Telemetry's.
+  application_definitions: [Cadence.Management.TelemetryDecom],
+  # The settings sections each area registers (Cadence.Management.Applications.Contracts.SettingsSectionSource), in
+  # the order Settings lists them: governance, pass review, then the unlisted configuration section.
+  settings_sections: [
+    Cadence.Management.ActivationPolicy.SettingsSections,
+    Cadence.Management.PassReviewSettings.SettingsSections,
+    Cadence.Management.ConfigurationSettings.SettingsSections
+  ],
+  # Application inputs (Cadence.Management.Applications.Contracts.InputSource): the packet bindings are Telemetry's.
+  application_input_sources: [Cadence.Management.PacketBindingInputs],
   # Catalog revision lookup for profile/override catalog changes (#36/#65), configured so the
   # spacecraft kinds have no compile-time edge to the catalog context.
   catalog_revisions: Cadence.Management.Catalog,

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Settings.ApprovalAccess do
+defmodule Cadence.Management.ActivationPolicy.ApprovalAccess do
   @moduledoc """
   What THIS viewer may change in the governance (approval) setting, for the console's Settings
   read (#233; user ruling 11-18). `ActivationPolicy.save/4` enforces the same rule; the tests

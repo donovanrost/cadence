@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.TelemetryDecom.APIDSelection do
+defmodule Cadence.Management.TelemetryDecom.APIDSelection do
   @moduledoc false
 
   @type parse_error ::

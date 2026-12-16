@@ -1,8 +1,8 @@
-defmodule Cadence.Management.Applications.PacketBindingConfiguration do
+defmodule Cadence.Management.PacketBindings.Contracts.PacketBindingConfiguration do
   @moduledoc "Versioned desired and applied packet bindings for one installed application input."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Applications.PacketBinding
+  alias Cadence.Management.PacketBindings.Contracts.PacketBinding
 
   @type t :: %__MODULE__{
           packet_binding_configuration_id: binary(),

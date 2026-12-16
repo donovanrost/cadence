@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.Contracts.TelemetryDecomConfig do
+defmodule Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig do
   @moduledoc """
   Per-spacecraft Telemetry Decom configuration.
 

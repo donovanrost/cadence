@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.TelemetryDecom do
+defmodule Cadence.Management.TelemetryDecom do
   @moduledoc """
   Spacecraft-centered configuration for the built-in Telemetry Decom
   application.
@@ -20,7 +20,9 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
   `Cadence.Management.Applications.SpacecraftConfiguration`.
   """
 
-  alias Cadence.Management.ApplicationInputs,
+  @behaviour Cadence.Management.Applications.Contracts.DefinitionSource
+
+  alias Cadence.Management.PacketBindingInputs,
     as: ConfigurationApplications
 
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
@@ -32,17 +34,17 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
 
   alias Cadence.Management.Applications.Contracts.ResourceClaimDefinition
   alias Cadence.Management.Applications.Contracts.ResourceContract
-  alias Cadence.Management.Applications.PacketBindings
+  alias Cadence.Management.PacketBindings
 
   alias Cadence.Management.ConfigurationLock
 
   alias Cadence.Capability.Dispatch.TelemetryBinding
-  alias Cadence.Management.Applications.Contracts.TelemetryDecomConfig
-  alias Cadence.Management.Applications.TelemetryDecom.APIDSelection
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.MissionModels.Contracts.SystemSelection
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.TelemetryDecom.APIDSelection
+  alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
   alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.Missions
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
@@ -55,6 +57,7 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
 
   @doc "Returns the authoritative Phoenix-owned application definition."
   @spec definition() :: ApplicationDefinition.t()
+  @impl true
   def definition do
     %ApplicationDefinition{
       application_key: @application_key,

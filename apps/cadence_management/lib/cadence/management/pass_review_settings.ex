@@ -8,7 +8,7 @@ defmodule Cadence.Management.PassReviewSettings do
     target line and h1 verdict).
 
   Set for the organization and overridable per mission. Edited in Settings through
-  `Cadence.Management.Settings.PassReviewSection`.
+  `Cadence.Management.PassReviewSettings.Section`.
   """
 
   alias Cadence.Platform.ScopedSettings

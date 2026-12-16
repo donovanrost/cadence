@@ -1,11 +1,11 @@
-defmodule Cadence.Management.Applications.PacketBindings.ResourceRow do
+defmodule Cadence.Management.PacketBindings.ResourceRow do
   @moduledoc false
 
   use Ecto.Schema
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Applications.PacketBindingResource
+  alias Cadence.Management.PacketBindings.Contracts.PacketBindingResource
   alias Cadence.Platform.JsonDocument
 
   @primary_key {:packet_binding_resource_id, :string, autogenerate: false}

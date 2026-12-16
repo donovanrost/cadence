@@ -1,30 +1,19 @@
-defmodule Cadence.Management.Settings.ConfigurationSection do
+defmodule Cadence.Management.PassReviewSettings.Section do
   @moduledoc """
-  Settings provider for scoped section `cadence.configuration`
-  (`Cadence.Management.ConfigurationSettings`, the profile framing generations
-  flag), so the console's Settings (ST1) can read and edit it. It lives in
-  management because authorizing needs `SettingsAccess` (platform can't
-  depend on identity).
+  Settings provider for `cadence.pass_review` (`Cadence.Management.PassReviewSettings`), so
+  Settings (ST1) can read and edit the pass realized threshold and the realization target.
+  Lives in management because authorizing needs `SettingsAccess`.
   """
 
   @behaviour Cadence.Management.Applications.SettingsProvider
 
-  alias Cadence.Management.ConfigurationSettings
+  alias Cadence.Management.PassReviewSettings
   alias Cadence.Platform.ScopedSettings
   alias Cadence.Platform.SettingsAccess
 
-  # Kept equal to ConfigurationSettings' default (on since DECISIONS #45).
-  @default %{"value" => %{"profile_framing_generations" => true}, "allow_override" => true}
-
   @impl true
   def settings_snapshot(organization_id, mission_id),
-    do:
-      ScopedSettings.load(
-        organization_id,
-        mission_id,
-        ConfigurationSettings.section_id(),
-        @default
-      )
+    do: PassReviewSettings.load(organization_id, mission_id)
 
   @impl true
   def save(scope, mission_id, token, input) do
@@ -33,8 +22,8 @@ defmodule Cadence.Management.Settings.ConfigurationSection do
       ScopedSettings.save(
         scope.organization_id,
         mission_id,
-        ConfigurationSettings.section_id(),
-        @default,
+        PassReviewSettings.section_id(),
+        PassReviewSettings.default(),
         token,
         document,
         SettingsAccess.actor(scope)
@@ -58,9 +47,12 @@ defmodule Cadence.Management.Settings.ConfigurationSection do
 
   defp decode(_mission, _input), do: {:error, :invalid_settings}
 
-  defp value(%{"profile_framing_generations" => on} = value)
-       when map_size(value) == 1 and is_boolean(on),
-       do: :ok
+  defp value(%{} = value) do
+    if map_size(value) > 0 and Map.keys(value) -- PassReviewSettings.keys() == [] and
+         Enum.all?(value, fn {_key, share} -> is_number(share) and share > 0 and share <= 1 end),
+       do: :ok,
+       else: {:error, :invalid_settings}
+  end
 
   defp value(_value), do: {:error, :invalid_settings}
 end

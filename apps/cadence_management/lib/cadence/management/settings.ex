@@ -2,9 +2,9 @@ defmodule Cadence.Management.Settings do
   @moduledoc "Settings composition; registered domain owners validate and save their values."
   require Logger
   alias Cadence.Boundary.Modules
-  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
-  alias Cadence.Management.Settings.{ConsoleSettings, History, PassReviewSection}
+  alias Cadence.Management.Applications.Contracts.SettingsSectionDefinition
+  alias Cadence.Management.Settings.{ConsoleSettings, History}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.SettingsAccess
 
@@ -63,21 +63,41 @@ defmodule Cadence.Management.Settings do
     end
   end
 
+  @doc """
+  The sections areas register (`:settings_sections`, in that order), listed or not. Each is a
+  `Cadence.Management.Applications.Contracts.SettingsSectionDefinition`.
+  """
+  @spec registered_sections() :: [SettingsSectionDefinition.t()]
+  def registered_sections do
+    for source <- Application.get_env(:cadence_management, :settings_sections, []),
+        section <- source.settings_sections(),
+        do: section
+  end
+
+  @doc "The sections a member may see for a mission or the organization (authorization: read)."
+  @spec list_sections(Scope.t(), binary() | nil) :: {:ok, [map()]} | {:error, term()}
+  def list_sections(scope, mission_id) do
+    with :ok <- SettingsAccess.authorize(scope, :read_settings, mission_id),
+         do: {:ok, sections(scope.organization_id, mission_id)}
+  end
+
   defp sections(organization_id, mission_id) do
     scope = if is_nil(mission_id), do: :organization, else: :mission
     installed = ApplicationInstallations.settings_application_keys(organization_id, mission_id)
 
-    governance = %{
-      id: "cadence.governance",
-      slot: "settings.section",
-      version: 1,
-      title: "Governance",
-      description:
-        "Who has to agree before configuration changes and app activations take effect.",
-      provider: ActivationPolicy,
-      scopes: ["organization", "mission"],
-      owner: %{kind: "cadence", label: "Cadence"}
-    }
+    areas =
+      for section <- registered_sections(), section.listed do
+        %{
+          id: section.id,
+          slot: "settings.section",
+          version: 1,
+          title: section.title,
+          description: section.description,
+          provider: section.provider,
+          scopes: Enum.map(section.scopes, &to_string/1),
+          owner: %{kind: "cadence", label: "Cadence"}
+        }
+      end
 
     applications =
       for definition <- Registry.available(),
@@ -108,18 +128,7 @@ defmodule Cadence.Management.Settings do
       |> Enum.sort_by(& &1.id)
       |> Enum.take(64)
 
-    pass_review = %{
-      id: "cadence.pass_review",
-      slot: "settings.section",
-      version: 1,
-      title: "Pass review",
-      description: "When a pass counts as realized, and the fleet's realization target.",
-      provider: PassReviewSection,
-      scopes: ["organization", "mission"],
-      owner: %{kind: "cadence", label: "Cadence"}
-    }
-
-    [governance, pass_review | admitted]
+    areas ++ admitted
   end
 
   @doc "Every section a console member may see for a mission or the organization, with its values."

@@ -1,11 +1,11 @@
-defmodule Cadence.Management.Applications.PacketBindings.ConfigurationRow do
+defmodule Cadence.Management.PacketBindings.ConfigurationRow do
   @moduledoc false
 
   use Ecto.Schema
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Applications.PacketBindingConfiguration
+  alias Cadence.Management.PacketBindings.Contracts.PacketBindingConfiguration
   alias Cadence.Platform.{JsonDocument, OrganizationScope}
 
   @primary_key {:packet_binding_configuration_id, :string, autogenerate: false}

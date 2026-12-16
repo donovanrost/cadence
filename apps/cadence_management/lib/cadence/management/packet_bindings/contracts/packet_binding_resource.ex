@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.PacketBindingResource do
+defmodule Cadence.Management.PacketBindings.Contracts.PacketBindingResource do
   @moduledoc "A selected, version-pinned resource within one application packet binding."
 
   alias Cadence.Boundary.Ids

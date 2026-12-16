@@ -1,9 +1,9 @@
 defmodule Cadence.Reads.Applications.TelemetryDecomConfigs do
   @moduledoc "Projects desired decom configuration and applied evidence without copying either."
 
-  alias Cadence.Management.Applications.Contracts.TelemetryDecomConfig
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SpacecraftAssignments
+  alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
   alias Cadence.Reads.MissionModels.ActiveBasis
 
   @doc "The configuration of one spacecraft, or `{:error, :not_configured}`."

@@ -17,8 +17,8 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
 
   @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
-  alias Cadence.Management.ApplicationInputs
-  alias Cadence.Management.Applications
+  alias Cadence.Management.PacketBindingInputs
+  alias Cadence.Management.TelemetryDecom
 
   @impl true
   def key, do: :telemetry
@@ -39,7 +39,7 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
         rows: rows,
         inputs_by_catalog: inputs_by_catalog
       }),
-      do: ApplicationInputs.resync_packet_inputs(mission, rows, inputs_by_catalog)
+      do: PacketBindingInputs.resync_packet_inputs(mission, rows, inputs_by_catalog)
 
   def on_apply(_stage, _org, _mission, _delta, _ctx), do: :ok
 
@@ -50,7 +50,7 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
         applied: applied,
         fetch_active: fetch_active
       }),
-      do: Applications.decom_activation_applied(binding_set, applied, fetch_active)
+      do: TelemetryDecom.activation_applied(binding_set, applied, fetch_active)
 
   def after_activation(_org, _mission, _applied), do: :ok
 end
