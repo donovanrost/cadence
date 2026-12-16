@@ -12,13 +12,13 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Management.Catalog.Contracts.Artifact
+  alias Cadence.Models.Catalog.Contracts.Artifact
   alias CCSDS.SpacePacket.Codec, as: SpacePacketCodec
   alias CCSDS.TC.TransferFrame
   alias CCSDS.Transport.COP1.CLCW
@@ -1684,7 +1684,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:models), queued_job.job_id)
 
     assert completed_job.status == :completed
 

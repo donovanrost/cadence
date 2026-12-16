@@ -1,14 +1,14 @@
-defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
+defmodule Cadence.Models.Catalog.CadenceYamlTelemetryImporterTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Management.Catalog
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.LayerJobRunner
 
-  alias Cadence.Management.Catalog.Contracts.Artifact
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.Catalog.Contracts.Artifact
+  alias Cadence.Models.MissionModels
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.TestSupport.CatalogTestActor
 
@@ -86,7 +86,7 @@ defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:models), queued_job.job_id)
 
     assert completed_job.status == :completed
 
@@ -175,7 +175,7 @@ defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:models), queued_job.job_id)
 
     assert completed_job.status == :completed
 
@@ -241,7 +241,7 @@ defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:models), queued_job.job_id)
 
     assert completed_job.status == :completed
 

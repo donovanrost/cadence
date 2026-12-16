@@ -3,8 +3,8 @@ defmodule CadenceWeb.Console.CatalogAPITest do
   @moduletag :tmp_dir
   import Ecto.Query, only: [from: 2]
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.{CatalogReimport, CatalogUpload}
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.{CatalogReimport, CatalogUpload}
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
@@ -293,7 +293,7 @@ defmodule CadenceWeb.Console.CatalogAPITest do
 
     {1, _} =
       Repo.update_all(
-        from(r in Cadence.Management.Catalog.ImportRunRow,
+        from(r in Cadence.Models.Catalog.ImportRunRow,
           where: r.import_run_id == ^run.import_run_id
         ),
         set: [status: "failed", completed_at: DateTime.utc_now()]

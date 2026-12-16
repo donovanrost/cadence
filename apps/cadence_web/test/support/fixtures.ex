@@ -219,11 +219,11 @@ defmodule CadenceWeb.TestFixtures do
     persisted
   end
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Contracts.Artifact
-  alias Cadence.Management.Catalog.Contracts.ImportRun
-  alias Cadence.Management.Catalog.Contracts.Revision, as: CatalogRevision
-  alias Cadence.Management.Catalog.Database, as: CatalogDatabase
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Contracts.Artifact
+  alias Cadence.Models.Catalog.Contracts.ImportRun
+  alias Cadence.Models.Catalog.Contracts.Revision, as: CatalogRevision
+  alias Cadence.Models.Catalog.Database, as: CatalogDatabase
 
   @spec persist_catalog_database!(Mission.t(), keyword()) :: CatalogDatabase.t()
   def persist_catalog_database!(%Mission{} = mission, opts \\ []) do

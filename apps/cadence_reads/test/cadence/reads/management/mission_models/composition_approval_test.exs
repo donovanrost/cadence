@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.CompositionApprovalTest do
+defmodule Cadence.Models.MissionModels.CompositionApprovalTest do
   @moduledoc """
   #542 (design E1, `mission-composition-design.md` §4): the model gate approves compositions.
   Separation covers every imported layer's importers and the composer; the approval evidence
@@ -8,11 +8,11 @@ defmodule Cadence.Management.MissionModels.CompositionApprovalTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog.Actor
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{Comparison, Compositions, RevisionRow}
   alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
+  alias Cadence.Models.Catalog.Actor
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.{Comparison, Compositions, RevisionRow}
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

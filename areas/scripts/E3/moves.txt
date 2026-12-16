@@ -1,0 +1,16 @@
+Cadence.Management.AuthoredHead.* -> Cadence.Models.AuthoredHead.* @ cadence_models
+Cadence.Management.AuthoredLayer.* -> Cadence.Models.AuthoredLayer.* @ cadence_models
+Cadence.Management.Catalog.* -> Cadence.Models.Catalog.* @ cadence_models
+Cadence.Management.CatalogApids.* -> Cadence.Models.CatalogApids.* @ cadence_models
+Cadence.Management.CatalogReimport.* -> Cadence.Models.CatalogReimport.* @ cadence_models
+Cadence.Management.CatalogUpload.* -> Cadence.Models.CatalogUpload.* @ cadence_models
+Cadence.Management.MissionModels.* -> Cadence.Models.MissionModels.* @ cadence_models
+Cadence.Management.PacketDefinitions.* -> Cadence.Models.PacketDefinitions.* @ cadence_models
+Cadence.Management.TelemetryProjection.* -> Cadence.Models.TelemetryProjection.* @ cadence_models
+Cadence.Reads.Catalog.* -> Cadence.Models.CatalogViews.* @ cadence_models
+Cadence.Reads.CatalogApids.* -> Cadence.Models.CatalogApidViews.* @ cadence_models
+Cadence.Reads.CatalogCompositions.* -> Cadence.Models.CatalogCompositions.* @ cadence_models
+Cadence.Reads.CatalogDiff.* -> Cadence.Models.CatalogDiff.* @ cadence_models
+Cadence.Reads.CatalogSystems.* -> Cadence.Models.CatalogSystems.* @ cadence_models
+Cadence.Reads.CompositionActors.* -> Cadence.Models.CompositionActors.* @ cadence_models
+Cadence.Reads.RevisionPlans.* -> Cadence.Models.RevisionPlans.* @ cadence_models

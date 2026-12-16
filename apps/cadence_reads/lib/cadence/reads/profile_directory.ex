@@ -6,11 +6,12 @@ defmodule Cadence.Reads.ProfileDirectory do
   `last_change` (as the detail's). Callers authorize first.
   """
 
-  alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Reads.{CatalogCompositions, CatalogRollout}
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.CatalogCompositions
+  alias Cadence.Reads.CatalogRollout
 
   @protocol_labels %{
     tm: "CCSDS TM",

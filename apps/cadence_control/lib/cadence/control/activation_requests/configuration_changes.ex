@@ -18,10 +18,10 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
   (change sets own them, DECISIONS #109); `telemetry_enabled` is the value it will run with.
   """
   alias Cadence.Control.SpacecraftConfiguration.Active
-  alias Cadence.Management.Catalog
   alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Models.Catalog
 
   @page 100
   @protocol ~w(downlink uplink frame_size secondary_header_length insert_zone_length ocf_length truncated_primary_header)

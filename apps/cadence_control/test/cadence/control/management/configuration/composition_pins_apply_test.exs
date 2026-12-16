@@ -15,9 +15,9 @@ defmodule Cadence.Management.Configuration.CompositionPinsApplyTest do
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.ChangeSetStore
-  alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Models.MissionModels.Compositions
   alias Cadence.Platform.Missions
 
   setup do

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.FirstRevisionTest do
+defmodule Cadence.Models.MissionModels.FirstRevisionTest do
   @moduledoc """
   A mission's first model revision, end to end (lead's gate finding 11-17; domain 062d93e87 + api):
   with no configuration yet there's no binding set and nothing earlier, so the console's compare
@@ -17,11 +17,11 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog.Actor
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Models.Catalog.Actor
   alias Cadence.Platform.Missions
   alias Cadence.Reads.MissionModelApprovals
 

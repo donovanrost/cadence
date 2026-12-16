@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.ReimportSeparationTest do
+defmodule Cadence.Models.MissionModels.ReimportSeparationTest do
   @moduledoc """
   Whoever ran a completed import of a mission-model revision imported it (director/lead 11-17,
   option A; `Catalog.ModelImporters`). Every import run makes its own model revision (the
@@ -13,12 +13,12 @@ defmodule Cadence.Management.MissionModels.ReimportSeparationTest do
   import Ecto.Query
 
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Actor, ImportRunRow}
-  alias Cadence.Management.CatalogReimport
-  alias Cadence.Management.MissionModels.Comparison
   alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.{Actor, ImportRunRow}
+  alias Cadence.Models.CatalogReimport
+  alias Cadence.Models.MissionModels.Comparison
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

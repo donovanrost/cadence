@@ -1,13 +1,13 @@
-defmodule Cadence.Management.Catalog.BroadcastsTest do
+defmodule Cadence.Models.Catalog.BroadcastsTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Management.Catalog
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Catalog.Registry
-  alias Cadence.Management.Catalog.Contracts.Artifact
-  alias Cadence.Management.Catalog.Events
+  alias Cadence.Models.Catalog.Contracts.Artifact
+  alias Cadence.Models.Catalog.Events
   alias Cadence.TestSupport.CatalogTestActor
 
   @organization_id "org-broadcasts"

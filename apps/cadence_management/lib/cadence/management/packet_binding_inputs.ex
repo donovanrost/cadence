@@ -7,8 +7,8 @@ defmodule Cadence.Management.PacketBindingInputs do
 
   @behaviour Cadence.Management.Applications.Contracts.InputSource
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.TelemetryProjection
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.TelemetryProjection
 
   alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.Contracts.ConsoleContext

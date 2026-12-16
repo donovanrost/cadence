@@ -51,7 +51,7 @@ defmodule Cadence.Management.Configuration.ApidGenerationTest do
     # the test registers them.
     apids = Application.get_env(:cadence_management, :catalog_apids)
 
-    Application.put_env(:cadence_management, :catalog_apids, Cadence.Management.CatalogApids)
+    Application.put_env(:cadence_management, :catalog_apids, Cadence.Models.CatalogApids)
 
     on_exit(fn ->
       if apids,

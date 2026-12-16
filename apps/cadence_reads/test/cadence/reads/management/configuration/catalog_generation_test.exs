@@ -6,10 +6,10 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.Contracts.ConsoleContext
-  alias Cadence.Management.Catalog
   alias Cadence.Management.Governance
   alias Cadence.Management.PacketBindings
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Missions
 
   alias Cadence.Control.SpacecraftConfiguration.Review
@@ -24,14 +24,14 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog.CompositionPins
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.TelemetryProjection
   alias Cadence.MissionModelApproval
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Engine.MissionCoordinator
+  alias Cadence.Models.Catalog.CompositionPins
+  alias Cadence.Models.TelemetryProjection
   alias Cadence.Reads.Readiness
   alias Cadence.Reads.TelemetryDecom.Configs
   alias Cadence.Semantics.MissionModelPlanDecoder

@@ -38,7 +38,7 @@ defmodule Cadence.RootComposition do
 
   # The apps that declare durable job handlers (`config <app>, :job_handlers`), in dependency
   # order. An extracted area app adds one entry.
-  @job_handler_apps [:cadence_management, :cadence_data, :cadence_control, :cadence_reads]
+  @job_handler_apps [:cadence_models, :cadence_data, :cadence_control, :cadence_reads]
 
   @fields [
     :platform,
@@ -80,7 +80,7 @@ defmodule Cadence.RootComposition do
 
   @doc """
   The durable job handlers of the node, by job type. Each app that declares some does so under its
-  own namespace (`config :cadence_management, :job_handlers`, and likewise for the others in
+  own namespace (`config :cadence_models, :job_handlers`, and likewise for the others in
   `@job_handler_apps`); they are merged in dependency order. `Cadence.Platform.Jobs.Runner` routes
   by this map.
   """

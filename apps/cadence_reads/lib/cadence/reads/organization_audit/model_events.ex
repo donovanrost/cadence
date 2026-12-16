@@ -13,8 +13,8 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
 
   @behaviour Cadence.Contribution.Audit.Source
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.MissionModels
   alias Cadence.Reads.MissionModelApprovals.RevisionRows
 
   @replay %{

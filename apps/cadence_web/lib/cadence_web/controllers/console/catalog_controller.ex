@@ -6,17 +6,12 @@ defmodule CadenceWeb.Console.CatalogController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Contracts.Artifact
-  alias Cadence.Management.{CatalogReimport, CatalogUpload}
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Contracts.Artifact
+  alias Cadence.Models.{CatalogReimport, CatalogUpload}
 
-  alias Cadence.Reads.{
-    CatalogApids,
-    CatalogOverview,
-    CatalogRevisionSpacecraft,
-    CatalogRollout,
-    CatalogSystems
-  }
+  alias Cadence.Models.{CatalogApidViews, CatalogSystems}
+  alias Cadence.Reads.{CatalogOverview, CatalogRevisionSpacecraft, CatalogRollout}
 
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -46,7 +41,7 @@ defmodule CadenceWeb.Console.CatalogController do
 
   @doc "`GET …/catalog/revisions/:revision_id/apids` (L17): `{revision_id, available, apids}`."
   def apids(conn, %{"revision_id" => revision_id}) do
-    case CatalogApids.load(org_id(conn), mission_id(conn), revision_id) do
+    case CatalogApidViews.load(org_id(conn), mission_id(conn), revision_id) do
       {:ok, apids} -> json(conn, %{data: apids})
       {:error, :catalog_revision_not_found} -> Problem.respond(conn, :catalog_revision_not_found)
     end

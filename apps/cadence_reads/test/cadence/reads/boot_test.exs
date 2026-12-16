@@ -59,9 +59,11 @@ defmodule Cadence.Reads.BootTest do
       |> Enum.map(&elem(&1, 0))
       |> Enum.reverse()
 
+    # The per-revision plan cache is the Models area's (Cadence.Models.Application).
+    assert is_pid(Process.whereis(Cadence.Models.RevisionPlans))
+
     assert ids == [
              Cadence.Reads.DurableReceiptCache,
-             Cadence.Reads.RevisionPlans,
              Cadence.Reads.PointParameters,
              Cadence.Reads.Supervisor,
              Cadence.Reads.Dashboards.Supervisor

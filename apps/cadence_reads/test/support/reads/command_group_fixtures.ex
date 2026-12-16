@@ -16,13 +16,13 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.Management.Contacts
   alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.Compositions
 
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User

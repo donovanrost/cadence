@@ -31,12 +31,12 @@ defmodule Cadence.Management.PacketBindings do
   alias Cadence.Capability.PacketInputDefinition
 
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.FleetDirectory
   alias Cadence.Management.FleetDirectory.Contracts.SourceEndpointRef
   alias Cadence.Management.PacketBindings.{BindingRow, ConfigurationRow, ResourceRow}
-  alias Cadence.Management.TelemetryProjection
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Contracts.Revision
+  alias Cadence.Models.TelemetryProjection
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.JsonDocument

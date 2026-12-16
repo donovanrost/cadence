@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.ServiceImporterSeparationTest do
+defmodule Cadence.Models.MissionModels.ServiceImporterSeparationTest do
   @moduledoc """
   #280: a revision imported through a service identity counts as imported by the service's
   accountable people (issuer and rotators). Under 'independent' they can't approve it, and the
@@ -11,9 +11,9 @@ defmodule Cadence.Management.MissionModels.ServiceImporterSeparationTest do
 
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
   alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
+  alias Cadence.Models.MissionModels.{Comparison, RevisionRow}
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth

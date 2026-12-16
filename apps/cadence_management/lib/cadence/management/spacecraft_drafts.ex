@@ -15,9 +15,8 @@ defmodule Cadence.Management.SpacecraftDrafts do
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
   alias Cadence.Management.SpacecraftAssignments
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.CompositionPins
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Missions
 
   @doc """
@@ -244,7 +243,7 @@ defmodule Cadence.Management.SpacecraftDrafts do
 
   defp model_evidence(mission, catalog) do
     composition =
-      case CompositionPins.for_catalog_revision(
+      case Catalog.composition_of_catalog_revision(
              mission.organization_id,
              mission.mission_id,
              catalog.catalog_revision_id

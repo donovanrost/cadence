@@ -1,14 +1,14 @@
-defmodule Cadence.Management.MissionModels.ComparisonTest do
+defmodule Cadence.Models.MissionModels.ComparisonTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.Comparison
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.Comparison
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash

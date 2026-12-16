@@ -5,8 +5,8 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.LayerJobRunner
@@ -16,12 +16,12 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   alias Cadence.Control.Commanding.{Dispatcher, DispatchSupervisor, ProcessNamespace}
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.MissionRuntime.Engine.TransportRecords.TransportActionRequestRow
+  alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
 
@@ -389,7 +389,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:models), queued_job.job_id)
 
     assert completed_job.status == :completed
 

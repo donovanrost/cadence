@@ -1,11 +1,11 @@
-defmodule Cadence.Management.Catalog.ActorTest do
+defmodule Cadence.Models.Catalog.ActorTest do
   # lead 11-17 (import actor, a + b + c): an import names who ran it, the catalog read names it
   # whichever path recorded it, and no path can store an empty importer again.
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Actor
-  alias Cadence.Management.Catalog.Contracts.Artifact
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Actor
+  alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.CatalogOverview

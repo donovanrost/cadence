@@ -6,7 +6,7 @@ defmodule Cadence.Reads.SpacecraftConfig do
     * `spacecraft`, `profile`, `routing_rules`: as the Setup detail (`Reads.SpacecraftDetail`),
       plus `archived` and each rule's transport station.
     * `catalog`: the revision its active configuration runs vs the one its profile sets (#65),
-      each with its `composition` (D2, #543; `Reads.CatalogCompositions`).
+      each with its `composition` (D2, #543; `Models.CatalogCompositions`).
     * `overrides`: this spacecraft's overrides of its profile, labelled from the profile schema;
       a catalog override carries its catalog revision's `composition` (else nil).
     * `pending`: the mission's open or in-review change set, when it touches this spacecraft.
@@ -15,7 +15,6 @@ defmodule Cadence.Reads.SpacecraftConfig do
   Callers authorize first.
   """
 
-  alias Cadence.Management.Catalog
   alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Management.Comms
   alias Cadence.Management.Configuration
@@ -23,7 +22,9 @@ defmodule Cadence.Reads.SpacecraftConfig do
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
-  alias Cadence.Reads.{CatalogCompositions, ConfigLabels, ProfileRouting, SpacecraftDetail}
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.CatalogCompositions
+  alias Cadence.Reads.{ConfigLabels, ProfileRouting, SpacecraftDetail}
 
   @recent 5
   @entity_kinds ~w(spacecraft spacecraft_override spacecraft_routes)

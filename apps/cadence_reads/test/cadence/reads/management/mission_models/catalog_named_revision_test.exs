@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.CatalogNamedRevisionTest do
+defmodule Cadence.Models.MissionModels.CatalogNamedRevisionTest do
   @moduledoc """
   A mission-model revision that no catalog revision names can be neither approved nor applied
   (director 11-17, interim). Every import run compiles its own model revision; a
@@ -14,12 +14,12 @@ defmodule Cadence.Management.MissionModels.CatalogNamedRevisionTest do
   alias Cadence.Control.ActivationExecution.Resume
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{ModelRevisions, RevisionRow}
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels.Comparison
   alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.{ModelRevisions, RevisionRow}
+  alias Cadence.Models.MissionModels.Comparison
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

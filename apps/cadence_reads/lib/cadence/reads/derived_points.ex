@@ -18,13 +18,14 @@ defmodule Cadence.Reads.DerivedPoints do
 
   **Cost.** A revision's plans and declarations never change, so a revision's derived points are
   built once per node (one plan read and up to three declaration reads, whatever the fleet size)
-  and kept with the revision's other plan views (`Cadence.Reads.RevisionPlans`, the newest 16
+  and kept with the revision's other plan views (`Cadence.Models.RevisionPlans`, the newest 16
   revisions). A read is one ETS lookup.
   """
 
   alias Cadence.Catalog.MissionModel.RuntimePlan
-  alias Cadence.Management.MissionModels
-  alias Cadence.Reads.{CatalogDeclarations, RevisionPlans}
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.RevisionPlans
+  alias Cadence.Reads.CatalogDeclarations
 
   @data_types %{
     "integer" => :int,

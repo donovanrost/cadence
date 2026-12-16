@@ -11,9 +11,9 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumer do
   use GenServer
 
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Management.Catalog.Contracts.Facts
-  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.Dashboards.Contracts.Facts, as: DashboardFacts
+  alias Cadence.Models.Catalog.Contracts.Facts
+  alias Cadence.Models.Catalog.Contracts.Revision
 
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent

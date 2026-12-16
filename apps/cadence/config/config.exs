@@ -8,6 +8,7 @@ import Config
 import_config "../../cadence_platform/config/config.exs"
 import_config "../../cadence_mission_runtime/config/layer.exs"
 import_config "../../cadence_data/config/layer.exs"
+import_config "../../cadence_models/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -57,7 +58,7 @@ config :cadence_management,
        Cadence.Reads.ProviderDeliveryGenerations
 
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
-config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
+config :cadence_models, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 # The mission's catalog points for the derived_telemetry kind's checks (#77), so governance has no
 # compile-time edge to projections.
 config :cadence_management, :derived_point_catalog, Cadence.Reads.PointCatalog
@@ -77,7 +78,7 @@ config :cadence_platform,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
-    Cadence.Management.Catalog.Contracts.OperationalEvents,
+    Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,
     Cadence.Management.DataSources.Contracts.OperationalEvents,
     Cadence.Management.ProviderAudit.Contracts.OperationalEvents,

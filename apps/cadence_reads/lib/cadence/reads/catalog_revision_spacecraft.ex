@@ -15,10 +15,10 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
   """
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Management.Catalog
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Models.Catalog
   alias Cadence.Reads.SpacecraftCursor
 
   @default_limit 200

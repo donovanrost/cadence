@@ -12,7 +12,7 @@ defmodule CadenceWeb.Console.MissionModelAlreadyApprovedTest do
 
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.MissionModels.RevisionRow
+  alias Cadence.Models.MissionModels.RevisionRow
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo

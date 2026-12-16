@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ActivationRequestController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.ActivationRequests
-  alias Cadence.Reads.CatalogCompositions
+  alias Cadence.Models.CatalogCompositions
   alias CadenceWeb.Console.{ApproveRefusals, ConfigJSON, Problem}
 
   def index(conn, params),

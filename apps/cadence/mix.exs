@@ -52,6 +52,7 @@ defmodule Cadence.MixProject do
       {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
       {:cadence_control, path: "../cadence_control", env: Mix.env()},
       {:cadence_mission_runtime, path: "../cadence_mission_runtime", env: Mix.env()},
+      {:cadence_models, path: "../cadence_models", env: Mix.env()},
       {:cadence_data, path: "../cadence_data", env: Mix.env()},
       {:cadence_management, path: "../cadence_management", env: Mix.env()},
       {:cadence_reads, path: "../cadence_reads", env: Mix.env()},

@@ -616,3 +616,14 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - DEC-E2-2 is accepted: four sources no longer send `uplink: nil` (the console reads it as optional;
   `gate all` passed) and drop one unused directory query.
 - `new-node.sh` also fetches test-environment deps (a new app's test-only dependency was missing).
+
+## DEC-E3-1: `:cadence_models` holds `job_handlers` and `withdrawn_decisions`; the area's layer.exs is imported by the apps that run it
+- Context: `catalog_import_run` was Management's only job handler, and `withdrawn_decisions` (named by `CompositionPin`) a Management key set in the root block.
+- Choice: both are `:cadence_models`. `:cadence_management` has no `job_handlers` and leaves `RootComposition.@job_handler_apps` (models comes first); `LayerJobRunner.for_layer(:management)` is `for_layer(:models)`. `withdrawn_decisions` stays in the root composition block (and Control's test config); `root_config_environments_test` pins it. `cadence_management`, `cadence_control`, `cadence_reads` and the root import `cadence_models/config/layer.exs` (before Management's); the area's `test.exs` names Platform's `TestPorts` and its own vocabulary.
+- Consequence: later areas whose handlers move (Fleet, Contacts, ...) follow the same shape.
+
+## DEC-E3-2: `Models.Application` runs `RevisionPlans`; the area's top modules gained three functions
+- `Models.Application` (area map `{:models, :read}`) starts the plan cache before Reads; Reads' application and boot test no longer list it. Fleet's `ModelRevisionDecisions` needed `MissionModels.importer_actors/3` and `composition_evidence/1` (both bodies unchanged, in `CompositionApproval`) and now calls the existing `require_composition/3` and `fetch_comparison/3`; `SpacecraftDrafts` calls `Catalog.composition_of_catalog_revision/3`. The surface rule had flagged these as sealed-module edges.
+
+## DEC-E3-3: tests that need Management, Reads or Data are homed there; four fixtures moved into Models
+- `composition_fixtures`, `catalog_test_actor`, `mission_model_approval`, `mission_model_catalog_naming` moved to `cadence_models/test/support/models/` (they need only Models). Four tests that use `TelemetryDecomFixtures` or Governance sit in `cadence_management/test/cadence/management/models/` (module names unchanged); `revision_plans_test` in `cadence_reads/test/cadence/reads/models/`; `observation_provenance_test` (needs Data and `Catalog`) in `cadence_data`, which gained `cadence_models` as a test-only dependency. The Catalog and MissionModels tests that need Management, Control or Reads stay at their off-convention paths in those apps.

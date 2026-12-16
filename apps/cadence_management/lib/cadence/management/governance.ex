@@ -31,8 +31,8 @@ defmodule Cadence.Management.Governance do
     DerivedDefinitions
   }
 
-  alias Cadence.Management.PacketDefinitions
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Models.PacketDefinitions
 
   alias Cadence.Management.Governance.Persistence, as: GovernancePersistence
   alias Cadence.Platform.Missions

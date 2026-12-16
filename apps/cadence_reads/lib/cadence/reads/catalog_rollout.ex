@@ -14,10 +14,10 @@ defmodule Cadence.Reads.CatalogRollout do
   Callers authorize first.
   """
 
-  alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Management.SpacecraftTypes
+  alias Cadence.Models.Catalog
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :catalog_revision_not_found}
   def load(organization_id, mission_id, revision_id) do

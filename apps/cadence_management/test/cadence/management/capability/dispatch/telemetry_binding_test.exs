@@ -8,10 +8,10 @@ defmodule Cadence.Management.Capability.Dispatch.TelemetryBindingTest do
 
   alias Cadence.Capability.Dispatch.TelemetryBinding
   alias Cadence.Management.Applications.TelemetryDecomFixtures
-  alias Cadence.Management.Catalog
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
+  alias Cadence.Models.Catalog
 
   @organization_id "org-binding-id"
   @mission_id "mission-binding-id"

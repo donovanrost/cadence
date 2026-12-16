@@ -12,7 +12,7 @@ defmodule Cadence.Reads.CommandPreflight.VerifierGroups do
   """
 
   alias Cadence.Control.Commanding
-  alias Cadence.Management.Catalog
+  alias Cadence.Models.Catalog
 
   @compared [
     :name,

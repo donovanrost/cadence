@@ -9,18 +9,18 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.RootComposition
   alias Cadence.SessionTestSupport
   alias CadenceSimulator.COP1.LoopbackPeer

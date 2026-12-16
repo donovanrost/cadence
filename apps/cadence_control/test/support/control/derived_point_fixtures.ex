@@ -12,8 +12,8 @@ defmodule Cadence.DerivedPointFixtures do
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.Models.MissionModels
   alias Cadence.Telemetry.PacketDefinition
 
   @raw "/vehicle/parameters/raw_counter"

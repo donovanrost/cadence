@@ -7,17 +7,17 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Management.Activations
   alias Cadence.Management.ApplicationInputs
   alias Cadence.Management.Applications
-  alias Cadence.Management.Catalog
   alias Cadence.Management.CatalogAuthority
   alias Cadence.Management.ConfigurationLock
   alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
-  alias Cadence.Management.TelemetryProjection
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.TelemetryProjection
   alias Cadence.Platform.ScopedReadUpdates
 
   def request(scope, mission_id, spacecraft_id, expected_token, opts \\ []) do

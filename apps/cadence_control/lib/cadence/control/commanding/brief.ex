@@ -30,7 +30,7 @@ defmodule Cadence.Control.Commanding.Brief do
   alias Cadence.Data.TelemetryQuery
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.FleetDirectory
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @prior_limit 5

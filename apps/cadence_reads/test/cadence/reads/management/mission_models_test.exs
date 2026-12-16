@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModelsTest do
+defmodule Cadence.Models.MissionModelsTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.BindingSet
@@ -10,11 +10,11 @@ defmodule Cadence.Management.MissionModelsTest do
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionRuntime.Engine
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 

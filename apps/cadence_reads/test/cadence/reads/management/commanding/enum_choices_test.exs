@@ -2,7 +2,7 @@ defmodule Cadence.Management.Commanding.EnumChoicesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
-  alias Cadence.Management.MissionModels.RevisionRow
+  alias Cadence.Models.MissionModels.RevisionRow
 
   setup do
     c = Fixtures.fixture!()

@@ -30,10 +30,9 @@ defmodule Cadence.Management.ModelRevisionDecisions do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{Comparison, CompositionApproval}
-  alias Cadence.Management.MissionModels.Contracts.LockedRevision
   alias Cadence.Management.ModelRevisionDecisions.DecisionRow
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.Contracts.LockedRevision
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
@@ -70,7 +69,7 @@ defmodule Cadence.Management.ModelRevisionDecisions do
     policy = ActivationPolicy.evidence(organization_id, mission_id)
     # #280: importers as actors, services included (mms-engineer's review: a service import is
     # still a recorded importer). #542: across the composition's layers, plus its composer.
-    actors = CompositionApproval.importer_actors(organization_id, mission_id, revision_id)
+    actors = MissionModels.importer_actors(organization_id, mission_id, revision_id)
     importers = for {:user, id} <- actors, do: id
     checked = %{policy: policy, importers: importers, recorded: actors != []}
 
@@ -140,9 +139,10 @@ defmodule Cadence.Management.ModelRevisionDecisions do
 
     with :ok <- require_approvable(row.revision),
          {:ok, composition} <-
-           CompositionApproval.require(organization_id, mission_id, revision_id),
+           MissionModels.require_composition(organization_id, mission_id, revision_id),
          :ok <- require_ready_plans(organization_id, mission_id, revision_id),
-         {:ok, comparison} <- Comparison.fetch(organization_id, mission_id, comparison_report_id),
+         {:ok, comparison} <-
+           MissionModels.fetch_comparison(organization_id, mission_id, comparison_report_id),
          :ok <- passed_for(comparison, revision_id),
          {:ok, %{policy: policy, recorded: recorded}} <- independent(row, actor) do
       evidence =
@@ -153,7 +153,7 @@ defmodule Cadence.Management.ModelRevisionDecisions do
           "replay" => get_in(comparison, ["replay", "status"]),
           "importer_recorded" => recorded,
           # #542 (M2): the combination approved, not only a revision id.
-          "composition" => CompositionApproval.evidence(composition),
+          "composition" => MissionModels.composition_evidence(composition),
           # Approved after it already ran (the pre-gate revisions, lead 11-15): the caller says so
           # (ModelApprovalGate.running?/3), and the audit tells it.
           "retroactive" => Keyword.get(opts, :retroactive, false) == true
@@ -223,7 +223,7 @@ defmodule Cadence.Management.ModelRevisionDecisions do
                kind: "mission_model_revision",
                id: revision_id,
                digest: row.content_sha256,
-               composition: composition && CompositionApproval.evidence(composition)
+               composition: composition && MissionModels.composition_evidence(composition)
              },
              decided_at: at(opts)
            }) do
@@ -307,7 +307,7 @@ defmodule Cadence.Management.ModelRevisionDecisions do
   end
 
   defp composition(organization_id, mission_id, revision_id) do
-    case CompositionApproval.require(organization_id, mission_id, revision_id) do
+    case MissionModels.require_composition(organization_id, mission_id, revision_id) do
       {:ok, composition} -> composition
       {:error, _none} -> nil
     end

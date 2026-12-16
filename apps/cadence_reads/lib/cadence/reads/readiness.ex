@@ -10,12 +10,12 @@ defmodule Cadence.Reads.Readiness do
   """
 
   alias Cadence.Management.Applications
-  alias Cadence.Management.Catalog
   alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Platform.Missions

@@ -20,7 +20,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
   alias Cadence.Management.PacketBindings.ConfigurationRow
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
-  alias Cadence.Management.TelemetryProjection
+  alias Cadence.Models.TelemetryProjection
   alias Cadence.Platform.JsonDocument
 
   @org "org-configuration-bases"

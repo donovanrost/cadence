@@ -7,7 +7,7 @@ defmodule Cadence.Reads.MissionModelApprovals.RevisionRows do
 
   import Ecto.Query
 
-  alias Cadence.Management.MissionModels.{ComparisonReportRow, RevisionRow, RuntimePlanRow}
+  alias Cadence.Models.MissionModels.{ComparisonReportRow, RevisionRow, RuntimePlanRow}
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 

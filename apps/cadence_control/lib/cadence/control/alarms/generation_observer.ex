@@ -18,7 +18,7 @@ defmodule Cadence.Control.Alarms.GenerationObserver do
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Data.Semantics
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.PlanDecoder
 

@@ -11,12 +11,12 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.MissionGenerations, as: RuntimeMissions
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope

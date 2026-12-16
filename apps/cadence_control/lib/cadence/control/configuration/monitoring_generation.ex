@@ -23,11 +23,11 @@ defmodule Cadence.Control.Configuration.MonitoringGeneration do
 
   alias Cadence.Control.Configuration.{AuthoredVersions, Generation}
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
-  alias Cadence.Management.{AuthoredHead, AuthoredLayer}
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SpacecraftAssignments
+  alias Cadence.Models.{AuthoredHead, AuthoredLayer}
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
 
   @spec build(map()) :: {:ok, nil | map()} | {:error, term()}

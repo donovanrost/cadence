@@ -2,8 +2,8 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumerIsolationTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.Management.Catalog.Contracts.Facts
-  alias Cadence.Management.Catalog.Contracts.Revision
+  alias Cadence.Models.Catalog.Contracts.Facts
+  alias Cadence.Models.Catalog.Contracts.Revision
 
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 

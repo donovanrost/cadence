@@ -11,16 +11,17 @@ defmodule Cadence.Reads.CompositionReadsTest do
 
   alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Actor
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Actor
 
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Management.MissionModels.{CompositionNumberRow, CompositionRow, Compositions}
+  alias Cadence.Models.MissionModels.{CompositionNumberRow, CompositionRow, Compositions}
 
-  alias Cadence.Reads.{CompositionActors, MissionModelApprovals}
+  alias Cadence.Models.CompositionActors
+  alias Cadence.Reads.MissionModelApprovals
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
   @system_actor %{"actor_kind" => "system", "system_id" => "seed:composition-test"}

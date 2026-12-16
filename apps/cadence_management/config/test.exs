@@ -19,7 +19,7 @@ config :cadence_platform, :extension_ports, Cadence.Management.TestPorts
 config :cadence_platform,
   operational_event_vocabularies: [
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
-    Cadence.Management.Catalog.Contracts.OperationalEvents,
+    Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.Management.DataSources.Contracts.OperationalEvents,
     Cadence.Management.ProviderAudit.Contracts.OperationalEvents
   ]
