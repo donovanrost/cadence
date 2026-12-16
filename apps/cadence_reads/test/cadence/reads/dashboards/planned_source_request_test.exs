@@ -1,11 +1,11 @@
 defmodule Cadence.Reads.Dashboards.PlannedSourceRequestTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
   alias Cadence.Management.Dashboards.Contracts.WidgetDef
   alias Cadence.Platform.ExtensionPorts
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   test "derives logical sources and normalization from the adapter registry" do
     default_policy = ExtensionPorts.adapter_policy()

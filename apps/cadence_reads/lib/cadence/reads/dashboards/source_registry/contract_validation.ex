@@ -3,9 +3,9 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.ContractValidation do
   Normalizes source contracts and optionally enforces strict dashboard validation.
   """
 
-  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Reads.Dashboards.{DashboardContract, SourceFacts, SourceResult}
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

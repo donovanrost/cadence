@@ -7,9 +7,9 @@ defmodule Cadence.Reads.Dashboards.FrameMaterializer do
   cache key is assembled from display context.
   """
 
-  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{Annotation, ResolveWarning, RuntimeCacheKey, SourceResult}
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   alias Cadence.Contribution.Dashboards.{DataContext, ScopeContext}
 

@@ -3,10 +3,10 @@ defmodule Cadence.Reads.Dashboards.PlacementFrames do
   Engine result bucket for one placement.
   """
 
-  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Boundary.ContractNormalization
   alias Cadence.Contribution.Dashboards.Frame
   alias Cadence.Reads.Dashboards.{Annotation, ResolveWarning}
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   @type t :: %__MODULE__{
           primary: [Frame.t()],

@@ -4,8 +4,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspectionTest do
   import Cadence.Reads.Dashboards.SourceRegistryFixtures,
     only: [source_request: 1, data_binding: 1, data_source: 2]
 
-  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   alias Cadence.Reads.Dashboards.{
     ResolvedSourceBinding,

@@ -3,8 +3,8 @@ defmodule Cadence.Reads.Dashboards.DashboardResolveResult do
   Dashboard engine planning/resolve result.
   """
 
-  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
