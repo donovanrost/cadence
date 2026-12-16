@@ -8,6 +8,7 @@ import Config
 import_config "../../cadence_platform/config/config.exs"
 import_config "../../cadence_mission_runtime/config/layer.exs"
 import_config "../../cadence_data/config/layer.exs"
+import_config "../../cadence_models/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"

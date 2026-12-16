@@ -15,7 +15,7 @@ defmodule Cadence.TestSupport.LayerJobRunner do
 
   @spec for_layer(:models | :data | :control | :reads) :: Runner.t()
   def for_layer(:models),
-    do: Runner.new(Application.get_env(:cadence_management, :job_handlers, %{}))
+    do: Runner.new(Application.get_env(:cadence_models, :job_handlers, %{}))
 
   def for_layer(:data), do: Runner.new(Application.get_env(:cadence_data, :job_handlers, %{}))
 
