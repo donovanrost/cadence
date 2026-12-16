@@ -135,7 +135,8 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     refute config =~ ~r/(^|[^A-Za-z0-9_])poll_interval_ms:/m
   end
 
-  # A file of this app, or, when it is not here, of the Platform, Contacts, Commanding or Fleet app (their own projects).
+  # A file of this app, or, when it is not here, of the Platform, Contacts, Commanding, Control or
+  # Fleet app (their own projects).
   defp read_app_file!(relative_path) do
     apps = Path.expand("../../../../../..", __DIR__)
 
