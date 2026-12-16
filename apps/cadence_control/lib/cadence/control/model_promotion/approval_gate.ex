@@ -1,7 +1,7 @@
 defmodule Cadence.Control.ModelPromotion.ApprovalGate do
   @moduledoc """
   A generation may introduce a mission-model revision only when it is approved
-  (`MissionModels.approve_revision/5`) and its comparison against the revision the moved
+  (`ModelRevisionDecisions.approve/5`) and its comparison against the revision the moved
   spacecraft ran before has passed (DECISIONS #92 (a), director 11-15, option C: a static
   comparison; replay runs when the mission has qualification cases).
 

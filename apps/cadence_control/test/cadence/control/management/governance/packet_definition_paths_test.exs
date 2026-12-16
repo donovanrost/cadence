@@ -26,7 +26,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
   alias Cadence.Platform.Missions
 
   alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Governance.{GovernedPacketDefinitionRow, PacketDefinitionFieldRow}
+  alias Cadence.Management.PacketDefinitions.{DefinitionRow, FieldRow}
 
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Management.Activations
@@ -222,8 +222,8 @@ defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
 
   # Stored HEALTH definitions: version => sorted field names.
   defp stored_fields(c) do
-    from(row in GovernedPacketDefinitionRow,
-      join: field in PacketDefinitionFieldRow,
+    from(row in DefinitionRow,
+      join: field in FieldRow,
       on: field.packet_definition_row_id == row.id,
       where: row.mission_id == ^c.mission.mission_id and row.packet_name == "HEALTH",
       select: {row.version, field.name}

@@ -11,6 +11,8 @@ defmodule Cadence.Management.MissionModels do
   alias Cadence.Catalog.MissionModel.{Compiler, CompilerResult, Layer, Revision, RuntimePlan}
   alias Cadence.Platform.Auth.Contracts.Scope
 
+  alias Cadence.Management.MissionModels.Contracts.LockedRevision
+
   alias Cadence.Management.MissionModels.{
     Comparison,
     CompositionApproval,
@@ -19,7 +21,6 @@ defmodule Cadence.Management.MissionModels do
     CompositionViews,
     DiagnosticRow,
     LayerRow,
-    RevisionDecisions,
     RevisionLayerRow,
     RevisionRow,
     RuntimePlanRow,
@@ -154,7 +155,7 @@ defmodule Cadence.Management.MissionModels do
 
   @doc """
   Holds `revision_ids` FOR SHARE until the caller's transaction ends, so a decision on one of them
-  (`RevisionDecisions`, FOR UPDATE) waits: an activation approval that just checked the model gate
+  (`ModelRevisionDecisions`, FOR UPDATE) waits: an activation approval that just checked the model gate
   can't have it change before its record (director 11-17). Must run inside a transaction.
   """
   @spec share_lock_revisions(binary(), binary(), [binary()]) :: :ok
@@ -172,6 +173,156 @@ defmodule Cadence.Management.MissionModels do
     |> Repo.all()
 
     :ok
+  end
+
+  @doc """
+  Runs `fun` inside a transaction with the revision row held FOR UPDATE: two decisions on one
+  revision serialize (api-ops). `fun` gets the `LockedRevision` and returns
+  `{:ok, locked | {:replayed, locked}}` (see `transition_revision/4`) or `{:error, reason}`, which
+  rolls back; an unknown revision is `{:error, :mission_model_revision_not_found}`. The result is
+  the revision (`{:replayed, revision}` for a replay).
+  """
+  @spec with_locked_revision(binary(), binary(), binary(), (LockedRevision.t() ->
+                                                              {:ok, term()} | {:error, term()})) ::
+          {:ok, Revision.t() | {:replayed, Revision.t()}} | {:error, term()}
+  def with_locked_revision(organization_id, mission_id, revision_id, fun) do
+    Repo.transaction(fn ->
+      RevisionRow
+      |> where(
+        [row],
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.revision_id == ^revision_id
+      )
+      |> lock("FOR UPDATE")
+      |> Repo.one()
+      |> decide_locked(fun)
+    end)
+    |> case do
+      {:ok, {:replayed, %LockedRevision{revision: revision}}} -> {:ok, {:replayed, revision}}
+      {:ok, %LockedRevision{revision: revision}} -> {:ok, revision}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp decide_locked(nil, _fun), do: Repo.rollback(:mission_model_revision_not_found)
+
+  defp decide_locked(row, fun) do
+    case fun.(locked_revision(row)) do
+      {:ok, updated} -> updated
+      {:error, reason} -> Repo.rollback(reason)
+    end
+  end
+
+  defp locked_revision(%RevisionRow{} = row) do
+    %LockedRevision{
+      organization_id: row.organization_id,
+      mission_id: row.mission_id,
+      revision_id: row.revision_id,
+      status: row.status,
+      approved_by: row.approved_by,
+      approved_at: row.approved_at,
+      content_sha256: row.content_sha256,
+      revision: RevisionRow.to_domain(row),
+      row: row
+    }
+  end
+
+  @doc """
+  Applies a decision's status change to a locked revision: `:approved` and `:rejected` record
+  `actor` (the evidence document) at `at`; `:withdrawn` only flips the status (the decision itself
+  is the append-only decision row the caller wrote in the same transaction).
+  """
+  @spec transition_revision(
+          LockedRevision.t(),
+          :approved | :rejected | :withdrawn,
+          map(),
+          DateTime.t()
+        ) ::
+          {:ok, LockedRevision.t()} | {:error, Ecto.Changeset.t()}
+  def transition_revision(%LockedRevision{row: row}, status, actor, at) do
+    row
+    |> RevisionRow.status_changeset(status, actor, at)
+    |> Repo.update()
+    |> case do
+      {:ok, updated} -> {:ok, locked_revision(updated)}
+      {:error, changeset} -> {:error, changeset}
+    end
+  end
+
+  @doc "Whether the revision has its four runtime plans, all ready."
+  @spec runtime_plans_ready?(binary(), binary(), binary()) :: boolean()
+  def runtime_plans_ready?(organization_id, mission_id, revision_id) do
+    statuses =
+      RuntimePlanRow
+      |> where(
+        [row],
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.revision_id == ^revision_id
+      )
+      |> select([row], row.status)
+      |> Repo.all()
+
+    length(statuses) == 4 and Enum.all?(statuses, &(&1 == "ready"))
+  end
+
+  @doc """
+  A query of the ids among `revision_ids` whose status is withdrawn now, for a caller that joins
+  or filters on it in its own single statement (`ModelRevisionDecisions.withdrawals/3`).
+  """
+  @spec withdrawn_revision_ids(binary(), binary(), [binary()]) :: Ecto.Query.t()
+  def withdrawn_revision_ids(organization_id, mission_id, revision_ids) do
+    from(revision in RevisionRow,
+      where:
+        revision.organization_id == ^organization_id and revision.mission_id == ^mission_id and
+          revision.revision_id in ^revision_ids and revision.status == "withdrawn",
+      select: revision.revision_id
+    )
+  end
+
+  @doc """
+  The mission's model decisions people made, newest first, for the organization audit:
+  `[%{revision_id, decision: :approved | :rejected, at, by: %{"id", "display_name"}, evidence}]`.
+  """
+  # todo(authz): no scope here; callers authorize (the organization audit source).
+  @spec list_model_decisions(binary(), binary()) :: [map()]
+  def list_model_decisions(organization_id, mission_id) do
+    from(row in RevisionRow,
+      where:
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          (not is_nil(row.approved_at) or not is_nil(row.rejected_at)),
+      select:
+        {row.revision_id, row.status, row.approved_at, row.approved_by, row.rejected_at,
+         row.rejected_by}
+    )
+    |> Repo.all()
+    |> Enum.flat_map(&decision/1)
+    |> Enum.sort_by(& &1.at, {:desc, DateTime})
+  end
+
+  defp decision({id, "rejected", _approved_at, _approved_by, at, by}),
+    do: person(id, :rejected, at, by)
+
+  defp decision({id, _status, at, by, _rejected_at, _rejected_by}) when not is_nil(at),
+    do: person(id, :approved, at, by)
+
+  defp decision(_row), do: []
+
+  defp person(id, decision, at, by) do
+    case JsonDocument.unwrap_value(by) do
+      %{"kind" => "user", "id" => user} = evidence ->
+        [
+          %{
+            revision_id: id,
+            decision: decision,
+            at: at,
+            by: %{"id" => user, "display_name" => evidence["display_name"]},
+            evidence: evidence
+          }
+        ]
+
+      _not_a_person ->
+        []
+    end
   end
 
   @spec fetch_revision(binary() | nil, binary(), binary()) ::
@@ -310,31 +461,8 @@ defmodule Cadence.Management.MissionModels do
     Comparison.register_case(current_scope, mission_id, name, updates, opts)
   end
 
-  @doc "Approves a candidate revision; see `Cadence.Management.MissionModels.RevisionDecisions`."
-  defdelegate approve_revision(scope, mission_id, revision_id, comparison_report_id, opts \\ []),
-    to: RevisionDecisions,
-    as: :approve
-
-  @doc "Rejects a revision; see `Cadence.Management.MissionModels.RevisionDecisions`."
-  defdelegate reject_revision(scope, mission_id, revision_id, reason, opts \\ []),
-    to: RevisionDecisions,
-    as: :reject
-
-  @doc "A withdrawn revision's withdrawal record, or nil (E2, #546)."
-  defdelegate revision_withdrawal(organization_id, mission_id, revision_id),
-    to: RevisionDecisions,
-    as: :withdrawal
-
-  @doc "People's model decisions in the mission, for the organization audit."
-  defdelegate list_model_decisions(organization_id, mission_id),
-    to: RevisionDecisions,
-    as: :list_decisions
-
   @typedoc "What the console shows of the composition behind a model revision."
   @type composition_view :: CompositionViews.t()
-
-  @typedoc "A revision's withdrawal as a value: who withdrew it, when, and why."
-  @type withdrawal :: RevisionDecisions.withdrawal()
 
   @doc "A composition's loaded view per revision id, in a fixed number of queries."
   @spec composition_views(binary(), binary(), [binary() | nil]) :: %{
@@ -448,27 +576,6 @@ defmodule Cadence.Management.MissionModels do
   @spec fetch_comparison(binary(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def fetch_comparison(organization_id, mission_id, comparison_report_id),
     do: Comparison.fetch(organization_id, mission_id, comparison_report_id)
-
-  @doc "Withdraws a revision (see `RevisionDecisions.withdraw/5`)."
-  @spec withdraw_revision(Scope.t(), binary(), binary(), term(), keyword()) ::
-          {:ok, Revision.t() | {:replayed, Revision.t()}} | {:error, term()}
-  def withdraw_revision(%Scope{} = scope, mission_id, revision_id, reason, opts \\ []),
-    do: RevisionDecisions.withdraw(scope, mission_id, revision_id, reason, opts)
-
-  @doc "The withdrawal record of each of `revision_ids` that has one."
-  @spec revision_withdrawals(binary(), binary(), [binary()]) :: %{binary() => withdrawal()}
-  def revision_withdrawals(organization_id, mission_id, revision_ids),
-    do: RevisionDecisions.withdrawals(organization_id, mission_id, revision_ids)
-
-  @doc """
-  Separation of duties for `person_id` deciding `revision_id`: the policy in force and the
-  recorded importers, or the refusal (see `RevisionDecisions.separation/4`).
-  """
-  @spec revision_separation(binary(), binary(), binary(), binary() | nil) ::
-          {:ok, %{policy: map(), importers: [binary()], recorded: boolean()}}
-          | {:refused, RevisionDecisions.refusal()}
-  def revision_separation(organization_id, mission_id, revision_id, person_id),
-    do: RevisionDecisions.separation(organization_id, mission_id, revision_id, person_id)
 
   defp persist_compilation(layers, %CompilerResult{} = result) do
     multi =

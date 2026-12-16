@@ -1,6 +1,6 @@
-defmodule Cadence.Management.MissionModels.RevisionDecisions do
+defmodule Cadence.Management.ModelRevisionDecisions do
   @moduledoc """
-  Approving or rejecting a mission-model revision (`MissionModels.approve_revision/5`,
+  Approving or rejecting a mission-model revision (`ModelRevisionDecisions.approve/5`,
   `reject_revision/5`): the human gate a revision passes before a generation may introduce it
   (DECISIONS #92 (a), director 11-15; `Control.ModelApprovalGate`).
 
@@ -30,13 +30,10 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.MissionModels.{
-    Comparison,
-    CompositionApproval,
-    DecisionRow,
-    RevisionRow,
-    RuntimePlanRow
-  }
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.{Comparison, CompositionApproval}
+  alias Cadence.Management.MissionModels.Contracts.LockedRevision
+  alias Cadence.Management.ModelRevisionDecisions.DecisionRow
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
@@ -118,7 +115,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
          {:ok, actor} <- actor(scope) do
       # Read, check and update under the revision's row lock: two administrators deciding at once
       # serialize, and an approval can't land on a revision another one just rejected (api-ops).
-      locked(organization_id, mission_id, revision_id, fn row ->
+      MissionModels.with_locked_revision(organization_id, mission_id, revision_id, fn row ->
         approve_locked(row, actor, comparison_report_id, opts)
       end)
     end
@@ -128,7 +125,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
   # importer gets its refusal, never who approved); then this approval's own retry is a replay,
   # matched against THIS revision's recorded approval only; anything else is refused with who
   # decided and when. The first approver stays on record either way.
-  defp approve_locked(%RevisionRow{status: "approved"} = row, actor, report, opts) do
+  defp approve_locked(%LockedRevision{status: "approved"} = row, actor, report, opts) do
     with {:ok, _checked} <- independent(row, actor) do
       evidence = JsonDocument.unwrap_value(row.approved_by)
 
@@ -141,7 +138,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
   defp approve_locked(row, actor, comparison_report_id, opts) do
     %{organization_id: organization_id, mission_id: mission_id, revision_id: revision_id} = row
 
-    with :ok <- require_approvable(RevisionRow.to_domain(row)),
+    with :ok <- require_approvable(row.revision),
          {:ok, composition} <-
            CompositionApproval.require(organization_id, mission_id, revision_id),
          :ok <- require_ready_plans(organization_id, mission_id, revision_id),
@@ -163,7 +160,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
         })
         |> put_operation_id(Keyword.get(opts, :operation_id))
 
-      row |> RevisionRow.status_changeset(:approved, evidence, at(opts)) |> Repo.update()
+      MissionModels.transition_revision(row, :approved, evidence, at(opts))
     end
   end
 
@@ -175,7 +172,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
     with :ok <- authorize(scope, mission_id),
          {:ok, actor} <- actor(scope),
          {:ok, reason} <- reason(reason) do
-      locked(
+      MissionModels.with_locked_revision(
         scope.organization_id,
         mission_id,
         revision_id,
@@ -208,13 +205,13 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
     with :ok <- authorize(scope, mission_id),
          {:ok, actor} <- actor(scope),
          {:ok, reason} <- reason(reason) do
-      locked(organization_id, mission_id, revision_id, fn row ->
+      MissionModels.with_locked_revision(organization_id, mission_id, revision_id, fn row ->
         withdraw_locked(row, scope, actor, reason, opts)
       end)
     end
   end
 
-  defp withdraw_locked(%RevisionRow{status: "approved"} = row, scope, actor, reason, opts) do
+  defp withdraw_locked(%LockedRevision{status: "approved"} = row, scope, actor, reason, opts) do
     %{organization_id: organization_id, mission_id: mission_id, revision_id: revision_id} = row
     composition = composition(organization_id, mission_id, revision_id)
 
@@ -246,11 +243,11 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
         decided_at: record.decided_at
       })
 
-      row |> RevisionRow.status_changeset(:withdrawn, actor, record.decided_at) |> Repo.update()
+      MissionModels.transition_revision(row, :withdrawn, actor, record.decided_at)
     end
   end
 
-  defp withdraw_locked(%RevisionRow{status: "withdrawn"} = row, _scope, actor, _reason, opts) do
+  defp withdraw_locked(%LockedRevision{status: "withdrawn"} = row, _scope, actor, _reason, opts) do
     case withdrawal(row.organization_id, row.mission_id, row.revision_id) do
       %{operation_id: id, actor: %{"id" => by}}
       when is_binary(id) and id != "" ->
@@ -263,7 +260,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
     end
   end
 
-  defp withdraw_locked(%RevisionRow{}, _scope, _actor, _reason, _opts),
+  defp withdraw_locked(%LockedRevision{}, _scope, _actor, _reason, _opts),
     do: {:error, :mission_model_revision_not_withdrawable}
 
   @typedoc "A withdrawal as a value: who withdrew a revision, when, and why."
@@ -296,13 +293,13 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
   def withdrawals(_organization_id, _mission_id, []), do: %{}
 
   def withdrawals(organization_id, mission_id, revision_ids) do
+    withdrawn = MissionModels.withdrawn_revision_ids(organization_id, mission_id, revision_ids)
+
     from(decision in DecisionRow,
-      join: revision in RevisionRow,
-      on: revision.revision_id == decision.revision_id,
       where:
         decision.organization_id == ^organization_id and decision.mission_id == ^mission_id and
           decision.revision_id in ^revision_ids and decision.decision == "withdrawn" and
-          revision.status == "withdrawn",
+          decision.revision_id in subquery(withdrawn),
       select: map(decision, [:revision_id, :actor, :decided_at, :reason, :operation_id])
     )
     |> Repo.all()
@@ -320,71 +317,6 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
     case Keyword.get(opts, :operation_id) do
       id when is_binary(id) and id != "" -> id
       _none -> nil
-    end
-  end
-
-  @doc """
-  The mission's model decisions people made, newest first, for the organization audit:
-  `[%{revision_id, decision: :approved | :rejected, at, by: %{"id", "display_name"}, evidence}]`.
-  """
-  # todo(authz): no scope here; callers authorize (the organization audit source).
-  @spec list_decisions(binary(), binary()) :: [map()]
-  def list_decisions(organization_id, mission_id) do
-    from(row in RevisionRow,
-      where:
-        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
-          (not is_nil(row.approved_at) or not is_nil(row.rejected_at)),
-      select:
-        {row.revision_id, row.status, row.approved_at, row.approved_by, row.rejected_at,
-         row.rejected_by}
-    )
-    |> Repo.all()
-    |> Enum.flat_map(&decision/1)
-    |> Enum.sort_by(& &1.at, {:desc, DateTime})
-  end
-
-  defp decision({id, "rejected", _approved_at, _approved_by, at, by}),
-    do: person(id, :rejected, at, by)
-
-  defp decision({id, _status, at, by, _rejected_at, _rejected_by}) when not is_nil(at),
-    do: person(id, :approved, at, by)
-
-  defp decision(_row), do: []
-
-  defp person(id, decision, at, by) do
-    case JsonDocument.unwrap_value(by) do
-      %{"kind" => "user", "id" => user} = evidence ->
-        [
-          %{
-            revision_id: id,
-            decision: decision,
-            at: at,
-            by: %{"id" => user, "display_name" => evidence["display_name"]},
-            evidence: evidence
-          }
-        ]
-
-      _not_a_person ->
-        []
-    end
-  end
-
-  defp locked(organization_id, mission_id, revision_id, fun) do
-    Repo.transaction(fn ->
-      RevisionRow
-      |> where(
-        [row],
-        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
-          row.revision_id == ^revision_id
-      )
-      |> lock("FOR UPDATE")
-      |> Repo.one()
-      |> decide_locked(fun)
-    end)
-    |> case do
-      {:ok, {:replayed, row}} -> {:ok, {:replayed, RevisionRow.to_domain(row)}}
-      {:ok, row} -> {:ok, RevisionRow.to_domain(row)}
-      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -407,19 +339,18 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
 
   defp put_operation_id(evidence, _id), do: evidence
 
-  defp reject_locked(%RevisionRow{status: "candidate"} = row, actor, reason, opts) do
-    row
-    |> RevisionRow.status_changeset(
+  defp reject_locked(%LockedRevision{status: "candidate"} = row, actor, reason, opts) do
+    MissionModels.transition_revision(
+      row,
       :rejected,
       actor
       |> Map.put("reason", reason)
       |> Map.put("policy", ActivationPolicy.evidence(row.organization_id, row.mission_id)),
       at(opts)
     )
-    |> Repo.update()
   end
 
-  defp reject_locked(%RevisionRow{}, _actor, _reason, _opts),
+  defp reject_locked(%LockedRevision{}, _actor, _reason, _opts),
     do: {:error, :mission_model_revision_not_approvable}
 
   @reason_max 2_000
@@ -438,15 +369,6 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
   end
 
   defp reason(_reason), do: {:error, :mission_model_decision_reason_required}
-
-  defp decide_locked(nil, _fun), do: Repo.rollback(:mission_model_revision_not_found)
-
-  defp decide_locked(row, fun) do
-    case fun.(row) do
-      {:ok, updated} -> updated
-      {:error, reason} -> Repo.rollback(reason)
-    end
-  end
 
   defp authorize(%Scope{} = scope, mission_id) do
     Policy.authorize(scope, :approve_mission_model, %{
@@ -491,21 +413,9 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
   defp require_approvable(%Revision{}), do: {:error, :mission_model_revision_not_approvable}
 
   defp require_ready_plans(organization_id, mission_id, revision_id) do
-    statuses =
-      RuntimePlanRow
-      |> where(
-        [row],
-        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
-          row.revision_id == ^revision_id
-      )
-      |> select([row], row.status)
-      |> Repo.all()
-
-    if length(statuses) == 4 and Enum.all?(statuses, &(&1 == "ready")) do
-      :ok
-    else
-      {:error, :mission_model_runtime_plans_not_ready}
-    end
+    if MissionModels.runtime_plans_ready?(organization_id, mission_id, revision_id),
+      do: :ok,
+      else: {:error, :mission_model_runtime_plans_not_ready}
   end
 
   defp normalized_datetime(%DateTime{} = datetime) do

@@ -14,8 +14,8 @@ defmodule Cadence.Management.FleetSnapshot do
 
   import Ecto.Query
 
-  alias Cadence.Management.Catalog.SpacecraftModelBindings
   alias Cadence.Management.FleetSnapshot.{EntryRow, FleetRow, MemberRow}
+  alias Cadence.Management.ModelBindings
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
@@ -43,7 +43,7 @@ defmodule Cadence.Management.FleetSnapshot do
   def store(mission_id, entries) when is_binary(mission_id) and is_map(entries) do
     entries = Map.new(entries, fn {id, entry} -> {id, JsonDocument.encode(entry)} end)
 
-    with {:ok, entries} <- SpacecraftModelBindings.validate(entries) do
+    with {:ok, entries} <- ModelBindings.validate(entries) do
       hashed =
         Map.new(entries, fn {id, entry} -> {id, {ContentHash.term_sha256(entry), entry}} end)
 
