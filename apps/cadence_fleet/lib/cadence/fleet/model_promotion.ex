@@ -238,6 +238,24 @@ defmodule Cadence.Fleet.ModelPromotion do
   defp value(map, key, default \\ nil),
     do: Map.get(map, key, Map.get(map, Atom.to_string(key), default))
 
+  @doc """
+  The runtime basis of one source endpoint of a fleet activation (`SpacecraftBindings.runtime_basis/2`):
+  its own entry's model, never the fleet's first.
+  """
+  @spec source_runtime_basis(BindingSetActivation.t(), binary()) :: {:ok, map()} | {:error, term()}
+  def source_runtime_basis(%BindingSetActivation{} = activation, source_endpoint_id),
+    do: SpacecraftBindings.runtime_basis(activation, source_endpoint_id)
+
+  @doc """
+  The command authoring basis of many source endpoints at once, `%{source_id => {:ok, basis} |
+  {:error, reason}}` (`SpacecraftBindings.command_bases/2`).
+  """
+  @spec command_bases(BindingSetActivation.t(), [binary()]) :: %{
+          binary() => {:ok, map()} | {:error, term()}
+        }
+  def command_bases(%BindingSetActivation{} = activation, source_ids),
+    do: SpacecraftBindings.command_bases(activation, source_ids)
+
   @doc "`%{spacecraft_id => pin}` for the affected craft among `spacecraft_ids` (`WithdrawnPins.for_spacecraft/4`)."
   @spec withdrawn_pins(binary(), binary(), [binary()], map() | nil) :: %{
           binary() => WithdrawnPins.pin()

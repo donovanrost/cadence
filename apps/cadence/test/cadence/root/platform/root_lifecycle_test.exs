@@ -7,9 +7,9 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.Commanding.{CommandRequestRow, Dispatcher, DispatchSupervisor}
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.Control.Commanding.{ProcessNamespace, VerifierScheduler}
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.MissionControl, as: ControlMissions
-  alias Cadence.Fleet.MissionControl.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Management.Commanding.Contracts.CommandRequest
@@ -315,7 +315,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     scheduler =
       GenServer.whereis(
-        ControlMissionRuntime.contact_scheduler_name(control_namespace, mission_id)
+        Schedule.scheduler_name(control_namespace, mission_id)
       )
 
     assert is_pid(scheduler)
@@ -431,7 +431,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert ^scheduler =
              GenServer.whereis(
-               ControlMissionRuntime.contact_scheduler_name(
+               Schedule.scheduler_name(
                  composition.fleet.process_namespace,
                  mission_id
                )

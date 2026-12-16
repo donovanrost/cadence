@@ -23,6 +23,7 @@ defmodule Cadence.Fleet.Configuration do
 
   alias Cadence.Fleet.Configuration.AuthoredVersions
   alias Cadence.Fleet.Configuration.Generation
+  alias Cadence.Fleet.Configuration.MonitoringGeneration
   alias Cadence.Fleet.Configuration.{Rollback, SpacecraftOps}
   alias Cadence.Fleet.Configuration.ScidSharingView
   alias Cadence.Fleet.MissionControl, as: ControlMissions
@@ -45,6 +46,10 @@ defmodule Cadence.Fleet.Configuration do
   @spec changed_spacecraft(String.t(), String.t(), [String.t()]) :: [String.t()]
   def changed_spacecraft(organization_id, mission_id, ids),
     do: Generation.changed_spacecraft(organization_id, mission_id, ids)
+
+  @doc "The mission-model compositions the mission's active fleet runs, which the monitoring policy compiles (`MonitoringGeneration.compositions_in_use/2`)."
+  def compositions_in_use(organization_id, mission_id),
+    do: MonitoringGeneration.compositions_in_use(organization_id, mission_id)
 
   @spec current(Scope.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def current(%Scope{} = scope, mission_id, lane \\ "configuration") do

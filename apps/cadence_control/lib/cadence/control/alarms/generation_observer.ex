@@ -17,7 +17,7 @@ defmodule Cadence.Control.Alarms.GenerationObserver do
 
   alias Cadence.Data.Semantics
   alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
-  alias Cadence.Fleet.ActivationGenerations.Receipts
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.PlanDecoder
@@ -69,7 +69,7 @@ defmodule Cadence.Control.Alarms.GenerationObserver do
   # is not ready, or not there, is a doubt, and a doubt retires nothing.
   @doc false
   def live_groups(activation, runtime_spec, applied_at) do
-    case Receipts.revisions_at(
+    case ActivationGenerations.revisions_at(
            activation.organization_id,
            activation.mission_id,
            applied_at

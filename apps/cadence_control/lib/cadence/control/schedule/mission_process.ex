@@ -9,7 +9,6 @@ defmodule Cadence.Control.Schedule.MissionProcess do
   @behaviour Cadence.Fleet.MissionControl.Contracts.MissionProcess
 
   alias Cadence.Control.Schedule
-  alias Cadence.Fleet.MissionControl.MissionRuntime
 
   @impl true
   def key, do: :contact_scheduler
@@ -26,7 +25,7 @@ defmodule Cadence.Control.Schedule.MissionProcess do
        |> Keyword.put(:process_namespace, ctx.process_namespace)
        |> Keyword.put(
          :name,
-         MissionRuntime.contact_scheduler_name(ctx.process_namespace, mission_id)
+         Schedule.scheduler_name(ctx.process_namespace, mission_id)
        )}
     end
   end
@@ -34,7 +33,7 @@ defmodule Cadence.Control.Schedule.MissionProcess do
   @impl true
   def await_settled(ctx, mission_id) do
     ctx.process_namespace
-    |> MissionRuntime.contact_scheduler_name(mission_id)
+    |> Schedule.scheduler_name(mission_id)
     |> Schedule.await_scheduler_settled()
   end
 

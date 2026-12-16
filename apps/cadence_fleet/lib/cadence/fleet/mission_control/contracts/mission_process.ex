@@ -8,6 +8,8 @@ defmodule Cadence.Fleet.MissionControl.Contracts.MissionProcess do
   `Cadence.Fleet.MissionControl.MissionProcesses`). Fleet names no implementation: the delivery
   listeners (Ground network) and the contact scheduler (Contacts) register themselves.
 
+  Inversion (DEC-SP-4): config :cadence_fleet, :mission_processes
+
   `ctx` is a map with `:process_namespace` (the mission control namespace), `:runtime_process_namespace`
   (the mission runtime's) and `:runtime_opts` (the options the mission supervisor was started with,
   where an implementation finds its own: `:delivery_listener_opts`, `:contact_scheduler_opts`).

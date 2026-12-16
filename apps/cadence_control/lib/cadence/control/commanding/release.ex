@@ -44,7 +44,7 @@ defmodule Cadence.Control.Commanding.Release do
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Fleet.ModelPromotion.WithdrawnPins
+  alias Cadence.Fleet.ModelPromotion
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.JsonDocument
@@ -720,7 +720,7 @@ defmodule Cadence.Control.Commanding.Release do
     with {:ok, spacecraft_id} <-
            ReleaseTargetGuard.target(organization_id, mission_id, request_row.source_endpoint_ref),
          %{^spacecraft_id => pin} <-
-           WithdrawnPins.for_spacecraft(organization_id, mission_id, [spacecraft_id]) do
+           ModelPromotion.withdrawn_pins(organization_id, mission_id, [spacecraft_id]) do
       seen =
         GroupStore.withdrawn_seen(
           organization_id,

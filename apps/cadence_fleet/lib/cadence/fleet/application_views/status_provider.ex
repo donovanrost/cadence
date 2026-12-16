@@ -1,5 +1,10 @@
 defmodule Cadence.Fleet.ApplicationViews.StatusProvider do
-  @moduledoc "Read-side contract for a registered application status projection."
+  @moduledoc """
+  Read-side contract for a registered application status projection, by the `status_query_id` of the
+  application definition that declares it.
+
+  Inversion (DEC-SP-4): config :cadence_fleet, :application_status_providers
+  """
 
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
   alias Cadence.Fleet.AppStatus.Status

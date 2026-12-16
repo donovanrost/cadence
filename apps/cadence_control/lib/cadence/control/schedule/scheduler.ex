@@ -8,7 +8,6 @@ defmodule Cadence.Control.Schedule.Scheduler do
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Fleet.MissionControl
-  alias Cadence.Fleet.MissionControl.MissionRuntime
 
   @default_safety_poll_interval_ms 60_000
   @max_timer_ms 2_147_483_647
@@ -401,7 +400,7 @@ defmodule Cadence.Control.Schedule.Scheduler do
       case MissionControl.ensure_started(mission_id) do
         {:ok, _mission_control_runtime} ->
           mission_id
-          |> MissionRuntime.contact_scheduler_name()
+          |> Schedule.scheduler_name()
           |> notify_server(message)
 
         {:error, _reason} ->

@@ -63,15 +63,6 @@ defmodule Cadence.Fleet.MissionControl.MissionRuntime do
   def runtime_name(%ProcessNamespace{} = process_namespace, mission_id),
     do: ProcessNamespace.via(process_namespace, {:mission_control_runtime, mission_id})
 
-  @spec contact_scheduler_name(binary()) :: {:via, Registry, {module(), term()}}
-  def contact_scheduler_name(mission_id),
-    do: contact_scheduler_name(ProcessNamespace.default(), mission_id)
-
-  @spec contact_scheduler_name(ProcessNamespace.t(), binary()) ::
-          {:via, Registry, {atom(), term()}}
-  def contact_scheduler_name(%ProcessNamespace{} = process_namespace, mission_id),
-    do: ProcessNamespace.via(process_namespace, {:contact_scheduler, mission_id})
-
   @spec scid_routes_reconciler_name(ProcessNamespace.t(), binary()) ::
           {:via, Registry, {atom(), term()}}
   def scid_routes_reconciler_name(%ProcessNamespace{} = process_namespace, mission_id),

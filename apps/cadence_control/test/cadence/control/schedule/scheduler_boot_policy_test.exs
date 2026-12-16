@@ -9,7 +9,6 @@ defmodule Cadence.Control.Schedule.SchedulerBootPolicyTest do
   alias Cadence.Control.Supervisor, as: ControlSupervisor
   alias Cadence.Fleet.Composition, as: FleetComposition
   alias Cadence.Fleet.MissionControl, as: ControlMissions
-  alias Cadence.Fleet.MissionControl.MissionRuntime
   alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.MissionRuntime.Engine
@@ -58,7 +57,7 @@ defmodule Cadence.Control.Schedule.SchedulerBootPolicyTest do
 
     assert {:ok, _mission_control} = ControlMissions.ensure_started(process_namespace, mission_id)
 
-    scheduler = MissionRuntime.contact_scheduler_name(process_namespace, mission_id)
+    scheduler = Schedule.scheduler_name(process_namespace, mission_id)
     assert is_pid(GenServer.whereis(scheduler))
     refute GenServer.whereis(Scheduler)
 
