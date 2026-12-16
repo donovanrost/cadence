@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.ConfigurationSettings do
+defmodule Cadence.Management.ConfigurationSettings do
   @moduledoc """
   Mission settings for change sets, in scoped settings section `cadence.configuration`.
 

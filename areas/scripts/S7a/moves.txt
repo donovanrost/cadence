@@ -1,0 +1,11 @@
+# S7a: the five Platform flight features move to the plane that fits their callers.
+# Ground network: pass-prediction staging is called by Management.GroundStations and Control.PassPrediction.
+Cadence.Platform.PassPredictionJobs -> Cadence.Management.PassPredictionJobs
+# Ground network: ephemeris staging is called only by Control.ElementSets and Control.Providers.
+Cadence.Platform.EphemerisUploadJobs -> Cadence.Control.EphemerisUploadJobs
+# Contacts: read by the settings section (Management) and the pass review screen (Reads).
+Cadence.Platform.PassReviewSettings -> Cadence.Management.PassReviewSettings
+# Fleet: read by Management config kinds and Control.Configuration.Generation.
+Cadence.Platform.ConfigurationSettings -> Cadence.Management.ConfigurationSettings
+# Telemetry: the port Management.Governance and Control.Monitoring ask; Reads implements it.
+Cadence.Platform.PointCatalog -> Cadence.Management.PointCatalog

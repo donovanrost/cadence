@@ -18,10 +18,10 @@ defmodule Cadence.Control.ElementSets do
   alias Cadence.Boundary.Ids
   alias Cadence.Control.ElementSets.Contracts.ElementSet
   alias Cadence.Control.ElementSets.{Elements, ElementSetRow, HistoryCursor, Omm, Tle}
+  alias Cadence.Control.EphemerisUploadJobs
   alias Cadence.Control.PassPrediction
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.BulkInsert
-  alias Cadence.Platform.EphemerisUploadJobs
   alias Cadence.Platform.Repo
 
   @max_batch 1_000

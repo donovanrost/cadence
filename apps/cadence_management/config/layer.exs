@@ -20,6 +20,9 @@ config :cadence_management,
     Cadence.Management.Comms.ActivationParticipant,
     Cadence.Management.Configuration.FleetParticipant
   ],
+  # Spacecraft archive listeners (Cadence.Management.Spacecraft.Contracts.ArchiveListener): ground network
+  # recomputes the predicted passes of archived spacecraft.
+  spacecraft_archive_listeners: [Cadence.Management.PassPredictionJobs.SpacecraftArchiveListener],
   # Catalog revision lookup for profile/override catalog changes (#36/#65), configured so the
   # spacecraft kinds have no compile-time edge to the catalog context.
   catalog_revisions: Cadence.Management.Catalog,

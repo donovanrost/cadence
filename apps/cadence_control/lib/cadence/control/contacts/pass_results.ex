@@ -21,9 +21,10 @@ defmodule Cadence.Control.Contacts.PassResults do
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Management.GroundStations
+  alias Cadence.Management.PassReviewSettings
   alias Cadence.Management.Providers
-  alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates}
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.ScopedReadUpdates
 
   @closing ~w(confirmed active completed failed unknown canceled rejected canceling)
   @sweep_limit 200

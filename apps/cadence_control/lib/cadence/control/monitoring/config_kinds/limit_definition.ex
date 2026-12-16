@@ -24,6 +24,7 @@ defmodule Cadence.Control.Monitoring.ConfigKinds.LimitDefinition do
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Definition
   alias Cadence.Management.Governance
+  alias Cadence.Management.PointCatalog
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.SaveTrail
 
@@ -225,17 +226,10 @@ defmodule Cadence.Control.Monitoring.ConfigKinds.LimitDefinition do
     point = proposed["point_id"]
 
     known? =
-      MapSet.member?(catalog_points(org, mission), point) or
+      MapSet.member?(PointCatalog.point_ids(org, mission), point) or
         Enum.any?(Governance.list_derived_definitions(org, mission), &(&1.point_id == point))
 
     if known?, do: [], else: [F.error("point_id", "Unknown point #{point}")]
-  end
-
-  defp catalog_points(org, mission_id) do
-    case Application.get_env(:cadence_platform, :derived_point_catalog) do
-      nil -> MapSet.new()
-      catalog -> org |> catalog.list_points(mission_id) |> MapSet.new(& &1.point_id)
-    end
   end
 
   # Today's direct-save rule: numbers, red_low <= yellow_low < yellow_high <= red_high.

@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.PassReviewSettings do
+defmodule Cadence.Management.PassReviewSettings do
   @moduledoc """
   Pass review settings (S9, DECISIONS #48), scoped section `cadence.pass_review`:
 

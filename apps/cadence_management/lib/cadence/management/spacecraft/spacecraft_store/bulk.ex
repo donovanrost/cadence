@@ -10,10 +10,10 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore.Bulk do
   import Ecto.Query
 
   alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.ArchiveListeners
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.PassPredictionJobs
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Ecto.Changeset
@@ -150,7 +150,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore.Bulk do
           set: [lifecycle_state: "archived", archived_at: DateTime.utc_now(), archived_by: actor]
         )
 
-        {:ok, _job} = PassPredictionJobs.stage_spacecraft(organization_id, mission_id, ids)
+        :ok = ArchiveListeners.archived(organization_id, mission_id, ids)
         :ok
 
       missing ->

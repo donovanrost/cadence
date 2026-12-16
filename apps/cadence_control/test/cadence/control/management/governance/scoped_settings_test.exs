@@ -5,11 +5,12 @@ defmodule Cadence.Management.Governance.ScopedSettingsTest do
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance
+  alias Cadence.Management.PassReviewSettings
   alias Cadence.Management.Settings.PassReviewSection
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates, ScopedSettings}
+  alias Cadence.Platform.{ScopedReadUpdates, ScopedSettings}
 
   setup do
     org = "settings-org-#{System.unique_integer([:positive])}"

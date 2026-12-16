@@ -10,10 +10,10 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftChecks do
   was written before the next was checked.
   """
 
+  alias Cadence.Management.ConfigurationSettings
   alias Cadence.Management.Spacecraft.SpacecraftStore.Bulk
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.ConfigFields, as: F
-  alias Cadence.Platform.ConfigurationSettings
 
   @governed_key "spacecraft_configuration_revision_id"
   @synthetic_prefix "spacecraft_configuration_profile_"

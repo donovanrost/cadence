@@ -187,5 +187,5 @@ prices.
   until it arrives.
 - **Facade:** `Cadence.Reads.PassReview.rows/5`, `summary/5` and `daily/5`, with filters as a
   map: `outcome: [..], station, spacecraft_id, plan, limit, offset`. `next_cursor` is the
-  stringified offset. Settings live in `Cadence.Platform.PassReviewSettings`, edited through
+  stringified offset. Settings live in `Cadence.Management.PassReviewSettings`, edited through
   `Management.PassReviewSettingsSection`.

@@ -1,13 +1,14 @@
 defmodule Cadence.Management.Settings.PassReviewSection do
   @moduledoc """
-  Settings provider for `cadence.pass_review` (`Cadence.Platform.PassReviewSettings`), so
+  Settings provider for `cadence.pass_review` (`Cadence.Management.PassReviewSettings`), so
   Settings (ST1) can read and edit the pass realized threshold and the realization target.
   Lives in management because authorizing needs `SettingsAccess`.
   """
 
   @behaviour Cadence.Management.Applications.SettingsProvider
 
-  alias Cadence.Platform.{PassReviewSettings, ScopedSettings}
+  alias Cadence.Management.PassReviewSettings
+  alias Cadence.Platform.ScopedSettings
   alias Cadence.Platform.SettingsAccess
 
   @impl true

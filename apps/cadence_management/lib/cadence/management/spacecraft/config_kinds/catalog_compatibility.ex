@@ -22,8 +22,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
   alias Cadence.Boundary.Modules
   alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
+  alias Cadence.Management.ConfigurationSettings
   alias Cadence.Platform.ConfigFields, as: F
-  alias Cadence.Platform.ConfigurationSettings
 
   @impl true
   def kind, do: "catalog_compatibility"

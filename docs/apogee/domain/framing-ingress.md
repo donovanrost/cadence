@@ -108,7 +108,7 @@ wait behind a flag until fe-setup's review page shows the HOLD?
 ## Default on (DECISIONS #45, 2026-11-09)
 
 After qa's #33 and #36 gates passed, `profile_framing_generations` defaults to **on**
-(`Cadence.Platform.ConfigurationSettings`). A mission can still turn it off: an explicit
+(`Cadence.Management.ConfigurationSettings`). A mission can still turn it off: an explicit
 mission-level setting overrides the default.
 
 The framing compatibility HOLD now checks only spacecraft whose runtime framing the apply would

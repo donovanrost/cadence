@@ -232,9 +232,10 @@ defmodule Cadence.Management.Governance.DerivedTelemetryKind do
   end
 
   # The mission's catalog points, through the :derived_point_catalog adapter
-  # (Cadence.Reads.PointCatalog), so governance keeps no compile-time edge to projections.
+  # (Cadence.Reads.PointCatalog), so governance keeps no compile-time edge to projections or to
+  # the telemetry area that owns the port (Cadence.Management.PointCatalog, ADR-026 section 2).
   defp catalog_points(org, mission_id) do
-    case Application.get_env(:cadence_platform, :derived_point_catalog) do
+    case Application.get_env(:cadence_management, :derived_point_catalog) do
       nil -> MapSet.new()
       catalog -> org |> catalog.list_points(mission_id) |> MapSet.new(& &1.point_id)
     end

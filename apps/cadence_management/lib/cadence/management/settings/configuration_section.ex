@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Settings.ConfigurationSection do
   @moduledoc """
   Settings provider for scoped section `cadence.configuration`
-  (`Cadence.Platform.ConfigurationSettings`, the profile framing generations
+  (`Cadence.Management.ConfigurationSettings`, the profile framing generations
   flag), so the console's Settings (ST1) can read and edit it. It lives in
   management because authorizing needs `SettingsAccess` (platform can't
   depend on identity).
@@ -9,7 +9,8 @@ defmodule Cadence.Management.Settings.ConfigurationSection do
 
   @behaviour Cadence.Management.Applications.SettingsProvider
 
-  alias Cadence.Platform.{ConfigurationSettings, ScopedSettings}
+  alias Cadence.Management.ConfigurationSettings
+  alias Cadence.Platform.ScopedSettings
   alias Cadence.Platform.SettingsAccess
 
   # Kept equal to ConfigurationSettings' default (on since DECISIONS #45).

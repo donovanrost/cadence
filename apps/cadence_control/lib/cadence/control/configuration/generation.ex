@@ -2,7 +2,7 @@ defmodule Cadence.Control.Configuration.Generation do
   @moduledoc """
   Builds the runtime activation for a change-set apply (DECISIONS #33/#35/#36/#65,
   `docs/apogee/domain/framing-ingress.md`, `catalog-generations.md`). Behind the per-mission flag
-  `Cadence.Platform.ConfigurationSettings.profile_framing_generations?/2`.
+  `Cadence.Management.ConfigurationSettings.profile_framing_generations?/2`.
 
   Runs **inside** the apply transaction: when it fails, nothing of the change set is applied.
   For the spacecraft the set touched that have an active fleet entry:
@@ -53,11 +53,11 @@ defmodule Cadence.Control.Configuration.Generation do
   alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.CatalogApids
+  alias Cadence.Management.ConfigurationSettings
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
-  alias Cadence.Platform.ConfigurationSettings
   alias Cadence.Platform.Missions
 
   @framing_keys ~w(frame_size secondary_header_length ocf_length fecf)

@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.EphemerisUploadJobs do
+defmodule Cadence.Control.EphemerisUploadJobs do
   @moduledoc """
   Stages the durable `:ephemeris_upload` jobs (#968) that give each spacecraft's providers its
   current orbit (`Cadence.Control.Providers.EphemerisUploads` runs them). Staged with the pass-prediction
