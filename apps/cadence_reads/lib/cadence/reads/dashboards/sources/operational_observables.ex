@@ -18,21 +18,26 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
+  alias Cadence.Reads.CommandObservables.CommandQueueDepth
+  alias Cadence.Reads.ContactObservables.ContactPhase
+
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
     AggregateProducts,
-    AntennaPointing,
-    CommandQueueDepth,
-    Connection,
-    ConstellationHealth,
-    ContactPhase,
-    IngressProcessingLatency,
-    LinkRf,
     ProductPolicy,
-    RevisionPolicy,
-    RuntimeActivity,
+    RevisionPolicy
+  }
+
+  alias Cadence.Reads.FleetObservables.ConstellationHealth
+
+  alias Cadence.Reads.GroundNetworkObservables.{
+    AntennaPointing,
+    Connection,
+    LinkRf,
     TransportBitrate,
     TransportExecutionState
   }
+
+  alias Cadence.Reads.RuntimeObservables.{IngressProcessingLatency, RuntimeActivity}
 
   @type connection_snapshots_fun :: (binary(), binary(), keyword() -> [map() | struct()])
   @type transport_metric_snapshots_fun :: (binary(), binary(), keyword() -> [map() | struct()])

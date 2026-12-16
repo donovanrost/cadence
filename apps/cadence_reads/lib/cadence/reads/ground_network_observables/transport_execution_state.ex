@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportExecutionState do
+defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   @moduledoc """
   Materializes transport execution state history rows, frames, and revisions.
 

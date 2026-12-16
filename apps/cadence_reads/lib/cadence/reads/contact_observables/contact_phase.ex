@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ContactPhase do
+defmodule Cadence.Reads.ContactObservables.ContactPhase do
   @moduledoc """
   Materializes contact-phase rows, frames, scope filtering, and revisions.
 

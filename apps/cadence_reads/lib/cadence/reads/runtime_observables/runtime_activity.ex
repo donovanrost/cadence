@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RuntimeActivity do
+defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   @moduledoc """
   Materializes managed and transport runtime activity rows, frames, and revisions.
 

@@ -1,18 +1,21 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AntennaPointing do
+defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   @moduledoc """
-  Resolves latest and historical ground-station antenna-pointing products.
+  Resolves latest and historical operational connection-state products.
+
+  The family owns callback selection, default resource and projected snapshot
+  reads, row materialization, freshness, frame production, and revisions.
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Reads.Dashboards.Frame
+  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    AntennaPointingFrames,
-    AntennaPointingRows,
-    LatestFreshness
-  }
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
+  alias Cadence.Reads.GroundNetworkObservables.{ConnectionFrames, ConnectionRows}
 
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Reads.OperationalState
-  alias Cadence.Reads.OperationalState.Snapshots, as: OperationalEventSnapshots
+
+  @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),
@@ -30,13 +33,13 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AntennaPointin
         adapter_opts,
         opts
       ) do
-    {source_endpoints, snapshots} =
+    {transports, source_endpoints, snapshots} =
       sources(organization_id, mission_id, adapter_opts, opts)
 
-    source_endpoints
-    |> AntennaPointingRows.latest(snapshots, request)
+    request.observables
+    |> ConnectionRows.latest(transports, source_endpoints, snapshots, request)
     |> LatestFreshness.annotate(request, opts)
-    |> then(&AntennaPointingFrames.latest(request, &1, source_context))
+    |> then(&ConnectionFrames.latest(request, &1, source_context))
   end
 
   @spec resolve_history(
@@ -55,18 +58,23 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AntennaPointin
         adapter_opts,
         opts
       ) do
-    {source_endpoints, snapshots} =
+    {transports, source_endpoints, snapshots} =
       sources(organization_id, mission_id, adapter_opts, opts)
 
-    source_endpoints
-    |> AntennaPointingRows.history(snapshots, request)
-    |> then(&AntennaPointingFrames.history(request, &1, source_context))
+    request.observables
+    |> ConnectionRows.history(transports, source_endpoints, snapshots, request)
+    |> then(&ConnectionFrames.history(request, &1, source_context))
   end
 
   @spec default_revision(binary(), binary(), keyword()) :: binary()
   def default_revision(organization_id, mission_id, opts) do
-    "ground_station_antenna_pointing_state:" <>
+    "connection_state:" <>
       RuntimeCacheKey.fingerprint(%{
+        transports:
+          organization_id
+          |> default_transports(mission_id, opts)
+          |> Enum.map(&transport_revision_entry/1)
+          |> Enum.sort_by(&(&1.transport_id || "")),
         source_endpoints:
           organization_id
           |> default_source_endpoints(mission_id, opts)
@@ -74,30 +82,41 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AntennaPointin
           |> Enum.sort_by(&(&1.source_endpoint_id || "")),
         snapshots:
           organization_id
-          |> OperationalEventSnapshots.antenna_pointing(mission_id, opts)
+          |> OperationalEventSnapshots.connection(mission_id, opts)
           |> Enum.map(&snapshot_revision_entry/1)
           |> Enum.sort_by(&{&1.resource_id || "", &1.observed_at || ""})
       })
   end
 
   defp sources(organization_id, mission_id, adapter_opts, opts) do
+    transports_fun = Keyword.get(opts, :transports_fun, &default_transports/3)
     source_endpoints_fun = Keyword.get(opts, :source_endpoints_fun, &default_source_endpoints/3)
 
     snapshots_fun =
-      Keyword.get(
-        opts,
-        :antenna_pointing_snapshots_fun,
-        &OperationalEventSnapshots.antenna_pointing/3
-      )
+      Keyword.get(opts, :connection_snapshots_fun, &OperationalEventSnapshots.connection/3)
 
     {
+      transports_fun.(organization_id, mission_id, adapter_opts),
       source_endpoints_fun.(organization_id, mission_id, adapter_opts),
       snapshots_fun.(organization_id, mission_id, adapter_opts)
     }
   end
 
+  defp default_transports(organization_id, mission_id, _opts) do
+    OperationalState.list_transports(organization_id, mission_id)
+  end
+
   defp default_source_endpoints(organization_id, mission_id, _opts) do
     OperationalState.list_source_endpoints(organization_id, mission_id)
+  end
+
+  defp transport_revision_entry(transport) do
+    %{
+      transport_id: attr(transport, :transport_id),
+      display_name: attr(transport, :display_name),
+      adapter_key: attr(transport, :adapter_key),
+      metadata: attr(transport, :metadata)
+    }
   end
 
   defp source_endpoint_revision_entry(source_endpoint) do
@@ -119,10 +138,24 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AntennaPointin
       ground_station_id: attr(snapshot, :ground_station_id) || attr(snapshot, :antenna_id),
       link_id: link_id(snapshot),
       adapter_key: attr(snapshot, :adapter_key),
-      state: AntennaPointingRows.state(snapshot),
+      connection_state: connection_state(snapshot),
       observed_at: attr(snapshot, :observed_at)
     }
   end
+
+  defp connection_state(value) do
+    value
+    |> attr(:connection_state)
+    |> normalize_connection_state()
+  end
+
+  defp normalize_connection_state(value) when value in @connection_states, do: value
+
+  defp normalize_connection_state(value) when is_binary(value) do
+    Enum.find(@connection_states, &(Atom.to_string(&1) == value))
+  end
+
+  defp normalize_connection_state(_value), do: nil
 
   defp link_id(value) do
     [

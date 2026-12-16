@@ -8,17 +8,18 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AggregateProdu
 
   alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
+  alias Cadence.Reads.CommandObservables.CommandQueueDepth
+  alias Cadence.Reads.ContactObservables.ContactPhase
+
+  alias Cadence.Reads.GroundNetworkObservables.{
     AntennaPointing,
-    CommandQueueDepth,
     Connection,
-    ContactPhase,
-    IngressProcessingLatency,
     LinkRf,
-    RuntimeActivity,
     TransportBitrate,
     TransportExecutionState
   }
+
+  alias Cadence.Reads.RuntimeObservables.{IngressProcessingLatency, RuntimeActivity}
 
   @connection_observable_ids [
     "comms.transport.connection_state",

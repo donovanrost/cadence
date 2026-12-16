@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportBitrateRows do
+defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrateRows do
   @moduledoc """
   Materializes latest and historical transport bitrate rows.
   """

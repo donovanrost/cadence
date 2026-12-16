@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.IngressProcessingLatencyRows do
+defmodule Cadence.Reads.RuntimeObservables.IngressProcessingLatencyRows do
   @moduledoc """
   Normalizes ingress processing latency snapshots and materializes latest and
   historical dashboard rows.

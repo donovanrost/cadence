@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportBitrate do
+defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   @moduledoc """
   Resolves latest and historical operational transport-bitrate products.
   """
@@ -7,12 +7,13 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportBitra
 
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
     LatestFreshness,
-    OperationalMetricFrames,
-    TransportBitrateRows
+    OperationalMetricFrames
   }
 
+  alias Cadence.Reads.GroundNetworkObservables.TransportBitrateRows
+
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Reads.OperationalState
-  alias Cadence.Reads.OperationalState.Snapshots, as: OperationalEventSnapshots
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),

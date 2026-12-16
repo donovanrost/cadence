@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ConnectionFrames do
+defmodule Cadence.Reads.GroundNetworkObservables.ConnectionFrames do
   @moduledoc """
   Builds latest and historical connection-state operational frames.
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.IngressProcessingLatency do
+defmodule Cadence.Reads.RuntimeObservables.IngressProcessingLatency do
   @moduledoc """
   Resolves latest and historical ingress processing-latency products.
 
@@ -14,13 +14,14 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.IngressProcess
   alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
 
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    IngressProcessingLatencyRows,
     LatestFreshness,
     OperationalMetricFrames
   }
 
+  alias Cadence.Reads.RuntimeObservables.IngressProcessingLatencyRows
+
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Reads.OperationalState
-  alias Cadence.Reads.OperationalState.Snapshots, as: OperationalEventSnapshots
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),

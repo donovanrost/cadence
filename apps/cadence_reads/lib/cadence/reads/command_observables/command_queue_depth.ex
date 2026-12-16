@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.CommandQueueDepth do
+defmodule Cadence.Reads.CommandObservables.CommandQueueDepth do
   @moduledoc """
   Materializes command queue depth rows, frames, and revision fingerprints.
 
