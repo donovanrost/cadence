@@ -1,3 +1,5 @@
+# planes:home reads
+# Needs the Management settings history and the Commanding request history together.
 defmodule Cadence.Reads.C1Names470Test do
   @moduledoc """
   #470 (#462, #146 rule C1): the activation request rows, a command's resolution, and the
@@ -17,6 +19,7 @@ defmodule Cadence.Reads.C1Names470Test do
   alias Cadence.Platform.Accounts.{MembershipAdministration, OrganizationMembershipRow, UserRow}
 
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Commanding.CommandRequestHistory
   alias Cadence.Fleet.ActivationRequests.Rows
   alias Cadence.Fleet.Activations
   alias Cadence.Management.Settings.History
@@ -24,7 +27,6 @@ defmodule Cadence.Reads.C1Names470Test do
   alias Cadence.Platform.ScopedSettings
   alias Cadence.Platform.ScopedSettings.RevisionRow
   alias Cadence.Platform.SettingsAccess
-  alias Cadence.Reads.CommandRequestHistory
 
   @org "org-470-c1"
   @mission "mission-470-c1"

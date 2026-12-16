@@ -72,8 +72,8 @@ root `Cadence` facade.
 ## Public surface and sealing
 
 Another layer may reference only a feature's **top module** (for example
-`Cadence.Control.Commanding`) or its **`Contracts.*`** modules (for example
-`Cadence.Management.Commanding.Contracts.ApprovedCommand`). Everything else in a feature is
+`Cadence.Commanding.Queue`) or its **`Contracts.*`** modules (for example
+`Cadence.Commanding.Requests.Contracts.ApprovedCommand`). Everything else in a feature is
 internal. A top module carries only what outsiders call.
 
 The rule holds for every plane and Platform feature; there is no list. Reads features are never

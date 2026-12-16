@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.CommandGroupChannelTest do
   require Phoenix.ChannelTest
 
   alias Cadence.{CommandAuthoringFixtures, ExactCommandAuthoringFixtures}
-  alias Cadence.Control.CommandGroups.{GroupAbort, GroupSubmission}
-  alias Cadence.Control.CommandGroups.Validation
+  alias Cadence.Commanding.CommandGroups.{GroupAbort, GroupSubmission}
+  alias Cadence.Commanding.CommandGroups.Validation
   alias Cadence.Platform.Auth
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures

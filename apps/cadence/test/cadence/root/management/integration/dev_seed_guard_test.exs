@@ -47,7 +47,7 @@ defmodule Cadence.Integration.DevSeedGuardTest do
     }
 
     assert [%{kind: :schema, name: "CommandApprovalRow"}] =
-             scan("Repo.insert(%Cadence.Control.Commanding.CommandApprovalRow{})", names)
+             scan("Repo.insert(%Cadence.Commanding.Queue.CommandApprovalRow{})", names)
 
     assert [%{kind: :table, name: "command_approvals"}] =
              scan(~s|Repo.query!("INSERT INTO control.command_approvals VALUES (1)")|, names)
@@ -58,10 +58,10 @@ defmodule Cadence.Integration.DevSeedGuardTest do
   defp decision_names do
     tables = MapSet.new(DecisionRecord.tables())
 
-    # The decision tables span the apps: Fleet's, Contacts', Contact planning's, Management's, Control's.
+    # The decision tables span the apps: Fleet's, Contacts', Contact planning's, Commanding's, Management's, Control's.
     modules =
       Enum.flat_map(
-        ~w(cadence_fleet cadence_contacts cadence_contact_planning cadence_management cadence_control cadence)a,
+        ~w(cadence_fleet cadence_contacts cadence_contact_planning cadence_commanding cadence_management cadence_control cadence)a,
         &Application.spec(&1, :modules)
       )
 

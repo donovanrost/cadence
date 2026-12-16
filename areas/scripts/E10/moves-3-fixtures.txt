@@ -1,0 +1,2 @@
+# The fixtures the pinned data-link resolver tests and the command history tests share: a support module of the Commanding app (it needs the command queue).
+Cadence.Reads.Dashboards.DataLinkResolverFixtures -> Cadence.DataLinkResolverFixtures @ cadence_commanding

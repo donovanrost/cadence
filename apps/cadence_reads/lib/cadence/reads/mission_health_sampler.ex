@@ -8,9 +8,9 @@ defmodule Cadence.Reads.MissionHealthSampler do
 
   use GenServer
 
+  alias Cadence.Commanding.Queue
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Control.Commanding
   alias Cadence.Fleet.MissionControl
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Observability
@@ -298,6 +298,6 @@ defmodule Cadence.Reads.MissionHealthSampler do
   end
 
   defp command_entries(organization_id, mission_id) do
-    Commanding.list_command_queue_entries(organization_id, mission_id)
+    Queue.list_command_queue_entries(organization_id, mission_id)
   end
 end

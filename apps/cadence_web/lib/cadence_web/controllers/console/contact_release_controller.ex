@@ -13,9 +13,9 @@ defmodule CadenceWeb.Console.ContactReleaseController do
 
   use CadenceWeb, :controller
 
+  alias Cadence.Commanding.CommandGroups
+  alias Cadence.Commanding.Queue
   alias Cadence.Contacts.Schedule
-  alias Cadence.Control.CommandGroups
-  alias Cadence.Control.Commanding
   alias CadenceWeb.Console.Problem
 
   @max_groups 50
@@ -41,7 +41,7 @@ defmodule CadenceWeb.Console.ContactReleaseController do
     |> Enum.reduce({[], nil}, fn
       id, {acc, nil} ->
         result =
-          Commanding.release_group_to_contact(
+          Queue.release_group_to_contact(
             conn.assigns.current_scope,
             mission_id(conn),
             id,

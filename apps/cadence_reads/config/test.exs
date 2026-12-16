@@ -19,25 +19,28 @@ config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.Telemetry.Storage.Runtime.Plugin,
   Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
   Cadence.Telemetry.Semantics.Runtime.Plugin,
-  Cadence.Data.Commanding.Runtime.Plugin
+  Cadence.Commanding.Uplink.Runtime.Plugin
 ]
 
 # The module that answers the runtime activity dashboard's command outcome columns
 # (Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes), as the root composes it.
 config :cadence_mission_runtime,
        :runtime_activity_outcomes,
-       Cadence.Reads.CommandObservables.RuntimeActivityOutcomes
+       Cadence.Commanding.CommandObservables.RuntimeActivityOutcomes
 
 # What other areas add to a pass, as the root composes it (apps/cadence/config/config.exs).
 config :cadence_contacts,
-  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]
+  pass_contributions: [
+    Cadence.Commanding.PassUplink.Contribution,
+    Cadence.ContactPlanning.PassBooking
+  ]
 
 # The attention sources, their actors and the directory, as the root composes them
 # (apps/cadence/config/config.exs): this app's tests drive them through Cadence.Attention.Issues.
 config :cadence_attention,
   attention_sources: [
     Cadence.Contacts.PassResolutionAttention,
-    Cadence.Reads.UplinkBlockedAttention,
+    Cadence.Commanding.UplinkBlockedAttention,
     Cadence.Contacts.PassReleaseAttention,
     Cadence.Contacts.ContactSettlementAttention,
     Cadence.Contacts.ContactStartAttention,
@@ -48,7 +51,7 @@ config :cadence_attention,
     Cadence.Contacts.ArchiveQuarantineAttention,
     Cadence.Contacts.JobOutcomeUnknownAttention,
     Cadence.Contacts.ListenerRefusalAttention,
-    Cadence.Reads.ExpiredGroupAttention,
+    Cadence.Commanding.ExpiredGroupAttention,
     Cadence.ContactPlanning.PlanCoverageAttention,
     Cadence.Contacts.ScidMismatchAttention,
     Cadence.Fleet.WithdrawnApprovalAttention,
@@ -58,7 +61,7 @@ config :cadence_attention,
     Cadence.Telemetry.AlarmEpisodes.QueueSource,
     Cadence.Reads.FleetStatus.QueueSource,
     Cadence.Telemetry.MonitoredParameters.QueueSource,
-    Cadence.Reads.Commands.QueueSource,
+    Cadence.Commanding.Commands.QueueSource,
     Cadence.Reads.Readiness.QueueSource,
     Cadence.Fleet.ChangeSetViewer.QueueSource,
     Cadence.Contacts.ContactStations.QueueSource
@@ -66,7 +69,7 @@ config :cadence_attention,
   attention_actors: [
     Cadence.Contacts.Settlement.AttentionActions,
     Cadence.Contacts.Execution.RuntimeAttentionActions,
-    Cadence.Control.CommandGroups.AttentionActions
+    Cadence.Commanding.CommandGroups.AttentionActions
   ],
   attention_directory: Cadence.Reads.FleetStatus.Members
 

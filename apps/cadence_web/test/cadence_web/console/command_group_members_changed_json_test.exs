@@ -9,8 +9,8 @@ defmodule CadenceWeb.Console.CommandGroupMembersChangedJSONTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
-  alias Cadence.Reads.CommandGroups
+  alias Cadence.Commanding.CommandGroups.{GroupDecision, GroupSubmission}
+  alias Cadence.Commanding.CommandGroupViews
   alias CadenceWeb.Console.CommandGroupJSON
 
   @keys ["members_changed", "submitted_member_count", "current_member_count"]
@@ -52,7 +52,7 @@ defmodule CadenceWeb.Console.CommandGroupMembersChangedJSONTest do
 
   defp shown(c) do
     {:ok, view} =
-      CommandGroups.get(c.org, c.mission, c.group.command_group_id, c.approver.user.user_id)
+      CommandGroupViews.get(c.org, c.mission, c.group.command_group_id, c.approver.user.user_id)
 
     view |> CommandGroupJSON.show_first_page() |> Jason.encode!() |> Jason.decode!()
   end

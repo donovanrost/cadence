@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.SpacecraftUplinkController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.SpacecraftUplink
+  alias Cadence.Commanding.SpacecraftUplink
   alias CadenceWeb.Console.Problem
 
   def show(conn, %{"spacecraft_id" => spacecraft_id}) do

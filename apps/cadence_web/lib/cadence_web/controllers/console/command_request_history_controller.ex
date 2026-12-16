@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.CommandRequestHistoryController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.CommandRequestHistory
+  alias Cadence.Commanding.CommandRequestHistory
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def show(conn, %{"command_request_id" => id} = params) do

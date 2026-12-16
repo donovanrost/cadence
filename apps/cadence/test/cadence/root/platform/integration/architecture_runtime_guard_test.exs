@@ -20,7 +20,7 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     },
     %{
       name: "command dispatcher",
-      path: "lib/cadence/control/commanding/dispatcher.ex",
+      path: "lib/cadence/commanding/queue/dispatcher.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "kick_lane",
@@ -31,7 +31,7 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     },
     %{
       name: "command lane dispatcher",
-      path: "lib/cadence/control/commanding/lane_dispatcher.ex",
+      path: "lib/cadence/commanding/queue/lane_dispatcher.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "drain",
@@ -44,7 +44,7 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     },
     %{
       name: "command verifier scheduler",
-      path: "lib/cadence/control/commanding/verifier_scheduler.ex",
+      path: "lib/cadence/commanding/queue/verifier_scheduler.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "notify_verifier_instances_changed",
@@ -118,13 +118,13 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
   end
 
   test "application defaults configure slow safety scans, not primary polling loops" do
-    # The Platform app owns `background_jobs`, the Contacts app the contact scheduler and the Control
-    # app the dispatcher.
+    # The Platform app owns `background_jobs`, the Contacts app the contact scheduler and the
+    # Commanding app the dispatcher.
     config =
       read_app_file!("config/config.exs") <>
         File.read!(Path.expand("../../../../../../cadence_platform/config/config.exs", __DIR__)) <>
         File.read!(Path.expand("../../../../../../cadence_contacts/config/layer.exs", __DIR__)) <>
-        File.read!(Path.expand("../../../../../../cadence_control/config/layer.exs", __DIR__))
+        File.read!(Path.expand("../../../../../../cadence_commanding/config/layer.exs", __DIR__))
 
     for config_key <- @config_guarded_keys do
       assert config =~ "#{config_key}:",
@@ -135,13 +135,21 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     refute config =~ ~r/(^|[^A-Za-z0-9_])poll_interval_ms:/m
   end
 
-  # A file of this app, or, when it is not here, of the Platform, Contacts or Control app (their own projects).
+  # A file of this app, or, when it is not here, of the Platform, Contacts, Commanding, Control or
+  # Fleet app (their own projects).
   defp read_app_file!(relative_path) do
     apps = Path.expand("../../../../../..", __DIR__)
 
     path =
       Enum.find_value(
-        ["cadence", "cadence_platform", "cadence_contacts", "cadence_control", "cadence_fleet"],
+        [
+          "cadence",
+          "cadence_platform",
+          "cadence_contacts",
+          "cadence_commanding",
+          "cadence_control",
+          "cadence_fleet"
+        ],
         fn app ->
           candidate = Path.expand(Path.join([apps, app, relative_path]))
           if File.regular?(candidate), do: candidate

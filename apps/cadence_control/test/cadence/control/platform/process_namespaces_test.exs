@@ -1,8 +1,8 @@
 defmodule Cadence.Platform.ProcessNamespacesTest do
   use ExUnit.Case, async: true
 
+  alias Cadence.Commanding.ProcessNamespace, as: Commanding
   alias Cadence.Contacts.ProcessNamespace, as: ContactsNamespace
-  alias Cadence.Control.Commanding.ProcessNamespace, as: Commanding
   alias Cadence.Fleet.ProcessNamespace, as: Control
   alias Cadence.MissionRuntime.ProcessNamespace, as: Runtime
 
@@ -26,13 +26,13 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
            }
 
     assert Map.from_struct(Commanding.default()) == %{
-             root_supervisor: Cadence.Control.Commanding.DispatchSupervisor,
-             registry: Cadence.Control.Commanding.DispatchRegistry,
-             lane_supervisor: Cadence.Control.Commanding.LaneDispatcherSupervisor,
-             dispatcher: Cadence.Control.Commanding.Dispatcher,
-             verifier_scheduler: Cadence.Control.Commanding.VerifierScheduler,
-             contact_fact_consumer: Cadence.Control.Commanding.ContactFactConsumer,
-             runtime_fact_consumer: Cadence.Control.RuntimeFactConsumer
+             root_supervisor: Cadence.Commanding.Queue.DispatchSupervisor,
+             registry: Cadence.Commanding.Queue.DispatchRegistry,
+             lane_supervisor: Cadence.Commanding.Queue.LaneDispatcherSupervisor,
+             dispatcher: Cadence.Commanding.Queue.Dispatcher,
+             verifier_scheduler: Cadence.Commanding.Queue.VerifierScheduler,
+             contact_fact_consumer: Cadence.Commanding.Queue.ContactFactConsumer,
+             runtime_fact_consumer: Cadence.Commanding.RuntimeFactConsumer
            }
   end
 
@@ -44,7 +44,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
              {:via, Registry, {Cadence.MissionRuntime.Engine.Registry, :k}}
 
     assert Commanding.via(Commanding.default(), :k) ==
-             {:via, Registry, {Cadence.Control.Commanding.DispatchRegistry, :k}}
+             {:via, Registry, {Cadence.Commanding.Queue.DispatchRegistry, :k}}
   end
 
   test "contacts' pass-results close-out is optional and defaults to nil" do

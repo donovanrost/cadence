@@ -8,15 +8,15 @@ defmodule CadenceWeb.Console.CommandGroupController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Control.CommandGroups, as: ControlCommandGroups
-  alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Management.Commanding.Contracts.CommandPolicy
+  alias Cadence.Commanding.CommandGroups, as: ControlCommandGroups
+  alias Cadence.Commanding.Requests, as: ManagementCommanding
+  alias Cadence.Commanding.Requests.Contracts.CommandPolicy
 
-  alias Cadence.Reads.CommandGroups.{Page, Rows}
+  alias Cadence.Commanding.CommandGroupViews.{Page, Rows}
 
-  alias Cadence.Reads.{
+  alias Cadence.Commanding.{
     CommandEndpoints,
-    CommandGroups,
+    CommandGroupViews,
     CommandPreflight,
     PassUplink,
     VerifierSeries
@@ -58,7 +58,7 @@ defmodule CadenceWeb.Console.CommandGroupController do
              ] ++ validation
            ),
          {:ok, view} <-
-           CommandGroups.get(org(conn), mission(conn), group.command_group_id, viewer(conn)) do
+           CommandGroupViews.get(org(conn), mission(conn), group.command_group_id, viewer(conn)) do
       conn |> put_status(:created) |> json(%{data: CommandGroupJSON.show_first_page(view)})
     else
       error -> CommandGroupProblems.respond(conn, error)
@@ -129,14 +129,14 @@ defmodule CadenceWeb.Console.CommandGroupController do
   defp replay(_conn, nil), do: :new
 
   defp replay(conn, operation_id) do
-    case CommandGroups.fetch_by_operation(org(conn), mission(conn), operation_id) do
+    case CommandGroupViews.fetch_by_operation(org(conn), mission(conn), operation_id) do
       {:ok, _group} -> :replay
       {:error, _none} -> :new
     end
   end
 
   def index(conn, %{"operation_id" => operation_id}) when is_binary(operation_id) do
-    case CommandGroups.fetch_by_operation(org(conn), mission(conn), operation_id) do
+    case CommandGroupViews.fetch_by_operation(org(conn), mission(conn), operation_id) do
       {:ok, group} -> json(conn, %{data: %{groups: [CommandGroupJSON.summary(group)]}})
       {:error, :command_group_not_found} -> json(conn, %{data: %{groups: []}})
     end
@@ -145,7 +145,7 @@ defmodule CadenceWeb.Console.CommandGroupController do
   # U69 A5: searched (q, target, stage), filtered in SQL and paged by cursor.
   def index(conn, params) do
     with {:ok, opts} <- CommandGroupListParams.parse(params),
-         {:ok, page} <- CommandGroups.page(org(conn), mission(conn), viewer(conn), opts) do
+         {:ok, page} <- CommandGroupViews.page(org(conn), mission(conn), viewer(conn), opts) do
       groups = with_uplink(conn, page.groups)
 
       json(conn, %{
@@ -165,7 +165,7 @@ defmodule CadenceWeb.Console.CommandGroupController do
   end
 
   def show(conn, %{"command_group_id" => id}) do
-    case CommandGroups.get(org(conn), mission(conn), id, viewer(conn)) do
+    case CommandGroupViews.get(org(conn), mission(conn), id, viewer(conn)) do
       {:ok, view} ->
         [view] = with_uplink(conn, [view])
         json(conn, %{data: CommandGroupJSON.show_first_page(view)})
@@ -178,7 +178,7 @@ defmodule CadenceWeb.Console.CommandGroupController do
   # #795: a group's targets and its events, a page at a time, under show's own authorization.
   # `stage` and `q` filter the targets; a cursor of another group, mission or list is a 422.
   def targets(conn, %{"command_group_id" => id} = params) do
-    with {:ok, view} <- CommandGroups.get(org(conn), mission(conn), id, viewer(conn)),
+    with {:ok, view} <- CommandGroupViews.get(org(conn), mission(conn), id, viewer(conn)),
          {:ok, page} <- Page.targets(view, params) do
       json(conn, %{
         data: %{targets: CommandGroupJSON.targets(page.targets)},
@@ -190,7 +190,7 @@ defmodule CadenceWeb.Console.CommandGroupController do
   end
 
   def events(conn, %{"command_group_id" => id} = params) do
-    with {:ok, view} <- CommandGroups.get(org(conn), mission(conn), id, viewer(conn)),
+    with {:ok, view} <- CommandGroupViews.get(org(conn), mission(conn), id, viewer(conn)),
          {:ok, page} <- Page.events(view, params) do
       json(conn, %{
         data: %{events: CommandGroupJSON.events(page.events)},

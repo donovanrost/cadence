@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.DataLinkResolverRecoveryTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  import Cadence.Reads.Dashboards.DataLinkResolverFixtures
+  import Cadence.DataLinkResolverFixtures
 
   alias Cadence.Contacts.Execution
   alias Cadence.Contacts.Schedule

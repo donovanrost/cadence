@@ -7,7 +7,7 @@ defmodule Cadence.RootComposition do
   `platform` (`Cadence.Platform.Composition`), `mission_runtime` (`Cadence.MissionRuntime.Composition`),
   `fleet` (`Cadence.Fleet.Composition`), `data_connections` (`Cadence.DataConnections.Composition`),
   `ground_network` (`Cadence.GroundNetwork.Composition`), `contacts` (`Cadence.Contacts.Composition`),
-  `commanding` (`Cadence.Control.CommandingSupervisor.Composition`) and `workspace` (`Cadence.Reads.Composition`).
+  `commanding` (`Cadence.Commanding.Composition`) and `workspace` (`Cadence.Reads.Composition`).
   This module builds them in dependency order and passes what an area needs from the ones below:
   the event bus from Platform to all, the runtime's process namespace (and, to Contacts, its
   uplink session policy) from Mission runtime to Fleet and Contacts, Fleet's process namespace to
@@ -20,11 +20,12 @@ defmodule Cadence.RootComposition do
   addresses or storage paths.
   """
 
+  alias Cadence.Commanding.Application, as: CommandingApplication
+  alias Cadence.Commanding.Composition, as: CommandingComposition
+  alias Cadence.Commanding.Supervisor, as: CommandingSupervisor
   alias Cadence.Contacts.Application, as: ContactsApplication
   alias Cadence.Contacts.Composition, as: ContactsComposition
   alias Cadence.Contacts.Supervisor, as: ContactsSupervisor
-  alias Cadence.Control.CommandingSupervisor
-  alias Cadence.Control.CommandingSupervisor.Composition, as: CommandingComposition
   alias Cadence.DataConnections.Composition, as: DataConnectionsComposition
   alias Cadence.DataConnections.Supervisor, as: DataConnectionsSupervisor
   alias Cadence.Fleet.Composition, as: FleetComposition
@@ -117,12 +118,10 @@ defmodule Cadence.RootComposition do
   drained, and the mission runtime drains after them (`Cadence.MissionRuntime.Engine.drain/1`).
   """
   @spec drain_order(t()) :: [{Supervisor.supervisor(), term()}]
-  def drain_order(%__MODULE__{fleet: %FleetComposition{} = fleet}) do
-    root = fleet.process_namespace.root_supervisor
-
+  def drain_order(%__MODULE__{}) do
     [
       {@root_supervisor, Recovery},
-      {root, CommandingSupervisor},
+      {CommandingApplication.supervisor_name(), CommandingSupervisor},
       {ContactsApplication.supervisor_name(), ContactsSupervisor},
       {GroundNetworkSupervisor.name(), GroundNetworkSupervisor.ingestion_supervisor_id()},
       {DataConnectionsSupervisor.name(), DataConnectionsSupervisor.probe_scheduler_id()},

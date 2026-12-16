@@ -15,6 +15,7 @@ import_config "../../cadence_ground_network/config/layer.exs"
 import_config "../../cadence_contacts/config/layer.exs"
 import_config "../../cadence_contact_planning/config/layer.exs"
 import_config "../../cadence_telemetry/config/layer.exs"
+import_config "../../cadence_commanding/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -33,7 +34,7 @@ config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.Telemetry.Storage.Runtime.Plugin,
   Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
   Cadence.Telemetry.Semantics.Runtime.Plugin,
-  Cadence.Data.Commanding.Runtime.Plugin
+  Cadence.Commanding.Uplink.Runtime.Plugin
 ]
 
 # Uplink sessions are qualified only by signed provider attestations (#44 D2); without
@@ -48,7 +49,7 @@ config :cadence_mission_runtime,
 # Commanding leaves it unset.
 config :cadence_mission_runtime,
        :runtime_activity_outcomes,
-       Cadence.Reads.CommandObservables.RuntimeActivityOutcomes
+       Cadence.Commanding.CommandObservables.RuntimeActivityOutcomes
 
 # What the mission reconciler tells when a generation is applied, in order
 # (Cadence.Fleet.MissionControl.GenerationObservers): Telemetry retires the alarm rules a generation drops.
@@ -120,7 +121,7 @@ config :cadence_platform,
 config :cadence_attention,
   attention_sources: [
     Cadence.Contacts.PassResolutionAttention,
-    Cadence.Reads.UplinkBlockedAttention,
+    Cadence.Commanding.UplinkBlockedAttention,
     Cadence.Contacts.PassReleaseAttention,
     Cadence.Contacts.ContactSettlementAttention,
     Cadence.Contacts.ContactStartAttention,
@@ -131,7 +132,7 @@ config :cadence_attention,
     Cadence.Contacts.ArchiveQuarantineAttention,
     Cadence.Contacts.JobOutcomeUnknownAttention,
     Cadence.Contacts.ListenerRefusalAttention,
-    Cadence.Reads.ExpiredGroupAttention,
+    Cadence.Commanding.ExpiredGroupAttention,
     Cadence.ContactPlanning.PlanCoverageAttention,
     Cadence.Contacts.ScidMismatchAttention,
     Cadence.Fleet.WithdrawnApprovalAttention,
@@ -141,7 +142,7 @@ config :cadence_attention,
     Cadence.Telemetry.AlarmEpisodes.QueueSource,
     Cadence.Reads.FleetStatus.QueueSource,
     Cadence.Telemetry.MonitoredParameters.QueueSource,
-    Cadence.Reads.Commands.QueueSource,
+    Cadence.Commanding.Commands.QueueSource,
     Cadence.Reads.Readiness.QueueSource,
     Cadence.Fleet.ChangeSetViewer.QueueSource,
     Cadence.Contacts.ContactStations.QueueSource
@@ -149,7 +150,7 @@ config :cadence_attention,
   attention_actors: [
     Cadence.Contacts.Settlement.AttentionActions,
     Cadence.Contacts.Execution.RuntimeAttentionActions,
-    Cadence.Control.CommandGroups.AttentionActions
+    Cadence.Commanding.CommandGroups.AttentionActions
   ],
   attention_directory: Cadence.Reads.FleetStatus.Members
 
@@ -177,7 +178,10 @@ config :cadence_ground_network,
 # readiness and queued commands, then Contact planning's plan and requirement names. Contacts' pass
 # read names neither; a deployment without one leaves it out and the fields are absent.
 config :cadence_contacts,
-  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]
+  pass_contributions: [
+    Cadence.Commanding.PassUplink.Contribution,
+    Cadence.ContactPlanning.PassBooking
+  ]
 
 # The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase
@@ -188,7 +192,7 @@ config :cadence_fleet,
     Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant,
     Cadence.Contacts.Execution.ActivationParticipant,
-    Cadence.Control.Commanding.ActivationParticipant,
+    Cadence.Commanding.Queue.ActivationParticipant,
     Cadence.Telemetry.Monitoring.ActivationParticipant
   ]
 

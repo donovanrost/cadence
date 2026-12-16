@@ -1,7 +1,7 @@
 defmodule Cadence.Integration.RootCompositionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Control.Commanding.ProcessNamespace, as: CommandProcessNamespace
+  alias Cadence.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.MissionRuntime.Composition, as: DataComposition
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
@@ -27,7 +27,7 @@ defmodule Cadence.Integration.RootCompositionTest do
   end
 
   test "the composition registers Commanding's then Contact planning's pass contributions" do
-    assert [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking] ==
+    assert [Cadence.Commanding.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking] ==
              Application.fetch_env!(:cadence_contacts, :pass_contributions)
   end
 
@@ -56,7 +56,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert %Cadence.DataConnections.Composition{} = composition.data_connections
     assert %Cadence.GroundNetwork.Composition{} = composition.ground_network
     assert %Cadence.Contacts.Composition{} = composition.contacts
-    assert %Cadence.Control.CommandingSupervisor.Composition{} = composition.commanding
+    assert %Cadence.Commanding.Composition{} = composition.commanding
     assert %Cadence.Reads.Composition{} = composition.workspace
 
     assert composition.fleet.runtime_process_namespace ==
@@ -81,7 +81,7 @@ defmodule Cadence.Integration.RootCompositionTest do
 
     assert [
              Cadence.Fleet.MissionControl.Recovery,
-             Cadence.Control.CommandingSupervisor,
+             Cadence.Commanding.Supervisor,
              Cadence.Contacts.Supervisor
              | _ground_network_and_below
            ] = order

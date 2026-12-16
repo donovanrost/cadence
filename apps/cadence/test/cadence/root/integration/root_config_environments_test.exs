@@ -41,10 +41,10 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.Telemetry.Storage.Runtime.Plugin,
        Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
        Cadence.Telemetry.Semantics.Runtime.Plugin,
-       Cadence.Data.Commanding.Runtime.Plugin
+       Cadence.Commanding.Uplink.Runtime.Plugin
      ]},
     {{:cadence_mission_runtime, :runtime_activity_outcomes},
-     Cadence.Reads.CommandObservables.RuntimeActivityOutcomes},
+     Cadence.Commanding.CommandObservables.RuntimeActivityOutcomes},
     {{:cadence_fleet, :generation_observers},
      [Cadence.Telemetry.AlarmActions.GenerationObserver]},
     {{:cadence_ground_network, :ephemeris_pairs}, Cadence.GroundNetwork.EphemerisViews.Pairs},
@@ -55,7 +55,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.GroundNetwork.Comms.ActivationParticipant,
        Cadence.Fleet.ChangeSets.FleetParticipant,
        Cadence.Contacts.Execution.ActivationParticipant,
-       Cadence.Control.Commanding.ActivationParticipant,
+       Cadence.Commanding.Queue.ActivationParticipant,
        Cadence.Telemetry.Monitoring.ActivationParticipant
      ]},
     {{:cadence_fleet, :approval_tightening},
@@ -66,7 +66,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_fleet, :application_definitions}, [Cadence.Telemetry.TelemetryDecom]},
     {{:cadence_fleet, :application_input_sources}, [Cadence.Telemetry.PacketBindingInputs]},
     {{:cadence_contacts, :pass_contributions},
-     [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]},
+     [Cadence.Commanding.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]},
     {{:cadence_fleet, :application_status_providers},
      %{"cadence.telemetry_decom.status" => Cadence.Telemetry.TelemetryDecomViews.Status}}
   ]
@@ -89,6 +89,26 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
       assert [_ | _] = get_in(config, [:cadence_attention, :attention_sources])
       assert [_ | _] = get_in(config, [:cadence_platform, :operational_event_vocabularies])
       assert get_in(config, [:cadence_platform, :extension_ports]) == Cadence.ExtensionCatalog
+    end
+
+    test "#{env}: Commanding's attention sources and actor and its dispatcher settings are set" do
+      config = read(unquote(env))
+
+      for source <- [
+            Cadence.Commanding.UplinkBlockedAttention,
+            Cadence.Commanding.ExpiredGroupAttention,
+            Cadence.Commanding.Commands.QueueSource
+          ] do
+        assert source in get_in(config, [:cadence_attention, :attention_sources])
+      end
+
+      assert Cadence.Commanding.CommandGroups.AttentionActions in get_in(config, [
+               :cadence_attention,
+               :attention_actors
+             ])
+
+      assert get_in(config, [:cadence_commanding, :command_dispatcher, :enabled]) == true
+      assert get_in(config, [:cadence_commanding, :command_verifier_scheduler, :enabled]) == true
     end
   end
 

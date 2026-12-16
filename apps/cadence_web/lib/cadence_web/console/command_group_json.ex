@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.CommandGroupJSON do
   as `*_json` strings so 64-bit integers survive JavaScript.
   """
 
-  alias Cadence.Control.CommandGroups
-  alias Cadence.Reads.CommandGroups.Page
+  alias Cadence.Commanding.CommandGroups
+  alias Cadence.Commanding.CommandGroupViews.Page
 
   @doc "M26 verifier series (atoms to strings; values already JSON text)."
   @spec verifier_series(map()) :: map()

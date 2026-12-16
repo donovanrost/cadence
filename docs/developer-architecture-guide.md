@@ -102,8 +102,8 @@ The most important architectural rules:
 | libraries | other libraries |
 
 Another layer reaches a feature only through its **top module** (for example
-`Cadence.Control.Commanding`) or its **`Contracts.*`** types (for example
-`Cadence.Management.Commanding.Contracts.ApprovedCommand`). A feature's Ecto schemas are private
+`Cadence.Commanding.Queue`) or its **`Contracts.*`** types (for example
+`Cadence.Commanding.Requests.Contracts.ApprovedCommand`). A feature's Ecto schemas are private
 to it; only Reads reads another feature's tables, and never writes them.
 
 Mix enforces the direction: a layer app does not depend on a higher layer or on the root, so a

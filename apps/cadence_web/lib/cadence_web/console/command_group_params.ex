@@ -7,8 +7,8 @@ defmodule CadenceWeb.Console.CommandGroupParams do
   from the body (DECISIONS #30).
   """
 
-  alias Cadence.Control.CommandGroups
-  alias Cadence.Management.Commanding.Contracts.ArgumentDocument
+  alias Cadence.Commanding.CommandGroups
+  alias Cadence.Commanding.Requests.Contracts.ArgumentDocument
 
   @max_text 4_000
   @decisions %{

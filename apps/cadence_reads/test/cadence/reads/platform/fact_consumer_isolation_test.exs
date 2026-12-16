@@ -1,9 +1,9 @@
 defmodule Cadence.Platform.FactConsumerIsolationTest do
   use ExUnit.Case, async: false
 
+  alias Cadence.Commanding.Queue.ContactFactConsumer
+  alias Cadence.Commanding.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
-  alias Cadence.Control.Commanding.ContactFactConsumer
-  alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
   alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.MissionRuntime.Engine.Contracts.DownlinkRecordsPersisted
   alias Cadence.MissionRuntime.Engine.Contracts.Facts

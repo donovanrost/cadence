@@ -1,6 +1,6 @@
 # Reconcile prepared physical sends
 
-Use `Cadence.Control.Commanding.review_prepared_send(scope, mission_id,
+Use `Cadence.Commanding.Queue.review_prepared_send(scope, mission_id,
 preparation_id)` and `reconcile_prepared_send(scope, mission_id, preparation_id,
 attrs)` from an authenticated mission administrator or authorized service. These
 are application APIs; no HTTP routes are added.

@@ -90,7 +90,7 @@ Current queue owners:
 - `Cadence.MissionRuntime.IngressArchive.FileSystem.Writer`
 - `Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.Writer`
 - `Cadence.Platform.Jobs.Dispatcher`
-- `Cadence.Control.Commanding.LaneDispatcher`
+- `Cadence.Commanding.Queue.LaneDispatcher`
 
 Several queues expose `queue_depth`, but queue capacity contracts are not yet
 consistent. Some queues use high/low watermarks. Some rely on flush count or

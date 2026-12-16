@@ -1,0 +1,5 @@
+# Commanding's composition and process namespace are features of their own, like Contacts', Fleet's
+# and Ground network's: other areas and the root build their values from them through the public
+# surface.
+Cadence.Commanding.Supervisor.Composition -> Cadence.Commanding.Composition
+Cadence.Commanding.Queue.ProcessNamespace -> Cadence.Commanding.ProcessNamespace

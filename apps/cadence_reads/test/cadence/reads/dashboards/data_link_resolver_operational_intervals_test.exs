@@ -1,15 +1,15 @@
 defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalIntervalsTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  import Cadence.Reads.Dashboards.DataLinkResolverFixtures
+  import Cadence.DataLinkResolverFixtures
 
-  alias Cadence.Control.Commanding.{
+  alias Cadence.Commanding.Queue.{
     CommandReleaseAttemptRow,
     CommandVerifierInstance,
     CommandVerifierInstanceRow
   }
 
-  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
+  alias Cadence.Commanding.Queue.Contracts.CommandReleaseAttempt
 
   alias Cadence.Fleet.Governance
 

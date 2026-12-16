@@ -6,11 +6,11 @@ defmodule CadenceWeb.Console.SpacecraftUplinkAPITest do
   alias Cadence.Contacts.Schedule.ContactStore.ScheduledContactRow
   alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
 
-  alias Cadence.Control.Commanding.{CommandQueueEntryRow, CommandReleaseAttemptRow}
-  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
+  alias Cadence.Commanding.Queue.{CommandQueueEntryRow, CommandReleaseAttemptRow}
+  alias Cadence.Commanding.Queue.Contracts.CommandReleaseAttempt
 
+  alias Cadence.Commanding.Queue.Groups.GroupStore
   alias Cadence.Contacts.UplinkReadiness
-  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

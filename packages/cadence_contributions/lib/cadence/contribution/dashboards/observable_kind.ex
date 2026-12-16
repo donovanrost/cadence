@@ -5,7 +5,7 @@ defmodule Cadence.Contribution.Dashboards.ObservableKind do
   A kind is the part of the `operational_observables` logical source that one product area owns:
   the observable ids it backs, the products it resolves for them, and the revision callbacks that
   key their runtime cache. The owning area implements this behaviour in its own feature
-  (`Cadence.GroundNetwork.GroundNetworkObservables.Connection`, `Cadence.Reads.CommandObservables.CommandQueueDepth`,
+  (`Cadence.GroundNetwork.GroundNetworkObservables.Connection`, `Cadence.Commanding.CommandObservables.CommandQueueDepth`,
   ...) and the deployment registers it in `config :cadence_reads, :operational_observable_kinds`.
   The source, its product policy, its revision policy and the aggregate products read the
   registry (`Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds`) and name no kind.
