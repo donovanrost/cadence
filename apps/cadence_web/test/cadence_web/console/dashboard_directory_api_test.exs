@@ -4,10 +4,10 @@ defmodule CadenceWeb.Console.DashboardDirectoryAPITest do
 
   import CadenceWeb.OpsDashboardPageTestSupport
 
-  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
-  alias Cadence.Management.Dashboards.{Documents, PlaylistStore}
   alias Cadence.Platform.Auth
-  alias Cadence.Reads.Dashboards.BindingSummary
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, Placement, WidgetDef}
+  alias Cadence.Workspace.DashboardDefinitions.{Documents, PlaylistStore}
+  alias Cadence.Workspace.Dashboards.BindingSummary
   alias CadenceWeb.TestFixtures
 
   setup do: dashboard_page_setup()

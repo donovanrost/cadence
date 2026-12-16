@@ -9,9 +9,9 @@ defmodule Cadence.Reads.FactConsumers.Domain do
   alias Cadence.Fleet.ActivationGenerations.Contracts.Facts, as: ActivationFacts
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.MissionEvents.Projection
   alias Cadence.Telemetry.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Telemetry.Limits.Contracts.Facts, as: LimitFacts
+  alias Cadence.Workspace.MissionEvents.Projection
 
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do

@@ -4,18 +4,18 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
   sharing feature's producer check; the console's D20 reads it (`console/dashboard_sharing_api_test`).
   """
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Management.Dashboards.{Library, Sharing}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias Cadence.TestSupport.TelemetryStub
+  alias Cadence.Workspace.DashboardDefinitions.{Library, Sharing}
   alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Management.Dashboards.Contracts.{Document, SharedViewContext, WidgetDef}
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
-  alias Cadence.Reads.Dashboards.ResolutionContext
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, SharedViewContext, WidgetDef}
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents}
+  alias Cadence.Workspace.Dashboards.ResolutionContext
 
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
-  alias Cadence.Reads.Dashboards.SharedViews
+  alias Cadence.Workspace.Dashboards.SharedViews
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

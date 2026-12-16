@@ -6,7 +6,7 @@ defmodule Cadence.Telemetry.Storage.StorageTest do
 
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.Dashboards.{
+  alias Cadence.Workspace.Dashboards.{
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,
@@ -513,7 +513,7 @@ defmodule Cadence.Telemetry.Storage.StorageTest do
   defp data_source do
     %DataSource{
       data_source_id: "managed_questdb_primary",
-      adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+      adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
       capabilities: %{latest?: true, range_scan?: true, watermarks?: true}
     }
   end

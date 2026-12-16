@@ -19,9 +19,9 @@ defmodule CadenceWeb.Console.DashboardChannel do
 
   use Phoenix.Channel
 
-  alias Cadence.Management.Dashboards
-  alias Cadence.Reads.Dashboards.{Authors, DashboardPage}
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation
+  alias Cadence.Workspace.DashboardDefinitions
+  alias Cadence.Workspace.Dashboards.{Authors, DashboardPage}
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation
   alias CadenceWeb.Console.{Access, ChannelAccess, DashboardRuntime}
 
   @coalesce_ms 250
@@ -194,7 +194,7 @@ defmodule CadenceWeb.Console.DashboardChannel do
 
   # A save, restore or archive elsewhere: tell every joined client, then re-send a full view.
   defp check_version(%{assigns: assigns} = socket) do
-    case Dashboards.fetch_summary(
+    case DashboardDefinitions.fetch_summary(
            assigns.scope.organization_id,
            assigns.mission_id,
            assigns.dashboard_id
@@ -242,7 +242,7 @@ defmodule CadenceWeb.Console.DashboardChannel do
     do: DashboardPage.load(assigns.scope, assigns.mission_id, assigns.dashboard_id, runtime)
 
   defp active(org, mission, id) do
-    case Dashboards.fetch_summary(org, mission, id) do
+    case DashboardDefinitions.fetch_summary(org, mission, id) do
       {:ok, %{lifecycle_state: "active"} = summary} -> {:ok, summary}
       {:ok, _archived} -> {:error, :dashboard_archived}
       _missing -> {:error, :dashboard_not_found}

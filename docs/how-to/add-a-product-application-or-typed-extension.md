@@ -75,7 +75,7 @@ Current owning registries include:
 | Transport kind | `Cadence.GroundNetwork.Comms.TransportKind` |
 | Provider connector | `Cadence.GroundNetwork.ProviderClients` |
 | Catalog importer | `Cadence.Catalog.Registry` |
-| Dashboard widget | `Cadence.Management.Dashboards.Contracts.WidgetRegistry` |
+| Dashboard widget | `Cadence.Workspace.DashboardDefinitions.Contracts.WidgetRegistry` |
 | Dashboard source adapter | `Cadence.Platform.Extensions.SourceAdapterContribution` |
 
 The definition must fail closed when its stable identity, version, trust,

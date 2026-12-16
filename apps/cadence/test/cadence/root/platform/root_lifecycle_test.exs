@@ -20,8 +20,8 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.Reads.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
-  alias Cadence.Reads.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
+  alias Cadence.Workspace.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
+  alias Cadence.Workspace.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
 
   alias Cadence.MissionRuntime.Engine.Contracts.{ManagedRecordsPersisted, TransportActionRequest}
   alias Cadence.MissionRuntime.Engine.IngressArchiveConsumer
@@ -204,7 +204,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         ),
       dashboards:
         start_supervised!(
-          {Cadence.Reads.Dashboards.Supervisor, composition: composition.workspace}
+          {Cadence.Workspace.Dashboards.Supervisor, composition: composition.workspace}
         )
     }
   end

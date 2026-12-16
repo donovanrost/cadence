@@ -1,9 +1,9 @@
 # planes:home root
-defmodule Cadence.Reads.Dashboards.ExtensionDefinitionTest do
+defmodule Cadence.Workspace.Dashboards.ExtensionDefinitionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.Dashboards.Contracts.{WidgetRegistry, WidgetType}
   alias Cadence.Platform.ExtensionPorts
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{WidgetRegistry, WidgetType}
 
   alias Cadence.Flight.DataSources.AdapterRegistry
 

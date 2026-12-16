@@ -4,9 +4,9 @@ defmodule Cadence.Telemetry.Storage.RuntimeHealthTest do
 
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Ingress.Profiler
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation.Event
   alias Cadence.Telemetry.Storage.RuntimeHealth
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation.Event
 
   test "collects runtime scheduler and dispatcher telemetry in memory" do
     server = start_runtime_health!(recent_limit: 3)

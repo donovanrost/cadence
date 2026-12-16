@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.DashboardSettingsAPITest do
   use CadenceWeb.ConnCase, async: false
   import CadenceWeb.DashboardAuthoringDraftTestSupport
 
-  alias Cadence.Management.Dashboards.StatelessAuthoring
+  alias Cadence.Workspace.DashboardDefinitions.StatelessAuthoring
   alias CadenceWeb.Console.DashboardActivity
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures

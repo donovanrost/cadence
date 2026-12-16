@@ -10,8 +10,8 @@ defmodule CadenceWeb.Console.DashboardReadiness do
   function itself.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
-  alias Cadence.Reads.Dashboards.PublishReadiness
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, ValidationResult}
+  alias Cadence.Workspace.Dashboards.PublishReadiness
 
   @type check :: (Document.t() -> ValidationResult.t())
 

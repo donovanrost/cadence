@@ -24,7 +24,7 @@ future test pruning from hiding process, persistence, or isolation problems.
 
 ### A2. Dashboard planning has an implicit persistence step
 
-`Cadence.Reads.Dashboards.Engine.plan/2` and `resolve/2` call dashboard-library
+`Cadence.Workspace.Dashboards.Engine.plan/2` and `resolve/2` call dashboard-library
 resolution before planning. Resolving a reusable widget may query the database,
 so a function presented as a planner is not always pure.
 
@@ -39,7 +39,7 @@ This is a targeted seam, not evidence that all Phoenix contexts should stop
 calling `Repo` directly.
 
 Current status: the production dashboard path now enters through
-`Cadence.Reads.Dashboards.Resolution`, which owns hydration and passes a typed
+`Cadence.Workspace.Dashboards.Resolution`, which owns hydration and passes a typed
 `ResolutionContext` into `Engine.resolve_hydrated/2`. `Engine.plan/2` and
 `Engine.resolve/2` remain compatibility conveniences, so callers that use those
 APIs still opt into hydration.

@@ -5,7 +5,7 @@ defmodule Cadence.Reads.FactConsumers.Runtime do
 
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.MissionEvents.Projection
+  alias Cadence.Workspace.MissionEvents.Projection
 
   alias Cadence.MissionRuntime.Engine.Contracts.{
     DownlinkRecordsPersisted,

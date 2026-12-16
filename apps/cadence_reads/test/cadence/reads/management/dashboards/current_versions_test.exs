@@ -1,13 +1,13 @@
-defmodule Cadence.Management.Dashboards.CurrentVersionsTest do
+defmodule Cadence.Workspace.DashboardDefinitions.CurrentVersionsTest do
   use Cadence.DataCase, async: false
 
-  import Cadence.Reads.Dashboards.DocumentStoreFixtures
+  import Cadence.Workspace.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Reads.Dashboards.ReadinessFixtures
+  alias Cadence.Workspace.Dashboards.ReadinessFixtures
 
-  alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Management.Dashboards.{CurrentVersions, Documents}
-  alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeInvalidation}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
+  alias Cadence.Workspace.DashboardDefinitions.{CurrentVersions, Documents}
+  alias Cadence.Workspace.Dashboards.{RuntimeCache, RuntimeInvalidation}
 
   @org "org-current-versions"
   @mission "mission-current-versions"

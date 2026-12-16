@@ -11,7 +11,7 @@ defmodule Cadence.Telemetry.LimitsTest do
 
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.Dashboards.{
+  alias Cadence.Workspace.Dashboards.{
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,
@@ -420,6 +420,6 @@ defmodule Cadence.Telemetry.LimitsTest do
   defp dashboard_dataset(:limits), do: "semantic_latest_alarm_states"
   defp dashboard_dataset(:telemetry), do: "flight"
 
-  defp dashboard_source_adapter(:limits), do: Cadence.Reads.Dashboards.Sources.Limits
-  defp dashboard_source_adapter(:telemetry), do: Cadence.Reads.Dashboards.Sources.Telemetry
+  defp dashboard_source_adapter(:limits), do: Cadence.Workspace.Dashboards.Sources.Limits
+  defp dashboard_source_adapter(:telemetry), do: Cadence.Workspace.Dashboards.Sources.Telemetry
 end

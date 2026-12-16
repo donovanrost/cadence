@@ -13,8 +13,8 @@ defmodule CadenceWeb.Console.SpacecraftChannel do
   use Phoenix.Channel
 
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias Cadence.Telemetry.SpacecraftLive
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation
   alias CadenceWeb.Console.{Access, ChannelAccess}
 
   @throttle_ms 1_000

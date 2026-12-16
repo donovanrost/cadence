@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayFixtures do
+defmodule Cadence.Workspace.Dashboards.Sources.OperationalObservablesReplayFixtures do
   @moduledoc false
 
   import ExUnit.Assertions
@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayFixtures 
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
 
   alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
-  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
+  alias Cadence.Workspace.Dashboards.ResolvedSourceBinding
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
@@ -14,7 +14,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayFixtures 
   alias Cadence.MissionRuntime.Engine.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.MissionRuntime.Engine.Contracts.TransportCapabilityRecord
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables
+  alias Cadence.Workspace.Dashboards.Sources.OperationalObservables
 
   def persist_default_metric_samples!(organization_id, mission_id) do
     for metric_attrs <-

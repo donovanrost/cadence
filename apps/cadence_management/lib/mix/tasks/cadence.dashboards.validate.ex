@@ -9,7 +9,7 @@ defmodule Mix.Tasks.Cadence.Dashboards.Validate do
 
   use Mix.Task
 
-  alias Cadence.Management.Dashboards.AsCode
+  alias Cadence.Workspace.DashboardDefinitions.AsCode
 
   @shortdoc "Validate dashboard-as-code artifacts"
 

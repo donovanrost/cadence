@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.MissionChannel do
   use Phoenix.Channel
 
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation
   alias CadenceWeb.Console.{Access, ChannelAccess}
   alias CadenceWeb.Console.{ConfigJSON, ConfigLive, SchedulingRunner}
   alias CadenceWeb.Console.ContactChanges

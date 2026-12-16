@@ -17,14 +17,14 @@ defmodule Cadence.DataSourcesFixtures do
 
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.Dashboards.{
+  alias Cadence.Workspace.Dashboards.{
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,
     SourceResult
   }
 
-  alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
 
   alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
@@ -45,7 +45,7 @@ defmodule Cadence.DataSourcesFixtures do
                data_source_id: data_source_id,
                owner: :cadence,
                kind: :managed_tsdb,
-               adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+               adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
                organization_id: "org-dash-source",
                mission_id:
                  if(isolation_level == :mission_isolated, do: "mission-dash-source", else: nil),
@@ -63,7 +63,7 @@ defmodule Cadence.DataSourcesFixtures do
                data_source_id: data_source_id,
                owner: :cadence,
                kind: :managed_tsdb,
-               adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+               adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
                organization_id: "org-dash-source",
                mission_id: "mission-dash-source",
                isolation_level: :mission_isolated,
@@ -116,7 +116,7 @@ defmodule Cadence.DataSourcesFixtures do
                data_source_id: data_source_id,
                owner: :cadence,
                kind: :projection,
-               adapter: Cadence.Reads.Dashboards.Sources.Limits,
+               adapter: Cadence.Workspace.Dashboards.Sources.Limits,
                organization_id: "org-dash-source",
                mission_id: "mission-dash-source",
                isolation_level: :mission_isolated,
@@ -227,8 +227,8 @@ defmodule Cadence.DataSourcesFixtures do
   def dashboard_source_kind(:limits), do: :projection
   def dashboard_source_kind(_logical_source), do: :managed_tsdb
 
-  def dashboard_source_adapter(:limits), do: Cadence.Reads.Dashboards.Sources.Limits
-  def dashboard_source_adapter(:telemetry), do: Cadence.Reads.Dashboards.Sources.Telemetry
+  def dashboard_source_adapter(:limits), do: Cadence.Workspace.Dashboards.Sources.Limits
+  def dashboard_source_adapter(:telemetry), do: Cadence.Workspace.Dashboards.Sources.Telemetry
 
   def catalog_revision(catalog_revision_id, opts) do
     Revision.new(%{

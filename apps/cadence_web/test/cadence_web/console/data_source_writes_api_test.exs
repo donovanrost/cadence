@@ -144,7 +144,7 @@ defmodule CadenceWeb.Console.DataSourceWritesAPITest do
         data_source_id: "shared_store_#{System.unique_integer([:positive])}",
         owner: :cadence,
         kind: :managed_tsdb,
-        adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+        adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
         isolation_level: :shared,
         capabilities: %{latest?: true},
         metadata: %{storage: :questdb}

@@ -4,16 +4,16 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Dashboards.DocumentCodec
-  alias Cadence.Management.Dashboards.Documents
-  alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Dashboards.PublishReadiness
   alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
+  alias Cadence.Workspace.DashboardDefinitions.DocumentCodec
+  alias Cadence.Workspace.DashboardDefinitions.Documents
+  alias Cadence.Workspace.DashboardDefinitions.{Library, Playlists, Sharing}
+  alias Cadence.Workspace.Dashboards.PublishReadiness
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -29,7 +29,6 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
-  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Ingress.Profiler
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
@@ -40,6 +39,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Telemetry.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Telemetry.Limits.Store, as: LimitStore
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, Placement, Section, WidgetDef}
 
   @definitions """
   version: "1.0.0"

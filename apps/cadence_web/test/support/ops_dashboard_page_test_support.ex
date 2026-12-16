@@ -4,7 +4,7 @@ defmodule CadenceWeb.OpsDashboardPageTestSupport do
   # host-protocol helpers went with it, L8a).
 
   import ExUnit.Assertions
-  alias Cadence.Management.Dashboards.{CurrentVersions, DocumentCodec, Documents}
+  alias Cadence.Workspace.DashboardDefinitions.{CurrentVersions, DocumentCodec, Documents}
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 

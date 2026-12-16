@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.SourceRegistryFixtures do
+defmodule Cadence.Workspace.Dashboards.SourceRegistryFixtures do
   @moduledoc false
 
   alias Cadence.Contribution.Dashboards.{EvidenceRef, PlannedSourceRequest}
@@ -104,7 +104,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryFixtures do
   def data_source(data_source_id, capabilities, metadata \\ %{}) do
     %DataSource{
       data_source_id: data_source_id,
-      adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+      adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
       capabilities: Map.new(capabilities),
       metadata: metadata
     }

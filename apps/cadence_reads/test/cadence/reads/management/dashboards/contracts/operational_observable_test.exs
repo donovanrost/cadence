@@ -1,13 +1,13 @@
-defmodule Cadence.Management.Dashboards.Contracts.OperationalObservableTest do
+defmodule Cadence.Workspace.DashboardDefinitions.Contracts.OperationalObservableTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.Dashboards.Contracts.{
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{
     OperationalObservable,
     WidgetFrameContract,
     WidgetRegistry
   }
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables
+  alias Cadence.Workspace.Dashboards.Sources.OperationalObservables
 
   test "publishes stable first-party operational observable definitions" do
     ids = OperationalObservable.ids()

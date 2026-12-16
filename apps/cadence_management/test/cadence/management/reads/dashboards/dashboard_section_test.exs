@@ -1,7 +1,7 @@
-defmodule Cadence.Reads.Dashboards.DashboardSectionTest do
+defmodule Cadence.Workspace.Dashboards.DashboardSectionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, Placement, Section}
 
   test "sections round-trip in document order and validate placement membership" do
     document = %Document{

@@ -4,8 +4,8 @@ defmodule CadenceWeb.DashboardAuthoringDraftTestSupport do
   # is stateless (StatelessAuthoring): the legacy page's server-held draft went with L8a.
 
   import ExUnit.Assertions
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents}
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

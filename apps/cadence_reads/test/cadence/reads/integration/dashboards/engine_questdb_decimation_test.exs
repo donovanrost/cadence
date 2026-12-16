@@ -2,8 +2,8 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Contribution.Dashboards.Frame
-  alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
+  alias Cadence.Workspace.Dashboards.{DashboardResolveRequest, Engine}
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
@@ -87,7 +87,7 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
         data_sources: [
           %DataSource{
             data_source_id: "native-decimating-questdb",
-            adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+            adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
             capabilities: %{native_decimation?: true, watermarks?: true}
           }
         ],

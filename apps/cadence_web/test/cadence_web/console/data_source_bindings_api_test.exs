@@ -158,7 +158,7 @@ defmodule CadenceWeb.Console.DataSourceBindingsAPITest do
         data_source_id: "org_own_store_#{System.unique_integer([:positive])}",
         owner: :cadence,
         kind: :managed_tsdb,
-        adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+        adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
         organization_id: c.org.organization_id,
         mission_id: c.mission.mission_id,
         isolation_level: :mission_isolated,
@@ -301,7 +301,7 @@ defmodule CadenceWeb.Console.DataSourceBindingsAPITest do
         data_source_id: id,
         owner: :cadence,
         kind: :managed_tsdb,
-        adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+        adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
         isolation_level: :shared,
         capabilities: %{latest?: true},
         metadata: %{storage: :questdb, display_name: name}

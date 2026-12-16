@@ -6,11 +6,11 @@ defmodule CadenceWeb.DashboardQ6Test do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Workspace.DashboardDefinitions.{Library, Playlists, Sharing}
   alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Management.Dashboards.{
+  alias Cadence.Workspace.DashboardDefinitions.{
     ConfigAudit,
     DocumentCodec,
     Documents,
@@ -21,9 +21,9 @@ defmodule CadenceWeb.DashboardQ6Test do
     StatelessAuthoring
   }
 
-  alias Cadence.Management.Dashboards.Contracts.WidgetDef
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.WidgetDef
 
-  alias Cadence.Reads.Dashboards.{Editor, Settings, SharedViews}
+  alias Cadence.Workspace.Dashboards.{Editor, Settings, SharedViews}
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

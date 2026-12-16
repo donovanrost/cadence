@@ -14,7 +14,7 @@ defmodule Cadence.Models.CatalogTest do
 
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.Dashboards.{
+  alias Cadence.Workspace.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
     RuntimeCache,
@@ -23,7 +23,7 @@ defmodule Cadence.Models.CatalogTest do
     SourceResult
   }
 
-  alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
 
   alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
@@ -673,6 +673,6 @@ defmodule Cadence.Models.CatalogTest do
   defp dashboard_source_kind(:limits), do: :projection
   defp dashboard_source_kind(_logical_source), do: :managed_tsdb
 
-  defp dashboard_source_adapter(:telemetry), do: Cadence.Reads.Dashboards.Sources.Telemetry
-  defp dashboard_source_adapter(:limits), do: Cadence.Reads.Dashboards.Sources.Limits
+  defp dashboard_source_adapter(:telemetry), do: Cadence.Workspace.Dashboards.Sources.Telemetry
+  defp dashboard_source_adapter(:limits), do: Cadence.Workspace.Dashboards.Sources.Limits
 end

@@ -1,11 +1,11 @@
-defmodule Cadence.Management.Dashboards.Contracts.FactsTest do
+defmodule Cadence.Workspace.DashboardDefinitions.Contracts.FactsTest do
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Management.Dashboards.Contracts.Facts
   alias Cadence.Reads.Composition
-  alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition, RuntimeFactConsumer}
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation
-  alias Cadence.Reads.Dashboards.Supervisor, as: DashboardsSupervisor
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Facts
+  alias Cadence.Workspace.Dashboards.{RuntimeCache, RuntimeComposition, RuntimeFactConsumer}
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation
+  alias Cadence.Workspace.Dashboards.Supervisor, as: DashboardsSupervisor
 
   test "a version-changed fact reaches the dashboard runtime through its consumer" do
     cache = start_supervised!({RuntimeCache, name: nil})

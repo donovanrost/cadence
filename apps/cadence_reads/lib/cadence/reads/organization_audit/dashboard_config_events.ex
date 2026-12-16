@@ -6,11 +6,11 @@ defmodule Cadence.Reads.OrganizationAudit.DashboardConfigEvents do
 
   @behaviour Cadence.Contribution.Audit.Source
 
-  alias Cadence.Management.Dashboards
+  alias Cadence.Workspace.DashboardDefinitions
 
   @impl true
   def entries_since(organization_id, {:mission, mission_id}, _since),
-    do: Dashboards.list_config_audit(organization_id, mission_id)
+    do: DashboardDefinitions.list_config_audit(organization_id, mission_id)
 
   def entries_since(_organization_id, :organization, _since), do: []
 end

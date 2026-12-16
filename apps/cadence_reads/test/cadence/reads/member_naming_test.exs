@@ -13,8 +13,8 @@ defmodule Cadence.Reads.MemberNamingTest do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Reads.Dashboards.Authors
   alias Cadence.Telemetry.AlarmEpisodes.People
+  alias Cadence.Workspace.Dashboards.Authors
 
   setup do
     org = "naming-org-#{System.unique_integer([:positive])}"

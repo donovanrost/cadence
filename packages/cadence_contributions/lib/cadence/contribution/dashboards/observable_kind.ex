@@ -8,7 +8,7 @@ defmodule Cadence.Contribution.Dashboards.ObservableKind do
   (`Cadence.GroundNetwork.GroundNetworkObservables.Connection`, `Cadence.Commanding.CommandObservables.CommandQueueDepth`,
   ...) and the deployment registers it in `config :cadence_reads, :operational_observable_kinds`.
   The source, its product policy, its revision policy and the aggregate products read the
-  registry (`Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds`) and name no kind.
+  registry (`Cadence.Workspace.Dashboards.Sources.OperationalObservables.Kinds`) and name no kind.
 
   Registration order is the order aggregate products emit their frames; each product's `:order`
   fixes its place in the catalog lists.

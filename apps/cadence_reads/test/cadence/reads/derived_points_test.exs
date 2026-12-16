@@ -14,9 +14,9 @@ defmodule Cadence.Telemetry.DerivedPointsTest do
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Models.RevisionPlans
-  alias Cadence.Reads.Dashboards.DataLinkResolver
   alias Cadence.Telemetry.{DerivedPoints, PointInfo, PointSearch, SpacecraftLive}
   alias Cadence.Telemetry.PointCatalog
+  alias Cadence.Workspace.Dashboards.DataLinkResolver
 
   @org "org-derived-points"
 

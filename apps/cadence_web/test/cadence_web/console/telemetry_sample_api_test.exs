@@ -17,11 +17,11 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ConsoleSample
-  alias Cadence.Reads.Dashboards.ResolutionContext
-  alias Cadence.Reads.Dashboards.Sources.Telemetry
   alias Cadence.Telemetry.Storage.Contracts.PhysicalSampleQuery
   alias Cadence.Telemetry.Storage.HistoryStore
   alias Cadence.TestSupport.PhysicalSampleFixtures
+  alias Cadence.Workspace.Dashboards.ResolutionContext
+  alias Cadence.Workspace.Dashboards.Sources.Telemetry
   alias CadenceWeb.TestFixtures
 
   setup do

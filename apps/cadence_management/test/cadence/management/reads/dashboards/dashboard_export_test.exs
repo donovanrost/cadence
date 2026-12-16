@@ -1,8 +1,8 @@
-defmodule Cadence.Reads.Dashboards.DashboardExportTest do
+defmodule Cadence.Workspace.Dashboards.DashboardExportTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Management.Dashboards.DocumentCodec
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
+  alias Cadence.Workspace.DashboardDefinitions.DocumentCodec
 
   test "governed export round-trips binding semantics and rejects tampering" do
     document = %Document{

@@ -7,7 +7,7 @@ import Config
 # The Reads layer's durable job handlers, by job type (Cadence.Platform.Jobs.Handler). The root
 # merges every layer's map in dependency order (Cadence.RootComposition.job_handlers/0).
 config :cadence_reads, :job_handlers, %{
-  mission_event_rebuild: {Cadence.Reads.MissionEvents.Projection, :execute_enqueued_run}
+  mission_event_rebuild: {Cadence.Workspace.MissionEvents.Projection, :execute_enqueued_run}
 }
 
 # The deployment's source-adapter policy: the four logical sources, their Reads modules and
@@ -18,7 +18,7 @@ config :cadence_reads,
       version: 1,
       label: "Telemetry",
       description: "Latest and historical spacecraft telemetry.",
-      module: Cadence.Reads.Dashboards.Sources.Telemetry,
+      module: Cadence.Workspace.Dashboards.Sources.Telemetry,
       probe_module: Cadence.Telemetry.Probes.Telemetry,
       default_data_source_capabilities: %{
         latest?: true,
@@ -32,7 +32,7 @@ config :cadence_reads,
       version: 1,
       label: "Limits",
       description: "Current and historical telemetry limit state.",
-      module: Cadence.Reads.Dashboards.Sources.Limits,
+      module: Cadence.Workspace.Dashboards.Sources.Limits,
       default_data_source_capabilities: %{
         latest_state?: true,
         event_history?: true,
@@ -44,7 +44,7 @@ config :cadence_reads,
       version: 1,
       label: "Operational observables",
       description: "Cadence operational state and metric projections.",
-      module: Cadence.Reads.Dashboards.Sources.OperationalObservables,
+      module: Cadence.Workspace.Dashboards.Sources.OperationalObservables,
       default_data_source_capabilities: %{
         constellation_health?: true,
         watermarks?: false
@@ -54,7 +54,7 @@ config :cadence_reads,
       version: 1,
       label: "Events",
       description: "Mission, contact, source, and data-management events.",
-      module: Cadence.Reads.Dashboards.Sources.Events,
+      module: Cadence.Workspace.Dashboards.Sources.Events,
       default_data_source_capabilities: %{
         contact_intervals?: true,
         mission_timeline?: true,
@@ -83,7 +83,7 @@ config :cadence_reads,
 
 # The operational observable kinds, in registration order (the order aggregate products emit their
 # frames). Each area owns the kinds for its data and the dashboards source names none of them
-# (Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds).
+# (Cadence.Workspace.Dashboards.Sources.OperationalObservables.Kinds).
 config :cadence_reads, :operational_observable_kinds, [
   Cadence.Telemetry.TelemetryObservables.ConstellationHealth,
   Cadence.Contacts.ContactObservables.ContactPhase,

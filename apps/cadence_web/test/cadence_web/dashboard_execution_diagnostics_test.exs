@@ -6,12 +6,12 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
-  alias Cadence.Reads.Dashboards.{ResolutionContext, RuntimeCache}
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents}
+  alias Cadence.Workspace.Dashboards.{ResolutionContext, RuntimeCache}
 
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
-  alias Cadence.Reads.Dashboards.ExecutionDiagnostics
   alias Cadence.Telemetry.Storage.RuntimeHealth
+  alias Cadence.Workspace.Dashboards.ExecutionDiagnostics
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

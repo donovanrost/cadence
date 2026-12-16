@@ -1,14 +1,14 @@
-defmodule Cadence.Reads.Dashboards.Sources.TelemetryFixtures do
+defmodule Cadence.Workspace.Dashboards.Sources.TelemetryFixtures do
   @moduledoc false
 
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
-  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
+  alias Cadence.Workspace.Dashboards.ResolvedSourceBinding
 
   alias Cadence.Flight.DataSources.{DataBinding, DataBindingInterval, DataSource}
 
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
-  alias Cadence.Reads.Dashboards.Sources.Telemetry
   alias Cadence.Telemetry.Storage.Contracts.ObservationIdentityState
+  alias Cadence.Workspace.Dashboards.Sources.Telemetry
 
   def source_request(overrides) do
     attrs =

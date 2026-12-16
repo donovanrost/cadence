@@ -1,12 +1,12 @@
-defmodule Cadence.Reads.Dashboards.DocumentStoreFixtures do
+defmodule Cadence.Workspace.Dashboards.DocumentStoreFixtures do
   @moduledoc false
 
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [on_exit: 1]
 
-  alias Cadence.Management.Dashboards.DocumentCodec
+  alias Cadence.Workspace.DashboardDefinitions.DocumentCodec
 
-  alias Cadence.Reads.Dashboards.{
+  alias Cadence.Workspace.Dashboards.{
     DashboardResolveRequest,
     Engine,
     PublishReadinessPayload,
@@ -14,17 +14,17 @@ defmodule Cadence.Reads.Dashboards.DocumentStoreFixtures do
     RuntimeInvalidation
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
-  alias Cadence.Management.Dashboards.DocumentStore
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, ValidationResult}
+  alias Cadence.Workspace.DashboardDefinitions.DocumentStore
 
   alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Management.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
-  alias Cadence.Management.Dashboards.DocumentStore.VersionRow, as: DashboardVersionRow
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
+  alias Cadence.Workspace.DashboardDefinitions.DocumentStore.DashboardRow, as: OpsDashboardRow
+  alias Cadence.Workspace.DashboardDefinitions.DocumentStore.VersionRow, as: DashboardVersionRow
 
   @fixture_dir Path.expand("../../../../cadence_management/test/fixtures/dashboards", __DIR__)
 

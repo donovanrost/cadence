@@ -255,7 +255,7 @@ Cadence.Supervisor
 +-- Cadence.Control.Supervisor         mission control owners, reconcilers (missions, SCID routes,
 |       delivery listeners, provider reservations), contact scheduler, command dispatch
 +-- Cadence.Reads.Supervisor           durable projectors, fact consumers, health projections
-+-- Cadence.Reads.Dashboards.Supervisor   dashboard frame cache, source breaker, fact consumer
++-- Cadence.Workspace.Dashboards.Supervisor   dashboard frame cache, source breaker, fact consumer
 ```
 
 A plane's processes live under that plane's supervisor. A mission control owner is not a child of

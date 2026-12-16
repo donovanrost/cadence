@@ -4,12 +4,12 @@ defmodule Cadence.Platform.OperationalEventsTest do
   import Cadence.OperationalEventsFixtures
 
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
-  alias Cadence.Reads.Dashboards.{DashboardResolveResult, SourceExecutionSemantics}
+  alias Cadence.Workspace.Dashboards.{DashboardResolveResult, SourceExecutionSemantics}
 
   alias Cadence.MissionRuntime.Engine.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Reads.OperationalEvidence
+  alias Cadence.Workspace.OperationalEvidence
 
   setup do
     organization_id =

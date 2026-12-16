@@ -19,7 +19,7 @@ defmodule Cadence.ExtensionCatalog do
   alias Cadence.MissionRuntime.Capabilities.Registry, as: CapabilityRegistry
   alias Cadence.MissionRuntime.ProviderAdapters
 
-  alias Cadence.Management.Dashboards.Contracts.{WidgetRegistry, WidgetType}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{WidgetRegistry, WidgetType}
 
   alias Cadence.Flight.DataSources.AdapterRegistry
 

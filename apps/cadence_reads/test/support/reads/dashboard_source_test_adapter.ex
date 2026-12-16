@@ -2,7 +2,7 @@ defmodule Cadence.Support.DashboardSourceTestAdapter do
   @moduledoc false
 
   alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
-  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
+  alias Cadence.Workspace.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
   alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 

@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.DashboardShowRequestCostTest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.DataConnections.DataSources
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents}
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

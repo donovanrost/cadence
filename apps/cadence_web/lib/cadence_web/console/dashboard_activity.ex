@@ -15,7 +15,7 @@ defmodule CadenceWeb.Console.DashboardActivity do
   """
 
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Reads.Dashboards.{Activity, Authors}
+  alias Cadence.Workspace.Dashboards.{Activity, Authors}
 
   @page 25
   @shown %{"archived" => "archived", "restored" => "unarchived"}

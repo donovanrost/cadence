@@ -25,11 +25,11 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.MissionEvents, as: MissionEventReads
-  alias Cadence.Reads.MissionEvents.MissionEventRow
-  alias Cadence.Reads.MissionEvents.Projection
   alias Cadence.Telemetry.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Workspace.MissionEvents, as: MissionEventReads
+  alias Cadence.Workspace.MissionEvents.MissionEventRow
+  alias Cadence.Workspace.MissionEvents.Projection
 
   setup do
     organization_id =

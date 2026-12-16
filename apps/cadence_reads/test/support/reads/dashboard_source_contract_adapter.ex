@@ -2,7 +2,7 @@ defmodule Cadence.Support.DashboardSourceContractAdapter do
   @moduledoc false
 
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
-  alias Cadence.Reads.Dashboards.{Annotation, AnnotationSpan, SourceFacts, SourceResult}
+  alias Cadence.Workspace.Dashboards.{Annotation, AnnotationSpan, SourceFacts, SourceResult}
 
   alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 

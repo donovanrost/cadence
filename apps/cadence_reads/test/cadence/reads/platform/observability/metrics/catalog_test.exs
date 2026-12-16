@@ -7,7 +7,7 @@ defmodule Cadence.Platform.Observability.Metrics.CatalogTest do
     as: TCPSocketInstrumentation
 
   alias Cadence.Platform.Observability.Metrics.Catalog
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation
 
   test "all metric definitions are valid and dimensionally bounded" do
     definitions = Catalog.definitions()

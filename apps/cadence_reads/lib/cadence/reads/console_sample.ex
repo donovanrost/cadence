@@ -18,8 +18,8 @@ defmodule Cadence.Reads.ConsoleSample do
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot}
   alias Cadence.Telemetry.{PointInfo, SampleOrigin}
+  alias Cadence.Workspace.Dashboards.{Exploration, ExplorationSampleSnapshot}
 
   @type selection :: %{
           sample_id: binary(),

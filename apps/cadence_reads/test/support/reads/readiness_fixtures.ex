@@ -1,8 +1,8 @@
-defmodule Cadence.Reads.Dashboards.ReadinessFixtures do
+defmodule Cadence.Workspace.Dashboards.ReadinessFixtures do
   @moduledoc false
 
-  alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Reads.Dashboards.PublishReadiness
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
+  alias Cadence.Workspace.Dashboards.PublishReadiness
 
   @doc """
   The `publish_readiness:` function the publishing use cases take: the real readiness check for

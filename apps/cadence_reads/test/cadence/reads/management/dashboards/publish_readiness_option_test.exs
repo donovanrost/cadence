@@ -1,10 +1,10 @@
-defmodule Cadence.Management.Dashboards.PublishReadinessOptionTest do
+defmodule Cadence.Workspace.DashboardDefinitions.PublishReadinessOptionTest do
   use Cadence.DataCase, async: false
 
-  import Cadence.Reads.Dashboards.DocumentStoreFixtures
+  import Cadence.Workspace.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
-  alias Cadence.Management.Dashboards.{CurrentVersions, Documents, DocumentStore}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, ValidationResult}
+  alias Cadence.Workspace.DashboardDefinitions.{CurrentVersions, Documents, DocumentStore}
 
   @org "org-readiness-option"
   @mission "mission-readiness-option"

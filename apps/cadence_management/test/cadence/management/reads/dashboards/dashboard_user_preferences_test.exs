@@ -1,12 +1,12 @@
-defmodule Cadence.Reads.Dashboards.DashboardUserPreferencesTest do
+defmodule Cadence.Workspace.Dashboards.DashboardUserPreferencesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Management.Dashboards.Documents
-  alias Cadence.Management.Dashboards.UserPreferences
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.UserRow
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
+  alias Cadence.Workspace.DashboardDefinitions.Documents
+  alias Cadence.Workspace.DashboardDefinitions.UserPreferences
 
   setup do
     organization_id = Ids.new("org")

@@ -30,7 +30,7 @@ defmodule Cadence.Platform.BootTest do
       "Cadence.MissionRuntime.Engine.Supervisor",
       "Cadence.Control.Supervisor",
       "Cadence.Reads.Supervisor",
-      "Cadence.Reads.Dashboards.Supervisor"
+      "Cadence.Workspace.Dashboards.Supervisor"
     ])
 
     # What Platform owns: the repo, the bus, the throttle and the confirmed-pair cache.

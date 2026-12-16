@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures do
+defmodule Cadence.Workspace.Dashboards.Sources.OperationalObservablesFixtures do
   @moduledoc false
 
   import ExUnit.Assertions
@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures do
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
 
   alias Cadence.Contribution.Dashboards.{Field, PlannedSourceRequest}
-  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
+  alias Cadence.Workspace.Dashboards.ResolvedSourceBinding
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
@@ -16,8 +16,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures do
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables
   alias Cadence.Telemetry.Limits.Contracts.Event
+  alias Cadence.Workspace.Dashboards.Sources.OperationalObservables
 
   def source_request do
     %PlannedSourceRequest{

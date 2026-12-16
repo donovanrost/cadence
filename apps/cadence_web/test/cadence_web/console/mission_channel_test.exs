@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.MissionChannelTest do
 
   alias Cadence.Fleet.Configuration
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation
   alias CadenceWeb.Console.{LimitTransitions, MissionChannel}
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures
