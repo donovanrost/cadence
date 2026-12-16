@@ -22,6 +22,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.Transport do
   @behaviour Cadence.Platform.ConfigKind
 
   alias Cadence.Management.ActivationParticipants
+  alias Cadence.Management.Comms.ConfigKinds.TransportSchema
   alias Cadence.Management.Comms.Contracts.{ListenerChoice, Transport}
   alias Cadence.Management.Comms.{ListenClaims, RoutingRuleStore, TransportKind, TransportStore}
   alias Cadence.Management.GroundStations.GroundStationStore
@@ -37,6 +38,12 @@ defmodule Cadence.Management.Comms.ConfigKinds.Transport do
 
   @impl true
   def kind, do: "transport"
+
+  @impl true
+  def schema(organization_id, mission_id), do: TransportSchema.fields(organization_id, mission_id)
+
+  @impl true
+  def label(item, fields), do: TransportSchema.label(item, fields)
 
   @impl true
   def id_prefix, do: "transport"

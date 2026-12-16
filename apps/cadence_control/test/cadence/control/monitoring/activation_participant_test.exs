@@ -8,10 +8,11 @@ defmodule Cadence.Control.Monitoring.ActivationParticipantTest do
   alias Cadence.Control.Monitoring.ActivationParticipant
   alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
 
-  test "it is registered as :telemetry and lists the two monitoring kinds" do
+  test "it is registered as :telemetry and lists the derived point and the two monitoring kinds" do
     assert ActivationParticipant.key() == :telemetry
 
     assert ActivationParticipant.config_kinds() == [
+             {Cadence.Management.DerivedTelemetryKind, :entity},
              {Cadence.Control.Monitoring.ConfigKinds.LimitDefinition, :entity},
              {Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy, :entity}
            ]
@@ -36,5 +37,18 @@ defmodule Cadence.Control.Monitoring.ActivationParticipantTest do
                %FleetDelta{},
                ctx
              )
+  end
+
+  test "a spacecraft whose telemetry is off contributes nothing to its review" do
+    review = %{
+      spacecraft_id: "spacecraft_1",
+      configuration_version: 1,
+      catalog_revision_id: "catalog_revision_1",
+      document: %{"telemetry_enabled" => false},
+      telemetry: nil
+    }
+
+    assert {:ok, %{capability_instances: [], rules: []}} =
+             ActivationParticipant.review_contribution("o", "m", review)
   end
 end

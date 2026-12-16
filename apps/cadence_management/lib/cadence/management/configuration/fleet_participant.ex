@@ -19,9 +19,6 @@ defmodule Cadence.Management.Configuration.FleetParticipant do
       {Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, :entity},
       {Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile, :entity},
       {Cadence.Management.Spacecraft.ConfigKinds.SpacecraftOverride, :entity},
-      # App configuration through change sets (DECISIONS #77): derived telemetry points. Listed here
-      # because Control may not name a Management feature's kind; S1c re-homes it with telemetry.
-      {Cadence.Management.Governance.DerivedTelemetryKind, :entity},
       # Derived: catalog compatibility HOLDs when spacecraft move to another catalog (#36/#65).
       {Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility, :holds},
       # Derived: commanding and telemetry switch HOLDs (L22).

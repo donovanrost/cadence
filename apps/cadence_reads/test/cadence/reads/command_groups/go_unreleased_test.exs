@@ -11,6 +11,7 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleasedTest do
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.CommandGroups
 
@@ -37,7 +38,14 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleasedTest do
   # A group armed after the withdrawal has to carry its acknowledgement; these are armed first.
   defp withdraw!(c), do: withdraw_approval!(c)
 
-  defp read(c, opts \\ []), do: CommandGroups.go_unreleased(c.org, c.mission, c.revision_id, opts)
+  defp go_unreleased(org, mission, revision_id, opts \\ []) do
+    org
+    |> ActivationParticipants.uses(mission, {:revision, [revision_id]}, opts)
+    |> Map.fetch!(revision_id)
+    |> Map.fetch!(:waiting_groups)
+  end
+
+  defp read(c, opts \\ []), do: go_unreleased(c.org, c.mission, c.revision_id, opts)
 
   test "nothing is affected until an approval is withdrawn", c do
     submit!(c, c.spacecraft)
@@ -48,7 +56,7 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleasedTest do
     submit!(c, c.spacecraft)
     withdraw!(c)
 
-    assert CommandGroups.go_unreleased(c.org, c.mission, "no-such-revision") ==
+    assert go_unreleased(c.org, c.mission, "no-such-revision") ==
              %{groups: [], total: 0}
 
     other = setup!(1, "other")
@@ -56,7 +64,7 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleasedTest do
     submit!(other, other.spacecraft)
     withdraw!(other)
 
-    assert CommandGroups.go_unreleased(c.org, c.mission, other.revision_id) ==
+    assert go_unreleased(c.org, c.mission, other.revision_id) ==
              %{groups: [], total: 0}
 
     # And the other mission's group is not in this mission's answer.

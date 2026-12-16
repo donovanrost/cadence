@@ -14,16 +14,15 @@ defmodule Cadence.Reads.Applications do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Reads.Applications.StatusProvider
-  alias Cadence.Reads.Applications.TelemetryDecomStatus
 
-  @providers %{
-    "cadence.telemetry_decom.status" => TelemetryDecomStatus
-  }
+  # The status providers the areas register, `query_id => module`
+  # (`config :cadence_reads, :application_status_providers`).
+  defp providers, do: Application.get_env(:cadence_reads, :application_status_providers, %{})
 
   @spec validate_providers() ::
           :ok | {:error, :invalid_application_status_provider_registry}
   def validate_providers,
-    do: validate_providers(ManagedApplications.all_applications(), @providers)
+    do: validate_providers(ManagedApplications.all_applications(), providers())
 
   @doc false
   @spec validate_providers([ApplicationDefinition.t()], map()) ::
@@ -94,7 +93,7 @@ defmodule Cadence.Reads.Applications do
   end
 
   defp fetch_provider(query_id) do
-    case Map.fetch(@providers, query_id) do
+    case Map.fetch(providers(), query_id) do
       {:ok, provider} -> {:ok, provider}
       :error -> {:error, :unknown_application_status_query}
     end

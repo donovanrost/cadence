@@ -508,3 +508,22 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - Approved: `ConfigKind.schema/2` and `label/2`; the `{:revision, [id]}` subject for `uses/4`;
   `packets/4` moved to `Reads.TelemetryDecom.Packets`; `ApplicationDefinition.requests_activation`;
   the registered `:application_status_providers`.
+
+## DEC-F1b-1: `ConfigKind.schema/2` carries the tenant
+- Context: the brief said `schema/0`; three kinds build their form from the mission (providers, catalog revisions, profiles, stations, transports).
+- Choice: optional `schema(organization_id, mission_id) :: {:ok, [field]}` on `Cadence.Platform.ConfigKind`; the field builder is `Platform.ConfigFields.schema_field/4`. `Reads.ConfigKindSchema.fields/3` finds the registered kind and asks it; a kind without a form is `{:error, :unknown_kind}` as before.
+- Consequence: Reads names no ground-network or fleet kind schema; each kind's form lives with the kind.
+
+## DEC-F1b-2: `ConfigKind.label/2` is the kind's own wording of a change
+- Context: path labels already come from `schema/2` plus Fleet's fallback; the only other-area wording in `ConfigLabels` was the transport listener choice.
+- Choice: optional `label(item, fields) :: fields`; `Comms.ConfigKinds.TransportSchema.label/2` holds `listener_labels`. `ConfigLabels` resolves each kind module once per call.
+- Consequence: `ConfigLabels` no longer names `Management.Comms`.
+
+## DEC-F1b-3: `ApplicationDefinition.requests_activation`
+- Choice: a boolean (default false; telemetry decom true) replaces `AppStatus`'s test of the application key; the mission binding set id is `Management.Applications.mission_binding_set_id/1` (Fleet's), and `TelemetryDecom.binding_set_id/1` is deleted.
+
+## DEC-F1b-4: telemetry reads leave Fleet's Reads features
+- Choice: `Reads.TelemetryDecom.{Configs,Status,Packets}` (telemetry). `Reads.Applications` reads its status providers from `config :cadence_reads, :application_status_providers` (registered in Reads' `layer.exs`, pinned by `root_config_environments_test`). `packets/4` moved with its web caller instead of being registered (one caller).
+
+## DEC-F1b-5: Commanding answers "groups waiting on this revision"
+- Choice: `uses/4` subject `{:revision, [id]}` -> `%{id => %{waiting_groups: %{groups, total}}}` from `Control.Commanding.GoUnreleased` (moved from Reads, reads Commanding's tables); `MissionModelApprovals` asks the registry; `Reads.CommandGroups.go_unreleased/4` is deleted. `Review` asks the participants' optional `review_contribution/3`; telemetry's participant lists `DerivedTelemetryKind` first, so the kind order is unchanged (`participants_order_test` changes only the module name).

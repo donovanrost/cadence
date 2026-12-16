@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Applications.TelemetryDecomConfigs do
+defmodule Cadence.Reads.TelemetryDecom.Configs do
   @moduledoc "Projects desired decom configuration and applied evidence without copying either."
 
   alias Cadence.Management.SourceEndpoints

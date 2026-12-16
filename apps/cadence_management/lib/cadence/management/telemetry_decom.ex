@@ -28,7 +28,7 @@ defmodule Cadence.Management.TelemetryDecom do
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Management.Applications.{MissionBindingComposer, MissionBindingContribution}
+  alias Cadence.Management.Applications.MissionBindingContribution
 
   alias Cadence.Management.Applications.Contracts.ApplicationDefinition
 
@@ -67,6 +67,7 @@ defmodule Cadence.Management.TelemetryDecom do
       trust: :first_party,
       availability: :available,
       installable_scopes: [:spacecraft],
+      requests_activation: true,
       configuration_contract: %{
         schema_id: "cadence.telemetry_decom.configuration",
         version: 1
@@ -201,14 +202,6 @@ defmodule Cadence.Management.TelemetryDecom do
 
   defp applied_matches_active?(%TelemetryDecomConfig{}, _active), do: false
 
-  @doc """
-  Resolve the binding set id used for the mission's Telemetry Decom
-  configuration.
-  """
-  @spec binding_set_id(binary()) :: binary()
-  def binding_set_id(mission_id) when is_binary(mission_id),
-    do: MissionBindingComposer.binding_set_id(mission_id)
-
   @type apid_row :: %{
           apid: non_neg_integer(),
           packets: [PacketDefinition.t()],
@@ -261,6 +254,40 @@ defmodule Cadence.Management.TelemetryDecom do
 
       {:ok, %{rows: rows, points_by_id: points_by_id}}
     end
+  end
+
+  @doc """
+  What this application contributes to a spacecraft's configuration review: its decom config
+  when telemetry is on, compiled against the catalog's telemetry (`review.telemetry`, the
+  projection the review already loaded). Called through the activation participants'
+  `review_contribution/3`.
+  """
+  @spec review_contribution(binary(), binary(), map()) ::
+          {:ok, MissionBindingContribution.t()} | {:error, term()}
+  def review_contribution(organization_id, mission_id, review) do
+    document = review.document
+
+    configs =
+      if document["telemetry_enabled"] do
+        [
+          TelemetryDecomConfig.new(%{
+            organization_id: organization_id,
+            mission_id: mission_id,
+            spacecraft_id: review.spacecraft_id,
+            configuration_version: review.configuration_version,
+            catalog_revision_id: review.catalog_revision_id,
+            handled_apids: document["handled_apids"],
+            # #1191: routed downlink lands on the craft's managed endpoint, so that's what binds.
+            source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(review.spacecraft_id)
+          })
+        ]
+      else
+        []
+      end
+
+    compile_mission_contribution(organization_id, mission_id, configs,
+      telemetry: review.telemetry
+    )
   end
 
   @doc false

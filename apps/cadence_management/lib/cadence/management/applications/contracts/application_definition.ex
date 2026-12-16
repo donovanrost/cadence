@@ -32,6 +32,7 @@ defmodule Cadence.Management.Applications.Contracts.ApplicationDefinition do
           configuration_contract: map(),
           resource_contract: ResourceContract.t(),
           status_query_id: binary() | nil,
+          requests_activation: boolean(),
           settings_sections: [SectionDefinition.t()],
           capability_contributions: [map()]
         }
@@ -55,6 +56,7 @@ defmodule Cadence.Management.Applications.Contracts.ApplicationDefinition do
     :availability,
     :status_query_id,
     installable_scopes: [],
+    requests_activation: false,
     configuration_contract: %{},
     resource_contract: %ResourceContract{},
     settings_sections: [],
@@ -81,6 +83,7 @@ defmodule Cadence.Management.Applications.Contracts.ApplicationDefinition do
          true <- valid_configuration_contract?(definition.configuration_contract),
          :ok <- ResourceContract.validate(definition.resource_contract),
          true <- optional_text?(definition.status_query_id),
+         true <- is_boolean(definition.requests_activation),
          true <- valid_settings_sections?(definition.settings_sections),
          true <- valid_capability_contributions?(definition.capability_contributions) do
       :ok

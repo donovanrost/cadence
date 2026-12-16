@@ -34,6 +34,40 @@ defmodule Cadence.Control.Monitoring.ConfigKinds.LimitDefinition do
   @impl true
   def kind, do: "limit_definition"
 
+  # #77 stage 2 (domain c495f6d9f): one limit set for one point. The point and set are fixed
+  # after create; thresholds are optional numbers, red low ≤ yellow low < yellow high ≤ red high.
+  @impl true
+  def schema(_organization_id, _mission_id) do
+    point =
+      "point_id"
+      |> F.schema_field("Point", :string,
+        required: true,
+        range: %{min: 1, max: 240},
+        help: "A catalog point or a live derived point."
+      )
+      |> Map.put(:create_only, true)
+
+    set =
+      "limit_set_name"
+      |> F.schema_field("Limit set", :string,
+        required: true,
+        default: "DEFAULT",
+        range: %{min: 1, max: 120}
+      )
+      |> Map.put(:create_only, true)
+
+    thresholds =
+      for {key, label} <- [
+            {"red_low", "Red low"},
+            {"yellow_low", "Yellow low"},
+            {"yellow_high", "Yellow high"},
+            {"red_high", "Red high"}
+          ],
+          do: F.schema_field("thresholds." <> key, label, :number, [])
+
+    {:ok, [point, set | thresholds]}
+  end
+
   @impl true
   def id_prefix, do: "limit_definition"
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Governance.DerivedTelemetryKind do
+defmodule Cadence.Management.DerivedTelemetryKind do
   @moduledoc """
   Change-set kind for derived telemetry points (DECISIONS #77, stage 1).
 
@@ -28,6 +28,27 @@ defmodule Cadence.Management.Governance.DerivedTelemetryKind do
 
   @impl true
   def kind, do: "derived_telemetry"
+
+  # #77 stage 1 (domain 5504322a8): one derived point. `point_id` is set on create only;
+  # `metadata` isn't edited here (stored as is).
+  @impl true
+  def schema(_organization_id, _mission_id) do
+    {:ok,
+     [
+       F.schema_field("point_id", "Point ID", :string,
+         required: true,
+         range: %{min: 1, max: 240},
+         help: "A qualified id such as DERIVED.SOC. It can't change after the point is added."
+       )
+       |> Map.put(:create_only, true),
+       F.schema_field("point_name", "Name", :string, range: %{min: 1, max: 240}),
+       F.schema_field("expression", "Expression", :text,
+         required: true,
+         range: %{min: 1, max: 8192},
+         help: "Stateless, over qualified point ids (PACKET.field)."
+       )
+     ]}
+  end
 
   @impl true
   def id_prefix, do: "derived_definition"

@@ -18,6 +18,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile do
 
   alias Cadence.Management.ConfigurationSettings
   alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
+  alias Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfileSchema
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
@@ -40,6 +41,10 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile do
 
   @impl true
   def kind, do: "spacecraft_profile"
+
+  @impl true
+  def schema(organization_id, mission_id),
+    do: SpacecraftProfileSchema.fields(organization_id, mission_id)
 
   @impl true
   def id_prefix, do: "spacecraft_type"

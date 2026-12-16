@@ -3,8 +3,10 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Activations
   alias Cadence.Management.ApplicationInputs
+  alias Cadence.Management.Applications
   alias Cadence.Management.Catalog
   alias Cadence.Management.CatalogAuthority
   alias Cadence.Management.ConfigurationLock
@@ -15,8 +17,6 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
-  alias Cadence.Management.TelemetryDecom
-  alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
   alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -219,32 +219,26 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   def ready(_document), do: :ok
 
   defp contribution(mission, spacecraft_id, row, telemetry) do
-    document = row.document
-
-    configs =
-      if document["telemetry_enabled"] do
-        [
-          TelemetryDecomConfig.new(%{
-            organization_id: mission.organization_id,
-            mission_id: mission.mission_id,
-            spacecraft_id: spacecraft_id,
-            configuration_version: row.version,
-            catalog_revision_id: row.catalog_revision_id,
-            handled_apids: document["handled_apids"],
-            # #1191: routed downlink lands on the craft's managed endpoint, so that's what binds.
-            source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(spacecraft_id)
-          })
-        ]
-      else
-        []
-      end
-
-    TelemetryDecom.compile_mission_contribution(
-      mission.organization_id,
-      mission.mission_id,
-      configs,
+    review = %{
+      spacecraft_id: spacecraft_id,
+      configuration_version: row.version,
+      catalog_revision_id: row.catalog_revision_id,
+      document: row.document,
       telemetry: telemetry
-    )
+    }
+
+    with {:ok, contributions} <-
+           ActivationParticipants.review_contribution(
+             mission.organization_id,
+             mission.mission_id,
+             review
+           ) do
+      {:ok,
+       %{
+         capability_instances: Enum.flat_map(contributions, & &1.capability_instances),
+         rules: Enum.flat_map(contributions, & &1.rules)
+       }}
+    end
   end
 
   defp replace_contributions(mission, active, prepared) do
@@ -259,7 +253,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
       if active.binding_set, do: active.binding_set.capability_instances, else: []
 
     existing_rules = if active.binding_set, do: active.binding_set.rules, else: []
-    id = TelemetryDecom.binding_set_id(mission.mission_id)
+    id = Applications.mission_binding_set_id(mission.mission_id)
 
     version =
       case Governance.fetch_latest_binding_set(mission.organization_id, mission.mission_id, id) do

@@ -29,7 +29,9 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_control, :ephemeris_pairs}, Cadence.Reads.Ephemeris.Pairs},
     {{:cadence_management, :provider_delivery_generations},
      Cadence.Reads.ProviderDeliveryGenerations},
-    {{:cadence_management, :configuration_generation}, Cadence.Control.Configuration.Generation}
+    {{:cadence_management, :configuration_generation}, Cadence.Control.Configuration.Generation},
+    {{:cadence_reads, :application_status_providers},
+     %{"cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status}}
   ]
 
   for env <- [:dev, :prod] do

@@ -32,8 +32,8 @@ defmodule Cadence.Management.Governance do
   }
 
   alias Cadence.Management.PacketDefinitions
+  alias Cadence.Management.SourceEndpoints
 
-  alias Cadence.Management.Comms.SourceEndpointReferences
   alias Cadence.Management.Governance.Persistence, as: GovernancePersistence
   alias Cadence.Platform.Missions
   alias Cadence.Platform.OrganizationScope
@@ -230,7 +230,7 @@ defmodule Cadence.Management.Governance do
     # The mission's source endpoints these instances and rules name, read once for the whole set:
     # a fleet generation checked each one with its own query (20 per spacecraft on dev's catalog,
     # step 4, 11-15).
-    known = SourceEndpointReferences.existing(mission_id, source_endpoint_refs(binding_set))
+    known = SourceEndpoints.existing_refs(mission_id, source_endpoint_refs(binding_set))
 
     with {:ok, capability_instances_by_id} <-
            validate_capability_instances(

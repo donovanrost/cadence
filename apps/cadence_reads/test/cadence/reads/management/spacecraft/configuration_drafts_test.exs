@@ -4,7 +4,7 @@ defmodule Cadence.Management.SpacecraftDraftsTest do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
-  alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
+  alias Cadence.Reads.TelemetryDecom.Packets
 
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
@@ -44,7 +44,7 @@ defmodule Cadence.Management.SpacecraftDraftsTest do
     assert page.active == nil
 
     assert {:ok, %{packets: [%{apid: 42, name: "HEALTH"}]}} =
-             ConfigurationCatalogs.packets(
+             Packets.packets(
                c.scope,
                c.mission.mission_id,
                c.spacecraft.spacecraft_id,

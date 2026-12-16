@@ -69,6 +69,21 @@ defmodule Cadence.Platform.ConfigKind do
               options :: map()
             ) :: {:ok, document() | nil, [entry()]} | {:error, term()}
 
+  @doc """
+  The console's edit form for this kind: field maps built with `Cadence.Platform.ConfigFields.schema_field/4`
+  (`path, label, type, unit, enum, range, default, required, help, visible_when`, and optionally
+  `section`, `create_only`, `pattern`). The tenant is passed because some choices come from it
+  (providers, profiles, stations). A kind without a form doesn't implement it.
+  """
+  @callback schema(organization_id :: String.t(), mission_id :: String.t()) :: {:ok, [map()]}
+
+  @doc """
+  The kind's own wording of a change: `fields` are an item's changed paths already labelled from the
+  schema (`label`, `unit`); return them with whatever the kind adds (`before_label`, `after_label`,
+  `note`). `item` is the preview item or revision entry.
+  """
+  @callback label(item :: map(), fields :: [map()]) :: [map()]
+
   @doc "One-line human summary of the change."
   @callback summary(action(), previous :: document() | nil, proposed :: document() | nil) ::
               String.t()
@@ -203,6 +218,8 @@ defmodule Cadence.Platform.ConfigKind do
   @callback lane() :: :configuration | :monitoring
 
   @optional_callbacks lane: 0,
+                      schema: 2,
+                      label: 2,
                       stage_check: 5,
                       stage_conflicts: 4,
                       translate: 5,

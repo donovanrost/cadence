@@ -6,7 +6,7 @@ defmodule Cadence.Reads.AppStatus do
   - `active`: installed and its status loads.
   - `not_installed`: no installation row, or uninstalled. `disabled`: installed then disabled.
   - `activation_pending`: installed with an approval-pending activation request for its binding
-    set (only telemetry decom requests activation today; L10 approves it). At a spacecraft, only a
+    set (only applications that declare `requests_activation` do (telemetry decom today); L10 approves it). At a spacecraft, only a
     request naming that spacecraft (or none) counts.
   - `failed`: installed but its status can't be loaded.
 
@@ -19,9 +19,9 @@ defmodule Cadence.Reads.AppStatus do
   alias Cadence.Platform.Accounts
 
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications, as: ManagedApplications
   alias Cadence.Management.Applications.Contracts.{ApplicationDefinition, ConsoleContext}
   alias Cadence.Management.RequestSpacecraft
-  alias Cadence.Management.TelemetryDecom
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Applications
 
@@ -80,20 +80,24 @@ defmodule Cadence.Reads.AppStatus do
     end
   end
 
-  # The mission-wide binding set's pending request belongs to telemetry decom today
-  # (TelemetryDecom.binding_set_id/1); other apps don't request activation. At a spacecraft
+  # The mission-wide binding set's pending request belongs to the applications that
+  # `requests_activation` (telemetry decom today). At a spacecraft
   # (L19), only a request that touches it counts: one naming that spacecraft, or naming none
   # (a mission-wide composition).
-  defp pending_request(scope, %ApplicationDefinition{application_key: key}, %ConsoleContext{
-         mission_id: mission_id,
-         spacecraft_id: spacecraft_id
-       })
+  defp pending_request(
+         scope,
+         %ApplicationDefinition{requests_activation: requests?},
+         %ConsoleContext{
+           mission_id: mission_id,
+           spacecraft_id: spacecraft_id
+         }
+       )
        when is_binary(mission_id) do
-    with true <- key == TelemetryDecom.application_key(),
+    with true <- requests?,
          {:ok, requests} <-
            Activations.list(scope, mission_id,
              state: :approval_pending,
-             binding_set_id: TelemetryDecom.binding_set_id(mission_id),
+             binding_set_id: ManagedApplications.mission_binding_set_id(mission_id),
              limit: 50
            ) do
       Enum.find(requests, touches?(scope.organization_id, mission_id, requests, spacecraft_id))

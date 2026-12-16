@@ -20,7 +20,7 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
   alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Applications.TelemetryDecomConfigs
+  alias Cadence.Reads.TelemetryDecom.Configs
 
   @fleet String.to_integer(System.get_env("ROLLOUT_FLEET", "500"))
 
@@ -220,7 +220,7 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
     {activation, applied_at} = Receipts.latest(c.org, c.mission.mission_id)
 
     {configs, _ms, queries, _by_query, _receipt_writes} =
-      measure(fn -> TelemetryDecomConfigs.list(c.org, c.mission.mission_id) end)
+      measure(fn -> Configs.list(c.org, c.mission.mission_id) end)
 
     assert length(configs) == size
 
