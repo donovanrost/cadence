@@ -11,7 +11,7 @@ defmodule Cadence.GroundNetwork.TransportProviderOptions do
       the transport kind can use, `[{id, version, name, egress_addresses_ready, delivery_auth}]` (`[]` until a
       service is chosen; `delivery_auth` is `mtls` or `plaintext`). One the kind could use but for its egress addresses (#990) is listed
       with `egress_addresses_ready: false`; choosing it answers a coded field error;
-    * `preview`: `Management.Transports.derive/3`'s result (the caller passes it in) once provider, service and delivery
+    * `preview`: `GroundNetwork.Comms.Transports.derive/3`'s result (the caller passes it in) once provider, service and delivery
       are all chosen, rendered as `{configuration: [{label, value}], direction_capability,
       provider_version, summary: [{label, value}]}`, else `nil`;
     * `errors`: derive's field errors `[{path, message}]`, plus `code` where one applies (`path` one of `mission_provider_id`,
@@ -29,7 +29,7 @@ defmodule Cadence.GroundNetwork.TransportProviderOptions do
 
   @type choice :: %{id: binary(), version: pos_integer() | nil, name: binary()}
 
-  @typedoc "`Management.Transports.derive/3`, handed in by the caller (reads don't reach Management's composition)."
+  @typedoc "`GroundNetwork.Comms.Transports.derive/3`, handed in by the caller (reads don't reach Management's composition)."
   @type derive :: (binary(), binary(), map() -> {:ok, map()} | {:error, [map()]})
 
   @spec load(binary(), binary(), map(), derive()) :: map()

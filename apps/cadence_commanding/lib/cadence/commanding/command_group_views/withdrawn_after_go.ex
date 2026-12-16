@@ -6,7 +6,7 @@ defmodule Cadence.Commanding.CommandGroupViews.WithdrawnAfterGo do
   generation runs a withdrawn revision and a member still waiting for its contact has an approval
   row that recorded a different withdrawal (or none, or predates the record).
 
-  Computed once per group read, from one `Control.WithdrawnPins.for_spacecraft/3` over the group's
+  Computed once per group read, from one `Fleet.ModelPromotion.WithdrawnPins.for_spacecraft/3` over the group's
   craft and one read of the waiting members' approval rows: a fixed number of queries for any
   number of targets. Each target row carries `withdrawn_after_go` (nil, or `%{revision_id,
   decision: %{kind, by, at, reason}}`, `by` being the `ActorRef` actor document `{kind, id, name}` or nil with no decider, as the workspace's `approval_withdrawn` has it), and the group gets a summary over every

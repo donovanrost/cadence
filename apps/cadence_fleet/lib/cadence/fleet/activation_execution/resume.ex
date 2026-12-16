@@ -6,7 +6,7 @@ defmodule Cadence.Fleet.ActivationExecution.Resume do
 
   Resumable: the request is approved and its execution `:failed`, or `:in_progress` for more
   than #{div(10 * 60_000, 60_000)} minutes with no executor holding its lock (stalled), or never
-  started that long after approval. The resume runs `Control.Activations.execute/2` again under
+  started that long after approval. The resume runs `Fleet.Activations.execute/2` again under
   the same execution lock, so it can't interleave with a live execution or another resume; every
   step of an execution is idempotent. Each resume is audited as an `activation_resumed`
   operational event naming who resumed it.
@@ -56,7 +56,7 @@ defmodule Cadence.Fleet.ActivationExecution.Resume do
     end
   end
 
-  # Management.Activations.fetch/2 checks only the organization.
+  # Fleet.Activations.fetch/2 checks only the organization.
   defp request(scope, mission_id, request_id) do
     case ManagementActivations.fetch(scope, request_id) do
       {:ok, %{mission_id: ^mission_id} = request} -> {:ok, request}

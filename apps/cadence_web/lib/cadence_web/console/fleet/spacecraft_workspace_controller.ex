@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.Fleet.SpacecraftWorkspaceController do
   `/api/v1/missions/:mission_id/spacecraft/:spacecraft_id/configuration/workspace`.
   Contract: docs/apogee/api/setup.md §Spacecraft configuration workspace.
 
-  Over the host's read model, Drafts and Control.SpacecraftConfiguration; no new domain logic.
+  Over the host's read model, Drafts and Fleet.SpacecraftConfiguration; no new domain logic.
   Approve and reject stay on L10 (the activation requests).
   """
 

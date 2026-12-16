@@ -4,7 +4,7 @@
 defmodule Cadence.Integration.ActivationPreflightTest do
   @moduledoc """
   An approval is recorded only for a request whose apply could run (director 11-17): every approve
-  path runs the deterministic checks an apply runs (`Control.Activations.deterministic_check_list/0`)
+  path runs the deterministic checks an apply runs (`Fleet.Activations.deterministic_check_list/0`)
   BEFORE deciding. A refused request records no decision and stays pending, and the refusal is the
   code execute would have hit after recording 'approved'.
   """

@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.ReadMemo do
   @moduledoc """
   A process-scoped snapshot for the reads of one attention load (U61, 11-16): `Platform.Attention`
-  wraps each load and its counts in `with_memo/1`, and `Reads.PlanCoverageAttention` keeps its day
+  wraps each load and its counts in `with_memo/1`, and `ContactPlanning.PlanCoverageAttention` keeps its day
   read there with `fetch/2`, so a load's items, resolutions and counts share one read. Nothing in
   a load writes.
 

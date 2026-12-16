@@ -1,7 +1,7 @@
 # Activation approvals (§11 L10)
 
 Conventions: [README.md](README.md). Proposal: `docs/apogee/plans/activations.md` (fe-setup). Owner:
-api. Domain: `Management.Activations` (requests and decisions), `Control.Activations` (execute,
+api. Domain: `Fleet.Activations` (requests and decisions), `Fleet.Activations` (execute,
 resume; domain 9b8456132, 8f30aac21). Replaces the LiveView `/ops/activations`.
 
 Base: `/api/v1/missions/:mission_id/activations`. Every call checks the request belongs to
@@ -23,7 +23,7 @@ that fails or stalls shows on Now).
 ```
 
 - `kind`: `spacecraft_configuration | null` (null: any other mission activation). `summary` is
-  the same sentence the Now item shows (`Control.Activations.Description`). The decom kind and
+  the same sentence the Now item shows (`Fleet.Activations.Description`). The decom kind and
   `app` went with Telemetry Decom's activation path (#669).
 - `state`: `approval_pending | approved | rejected | withdrawn | superseded` (domain 444c6126b).
   `superseded`: a newer request for the same binding set (or, for spacecraft configuration, the

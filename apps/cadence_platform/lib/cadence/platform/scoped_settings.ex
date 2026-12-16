@@ -255,7 +255,7 @@ defmodule Cadence.Platform.ScopedSettings do
   A section's last ten revisions (`limit: n`, or `limit: :all`; `since: datetime` keeps those saved
   at or after it), with who saved each as `actor_id` only. The stored
   `actor_name` isn't returned: it is `display_name || email` in rows saved before #470. Readers
-  name the actor live (`Management.SettingsHistory`, or the organization's own Audit).
+  name the actor live (the settings history, or the organization's own Audit).
   """
   def history(organization_id, mission_id, section_id, opts \\ []) do
     key = scope_key(mission_id)

@@ -3,7 +3,7 @@ defmodule Cadence.Workspace.SpacecraftConfig do
   Investigate's Configuration tab (ux Investigate.md, Tab · Configuration): "What is this
   spacecraft running, and what changed?" Read-only. Contract: docs/apogee/api/ops.md.
 
-    * `spacecraft`, `profile`, `routing_rules`: as the Setup detail (`Reads.SpacecraftDetail`),
+    * `spacecraft`, `profile`, `routing_rules`: as the Setup detail (`Workspace.SpacecraftDetail`),
       plus `archived` and each rule's transport station.
     * `catalog`: the revision its active configuration runs vs the one its profile sets (#65),
       each with its `composition` (D2, #543; `Models.CatalogCompositions`).

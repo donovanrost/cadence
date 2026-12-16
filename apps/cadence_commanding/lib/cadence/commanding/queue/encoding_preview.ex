@@ -3,7 +3,7 @@ defmodule Cadence.Commanding.Queue.EncodingPreview do
   The bytes a command group's stacked commands would release (M24, Approve A3): each command's encoded payload,
   produced exactly as release produces it (`Commanding.Release.release_command_queue_entry`): the
   request's own model revision basis (`RequestBasis.resolve_basis`) and its resolved
-  argument values, through `Data.Commanding.encode`.
+  argument values, through `Commanding.Uplink.encode`.
 
   It never encodes against another revision. When the request's revision isn't the active one
   any more, release would fail closed, and so does the preview (`:revision_not_active` /

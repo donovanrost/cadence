@@ -144,7 +144,7 @@ defmodule Cadence.Workspace.SpacecraftPasses do
     end)
   end
 
-  # Same wording as the contact plan's rules (Reads.ContactPlanOverview).
+  # Same wording as the contact plan's rules (ContactPlanning.ContactPlanOverview).
   defp rule_text(version) do
     count = version.contact_count || 1
     direction = version.service_direction && to_string(version.service_direction)

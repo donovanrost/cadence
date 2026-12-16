@@ -175,7 +175,7 @@ defmodule CadenceWeb.Console.Fleet.ActivationRequestAPITest do
 
   test "approve answers with the row and whether it applied", c do
     # An applicable request (an approved model): approve refuses one whose apply couldn't run
-    # (Control.Activations.preflight/2, director 11-17).
+    # (Fleet.Activations.preflight/2, director 11-17).
     id = applicable_request(c).activation_request_id
 
     data =

@@ -8,7 +8,7 @@ defmodule Cadence.Fleet.Configuration.MonitoringGeneration do
     1. the next authored layer is built from the set's entries (`MissionModels.AuthoredLayer`):
        the head's declarations with the set's monitoring changes, as version head + 1 of this set;
     2. it's recorded as that version for the revision this apply writes
-       (`Control.AuthoredVersions.record/5`, checked again by the database at commit);
+       (`Fleet.Configuration.AuthoredVersions.record/5`, checked again by the database at commit);
     3. every composition in use compiles at the new head, once each
        (`MissionModels.effective_composition_revision/5`); a declaration that doesn't resolve in a composition
        it's scoped to is a NO-GO naming the composition;

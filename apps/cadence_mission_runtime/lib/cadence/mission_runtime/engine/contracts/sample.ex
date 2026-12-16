@@ -72,7 +72,7 @@ defmodule Cadence.MissionRuntime.Engine.Contracts.Sample do
     # Where the packet came from (`Cadence.MissionRuntime.Protocol.Contracts.Origin`, #1078 E1a); a
     # derived sample takes its trigger's. Runtime only, like `journal_frame`: the observation row
     # gains nothing, and a stored sample's origin is read back from its archived packet
-    # (`Reads.SampleOrigin`).
+    # (`Telemetry.SampleOrigin`).
     :origin,
     provenance: %{}
   ]

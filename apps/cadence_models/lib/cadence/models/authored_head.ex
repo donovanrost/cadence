@@ -8,7 +8,7 @@ defmodule Cadence.Models.AuthoredHead do
   **head**: every effective revision a craft runs is its composition compiled at the head
   (`Compositions.effective_revision/5`). A version is recorded only by an applied monitoring set,
   inside its transaction and under the mission head lock, so versions are a gapless sequence;
-  `Control.AuthoredVersions.record/5` is the only way in.
+  `Fleet.Configuration.AuthoredVersions.record/5` is the only way in.
 
   **A version is cumulative.** A head compiles as the composition's layers plus that one authored
   layer, so each version's layer holds every authored declaration of the mission, not a delta
@@ -44,7 +44,7 @@ defmodule Cadence.Models.AuthoredHead do
 
   @doc """
   Inserts `layer_id` as the next version, for an applied set the caller has already locked and
-  checked. Only `Control.AuthoredVersions.record/5` calls it (it holds the set to the
+  checked. Only `Fleet.Configuration.AuthoredVersions.record/5` calls it (it holds the set to the
   configuration store, which this context can't read). This side holds the layer and the set's
   uniqueness:
 

@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.Workspace.DashboardActivityReadTest do
   @moduledoc """
-  `Reads.Dashboards.Activity`: history, restore and paging. Moved from the legacy activity page's
+  `Workspace.Dashboards.Activity`: history, restore and paging. Moved from the legacy activity page's
   test when L8b deleted the page; the console's D17 reads it (`console/dashboard_settings_api_test`).
   """
   use CadenceWeb.ConnCase, async: false

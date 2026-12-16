@@ -79,7 +79,7 @@ Writes publish `:contacts_changed` (and a new `:pass_results_changed`) after com
 
 ## Freshness (K3 "Provider report freshness / provisional")
 
-`Reads.Contacts.PassResultsQueries.freshness(org, mission)` returns, per provider:
+`Contacts.ContactViews.PassResultsQueries.freshness(org, mission)` returns, per provider:
 
 - `last_report_at`;
 - `pending_reports` (past LOS, no result);
@@ -93,7 +93,7 @@ PassReview.rows(scope, mission_id, from, to, filters)   # per pass, with outcome
 PassReview.summary(scope, mission_id, from, to)         # realized % (realized / (planned − canceled)),
                                                         # by station, by cause, flown vs planned minutes
 PassReview.daily(scope, mission_id, from, to)           # R3 30-day series
-Reads.Contacts.PassResultsQueries.freshness(scope, mission_id)
+Contacts.ContactViews.PassResultsQueries.freshness(scope, mission_id)
 ```
 
 Authorization: `operate_mission`. Money and billing (R5) are out of scope: no provider reports
@@ -178,7 +178,7 @@ prices.
 
 ## As built (b9fda6d8)
 
-- **Received volume is stored at close-out.** `Control.PassResultsCloseOut` (composition) reads
+- **Received volume is stored at close-out.** `Contacts.PassResultsCloseOut` (composition) reads
   the ingress archive (bytes) and protocol archive (transfer frames) per realized contact. A pass
   never realized has `received_*: nil` (unknown), not 0. Only a known 0 against provider bytes
   triggers `not_ingested`.

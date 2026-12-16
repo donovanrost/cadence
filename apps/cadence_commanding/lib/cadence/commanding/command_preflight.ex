@@ -268,7 +268,7 @@ defmodule Cadence.Commanding.CommandPreflight do
   defp later(%DateTime{} = at, now), do: if(DateTime.compare(at, now) == :gt, do: at, else: now)
 
   # E2c (#546): a target whose ACTIVE generation runs a revision whose approval was withdrawn
-  # (`Control.WithdrawnPins`, keyed on what the craft runs, since that's the model a command is
+  # (`Fleet.ModelPromotion.WithdrawnPins`, keyed on what the craft runs, since that's the model a command is
   # encoded and verified against). An ackable HOLD, never a NO-GO: the craft keeps its last
   # generation and telemetry keeps flowing (E2 design, §5). Each held target carries the facts the
   # console's words need (the decision's who, when and why, and the composition it was on). The

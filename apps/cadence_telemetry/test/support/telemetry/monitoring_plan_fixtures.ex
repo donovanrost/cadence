@@ -44,7 +44,7 @@ defmodule Cadence.MonitoringPlanFixtures do
   @doc """
   Makes a revision compiled from `catalog` and `authored` the mission's ACTIVE one, as an activation
   of `binding_set_id` at `version` that names it (no runtime is applied): what the reads that ask
-  "which monitoring plan is active" (`Reads.MonitoredParameters`) find. Returns the runtime plans.
+  "which monitoring plan is active" (`Telemetry.MonitoredParameters`) find. Returns the runtime plans.
   """
   @spec activate!(binary(), binary(), {binary(), pos_integer()}, [tuple()], [tuple()]) ::
           %{monitoring: struct()}

@@ -8,7 +8,7 @@ defmodule Cadence.Fleet.WithdrawnApprovalAttention do
   earlier_approved}`.
 
   It comes from the same read as the craft's state line and commanding's HOLD
-  (`Control.WithdrawnPins`), so they always agree. Derived on every read: there's nothing to
+  (`Fleet.ModelPromotion.WithdrawnPins`), so they always agree. Derived on every read: there's nothing to
   acknowledge, and the item leaves when the craft runs an approved revision. `earlier_approved`
   is what the next staging would select (the way out), or nil when nothing approved is left.
   """

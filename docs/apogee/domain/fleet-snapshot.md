@@ -11,7 +11,7 @@ Owner: **domain**. Status: **built** (`ddc72c2e`, DECISIONS #23). Reviewer: dire
   of one spacecraft is a set of one. Both tables carry `organization_id` (`NOT NULL`, composite FK
   to the mission, same sync trigger as the fleet tables); every read takes the request's own
   organization and mission, refuses a reference naming another mission, and filters on both.
-  `Management.Activations.latest_spacecraft_request` joins through the members table
+  `Fleet.Activations.latest_spacecraft_request` joins through the members table
   (`(organization_id, mission_id, spacecraft_id)` index) and finds the request by an expression
   index on the review's sha.
 - **A change set's changed spacecraft are rows too.** The generation's `"change_set"` metadata is
@@ -36,7 +36,7 @@ Owner: **domain**. Status: **built** (`ddc72c2e`, DECISIONS #23). Reviewer: dire
 - **No backfill.** v1 rows stay readable through `Cadence.Fleet.Snapshot`, and a mission
   moves to v2 on its next activation. The review evidence still lives in metadata (about 100 KB
   for a 500-spacecraft batch); the command-basis size filter accepts v1 and v2.
-- **The data plane never reads the tables.** `Control.Activations` hands `TelemetryDecom` the
+- **The data plane never reads the tables.** `Fleet.Activations` hands `TelemetryDecom` the
   resolved entries. Runtime partitions don't need the snapshot (`PartitionMetadata.project` is a
   pass-through for v2).
 - **Activation transactions get a 120 s timeout,** like review. The 15 s default was too short
@@ -106,7 +106,7 @@ activation_fleet_members               -- the fleet of one activation request
 | `entry(activation, spacecraft_id)` | `metadata["spacecraft_configurations"][id]` | PK |
 | `entry_for_source(activation, source_id)` | `SpacecraftModelBindings.entry_for_source` | GIN on sources |
 | `entries(activation)` / `stream(activation)` | `entries/1` (whole fleet: validation, `runtime_basis/1`, `TelemetryDecom.activation_applied`) | batched |
-| `commanding_groups(activation)` | `Management.Commanding.SpacecraftCatalogs` | group by `mission_model_sha256` |
+| `commanding_groups(activation)` | `Commanding.Requests.SpacecraftCatalogs` | group by `mission_model_sha256` |
 | `catalog_usage(mission)` | `reads/catalog/spacecraft_usage.ex` | members only, no entry jsonb |
 | `fleet_sha256/1`, `count/1` | deep map equality | metadata |
 

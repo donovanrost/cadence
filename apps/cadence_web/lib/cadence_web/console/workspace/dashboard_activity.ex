@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.Workspace.DashboardActivity do
   @moduledoc """
   D17 activity (fe-setup, docs/apogee/plans/dashboards-settings.md): one feed, newest first,
   25 per page, merged from the dashboard's versions and lifecycle events
-  (`Reads.Dashboards.Activity`, which pages each newest first on its own cursor).
+  (`Workspace.Dashboards.Activity`, which pages each newest first on its own cursor).
 
   Kinds are closed: `saved | restored | archived | unarchived`. Share, snapshot and export
   rows (`share_created | share_revoked | snapshot_taken | exported`) join once their creator and

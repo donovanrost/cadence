@@ -5,7 +5,7 @@ defmodule Cadence.Commanding.Queue.GoUnreleased do
   contact (stage `queued_for_contact`: a queued request whose queue entry is `pending`) on a craft
   that runs the revision. Mission-model's withdraw answer lists them as `affected_groups`.
 
-  The craft are those `Control.WithdrawnPins.affected/2` names for the mission, so a revision of
+  The craft are those `Fleet.ModelPromotion.WithdrawnPins.affected/2` names for the mission, so a revision of
   another mission, or one no craft runs, is `%{groups: [], total: 0}`. A fixed number of queries
   for any number of craft or groups: the withdrawal's own, then a count, a page and the page's
   waiting members. Newest GO first.

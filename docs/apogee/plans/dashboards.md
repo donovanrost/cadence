@@ -29,17 +29,17 @@ none), and the application-host bridge returns real data only for directory and 
 | Area | Server today | Notes for the console |
 | --- | --- | --- |
 | Document | `Dashboards.Document` (schema 1): name, description, `defaults` (time, scope, data, limits), `grid` (12 cols, 64px rows, 8px gap), `sections`, `placements` (layout x/y/w/h, embedded `widget_def` or `library` ref, overrides, repeat), tags in `metadata` | Seven widget kinds: `value_tile`, `time_series`, `status_matrix`, `data_table`, `state_timeline`, `event_timeline`, `constellation_health`. Binding mode `context` / `fixed` / `scope` / `repeat` (constellation is a widget kind, not a mode) |
-| Resolve | `Reads.Dashboards.DashboardPage.load/4` → `Workspace` → `Engine.resolve_hydrated`: plans source requests per placement, batches identical ones, runs adapters (4 concurrent, 5 s timeout, circuit breaker), materializes frames. ETS `RuntimeCache` keyed by watermarks | One snapshot per resolve: `{context, sections, grid, placements[{id, layout, status, widget, frames[], annotations[], warnings[]}]}`. Frames are columnar (`fields[{name, kind, unit, values[]}]`, ≤10k values). Time series come back as a decimated min/max/mean envelope at about pixel width |
+| Resolve | `Workspace.Dashboards.DashboardPage.load/4` → `Workspace` → `Engine.resolve_hydrated`: plans source requests per placement, batches identical ones, runs adapters (4 concurrent, 5 s timeout, circuit breaker), materializes frames. ETS `RuntimeCache` keyed by watermarks | One snapshot per resolve: `{context, sections, grid, placements[{id, layout, status, widget, frames[], annotations[], warnings[]}]}`. Frames are columnar (`fields[{name, kind, unit, values[]}]`, ≤10k values). Time series come back as a decimated min/max/mean envelope at about pixel width |
 | Runtime URL | `OpsWorkspaceURL.admit`: `from=now-6h&to=now` → live window (**capped at 24 h**), absolute → archive (≤31 d), one `spacecraft` in scope | The viewer keeps these query params |
 | Save model | `AuthoringDraft` (**held in the LiveView process**): baseline document + staged `commands` + per-draft `revision`. `stage/4` applies pure `AuthoringChanges.apply/3`; `save/3` → `CurrentVersions.save` with `expected_version`; `rebase/2` replays commands onto the newest version and returns `skipped`; `discard/3` | Grafana-style is **already built** on the server: every save is current (`CurrentVersions.create/save/restore`), readiness runs at save (`PublishReadiness`, rolls back on failure), optimistic lock on `latest_version` and `lock_version`, restore = new version (`based_on_version`), `VersionDiff.changes/2` labels, `Versions.list/compare/staged` |
 | Live (viewer) | Timer only: every `refresh_ms` (default 2 s, 1–60 s) the LiveView re-resolves **the whole dashboard** and LiveVue diffs the props. No PubSub in view mode | Engine has unused `:live_tick` / `:stream_append` modes and two pure, caller-less helpers (`RuntimeCoordinator`, `RuntimeInvalidationRelevance`). **No real appends exist**: the chart's `append` port is only fed by Storybook |
 | Live (editor) | Subscribes to `RuntimeInvalidation` for the dashboard (250 ms coalesce) to raise "changed by another session" | The console `mission:<id>` channel already maps `dashboard_version_changed` / `dashboards_changed` to `invalidate {resources: ["dashboards"]}` |
-| Directory | `Reads.Dashboards.Directory.load` (query, tags, starred, archived, sort, page; shortcuts starred/recent), `DirectoryActions` star / archive / restore / duplicate | Recent comes from `record_dashboard_view` on open |
+| Directory | `Workspace.Dashboards.Directory.load` (query, tags, starred, archived, sort, page; shortcuts starred/recent), `DirectoryActions` star / archive / restore / duplicate | Recent comes from `record_dashboard_view` on open |
 | Create | `Dashboards.Creation.create/4` (new, import JSON, clone) → `CurrentVersions.create` | |
-| Settings | `Reads.Dashboards.Settings.load`; `SettingsAuthoring.execute/5`: save_settings, archive, create/revoke share, create snapshot (all need `expected_version` + `expected_revision`) | **`save_settings` bypasses `CurrentVersions`** (calls `Documents.update`, advances `latest_version` without making it current). So does the library's `add_to_draft` |
-| Activity / diagnostics | `Reads.Dashboards.Activity.load` (read-only history + lifecycle events); `ExecutionDiagnostics.load` | |
+| Settings | `Workspace.Dashboards.Settings.load`; `SettingsAuthoring.execute/5`: save_settings, archive, create/revoke share, create snapshot (all need `expected_version` + `expected_revision`) | **`save_settings` bypasses `CurrentVersions`** (calls `Documents.update`, advances `latest_version` without making it current). So does the library's `add_to_draft` |
+| Activity / diagnostics | `Workspace.Dashboards.Activity.load` (read-only history + lifecycle events); `ExecutionDiagnostics.load` | |
 | Shares / snapshots | `dashboard_shares` (mission-member link, `definition_only` or `authorized_runtime_data`, expiry, revoke); `dashboard_snapshots` (copy of the document at a version + runtime context). `SharedViews.load` | Shares aren't public links. In practice snapshots are always "definition at version, current data": settings creates them with an empty runtime context |
-| Library | `Reads.Dashboards.Library.load`; `LibraryAuthoring` create item, add version, add to draft | No update or delete |
+| Library | `Workspace.Dashboards.Library.load`; `LibraryAuthoring` create item, add version, add to draft | No update or delete |
 | Playlists | `Playlists.directory/present`; `PlaylistAuthoring.create` | **Create only**: no update or delete anywhere |
 | Export | `GET /missions/:m/ops/dashboards/:id/export` (browser cookie): `export_bundle` + `record_deployment` | |
 | Explore | `/ops/explore` = `ExplorationSnapshot` (canned questions, L20 parked) | Out of scope: the console's Telemetry Explore is fe-ops's screen |
@@ -284,7 +284,7 @@ Priority order. Each one wraps an existing domain function unless marked **new**
 
 ## D5 proposed shape (for api-ops)
 
-`GET /api/v1/missions/:m/dashboards/:id?from&to&spacecraft_id` wraps `Reads.Dashboards.DashboardPage.load/4`
+`GET /api/v1/missions/:m/dashboards/:id?from&to&spacecraft_id` wraps `Workspace.Dashboards.DashboardPage.load/4`
 with the runtime admitted by `OpsWorkspaceURL` (same `from`/`to` grammar: `now-6h` … `now`, or ISO bounds).
 
 ```json
@@ -297,7 +297,7 @@ with the runtime admitted by `OpsWorkspaceURL` (same `from`/`to` grammar: `now-6
   "resolved_at": "2026-11-13T02:52:10Z"}}
 ```
 
-- `snapshot` is passed through unchanged (`Reads.Dashboards.WorkspaceSnapshot`, `WorkspaceFrame`), so the console
+- `snapshot` is passed through unchanged (`Workspace.Dashboards.WorkspaceSnapshot`, `WorkspaceFrame`), so the console
   decoder mirrors it 1:1. `null` means the dashboard was never made current and the viewer isn't an author
   (`DashboardPage.unpublished`). The console shows "This dashboard has no saved version yet."
 - `current_version` is `saved.version`, and `can_edit` is `author`. `tags` come from document `metadata["tags"]`
@@ -311,7 +311,7 @@ with the runtime admitted by `OpsWorkspaceURL` (same `from`/`to` grammar: `now-6
 
 ## D1–D4, D6 proposed shapes (for api-ops)
 
-They wrap `Reads.Dashboards.Directory.load/3`, `DirectoryActions` and `Creation.create/4`.
+They wrap `Workspace.Dashboards.Directory.load/3`, `DirectoryActions` and `Creation.create/4`.
 
 - **D1** `GET /dashboards?q&tags=a,b&starred=true&archived=true&sort=updated|name|name_desc&page=N` →
   `{dashboards: [row], available_tags, total, page, pages, page_size, can_create, shortcuts: {starred: [row],

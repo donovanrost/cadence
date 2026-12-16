@@ -11,7 +11,7 @@ defmodule Cadence.Telemetry.DerivedPoints do
 
     * The outputs come from the revision's compiled algorithm plan (`MissionModels.fetch_plan/4`).
     * The type and unit come from the output parameter's declaration in the revision, through
-      `parameter -> type -> unit` (`Reads.CatalogDeclarations`, the same read packet points fall
+      `parameter -> type -> unit` (`Fleet.CatalogDeclarations`, the same read packet points fall
       back to).
     * `space_system_id` is the system that owns the algorithm that computes it, as the plan
       carries it (nil for a plan compiled before ADR-020 P5).

@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.Workspace.DashboardSettings do
   @moduledoc """
   D14-D16 (fe-setup, docs/apogee/plans/dashboards-settings.md): a dashboard's settings and its
-  shares and snapshots, over `Reads.Dashboards.Settings`, `SettingsAuthoring` and `Snapshots`.
+  shares and snapshots, over `Workspace.Dashboards.Settings`, `SettingsAuthoring` and `Snapshots`.
 
   The wire speaks `with_data` for the domain's `authorized_runtime_data`, `defaults {time, scope}`
   for the stored `defaults` (`DashboardSettingsDefaults`), an `expires_at` date for the domain's

@@ -442,7 +442,7 @@ by its catalog revision ("catalog rev 4"); the model revision id is Technical de
 ## Spacecraft configuration workspace ((B), owner: api)
 
 A spacecraft's configuration in the console (director 11-17; ux U94): the host's workspace, over
-the same read model, Drafts and `Control.SpacecraftConfiguration`. Base:
+the same read model, Drafts and `Fleet.SpacecraftConfiguration`. Base:
 `/api/v1/missions/:mission_id/spacecraft/:spacecraft_id/configuration/workspace`.
 Approve and reject stay on L10 (activation requests of kind `spacecraft_configuration`).
 
@@ -741,7 +741,7 @@ The shape is setup-shapes.md §C1. `?database_id=` selects a database (default: 
     `uploaded_by`, C1's `revisions[].actor`, and the REST `requested_by`/`uploaded_by`.
   - **One exception: the organization's own Audit (#470).** OK'd by ca-security on its five
     conditions, with ux and lead (11-20); ca-ux's #523 has the screen words.
-    `Reads.OrganizationAudit` (the organization's own Audit, behind `:read_organization`) names a
+    `Workspace.OrganizationAudit` (the organization's own Audit, behind `:read_organization`) names a
     *former* member of that organization by their current display name too: in membership rows
     ("Removed Mira K. from the organization") and as the actor of their own past acts, as
     `{kind: "user", id: null, name}`: a former member's id isn't sent; a current member keeps

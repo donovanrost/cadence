@@ -164,8 +164,8 @@ The approval requirement is the mission's ADR-004 policy (`direct` → submit ap
 
 | Topic | Message | When |
 | --- | --- | --- |
-| `Control.Configuration.progress_topic(set_id)` = `"change-sets:<id>"` | `{:change_set_progress, set_id, %{key, label, state: :running \| :done \| :failed, at}}` | apply steps `validate`, `write_config`, `notify_runtime`, `verify` |
-| `Control.Configuration.runtime_topic(org, mission)` = `"config:<org>:<mission>"` | `{:config_runtime, %{revision, activation_id, generation, runtime, degraded_partitions}}` | after an apply (and again when the runtime settles, once generations are produced in P2) |
+| `Fleet.Configuration.progress_topic(set_id)` = `"change-sets:<id>"` | `{:change_set_progress, set_id, %{key, label, state: :running \| :done \| :failed, at}}` | apply steps `validate`, `write_config`, `notify_runtime`, `verify` |
+| `Fleet.Configuration.runtime_topic(org, mission)` = `"config:<org>:<mission>"` | `{:config_runtime, %{revision, activation_id, generation, runtime, degraded_partitions}}` | after an apply (and again when the runtime settles, once generations are produced in P2) |
 | `read-updates:configuration_changed:<org>:<mission>` | `{:configuration_changed, org, mission}` | after every mutation |
 
 P1 applies run synchronously, so a client that reconnects after an apply can read the final state

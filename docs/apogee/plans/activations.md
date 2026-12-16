@@ -5,11 +5,11 @@ that needs activation creates a request a **second person** approves; it shows o
 and on Now as "awaits your GO" for the approver. Replaces the LiveView `/ops/activations`.
 
 ## What exists (read, 2026-11-13)
-- `Management.Activations` requests: `approval_pending | approved | rejected`; decisions `approved | rejected`
+- `Fleet.Activations` requests: `approval_pending | approved | rejected`; decisions `approved | rejected`
   (append-only, human only); executions `in_progress | succeeded | failed`. Created by telemetry decom's
   `request_activation` and by spacecraft configuration review (`Activations.request`); change-set applies make
   requests that are born approved.
-- **Approve applies at once**: `approve/4` records the decision, then `Control.Activations.execute/2` re-checks the
+- **Approve applies at once**: `approve/4` records the decision, then `Fleet.Activations.execute/2` re-checks the
   content hash, records a new binding-set generation and applies it to the runtime, in the same request.
   `Review.decide` answers `outcome: "applied"` or `"application_needs_review"` (approved, but the apply failed).
 - A reason is required for both decisions (1–4096 bytes). Self-approval is refused
@@ -31,7 +31,7 @@ and on Now as "awaits your GO" for the approver. Replaces the LiveView `/ops/act
 4. **todo(authz):** `:approve_activation` is `:operate_mission`, so any mission operator other than the requester
    approves; the ops-console path additionally wants org admin `:manage_missions`, the LiveView and REST paths don't.
    The console endpoint should use `:approve_activation` (as the domain) and the rule should be settled for Cedar.
-   Also `Management.Activations.fetch/2` checks only the org: the endpoint must compare `mission_id`.
+   Also `Fleet.Activations.fetch/2` checks only the org: the endpoint must compare `mission_id`.
 
 ## Proposed (`/api/v1/missions/:mission_id/activations`)
 ```

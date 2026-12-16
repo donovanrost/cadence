@@ -3,8 +3,8 @@ defmodule Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents do
   Operational events of binding-set activation (the operational event vocabulary of this feature).
 
   `binding_set_activated` is built here from a `BindingSetActivation`; `activation_resumed` and
-  `activation_superseded` are written by `Control.Activations.Resume` and
-  `Management.Activations.Lifecycle` through `Event.new/1` and registered here so the store accepts them.
+  `activation_superseded` are written by `Fleet.ActivationExecution.Resume` and
+  `Fleet.Activations.Lifecycle` through `Event.new/1` and registered here so the store accepts them.
   The payload of `binding_set_activated` carries `binding_set_id`, `binding_set_version`,
   `activation_id`, `generation` and `binding_set_content_sha256`; the binding-set interval projection in
   Reads reads those keys.

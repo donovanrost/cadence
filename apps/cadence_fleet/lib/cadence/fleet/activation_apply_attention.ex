@@ -3,7 +3,7 @@ defmodule Cadence.Fleet.ActivationApplyAttention do
   The `activation_apply` source of the mission attention read (director, 2026-11-13): an approved
   activation whose apply failed (`apply_failed`) or stalled midway (`apply_stalled`: in progress
   past `Resume.stalled_after_ms/0` with no executor holding its lock), so someone retries it
-  (`Control.Activations.resume/4`, the console's `Retry apply`).
+  (`Fleet.Activations.resume/4`, the console's `Retry apply`).
 
   Nothing to acknowledge. An item is open until its execution succeeds (resolved, action
   `applied`) or a newer activation of the mission succeeds (action `superseded`);
@@ -144,7 +144,7 @@ defmodule Cadence.Fleet.ActivationApplyAttention do
     end
   end
 
-  # A resumed execution names its resumer as the executor (Control.Activations.resume/4).
+  # A resumed execution names its resumer as the executor (Fleet.Activations.resume/4).
   defp restarted?(row),
     do: match?(%{"kind" => "user"}, unwrap(row.executor_actor_document))
 

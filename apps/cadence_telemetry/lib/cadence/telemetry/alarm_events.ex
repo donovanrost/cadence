@@ -1,7 +1,7 @@
 defmodule Cadence.Telemetry.AlarmEvents do
   @moduledoc """
   The runtime's alarm states and transitions as limit events (#451 T3e), for the dashboards'
-  limits source: what it asks of `Reads.Limits` (a point's latest state, its event history and the
+  limits source: what it asks of `Telemetry.LimitViews` (a point's latest state, its event history and the
   watermark of both) answered from `semantic_latest_alarm_states` and `semantic_alarm_transitions`
   instead of the ground limit projections.
 
@@ -83,7 +83,7 @@ defmodule Cadence.Telemetry.AlarmEvents do
     history(organization_id || organization_id_for(mission_id), mission_id, point_id, opts)
   end
 
-  @doc "The watermark of the point's states and transitions, in the shape `Reads.Limits` merges."
+  @doc "The watermark of the point's states and transitions, in the shape `Telemetry.LimitViews` merges."
   @spec watermark(binary() | nil, binary(), binary(), keyword()) :: %{
           latest: map(),
           events: map()

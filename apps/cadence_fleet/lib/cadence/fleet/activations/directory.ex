@@ -32,7 +32,7 @@ defmodule Cadence.Fleet.Activations.Directory do
      length(rows) > @page}
   end
 
-  @doc "A request of this mission (Management.Activations.fetch/2 checks only the organization)."
+  @doc "A request of this mission (Fleet.Activations.fetch/2 checks only the organization)."
   @spec fetch(binary(), binary(), binary()) ::
           {:ok, ActivationRequest.t()} | {:error, :activation_request_not_found}
   def fetch(organization_id, mission_id, request_id) do

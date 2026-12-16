@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.Workspace.DashboardDirectoryController do
   @moduledoc """
   The console dashboard directory and its commands (owner: api-ops). Contract:
   docs/apogee/api/dashboards.md (D1 list, D2 star, D3 archive/restore, D4 create/duplicate,
-  D6 record a view). Wraps `Reads.Dashboards.Directory`, `Dashboards.DirectoryActions` and
+  D6 record a view). Wraps `Workspace.Dashboards.Directory`, `Dashboards.DirectoryActions` and
   `Dashboards.Creation`, which authorize: star and views for any mission operator; archive,
   restore, create and duplicate for dashboard authors.
   """

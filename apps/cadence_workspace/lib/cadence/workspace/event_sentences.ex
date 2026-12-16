@@ -256,7 +256,7 @@ defmodule Cadence.Workspace.EventSentences do
   end
 
   # Who acted (#488, ca-ux; #472's rule for people). Names come from `ctx.actors`
-  # (Accounts.ActorRef.names/2 over the page, Reads.EventLog.Context), never from a name stored in
+  # (Accounts.ActorRef.names/2 over the page, Workspace.EventLog.Context), never from a name stored in
   # the actor document:
   # - Cadence itself: " by Cadence";
   # - a service identity of the organization: " by Nightly planner (a service identity)" (U70);

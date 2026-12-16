@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.Workspace.DashboardPlaylistsTest do
   @moduledoc """
-  Playlist authoring. L8b removed the legacy reads (`Reads.Dashboards.Playlists` directory,
+  Playlist authoring. L8b removed the legacy reads (`Workspace.Dashboards.Playlists` directory,
   present and search; `PlaylistStore.list/choices/dashboard`; `PlaylistInput.query/position/ids?`)
   with their cases and the playlists feature's producer check: the console's D23/D24 go through
   `PlaylistAuthoring` and its own reads.

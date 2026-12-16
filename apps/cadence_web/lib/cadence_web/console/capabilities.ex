@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.Capabilities do
 
   - `command.request`, `command.approve`: commanding's review policy
     (`Cadence.Commanding.Requests.capabilities/1`, the check
-    `Management.Commanding.authorize/2` enforces).
+    `Commanding.Requests.authorize/2` enforces).
   - `command.abort`: `GroupAbort.capabilities/1`, any mission operator (DECISIONS #42).
   - `org.invite`, `org.manage_members`: `OrganizationPeople.organization_permissions/2`.
   - `dashboard.author`: `Cadence.Workspace.Dashboards.Capabilities.list/1` (Policy `:author_dashboards`).

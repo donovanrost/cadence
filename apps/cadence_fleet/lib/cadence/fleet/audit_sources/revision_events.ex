@@ -1,7 +1,7 @@
 defmodule Cadence.Fleet.AuditSources.RevisionEvents do
   @moduledoc """
   A mission's applied configuration revisions for the organization audit (`kind: "config"`):
-  "Applied r6 · 2 changes" or "Rolled back to r4". Owned by Fleet (`Management.Configuration`).
+  "Applied r6 · 2 changes" or "Rolled back to r4". Owned by Fleet (`Fleet.ChangeSets`).
   Pages back through the ledger newest first until a page reaches back past `since`.
   """
 

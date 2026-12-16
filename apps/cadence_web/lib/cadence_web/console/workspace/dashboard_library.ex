@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.Workspace.DashboardLibrary do
   @moduledoc """
   D21/D22 (fe-ops, docs/apogee/plans/dashboards-library.md): library reads over
-  `Reads.Dashboards.LibraryRows`; writes over `LibraryAuthoring` (create, new version) and
+  `Workspace.Dashboards.LibraryRows`; writes over `LibraryAuthoring` (create, new version) and
   `LibraryLifecycle` (rename, retire; Q6/Q10). Every write guards on `expected_version`, the
   item's latest version.
   """

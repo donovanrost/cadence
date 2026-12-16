@@ -77,7 +77,7 @@ defmodule Cadence.CommandGroupFixtures do
 
   @doc """
   Every craft of `c` runs the revision the mission's active generation was imported with: a fleet
-  snapshot on the active generation (what `Control.WithdrawnPins` reads). `manifests` is `%{
+  snapshot on the active generation (what `Fleet.ModelPromotion.WithdrawnPins` reads). `manifests` is `%{
   spacecraft_id => model manifest}` for the craft that run another revision (`head_manifest!/1`).
   """
   def pin_fleet!(c, manifests \\ %{}) do

@@ -17,7 +17,7 @@ defmodule Cadence.Workspace.ChangeSetOutcome do
     takes about 85 ms (measured 11-20).
 
   Only the explicit preview uses this, never the preview submit and review run as their gate
-  (api-ops). The console's preview endpoints pass this module to `Control.Configuration.preview/4`
+  (api-ops). The console's preview endpoints pass this module to `Fleet.Configuration.preview/4`
   (`outcome:`), so Control never depends on a read model (the plane rule).
   """
 

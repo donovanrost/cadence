@@ -1,7 +1,7 @@
 defmodule Cadence.Fleet.ModelApplyRefusals do
   @moduledoc """
   The words for an apply the model approval gate refused (ux U65; domain's
-  `Control.ModelApprovalGate`): the preview's blocking hold normally says it first. A model is
+  `Fleet.MissionModelApprovals`): the preview's blocking hold normally says it first. A model is
   named by its catalog revision ("catalog rev 4"); the ids stay in details.
 
     * `mission_model_revision_not_approved`: "Not applied: catalog rev 4 isn't approved yet."

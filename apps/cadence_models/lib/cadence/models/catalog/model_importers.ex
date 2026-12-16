@@ -2,7 +2,7 @@ defmodule Cadence.Models.Catalog.ModelImporters do
   @moduledoc """
   Who imported a mission-model revision (`Catalog.model_importers/3`): the people the model
   approval's importer/approver separation (`MissionModels.RevisionDecisions`, DECISIONS #92 a)
-  and its read (`Reads.MissionModelApprovals`) count. Deduplicated user ids, the union of:
+  and its read (`Fleet.MissionModelApprovals`) count. Deduplicated user ids, the union of:
 
   - the users recorded as `created_by` on the catalog revisions that name the model revision
     (`"user_id"`, or `"id"` as before), and

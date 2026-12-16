@@ -48,7 +48,7 @@ today; another joins by implementing `source/0`, `items/2`, `resolved_since/3` a
 - `load(scope, mission)` returns `items` (open and acknowledged), `resolved` (last 60 s, with
   `resolved_by {kind: user | provider, id, name?}` and `action`) and `counts {open, acknowledged}`.
 - `counts(org, mission)` is one grouped query per source, for `/counts`.
-- Actions: `Reads.PassResolutionAttention.acknowledge/3` (stays listed, sorted last) and
+- Actions: `Contacts.PassResolutionAttention.acknowledge/3` (stays listed, sorted last) and
   `resolve/4` (closed by a user, with an action text).
 - Changes publish `:attention_changed` on the mission's read updates.
 

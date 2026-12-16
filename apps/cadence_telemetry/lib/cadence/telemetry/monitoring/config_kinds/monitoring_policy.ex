@@ -11,7 +11,7 @@ defmodule Cadence.Telemetry.Monitoring.ConfigKinds.MonitoringPolicy do
   compositions?, description?}`. A `limit` is range rules only.
 
   `write/7` changes nothing per op: the apply's generation builds the next authored layer from the
-  set's entries (`Control.MonitoringGeneration`). `holds/3` runs the compile every composition in
+  set's entries (`Fleet.Configuration.MonitoringGeneration`). `holds/3` runs the compile every composition in
   use would run with that layer, in memory, so a dangling reference, a drifted catalog policy or a
   bad override is a NO-GO on the preview, not a failed apply.
   """

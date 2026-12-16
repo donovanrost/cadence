@@ -2,8 +2,8 @@ defmodule Cadence.Workspace.MemberNamingTest do
   @moduledoc """
   #469 (#146): Displays & Alarms name a person only while they hold an active membership in the
   organization being read, checked at read time, and never by email or id. Every dashboards read
-  names people through `Reads.Dashboards.Authors.names/2`; alarm episodes through
-  `Reads.AlarmEpisodes.People.put/2`. Each case: (a) a member with a name, (b) a member without
+  names people through `Workspace.Dashboards.Authors.names/2`; alarm episodes through
+  `Telemetry.AlarmEpisodes.People.put/2`. Each case: (a) a member with a name, (b) a member without
   one (keeps their id, #471), (c) someone who left, and a platform admin from another organization
   (neither id nor name, ca-security).
   """

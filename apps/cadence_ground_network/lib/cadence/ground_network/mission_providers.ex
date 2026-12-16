@@ -9,7 +9,7 @@ defmodule Cadence.GroundNetwork.MissionProviders do
   The call isn't killed (it may be mid-query): it's unlinked and carries on, bounded by the
   client's own timeouts, and its outcome replaces the timeout in the provider's record.
   A provider that refuses is a result (`{:ok, provider, :failed}`), not an error; the provider's
-  own record holds why (`Reads.Comms.ProviderHealth` words it).
+  own record holds why (`GroundNetwork.CommsViews.ProviderHealth` words it).
   """
 
   alias Cadence.GroundNetwork.MissionProviders.Archive

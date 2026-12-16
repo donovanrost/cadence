@@ -42,7 +42,7 @@ Two concrete limitations of the original Cadence dashboard prototype make the
 point:
 
 1. **Live-only.** Widgets were hardwired to the current-value table
-   (`Reads.Telemetry.latest_value/3`). There was no historical scrub/replay,
+   (`Telemetry.TelemetryViews.latest_value/3`). There was no historical scrub/replay,
    no global time control — the thing operators live in ("show me the last
    contact"). A dashboard that cannot explain history is a wallboard, not a
    Grafana replacement.

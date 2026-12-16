@@ -37,7 +37,7 @@ There are two forms in real missions:
     and the simulator emits none.
   - The `flight_events` data binding (`DataSources.default_flight_events_binding/0`, dataset
     `mission_events`) is the ground mission-events timeline, not spacecraft events.
-- **A misnomer to fix:** `Reads.EventLog` classifies every timeline entry in the `:health` category
+- **A misnomer to fix:** `Workspace.EventLog` classifies every timeline entry in the `:health` category
   as `flight_event`.
   - Limit events are caught earlier and become `limit`, so what's left under `:health` is
     data-source and source-credential events. Those are ground housekeeping (`data`), not flight

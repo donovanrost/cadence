@@ -327,7 +327,7 @@ defmodule Cadence.Contacts.Execution.ContactStartTest do
     assert %{loses: "other"} = flags[first_id]
     assert flags[second.scheduled_contact_id].listener.port == port
 
-    # The read's wire shape (Reads.Passes rows): this mission's pass named, the listener only for
+    # The read's wire shape (Contacts.Passes rows): this mission's pass named, the listener only for
     # Technical details, state booked.
     wire =
       PassListenerOverlap.for_rows(ctx.organization_id, ctx.mission_id, [

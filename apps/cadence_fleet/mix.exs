@@ -43,7 +43,7 @@ defmodule CadenceFleet.MixProject do
   end
 
   # Platform, the Mission runtime, Attention and Models areas and the libraries (the Fleet row of
-  # X0 design 2.3). Nothing from a plane app.
+  # X0 design 2.3).
   defp deps do
     [
       {:cadence_attention, path: "../cadence_attention", env: Mix.env()},

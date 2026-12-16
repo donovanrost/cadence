@@ -225,8 +225,8 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPoliciesTest do
     assert active_one.fleet_planning_policy_id == active_two.fleet_planning_policy_id
   end
 
-  # The approval sweep (11-15): the check was only in Control.PlanningPolicy, so any other caller
-  # of the domain function could approve its own version.
+  # The approval sweep (11-15): the check was only in ContactPlanning.PlanningPolicies.PlanningPolicy,
+  # so any other caller of the domain function could approve its own version.
   test "whoever wrote a version can't approve or reject it", context do
     assert {:ok, policy, version} =
              FleetPlanningPolicies.create(

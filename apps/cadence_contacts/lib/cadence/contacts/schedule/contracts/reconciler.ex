@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.Schedule.Contracts.Reconciler do
 
   Schedule is the lowest of the contact features and cannot name the engine above it, so the engine
   registers itself: `config :cadence_contacts, :contact_reconciler, Cadence.Contacts.Execution`
-  (the root block and Control's `test.exs`). One module, read with `Application.fetch_env!/2` at the
+  (the root block and the test config). One module, read with `Application.fetch_env!/2` at the
   call, so an unregistered port fails loudly.
   """
 

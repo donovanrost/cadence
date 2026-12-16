@@ -253,7 +253,7 @@ and its derived preview; nothing is written.
   (only ready downlink deliveries that support the service and that the transport kind can use).
 - Each delivery's `delivery_auth` is `mtls` or `plaintext`: how the provider authenticates when it
   connects (#1105). The delivery credentials panel's Downgrade offers only `plaintext` ones.
-- `preview` is `Management.Transports.derive/3` (the derivation a change set's apply stores),
+- `preview` is `GroundNetwork.Comms.Transports.derive/3` (the derivation a change set's apply stores),
   rendered as rows of strings in display order; `null` until all three are chosen, or when derive
   refuses.
 - `preview.listener_eligible` is true for a derived listening downlink, which can offer the

@@ -70,7 +70,7 @@ defmodule Cadence.Commanding.CommandGroups do
   def pending_entry_ids(organization_id, mission_id, request_ids),
     do: GroupStore.pending_entry_ids(organization_id, mission_id, request_ids)
 
-  # The write half of the expired-group attention source (the items are `Reads.ExpiredGroupAttention`).
+  # The write half of the expired-group attention source (the items are `Commanding.ExpiredGroupAttention`).
 
   @doc "The group `expired` events of the last 7 days; see `ExpiryAcknowledgement.events/2`."
   def expired_events(organization_id, mission_id),

@@ -2,7 +2,7 @@ defmodule Cadence.Workspace.ConsoleSample do
   @moduledoc """
   §11c(D) D1: one telemetry sample for the console's Investigate (the Sample aside), the read the
   legacy Explore page's "Selected sample" made. It runs the same authorized exploration read
-  (`Reads.Dashboards.Exploration`: the dashboard source resolver, then physical inspection on the
+  (`Workspace.Dashboards.Exploration`: the dashboard source resolver, then physical inspection on the
   resolved bindings) and the same allowlisted projection (`ExplorationSampleSnapshot`), then adds
   display names beside the ids (ux, U25): each is nil when it can't be resolved, never the id.
 

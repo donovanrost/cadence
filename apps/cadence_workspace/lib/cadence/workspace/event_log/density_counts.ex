@@ -1,6 +1,6 @@
 defmodule Cadence.Workspace.EventLog.DensityCounts do
   @moduledoc """
-  `EventLog.density/3` without loading event rows (lead 11-15): `Reads.EventDensity` counts per
+  `EventLog.density/3` without loading event rows (lead 11-15): `Workspace.EventDensity` counts per
   bucket in SQL; each count group is classified with the page's own rules
   (`EventLog.classify_entry/1`), so the bar and the list agree. The two small extra sources
   (applied configuration revisions, off-plan bookings) are read as entries, as on the page.

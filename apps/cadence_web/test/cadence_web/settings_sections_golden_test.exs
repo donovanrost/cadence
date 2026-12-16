@@ -50,7 +50,7 @@ defmodule CadenceWeb.SettingsSectionsGoldenTest do
   end
 
   for {scope_name, mission?} <- [organization: false, mission: true] do
-    test "Management.Settings lists exactly the golden's settings sections (#{scope_name})", c do
+    test "Workspace.Settings lists exactly the golden's settings sections (#{scope_name})", c do
       mission_id = if unquote(mission?), do: c.mission_id
 
       assert {:ok, %{sections: sections}} =

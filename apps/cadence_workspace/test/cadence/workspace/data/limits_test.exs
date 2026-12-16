@@ -180,7 +180,7 @@ defmodule Cadence.Telemetry.LimitsTest do
     refute_receive {:"$gen_cast", {:cadence_fact, {:cadence, :limits, :facts}, _fact}}
 
     # The ground projections the batch evaluation wrote (the runtime's alarm states are read through
-    # `Reads.AlarmEvents`, #451 T3e).
+    # `Telemetry.AlarmEvents`, #451 T3e).
     point = "DERIVED.counter_double"
 
     event_history = Store.list_events("mission-alpha", point_id: point, order: :desc)

@@ -30,7 +30,7 @@ From a full read of the pipeline (2026-11-09):
 | Today | Consequence |
 | --- | --- |
 | `CommandRequest` states `draft · validated · approval_pending · approved · rejected · queued · released · canceled`; insert as `validated` or `approval_pending` (`RequestValidation.request_lifecycle_state`) | Members reuse these states. Group policy must be able to **force** `approval_pending` (fleet reach). |
-| (Before #708) Approval was per request (`RequestStore.decide_request`: expected-review digest, human actor, no self-approval) and did **not** enqueue; enqueue was a separate step (`Control.Commanding.enqueue/3` with an `ApprovedCommand` guard). Both are gone: only a group is decided | Group approval decides all members in one transaction, then enqueues them in stack order. Members can't be decided one by one. |
+| (Before #708) Approval was per request (`RequestStore.decide_request`: expected-review digest, human actor, no self-approval) and did **not** enqueue; enqueue was a separate step (`Commanding.Queue.enqueue/3` with an `ApprovedCommand` guard). Both are gone: only a group is decided | Group approval decides all members in one transaction, then enqueues them in stack order. Members can't be decided one by one. |
 | Queue lanes are **per target** (`queue_lane_key = source_endpoint_ref`), ordered `priority, queue_sequence`; one `release_pending` entry holds its lane | A target's K members share its lane, so the stack runs **in order at that target's contact**, back-to-back. |
 | Release fires on contact facts / lane kicks; release re-validates the **exact revision** (`resolve_basis`) | A revision change after submit makes a member un-releasable. Today that entry **sits at the head of its lane forever** (no failure, no sweep). Abort/cancel fixes that by hand; the Uplink read flags it. |
 | `canceled` is only set by release-resolution `not_sent`; **no operator cancel** exists; expired entries stay `pending` | M20 adds an operator cancel for not-yet-started members. |
@@ -169,7 +169,7 @@ Plan impact and umbra margin are **omitted** (no plan coupling yet; #4). The res
 - `GET /command-groups/:id` → group (every input Compose needs to clone it) + `events` + `targets`:
   `[{spacecraft_id, name, scid, stage, members: [{position, request_id, stage, end_reason,
   caused_by, verify_by}], last_event_at, blocked: {reason} | null}]`. A member's `stage` comes from
-  the existing `Reads.Commands` status and verification state. `verify_by` is the verifier window
+  the existing `Commanding.Commands` status and verification state. `verify_by` is the verifier window
   end, for "verifier window open".
 - **Progress** (Uplink h1 and pipeline): counts per derived stage per target:
   `queued_for_contact` (pending entry) → `radiating` (release_pending) → `executed` (released,

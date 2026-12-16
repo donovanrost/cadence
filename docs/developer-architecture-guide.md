@@ -33,13 +33,16 @@ updated in the same change.
 
 ## 1. System Shape
 
-Cadence is a multi-tenant platform with three authority planes, a platform
-underneath them, and a read edge on top. The authority model is defined by
-[ADR-015](./decisions/015-management-control-data-plane-architecture.md); how the
-code is laid out is [ADR-025](./decisions/025-three-planes-platform-and-libraries.md);
+Cadence is a multi-tenant platform organised by **product area**, with a Platform underneath the
+areas. The authority model (authoring never reaches live execution directly; orchestration builds exact
+specs and pushes them; the runtime runs only from what it was handed) is defined by
+[ADR-015](./decisions/015-management-control-data-plane-architecture.md) and kept as the *roles* inside
+each area. How the code is laid out is [ADR-026](./decisions/026-product-areas.md), which amends
+[ADR-025](./decisions/025-three-planes-platform-and-libraries.md) (planes became roles inside areas);
 the dependency rules are in the
-[layer and context dependency policy](./architecture/context-dependency-policy.md); the end
-state is the [plane target architecture](./architecture/management-control-data-plane-target.md).
+[area and context dependency policy](./architecture/context-dependency-policy.md). The decisions taken
+while building the areas are in `docs/architecture/area-split-decisions.md`, and the earlier layer
+history in [plane-split-decisions](./architecture/plane-split-decisions.md).
 
 At the Workspace project level:
 
@@ -47,8 +50,8 @@ At the Workspace project level:
   the domain: `cadence_mission_runtime`, `cadence_attention`, `cadence_models`, `cadence_fleet`,
   `cadence_data_connections`, `cadence_ground_network`, `cadence_contacts`, `cadence_contact_planning`,
   `cadence_telemetry`, `cadence_commanding` and `cadence_workspace` (ADR-026). Each is its own OTP
-  application with its own tests and config; inside an area the plane is the role of a feature
-  (authoring, orchestration, runtime, read).
+  application with its own tests, config, Postgres schema and README; inside an area the plane is the
+  role of a feature (authoring, orchestration, runtime, read), declared in the area map.
 - `apps/cadence` is the composition root: `Cadence.Application`, `Cadence.RootComposition`,
   `Cadence.ExtensionCatalog`, the smoke checks, the Mix tasks that need the whole system, and the
   integration tests that wire several areas together.
@@ -93,13 +96,23 @@ The most important architectural rules:
 
 1. **Mission meaning is governed by mission-scoped configuration, not by transport artifacts
    alone.**
-2. **The namespace is the classification.** Read a module's authority from its name.
-3. **Dependencies run one way** (see the table in section 1.1). Management and Data never reach
-   each other; Control translates between them.
-4. **Data runs from what control hands it:** an exact spec, an identified push, or a leased push
-   (ADR-025 section 6). It never reads management configuration.
+2. **The namespace is the classification.** A module's area is its name (`Cadence.<Area>.<Feature>`);
+   its role is in the area map.
+3. **Dependencies run one way** (the table in section 1.1). An upstream area never names a downstream
+   one: it defines a behaviour and the downstream area is registered at composition.
+4. **Runtime runs from what orchestration hands it:** an exact spec, an identified push, or a leased
+   push (ADR-025 section 6). It never reads authored configuration. Runtime plug-ins
+   (`Cadence.<Area>.<Feature>.Runtime.*`) may use only the Mission runtime, Platform, packages and
+   `Contracts`.
+5. **Screen queries live in the area that owns the screen** and may join any of that area's tables in
+   one statement. The only cross-schema read is the fleet directory (spacecraft and source endpoint
+   identity, views in Fleet's schema).
 
 ### 1.1 Direction
+
+This is ADR-026 section 2 with the two amendments the code forced (DEC-X0-2): Commanding may depend on
+Telemetry (command verifiers read telemetry points) and Contacts on Data connections (settlement reads
+the source watermark). Both are acyclic.
 
 | From | May depend on |
 | --- | --- |
@@ -115,15 +128,17 @@ The most important architectural rules:
 | `mission_runtime`, `models`, `attention` | Platform, libraries |
 | Platform | libraries |
 
-`.workspace.exs` is the source of this matrix.
+`.workspace.exs` and each app's `mix.exs` are the source of this matrix.
 
 Mix enforces the direction: an area app does not depend on an app above it or on the root, so a
 wrong-way reference fails `mix compile --warnings-as-errors`, and `mix workspace.check` refuses the
 dependency in `mix.exs`. `mix cadence.architecture.check` enforces what Mix cannot see (the surface,
-schema ownership, raw SQL tables, schema prefixes, config inversion, Reads writing nothing,
-Contracts purity, library purity); `scripts/gate backend` runs it.
+schema ownership, raw SQL tables and cross-schema reads, schema prefixes, config inversion, roles inside
+an area, area cycles, Contracts purity, library purity); `scripts/gate backend` runs it. The area map,
+`apps/cadence_platform/priv/architecture/area_map.exs`, lists every feature's `{area, role}`; a new
+feature needs its entry in the same commit.
 
-### 1.1a Running a layer's tests
+### 1.1a Running an area's tests
 
 Run an app's tests from its own directory: `cd apps/cadence_platform && mix test`, likewise
 each area app, and `apps/cadence` for the
@@ -159,22 +174,33 @@ files start its supervisors by hand with the application down and assert no high
 
 ### 1.2 Where a new thing goes
 
-- **A decision about what is allowed or wanted** (validation, approval, policy, authoring):
-  Management. It hands the result down as a `Contracts.*` value.
-- **A decision about what happens now or next** (execute, schedule, retry, reconcile, qualify):
-  Control. Control also builds the specs, pushes and leases data runs from.
-- **Live execution** (sockets, ordered ingress, decoding, encoding, current values, limits,
-  delivery adapters): Data. If data needs a value that management owns, control passes it in.
-- **A screen, list, status or timeline**: a `Cadence.Reads` query. If it needs several features'
-  tables, it is one Reads statement that joins them. Do not merge several owners' results in
-  Elixir to appease a dependency rule.
-- **Tenancy, identity, a bus, jobs, secrets, observability**: Platform.
-- **Pure flight code several layers need** (evaluation, definitions, vocabulary): a package.
-- **A feature that spans authorities** gets one feature name per layer, for example
-  `Management.Commanding`, `Control.Commanding`, `Data.Commanding`. Do not add a delegate facade
-  or compatibility alias to bridge them.
-- **A new button next to a read** calls the owning plane's application service; it does not
-  update a projection row.
+1. **Pick the area** by the product concern, using the table above (and the area's `README.md`). One
+   change works inside one area unless it is a seam between areas.
+2. **Pick the role** inside it:
+   - a decision about what is allowed or wanted (validation, approval, policy, authoring): `authoring`;
+     it hands the result down as a `Contracts.*` value;
+   - a decision about what happens now or next (execute, schedule, retry, reconcile, qualify):
+     `orchestration`; it also builds the specs, pushes and leases the runtime runs from;
+   - live execution (sockets, ordered ingress, decoding, encoding, current values, limits, delivery
+     adapters): `runtime`, as a plug-in under `Cadence.<Area>.<Feature>.Runtime.*` that the Mission
+     runtime loads from the registered `:runtime_plugins` list. If runtime needs a value authoring
+     owns, orchestration passes it in;
+   - a screen, list, status or timeline: `read`, in the area that owns the screen. If it needs several
+     of that area's tables, it is one statement that joins them. Do not merge several owners' results
+     in Elixir to appease a dependency rule.
+3. **Cross-area needs** go through the owner's top module or `Contracts.*`. Spacecraft identity comes from
+   the fleet directory views (a join) or `Fleet.Contracts` refs. A screen that spans areas is composed
+   in Workspace through registered contributions (dashboard observable kinds, organization-audit
+   sources, settings sections, attention sources), not by reading another area's tables.
+4. **Upstream needs downstream behaviour:** define a behaviour in the upstream feature's `Contracts`,
+   have the downstream area implement it, and register it under `config :cadence_<upstream>, :<key>` in the
+   root's composition block (activation participants, booking-outcome listeners, pass contributions,
+   attention sources are examples).
+5. **Tenancy, identity, a bus, jobs, secrets, observability**: Platform. **Pure flight code several areas
+   need** (evaluation, definitions, vocabulary): a package.
+6. **A feature has one name, in its area.** Do not add a delegate facade or compatibility alias.
+7. **A new button next to a read** calls the owning feature's application service; it does not update a
+   projection row.
 
 ## 2. Runtime Scopes
 
@@ -188,7 +214,7 @@ The scopes matter because they determine where code and state belong.
 ### Organization
 
 - Tenant boundary
-- Owns missions, identities, and management-plane records
+- Owns missions, identities, and authored records
 - Not a hot runtime scope
 
 ### Mission
@@ -221,13 +247,13 @@ The provider model is defined by
 Provider integration spans three deliberately separate responsibilities:
 
 - provider account, credential, grant, and mission-provider administration is
-  management-plane work;
+  Ground network authoring work;
 - provider capabilities, inventory, opportunities, reservations, and recovery
-  use the control-plane `Cadence.GroundNetwork.Providers.Client` boundary (its canonical types
+  use the orchestration-role `Cadence.GroundNetwork.Providers.Client` boundary (its canonical types
   are under `Cadence.GroundNetwork.Providers`); and
-- live data delivery uses path-local data-plane provider adapters.
+- live data delivery uses path-local provider adapters in the Mission runtime.
 
-Data-plane provider adapters own:
+Runtime provider adapters own:
 
 - external socket or session lifecycle
 - connect/listen/accept logic
@@ -235,7 +261,7 @@ Data-plane provider adapters own:
 - provider-local metadata
 - transport-local status and error reporting
 
-Data-plane provider adapters do **not** own:
+Runtime provider adapters do **not** own:
 
 - mission semantic interpretation
 - selector matching
@@ -243,7 +269,7 @@ Data-plane provider adapters do **not** own:
 - command approval or release policy
 - durable persistence strategy
 
-The current TCP data-plane provider implementation is
+The current TCP provider implementation is
 `Cadence.MissionRuntime.ProviderAdapters.TCPSocket`.
 
 When adding a new provider data adapter, the correct question is:
@@ -332,7 +358,7 @@ Cadence now uses multiple storage tiers.
 | Packet and frame records | `Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem` | Async projector | Archive-oriented, not default OLTP rows |
 | Protocol anomalies | Postgres | Async projector | Low-rate operational facts worth querying live |
 | Numerical ingress/runtime metrics | OpenTelemetry metrics backend | No | Histograms, counters, and gauges; never one operational-event row per observation |
-| Management/control records | Postgres | N/A | Missions, governed configuration, approvals, activations, reservations, queues, and lifecycle state |
+| Authoring and orchestration records | Postgres | N/A | Missions, governed configuration, approvals, activations, reservations, queues, and lifecycle state |
 
 ### 5.1 Current value store
 
@@ -541,61 +567,66 @@ developer tooling, not simulator lifecycle configuration.
 
 ### 8.5 Provider integration boundary
 
-The simulator implements a provider-style HTTP control plane. Cadence discovers
+The simulator implements a provider-style HTTP control API. Cadence discovers
 opportunities and reserves contacts through the provider client configured on
 the mission's `ProviderProfile`. Telemetry then arrives through the same
 contact-time TCP ingress used by other providers.
 
 The simulator may use authenticated runtime lookup to discover an already
-realized contact's data-plane endpoint. It must not create or administer
+realized contact's runtime endpoint. It must not create or administer
 Cadence mission resources.
 
 ## 9. Where Code Lives
 
-When adding new code, these are the first places to look. Paths are under the layer app's `lib/cadence`
-(`apps/cadence_<layer>/lib/cadence/<layer>/<feature>`) unless they start with `apps/` or `packages/`.
+When adding new code, these are the first places to look. Paths are under the area app's `lib/cadence`
+(`apps/cadence_<area>/lib/cadence/<area>/<feature>`) unless they start with `apps/` or `packages/`. Every
+area app's `README.md` lists its features by role, its contracts and what it registers.
 
-### By layer
+### By area
 
-- `management/<feature>`: authoring and approval (`contracts/` holds the handoff values).
-- `control/<feature>`: execution, scheduling, reconciliation, spec building;
-  `control/supervisor.ex` is Control's root.
-- `data/<feature>`: live execution; `data/runtime` is mission runtime supervision (workers under
-  `Cadence.MissionRuntime.Engine`), `data/provider_adapters` the path-local delivery adapters.
-- `platform/<feature>`: tenancy, identity and infrastructure (`platform/persistence`, `platform/repo`,
-  `platform/event_bus`, `platform/operational_events`).
-- `reads/<feature>`: queries and projections; `reads/dashboards` is the dashboard engine.
+- `apps/cadence_platform`: tenancy, identity and infrastructure (`platform/persistence`, `platform/repo`,
+  `platform/event_bus`, `platform/operational_events`, `platform/segment_archive`) and the architecture
+  checker (`platform/architecture`, the area map in `priv/architecture/area_map.exs`).
+- `apps/cadence_mission_runtime`: the live-execution engine (`mission_runtime/engine`, workers under
+  `Cadence.MissionRuntime.Engine`), `ingress`, `ingress_journal`, `ingress_archive`, `protocol`,
+  `provider_adapters` (the path-local delivery adapters), `replay`, `capabilities`.
+- `apps/cadence_attention`: the issue contract (`attention/issues`).
+- `apps/cadence_models`, `cadence_fleet`, `cadence_data_connections`, `cadence_ground_network`,
+  `cadence_contacts`, `cadence_contact_planning`, `cadence_telemetry`, `cadence_commanding`,
+  `cadence_workspace`: one product area each. A feature folder holds its authoring, orchestration, read
+  and (under `runtime/`) plug-in code, with `contracts/` for what other areas may name.
 - `apps/cadence/lib/cadence`: `application.ex`, `root_composition.ex`, `extension_catalog.ex`,
-  `smoke/` (composition) and `apps/cadence/lib/mix/tasks` (the root's Mix tasks).
+  `smoke/` (composition) and `apps/cadence/lib/mix/tasks` (the root's Mix tasks);
+  `apps/cadence/config/config.exs` holds the composition block (the registered lists).
 
 ### Runtime and supervision
 
 - Each area app that runs processes starts its own tree (`Cadence.Platform.Supervisor`,
   `Cadence.MissionRuntime.Supervisor`, `Cadence.Fleet.Supervisor`, `Cadence.Contacts.Supervisor`,
-  `Cadence.Commanding.Supervisor`, `Cadence.Workspace.Supervisor`, ...), in OTP dependency order. `apps/cadence`'s `application.ex` then starts the job supervisor,
-  the post-start steps and the drain hook.
-- `data/runtime` for mission, contact and path workers.
+  `Cadence.Commanding.Supervisor`, `Cadence.Workspace.Supervisor`, ...), in OTP dependency order.
+  `apps/cadence`'s `application.ex` then starts the job supervisor, the post-start steps and the
+  drain hook.
+- `mission_runtime/engine` for mission, contact and path workers; Fleet owns the per-mission process
+  tree (`fleet/mission_control`).
 
 ### Provider adapters
 
-- `data/provider_adapters`: path-local delivery adapters (data).
-- `control/providers/clients` and `control/providers`: provider clients and their canonical
-  types (control).
-- `management/providers`, `management/provider_accounts`, `management/provider_credentials`:
-  provider administration.
+- `cadence_mission_runtime/.../provider_adapters`: path-local delivery adapters (runtime).
+- `cadence_ground_network/.../provider_clients` and `providers`: provider clients and their
+  canonical types (orchestration).
+- `cadence_ground_network/.../provider_accounts`, `provider_credentials`, `provider_grants`:
+  provider administration (authoring).
 
 ### Persistence and archive boundaries
 
-- `platform/persistence` and `platform/repo`
-- `data/ingress_archive`
-- `data/protocol/record_archive*`
-- `data/telemetry/current_value_store*`
-- `data/telemetry/history_store*`
-- `platform/segment_archive`
+- `cadence_platform`: `platform/persistence`, `platform/repo`, `platform/segment_archive`
+- `cadence_mission_runtime`: `mission_runtime/ingress_archive`, `mission_runtime/protocol/record_archive*`
+- `cadence_telemetry`: `telemetry/storage/current_value_store*`, `telemetry/point_history*`
 
 ### Web/API boundary
 
-- `apps/cadence_web/lib/cadence_web`
+- `apps/cadence_web/lib/cadence_web` (console controllers are grouped by area under
+  `console/<area>/`)
 
 ### Libraries
 
@@ -620,7 +651,7 @@ Use this rough rule:
 This guide is intended to be the first document a developer reads after the
 README. Keep it current enough that new contributors can answer:
 
-- how the system is layered, and which layer a new module belongs to
+- how the system is divided into areas, and which area and role a new module belongs to
 - where hot-path code belongs
 - how data should be stored
 - how to run and profile the system locally
