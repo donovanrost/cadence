@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Attention.Contracts.Issue do
+defmodule Cadence.Attention.Issues.Contracts.Issue do
   @moduledoc """
   One thing that needs an operator, as a source reports it, already grouped by cause.
 
@@ -18,6 +18,8 @@ defmodule Cadence.Platform.Attention.Contracts.Issue do
     * `pass_refs`: the reservation and scheduled contact a pass row finds it by.
     * `actions`: the actions the source supports for it.
   """
+
+  alias Cadence.Attention.Issues.Contracts.Action
 
   @enforce_keys [:source, :key, :id, :kind, :priority, :state]
   defstruct source: nil,
@@ -54,7 +56,7 @@ defmodule Cadence.Platform.Attention.Contracts.Issue do
           count: non_neg_integer(),
           spacecraft_ids: [String.t()],
           pass_refs: %{reservation_id: binary() | nil, scheduled_contact_id: binary() | nil},
-          actions: [Cadence.Platform.Attention.Contracts.Action.name()],
+          actions: [Action.name()],
           fields: map()
         }
 end

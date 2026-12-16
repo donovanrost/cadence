@@ -15,14 +15,14 @@ defmodule Cadence.Reads.ProviderChangeAttention do
   as `expired_undecided` (#133).
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
   import Ecto.Query
 
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.Bookings
   alias Cadence.Control.Bookings.Store.{ProviderReservationChangeRow, ProviderReservationRow}
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Reads.AttentionIssue

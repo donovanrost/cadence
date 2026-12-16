@@ -14,11 +14,11 @@ defmodule Cadence.Reads.Commands.QueueSource do
   `command_groups` for an approval. `meta/1` carries the `failure_lookback_s` used.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Control.Commanding
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Platform.Attention.Contracts.{Issue, Query}
   alias Cadence.Reads.{CommandGroups, Commands}
 
   @source "command_queue"
@@ -60,7 +60,7 @@ defmodule Cadence.Reads.Commands.QueueSource do
   def failure_lookback_s,
     do:
       Application.get_env(
-        :cadence_reads,
+        :cadence_attention,
         :action_queue_failure_lookback_s,
         @default_failure_lookback_s
       )

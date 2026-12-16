@@ -596,3 +596,16 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   runtime internals, and own tables plus the directory views for the read role.
 - DEC-E1-2: views read directly where the Mix direction forbids calling Fleet. This is sanctioned
   (ADR-026 §4).
+
+## DEC-E2-1: the generic issue builder is the Attention top module's `build/4` and `assemble/5`
+- Context: A1 wants a generic builder so the four non-contacts sources stop naming `Reads.AttentionIssue`. The surface rule seals every area module but the top module and `Contracts.*`, so a callable `Attention.Issues.Builder` would be a new edge for every source.
+- Choice: `Cadence.Attention.Issues.build/4` (generic path: P2 caution unless the source exports `rank/2`, no due time, wire object without station, pass or pass contribution) and `assemble/5` (the issue struct around an object the source built); `Issues.item_id/1` is the one definition of `attention:<source>:<id>`. `Issues.Builder` is internal. The contacts `AttentionIssue.issue/4` now calls `assemble/5` (no duplicated assembly) and stays contacts-mapped, with `AttentionObject`.
+- Consequence: the four sources (`ActivationApply`, `WithdrawnApproval`, `ProviderEphemeris`, `RelayRefusal`) depend on Attention only: the 4 cross-area edges are 0.
+
+## DEC-E2-2: the four sources' wire object changes in two ways
+- `uplink: nil` (added to every attention object by the pass contribution) is absent for them: the console reader has `uplink` optional, and "no pass fields" is A1. Provider names for `provider_ephemeris` come from the source itself (one read of the mission's providers, memoized, none without items); the object no longer carries a spacecraft-name lookup these sources never used, so a load with only these items asks the directory one time less.
+- Each source declares its own wire keys with the new optional `Source.wire_keys/0` (removed from `AttentionObject.SourceKeys`).
+
+## DEC-E2-3: `:attention_sources`, `:attention_actors`, `:attention_directory`, `:action_queue_failure_lookback_s` are `:cadence_attention`
+- The first three are set in the root composition block (outside test config, pinned by `root_config_environments_test`, which gained `attention_directory`; BUG-X0-1) and repeated in `cadence_reads`' test config. The lookback is unset in config (readers keep their default). The area has no `mod`, no config of its own beyond these, and `config/test.exs` is empty.
+- `config/test_partition.exs` skips the Mission runtime journal path for `cadence_attention` (the app does not depend on it).

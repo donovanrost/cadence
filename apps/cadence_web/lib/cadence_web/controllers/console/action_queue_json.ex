@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.ActionQueueJSON do
   }
 
   @doc """
-  The queue from `Cadence.Platform.Attention.load/3` (with `members: true`) and its `resolved`
+  The queue from `Cadence.Attention.Issues.load/3` (with `members: true`) and its `resolved`
   entries, named. Each issue's own wire keys are its `fields`; keys it has none of are `nil` / `[]`.
   """
   @spec queue(map(), [map()]) :: map()

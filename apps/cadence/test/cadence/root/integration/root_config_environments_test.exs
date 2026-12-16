@@ -29,6 +29,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.Control.Schedule.MissionProcess
      ]},
     {{:cadence_control, :questdb_schema}, Cadence.Control.TelemetryProbes.QuestDBSchema},
+    {{:cadence_attention, :attention_directory}, Cadence.Reads.FleetStatus.Members},
     {{:cadence_control, :switch_guard}, Cadence.Control.PlatformBindings},
     {{:cadence_mission_runtime, :uplink_session_policy},
      Cadence.Control.UplinkQualification.Session},
@@ -67,8 +68,8 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
       config = read(unquote(env))
 
       assert [_ | _] = get_in(config, [:cadence_management, :activation_participants])
-      assert [_ | _] = get_in(config, [:cadence_platform, :attention_actors])
-      assert [_ | _] = get_in(config, [:cadence_platform, :attention_sources])
+      assert [_ | _] = get_in(config, [:cadence_attention, :attention_actors])
+      assert [_ | _] = get_in(config, [:cadence_attention, :attention_sources])
       assert [_ | _] = get_in(config, [:cadence_platform, :operational_event_vocabularies])
       assert get_in(config, [:cadence_platform, :extension_ports]) == Cadence.ExtensionCatalog
     end

@@ -1,10 +1,10 @@
 defmodule Cadence.Reads.ProviderArchiveAttention do
   @moduledoc "One attention item per provider until the last abandoned booking's window ends."
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.Bookings
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Reads.AttentionIssue
 
   @impl true

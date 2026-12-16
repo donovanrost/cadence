@@ -13,10 +13,10 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservationsTest do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
 
+  alias Cadence.Attention.Issues
   alias Cadence.Control.MissionProviders
   alias Cadence.Control.Providers.Scheduling
   alias Cadence.Management.{ProviderAudit, Providers}
-  alias Cadence.Platform.Attention
   alias Cadence.Reads.ProviderArchiveAttention
   alias Cadence.TestSupport.FakeProviderClient
   alias Ecto.Adapters.SQL.Sandbox
@@ -170,7 +170,7 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservationsTest do
     assert audit.actor_document["id"] == c.scope.user.user_id
     assert Enum.sort(audit.decision_document["reservation_ids"]) == Enum.sort(ids)
 
-    assert {:ok, %{issues: issues}} = Attention.load(c.scope, c.mission_id)
+    assert {:ok, %{issues: issues}} = Issues.load(c.scope, c.mission_id)
     assert [finding] = for(%{source: "provider_archive"} = issue <- issues, do: issue.fields.item)
     assert finding.title == "Bookings left with archived provider #{c.provider.display_name}"
     assert finding.reservation_count == 2
@@ -269,7 +269,7 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservationsTest do
 
   defp archive_attention(c, now) do
     {:ok, %{issues: issues, resolved: resolved}} =
-      Attention.load(c.scope, c.mission_id, now: now)
+      Issues.load(c.scope, c.mission_id, now: now)
 
     from_archive? = &(&1.source == "provider_archive")
     items = for issue <- issues, from_archive?.(issue), do: issue.fields.item

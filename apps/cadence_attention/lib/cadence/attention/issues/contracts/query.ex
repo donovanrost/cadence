@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Attention.Contracts.Query do
+defmodule Cadence.Attention.Issues.Contracts.Query do
   @moduledoc """
   What a source answers about: one mission, as one viewer, at one instant. Built once per load, so
   every source ranks against the same `now`.

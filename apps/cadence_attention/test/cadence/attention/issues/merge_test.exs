@@ -1,8 +1,8 @@
-defmodule Cadence.Platform.Attention.MergeTest do
+defmodule Cadence.Attention.Issues.MergeTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Platform.Attention.Contracts.Issue
-  alias Cadence.Platform.Attention.Merge
+  alias Cadence.Attention.Issues.Contracts.Issue
+  alias Cadence.Attention.Issues.Merge
 
   @now ~U[2026-12-15 12:00:00Z]
 

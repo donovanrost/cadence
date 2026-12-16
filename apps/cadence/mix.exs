@@ -43,6 +43,7 @@ defmodule Cadence.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
+      {:cadence_attention, path: "../cadence_attention", env: Mix.env()},
       {:cadence_boundary, path: "../../packages/cadence_boundary"},
       {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
       {:cadence_contributions, path: "../../packages/cadence_contributions"},

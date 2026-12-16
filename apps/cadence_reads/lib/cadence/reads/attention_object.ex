@@ -6,14 +6,14 @@ defmodule Cadence.Reads.AttentionObject do
   `resolved` entries come from `resolved/2`.
 
   Station and provider names come from `lookups/2`, memoized per load; spacecraft names from the
-  registered attention directory (`Cadence.Platform.Attention.names/3`).
+  registered attention directory (`Cadence.Attention.Issues.names/3`).
   """
 
+  alias Cadence.Attention.Issues
+  alias Cadence.Attention.Issues.Contracts.Resolution
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Attention
-  alias Cadence.Platform.Attention.Contracts.Resolution
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AttentionObject.SourceKeys
   alias Cadence.Reads.ContactStartAttention.StartFields
@@ -40,7 +40,7 @@ defmodule Cadence.Reads.AttentionObject do
   @spec lookups(binary(), binary(), [map()]) :: map()
   def lookups(org, mission_id, items) do
     ids = items |> Enum.flat_map(&spacecraft_ids/1) |> Enum.uniq()
-    org |> lookups(mission_id) |> Map.put(:spacecraft, Attention.names(org, mission_id, ids))
+    org |> lookups(mission_id) |> Map.put(:spacecraft, Issues.names(org, mission_id, ids))
   end
 
   @doc "Station and provider name lookups for `object/2`."
@@ -63,10 +63,6 @@ defmodule Cadence.Reads.AttentionObject do
 
     names
   end
-
-  @doc "The queue id of an attention item: `attention:<source>:<id>`."
-  @spec item_id(map()) :: binary()
-  def item_id(%{source: source, id: id}), do: "attention:#{source}:#{id}"
 
   @doc """
   The wire `attention` object of one item from the attention read (the queue row's
@@ -163,7 +159,7 @@ defmodule Cadence.Reads.AttentionObject do
     by = actor_map(entry.resolved_by)
 
     %{
-      id: item_id(entry),
+      id: Issues.item_id(entry),
       resolved_by: %{
         kind: by["kind"],
         id: by["id"],

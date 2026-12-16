@@ -8,8 +8,8 @@ defmodule CadenceWeb.Console.ProviderChangeController do
 
   use CadenceWeb, :controller
 
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.Bookings
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.ProviderChangeAttention

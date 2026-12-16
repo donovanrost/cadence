@@ -44,6 +44,7 @@ defmodule CadenceControl.MixProject do
   # Platform, Management, Data and the libraries only: nothing from a layer above (ADR-025 section 2).
   defp deps do
     [
+      {:cadence_attention, path: "../cadence_attention", env: Mix.env()},
       {:cadence_boundary, path: "../../packages/cadence_boundary"},
       {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.

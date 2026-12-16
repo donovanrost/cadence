@@ -5,7 +5,7 @@ defmodule Cadence.Control.Execution.RuntimeAttentionActions do
   retrying or discarding quarantined archive entries (`archive_quarantine`) and retrying or closing
   a job whose outcome is unknown (`job_outcome_unknown`).
 
-  An `Cadence.Platform.Attention.Contracts.Actor`. Each action writes through the owning feature
+  An `Cadence.Attention.Issues.Contracts.Actor`. Each action writes through the owning feature
   (`Cadence.MissionRuntime.Ingress`, `Cadence.MissionRuntime.Protocol`, `Cadence.Platform.Jobs`), publishes
   `:attention_changed` and answers with what the source needs to word its item. Retry or discard is
   the answer for quarantined entries and jobs, so acknowledging those is
@@ -13,11 +13,11 @@ defmodule Cadence.Control.Execution.RuntimeAttentionActions do
   (`{:forbidden, :lost}` without a signed-in user).
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Actor
+  @behaviour Cadence.Attention.Issues.Contracts.Actor
 
+  alias Cadence.Attention.Issues.Contracts.Issue
   alias Cadence.MissionRuntime.Ingress
   alias Cadence.MissionRuntime.Protocol
-  alias Cadence.Platform.Attention.Contracts.Issue
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.ScopedReadUpdates

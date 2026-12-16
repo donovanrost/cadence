@@ -2,12 +2,20 @@ defmodule Cadence.Reads.AttentionOverlapTest do
   @moduledoc "One row for one cause: an open activation_apply issue hides the not-applied runtime."
   use ExUnit.Case, async: true
 
-  alias Cadence.Platform.Attention.Merge
+  alias Cadence.Attention.Issues
+  alias Cadence.Attention.Issues.Contracts.Query
+  alias Cadence.Attention.Issues.Merge
   alias Cadence.Reads.{ActivationApplyAttention, AttentionIssue, MissionRuntimeAttention}
   alias Cadence.Reads.PassReleaseAttention
 
   @now ~U[2026-11-09 18:00:00Z]
   defp names, do: %{spacecraft: %{}, station: &%{ref: &1}, providers: %{}}
+
+  defp issue(ActivationApplyAttention = module, item) do
+    base = %{state: "open", raised_at: @now}
+    query = %Query{scope: nil, organization_id: "org", mission_id: "mission", now: @now}
+    hd(Issues.build(module, [Map.merge(base, item)], query))
+  end
 
   defp issue(module, item) do
     base = %{state: "open", raised_at: @now}

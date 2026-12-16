@@ -1,20 +1,20 @@
-defmodule Cadence.Platform.Attention.Registry do
+defmodule Cadence.Attention.Issues.Registry do
   @moduledoc """
   The registered attention sources, actors and directory, read from the composition's config
-  (`:attention_sources`, `:attention_actors`, `:attention_directory` under `:cadence_platform`).
+  (`:attention_sources`, `:attention_actors`, `:attention_directory` under `:cadence_attention`).
   """
 
   @doc "Every registered source module, in registration order."
   @spec sources() :: [module()]
-  def sources, do: Application.get_env(:cadence_platform, :attention_sources, [])
+  def sources, do: Application.get_env(:cadence_attention, :attention_sources, [])
 
   @doc "Every registered actor module."
   @spec actors() :: [module()]
-  def actors, do: Application.get_env(:cadence_platform, :attention_actors, [])
+  def actors, do: Application.get_env(:cadence_attention, :attention_actors, [])
 
   @doc "The registered spacecraft directory, or nil."
   @spec directory() :: module() | nil
-  def directory, do: Application.get_env(:cadence_platform, :attention_directory)
+  def directory, do: Application.get_env(:cadence_attention, :attention_directory)
 
   @doc "The source module registered under `name`."
   @spec source(String.t()) :: {:ok, module()} | :error

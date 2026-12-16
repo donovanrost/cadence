@@ -2,10 +2,10 @@ defmodule Cadence.Control.CommandGroups.AttentionActions do
   @moduledoc """
   The operator action behind the `expired_group` attention source (ux U75): marking an expired
   command group as seen (`Cadence.Control.CommandGroups.acknowledge_expired/3`). An
-  `Cadence.Platform.Attention.Contracts.Actor`; the outcome is `%{event, actor, at}`.
+  `Cadence.Attention.Issues.Contracts.Actor`; the outcome is `%{event, actor, at}`.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Actor
+  @behaviour Cadence.Attention.Issues.Contracts.Actor
 
   alias Cadence.Control.CommandGroups
 

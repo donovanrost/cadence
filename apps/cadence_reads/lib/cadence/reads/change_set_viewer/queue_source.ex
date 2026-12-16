@@ -7,10 +7,10 @@ defmodule Cadence.Reads.ChangeSetViewer.QueueSource do
   than 24 h ago. A set whose changes were all withdrawn has nothing staged and raises nothing.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Management.Configuration
-  alias Cadence.Platform.Attention.Contracts.{Issue, Query}
 
   @source "change_set_staging"
   @stale_after_s 24 * 3_600

@@ -2,11 +2,11 @@ defmodule CadenceWeb.Console.AttentionAPITest do
   @moduledoc "U32: one pass by id with its attention item, and acknowledge / resolve."
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Attention.Issues
   alias Cadence.Control.Bookings.BookingResolutions.Row
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine
-  alias Cadence.Platform.Attention
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias CadenceWeb.TestFixtures
@@ -103,13 +103,13 @@ defmodule CadenceWeb.Console.AttentionAPITest do
     id = c.reservation.provider_reservation_id
     pass = %{id: id, scheduled_contact_id: c.reservation.scheduled_contact_id}
 
-    assert {:ok, %{issues: issues}} = Attention.load(c.admin_scope, c.mission_id)
+    assert {:ok, %{issues: issues}} = Issues.load(c.admin_scope, c.mission_id)
     expected = Enum.filter(issues, &(&1.pass_refs.reservation_id == id))
 
     assert Enum.map(expected, & &1.source) ==
              ~w(pass_resolution contact_settlement archive_quarantine)
 
-    assert {:ok, ^expected} = Attention.for_passes(c.admin_scope, c.mission_id, [pass])
+    assert {:ok, ^expected} = Issues.for_passes(c.admin_scope, c.mission_id, [pass])
 
     assert %{"data" => %{"attentions" => attentions}} =
              c |> conn() |> get(c.base <> "/passes/#{id}") |> json_response(200)

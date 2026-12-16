@@ -5,10 +5,10 @@ defmodule Cadence.Reads.UplinkBlockedAttention do
   it resolves when the uplink recovers or the pass ends (`resolved_by` kind `system`).
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.UplinkReadiness
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.CommandGroups.Waiting
   alias Cadence.Reads.GroupPasses

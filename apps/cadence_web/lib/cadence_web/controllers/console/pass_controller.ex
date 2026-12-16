@@ -6,12 +6,12 @@ defmodule CadenceWeb.Console.PassController do
 
   use CadenceWeb, :controller
 
+  alias Cadence.Attention.Issues
   alias Cadence.Control.Bookings
   alias Cadence.Control.ContactPlanning
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Attention
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Policy
 
@@ -79,7 +79,7 @@ defmodule CadenceWeb.Console.PassController do
 
   defp decorate(conn, result) do
     items =
-      case Attention.for_passes(conn.assigns.current_scope, mission_id(conn), result.passes) do
+      case Issues.for_passes(conn.assigns.current_scope, mission_id(conn), result.passes) do
         {:ok, items} -> items
         _forbidden -> []
       end

@@ -1,14 +1,14 @@
 # planes:home root
-defmodule Cadence.Platform.AttentionRegistryTest do
+defmodule Cadence.Attention.RegistryCompositionTest do
   @moduledoc """
   The composition of the attention registry: every module that implements an attention behaviour is
-  listed under `config :cadence_platform, :attention_sources` / `:attention_actors`, the source names are
+  listed under `config :cadence_attention, :attention_sources` / `:attention_actors`, the source names are
   unique, every source that declares actions has an actor, and every actor serves registered sources.
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Platform.Attention.Contracts.{Actor, Directory, Source}
-  alias Cadence.Platform.Attention.Registry
+  alias Cadence.Attention.Issues.Contracts.{Actor, Directory, Source}
+  alias Cadence.Attention.Issues.Registry
 
   defp implementations(behaviour) do
     [:cadence_management, :cadence_data, :cadence_control, :cadence_reads, :cadence]

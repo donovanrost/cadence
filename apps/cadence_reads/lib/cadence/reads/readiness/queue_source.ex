@@ -9,9 +9,9 @@ defmodule Cadence.Reads.Readiness.QueueSource do
   them by owning area waits for per-area readiness.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
-  alias Cadence.Platform.Attention.Contracts.{Issue, Query}
+  alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Reads.Readiness
 
   @source "setup"

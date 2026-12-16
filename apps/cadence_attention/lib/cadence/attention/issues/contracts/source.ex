@@ -1,9 +1,9 @@
-defmodule Cadence.Platform.Attention.Contracts.Source do
+defmodule Cadence.Attention.Issues.Contracts.Source do
   @moduledoc """
   The read side of an attention source: what one area says needs an operator, for one mission.
 
   An area implements this on a module of its own read feature and the composition root lists the
-  module under `config :cadence_platform, :attention_sources`. Attention names no source.
+  module under `config :cadence_attention, :attention_sources`. Attention names no source.
 
     * `source/0`: the registered name (the `:source` of `/attention/:source/:id/...`).
     * `actions/0`: the operator actions the source supports; `[]` for a read-only source.
@@ -25,10 +25,10 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
       builds the item; it writes nothing.
     * `superseded_by/0`: sources whose open issues hide this source's in `/counts` too.
 
-  Inversion (DEC-SP-4): config :cadence_platform, :attention_sources
+  Inversion (DEC-SP-4): config :cadence_attention, :attention_sources
   """
 
-  alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query, Resolution}
+  alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Resolution}
 
   @callback source() :: String.t()
   @callback actions() :: [Action.t()]
@@ -48,6 +48,7 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
               | {:accepted, Issue.t() | Resolution.t(), extra :: map()}
   @callback error(Action.name(), Query.t(), reason :: term()) :: term()
   @callback superseded_by() :: [String.t()]
+  @callback wire_keys() :: [atom()]
 
   @optional_callbacks counts: 2,
                       resolved_since: 3,
@@ -58,7 +59,8 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
                       issue: 2,
                       outcome: 4,
                       error: 3,
-                      superseded_by: 0
+                      superseded_by: 0,
+                      wire_keys: 0
 
   @doc "Whether `module` implements the optional callback `function/arity` (loads the module first)."
   @spec implements?(module(), atom(), arity()) :: boolean()

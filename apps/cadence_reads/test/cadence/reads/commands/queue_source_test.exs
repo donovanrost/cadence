@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Commands.QueueSourceTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Platform.Attention.Merge
+  alias Cadence.Attention.Issues.Merge
   alias Cadence.Reads.Commands.QueueSource
 
   @now ~U[2026-11-08 02:41:17Z]

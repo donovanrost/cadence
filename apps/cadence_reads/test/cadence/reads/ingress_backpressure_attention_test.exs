@@ -2,12 +2,12 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
   @moduledoc "The ingress_backpressure attention source (DECISIONS #83, ux U47)."
   use Cadence.DataCase, async: false
 
+  alias Cadence.Attention.Issues
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.MissionRuntime.Engine.IngressBackpressureMonitor, as: BackpressureMonitor
   alias Cadence.MissionRuntime.Ingress.ReceiveBackpressure
   alias Cadence.MissionRuntime.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.MissionRuntime.ProcessNamespace
-  alias Cadence.Platform.Attention
   alias Cadence.Reads.AttentionObject
   alias Cadence.Reads.IngressBackpressureAttention, as: BackpressureAttention
 
@@ -311,7 +311,7 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
   # acknowledgeable (a filling buffer clears itself).
   defp acknowledge_drop(scope, mission, id) do
     with {:ok, issue} <-
-           Attention.act(:acknowledge, scope, mission, "ingress_backpressure", id, %{}),
+           Issues.act(:acknowledge, scope, mission, "ingress_backpressure", id, %{}),
          do: {:ok, issue.fields.item}
   end
 end

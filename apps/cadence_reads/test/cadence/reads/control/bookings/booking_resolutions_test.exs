@@ -10,8 +10,8 @@ defmodule Cadence.Control.Bookings.BookingResolutionsTest do
   alias Cadence.Control.Bookings.{BookingResolutions, LateUplink, ProviderReservations}
   alias Cadence.Control.Schedule.ScheduledContactRevisions
 
+  alias Cadence.Attention.Issues, as: AttentionRead
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Platform.Attention, as: AttentionRead
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.PassResolutionAttention, as: Attention
 

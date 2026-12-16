@@ -11,11 +11,11 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
   `target_count`, `sent`, `total`, `expired_at`, `actions: ["acknowledge"]`.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues.Contracts.Action
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.CommandGroups, as: ControlCommandGroups
-  alias Cadence.Platform.Attention.Contracts.Action
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.AttentionIssue
 

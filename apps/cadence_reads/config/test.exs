@@ -40,8 +40,8 @@ config :cadence_reads,
   pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
 
 # The attention sources, their actors and the directory, as the root composes them
-# (apps/cadence/config/config.exs): this app's tests drive them through Cadence.Platform.Attention.
-config :cadence_platform,
+# (apps/cadence/config/config.exs): this app's tests drive them through Cadence.Attention.Issues.
+config :cadence_attention,
   attention_sources: [
     Cadence.Reads.PassResolutionAttention,
     Cadence.Reads.UplinkBlockedAttention,

@@ -22,10 +22,10 @@ defmodule Cadence.Reads.AlarmEpisodes.QueueSource do
   Nothing here closes an issue by hand: an alarm's acknowledgement is its own endpoint.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Management.FleetDirectory
-  alias Cadence.Platform.Attention.Contracts.{Issue, Query}
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AlarmEpisodes
 

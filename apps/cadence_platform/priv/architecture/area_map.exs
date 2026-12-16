@@ -12,6 +12,7 @@
 # entry whose feature no longer exists, fails the check. A new feature gets its entry in the same
 # commit.
 %{
+  "Attention.Issues" => {:attention, :platform},
   "Control.ActivationExecution" => {:fleet, :orchestration, "Fleet.ActivationExecution"},
   "Control.ActivationGenerations" => {:fleet, :orchestration, "Fleet.ActivationGenerations"},
   "Control.ActivationRequests" => {:fleet, :orchestration, "Fleet.ActivationRequests"},
@@ -161,7 +162,6 @@
   "Platform.Accounts" => {:platform, :platform},
   "Platform.Application" => {:platform, :platform},
   "Platform.Architecture" => {:platform, :platform},
-  "Platform.Attention" => {:attention, :platform, "Attention.Issues"},
   "Platform.Auth" => {:platform, :platform},
   "Platform.BulkInsert" => {:platform, :platform},
   "Platform.BulkLookup" => {:platform, :platform},

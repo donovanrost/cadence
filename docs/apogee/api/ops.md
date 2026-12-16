@@ -365,7 +365,7 @@ Every item also has `actions`: the operator actions its source accepts now, from
 `acknowledge`, `resolve` and `retry` (`[]` for a kind with none: alarms, stale craft, commands and the
 other queue kinds act through their own endpoints). The action routes are
 `POST .../attention/:source/:id/{acknowledge,resolve,retry}` (see Attention below). The items come from
-`Cadence.Platform.Attention.load/3`: each area's source (the queue kinds are sources of telemetry,
+`Cadence.Attention.Issues.load/3`: each area's source (the queue kinds are sources of telemetry,
 commanding, workspace, fleet and contacts) assigns its own priority.
 
 | kind | priority | state | grouped by | filled fields |
@@ -409,7 +409,7 @@ commanding, workspace, fleet and contacts) assigns its own priority.
   - Missed passes and stations are derived (below). Alarm items come from **alarm episodes** (both
     sources, DECISIONS #17).
 - **`attention` items (DECISIONS #54, U31).** One item per open or acknowledged item from domain's
-  attention read (`Cadence.Platform.Attention`), never grouped. The queue's `invalidate` list includes
+  attention read (`Cadence.Attention.Issues`), never grouped. The queue's `invalidate` list includes
   `attention`:
   - `id` `attention:<source>:<attention id>`; `kind` `attention`; `source` is the subkind
     (`pass_resolution` for now).
@@ -586,7 +586,7 @@ commanding, workspace, fleet and contacts) assigns its own priority.
     `attention`). `missed_passes`, `next_contact` and `station_issue` are `null` on other kinds.
   - Station identity on `missed_passes[]` is resolved by id, code or provider ref, as on `/passes`.
   - Refetch on `invalidate` `contacts`, `stations` and `pass_results`.
-- `failure_lookback_s` is `config :cadence_reads, :action_queue_failure_lookback_s` (default 24 h).
+- `failure_lookback_s` is `config :cadence_attention, :action_queue_failure_lookback_s` (default 24 h).
   Failures older than that drop off the queue; they stay on the commands pages.
 
 Errors: `404 mission_not_found`.
