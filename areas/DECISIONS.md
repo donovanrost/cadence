@@ -856,3 +856,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-E11a-4: `ObservableIntervals`' flight-named functions stay in Platform
 - `connection_state_intervals/2,3` and `link_rf_state_intervals/2,3` are used by Ground network's observable snapshots and by `Workspace.OperationalEvidence`, over one event stream whose payload keys (`ground_station_id`, `link_id`, `transport_id`) are filters of the generic observable state events. Moving them into Ground network would make Workspace call Ground network for evidence it already reads through the Platform event store, with no behaviour gain, and the charter question (is a state interval a Platform concept) is not E11a's. Kept as DEC-D1-6 left them; the follow-up stays with the Platform charter.
+
+## DEC-ORCH-31: E11a review
+- DEC-E11a-1..4 are accepted. `reads_write` skips read-role targets (read code never writes). The
+  root Mix project is `:cadence_monorepo`. The `ObservableIntervals` flight functions stay in
+  Platform (two areas use them).
