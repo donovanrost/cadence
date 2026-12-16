@@ -721,3 +721,9 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-E6b-5: test homes
 - Moved by the tool: tests under the moved names. Homed by hand (`check_test_homes`): the area holds 48 test files and the fixtures `FakeProviderClient`, `EphemerisUploadFixtures`, `ContactScheduleFixtures` (it references only Ground network and Fleet) and `ReadyProviderFixtures`; `ProviderAccountsTest`, `ProviderAuditTest`, `PredictedPassesScaleTest`, `StationGeometryTest`, `ProviderContractTypesTest`, `EphemerisNotReadyTest`, `EphemerisReconcileTest`, `EphemerisUploadsTest` moved in. `SharedListenerFixtures` stays in Control (it drives `Control.Schedule`), so the tests that use it or `RuntimeCase`/`ControlRuntimeTestSupport` are in `cadence_control/test/cadence/control/ground_network/` (the scheduling, provider-event processor and poller tests, `InboundDeliveryTLSTest`), and three screen tests that need Reads types in `cadence_reads/test/cadence/reads/ground_network/`. The root's three provider tests lost their `planes:home root` pins (the Reads module they needed is in the area). `GroundNetwork.TestPorts` is pinned `ground_network` (it names only Mission runtime modules but is the area's double).
+
+## DEC-ORCH-26: E6b review
+- DEC-E6b-1..3 are accepted: the area application owns the boot check, ingestion and sweepers; the
+  seven promoted features are sealed with no wrappers; the sweepers start before Contacts and
+  Commanding (first check after 30 s, durable jobs only).
+- DEC-E6b-2's in-area ports stay until AZ relaxes the single-area join rule (DAG AZ note).

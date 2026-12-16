@@ -52,8 +52,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 27 | E4b ■ Fleet app (Control.*, Reads.*) | E4a | merged |
 | 28 | E5 ■ Data connections app | E4b | merged |
 | 29 | E6a ■ Ground network app (Management.*) | E5 | merged |
-| 30 | E6b ■ Ground network app (Control.*, Reads.*) | E6a | running |
-| 31 | E7 ■ Contacts app | E6b | todo |
+| 30 | E6b ■ Ground network app (Control.*, Reads.*) | E6a | merged |
+| 31 | E7 ■ Contacts app | E6b | running |
 | 32 | E8 ■ Contact planning app | E7 | todo |
 | 33 | E9 ■ Telemetry & monitoring app | E8 | todo |
 | 34 | E10 ■ Commanding app | E9 | todo |
@@ -480,6 +480,10 @@ As ADR-025's DB node, using `scripts/db/`:
   - the runtime-role exemption to the plug-in pattern only (`Cadence.<Area>.<Feature>.Runtime.*`);
   - read-role "any table" to the area's own tables plus the directory views.
 - Update the runtime plug-in exemption to `Cadence.<Area>.Runtime.*` (DEC-ORCH-3).
+- Inside one area, a statement may join several of the area's features' tables in any role
+  (ADR-026 §7). Relax the raw-SQL and `read_referenced` rules accordingly, then delete the in-area
+  ports that exist only because of them (DEC-E6b-2: `ephemeris_pairs`,
+  `provider_delivery_generations`; check other areas for the same pattern).
 
 ### 40 WB Web by area · M · deps: E12
 
