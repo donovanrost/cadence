@@ -180,6 +180,31 @@ defmodule Cadence.Platform.Architecture.AreasTest do
     assert [%{message: "area cycle: contacts, fleet, models" <> _}] = three.area_cycle
   end
 
+  test "the fleet directory is the sanctioned cross-area read: no area edge, no cycle" do
+    files = [
+      a: "Cadence.Control.Alpha",
+      b: "Cadence.Management.FleetDirectory",
+      c: "Cadence.Management.FleetDirectory.Contracts.SpacecraftRef",
+      d: "Cadence.Management.Delta"
+    ]
+
+    map = %{
+      "Control.Alpha" => {:models, :orchestration},
+      "Management.FleetDirectory" => {:fleet, :authoring},
+      "Management.Delta" => {:fleet, :authoring}
+    }
+
+    # models may not depend on fleet, but the directory is open to every area
+    assert run(map, [a: :b, a: :c], files).area_edge == []
+
+    # fleet -> models is allowed and models -> directory does not close a cycle; models -> delta does
+    assert run(Map.put(map, "Management.Delta", {:models, :authoring}), [a: :b, b: :a], files).area_cycle ==
+             []
+
+    assert [%{message: "area edge: Control.Alpha (models) -> Management.Delta" <> _}] =
+             run(map, [a: :d], files).area_edge
+  end
+
   test "the summary line carries the counts and strict makes the informational kinds block" do
     result = run(full_map(), b: :c)
     assert Areas.summary(result) =~ "0 cross-area edges, 1 role edges, 0 cycles, 0 unmapped"
