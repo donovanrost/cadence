@@ -7,10 +7,11 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.RecomputedAnalysis do
   divergent recomputation.
   """
 
+  alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
   alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Semantics.Contracts.ThresholdLimits
-  alias Cadence.Reads.Dashboards.{DataLinks, PlannedSourceRequest, ResolveWarning}
+  alias Cadence.Reads.Dashboards.ResolveWarning
 
   @spec analysis_basis(atom()) :: atom()
   def analysis_basis(:current), do: :current_definition_analysis

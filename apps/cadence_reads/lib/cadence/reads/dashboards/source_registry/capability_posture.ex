@@ -3,7 +3,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.CapabilityPosture do
   Builds request-local sampling, product, and time-axis compatibility posture.
   """
 
-  alias Cadence.Reads.Dashboards.PlannedSourceRequest
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

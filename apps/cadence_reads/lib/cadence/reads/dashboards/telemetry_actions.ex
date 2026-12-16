@@ -6,7 +6,8 @@ defmodule Cadence.Reads.Dashboards.TelemetryActions do
   callers hydrate them into mission-local navigation.
   """
 
-  alias Cadence.Reads.Dashboards.{DashboardAction, DataLink, DataLinks, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.{DataLink, DataLinks, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.DashboardAction
 
   @spec explore_actions(PlannedSourceRequest.t(), binary() | nil, [map() | struct()], keyword()) ::
           [DashboardAction.t()]

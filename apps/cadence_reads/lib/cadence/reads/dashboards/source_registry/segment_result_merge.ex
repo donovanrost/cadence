@@ -3,14 +3,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SegmentResultMerge do
   Merges compatible source results returned for effective binding segments.
   """
 
-  alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    ResolveWarning,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceResult}
 
   @type segment_metadata_fun :: (term() -> map())
 

@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.DashboardAction do
 
   Dashboard actions are commands to move the operator into another workflow or
   invoke a non-evidence operation. They are intentionally separate from
-  `Cadence.Reads.Dashboards.DataLink`, which is reserved for records the dashboard
+  `Cadence.Contribution.Dashboards.DataLink`, which is reserved for records the dashboard
   evidence inspector can resolve directly.
   """
 

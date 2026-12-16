@@ -6,10 +6,11 @@ defmodule Cadence.Reads.Dashboards.SourceResultAnnotation do
   them into consumer-facing runtime evidence before caching or materialization.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    PlannedSourceRequest,
     SourceFacts,
     SourceFreshness
   }

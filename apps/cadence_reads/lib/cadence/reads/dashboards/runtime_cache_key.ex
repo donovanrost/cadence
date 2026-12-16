@@ -8,8 +8,9 @@ defmodule Cadence.Reads.Dashboards.RuntimeCacheKey do
   semantics into ad hoc keys.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Reads.Dashboards.{DashboardResolveRequest, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.DashboardResolveRequest
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

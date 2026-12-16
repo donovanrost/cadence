@@ -7,7 +7,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.Support do
   consistent across those modules.
   """
 
-  alias Cadence.Reads.Dashboards.{DataLink, DataLinkInspector, TelemetryActions}
+  alias Cadence.Contribution.Dashboards.DataLink
+  alias Cadence.Reads.Dashboards.{DataLinkInspector, TelemetryActions}
 
   @spec inspector(
           DataLink.t(),

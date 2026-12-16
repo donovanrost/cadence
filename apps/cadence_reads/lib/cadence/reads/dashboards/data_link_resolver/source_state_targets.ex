@@ -8,11 +8,12 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.SourceStateTargets do
 
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
+  alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Flight.DataSources.DataBindingInterval
-  alias Cadence.Reads.Dashboards.{DataLink, DataLinkInspector}
+  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
+  alias Cadence.Reads.Dashboards.DataLinkInspector
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.OperationalEvidence
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   @spec resolve(DataLink.t(), binary(), binary()) ::
           {:ok, DataLinkInspector.t()} | {:error, DataLinkInspector.t()}

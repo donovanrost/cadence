@@ -4,7 +4,8 @@ defmodule Cadence.Reads.Dashboards.PlacementFrames do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.Reads.Dashboards.{Annotation, Frame, ResolveWarning}
+  alias Cadence.Contribution.Dashboards.Frame
+  alias Cadence.Reads.Dashboards.{Annotation, ResolveWarning}
 
   @type t :: %__MODULE__{
           primary: [Frame.t()],

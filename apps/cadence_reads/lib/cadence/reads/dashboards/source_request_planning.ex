@@ -6,20 +6,11 @@ defmodule Cadence.Reads.Dashboards.SourceRequestPlanning do
   needed before the dashboard engine validates or executes a request.
   """
 
-  alias Cadence.Reads.Dashboards.{
-    DashboardResolveRequest,
-    PlacementExpansion,
-    PlannedSourceRequest,
-    ResolveWarning
-  }
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.{DashboardResolveRequest, PlacementExpansion, ResolveWarning}
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    LimitContext,
-    Placement,
-    ScopeContext,
-    TimeContext
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
+  alias Cadence.Management.Dashboards.Contracts.Placement
 
   @spec runtime_contexts(DashboardResolveRequest.t(), Placement.t()) ::
           {map(), [ResolveWarning.t()]}

@@ -7,7 +7,8 @@ defmodule Cadence.Reads.Dashboards.SourceFreshness do
   semantics in console screens or individual widgets.
   """
 
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolveWarning, SourceActions}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceActions}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

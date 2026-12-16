@@ -10,6 +10,8 @@ defmodule Cadence.Reads.Dashboards.Engine do
   application paths should own hydration through `Cadence.Reads.Dashboards.Resolution`.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+
   alias Cadence.Reads.Dashboards.{
     AnnotationComposition,
     DashboardContract,
@@ -22,7 +24,6 @@ defmodule Cadence.Reads.Dashboards.Engine do
     PlacementExpansion,
     PlacementFrames,
     PlannedRequestValidation,
-    PlannedSourceRequest,
     ResolveRequestHydrator,
     ResolveWarning,
     RuntimeCache,

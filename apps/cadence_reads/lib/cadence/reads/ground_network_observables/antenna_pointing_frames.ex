@@ -3,7 +3,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointingFrames do
   Builds latest and historical ground-station antenna-pointing frames.
   """
 
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
 
   @spec latest(PlannedSourceRequest.t(), [map()], map()) :: Frame.t()
   def latest(%PlannedSourceRequest{} = request, rows, source_context) do

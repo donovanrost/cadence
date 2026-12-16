@@ -3,11 +3,11 @@ defmodule Cadence.Reads.Dashboards.RuntimeInvalidationTest do
 
   alias Cadence.Management.Dashboards.DocumentCodec
 
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     Engine,
-    Frame,
-    PlannedSourceRequest,
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeInvalidation,

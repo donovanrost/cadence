@@ -11,7 +11,8 @@ defmodule Cadence.Reads.Dashboards.RuntimeCache do
 
   require Logger
 
-  alias Cadence.Reads.Dashboards.{DashboardResolveResult, Frame, RuntimeCacheKey, SourceResult}
+  alias Cadence.Contribution.Dashboards.Frame
+  alias Cadence.Reads.Dashboards.{DashboardResolveResult, RuntimeCacheKey, SourceResult}
 
   @default_call_timeout_ms 1_000
 

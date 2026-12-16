@@ -5,16 +5,15 @@ defmodule Cadence.Reads.Dashboards.Sources.TelemetryTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Reads.Dashboards.{
-    DashboardAction,
+  alias Cadence.Contribution.Dashboards.{
     DataLink,
     EvidenceRef,
     Field,
     Frame,
-    PlannedSourceRequest,
-    ResolveWarning,
-    SourceResult
+    PlannedSourceRequest
   }
+
+  alias Cadence.Reads.Dashboards.{DashboardAction, ResolveWarning, SourceResult}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

@@ -3,10 +3,9 @@ defmodule Cadence.Reads.Dashboards.SourceHealthTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
+  alias Cadence.Contribution.Dashboards.{EvidenceRef, Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
-    EvidenceRef,
-    Frame,
-    PlannedSourceRequest,
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,

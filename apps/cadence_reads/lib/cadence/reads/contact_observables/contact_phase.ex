@@ -7,16 +7,17 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
   This module owns the contact-phase product contract.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.ScopeContext
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
+  alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
 
   @observable_id "contacts.phase"
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @impl true
   def products do

@@ -1,8 +1,9 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.FactsAggregationTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceFacts}
+  alias Cadence.Reads.Dashboards.SourceFacts
   alias Cadence.Reads.Dashboards.SourceRegistry.FactsAggregation
 
   test "aggregates segment watermarks, health, posture, and common revision facts" do

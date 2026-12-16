@@ -8,7 +8,8 @@ defmodule Cadence.Reads.Dashboards.SourceFacts do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

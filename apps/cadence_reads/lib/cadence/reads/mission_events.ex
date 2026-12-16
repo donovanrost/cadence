@@ -5,8 +5,8 @@ defmodule Cadence.Reads.MissionEvents do
 
   import Ecto.Query
 
+  alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.MissionEvents.Entry
   alias Cadence.Reads.MissionEvents.MissionEventRow
 
   @spec fetch_for_mission(binary(), binary(), binary()) ::

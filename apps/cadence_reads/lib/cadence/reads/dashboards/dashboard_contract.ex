@@ -9,18 +9,21 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
   and at future runtime boundaries.
   """
 
+  alias Cadence.Contribution.Dashboards.{
+    DataLink,
+    EvidenceRef,
+    Field,
+    Frame,
+    PlannedSourceRequest
+  }
+
   alias Cadence.Reads.Dashboards.{
     Annotation,
     AnnotationSpan,
     DashboardAction,
     DashboardResolveRequest,
     DashboardResolveResult,
-    DataLink,
-    EvidenceRef,
-    Field,
-    Frame,
     PlacementFrames,
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     RuntimeCacheKey,
@@ -28,12 +31,7 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
     SourceResult
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    LimitContext,
-    ScopeContext,
-    TimeContext
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

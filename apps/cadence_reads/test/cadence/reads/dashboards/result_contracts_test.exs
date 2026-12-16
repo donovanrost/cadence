@@ -1,26 +1,24 @@
 defmodule Cadence.Reads.Dashboards.ResultContractsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
-    Annotation,
-    AnnotationSpan,
+  alias Cadence.Contribution.Dashboards.{
     DataLink,
     EvidenceRef,
     Field,
     Frame,
+    PlannedSourceRequest
+  }
+
+  alias Cadence.Reads.Dashboards.{
+    Annotation,
+    AnnotationSpan,
     PlacementFrames,
-    PlannedSourceRequest,
     ResolveWarning,
     SourceFacts,
     SourceResult
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    LimitContext,
-    ScopeContext,
-    TimeContext
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

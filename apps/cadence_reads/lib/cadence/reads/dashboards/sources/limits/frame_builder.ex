@@ -6,8 +6,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.FrameBuilder do
   frame identity, axes, and field columns presented to dashboard consumers.
   """
 
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
   alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
-  alias Cadence.Reads.Dashboards.{Field, Frame, PlannedSourceRequest}
 
   @spec latest(PlannedSourceRequest.t(), binary(), Event.t() | nil, map()) :: Frame.t()
   def latest(%PlannedSourceRequest{} = request, observable_id, event, meta) do

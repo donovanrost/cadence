@@ -3,7 +3,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.FactsAggregation do
   Aggregates source facts collected across effective binding segments.
   """
 
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceFacts}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.SourceFacts
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

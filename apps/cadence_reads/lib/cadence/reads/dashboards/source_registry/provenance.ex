@@ -5,12 +5,9 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.Provenance do
 
   import Cadence.Platform.Params, only: [maybe_put: 3]
 
+  alias Cadence.Contribution.Dashboards.{DataLink, DataLinks, Field, Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
-    DataLink,
-    DataLinks,
-    Field,
-    Frame,
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     SourceActions,

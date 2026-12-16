@@ -8,6 +8,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   read against that same endpoint without persisting secret material.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Flight.DataSources.{DataBinding, DataSource, SourceCredentialMaterial}
@@ -19,7 +20,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceRegistry}
+  alias Cadence.Reads.Dashboards.SourceRegistry
 
   alias Cadence.Data.Telemetry.HistoryStore
 

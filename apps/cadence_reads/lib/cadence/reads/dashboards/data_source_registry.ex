@@ -8,9 +8,9 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
   `:data_sources` and `:data_bindings` opts to override the persisted rows.
   """
 
+  alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     SourceActions,
@@ -18,7 +18,7 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
     TelemetryActions
   }
 
-  alias Cadence.Management.Dashboards.Contracts.DataContext
+  alias Cadence.Contribution.Dashboards.DataContext
 
   alias Cadence.Flight.DataSources.AdapterRegistry
   alias Cadence.Platform.ExtensionPorts

@@ -11,7 +11,7 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
   nothing new is written.
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Management.Catalog
   alias Cadence.Management.MissionModels

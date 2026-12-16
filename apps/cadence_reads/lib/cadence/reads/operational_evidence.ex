@@ -12,13 +12,13 @@ defmodule Cadence.Reads.OperationalEvidence do
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.MissionEvents.Projection, as: MissionEventProjection
 
+  alias Cadence.Platform.OperationalEvents.Intervals.{Observables, Transport}
+
   alias Cadence.Reads.OperationalIntervals.{
     BindingSets,
     CatalogRevisions,
-    Observables,
     SourceBindings,
-    SourceHealth,
-    Transport
+    SourceHealth
   }
 
   alias Cadence.Data.TelemetryQuery

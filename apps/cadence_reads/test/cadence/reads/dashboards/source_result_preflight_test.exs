@@ -1,12 +1,8 @@
 defmodule Cadence.Reads.Dashboards.SourceResultPreflightTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
-    PlannedSourceRequest,
-    RuntimeCacheKey,
-    SourceResult,
-    SourceResultPreflight
-  }
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.{RuntimeCacheKey, SourceResult, SourceResultPreflight}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

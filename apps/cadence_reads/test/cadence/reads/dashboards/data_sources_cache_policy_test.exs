@@ -15,13 +15,12 @@ defmodule Cadence.Reads.Dashboards.DataSourcesCachePolicyTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
+  alias Cadence.Contribution.Dashboards.{EvidenceRef, Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     DataSourceRegistry,
     Engine,
-    EvidenceRef,
-    Frame,
-    PlannedSourceRequest,
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,

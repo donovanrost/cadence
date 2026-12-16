@@ -6,10 +6,11 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   reads, row materialization, freshness, frame production, and revisions.
   """
 
-  alias Cadence.Reads.Dashboards.Frame
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.Frame
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
+  alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Reads.GroundNetworkObservables.{ConnectionFrames, ConnectionRows}
 
   alias Cadence.Management.Comms
@@ -18,7 +19,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
 
   @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @connection_observable_ids [
     "comms.transport.connection_state",

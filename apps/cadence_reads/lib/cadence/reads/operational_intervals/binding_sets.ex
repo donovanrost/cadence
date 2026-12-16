@@ -7,13 +7,13 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSets do
   governance, over the same span.
   """
 
-  import Cadence.Reads.OperationalIntervals.Filters
+  import Cadence.Platform.OperationalEvents.Intervals.Filters
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Management.Governance
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
 
   @spec binding_set_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def binding_set_intervals(mission_id, opts \\ [])

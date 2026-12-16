@@ -5,12 +5,13 @@ defmodule Cadence.Reads.Dashboards.SourceExecutionSemanticsTest do
 
   alias Cadence.Management.Dashboards.DocumentCodec
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
     Engine,
     HydratedResolveRequest,
-    PlannedSourceRequest,
     RuntimeCache,
     SourceCircuitBreaker,
     SourceExecutionSemantics

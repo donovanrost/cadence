@@ -1,10 +1,9 @@
 defmodule Cadence.Reads.Dashboards.Sources.Telemetry.RevisionState do
   @moduledoc false
 
+  alias Cadence.Contribution.Dashboards.{DataLinks, Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    Frame,
-    PlannedSourceRequest,
     ResolveWarning,
     RuntimeCacheKey,
     TelemetryActions,

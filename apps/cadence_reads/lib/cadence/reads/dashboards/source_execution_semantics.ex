@@ -7,9 +7,10 @@ defmodule Cadence.Reads.Dashboards.SourceExecutionSemantics do
   vocabulary that UI diagnostics, tests, and future runtime services can share.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
-  alias Cadence.Reads.Dashboards.{DashboardResolveResult, PlannedSourceRequest, ResolveWarning}
+  alias Cadence.Reads.Dashboards.{DashboardResolveResult, ResolveWarning}
 
   @type status ::
           :executed

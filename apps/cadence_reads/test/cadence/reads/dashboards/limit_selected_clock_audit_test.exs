@@ -1,17 +1,17 @@
 defmodule Cadence.Reads.Dashboards.LimitSelectedClockAuditTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
-    Field,
-    Frame,
     LimitSelectedClockAudit,
-    PlannedSourceRequest,
     ResolveWarning,
     SourceResult
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{DataContext, Document, TimeContext}
+  alias Cadence.Contribution.Dashboards.{DataContext, TimeContext}
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Platform.OperationalEvents
 

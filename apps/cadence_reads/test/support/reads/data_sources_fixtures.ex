@@ -15,9 +15,9 @@ defmodule Cadence.DataSourcesFixtures do
 
   alias Cadence.Management.Catalog.Contracts.Revision
 
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
-    Frame,
-    PlannedSourceRequest,
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,

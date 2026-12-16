@@ -7,8 +7,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SourceHealthLookupTest do
 
   alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
+  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
   alias Cadence.Reads.Dashboards.SourceRegistry.SourceHealthLookup
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   test "prefers an exact injected status over the source-level fallback" do
     request = source_request()

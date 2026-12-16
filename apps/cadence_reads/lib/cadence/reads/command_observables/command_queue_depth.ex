@@ -7,16 +7,17 @@ defmodule Cadence.Reads.CommandObservables.CommandQueueDepth do
   durable revision projection for the command queue depth observable.
   """
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
+  alias Cadence.Contribution.Dashboards.LatestFreshness
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.ScopeContext
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Control.Commanding
 
   @observable_id "commanding.queue_depth"
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @impl true
   def products do

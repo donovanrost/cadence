@@ -9,15 +9,16 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspection do
 
   alias Cadence.Boundary.Modules
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+
   alias Cadence.Reads.Dashboards.{
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     SourceExecutionPolicy,
     SourceResult
   }
 
-  alias Cadence.Management.Dashboards.Contracts.DataContext
+  alias Cadence.Contribution.Dashboards.DataContext
 
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery

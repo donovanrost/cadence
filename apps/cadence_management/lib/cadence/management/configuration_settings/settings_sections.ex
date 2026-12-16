@@ -4,16 +4,16 @@ defmodule Cadence.Management.ConfigurationSettings.SettingsSections do
   the Settings section list; the console's Settings view reads and writes it through its provider.
   """
 
-  @behaviour Cadence.Management.Applications.Contracts.SettingsSectionSource
+  @behaviour Cadence.Contribution.Settings.SectionSource
 
-  alias Cadence.Management.Applications.Contracts.SettingsSectionDefinition
+  alias Cadence.Contribution.Settings.SectionDefinition
   alias Cadence.Management.ConfigurationSettings
   alias Cadence.Management.ConfigurationSettings.Section
 
   @impl true
   def settings_sections do
     [
-      %SettingsSectionDefinition{
+      %SectionDefinition{
         id: ConfigurationSettings.section_id(),
         title: "Configuration",
         description: "How applying a change set reaches the running mission.",
@@ -21,7 +21,7 @@ defmodule Cadence.Management.ConfigurationSettings.SettingsSections do
         provider: Section,
         listed: false,
         fields: [
-          SettingsSectionDefinition.field(
+          SectionDefinition.field(
             "profile_framing_generations",
             "Profile framing changes reach the runtime",
             :boolean,

@@ -7,12 +7,12 @@ defmodule Cadence.Reads.EventContacts do
   One lookup per contact on the page; stations and transports once.
   """
 
+  alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Control.Contacts
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Reads.MissionEvents.Entry
 
   @kinds ~w(scheduled_contact_canceled)
 

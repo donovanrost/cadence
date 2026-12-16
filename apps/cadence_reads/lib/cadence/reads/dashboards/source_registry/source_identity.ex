@@ -1,8 +1,9 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.SourceIdentity do
   @moduledoc false
 
-  alias Cadence.Management.Dashboards.Contracts.DataContext
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Contribution.Dashboards.DataContext
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
   @spec from(PlannedSourceRequest.t(), ResolvedSourceBinding.t()) :: map()
   def from(%PlannedSourceRequest{} = request, %ResolvedSourceBinding{} = resolved_binding) do

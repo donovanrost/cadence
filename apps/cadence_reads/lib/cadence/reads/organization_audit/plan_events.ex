@@ -5,10 +5,10 @@ defmodule Cadence.Reads.OrganizationAudit.PlanEvents do
   decision; `ContactPlanning` has no "since", so the projection drops the older ones.
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
+  alias Cadence.Contribution.Audit.Event
   alias Cadence.Management.ContactPlanning, as: PlanRecords
-  alias Cadence.Reads.OrganizationAudit.Event
 
   @impl true
   def entries_since(organization_id, {:mission, mission_id}, _since) do

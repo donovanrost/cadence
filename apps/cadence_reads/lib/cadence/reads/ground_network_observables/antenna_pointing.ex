@@ -3,15 +3,16 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   Resolves latest and historical ground-station antenna-pointing products.
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
+  alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Reads.GroundNetworkObservables.{AntennaPointingFrames, AntennaPointingRows}
 
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @observable_ids ["ground.station.antenna_pointing_state"]
 

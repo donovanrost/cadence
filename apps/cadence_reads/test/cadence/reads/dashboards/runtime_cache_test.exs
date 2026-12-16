@@ -3,12 +3,12 @@ defmodule Cadence.Reads.Dashboards.RuntimeCacheTest do
 
   alias Cadence.Management.Dashboards.DocumentCodec
 
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
     Engine,
-    Frame,
-    PlannedSourceRequest,
     RuntimeCache,
     RuntimeCacheKey,
     SourceResult

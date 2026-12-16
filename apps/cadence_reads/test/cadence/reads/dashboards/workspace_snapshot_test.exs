@@ -1,13 +1,13 @@
 defmodule Cadence.Reads.Dashboards.WorkspaceSnapshotTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Contribution.Dashboards.{Field, Frame}
+
   alias Cadence.Reads.Dashboards.{
     Annotation,
     AnnotationSpan,
     DashboardResolveRequest,
     DashboardResolveResult,
-    Field,
-    Frame,
     PlacementFrames,
     ResolveWarning
   }

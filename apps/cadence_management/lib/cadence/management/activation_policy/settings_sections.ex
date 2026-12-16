@@ -1,16 +1,16 @@
 defmodule Cadence.Management.ActivationPolicy.SettingsSections do
   @moduledoc "Fleet's settings section: the governance (approval) setting."
 
-  @behaviour Cadence.Management.Applications.Contracts.SettingsSectionSource
+  @behaviour Cadence.Contribution.Settings.SectionSource
 
+  alias Cadence.Contribution.Settings.SectionDefinition
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.ActivationPolicy.ApprovalAccess
-  alias Cadence.Management.Applications.Contracts.SettingsSectionDefinition
 
   @impl true
   def settings_sections do
     [
-      %SettingsSectionDefinition{
+      %SectionDefinition{
         id: ActivationPolicy.section_id(),
         title: "Governance",
         description:
@@ -19,7 +19,7 @@ defmodule Cadence.Management.ActivationPolicy.SettingsSections do
         provider: ActivationPolicy,
         field_flags: &ApprovalAccess.flags/4,
         fields: [
-          SettingsSectionDefinition.enum_field(
+          SectionDefinition.enum_field(
             "approval_requirement",
             "Approval for changes and app activations",
             [

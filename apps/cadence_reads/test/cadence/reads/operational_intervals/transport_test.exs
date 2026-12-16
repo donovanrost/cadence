@@ -5,7 +5,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
 
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Reads.OperationalIntervals.Transport
+  alias Cadence.Platform.OperationalEvents.Intervals.Transport
 
   setup do
     organization_id =

@@ -8,9 +8,9 @@ defmodule Cadence.Reads.OffPlanBookingEvents do
 
   import Ecto.Query
 
+  alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.MissionEvents.Entry
   alias Cadence.Reads.Passes
 
   # Off-plan bookings are rare; each one reads its pass row (names, station).

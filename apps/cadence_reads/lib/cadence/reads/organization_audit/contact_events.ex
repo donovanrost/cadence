@@ -7,7 +7,7 @@ defmodule Cadence.Reads.OrganizationAudit.ContactEvents do
   Every action; the projection drops the ones before `since`.
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Control.Contacts
 

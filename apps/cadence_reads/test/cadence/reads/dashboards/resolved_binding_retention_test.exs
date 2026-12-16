@@ -3,13 +3,12 @@ defmodule Cadence.Reads.Dashboards.ResolvedBindingRetentionTest do
 
   import Cadence.Reads.Dashboards.SourceRegistryFixtures
 
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
     DashboardContract,
     DashboardResolveResult,
     DataSourceRegistry,
-    Field,
-    Frame,
-    PlannedSourceRequest,
     SourceRegistry,
     SourceResult
   }

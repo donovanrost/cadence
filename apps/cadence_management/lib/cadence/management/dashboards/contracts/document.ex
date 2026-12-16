@@ -7,13 +7,11 @@ defmodule Cadence.Management.Dashboards.Contracts.Document do
   this document; they are not part of the document itself.
   """
 
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
+
   alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    LimitContext,
     Placement,
-    ScopeContext,
     Section,
-    TimeContext,
     ValidationResult,
     WidgetFrameContract,
     WidgetRegistry

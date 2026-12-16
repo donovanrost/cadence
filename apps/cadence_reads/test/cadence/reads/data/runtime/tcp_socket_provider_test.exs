@@ -22,7 +22,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Reads.OperationalIntervals.Observables
+  alias Cadence.Platform.OperationalEvents.Intervals.Observables
   alias Cadence.Telemetry.PacketDefinition
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation

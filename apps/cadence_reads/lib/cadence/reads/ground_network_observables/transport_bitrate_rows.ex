@@ -3,8 +3,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrateRows do
   Materializes latest and historical transport bitrate rows.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
-  alias Cadence.Reads.Dashboards.PlannedSourceRequest
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Contribution.Dashboards.ScopeContext
 
   @observable_ids [
     "comms.transport.downlink_bitrate",

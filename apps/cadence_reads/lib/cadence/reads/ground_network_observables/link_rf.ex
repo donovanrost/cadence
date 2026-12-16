@@ -3,12 +3,10 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   Resolves RF lock, frame-synchronization, and numeric RF metric products.
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    LatestFreshness,
-    OperationalMetricFrames
-  }
+  alias Cadence.Contribution.Dashboards.{LatestFreshness, OperationalMetricFrames}
 
   alias Cadence.Reads.GroundNetworkObservables.{
     LinkRfMetricRows,
@@ -19,7 +17,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   alias Cadence.Management.Comms
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @lock_observable_ids ["link.rf_lock_state"]
   @frame_sync_observable_ids ["link.frame_sync_state"]

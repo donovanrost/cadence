@@ -9,6 +9,7 @@ defmodule Cadence.Reads.MissionEvents.Projection do
   alias Cadence.Control.Contacts
   alias Ecto.Changeset
 
+  alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.Control.Contacts.Contracts.ContactAction
@@ -19,7 +20,6 @@ defmodule Cadence.Reads.MissionEvents.Projection do
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
-  alias Cadence.Reads.MissionEvents.Entry
 
   alias Cadence.Data.Runtime.Contracts.ManagedActionRequest
   alias Cadence.Platform.Repo

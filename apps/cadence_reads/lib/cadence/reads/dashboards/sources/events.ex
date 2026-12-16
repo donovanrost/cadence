@@ -8,15 +8,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Events do
   * mission timeline annotations from the `mission_events` projection
   """
 
-  alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    ResolveWarning,
-    SourceFacts,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

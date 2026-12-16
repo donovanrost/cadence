@@ -11,19 +11,17 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   reader through `:durable_ingress_processing_latency_snapshots_fun`.
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    LatestFreshness,
-    OperationalMetricFrames
-  }
+  alias Cadence.Contribution.Dashboards.{LatestFreshness, OperationalMetricFrames}
 
   alias Cadence.Reads.TelemetryObservables.IngressProcessingLatencyRows
 
   alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @observable_ids ["ingress.processing_latency_ms"]
 

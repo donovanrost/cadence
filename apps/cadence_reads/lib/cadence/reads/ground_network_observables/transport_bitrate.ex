@@ -3,19 +3,17 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   Resolves latest and historical operational transport-bitrate products.
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    LatestFreshness,
-    OperationalMetricFrames
-  }
+  alias Cadence.Contribution.Dashboards.{LatestFreshness, OperationalMetricFrames}
 
   alias Cadence.Reads.GroundNetworkObservables.TransportBitrateRows
 
   alias Cadence.Management.Comms
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @observable_ids [
     "comms.transport.downlink_bitrate",

@@ -3,8 +3,9 @@ defmodule Cadence.Reads.Dashboards.SourceWatermarksTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceFacts, SourceRegistry, SourceResult}
+  alias Cadence.Reads.Dashboards.{SourceFacts, SourceRegistry, SourceResult}
 
   alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
 

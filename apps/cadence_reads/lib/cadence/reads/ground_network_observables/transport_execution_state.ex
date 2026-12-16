@@ -7,15 +7,16 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   presentation, and the revision projection for the transport execution family.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.ScopeContext
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
-  alias Cadence.Reads.OperationalIntervals.Transport
+  alias Cadence.Platform.OperationalEvents.Intervals.Transport
 
   @observable_id "comms.transport.execution_state"
   @states [:initialized, :transport_event_handled, :control_input_handled, :timer_handled]
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @impl true
   def products do

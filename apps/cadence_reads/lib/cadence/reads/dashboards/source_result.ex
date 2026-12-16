@@ -8,7 +8,8 @@ defmodule Cadence.Reads.Dashboards.SourceResult do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.Reads.Dashboards.{Annotation, Frame, ResolvedSourceBinding, ResolveWarning}
+  alias Cadence.Contribution.Dashboards.Frame
+  alias Cadence.Reads.Dashboards.{Annotation, ResolvedSourceBinding, ResolveWarning}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

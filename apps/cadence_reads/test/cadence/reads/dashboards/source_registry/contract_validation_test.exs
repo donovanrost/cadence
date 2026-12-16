@@ -1,7 +1,8 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.ContractValidationTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceFacts, SourceResult}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.{SourceFacts, SourceResult}
 
   alias Cadence.Reads.Dashboards.SourceRegistry.ContractValidation
 

@@ -5,11 +5,11 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumerIsolationTest do
   alias Cadence.Management.Catalog.Contracts.Facts
   alias Cadence.Management.Catalog.Contracts.Revision
 
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    Frame,
-    PlannedSourceRequest,
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,

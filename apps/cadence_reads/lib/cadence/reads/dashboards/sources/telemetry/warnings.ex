@@ -1,14 +1,8 @@
 defmodule Cadence.Reads.Dashboards.Sources.Telemetry.Warnings do
   @moduledoc false
 
-  alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    Frame,
-    PlannedSourceRequest,
-    ResolveWarning,
-    SourceActions,
-    TelemetryActions
-  }
+  alias Cadence.Contribution.Dashboards.{DataLinks, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceActions, TelemetryActions}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

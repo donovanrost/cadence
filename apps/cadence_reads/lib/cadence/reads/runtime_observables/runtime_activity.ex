@@ -8,8 +8,9 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   for the two runtime activity products.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.ScopeContext
+  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Control.Commanding
   alias Cadence.Platform.JsonDocument
@@ -51,7 +52,7 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
     :transport_timer_event
   ]
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @impl true
   def products do

@@ -8,8 +8,9 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.CommandTargets do
 
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
+  alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Reads.Commands, as: CommandReads
-  alias Cadence.Reads.Dashboards.{DataLink, DataLinkInspector}
+  alias Cadence.Reads.Dashboards.DataLinkInspector
   alias Cadence.Reads.OperationalEvidence
 
   @spec resolve(DataLink.t(), binary(), binary()) ::

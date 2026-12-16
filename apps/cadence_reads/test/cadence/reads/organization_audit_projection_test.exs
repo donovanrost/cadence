@@ -216,9 +216,9 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
     assert length(modules) == 15
 
     for module <- modules do
-      assert Contracts.Source in (module.module_info(:attributes)
-                                  |> Keyword.get_values(:behaviour)
-                                  |> List.flatten())
+      assert Cadence.Contribution.Audit.Source in (module.module_info(:attributes)
+                                                   |> Keyword.get_values(:behaviour)
+                                                   |> List.flatten())
     end
 
     assert hd(modules) == RevisionEvents

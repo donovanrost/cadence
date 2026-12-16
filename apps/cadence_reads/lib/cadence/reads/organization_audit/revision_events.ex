@@ -5,10 +5,10 @@ defmodule Cadence.Reads.OrganizationAudit.RevisionEvents do
   Pages back through the ledger newest first until a page reaches back past `since`.
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
+  alias Cadence.Contribution.Audit.Event
   alias Cadence.Management.Configuration
-  alias Cadence.Reads.OrganizationAudit.Event
 
   @page 200
 

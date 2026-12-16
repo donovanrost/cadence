@@ -5,7 +5,7 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocketConnectionStateTest do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Reads.OperationalIntervals.Observables
+  alias Cadence.Platform.OperationalEvents.Intervals.Observables
 
   alias Cadence.Data.ProviderAdapters.TCPSocket.{
     ConnectionState,

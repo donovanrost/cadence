@@ -3,13 +3,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.WatermarkMerge do
   Applies durable source-watermark projections to source facts and results.
   """
 
-  alias Cadence.Reads.Dashboards.{
-    Frame,
-    PlannedSourceRequest,
-    ResolveWarning,
-    SourceFacts,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
   alias Cadence.Data.SourceWatermarks.Contracts.{SourceWatermark, SourceWatermarkStatus}
 

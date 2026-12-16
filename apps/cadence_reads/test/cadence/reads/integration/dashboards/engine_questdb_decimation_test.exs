@@ -1,8 +1,9 @@
 defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
+  alias Cadence.Contribution.Dashboards.Frame
   alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine, Frame}
+  alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine}
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

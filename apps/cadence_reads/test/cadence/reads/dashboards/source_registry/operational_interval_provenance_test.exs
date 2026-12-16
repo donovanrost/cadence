@@ -1,16 +1,11 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.OperationalIntervalProvenanceTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    ResolvedSourceBinding,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolvedSourceBinding, SourceResult}
 
+  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
   alias Cadence.Reads.Dashboards.SourceRegistry.OperationalIntervalProvenance
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   test "selects injected binding, application, and catalog intervals at the result time" do
     parent = self()

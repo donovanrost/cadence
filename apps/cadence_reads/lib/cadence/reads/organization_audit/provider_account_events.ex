@@ -7,7 +7,7 @@ defmodule Cadence.Reads.OrganizationAudit.ProviderAccountEvents do
   events stay out of it.
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Management.{ProviderAccounts, ProviderAudit}
 

@@ -3,10 +3,11 @@ defmodule Cadence.Reads.Dashboards.DashboardResolveResult do
   Dashboard engine planning/resolve result.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     PlacementFrames,
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning
   }

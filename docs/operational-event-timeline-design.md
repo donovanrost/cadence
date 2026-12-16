@@ -305,7 +305,7 @@ Cadence now has the first durable operational-event spine slice:
   limit-definition intervals from canonical `:limit_definition_*` operational
   events while preserving the existing `Cadence.Data.Limits.Contracts.DefinitionInterval`
   contract and evidence refs.
-- `Cadence.Reads.OperationalIntervals.EffectiveInterval` defines the first generic
+- `Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval` defines the first generic
   interval read model, and `Cadence.Platform.OperationalEvents.binding_set_intervals/2`
   projects mission binding-set activation intervals from canonical events.
   `Cadence.Platform.OperationalEvents.application_binding_intervals/2` derives

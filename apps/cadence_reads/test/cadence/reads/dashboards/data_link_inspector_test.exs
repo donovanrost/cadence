@@ -1,7 +1,8 @@
 defmodule Cadence.Reads.Dashboards.DataLinkInspectorTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{DashboardAction, DataLink, DataLinkInspector}
+  alias Cadence.Contribution.Dashboards.DataLink
+  alias Cadence.Reads.Dashboards.{DashboardAction, DataLinkInspector}
 
   test "normalizes serialized inspector payloads into a typed contract" do
     inspector =

@@ -6,7 +6,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Events.Annotations do
   kernel does not know what a contact is or how contact records are linked.
   """
 
-  alias Cadence.Reads.Dashboards.{Annotation, AnnotationSpan, DataLink, Field, Frame}
+  alias Cadence.Contribution.Dashboards.{DataLink, Field, Frame}
+  alias Cadence.Reads.Dashboards.{Annotation, AnnotationSpan}
 
   @contact_provider_id "cadence.contacts"
   @contact_layer_id "mission-contacts"

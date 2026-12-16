@@ -3,11 +3,11 @@ defmodule Cadence.Reads.OperationalIntervals.SourceHealth do
   Effective intervals of a source's health, one per `source_health_*` event, closed by the next event of the same health key.
   """
 
-  import Cadence.Reads.OperationalIntervals.Filters
+  import Cadence.Platform.OperationalEvents.Intervals.Filters
 
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
 
   @spec source_health_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def source_health_intervals(mission_id, opts \\ [])

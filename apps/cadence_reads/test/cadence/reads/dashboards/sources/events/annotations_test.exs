@@ -1,7 +1,8 @@
 defmodule Cadence.Reads.Dashboards.Sources.Events.AnnotationsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{Annotation, AnnotationSpan, DataLink, Field, Frame}
+  alias Cadence.Contribution.Dashboards.{DataLink, Field, Frame}
+  alias Cadence.Reads.Dashboards.{Annotation, AnnotationSpan}
   alias Cadence.Reads.Dashboards.Sources.Events.Annotations
 
   test "coalesces a material source outage and recovery into one generic interval" do

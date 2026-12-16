@@ -6,6 +6,14 @@ defmodule Cadence.Reads.Dashboards.DashboardContractTest do
   alias Cadence.Management.Dashboards.DocumentCodec
   alias Cadence.Reads.Dashboards.DashboardContract
 
+  alias Cadence.Contribution.Dashboards.{
+    DataLink,
+    EvidenceRef,
+    Field,
+    Frame,
+    PlannedSourceRequest
+  }
+
   alias Cadence.Reads.Dashboards.{
     Annotation,
     AnnotationSpan,
@@ -13,25 +21,15 @@ defmodule Cadence.Reads.Dashboards.DashboardContractTest do
     DashboardContract,
     DashboardResolveRequest,
     DashboardResolveResult,
-    DataLink,
     Engine,
-    EvidenceRef,
-    Field,
-    Frame,
     PlacementFrames,
-    PlannedSourceRequest,
     ResolveWarning,
     RuntimeCacheKey,
     SourceFacts,
     SourceResult
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    LimitContext,
-    ScopeContext,
-    TimeContext
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

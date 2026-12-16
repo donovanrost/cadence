@@ -3,7 +3,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.AdapterOptions do
   Builds source-adapter options and resolves credential-safe connection context.
   """
 
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

@@ -5,7 +5,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayIntegrati
 
   import Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayFixtures
 
-  alias Cadence.Reads.Dashboards.{Frame, SourceResult}
+  alias Cadence.Contribution.Dashboards.Frame
+  alias Cadence.Reads.Dashboards.SourceResult
 
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents

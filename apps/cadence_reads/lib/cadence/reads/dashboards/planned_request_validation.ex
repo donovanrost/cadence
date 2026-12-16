@@ -7,8 +7,10 @@ defmodule Cadence.Reads.Dashboards.PlannedRequestValidation do
   the placement-scoped warnings used when they cannot.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.{Placement, ScopeContext, WidgetFrameContract}
-  alias Cadence.Reads.Dashboards.{DataLinks, PlannedSourceRequest, ResolveWarning, SourceRegistry}
+  alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.ScopeContext
+  alias Cadence.Management.Dashboards.Contracts.{Placement, WidgetFrameContract}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceRegistry}
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

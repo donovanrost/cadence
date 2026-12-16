@@ -6,10 +6,10 @@ defmodule Cadence.Reads.TelemetryObservables.ConstellationHealth do
   presentation. The source adapter supplies tenant context and source identity.
   """
 
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
   alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Semantics
   alias Cadence.Management.Spacecraft
-  alias Cadence.Reads.Dashboards.{Field, Frame, PlannedSourceRequest}
   alias Cadence.Reads.MonitoredParameters
 
   @state_severity %{red: 3, yellow: 2, blue: 1, green: 0}
@@ -17,7 +17,7 @@ defmodule Cadence.Reads.TelemetryObservables.ConstellationHealth do
   @type latest_states_fun :: (binary() | nil, binary(), keyword() -> [Event.t()])
   @type spacecraft_fun :: (binary() | nil, binary(), keyword() -> [Spacecraft.t()])
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @impl true
   def products do

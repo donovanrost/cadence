@@ -3,13 +3,14 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SourceHealthLookup do
   Resolves injected or persisted source-health status and its effective interval.
   """
 
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
   alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
+  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
   alias Cadence.Reads.Dashboards.SourceRegistry.{OperationalIntervalProvenance, SourceIdentity}
   alias Cadence.Reads.DataSources
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   @spec fetch(PlannedSourceRequest.t(), ResolvedSourceBinding.t(), keyword()) ::
           {:ok, SourceHealthStatus.t()} | {:error, :source_health_status_not_found}

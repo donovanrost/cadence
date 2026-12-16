@@ -4,7 +4,7 @@ defmodule Cadence.Reads.OrganizationAudit.DashboardConfigEvents do
   already audit events. Owned by Workspace (dashboards).
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Management.Dashboards
 

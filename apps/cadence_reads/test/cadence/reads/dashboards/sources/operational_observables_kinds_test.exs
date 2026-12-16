@@ -2,8 +2,9 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesKindsTest do
   # Mutates the kind registration in the application environment.
   use ExUnit.Case, async: false
 
+  alias Cadence.Contribution.Dashboards.ObservableKind
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{Kind, Kinds}
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds
 
   # The catalog the source published before its kinds were registered by their owning areas
   # (areas S5a), in the order it published it. The registered kinds must produce it exactly:
@@ -287,7 +288,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesKindsTest do
 
       for module <- modules do
         assert {:module, ^module} = Code.ensure_loaded(module)
-        assert Kind in (module.module_info(:attributes)[:behaviour] || [])
+        assert ObservableKind in (module.module_info(:attributes)[:behaviour] || [])
       end
 
       products = Enum.map(Kinds.products(), & &1.product)

@@ -4,10 +4,10 @@ defmodule Cadence.Reads.OrganizationAudit.AccessEvents do
   organization audit (`kind: "access"`). Owned by Platform (`Accounts.access_history/1`).
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
+  alias Cadence.Contribution.Audit.Event
   alias Cadence.Platform.Accounts
-  alias Cadence.Reads.OrganizationAudit.Event
 
   @impl true
   def entries_since(organization_id, :organization, _since), do: access_events(organization_id)

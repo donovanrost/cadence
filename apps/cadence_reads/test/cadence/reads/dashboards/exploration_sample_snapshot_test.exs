@@ -1,7 +1,8 @@
 defmodule Cadence.Reads.Dashboards.ExplorationSampleSnapshotTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{ExplorationSampleSnapshot, ExplorationSampleValue}
+  alias Cadence.Contribution.Dashboards.ExplorationSampleValue
+  alias Cadence.Reads.Dashboards.ExplorationSampleSnapshot
   alias Cadence.TestSupport.PhysicalSampleFixtures
 
   test "projects stored values and exact clocks through an allowlist" do

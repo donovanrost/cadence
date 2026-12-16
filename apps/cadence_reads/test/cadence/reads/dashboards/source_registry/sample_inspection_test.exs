@@ -4,15 +4,16 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspectionTest do
   import Cadence.Reads.Dashboards.SourceRegistryFixtures,
     only: [source_request: 1, data_binding: 1, data_source: 2]
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+
   alias Cadence.Reads.Dashboards.{
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     SourceCircuitBreaker,
     SourceExecutionPolicy,
     SourceRegistry
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{DataContext, TimeContext}
+  alias Cadence.Contribution.Dashboards.{DataContext, TimeContext}
 
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery

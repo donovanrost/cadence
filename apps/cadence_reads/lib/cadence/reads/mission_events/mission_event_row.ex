@@ -5,9 +5,9 @@ defmodule Cadence.Reads.MissionEvents.MissionEventRow do
 
   import Ecto.Changeset
 
+  alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
-  alias Cadence.Reads.MissionEvents.Entry
 
   @primary_key {:mission_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

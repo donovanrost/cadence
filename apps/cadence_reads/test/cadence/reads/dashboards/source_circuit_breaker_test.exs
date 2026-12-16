@@ -1,11 +1,8 @@
 defmodule Cadence.Reads.Dashboards.SourceCircuitBreakerTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
-    PlannedSourceRequest,
-    ResolvedSourceBinding,
-    SourceCircuitBreaker
-  }
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.{ResolvedSourceBinding, SourceCircuitBreaker}
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

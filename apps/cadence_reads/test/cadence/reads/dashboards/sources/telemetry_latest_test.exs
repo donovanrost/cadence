@@ -5,14 +5,8 @@ defmodule Cadence.Reads.Dashboards.Sources.TelemetryLatestTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Reads.Dashboards.{
-    DataLink,
-    EvidenceRef,
-    Field,
-    Frame,
-    ResolveWarning,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{DataLink, EvidenceRef, Field, Frame}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceResult}
 
   alias Cadence.Reads.Dashboards.Sources.Telemetry
 

@@ -14,7 +14,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.LinkAssignment
 
-  alias Cadence.Reads.Dashboards.{DashboardAction, DataLink, DataLinkInspector}
+  alias Cadence.Contribution.Dashboards.DataLink
+  alias Cadence.Reads.Dashboards.{DashboardAction, DataLinkInspector}
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.Comms

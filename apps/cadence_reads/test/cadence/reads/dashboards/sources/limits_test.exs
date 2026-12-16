@@ -1,16 +1,15 @@
 defmodule Cadence.Reads.Dashboards.Sources.LimitsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
+  alias Cadence.Contribution.Dashboards.{
     DataLink,
     EvidenceRef,
     Field,
     Frame,
-    PlannedSourceRequest,
-    ResolvedSourceBinding,
-    ResolveWarning,
-    SourceResult
+    PlannedSourceRequest
   }
+
+  alias Cadence.Reads.Dashboards.{ResolvedSourceBinding, ResolveWarning, SourceResult}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

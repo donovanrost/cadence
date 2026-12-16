@@ -7,12 +7,13 @@ defmodule Cadence.Reads.Dashboards.SourceRequestExecution do
   cache identity needed to return source results for frame materialization.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+
   alias Cadence.Reads.Dashboards.{
     DashboardContract,
     DashboardResolveRequest,
     DashboardResolveResult,
     DataSourceRegistry,
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     RuntimeCache,

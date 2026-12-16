@@ -9,7 +9,8 @@ defmodule Cadence.Reads.Dashboards.SourceCircuitBreaker do
 
   use GenServer
 
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
   @type server :: GenServer.server()
   @type source_key :: {

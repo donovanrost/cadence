@@ -1,12 +1,8 @@
 defmodule Cadence.Reads.Dashboards.Sources.EventsOperationalReplayTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Reads.Dashboards.{
-    Field,
-    PlannedSourceRequest,
-    ResolvedSourceBinding,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{Field, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolvedSourceBinding, SourceResult}
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

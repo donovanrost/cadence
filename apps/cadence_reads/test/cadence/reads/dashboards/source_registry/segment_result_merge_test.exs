@@ -1,15 +1,8 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.SegmentResultMergeTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
-    Annotation,
-    AnnotationSpan,
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    ResolveWarning,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{Annotation, AnnotationSpan, ResolveWarning, SourceResult}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

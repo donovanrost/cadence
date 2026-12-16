@@ -1,12 +1,8 @@
 defmodule Cadence.Reads.Dashboards.DataSourceRegistryTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
-    DashboardAction,
-    DataSourceRegistry,
-    PlannedSourceRequest,
-    ResolvedSourceBinding
-  }
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.{DashboardAction, DataSourceRegistry, ResolvedSourceBinding}
 
   alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 

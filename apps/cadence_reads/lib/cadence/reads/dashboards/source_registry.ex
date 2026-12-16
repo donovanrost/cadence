@@ -8,11 +8,10 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
 
   alias Cadence.Boundary.Modules
 
+  alias Cadence.Contribution.Dashboards.{DataLinks, Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
-    DataLinks,
     DataSourceRegistry,
-    Frame,
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     RuntimeCacheKey,
