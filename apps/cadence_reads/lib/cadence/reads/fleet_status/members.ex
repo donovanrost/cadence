@@ -9,15 +9,17 @@ defmodule Cadence.Reads.FleetStatus.Members do
       (plane, freshness, violating points). A craft that left the fleet (archived) is still named,
       with those facts `nil`; an id no craft has is left out.
     * `names/3` is the lighter `%{id, name, scid}` for a source's own objects, one batched read of the
-      spacecraft store, archived craft included.
+      fleet directory (`Cadence.Management.FleetDirectory`), archived craft included.
 
-  A stand-in for the fleet directory (ADR-026 section 4, S6), which repoints
-  `config :cadence_platform, :attention_directory` at itself.
+  The attention directory stays this module, registered at `config :cadence_platform,
+  :attention_directory`: `members/3` carries telemetry facts (plane, freshness, violating points)
+  that the identity-only fleet directory (ADR-026 section 4) does not hold, so the directory
+  serves `names/3` and this module composes the rest.
   """
 
   @behaviour Cadence.Platform.Attention.Contracts.Directory
 
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.FleetStatus
 
@@ -80,7 +82,7 @@ defmodule Cadence.Reads.FleetStatus.Members do
   def names(_org, _mission, []), do: %{}
 
   def names(org, mission, ids) do
-    case Spacecraft.fetch_spacecrafts_in_batches(org, mission, ids) do
+    case FleetDirectory.spacecraft_by_ids(org, mission, ids) do
       {:ok, found} ->
         Map.new(found, fn {id, craft} ->
           {id, %{id: id, name: craft.display_name, scid: craft.scid}}
