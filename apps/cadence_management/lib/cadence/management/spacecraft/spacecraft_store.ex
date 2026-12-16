@@ -11,12 +11,12 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore do
   alias Ecto.Changeset
 
   alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.ArchiveListeners
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Listing
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.PassPredictionJobs
   alias Cadence.Platform.Repo
 
   def fetch_pinned_profile(_mission, %Spacecraft{spacecraft_type_id: nil}), do: {:ok, nil}
@@ -492,7 +492,8 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore do
   @doc """
   Archives a spacecraft (#49/#50): it leaves the mission's lists, fleet and planning targets but
   keeps its id, SCID and history. Reads by id still find it. Its future predicted passes go
-  (#891): the archive stages a pass-prediction run for it (`Cadence.Platform.PassPredictionJobs`).
+  (#891): the archive tells its listeners (`Cadence.Management.Spacecraft.ArchiveListeners`), and ground
+  network stages a pass-prediction run for it.
   """
   @spec archive_spacecraft(binary(), binary(), binary(), map()) ::
           {:ok, Spacecraft.t()} | {:error, :spacecraft_not_found}
@@ -515,8 +516,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore do
         |> Repo.update()
         |> case do
           {:ok, archived} ->
-            {:ok, _job} =
-              PassPredictionJobs.stage_spacecraft(organization_id, mission_id, [spacecraft_id])
+            :ok = ArchiveListeners.archived(organization_id, mission_id, [spacecraft_id])
 
             {:ok, SpacecraftRow.to_domain(archived)}
 

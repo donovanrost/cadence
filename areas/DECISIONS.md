@@ -185,3 +185,17 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   holds in substance: no asynchronous fact.
 - Remaining Ground network → Contacts edges (provider grants, provider events, mission providers) go
   to X0, E6 and E7.
+
+## DEC-S7a-1: the five Platform flight features take the plane that fits their callers
+- Context: ADR-026 section 1 says Platform has no flight logic; the moves are in today's plane layout.
+- Choice: `PassPredictionJobs` -> `Cadence.Management.PassPredictionJobs` (ground network; called by Management.GroundStations and Control.PassPrediction); `EphemerisUploadJobs` -> `Cadence.Control.EphemerisUploadJobs` (ground network; only Control.ElementSets and Control.Providers call it); `PassReviewSettings` -> `Cadence.Management.PassReviewSettings` (contacts); `ConfigurationSettings` -> `Cadence.Management.ConfigurationSettings` (fleet); `PointCatalog` -> `Cadence.Management.PointCatalog` (telemetry).
+- Consequence: no Management -> Control edge; the files moved from cadence_platform into the owning layer app (the move tool keeps the app, so the files were `git mv`ed after it).
+
+## DEC-S7a-2: fleet announces an archive; ground network registers the pass-prediction staging
+- Context: archiving a spacecraft staged a pass-prediction job from fleet (an upstream -> downstream edge).
+- Choice: `Management.Spacecraft.Contracts.ArchiveListener` (`spacecraft_archived/3`), fan-out `Management.Spacecraft.ArchiveListeners`, config `:cadence_management, :spacecraft_archive_listeners` (layer.exs), implemented by `Management.PassPredictionJobs.SpacecraftArchiveListener`. It runs inline at the old call sites, so the job is staged in the same transaction.
+- Consequence: a later area that must react to an archive (contacts, commanding) registers here too.
+
+## DEC-S7a-3: PointCatalog port: config key under :cadence_management; Control asks through the port module
+- Context: the checker requires a layer's config reader of a Reads module to be backed by a behaviour in the same layer or Platform, and Control could not name a Management behaviour.
+- Choice: the key is `config :cadence_management, :derived_point_catalog`; `Management.PointCatalog.point_ids/2` does the lookup and `Control.Monitoring...LimitDefinition` calls it. `Management.Governance.DerivedTelemetryKind` keeps its own private lookup of the same key, because calling the telemetry port would add a fleet -> telemetry edge until the kind moves to telemetry (E3/S7b). `Reads.PointCatalog` declares the behaviour.

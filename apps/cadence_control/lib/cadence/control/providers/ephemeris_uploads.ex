@@ -22,7 +22,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
   is ready.
 
   The outcome of every pair is stored in `Cadence.Control.Ephemeris`, in bulk. Runs
-  are staged by `Cadence.Platform.EphemerisUploadJobs` and never run in a request.
+  are staged by `Cadence.Control.EphemerisUploadJobs` and never run in a request.
   """
 
   require Logger
@@ -31,10 +31,11 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
   alias Cadence.Control.{ElementSets, Ephemeris}
   alias Cadence.Control.ElementSets.OmmDocument
   alias Cadence.Control.Ephemeris.Contracts.Reasons
+  alias Cadence.Control.EphemerisUploadJobs
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.EphemerisUploads.Outcomes
-  alias Cadence.Platform.{EphemerisUploadJobs, ScopedReadUpdates}
   alias Cadence.Platform.Jobs
+  alias Cadence.Platform.ScopedReadUpdates
 
   @job_type :ephemeris_upload
   @backoff_minutes [1, 5, 15, 60, 360]

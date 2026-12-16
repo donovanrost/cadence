@@ -10,7 +10,7 @@ config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]
 # Ports and composition values a layer below reads but Reads implements (DEC-SP-4): this app's
 # tests name Reads' own modules. The layers below set their own doubles and values first; the
 # root's config names the real catalog after this one.
-config :cadence_platform, :derived_point_catalog, Cadence.Reads.PointCatalog
+config :cadence_management, :derived_point_catalog, Cadence.Reads.PointCatalog
 config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 
 # The attention sources, their actors and the directory, as the root composes them

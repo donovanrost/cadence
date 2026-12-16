@@ -16,6 +16,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Management.ConfigurationSettings
   alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
@@ -23,7 +24,6 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile do
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.RoutingRule, as: ProfileRule
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.ConfigFields, as: F
-  alias Cadence.Platform.ConfigurationSettings
 
   @fields ~w(display_name downlink_protocol uplink_protocol packet_protocol frame_parameters
              applications metadata catalog_revision_id composition_id handled_apids

@@ -8,7 +8,7 @@
 # `:orchestration` (Control), `:runtime` (Data), `:read` (Reads screen queries and projections) and
 # `:platform`. `mix cadence.architecture.check` reads this file: a feature missing from it, or an
 # entry whose feature no longer exists, fails the check. A new feature gets its entry in the same
-# commit. A `# planned:` comment names the area a Platform flight feature moves to (S7a).
+# commit.
 %{
   "Control.ActivationExecution" => {:fleet, :orchestration},
   "Control.ActivationGenerations" => {:fleet, :orchestration},
@@ -27,6 +27,7 @@
   "Control.DerivedTelemetry" => {:telemetry, :orchestration},
   "Control.ElementSets" => {:ground_network, :orchestration},
   "Control.Ephemeris" => {:ground_network, :orchestration},
+  "Control.EphemerisUploadJobs" => {:ground_network, :orchestration},
   "Control.Ingress" => {:fleet, :orchestration},
   "Control.ManagedResources" => {:data_connections, :orchestration},
   "Control.MissionProviders" => {:ground_network, :orchestration},
@@ -99,6 +100,7 @@
   "Management.ConfigurationAccess" => {:fleet, :authoring},
   "Management.ConfigurationLock" => {:fleet, :authoring},
   "Management.ConfigurationReviews" => {:fleet, :authoring},
+  "Management.ConfigurationSettings" => {:fleet, :authoring},
   "Management.ContactPlanning" => {:contact_planning, :authoring},
   "Management.ContactRequirements" => {:contact_planning, :authoring},
   "Management.Contacts" => {:ground_network, :authoring},
@@ -111,9 +113,12 @@
   "Management.GroundStations" => {:ground_network, :authoring},
   "Management.ManagedResources" => {:data_connections, :authoring},
   "Management.MissionModels" => {:models, :authoring},
+  "Management.PassPredictionJobs" => {:ground_network, :authoring},
+  "Management.PassReviewSettings" => {:contacts, :authoring},
   "Management.PlanSupersession" => {:contact_planning, :authoring},
   "Management.PlanUpdates" => {:contact_planning, :authoring},
   "Management.PlanningPolicies" => {:contact_planning, :authoring},
+  "Management.PointCatalog" => {:telemetry, :authoring},
   "Management.ProviderAccountDetail" => {:ground_network, :authoring},
   "Management.ProviderAccountDirectory" => {:ground_network, :authoring},
   "Management.ProviderAccountGrants" => {:ground_network, :authoring},
@@ -144,14 +149,10 @@
   "Platform.Composition" => {:platform, :platform},
   "Platform.ConfigFields" => {:platform, :platform},
   "Platform.ConfigKind" => {:platform, :platform},
-  # planned: fleet (S7a)
-  "Platform.ConfigurationSettings" => {:platform, :platform},
   "Platform.ContentHash" => {:platform, :platform},
   "Platform.DevProfile" => {:platform, :platform},
   "Platform.Drain" => {:platform, :platform},
   "Platform.DurableFile" => {:platform, :platform},
-  # planned: ground_network (S7a)
-  "Platform.EphemerisUploadJobs" => {:platform, :platform},
   "Platform.EventBus" => {:platform, :platform},
   "Platform.ExitShape" => {:platform, :platform},
   "Platform.ExtensionPorts" => {:platform, :platform},
@@ -167,14 +168,8 @@
   "Platform.OrganizationScope" => {:platform, :platform},
   "Platform.Organizations" => {:platform, :platform},
   "Platform.Params" => {:platform, :platform},
-  # planned: ground_network (S7a)
-  "Platform.PassPredictionJobs" => {:platform, :platform},
-  # planned: contacts (S7a)
-  "Platform.PassReviewSettings" => {:platform, :platform},
   "Platform.PlatformAdmins" => {:platform, :platform},
   "Platform.PlatformAudit" => {:platform, :platform},
-  # planned: telemetry (S7a)
-  "Platform.PointCatalog" => {:platform, :platform},
   "Platform.Policy" => {:platform, :platform},
   "Platform.PreparedSendEvidence" => {:platform, :platform},
   "Platform.ProcessNamespace" => {:platform, :platform},

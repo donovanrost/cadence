@@ -15,6 +15,8 @@ defmodule Cadence.Reads.PointCatalog do
   binding set and one cache lookup per revision, whatever the fleet size.
   """
 
+  @behaviour Cadence.Management.PointCatalog
+
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Capability.Dispatch.CapabilityInstance
   alias Cadence.Control.ActivationGenerations

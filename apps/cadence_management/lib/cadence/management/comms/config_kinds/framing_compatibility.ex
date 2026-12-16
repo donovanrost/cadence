@@ -10,8 +10,8 @@ defmodule Cadence.Management.Comms.ConfigKinds.FramingCompatibility do
   @behaviour Cadence.Platform.ConfigKind
 
   alias Cadence.Management.Comms.FramingDrift
+  alias Cadence.Management.ConfigurationSettings
   alias Cadence.Platform.ConfigFields, as: F
-  alias Cadence.Platform.ConfigurationSettings
 
   @impl true
   def kind, do: "framing_compatibility"

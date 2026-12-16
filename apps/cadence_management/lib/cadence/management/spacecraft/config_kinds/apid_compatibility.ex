@@ -14,8 +14,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Management.ConfigurationSettings
   alias Cadence.Platform.ConfigFields, as: F
-  alias Cadence.Platform.ConfigurationSettings
 
   @impl true
   def kind, do: "apid_compatibility"
