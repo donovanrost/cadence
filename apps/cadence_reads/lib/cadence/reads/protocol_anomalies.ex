@@ -14,7 +14,7 @@ defmodule Cadence.Reads.ProtocolAnomalies do
   import Ecto.Query
 
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.EntityNames, as: Names
+  alias Cadence.Reads.ProtocolAnomalies.Names
 
   @default_limit 100
   @max_limit 200
@@ -65,7 +65,7 @@ defmodule Cadence.Reads.ProtocolAnomalies do
       {page, more?} =
         if length(rows) > limit, do: {Enum.take(rows, limit), true}, else: {rows, false}
 
-      names = Names.load(organization_id, mission_id)
+      names = names(organization_id, mission_id, page)
 
       {:ok,
        %{
@@ -88,7 +88,6 @@ defmodule Cadence.Reads.ProtocolAnomalies do
         }
   def summary(organization_id, mission_id, filters) do
     {from, to} = bounds(filters)
-    names = Names.load(organization_id, mission_id)
 
     groups =
       from(a in "protocol_anomalies",
@@ -124,9 +123,16 @@ defmodule Cadence.Reads.ProtocolAnomalies do
         order_by: [desc: max(a.recorded_at), asc: a.anomaly_kind]
       )
       |> Repo.all()
-      |> Enum.map(&group(&1, names))
 
-    %{from: from, to: to, groups: groups}
+    names =
+      Names.load(
+        organization_id,
+        mission_id,
+        Enum.flat_map(groups, &(&1.spacecraft_ids || [])),
+        Enum.flat_map(groups, &(&1.endpoint_ids || []))
+      )
+
+    %{from: from, to: to, groups: Enum.map(groups, &group(&1, names))}
   end
 
   @doc "The window of a read: `{from, to}` from its filters, defaulting to the last 24 h."
@@ -134,6 +140,15 @@ defmodule Cadence.Reads.ProtocolAnomalies do
   def bounds(filters) do
     to = filters[:to] || DateTime.utc_now()
     {filters[:from] || DateTime.add(to, -@default_window_s, :second), to}
+  end
+
+  defp names(organization_id, mission_id, page) do
+    Names.load(
+      organization_id,
+      mission_id,
+      Enum.map(page, & &1.spacecraft_id),
+      Enum.map(page, & &1.source_endpoint_id)
+    )
   end
 
   defp group(row, names) do

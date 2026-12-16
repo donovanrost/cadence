@@ -24,10 +24,10 @@ defmodule Cadence.Reads.AlarmEpisodes.QueueSource do
 
   @behaviour Cadence.Platform.Attention.Contracts.Source
 
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Platform.Attention.Contracts.{Issue, Query}
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AlarmEpisodes
-  alias Cadence.Reads.FleetStatus.Members
 
   @source "alarm_episodes"
   @episode_limit 200
@@ -49,9 +49,8 @@ defmodule Cadence.Reads.AlarmEpisodes.QueueSource do
 
     in_fleet =
       query.organization_id
-      |> Members.fleet(query.mission_id, now: query.now)
-      |> Map.fetch!(:spacecraft)
-      |> MapSet.new(& &1.id)
+      |> FleetDirectory.spacecraft(query.mission_id)
+      |> MapSet.new(& &1.spacecraft_id)
 
     build(episodes, in_fleet)
   end

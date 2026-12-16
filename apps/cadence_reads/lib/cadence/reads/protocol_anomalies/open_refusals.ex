@@ -6,7 +6,7 @@ defmodule Cadence.Reads.ProtocolAnomalies.OpenRefusals do
   A (craft, relay endpoint) is **open** when its latest refusal is within the open window
   (`config :cadence_reads, :relay_refusal_open_window_s`, default 900: longer than the breaker's cooldown
   plus one retry window) **and** the craft has not been heard since that refusal (its newest receipt,
-  the one the Fleet read uses, is not after it), so it closes by itself once the craft's packets
+  the one the fleet read uses (`TelemetryReceipts`), is not after it), so it closes by itself once the craft's packets
   are handed over again.
 
   Derived from the rows, not from the breaker (which is node-local): a craft refused longer ago
@@ -18,8 +18,8 @@ defmodule Cadence.Reads.ProtocolAnomalies.OpenRefusals do
   import Ecto.Query
 
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.EntityNames, as: Names
-  alias Cadence.Reads.FleetStatus
+  alias Cadence.Reads.ProtocolAnomalies.Names
+  alias Cadence.Reads.TelemetryReceipts
 
   @default_window_s 900
   @cap 200
@@ -29,8 +29,7 @@ defmodule Cadence.Reads.ProtocolAnomalies.OpenRefusals do
     now = DateTime.utc_now()
     window = Application.get_env(:cadence_reads, :relay_refusal_open_window_s, @default_window_s)
     since = DateTime.add(now, -window, :second)
-    {received, status} = FleetStatus.last_received_with_status(organization_id, mission_id)
-    names = Names.load(organization_id, mission_id)
+    {received, status} = TelemetryReceipts.last_received_with_status(organization_id, mission_id)
 
     open =
       organization_id
@@ -38,12 +37,22 @@ defmodule Cadence.Reads.ProtocolAnomalies.OpenRefusals do
       |> Enum.reject(&heard_since?(&1, received))
       |> Enum.sort_by(& &1.last_refused_at, {:desc, DateTime})
 
+    shown = Enum.take(open, @cap)
+
+    names =
+      Names.load(
+        organization_id,
+        mission_id,
+        Enum.map(shown, & &1.spacecraft_id),
+        Enum.map(shown, & &1.relay_endpoint_id)
+      )
+
     %{
       observed_at: now,
       window_s: window,
       receipts: status,
       truncated: length(open) > @cap,
-      refusals: open |> Enum.take(@cap) |> Enum.map(&row(&1, names))
+      refusals: Enum.map(shown, &row(&1, names))
     }
   end
 

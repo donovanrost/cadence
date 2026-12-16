@@ -20,7 +20,7 @@ defmodule Cadence.Reads.SpacecraftDetail do
   alias Cadence.Management.{SourceEndpoints, Spacecraft}
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Reads.{FleetStatus, SpacecraftMetadata}
+  alias Cadence.Reads.{SpacecraftMetadata, TelemetryReceipts}
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_not_found}
   def load(organization_id, mission_id, spacecraft_id) do
@@ -32,7 +32,7 @@ defmodule Cadence.Reads.SpacecraftDetail do
         |> Enum.filter(&(&1.spacecraft_id == spacecraft_id))
 
       {last_received, telemetry} =
-        FleetStatus.last_received_with_status(organization_id, mission_id)
+        TelemetryReceipts.last_received_with_status(organization_id, mission_id)
 
       {:ok,
        %{

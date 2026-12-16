@@ -355,6 +355,7 @@
   "Reads.TelemetryApplyRefusals" => {:fleet, :read, "Fleet.TelemetryApplyRefusals"},
   "Reads.TelemetryLatest" => {:telemetry, :read, "Telemetry.TelemetryLatest"},
   "Reads.TelemetryObservables" => {:telemetry, :read, "Telemetry.TelemetryObservables"},
+  "Reads.TelemetryReceipts" => {:telemetry, :read, "Telemetry.TelemetryReceipts"},
   "Reads.TransportProviderOptions" => {:ground_network, :read, "GroundNetwork.TransportProviderOptions"},
   "Reads.UplinkBlockedAttention" => {:commanding, :read, "Commanding.UplinkBlockedAttention"},
   "Reads.UplinkContacts" => {:commanding, :read, "Commanding.UplinkContacts"},

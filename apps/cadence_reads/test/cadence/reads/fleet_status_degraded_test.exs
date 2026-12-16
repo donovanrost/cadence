@@ -3,7 +3,7 @@ defmodule Cadence.Reads.FleetStatusDegradedTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Reads.FleetStatus
+  alias Cadence.Reads.{FleetStatus, TelemetryReceipts}
 
   setup do
     previous = Application.get_env(:cadence_reads, :durable_receipts_timeout_ms)
@@ -22,13 +22,13 @@ defmodule Cadence.Reads.FleetStatusDegradedTest do
        c do
     Application.put_env(:cadence_reads, :durable_receipts_timeout_ms, 0)
     assert %{telemetry: :degraded, spacecraft: _} = FleetStatus.load(c.org, c.mission)
-    assert FleetStatus.last_received_by_spacecraft(c.org, c.mission) == %{}
-    assert FleetStatus.last_received_with_status(c.org, c.mission) == {%{}, :degraded}
+    assert TelemetryReceipts.last_received_by_spacecraft(c.org, c.mission) == %{}
+    assert TelemetryReceipts.last_received_with_status(c.org, c.mission) == {%{}, :degraded}
   end
 
   test "a store that answers gives telemetry ok", c do
     Application.put_env(:cadence_reads, :durable_receipts_timeout_ms, 5_000)
     assert %{telemetry: :ok} = FleetStatus.load(c.org, c.mission)
-    assert {%{}, :ok} = FleetStatus.last_received_with_status(c.org, c.mission)
+    assert {%{}, :ok} = TelemetryReceipts.last_received_with_status(c.org, c.mission)
   end
 end

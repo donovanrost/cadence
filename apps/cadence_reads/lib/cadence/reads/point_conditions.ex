@@ -12,7 +12,7 @@ defmodule Cadence.Reads.PointConditions do
   are `null`, and `entered_at_is_lower_bound` is `false`.
 
   **Staleness.** A point is stale when its newest sample is older than `stale_after_s` (the one
-  setting Fleet uses, `FleetStatus.stale_after_s/0`). The newest sample time is the current-value
+  setting Fleet uses, `TelemetryLatest.stale_after_s/0`). The newest sample time is the current-value
   store's, which is node-local: correct on the node that owns the spacecraft's partition, empty on
   another. It is merged with the durable history store's per-point receipts
   (`DurableReceiptCache`, as Fleet does for spacecraft), so a node that does not own the
@@ -30,7 +30,7 @@ defmodule Cadence.Reads.PointConditions do
   alias Cadence.Data.Semantics.Contracts.AlarmLevel
   alias Cadence.Data.TelemetryQuery
   alias Cadence.Management.Spacecraft
-  alias Cadence.Reads.{DurableReceiptCache, FleetStatus, MonitoredParameters, PointInfo}
+  alias Cadence.Reads.{DurableReceiptCache, MonitoredParameters, PointInfo, TelemetryLatest}
   alias Cadence.Reads.PointCatalog
 
   @default_limit 100
@@ -43,7 +43,7 @@ defmodule Cadence.Reads.PointConditions do
     with {:ok, after_key} <- decode_cursor(Keyword.get(opts, :cursor)),
          {:ok, _spacecraft} <- spacecraft(organization_id, mission_id, spacecraft_id) do
       now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
-      stale_after_s = Keyword.get_lazy(opts, :stale_after_s, &FleetStatus.stale_after_s/0)
+      stale_after_s = Keyword.get_lazy(opts, :stale_after_s, &TelemetryLatest.stale_after_s/0)
       limit = page_size(Keyword.get(opts, :limit))
 
       points = PointCatalog.list_points(organization_id, mission_id, spacecraft_id: spacecraft_id)
