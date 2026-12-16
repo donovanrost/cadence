@@ -129,7 +129,7 @@ Legend: `user` = person (Scope actor_kind :user; platform admin only counts whil
 |---|---|---|---|---|---|
 | catalog artifact import (`Catalog.Upload.import_revision`) | user only (`Actor.from_scope`) | mission | `:operate_mission`, actor from scope, mission exists. | catalog/upload.ex:46-52 | none |
 | catalog re-import (`Catalog.Reimport.execute`) | user only | mission | `:operate_mission`, actor from scope. | catalog/reimport.ex:17-22 | none |
-| `catalog.import` capability flag | user | mission | `:operate_mission == :ok`. | apps/cadence_web/lib/cadence_web/controllers/console/catalog_controller.ex:150-155 | todo(authz) :149 |
+| `catalog.import` capability flag | user | mission | `:operate_mission == :ok`. | apps/cadence_web/lib/cadence_web/console/models/catalog_controller.ex:150-155 | todo(authz) :149 |
 | mission-model approve / reject / withdraw (`RevisionDecisions.authorize`) | user only | organization (resource carries mission) | `:approve_mission_model` (org admin; service refused `human_mission_model_approver_required`), then `actor/1` also refuses non-persons. | mission_models/revision_decisions.ex:417-427 (callers :114, :172, :205) | dup-of:ControlModelWithdrawal.withdraw (control/model_withdrawal.ex:21) |
 | mission-model self-approval (importer / composer separation) | user | revision's importers across composition layers + composer | Under `separation_of_duties: true` the approver may not be an importer or the composer (Accountability; services count as accountable people; unknown set refuses); no importer on record means any admin may approve. | mission_models/revision_decisions.ex:68-99, :436-451 | conditional on approval setting |
 | mission-model decisions audit read (`list_decisions`) | n/a (no scope) | organization + mission ids | No scope; caller authorizes. | mission_models/revision_decisions.ex:297 | todo(authz) :296; missing? caller = organization audit source |
@@ -137,7 +137,7 @@ Legend: `user` = person (Scope actor_kind :user; platform admin only counts whil
 | model approvals compare (`MissionModelApprovals.compare`) | n/a (no check) | mission revision | Persists a comparison report with no authorize call. | reads/mission_model_approvals.ex:149 | missing? caller = mission_model_revision_controller compare action |
 | model approvals approve wrapper | user | mission | `ModelApprovalGate.running?` read before `approve_revision` (which authorizes). | reads/mission_model_approvals.ex:119-127 | order: read precedes authz |
 | `viewer_can_decide` / `cannot_decide_because` flags | user | revision | `:approve_mission_model` + status + separation, per revision read. | reads/mission_model_approvals.ex:352-386 | per-row only on `read` (one revision); `viewer_can_withdraw` :81 |
-| mission-model revision reads (controller marker) | n/a | mission | "Reads are open to the mission's console members." | apps/cadence_web/lib/cadence_web/controllers/console/mission_model_revision_controller.ex:19 | todo(authz) :19 |
+| mission-model revision reads (controller marker) | n/a | mission | "Reads are open to the mission's console members." | apps/cadence_web/lib/cadence_web/console/fleet/mission_model_revision_controller.ex:19 | todo(authz) :19 |
 | limit definitions write (`Limits.append_limit_definition`, `retire_limit_definition`) | n/a (no scope) | organization+mission ids | No authorization; only reached via activation apply (`LimitDefinitionKind`). | limits.ex:50, :84; control/limit_definition_kind.ex:102, :115 | missing? authorized upstream by activation approve |
 
 ## 5. Providers and ground networks
@@ -162,7 +162,7 @@ Legend: `user` = person (Scope actor_kind :user; platform admin only counts whil
 | provider account / grant writes wrappers | user | organization | No check of their own; delegate to the ground_networks writers above. | control/providers/provider_account_grant_writes.ex:30, :52, :65; management/provider_account_writes.ex:30, :65 | delegated |
 | delivery credential issue / rotate / revoke / show (`provider_delivery_credential.*`) | user only (`authenticated_user_required` otherwise) | mission | Policy expands each to `:manage_mission`; `show` reuses the `:issue` permission. | ground_networks/provider_delivery_credentials.ex:382-393 (callers :33, :43, :62) | read uses write permission |
 | delivery auth downgrade (`provider_delivery_credential.downgrade`) | user only | mission | `:manage_mission`. | management/transports.ex:90 | none |
-| provider ephemeris reads | n/a | mission | "Reads are open to the mission's console members, like the providers read." | apps/cadence_web/lib/cadence_web/controllers/console/provider_ephemeris_controller.ex:14 | todo(authz) :14; not-server-side? no, controller reads only org/mission ids |
+| provider ephemeris reads | n/a | mission | "Reads are open to the mission's console members, like the providers read." | apps/cadence_web/lib/cadence_web/console/ground_network/provider_ephemeris_controller.ex:14 | todo(authz) :14; not-server-side? no, controller reads only org/mission ids |
 
 ## 6. Telemetry, dashboards, applications, data sources
 
@@ -192,9 +192,9 @@ Legend: `user` = person (Scope actor_kind :user; platform admin only counts whil
 | telemetry explore actions | user | mission | `:operate_mission`. | applications/ops_console/actions/telemetry_explore.ex:97 | none |
 | data source writes (`Writes.authorize`) | user | mission AND organization | `:operate_mission` AND `:read_organization` (organization_admin), so every data-source action needs an org admin although the marker says any operator. | management/data_sources/writes.ex:104-111 | todo(authz) at :714 says "any mission operator" |
 | data source / binding write target (`writable`) | user | record's organization | Own-organization records writable; platform-shared (organization nil) records writable only in admin mode. | management/data_sources/writes.ex:716-724 | todo(authz) :714 |
-| `data_sources.manage` capability flag | user | mission | `:operate_mission == :ok`. | apps/cadence_web/lib/cadence_web/controllers/console/data_source_writes_controller.ex:227-234 | todo(authz) :228; not-server-side? flag only, writes enforce in actions |
-| platform binding blast radius read | user | platform binding | Controller-side admin-mode check only. | apps/cadence_web/lib/cadence_web/controllers/console/data_source_bindings_controller.ex:27 | todo(authz) :25 |
-| platform binding full history read | user | platform binding | Admin mode sees names/reasons; tenants see redacted. | apps/cadence_web/lib/cadence_web/controllers/console/data_source_bindings_controller.ex:45 | todo(authz) :43 |
+| `data_sources.manage` capability flag | user | mission | `:operate_mission == :ok`. | apps/cadence_web/lib/cadence_web/console/data_connections/data_source_writes_controller.ex:227-234 | todo(authz) :228; not-server-side? flag only, writes enforce in actions |
+| platform binding blast radius read | user | platform binding | Controller-side admin-mode check only. | apps/cadence_web/lib/cadence_web/console/data_connections/data_source_bindings_controller.ex:27 | todo(authz) :25 |
+| platform binding full history read | user | platform binding | Admin mode sees names/reasons; tenants see redacted. | apps/cadence_web/lib/cadence_web/console/data_connections/data_source_bindings_controller.ex:45 | todo(authz) :43 |
 | application surface `applications:operate` / `activations:request` flags | user | mission | Re-implements the dispatcher mapping to compute surface permissions. | apps/cadence_web/lib/cadence_web/controllers/console/app_surface_controller.ex:127-156 | todo(authz) :124; duplicate-of:ActionDispatcher.authorize_action |
 
 ## 7. Alarms, limits, attention
@@ -204,7 +204,7 @@ Legend: `user` = person (Scope actor_kind :user; platform admin only counts whil
 | alarm episode reads (`Control.Alarms.authorize :read`) | user, service | mission | Mission exists, `human(:read)` passes for any actor, then `:operate_mission`. | control/alarms.ex:133-142 (callers :22, :30, :36, :47, :60, :80) | none |
 | alarm acknowledge / assign / hand off / note (`:act`) | user only | mission | `human/2` requires actor_kind :user, then `:operate_mission`; assignee must be an org member. | control/alarms.ex:133-157 (callers :94, :104, :118, :126; add_note via command :112) | none |
 | `alarm.acknowledge` / `alarm.assign` capability | user | mission | `:act` check. | control/alarms.ex:117-122 | none |
-| attention acknowledge / resolve (controller dispatch) | user | mission | Controller delegates to each source's `actor/2` (`:operate_mission`). | apps/cadence_web/lib/cadence_web/controllers/console/attention_controller.ex:47-60 | todo(authz) :47 |
+| attention acknowledge / resolve (controller dispatch) | user | mission | Controller delegates to each source's `actor/2` (`:operate_mission`). | apps/cadence_web/lib/cadence_web/console/attention/attention_controller.ex:47-60 | todo(authz) :47 |
 
 ## 8. Missions, organizations, people, service identities, settings
 
@@ -227,10 +227,10 @@ Legend: `user` = person (Scope actor_kind :user; platform admin only counts whil
 | platform administrator gate (`PlatformAdmins.Access.authorize`) | user only | platform | `Scope.admin_mode?`, user active and platform-admin eligible, re-read fresh; else `:unavailable`. | platform_admins/access.ex:7-17 (callers console_admin.ex:28, :60, :70, :80, :100, :114, :159; console_organizations.ex:19, :50, :71; console_service_identities.ex:20, :38; organization_creation.ex:8; organization_invitations.ex:8; platform_audit.ex:23; platform_names.ex:19; reads/administration/console_runtime.ex:17) | none |
 | invitation grants platform admin | user (platform admin) | organization | `grant_platform_admin` honored only after the Access gate. | administration/organization_invitations.ex:8-22 | none |
 | console mission access (`Console.Access.authorize_operate`) | user, service | mission | Controller-layer `:operate_mission` after org match; platform admin in admin mode reaches any mission by id. | apps/cadence_web/lib/cadence_web/console/access.ex:129-137 | todo(authz) :129 |
-| contact requirement reads (controller marker) | n/a | mission | "Reads are open to the mission's console members; writes are authorized by ContactRequirements." | apps/cadence_web/lib/cadence_web/controllers/console/contact_requirement_controller.ex:13 | todo(authz) :13 |
-| pass cancel/end contact (controller) | user | mission | `:operate_mission`. | apps/cadence_web/lib/cadence_web/controllers/console/pass_contact_controller.ex:23, :53-63 | todo(authz) :23 |
-| pass release flag (`may_release?`) | user | organization | Org-admin `:manage_missions` OR the off-plan booker; evaluated once per request (`pass_controller.ex:125`, not per pass; corrected in verification); enforcement is `cancel_permission`. | apps/cadence_web/lib/cadence_web/controllers/console/pass_controller.ex:146-152, :125-140 | todo(authz) :146; display duplicate of cancel_permission |
-| test comment marker | n/a | n/a | Test names the `todo(authz)` equivalence of read-catalog and operate. | apps/cadence_web/test/cadence_web/console/app_api_test.exs:81 | todo(authz) (test only) |
+| contact requirement reads (controller marker) | n/a | mission | "Reads are open to the mission's console members; writes are authorized by ContactRequirements." | apps/cadence_web/lib/cadence_web/console/contact_planning/contact_requirement_controller.ex:13 | todo(authz) :13 |
+| pass cancel/end contact (controller) | user | mission | `:operate_mission`. | apps/cadence_web/lib/cadence_web/console/contacts/pass_contact_controller.ex:23, :53-63 | todo(authz) :23 |
+| pass release flag (`may_release?`) | user | organization | Org-admin `:manage_missions` OR the off-plan booker; evaluated once per request (`pass_controller.ex:125`, not per pass; corrected in verification); enforcement is `cancel_permission`. | apps/cadence_web/lib/cadence_web/console/contacts/pass_controller.ex:146-152, :125-140 | todo(authz) :146; display duplicate of cancel_permission |
+| test comment marker | n/a | n/a | Test names the `todo(authz)` equivalence of read-catalog and operate. | apps/cadence_web/test/cadence_web/console/fleet/app_api_test.exs:81 | todo(authz) (test only) |
 
 ## 9. Policy-module markers (outside the call sites, listed so every marker appears)
 

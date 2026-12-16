@@ -5,7 +5,7 @@ defmodule CadenceWeb.OpsDashboardPageTestSupport do
 
   import ExUnit.Assertions
   alias Cadence.Workspace.DashboardDefinitions.{CurrentVersions, DocumentCodec, Documents}
-  alias CadenceWeb.Console.DashboardReadiness
+  alias CadenceWeb.Console.Workspace.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

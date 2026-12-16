@@ -1,7 +1,7 @@
 defmodule Cadence.DataConnections.DataSourceWrites do
   @moduledoc """
   The data-source writes the console's Data Sources screens make
-  (`CadenceWeb.Console.DataSourceWritesController`).
+  (`CadenceWeb.Console.DataConnections.DataSourceWritesController`).
 
   Each write names its action (`"register-source"`, `"change-binding"`, ...) and takes exact,
   string-keyed params. The params are checked against the mission, and the caller authorized
