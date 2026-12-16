@@ -139,7 +139,7 @@ work. The architecture guard in
 `apps/cadence/test/cadence/integration/architecture_runtime_guard_test.exs` protects those
 defaults from regressing back to tight database polling.
 
-`Cadence.Telemetry.Storage.RuntimeHealth` is supervised with the application and
+`Cadence.Telemetry.Storage.Runtime.Health` is supervised with the application and
 subscribes to the same scheduler and dispatcher telemetry events. Its
 `snapshot/0` API exposes process-local counters by source, event, and reason,
 plus stale-timer and safety-activity totals and a bounded recent-event list.

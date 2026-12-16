@@ -2,15 +2,8 @@ defmodule Cadence.Platform.Architecture.AreaMap do
   @moduledoc """
   The checked-in area map (ADR-026 section 8) and the direction table it is checked against.
 
-  `priv/architecture/area_map.exs` evaluates to `%{"<Namespace>.<Feature>" => entry}`, one entry
-  per feature (the key is `Layer.feature_key/1`: a plane or Platform feature today, an area
-  feature once its extraction node has moved it). An entry is `{area, role}` or, while the feature
-  has not reached its final name, `{area, role, target}`:
-
-    * `target` is the final `"<Area namespace>.<Feature>"` (X0 design section 2.6); the move tool
-      rewrites the key to it and drops the third element;
-    * `:dissolve` is the target of the Control wiring features, whose area is the pseudo-area
-      `:wiring` until W1 splits them per area.
+  `priv/architecture/area_map.exs` evaluates to `%{"<Namespace>.<Feature>" => {area, role}}`, one
+  entry per feature (the key is `Layer.feature_key/1`: an area or Platform feature).
 
   The map is the source the areas rules read; this module loads it, validates its values and holds
   the allowed matrix of ADR-026 section 2 as amended by X0 (D-2).
@@ -19,11 +12,6 @@ defmodule Cadence.Platform.Architecture.AreaMap do
   @areas ~w(platform mission_runtime models fleet data_connections ground_network contacts
             contact_planning commanding telemetry attention workspace)a
   @roles ~w(authoring orchestration runtime read platform)a
-
-  # The pseudo-area of the wiring features (`Control.Application`, `Supervisor`, `Composition`,
-  # `ProcessNamespace`) that start processes of every area. It may depend on any area and any area
-  # may reference it; W1 removes it.
-  @wiring :wiring
 
   @namespaces %{
     platform: "Platform",
@@ -80,8 +68,7 @@ defmodule Cadence.Platform.Architecture.AreaMap do
           | :telemetry
           | :attention
           | :workspace
-  @type target :: String.t() | :dissolve
-  @type entry :: {area() | :wiring, role()} | {area() | :wiring, role(), target()}
+  @type entry :: {area(), role()}
   @type role :: :authoring | :orchestration | :runtime | :read | :platform
   @type t :: %{String.t() => entry()}
 
@@ -106,10 +93,6 @@ defmodule Cadence.Platform.Architecture.AreaMap do
   @spec allowed(area()) :: [area()]
   def allowed(area), do: Map.fetch!(@allowed, area)
 
-  @doc "The pseudo-area of the wiring features."
-  @spec wiring() :: :wiring
-  def wiring, do: @wiring
-
   @doc "The namespace of an area app (`Cadence.<namespace>.<Feature>`)."
   @spec namespace(area()) :: String.t()
   def namespace(area), do: Map.fetch!(@namespaces, area)
@@ -119,41 +102,9 @@ defmodule Cadence.Platform.Architecture.AreaMap do
   def area_of_namespace(namespace),
     do: Enum.find_value(@namespaces, fn {area, ns} -> if ns == namespace, do: area end)
 
-  @doc "`{area, role}` of an entry, whatever its shape."
-  @spec area_role(entry()) :: {area() | :wiring, role()}
+  @doc "`{area, role}` of an entry."
+  @spec area_role(entry()) :: {area(), role()}
   def area_role({area, role}), do: {area, role}
-  def area_role({area, role, _target}), do: {area, role}
-
-  @doc "The target of an entry, or nil when it has reached its final name."
-  @spec target(entry()) :: target() | nil
-  def target({_area, _role}), do: nil
-  def target({_area, _role, target}), do: target
-
-  @doc "The entries that have not reached their target yet (the pending count of the check)."
-  @spec pending(t()) :: [String.t()]
-  def pending(map), do: for({key, entry} <- map, target(entry) != nil, do: key) |> Enum.sort()
-
-  @doc "The features still mapped to the `:wiring` pseudo-area."
-  @spec wiring_features(t()) :: [String.t()]
-  def wiring_features(map),
-    do: for({key, entry} <- map, elem(entry, 0) == @wiring, do: key) |> Enum.sort()
-
-  @doc """
-  The strict ratchet (X0 design section 10.4): `priv/architecture/area_policy.exs` evaluates to
-  `%{strict_areas: [area]}`. Cross-area, role and cycle findings whose source area is listed fail
-  the check; the others are information. An extraction node adds its area; AZ makes all strict.
-  """
-  @spec strict_areas(Path.t()) :: [area()]
-  def strict_areas(repo_root) do
-    path = Path.join([repo_root, "apps/cadence_platform/priv/architecture/area_policy.exs"])
-
-    if File.exists?(path) do
-      {policy, _bindings} = Code.eval_file(path)
-      Map.get(policy, :strict_areas, [])
-    else
-      []
-    end
-  end
 
   @doc "Whether `feature` (`Layer.Feature`) is the fleet directory, whose views any area may read in SQL."
   @spec directory_feature?(String.t() | nil) :: boolean()
@@ -188,24 +139,20 @@ defmodule Cadence.Platform.Architecture.AreaMap do
     map
   end
 
-  @doc "One message per entry whose key, area, role or target is not valid; sorted."
+  @doc "One message per entry whose key, area or role is not valid; sorted."
   @spec invalid_entries(term()) :: [String.t()]
   def invalid_entries(map) when is_map(map) do
     shape =
       for {key, value} <- map, not valid_entry?(key, value) do
-        "area map entry #{inspect(key)} => #{inspect(value)} is not {area, role} or " <>
-          "{area, role, target} (areas: #{Enum.join(@areas ++ [@wiring], ", ")}; " <>
-          "roles: #{Enum.join(@roles, ", ")}; target: \"<Namespace>.<Feature>\" of the area, " <>
-          "or :dissolve)"
+        "area map entry #{inspect(key)} => #{inspect(value)} is not {area, role} " <>
+          "(areas: #{Enum.join(@areas, ", ")}; roles: #{Enum.join(@roles, ", ")})"
       end
 
-    Enum.sort(shape ++ namespace_problems(map) ++ duplicate_targets(map))
+    Enum.sort(shape ++ namespace_problems(map))
   end
 
   def invalid_entries(_),
-    do: [
-      "the area map must evaluate to a map of feature key => {area, role} or {area, role, target}"
-    ]
+    do: ["the area map must evaluate to a map of feature key => {area, role}"]
 
   # A key in an area namespace must be mapped to that area.
   defp namespace_problems(map) do
@@ -220,35 +167,6 @@ defmodule Cadence.Platform.Architecture.AreaMap do
     end
   end
 
-  defp duplicate_targets(map) do
-    for {target, keys} <-
-          Enum.group_by(
-            for({key, entry} <- map, is_binary(target(entry)), do: {target(entry), key}),
-            &elem(&1, 0),
-            &elem(&1, 1)
-          ),
-        length(keys) > 1 do
-      "area map targets must be unique: #{inspect(target)} is the target of " <>
-        Enum.join(Enum.sort(keys), ", ")
-    end
-  end
-
-  defp valid_entry?(key, {area, role}) when is_binary(key),
-    do: valid_area?(area) and role in @roles
-
-  defp valid_entry?(key, {area, role, target}) when is_binary(key),
-    do: valid_area?(area) and role in @roles and valid_target?(area, target)
-
+  defp valid_entry?(key, {area, role}) when is_binary(key), do: area in @areas and role in @roles
   defp valid_entry?(_key, _value), do: false
-
-  defp valid_area?(area), do: area in @areas or area == @wiring
-
-  defp valid_target?(:wiring, :dissolve), do: true
-
-  defp valid_target?(area, target) when is_binary(target) and area in @areas do
-    String.starts_with?(target, Map.fetch!(@namespaces, area) <> ".") and
-      match?([_, _], String.split(target, "."))
-  end
-
-  defp valid_target?(_area, _target), do: false
 end

@@ -1,16 +1,14 @@
-# The area map (ADR-026 section 8): every feature `Cadence.<Layer>.<Feature>` in the five layer
-# apps, with the product area that owns it and the role it plays there.
+# The area map (ADR-026 section 8): every feature `Cadence.<Namespace>.<Feature>` of the area apps
+# and Platform, with the product area that owns it and the role it plays there.
 #
-#   key   "<Layer>.<Feature>", the feature key of `Cadence.Platform.Architecture.Layer.feature_key/1`
-#   value {area, role} or {area, role, target}: the target is the feature's final
-#         "<Area namespace>.<Feature>" until its extraction node moves it (X0 design 2.6);
-#         `:dissolve` (the :wiring features, until W1)
+#   key   "<Namespace>.<Feature>", the feature key of `Cadence.Platform.Architecture.Layer.feature_key/1`
+#   value {area, role}
 #
-# Areas are the twelve of ADR-026 section 1. Roles (section 3): `:authoring` (Management today),
-# `:orchestration` (Control), `:runtime` (Data), `:read` (Reads screen queries and projections) and
-# `:platform`. `mix cadence.architecture.check` reads this file: a feature missing from it, or an
-# entry whose feature no longer exists, fails the check. A new feature gets its entry in the same
-# commit.
+# Areas are the twelve of ADR-026 section 1. Roles (section 3): `:authoring` (what is allowed and
+# wanted), `:orchestration` (what happens now or next), `:runtime` (live execution), `:read` (screen
+# queries and projections) and `:platform`. `mix cadence.architecture.check` reads this file: a
+# feature missing from it, or an entry whose feature no longer exists, fails the check. A new feature
+# gets its entry in the same commit.
 %{
   "Attention.Issues" => {:attention, :platform},
   "Commanding.Application" => {:commanding, :orchestration},

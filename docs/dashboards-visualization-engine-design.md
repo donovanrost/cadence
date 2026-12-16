@@ -936,7 +936,7 @@ typed event once and derive telemetry metadata and PubSub payloads from it:
 }
 ```
 
-Telemetry remains map-compatible for `Cadence.Telemetry.Storage.RuntimeHealth`, but the
+Telemetry remains map-compatible for `Cadence.Telemetry.Storage.Runtime.Health`, but the
 runtime-health collector reconstructs and stores the typed event as
 `:runtime_event` on recent dashboard invalidation records. `RuntimeHealth`
 therefore becomes a typed dashboard-invalidation source, not only a telemetry

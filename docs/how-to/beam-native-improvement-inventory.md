@@ -158,7 +158,7 @@ Use this when operational visibility spans multiple runtime processes.
 
 Current state:
 
-- `Cadence.Telemetry.Storage.RuntimeHealth` collects scheduler and dispatcher telemetry
+- `Cadence.Telemetry.Storage.Runtime.Health` collects scheduler and dispatcher telemetry
   in memory.
 - ingress profiling separately captures mission-scoped ingress, DB, archive,
   and runtime component metrics.
