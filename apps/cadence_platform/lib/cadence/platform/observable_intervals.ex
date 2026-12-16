@@ -1,16 +1,16 @@
-defmodule Cadence.Platform.OperationalEvents.Intervals.Observables do
+defmodule Cadence.Platform.ObservableIntervals do
   @moduledoc """
   Effective intervals of operational observables: a transport's or ground station's connection state, a
   link's RF lock and frame sync, and any other observable's state, one interval per
   `operational_observable_state_changed` event closed by the next of the same observable and resource.
-  Metric samples are `Cadence.Platform.OperationalEvents.Intervals.ObservableMetrics`.
+  Metric samples are `Cadence.Platform.ObservableMetricSamples`.
   """
 
-  import Cadence.Platform.OperationalEvents.Intervals.Filters
+  import Cadence.Platform.OperationalEvents.Contracts.IntervalFilters
 
   alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
 
   @spec operational_observable_state_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def operational_observable_state_intervals(mission_id, opts \\ [])

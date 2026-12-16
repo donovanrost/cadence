@@ -3,11 +3,11 @@ defmodule Cadence.Reads.OperationalIntervals.CatalogRevisions do
   Effective intervals of catalog revisions, one per `catalog_revision_registered` event, closed by the next revision of the same catalog database.
   """
 
-  import Cadence.Platform.OperationalEvents.Intervals.Filters
+  import Cadence.Platform.OperationalEvents.Contracts.IntervalFilters
 
   alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
 
   @spec catalog_revision_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def catalog_revision_intervals(mission_id, opts \\ [])

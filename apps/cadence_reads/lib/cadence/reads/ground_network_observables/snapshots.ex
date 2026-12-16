@@ -4,12 +4,12 @@ defmodule Cadence.Reads.GroundNetworkObservables.Snapshots do
   metrics, and transport bitrate, read from the projected operational intervals and samples.
 
   The query-option shaping and the metric conversion are the generic ones of
-  `Cadence.Platform.OperationalEvents.Intervals.Snapshots`; the observable ids and the state and
+  `Cadence.Platform.IntervalSnapshots`; the observable ids and the state and
   connection snapshot shapes below are this area's.
   """
 
-  alias Cadence.Platform.OperationalEvents.Intervals.Observables
-  alias Cadence.Platform.OperationalEvents.Intervals.Snapshots
+  alias Cadence.Platform.IntervalSnapshots
+  alias Cadence.Platform.ObservableIntervals
 
   @connection_observable_ids [
     "comms.transport.connection_state",
@@ -31,60 +31,60 @@ defmodule Cadence.Reads.GroundNetworkObservables.Snapshots do
 
   @spec connection(binary(), binary(), keyword()) :: [map()]
   def connection(organization_id, mission_id, opts) do
-    Snapshots.state_intervals(
+    IntervalSnapshots.state_intervals(
       organization_id,
       mission_id,
       @connection_observable_ids,
       opts,
-      &Observables.connection_state_intervals/3,
+      &ObservableIntervals.connection_state_intervals/3,
       &connection_snapshot/1
     )
   end
 
   @spec antenna_pointing(binary(), binary(), keyword()) :: [map()]
   def antenna_pointing(organization_id, mission_id, opts) do
-    Snapshots.state_intervals(
+    IntervalSnapshots.state_intervals(
       organization_id,
       mission_id,
       @antenna_pointing_observable_ids,
       opts,
-      &Observables.operational_observable_state_intervals/3,
+      &ObservableIntervals.operational_observable_state_intervals/3,
       &antenna_pointing_snapshot/1
     )
   end
 
   @spec transport_bitrate(binary(), binary(), keyword()) :: [map()]
   def transport_bitrate(organization_id, mission_id, opts) do
-    Snapshots.metric(organization_id, mission_id, @bitrate_observable_ids, opts)
+    IntervalSnapshots.metric(organization_id, mission_id, @bitrate_observable_ids, opts)
   end
 
   @spec link_rf_lock(binary(), binary(), keyword()) :: [map()]
   def link_rf_lock(organization_id, mission_id, opts) do
-    Snapshots.state_intervals(
+    IntervalSnapshots.state_intervals(
       organization_id,
       mission_id,
       @link_rf_lock_observable_ids,
       opts,
-      &Observables.link_rf_state_intervals/3,
+      &ObservableIntervals.link_rf_state_intervals/3,
       &rf_lock_snapshot/1
     )
   end
 
   @spec link_rf_frame_sync(binary(), binary(), keyword()) :: [map()]
   def link_rf_frame_sync(organization_id, mission_id, opts) do
-    Snapshots.state_intervals(
+    IntervalSnapshots.state_intervals(
       organization_id,
       mission_id,
       @link_rf_frame_sync_observable_ids,
       opts,
-      &Observables.link_rf_state_intervals/3,
+      &ObservableIntervals.link_rf_state_intervals/3,
       &rf_frame_sync_snapshot/1
     )
   end
 
   @spec link_rf_metric(binary(), binary(), keyword()) :: [map()]
   def link_rf_metric(organization_id, mission_id, opts) do
-    Snapshots.metric(organization_id, mission_id, @link_rf_metric_observable_ids, opts)
+    IntervalSnapshots.metric(organization_id, mission_id, @link_rf_metric_observable_ids, opts)
   end
 
   defp connection_snapshot(interval) do
@@ -153,5 +153,5 @@ defmodule Cadence.Reads.GroundNetworkObservables.Snapshots do
     }
   end
 
-  defp attr(value, key), do: Snapshots.attr(value, key)
+  defp attr(value, key), do: IntervalSnapshots.attr(value, key)
 end

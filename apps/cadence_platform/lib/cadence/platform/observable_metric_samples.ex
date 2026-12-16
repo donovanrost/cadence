@@ -1,9 +1,9 @@
-defmodule Cadence.Platform.OperationalEvents.Intervals.ObservableMetrics do
+defmodule Cadence.Platform.ObservableMetricSamples do
   @moduledoc """
   Metric samples of operational observables, one per `operational_observable_metric_sampled` event.
   """
 
-  import Cadence.Platform.OperationalEvents.Intervals.Filters
+  import Cadence.Platform.OperationalEvents.Contracts.IntervalFilters
 
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event

@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.OperationalIntervalProvenanceT
   alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{ResolvedSourceBinding, SourceResult}
 
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.Dashboards.SourceRegistry.OperationalIntervalProvenance
 
   test "selects injected binding, application, and catalog intervals at the result time" do

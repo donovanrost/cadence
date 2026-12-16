@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SourceHealthLookup do
 
   alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.Dashboards.SourceRegistry.{OperationalIntervalProvenance, SourceIdentity}
   alias Cadence.Reads.DataSources
 

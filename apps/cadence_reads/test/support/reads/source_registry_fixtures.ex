@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryFixtures do
 
   alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.Data.Runtime.Contracts.Sample
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
 
   def source_request(overrides \\ []) do
     attrs = %{

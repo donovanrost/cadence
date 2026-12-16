@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.OperationalEvents.Intervals.Filters do
+defmodule Cadence.Platform.OperationalEvents.Contracts.IntervalFilters do
   @moduledoc """
   Filters and field readers shared by the operational interval projections.
 
@@ -6,8 +6,8 @@ defmodule Cadence.Platform.OperationalEvents.Intervals.Filters do
   or string.
   """
 
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
 
   def maybe_filter_subject_id(intervals, nil), do: intervals
   def maybe_filter_subject_id(intervals, ""), do: intervals

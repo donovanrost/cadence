@@ -5,7 +5,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
 
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.OperationalEvents.Intervals.Transport
+  alias Cadence.Platform.TransportIntervals
 
   setup do
     organization_id =
@@ -66,7 +66,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
              |> OperationalEvents.persist_event()
 
     [first_interval, second_interval] =
-      Transport.transport_execution_intervals(organization_id, mission_id,
+      TransportIntervals.transport_execution_intervals(organization_id, mission_id,
         capability_instance_id: "uplink-heartbeat",
         order: :asc
       )
@@ -103,7 +103,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
     assert is_nil(second_interval.ends_at)
 
     [active_before_control] =
-      Transport.transport_execution_intervals(organization_id, mission_id,
+      TransportIntervals.transport_execution_intervals(organization_id, mission_id,
         at: ~U[2026-06-30 12:03:00Z],
         capability_instance_id: "uplink-heartbeat"
       )
@@ -111,7 +111,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
     assert active_before_control.payload["transport_record_id"] == "transport-record-1"
 
     [paused_interval] =
-      Transport.transport_execution_intervals(organization_id, mission_id,
+      TransportIntervals.transport_execution_intervals(organization_id, mission_id,
         event_kind: :control_input_handled
       )
 
@@ -119,7 +119,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
     assert paused_interval.payload["record_metadata"] == %{"interaction" => "control_input"}
 
     [downlink_interval] =
-      Transport.transport_execution_intervals(organization_id, mission_id,
+      TransportIntervals.transport_execution_intervals(organization_id, mission_id,
         path_id: "downlink-path-alpha"
       )
 
@@ -186,7 +186,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
              |> OperationalEvents.persist_event()
 
     [live_interval] =
-      Transport.transport_execution_intervals(organization_id, mission_id,
+      TransportIntervals.transport_execution_intervals(organization_id, mission_id,
         capability_instance_id: "uplink-heartbeat",
         order: :asc
       )
@@ -195,7 +195,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
     assert live_interval.ends_at == nil
 
     [replay_first, replay_second] =
-      Transport.transport_execution_intervals(organization_id, mission_id,
+      TransportIntervals.transport_execution_intervals(organization_id, mission_id,
         capability_instance_id: "uplink-heartbeat",
         replay_run_id: "replay-run-1",
         order: :asc
@@ -218,7 +218,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
     assert replay_second.payload["replay_run_id"] == "replay-run-1"
 
     [other_replay_interval] =
-      Transport.transport_execution_intervals(organization_id, mission_id,
+      TransportIntervals.transport_execution_intervals(organization_id, mission_id,
         capability_instance_id: "uplink-heartbeat",
         replay_run_id: "replay-run-2",
         order: :asc

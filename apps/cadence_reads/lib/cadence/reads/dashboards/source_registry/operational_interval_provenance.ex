@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.OperationalIntervalProvenance 
 
   alias Cadence.Contribution.Dashboards.ScopeContext
 
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.OperationalEvidence
 
   @spec build(PlannedSourceRequest.t(), ResolvedSourceBinding.t(), keyword(), SourceResult.t()) ::

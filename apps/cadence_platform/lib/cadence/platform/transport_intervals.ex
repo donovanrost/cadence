@@ -1,13 +1,13 @@
-defmodule Cadence.Platform.OperationalEvents.Intervals.Transport do
+defmodule Cadence.Platform.TransportIntervals do
   @moduledoc """
   Effective intervals of transport execution, one per `transport_*` event, closed by the next event of the same capability instance.
   """
 
-  import Cadence.Platform.OperationalEvents.Intervals.Filters
+  import Cadence.Platform.OperationalEvents.Contracts.IntervalFilters
 
   alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
 
   @spec transport_execution_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def transport_execution_intervals(mission_id, opts \\ [])

@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesConnectionTest 
   import Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures
 
   alias Cadence.Contribution.Dashboards.{Field, Frame}
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.Dashboards.{ResolveWarning, SourceResult}
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
 

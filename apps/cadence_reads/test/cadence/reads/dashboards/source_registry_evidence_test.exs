@@ -10,7 +10,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryEvidenceTest do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
 
   test "enriches telemetry frames with selected operational interval evidence" do
     selected_at = ~U[2026-06-21 20:30:00Z]

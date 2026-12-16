@@ -22,8 +22,8 @@ Cadence.Management.Applications.Contracts.SettingsSectionSource -> Cadence.Contr
 Cadence.Management.Applications.Contracts.SettingsSectionDefinition -> Cadence.Contribution.Settings.SectionDefinition @ cadence_contributions
 Cadence.Management.Applications.SettingsProvider -> Cadence.Contribution.Settings.Provider @ cadence_contributions
 # The interval core
-Cadence.Reads.OperationalIntervals.EffectiveInterval -> Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval @ cadence_platform
-Cadence.Reads.OperationalIntervals.Filters -> Cadence.Platform.OperationalEvents.Intervals.Filters @ cadence_platform
-Cadence.Reads.OperationalIntervals.Observables -> Cadence.Platform.OperationalEvents.Intervals.Observables @ cadence_platform
-Cadence.Reads.OperationalIntervals.ObservableMetrics -> Cadence.Platform.OperationalEvents.Intervals.ObservableMetrics @ cadence_platform
-Cadence.Reads.OperationalIntervals.Transport -> Cadence.Platform.OperationalEvents.Intervals.Transport @ cadence_platform
+Cadence.Reads.OperationalIntervals.EffectiveInterval -> Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval @ cadence_platform
+Cadence.Reads.OperationalIntervals.Filters -> Cadence.Platform.OperationalEvents.Contracts.IntervalFilters @ cadence_platform
+Cadence.Reads.OperationalIntervals.Observables -> Cadence.Platform.ObservableIntervals @ cadence_platform
+Cadence.Reads.OperationalIntervals.ObservableMetrics -> Cadence.Platform.ObservableMetricSamples @ cadence_platform
+Cadence.Reads.OperationalIntervals.Transport -> Cadence.Platform.TransportIntervals @ cadence_platform

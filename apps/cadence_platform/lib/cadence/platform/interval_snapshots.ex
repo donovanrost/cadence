@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.OperationalEvents.Intervals.Snapshots do
+defmodule Cadence.Platform.IntervalSnapshots do
   @moduledoc """
   The generic half of reading projected operational intervals and samples as snapshots: query-option
   shaping and the one conversion every observable kind shares (an operational event sample into a
@@ -6,7 +6,7 @@ defmodule Cadence.Platform.OperationalEvents.Intervals.Snapshots do
   kind's own; the kinds call these with their ids.
   """
 
-  alias Cadence.Platform.OperationalEvents.Intervals.ObservableMetrics
+  alias Cadence.Platform.ObservableMetricSamples
 
   @doc """
   The interval snapshots of `observable_ids`: `interval_fun` (an `Intervals.Observables` reader taking
@@ -31,7 +31,7 @@ defmodule Cadence.Platform.OperationalEvents.Intervals.Snapshots do
   @spec metric(binary(), binary(), [binary()], keyword()) :: [map()]
   def metric(organization_id, mission_id, observable_ids, opts) do
     organization_id
-    |> ObservableMetrics.operational_observable_metric_samples(
+    |> ObservableMetricSamples.operational_observable_metric_samples(
       mission_id,
       metric_sample_opts(observable_ids, opts)
     )

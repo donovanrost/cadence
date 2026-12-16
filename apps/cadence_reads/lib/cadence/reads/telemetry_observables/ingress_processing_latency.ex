@@ -19,7 +19,7 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   alias Cadence.Reads.TelemetryObservables.IngressProcessingLatencyRows
 
   alias Cadence.Data.Telemetry, as: DataTelemetry
-  alias Cadence.Platform.OperationalEvents.Intervals.Snapshots
+  alias Cadence.Platform.IntervalSnapshots
 
   @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
@@ -209,7 +209,7 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   end
 
   defp legacy_operational_event_snapshots(organization_id, mission_id, opts) do
-    Snapshots.metric(organization_id, mission_id, @observable_ids, opts)
+    IntervalSnapshots.metric(organization_id, mission_id, @observable_ids, opts)
   end
 
   defp default_runtime_snapshots(_organization_id, _mission_id, _opts) do

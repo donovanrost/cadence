@@ -12,7 +12,7 @@ defmodule Cadence.Reads.OperationalEvidence do
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.MissionEvents.Projection, as: MissionEventProjection
 
-  alias Cadence.Platform.OperationalEvents.Intervals.{Observables, Transport}
+  alias Cadence.Platform.{ObservableIntervals, TransportIntervals}
 
   alias Cadence.Reads.OperationalIntervals.{
     BindingSets,
@@ -123,8 +123,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:transport_execution, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &Transport.transport_execution_intervals/2,
-        &Transport.transport_execution_intervals/3,
+        &TransportIntervals.transport_execution_intervals/2,
+        &TransportIntervals.transport_execution_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -133,8 +133,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:connection_state, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &Observables.connection_state_intervals/2,
-        &Observables.connection_state_intervals/3,
+        &ObservableIntervals.connection_state_intervals/2,
+        &ObservableIntervals.connection_state_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -143,8 +143,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:operational_observable_state, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &Observables.operational_observable_state_intervals/2,
-        &Observables.operational_observable_state_intervals/3,
+        &ObservableIntervals.operational_observable_state_intervals/2,
+        &ObservableIntervals.operational_observable_state_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -153,8 +153,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:link_rf_state, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &Observables.link_rf_state_intervals/2,
-        &Observables.link_rf_state_intervals/3,
+        &ObservableIntervals.link_rf_state_intervals/2,
+        &ObservableIntervals.link_rf_state_intervals/3,
         organization_id,
         mission_id,
         opts

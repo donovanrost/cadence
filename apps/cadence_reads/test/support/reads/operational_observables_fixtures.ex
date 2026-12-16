@@ -15,8 +15,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures do
   alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
-  alias Cadence.Platform.OperationalEvents.Intervals.EffectiveInterval
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
 
   def source_request do
