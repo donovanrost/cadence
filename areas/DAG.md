@@ -21,7 +21,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 02 | BS ◆ Boundary spike | AM1 | todo |
 | 03 | S1 ◆ activation participants (S1a: framework + commanding) | AM1 | merged |
 | 03b | S1b participants: contacts + ground network | S1 | merged |
-| 03c | S1c participants: telemetry | S1 | running |
+| 03c | S1c participants: telemetry | S1 | merged |
 | 04 | S2 ◆ contacts ↔ planning + commanding contract | AM1 | running |
 | 05 | S3 ◆ runtime plug-ins (S3a: manifest, gateway, contacts fold) | AM1 | merged |
 | 05b | S3b runtime: Sample/Profiler moves, output sinks, composition | S3 | merged |
@@ -31,7 +31,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 07 | S5a observable kinds + OperationalState | AM1 | todo |
 | 08 | S5b audit and event-log projections | S5a | todo |
 | 09 | S6 fleet directory | AM1 | todo |
-| 10 | S7a Platform flight features home | S1 | todo |
+| 10 | S7a Platform flight features home | S1 | running |
 | 11 | S7b settings sections + Applications split | S1c, S7a | todo |
 | 12 | MS1 milestone | BS, S1–S7b, S4b | todo |
 | 13 | X0 ◆ extraction design + checker transition | MS1 | todo |
