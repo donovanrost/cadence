@@ -203,3 +203,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - DEC-S4b-2 is accepted: craft that have left the fleet are named through the directory instead of
   dropped from the queue members, which follows UI rule 5 (Name + SCID on every target row). Listed
   for the user in the landing summary.
+
+## DEC-S3-7: the semantic-runtime state is the engine's; the seeds and the retire hook are inverted (S3c)
+- Context: DEC-ORCH-6 (D2). The partition owner's snapshots, carry and plan cache are partition-state infrastructure.
+- Choice: `Data.Semantics.{Store,Snapshot,Terms,Carry,Writer,CachedPlan,HeadRow}` became `Data.SemanticRuntime.*` (area map: mission_runtime, runtime; the two tables' owner column in `schema_map.tsv` follows the module). `Observations` and `Alarms` stay in telemetry. `OutputSink` gained the optional `partition_started/2` (telemetry seeds current values, `CurrentValueSeed` moved to `Data.Telemetry.Runtime`) and `recovered_monitoring_states/4` (the semantics sink answers the monitoring seed; the first sink that implements it answers). The owner option `:current_value_seed` is now `:partition_started` (opts handed to every sink in `ctx.opts`). The retire-dropped-rules logic left `Control.Missions.Reconciler` for `Control.Alarms.GenerationObserver`, run through `Control.Missions.GenerationObservers` from `config :cadence_control, :generation_observers`; `live_groups/3` moved with it. A snapshot's `Terms.load_semantic_modules/0` now filters `Elixir.Cadence.Data.SemanticRuntime.` (no persisted term holds a `Data.Semantics` module name, so no golden changed).
+- Consequence: no mission_runtime -> telemetry/semantics edge remains; a runtime composed with no semantics sink seeds no monitoring state.
