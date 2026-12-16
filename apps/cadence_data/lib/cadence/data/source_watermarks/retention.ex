@@ -5,7 +5,8 @@ defmodule Cadence.Data.SourceWatermarks.Retention do
   the number of sources and their transitions.
 
   An event lives `watermark_event_days` (`Cadence.Platform.Retention`; the observation
-  retention unless set), counted from `observed_at`. The current state of a source is its row in
+  retention unless set, which the Data tree passes to every rule in `settings` as
+  `:observation_days`), counted from `observed_at`. The current state of a source is its row in
   `data_source_watermark_statuses`, which this rule never touches, and the event that status names
   is kept however old it is, so the one an operator can link to for a quiet source never goes
   missing.
@@ -16,7 +17,6 @@ defmodule Cadence.Data.SourceWatermarks.Retention do
 
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
-  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
 
@@ -31,7 +31,7 @@ defmodule Cadence.Data.SourceWatermarks.Retention do
 
   @impl true
   def sweep_chunk(_cursor, %DateTime{} = now, settings) do
-    cutoff = now |> Retention.cutoff(DataRetention.watermark_event_days(settings))
+    cutoff = now |> Retention.cutoff(Retention.operational_event_days(settings, :watermark))
     limit = Keyword.fetch!(settings, :chunk_rows)
 
     %{num_rows: deleted} =

@@ -64,11 +64,6 @@ defmodule Cadence.Data.Retention do
   def protocol_anomaly_days(settings \\ Retention.settings()),
     do: Keyword.get(settings, :protocol_anomaly_days) || protocol_archive_days(settings)
 
-  @doc "How long the watermark event history is kept."
-  @spec watermark_event_days(keyword()) :: pos_integer()
-  def watermark_event_days(settings \\ Retention.settings()),
-    do: Keyword.get(settings, :watermark_event_days) || observation_days()
-
   @doc "How long the journal keeps a settled stream, in milliseconds."
   @spec journal_retention_ms() :: pos_integer()
   def journal_retention_ms do
