@@ -23,8 +23,8 @@ defmodule Cadence.Control.ActivationExecution do
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Management.Activations.Contracts.ApprovedActivation
   alias Cadence.Management.ActivationParticipants
+  alias Cadence.Management.Activations.Contracts.ApprovedActivation
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Platform.Auth.Contracts.Scope
