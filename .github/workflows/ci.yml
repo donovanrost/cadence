@@ -265,6 +265,20 @@ jobs:
       - name: Architecture check
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: mix workspace.run -t cadence.architecture.check -p cadence --order postorder --early-stop --env-var MIX_ENV=test -- --summary
+      # Every test file and support module sits in the folder of the lowest app that can compile it.
+      # Runs in each app that holds tests (the area apps and the composition root), on the compiled
+      # test build; a new area app joins by having a test directory.
+      - name: Test homes
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          status=0
+          for dir in apps/cadence apps/cadence_*; do
+            case "$dir" in apps/cadence_web | apps/cadence_simulator) continue ;; esac
+            [ -d "$dir/test" ] || continue
+            echo "== $dir"
+            (cd "$dir" && mix run --no-start ../../scripts/architecture/check_test_homes.exs --quiet) || status=1
+          done
+          exit "$status"
       # Every project: child locks hold deps the root lock lacks (e.g. ccsds/xtce's ex_doc).
       # Blocking: a retired package or a security advisory in any lock fails the PR.
       - name: Hex audit, every project
@@ -329,62 +343,79 @@ jobs:
           persist-credentials: false
       - name: Tune Postgres for throwaway test data
         run: scripts/ci/tune_postgres.sh
-      - uses: ./.github/actions/setup-cadence
+      - id: setup
+        uses: ./.github/actions/setup-cadence
         with:
           node: "false"
-      # The Platform app's own suite, on its own database (cadence_test_platform_<partition>). Every
-      # app's test database holds every schema until the DB node (the baselines are in the Platform
-      # app). Data, Management, Control and Reads follow, then the composition root's own tests in
-      # apps/cadence.
+      # One step per area app, each on its own database (cadence_test_<app>_<partition>), then the
+      # composition root's own tests. Each step runs even when an earlier one failed, so one run
+      # reports every failing app. Measured locally (compile included, one partition): the twelve
+      # area apps take about six minutes in all (workspace 76 s, platform 48, commanding 45, the
+      # rest under 35 s), so two partitioned jobs stay well inside the timeout and a job per app
+      # would pay ~2.5 min of setup each for little gain (#730). If this job grows past ~15 minutes,
+      # move workspace, commanding and telemetry to their own matrix entry.
       - name: Platform app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_platform
         run: mix test --partitions 2 --slowest-modules 10
       # The Mission runtime app's own suite, on cadence_test_mission_runtime_<partition>.
       # Its few no-start tests run in the "Plane tests" step (mix test.planes).
       - name: Mission runtime app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_mission_runtime
         run: mix test --partitions 2 --slowest-modules 10
       # The Attention app's own suite, on cadence_test_attention_<partition>.
       - name: Attention app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_attention
         run: mix test --partitions 2 --slowest-modules 10
       # The Models app's own suite, on cadence_test_models_<partition>.
       - name: Models app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_models
         run: mix test --partitions 2 --slowest-modules 10
       # The Fleet app's own suite, on cadence_test_fleet_<partition>.
       - name: Fleet app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_fleet
         run: mix test --partitions 2 --slowest-modules 10
       # The Data connections app's own suite, on cadence_test_data_connections_<partition>.
       - name: Data connections app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_data_connections
         run: mix test --partitions 2 --slowest-modules 10
       # The Ground network app's own suite, on cadence_test_ground_network_<partition>.
       - name: Ground network app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_ground_network
         run: mix test --partitions 2 --slowest-modules 10
       # The Contacts app's own suite, on cadence_test_contacts_<partition>.
       - name: Contacts app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_contacts
         run: mix test --partitions 2 --slowest-modules 10
       # The Contact planning app's own suite, on cadence_test_contact_planning_<partition>.
       - name: Contact planning app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_contact_planning
         run: mix test --partitions 2 --slowest-modules 10
       # The Telemetry app's own suite, on cadence_test_telemetry_<partition>.
       - name: Telemetry app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_telemetry
         run: mix test --partitions 2 --slowest-modules 10
       # The Commanding app's own suite, on cadence_test_commanding_<partition>.
       - name: Commanding app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_commanding
         run: mix test --partitions 2 --slowest-modules 10
       # The Workspace app's own suite, on cadence_test_workspace_<partition>.
       - name: Workspace app, mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence_workspace
         run: mix test --partitions 2 --slowest-modules 10
       - name: mix test --partitions 2
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: apps/cadence
         run: mix test --partitions 2 --slowest-modules 10
 

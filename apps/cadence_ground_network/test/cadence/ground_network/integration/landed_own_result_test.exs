@@ -1,3 +1,4 @@
+# planes:home ground_network
 # The ground station kind this test stages is registered in Ground network's config.
 defmodule Cadence.Integration.Configuration.LandedOwnResultTest do
   @moduledoc """
