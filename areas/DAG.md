@@ -47,8 +47,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 22b | C1b pass contributions: Reads and web | C1 | merged |
 | 23 | E1 ■ Mission runtime app | F1b, C1b, G1a | merged |
 | 24 | E2 ■ Attention app | E1 | merged |
-| 25 | E3 ■ Models app | E2 | running |
-| 26 | E4a ■ Fleet app (Management.*) | E3 | todo |
+| 25 | E3 ■ Models app | E2 | merged |
+| 26 | E4a ■ Fleet app (Management.*) | E3 | running |
 | 27 | E4b ■ Fleet app (Control.*, Reads.*) | E4a | todo |
 | 28 | E5 ■ Data connections app | E4b | todo |
 | 29 | E6a ■ Ground network app (Management.*) | E5 | todo |
