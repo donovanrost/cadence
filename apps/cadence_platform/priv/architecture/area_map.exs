@@ -130,6 +130,7 @@
   "Fleet.Supervisor" => {:fleet, :orchestration},
   "Fleet.TelemetryApplyRefusals" => {:fleet, :read},
   "Fleet.WithdrawnApprovalAttention" => {:fleet, :read},
+  "GroundNetwork.AuditSources" => {:ground_network, :read},
   "GroundNetwork.Comms" => {:ground_network, :authoring},
   "GroundNetwork.GroundStations" => {:ground_network, :authoring},
   "GroundNetwork.LinkProfiles" => {:ground_network, :authoring},

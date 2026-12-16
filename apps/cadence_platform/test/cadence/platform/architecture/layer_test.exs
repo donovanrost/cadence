@@ -6,7 +6,7 @@ defmodule Cadence.Platform.Architecture.LayerTest do
   test "the prefix gives the layer and the feature segment" do
     assert Layer.classify("Cadence.Control.Commanding.Queue") == :control
     assert Layer.classify("Cadence.Reads.Dashboards") == :reads
-    assert Layer.prefix_feature("Cadence.GroundNetwork.LinkProfiles.Profile") == "Contacts"
+    assert Layer.prefix_feature("Cadence.Management.PlanUpdates.Profile") == "PlanUpdates"
     assert Layer.feature_key("Cadence.Data.Telemetry.Samples") == "Data.Telemetry"
     assert Layer.classify("Cadence.Commanding.Queue") == :area
   end

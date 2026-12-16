@@ -57,7 +57,7 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials do
   @spec generations(binary(), binary(), binary(), binary(), binary()) ::
           {:ok, [CredentialGeneration.t()]} | {:error, :delivery_binding_unavailable}
   def generations(org, mission, provider, binding, ref) do
-    Application.fetch_env!(:cadence_management, :provider_delivery_generations).generations(
+    Application.fetch_env!(:cadence_ground_network, :provider_delivery_generations).generations(
       org,
       mission,
       provider,
@@ -271,7 +271,10 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials do
 
   defp issuer_options(opts),
     do:
-      Keyword.merge(Application.get_env(:cadence_management, :provider_delivery_issuer, []), opts)
+      Keyword.merge(
+        Application.get_env(:cadence_ground_network, :provider_delivery_issuer, []),
+        opts
+      )
 
   defp advance_overlap("suspected_compromise", current, previous, now),
     do: deny_generations(Enum.reject([current, previous], &is_nil/1), now)

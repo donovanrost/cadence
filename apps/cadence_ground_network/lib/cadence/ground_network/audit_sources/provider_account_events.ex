@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.OrganizationAudit.ProviderAccountEvents do
+defmodule Cadence.GroundNetwork.AuditSources.ProviderAccountEvents do
   @moduledoc """
   Provider account changes for the organization audit (`kind: "provider_accounts"`): added,
   settings changed (a new version), renamed, retired, credential reference added / rotated /

@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.ChangeSets.ChangeSetsTest do
+defmodule Cadence.GroundNetwork.Comms.ChangeSetsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures

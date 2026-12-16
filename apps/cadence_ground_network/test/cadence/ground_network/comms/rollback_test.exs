@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.ChangeSets.RollbackTest do
+defmodule Cadence.GroundNetwork.Comms.RollbackTest do
   @moduledoc "Change-set rollback (change-sets.md §8, DECISIONS #49)."
   use Cadence.DataCase, async: false
 

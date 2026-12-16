@@ -10,9 +10,9 @@ Read `docs/TEAM.md` first: it is the charter (ground rules, who owns what, how w
 - `mix format` on all touched Elixir files.
 - Tests: run the tests for the area you touched, per app, from the app's directory
   (`cd apps/cadence_control && mix test <files>`; the apps are `cadence_platform`, `cadence_mission_runtime`,
-  `cadence_attention`, `cadence_models`, `cadence_fleet`, `cadence_data_connections`, `cadence_data`, `cadence_management`, `cadence_control`, `cadence_reads`, the root `cadence`, `cadence_web` and
+  `cadence_attention`, `cadence_models`, `cadence_fleet`, `cadence_data_connections`, `cadence_ground_network`, `cadence_data`, `cadence_management`, `cadence_control`, `cadence_reads`, the root `cadence`, `cadence_web` and
   `cadence_simulator`). A test lives in the lowest app that can compile it. Full suites run in CI.
-  To run one layer from the repo root, use `mix test.platform|mission_runtime|attention|models|fleet|data_connections|management|control|data|reads` (or
+  To run one layer from the repo root, use `mix test.platform|mission_runtime|attention|models|fleet|data_connections|ground_network|management|control|data|reads` (or
   `mix test.planes` for the no-start suites). Tests that drive several layers are in
   `apps/cadence/test/cadence/root/integration/`.
 - `mix cadence.architecture.check` (`MIX_ENV=test`, from `apps/cadence_web`) must report 0 on every
@@ -75,6 +75,7 @@ tests); `apps/cadence_web` is the console edge and `apps/cadence_simulator` the 
 | `Cadence.Models` (`cadence_models`) | the models area (ADR-026): the catalog and the mission models authored over it, packet definitions, the revision-plan cache; `Models.Application` starts the cache; registrations through `config :cadence_models, :job_handlers` |
 | `Cadence.Fleet` (`cadence_fleet`) | the fleet area (ADR-026), first half: spacecraft, types, configuration change sets, activation, governance, the fleet directory; the orchestration and read halves join at E4b; registrations through `config :cadence_fleet` |
 | `Cadence.DataConnections` (`cadence_data_connections`) | the data connections area (ADR-026): data sources, credentials, managed resources and their operations and writes, source health, state and watermarks, the probe scheduler; `DataConnections.Application` starts its supervisor; registrations through `config :cadence_data_connections` |
+| `Cadence.GroundNetwork` (`cadence_ground_network`) | the ground network area (ADR-026), first half: ground stations, providers and their accounts, credentials, grants and audit, comms and link profiles; the orchestration and read halves join at E6b; registrations through `config :cadence_ground_network` |
 | `Cadence.Data` (`cadence_data`) | live execution: telemetry, semantics, commanding gateway (until their areas are extracted) |
 | `Cadence.Platform` (`cadence_platform`) | tenancy, identity (`Scope`, `Accounts`, `Auth`), infrastructure; no flight logic |
 | `Cadence.Reads` (`cadence_reads`) | screen queries, projections, the dashboard engine; no authority |

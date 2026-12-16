@@ -118,7 +118,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
     )
 
     configure(
-      :cadence_management,
+      :cadence_ground_network,
       :provider_delivery_issuer,
       [issuer_reference: "issuer"] ++ common
     )

@@ -1,4 +1,4 @@
-defmodule Cadence.Integration.Configuration.StationCodeTest do
+defmodule Cadence.GroundNetwork.GroundStations.StationCodeIntegrationTest do
   @moduledoc """
   A ground station's Code (ux U25): optional while none is stored (an empty field means none),
   changeable once set, never emptied (pass titles and filters show it).

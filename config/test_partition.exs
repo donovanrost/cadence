@@ -29,7 +29,8 @@ if app not in [
      :cadence_attention,
      :cadence_models,
      :cadence_fleet,
-     :cadence_data_connections
+     :cadence_data_connections,
+     :cadence_ground_network
    ] do
   config :cadence_mission_runtime, :ingress_journal,
     base_path:

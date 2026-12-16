@@ -474,19 +474,19 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     do: c.base <> "/#{provider.provider_id}/delivery-credentials/#{binding}"
 
   defp delivery_issuer! do
-    previous = Application.get_env(:cadence_management, :provider_delivery_issuer)
+    previous = Application.get_env(:cadence_ground_network, :provider_delivery_issuer)
 
     Application.put_env(
-      :cadence_management,
+      :cadence_ground_network,
       :provider_delivery_issuer,
       DeliveryCredentialFixtures.issuer_options()
     )
 
     on_exit(fn ->
       if previous do
-        Application.put_env(:cadence_management, :provider_delivery_issuer, previous)
+        Application.put_env(:cadence_ground_network, :provider_delivery_issuer, previous)
       else
-        Application.delete_env(:cadence_management, :provider_delivery_issuer)
+        Application.delete_env(:cadence_ground_network, :provider_delivery_issuer)
       end
     end)
   end

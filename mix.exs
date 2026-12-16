@@ -18,6 +18,7 @@ defmodule CadenceWorkspace.MixProject do
     models: [],
     fleet: ["plane_test/fleet"],
     data_connections: [],
+    ground_network: [],
     data: [
       "plane_test/data",
       "test/cadence/data/mission_runtime/engine/ingress_persistence_projector_test.exs",

@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ScidHoldsTest do
+defmodule Cadence.GroundNetwork.Comms.ScidHoldsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures

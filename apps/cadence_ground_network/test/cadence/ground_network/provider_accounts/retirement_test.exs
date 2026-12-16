@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ProviderAccountRetirementTest do
+defmodule Cadence.GroundNetwork.ProviderAccounts.RetirementTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership

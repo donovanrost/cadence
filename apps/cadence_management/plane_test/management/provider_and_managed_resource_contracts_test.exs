@@ -1,3 +1,5 @@
+# planes:home management
+# It names a Ground network and a Data connections contract; no area app below Management holds both.
 defmodule Cadence.Management.ProviderAndManagedResourceContractsTest do
   use ExUnit.Case, async: true
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.GroundNetworks.ProviderDeliveryCredentialIssuerTest do
+defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials.IssuerTest do
   use ExUnit.Case, async: true
 
   alias Cadence.DeliveryCredentialFixtures, as: Fixtures

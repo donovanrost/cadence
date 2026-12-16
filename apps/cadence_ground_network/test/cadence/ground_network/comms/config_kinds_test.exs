@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.ChangeSets.ConfigKindsTest do
+defmodule Cadence.GroundNetwork.Comms.ConfigKindsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures

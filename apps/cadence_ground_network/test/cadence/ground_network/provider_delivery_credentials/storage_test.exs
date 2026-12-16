@@ -1,4 +1,4 @@
-defmodule Cadence.Management.GroundNetworks.ProviderDeliveryCredentialStorageTest do
+defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials.StorageTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.GroundNetwork.ProviderDeliveryCredentials.{CredentialRow, GenerationRow}
