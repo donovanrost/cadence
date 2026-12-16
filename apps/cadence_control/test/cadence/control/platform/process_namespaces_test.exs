@@ -2,7 +2,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: Commanding
-  alias Cadence.Control.ProcessNamespace, as: Control
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: Control
   alias Cadence.Data.ProcessNamespace, as: Runtime
 
   test "default names are the production names, byte for byte" do

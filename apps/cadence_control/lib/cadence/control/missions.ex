@@ -2,8 +2,8 @@ defmodule Cadence.Control.Missions do
   @moduledoc "Public Control-plane lifecycle boundary for mission control owners."
 
   alias Cadence.Control.Contacts
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace
   alias Cadence.Control.Missions.{MissionRuntime, Reconciler, RuntimeGauges, RuntimeStatus}
-  alias Cadence.Control.ProcessNamespace
   alias Cadence.Platform.Drain
 
   @spec ensure_started(binary()) :: {:ok, pid()} | {:error, term()}

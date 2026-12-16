@@ -1,4 +1,4 @@
-defmodule Cadence.Control.ProcessNamespace do
+defmodule Cadence.Control.FleetSupervisor.ProcessNamespace do
   @moduledoc """
   Explicit process addresses owned by one Control supervision root.
 

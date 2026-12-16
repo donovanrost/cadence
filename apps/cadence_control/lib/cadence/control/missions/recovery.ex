@@ -4,8 +4,8 @@ defmodule Cadence.Control.Missions.Recovery do
   use GenServer
 
   alias Cadence.Control.ActivationExecution
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace
   alias Cadence.Control.Missions
-  alias Cadence.Control.ProcessNamespace
 
   @default_interval_ms 60_000
 

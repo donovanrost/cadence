@@ -5,7 +5,7 @@ defmodule Cadence.Control.Supervisor do
 
   alias Cadence.Control.Composition
   alias Cadence.Control.Contacts.ContactSettler
-  alias Cadence.Control.ProcessNamespace
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
 
   def child_spec(opts) do

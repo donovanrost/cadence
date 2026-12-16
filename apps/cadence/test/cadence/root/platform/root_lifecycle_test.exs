@@ -8,10 +8,10 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.Control.Commanding.{ProcessNamespace, VerifierScheduler}
   alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.Missions.Reconciler
-  alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Data.Composition, as: DataComposition
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime

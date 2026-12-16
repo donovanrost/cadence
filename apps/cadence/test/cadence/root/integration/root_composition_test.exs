@@ -2,7 +2,7 @@ defmodule Cadence.Integration.RootCompositionTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: CommandProcessNamespace
-  alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Data.Composition, as: DataComposition
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Telemetry.Runtime.Plugin, as: TelemetryPlugin
