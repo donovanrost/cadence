@@ -1,9 +1,9 @@
-defmodule Cadence.Data.Telemetry.HistoryStorePhysicalSampleTest do
+defmodule Cadence.Telemetry.Storage.HistoryStorePhysicalSampleTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Telemetry.HistoryStore
-  alias Cadence.Data.Telemetry.HistoryStore.Noop
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.Storage.HistoryStore
+  alias Cadence.Telemetry.Storage.HistoryStore.Noop
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
   alias Cadence.TestSupport.PhysicalSampleFixtures, as: Fixtures
 
   def fetch_sample(query, opts), do: Keyword.fetch!(opts, :reply).(query, opts)

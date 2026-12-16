@@ -14,15 +14,15 @@ config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]
 # Ports and composition values a layer below reads but Reads implements (DEC-SP-4): this app's
 # tests name Reads' own modules. The layers below set their own doubles and values first; the
 # root's config names the real catalog after this one.
-config :cadence_management, :derived_point_catalog, Cadence.Reads.PointCatalog
+config :cadence_management, :derived_point_catalog, Cadence.Telemetry.PointCatalog
 
 # The runtime plug-ins the Mission runtime runs with (Cadence.MissionRuntime.Engine.Contracts.Plugin), in
 # sink order: this layer's tests run a real runtime, so they name the same list as the root's config.
 config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.MissionRuntime.Capabilities.BuiltIns,
-  Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Telemetry.Storage.Runtime.Plugin,
   Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
-  Cadence.Data.Semantics.Runtime.Plugin,
+  Cadence.Telemetry.Semantics.Runtime.Plugin,
   Cadence.Data.Commanding.Runtime.Plugin
 ]
 
@@ -58,10 +58,10 @@ config :cadence_attention,
     Cadence.Fleet.WithdrawnApprovalAttention,
     Cadence.GroundNetwork.ProviderEphemerisAttention,
     Cadence.Contacts.ProviderArchiveAttention,
-    Cadence.Reads.RelayRefusalAttention,
-    Cadence.Reads.AlarmEpisodes.QueueSource,
+    Cadence.Telemetry.RelayRefusalAttention,
+    Cadence.Telemetry.AlarmEpisodes.QueueSource,
     Cadence.Reads.FleetStatus.QueueSource,
-    Cadence.Reads.MonitoredParameters.QueueSource,
+    Cadence.Telemetry.MonitoredParameters.QueueSource,
     Cadence.Reads.Commands.QueueSource,
     Cadence.Reads.Readiness.QueueSource,
     Cadence.Fleet.ChangeSetViewer.QueueSource,

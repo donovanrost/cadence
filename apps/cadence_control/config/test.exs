@@ -12,15 +12,15 @@ config :cadence_platform, :extension_ports, Cadence.MissionRuntime.TestPorts
 # sink order: this layer's tests run a real runtime, so they name the same list as the root's config.
 config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.MissionRuntime.Capabilities.BuiltIns,
-  Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Telemetry.Storage.Runtime.Plugin,
   Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
-  Cadence.Data.Semantics.Runtime.Plugin,
+  Cadence.Telemetry.Semantics.Runtime.Plugin,
   Cadence.Data.Commanding.Runtime.Plugin
 ]
 
 # What the mission reconciler tells when a generation is applied, in order
 # (Cadence.Fleet.MissionControl.GenerationObservers); the root's config names the same list.
-config :cadence_fleet, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+config :cadence_fleet, :generation_observers, [Cadence.Telemetry.AlarmActions.GenerationObserver]
 
 # The processes other areas run inside each mission's control tree, in start order
 # (Cadence.Fleet.MissionControl.Contracts.MissionProcess): the delivery listeners, then the contact
@@ -34,7 +34,7 @@ config :cadence_fleet, :mission_processes, [
 # `status_query_id` of the application definition that declares them: Telemetry's.
 config :cadence_fleet,
   application_status_providers: %{
-    "cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status
+    "cadence.telemetry_decom.status" => Cadence.Telemetry.TelemetryDecomViews.Status
   }
 
 # The Mission runtime reads the session policy and Management reads five values whose modules Control owns.
@@ -67,7 +67,7 @@ config :cadence_fleet,
     Cadence.Fleet.ChangeSets.FleetParticipant,
     Cadence.Contacts.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,
-    Cadence.Control.Monitoring.ActivationParticipant
+    Cadence.Telemetry.Monitoring.ActivationParticipant
   ]
 
 # The operational event vocabularies of Platform's three layers below Reads
@@ -84,6 +84,6 @@ config :cadence_platform,
     Cadence.Contacts.Schedule.Contracts.OperationalEvents,
     Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
     Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents,
-    Cadence.Data.Limits.Contracts.OperationalEvents,
-    Cadence.Data.Telemetry.Contracts.OperationalEvents
+    Cadence.Telemetry.Limits.Contracts.OperationalEvents,
+    Cadence.Telemetry.Storage.Contracts.OperationalEvents
   ]

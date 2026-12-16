@@ -3,7 +3,7 @@
 Owner: **domain**. Status: **shipped** (commit `b2ba4d8c`). Consumers: **api / api-ops**, fe-ops.
 Design: `docs/apogee/domain/alarm-lifecycle.md` (DECISIONS #6, #17).
 
-## Reads: `Cadence.Reads.AlarmEpisodes`
+## Reads: `Cadence.Telemetry.AlarmEpisodes`
 
 ```elixir
 list(scope, mission_id, filters \\ %{}) :: {:ok, %{episodes: [episode], summary: summary}} | {:error, term}
@@ -38,7 +38,7 @@ event = %{id, kind: :raised | :escalated | :deescalated | :acknowledged | :assig
 summary = %{active: n, critical: %{new: n, acknowledged: n}, caution: %{new: n, acknowledged: n}}
 ```
 
-## Commands: `Cadence.Control.Alarms`
+## Commands: `Cadence.Telemetry.AlarmActions`
 
 ```elixir
 acknowledge(scope, mission_id, episode_id, note \\ nil)                  # idempotent

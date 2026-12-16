@@ -1,7 +1,7 @@
 defmodule Cadence.TestSupport.StubHistoryStore do
   @moduledoc """
   A `HistoryStore` backend whose reads are test functions, for exercising code that reads
-  telemetry history through `Cadence.Data.TelemetryQuery` without a database.
+  telemetry history through `Cadence.Telemetry.Query` without a database.
 
   Build the policy with `Cadence.TestSupport.TelemetryStub`. Each function takes
   `(organization_id, mission_id, point_id, opts)` where `opts` are the store options the query
@@ -9,9 +9,9 @@ defmodule Cadence.TestSupport.StubHistoryStore do
   the configured backend.
   """
 
-  @behaviour Cadence.Data.Telemetry.HistoryStore
+  @behaviour Cadence.Telemetry.Storage.HistoryStore
 
-  alias Cadence.Data.Telemetry.HistoryStore
+  alias Cadence.Telemetry.Storage.HistoryStore
 
   def child_spec(_opts), do: nil
   def persist_samples(_samples), do: :ok

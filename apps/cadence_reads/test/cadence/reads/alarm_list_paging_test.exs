@@ -7,11 +7,11 @@ defmodule Cadence.Reads.AlarmListPagingTest do
 
   import Ecto.Query
 
-  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.AlarmList
+  alias Cadence.Telemetry.AlarmList
+  alias Cadence.Telemetry.Semantics.Observations.LatestAlarmStateRow
 
   @org "org-alarm-paging"
   @mission "mission-alarm-paging"

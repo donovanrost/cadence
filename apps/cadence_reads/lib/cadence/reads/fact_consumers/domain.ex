@@ -5,13 +5,13 @@ defmodule Cadence.Reads.FactConsumers.Domain do
 
   alias Cadence.Contacts.Schedule.Contracts.ContactAction
   alias Cadence.Contacts.Schedule.Contracts.Facts, as: ContactFacts
-  alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
-  alias Cadence.Data.Limits.Contracts.Facts, as: LimitFacts
   alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Fleet.ActivationGenerations.Contracts.Facts, as: ActivationFacts
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionEvents.Projection
+  alias Cadence.Telemetry.Limits.Contracts.Event, as: LimitEvent
+  alias Cadence.Telemetry.Limits.Contracts.Facts, as: LimitFacts
 
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do

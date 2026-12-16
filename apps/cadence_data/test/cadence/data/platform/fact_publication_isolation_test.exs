@@ -14,9 +14,9 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
   alias Cadence.DataConnections.SourceWatermarks.WatermarkCoalescer
 
-  alias Cadence.Data.Telemetry.Contracts.ObservationsCommitted
-  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.Telemetry.Storage.Contracts.ObservationsCommitted
+  alias Cadence.Telemetry.Storage.{CurrentValueStore, Storage}
 
   test "committed transitions for one source identity publish only to their selected bus" do
     suffix = System.unique_integer([:positive])
@@ -43,7 +43,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
       mission_id: mission_id,
       isolation_level: :mission_isolated,
       kind: :projection,
-      adapter: Cadence.Data.Telemetry.Storage,
+      adapter: Cadence.Telemetry.Storage.Storage,
       metadata: %{revision: 1}
     }
 
@@ -109,7 +109,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     bus_b = start_bus()
 
     fact_facades = [
-      Cadence.Data.Telemetry.Contracts.Facts,
+      Cadence.Telemetry.Storage.Contracts.Facts,
       Cadence.DataConnections.DataSources.Contracts.Facts,
       Cadence.DataConnections.SourceState.Contracts.Facts,
       Cadence.MissionRuntime.Engine.Contracts.Facts
@@ -119,7 +119,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     start_fact_forwarder(:bus_b, bus_b, fact_facades)
 
     current_value_store_policy =
-      CurrentValueStore.policy(module: Cadence.Data.Telemetry.CurrentValueStore.ETS)
+      CurrentValueStore.policy(module: Cadence.Telemetry.Storage.CurrentValueStore.ETS)
 
     start_supervised!(CurrentValueStore.child_spec(current_value_store_policy))
     CurrentValueStore.reset(current_value_store_policy)

@@ -8,8 +8,8 @@ defmodule CadenceWeb.Console.AlarmEpisodeController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Control.Alarms
-  alias Cadence.Reads.AlarmEpisodes
+  alias Cadence.Telemetry.AlarmActions
+  alias Cadence.Telemetry.AlarmEpisodes
   alias CadenceWeb.Console.{AlarmEpisodeJSON, Problem}
 
   @states ~w(active cleared all)
@@ -20,7 +20,7 @@ defmodule CadenceWeb.Console.AlarmEpisodeController do
   def index(conn, params) do
     with {:ok, filters} <- filters(params),
          {:ok, list} <- AlarmEpisodes.list(scope(conn), mission_id(conn), filters),
-         {:ok, permissions} <- Alarms.permissions(scope(conn), mission_id(conn)) do
+         {:ok, permissions} <- AlarmActions.permissions(scope(conn), mission_id(conn)) do
       json(conn, %{
         data: AlarmEpisodeJSON.list(list, permissions),
         meta: %{next_cursor: list.next_cursor}
@@ -42,7 +42,7 @@ defmodule CadenceWeb.Console.AlarmEpisodeController do
   def acknowledge(conn, %{"episode_id" => id} = params) do
     result =
       with {:ok, note} <- note(params, :optional) do
-        run(conn, id, &Alarms.acknowledge(&1, &2, id, note))
+        run(conn, id, &AlarmActions.acknowledge(&1, &2, id, note))
       end
 
     finish(result, conn)
@@ -52,7 +52,7 @@ defmodule CadenceWeb.Console.AlarmEpisodeController do
     result =
       with {:ok, user_id} <- user_ref(params, "user_id"),
            {:ok, note} <- note(params, :optional) do
-        run(conn, id, &Alarms.assign(&1, &2, id, user_id, note))
+        run(conn, id, &AlarmActions.assign(&1, &2, id, user_id, note))
       end
 
     finish(result, conn)
@@ -62,7 +62,7 @@ defmodule CadenceWeb.Console.AlarmEpisodeController do
     result =
       with {:ok, to} <- user_ref(params, "to"),
            {:ok, note} <- note(params, :required) do
-        run(conn, id, &Alarms.hand_off(&1, &2, id, %{to: to, note: note}))
+        run(conn, id, &AlarmActions.hand_off(&1, &2, id, %{to: to, note: note}))
       end
 
     finish(result, conn)
@@ -71,7 +71,7 @@ defmodule CadenceWeb.Console.AlarmEpisodeController do
   def add_note(conn, %{"episode_id" => id} = params) do
     result =
       with {:ok, note} <- note(params, :required) do
-        run(conn, id, &Alarms.add_note(&1, &2, id, note))
+        run(conn, id, &AlarmActions.add_note(&1, &2, id, note))
       end
 
     finish(result, conn)

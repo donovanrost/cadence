@@ -10,7 +10,7 @@ defmodule Cadence.Fleet.Applications.SpacecraftConfigurationBasesTest do
   alias Cadence.Fleet.Applications.ApplicationInstallations
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Management.PacketBindings
+  alias Cadence.Telemetry.PacketBindings
 
   alias Cadence.Platform.Missions
 
@@ -19,10 +19,10 @@ defmodule Cadence.Fleet.Applications.SpacecraftConfigurationBasesTest do
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Fleet.SpacecraftDrafts
-  alias Cadence.Management.PacketBindingInputs
-  alias Cadence.Management.PacketBindings.ConfigurationRow
   alias Cadence.Models.TelemetryProjection
   alias Cadence.Platform.JsonDocument
+  alias Cadence.Telemetry.PacketBindingInputs
+  alias Cadence.Telemetry.PacketBindings.ConfigurationRow
 
   @org "org-configuration-bases"
   @mid "mission-configuration-bases"

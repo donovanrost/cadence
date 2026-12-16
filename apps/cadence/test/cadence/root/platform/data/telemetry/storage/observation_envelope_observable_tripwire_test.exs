@@ -1,5 +1,5 @@
 # planes:home root
-defmodule Cadence.Data.Telemetry.Storage.ObservationEnvelopeObservableTripwireTest do
+defmodule Cadence.Telemetry.Storage.Storage.ObservationEnvelopeObservableTripwireTest do
   @moduledoc """
   Tripwire for the identity-state decision seed (11-17). No history backend stores an envelope's
   observable_id, so a row a decision creates sets observable_id = point_id, which is what

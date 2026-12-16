@@ -8,9 +8,9 @@ defmodule Cadence.OutageTelemetryWriter do
   the `:questdb` suite (QuestDBCase) points it at the real QuestDB writer and restores it on exit.
   """
 
-  @behaviour Cadence.Data.Telemetry.Storage.Writer
+  @behaviour Cadence.Telemetry.Storage.Storage.Writer
 
-  alias Cadence.Data.Telemetry.Storage.Writers.PostgresReadModel
+  alias Cadence.Telemetry.Storage.Storage.Writers.PostgresReadModel
 
   @key {__MODULE__, :outage}
   @delegate_key {__MODULE__, :delegate}

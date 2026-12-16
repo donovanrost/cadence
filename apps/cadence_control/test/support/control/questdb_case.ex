@@ -22,9 +22,9 @@ defmodule Cadence.TestSupport.QuestDBCase do
 
   import ExUnit.Callbacks, only: [on_exit: 1]
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator, SQL}
-  alias Cadence.Data.Telemetry.Storage.Writers.QuestDB
   alias Cadence.OutageTelemetryWriter
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.{RestClient, SchemaMigrator, SQL}
+  alias Cadence.Telemetry.Storage.Storage.Writers.QuestDB
   alias Cadence.TestSupport.TCPContactFixture
 
   @endpoint_env "CADENCE_QUESTDB_HTTP_ENDPOINT"
@@ -47,7 +47,7 @@ defmodule Cadence.TestSupport.QuestDBCase do
     OutageTelemetryWriter.delegate(QuestDB)
 
     Application.put_env(:cadence_data, :telemetry_history_store,
-      module: Cadence.Data.Telemetry.HistoryStore.QuestDB,
+      module: Cadence.Telemetry.Storage.HistoryStore.QuestDB,
       realm: :flight,
       data_source_id: Keyword.get(storage, :data_source_id, "managed_questdb_primary")
     )

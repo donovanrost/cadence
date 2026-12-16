@@ -12,10 +12,10 @@ defmodule Cadence.Reads.Composition do
   supplies its own.
   """
 
-  alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.MissionRuntime.Composition, as: DataComposition
   alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.Reads.MissionHealthSampler
+  alias Cadence.Telemetry.Storage, as: DataTelemetry
 
   @enforce_keys [
     :projections_supervisor_name,

@@ -11,10 +11,10 @@ defmodule Cadence.Reads.MissionHealthSampler do
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Commanding
-  alias Cadence.Data.TelemetryQuery
   alias Cadence.Fleet.MissionControl
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Observability
+  alias Cadence.Telemetry.Query
 
   @default_freshness_grace_seconds 30
   @default_interval_ms 15_000
@@ -294,7 +294,7 @@ defmodule Cadence.Reads.MissionHealthSampler do
   end
 
   defp latest_values(mission_id) do
-    TelemetryQuery.latest_values_for_mission(mission_id)
+    Query.latest_values_for_mission(mission_id)
   end
 
   defp command_entries(organization_id, mission_id) do

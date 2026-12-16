@@ -1,7 +1,7 @@
-defmodule Cadence.Data.Telemetry.StorageTest do
+defmodule Cadence.Telemetry.Storage.StorageTest do
   alias Cadence.DataConnections.DataSourceViews
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
@@ -21,9 +21,9 @@ defmodule Cadence.Data.Telemetry.StorageTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.Storage
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.Telemetry.Storage.CurrentValueStore
+  alias Cadence.Telemetry.Storage.Storage
 
   setup do
     current_value_store_policy = current_value_store_policy()
@@ -153,7 +153,7 @@ defmodule Cadence.Data.Telemetry.StorageTest do
     assert {:error, {:missing_field, :replay_run_id}} =
              Storage.persist_samples(
                storage_policy(
-                 writer: Cadence.Data.Telemetry.Storage.Writers.Noop,
+                 writer: Cadence.Telemetry.Storage.Storage.Writers.Noop,
                  writer_opts: [],
                  storage_opts: [
                    realm: :replay,
@@ -399,7 +399,7 @@ defmodule Cadence.Data.Telemetry.StorageTest do
   end
 
   defp current_value_store_policy do
-    CurrentValueStore.policy(module: Cadence.Data.Telemetry.CurrentValueStore.ETS)
+    CurrentValueStore.policy(module: Cadence.Telemetry.Storage.CurrentValueStore.ETS)
   end
 
   defp storage_policy(opts \\ []) do

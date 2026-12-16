@@ -5,14 +5,14 @@ import Config
 # root's config names the same list for the node (a registration that names a downstream module).
 config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.MissionRuntime.Capabilities.BuiltIns,
-  Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Telemetry.Storage.Runtime.Plugin,
   Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
-  Cadence.Data.Semantics.Runtime.Plugin,
+  Cadence.Telemetry.Semantics.Runtime.Plugin,
   Cadence.Data.Commanding.Runtime.Plugin
 ]
 
 config :cadence_data,
-  telemetry_current_value_store: [module: Cadence.Data.Telemetry.CurrentValueStore.Postgres]
+  telemetry_current_value_store: [module: Cadence.Telemetry.Storage.CurrentValueStore.Postgres]
 
 config :cadence_data,
   telemetry_storage: [
@@ -25,7 +25,7 @@ config :cadence_data,
   ]
 
 config :cadence_data,
-  telemetry_history_store: [module: Cadence.Data.Telemetry.HistoryStore.Postgres]
+  telemetry_history_store: [module: Cadence.Telemetry.Storage.HistoryStore.Postgres]
 
 # No QuestDB in tests: the retention job is exercised with an injected `exec_fun`.
 config :cadence_data, :telemetry_observation_retention, enabled?: false
@@ -41,6 +41,6 @@ config :cadence_platform,
     Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
     Cadence.DataConnections.SourceState.Contracts.SourceStateEvents,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
-    Cadence.Data.Limits.Contracts.OperationalEvents,
-    Cadence.Data.Telemetry.Contracts.OperationalEvents
+    Cadence.Telemetry.Limits.Contracts.OperationalEvents,
+    Cadence.Telemetry.Storage.Contracts.OperationalEvents
   ]

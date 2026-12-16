@@ -6,11 +6,11 @@ defmodule Cadence.MissionRuntime.ReplayTest do
   alias Cadence.Platform.OperationalEvents
   alias Cadence.TestSupport.LayerJobRunner
 
-  alias Cadence.Control.Replay, as: ControlReplay
   alias Cadence.MissionRuntime.Replay
   alias Cadence.MissionRuntime.Replay.Store, as: ReplayStore
   alias Cadence.Platform.Jobs
   alias Cadence.ReplayDiff
+  alias Cadence.Telemetry.ReplayRuns, as: ControlReplay
   use Cadence.DataCase, async: false
 
   alias Cadence.Capability.Dispatch.{
@@ -29,9 +29,9 @@ defmodule Cadence.MissionRuntime.ReplayTest do
     ManagedTimerEventRow
   }
 
-  alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
-  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Telemetry.Storage.CurrentValueStore.Postgres.TelemetryLatestValueRow
+  alias Cadence.Telemetry.Storage.SampleRecords.TelemetrySampleRow
 
   alias Cadence.MissionRuntime.Replay.Store.{
     ReplayDispatchDecisionRow,

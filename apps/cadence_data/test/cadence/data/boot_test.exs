@@ -59,8 +59,8 @@ defmodule Cadence.Data.BootTest do
           Cadence.MissionRuntime.Engine.CapabilityRegistry,
           Cadence.MissionRuntime.Engine.Registry,
           Cadence.MissionRuntime.Engine.MissionSupervisor,
-          Cadence.Data.Telemetry.RuntimeHealth,
-          Cadence.Data.Telemetry.FactConsumer
+          Cadence.Telemetry.Storage.RuntimeHealth,
+          Cadence.Telemetry.Storage.FactConsumer
         ] do
       assert is_pid(Process.whereis(name)), "#{inspect(name)} is not running"
     end

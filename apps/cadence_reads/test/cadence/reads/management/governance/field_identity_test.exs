@@ -11,8 +11,8 @@ defmodule Cadence.Fleet.Governance.FieldIdentityTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Fleet.Governance
   alias Cadence.Models.PacketDefinitions.FieldRow
-  alias Cadence.Reads.PointCatalog
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Telemetry.PointCatalog
 
   @org "org-field-identity"
   @mission "mission-field-identity"

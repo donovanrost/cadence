@@ -26,7 +26,7 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthStatus
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Reads.Readiness.Rules
-  alias Cadence.Reads.TelemetryDecom.Configs
+  alias Cadence.Telemetry.TelemetryDecomViews.Configs
 
   @spec mission(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}
   def mission(%Scope{organization_id: organization_id} = scope, mission_id)

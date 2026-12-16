@@ -18,13 +18,13 @@ defmodule Cadence.MissionRuntime.Engine.RelayRewindConsumerTest do
   import Ecto.Query
   import ExUnit.CaptureLog
 
-  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
   alias Cadence.MissionRuntime.Engine.{IngressJournalConsumer, PartitionOwner, Persistence}
   alias Cadence.MissionRuntime.Engine.{ProviderIngressExecutor, SemanticSnapshotNotifier}
   alias Cadence.MissionRuntime.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.RelayMissionFixture, as: Mission
+  alias Cadence.Telemetry.Alarms.{EpisodeEventRow, EpisodeRow}
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

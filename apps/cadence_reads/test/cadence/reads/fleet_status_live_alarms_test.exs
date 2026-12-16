@@ -6,10 +6,10 @@ defmodule Cadence.Reads.FleetStatusLiveAlarmsTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Reads.FleetStatus
+  alias Cadence.Telemetry.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
 
   @org "org-fleet-live"
   @mission "mission-fleet-live"

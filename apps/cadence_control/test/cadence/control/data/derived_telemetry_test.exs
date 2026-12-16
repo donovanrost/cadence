@@ -1,12 +1,12 @@
-defmodule Cadence.Data.DerivedTelemetryTest do
+defmodule Cadence.Telemetry.DerivedTelemetryTest do
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.LayerJobRunner
 
-  alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.Data.DerivedTelemetry, as: DataDerivedTelemetry
-  alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Platform.Jobs
+  alias Cadence.Telemetry.DerivedTelemetry, as: DataDerivedTelemetry
+  alias Cadence.Telemetry.DerivedTelemetry.Store, as: DerivedTelemetryStore
+  alias Cadence.Telemetry.DerivedTelemetryHandoff, as: DerivedTelemetryService
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}

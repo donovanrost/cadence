@@ -7,13 +7,13 @@ defmodule Cadence.MissionRuntime.Engine.OutputSinksOrderTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
-  alias Cadence.Data.Telemetry.Storage
   alias Cadence.DataConnections.SourceWatermarks.Runtime.OutputSink, as: WatermarkSink
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.MissionRuntime.Engine.Sinks
+  alias Cadence.Telemetry.Storage.CurrentValueStore
+  alias Cadence.Telemetry.Storage.Runtime.OutputSink, as: TelemetrySink
+  alias Cadence.Telemetry.Storage.Storage
 
   @org "org-sink-order"
   @mission "mission-sink-order"

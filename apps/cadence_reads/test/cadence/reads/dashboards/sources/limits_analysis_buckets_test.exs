@@ -6,9 +6,9 @@ defmodule Cadence.Reads.Dashboards.Sources.LimitsAnalysisBucketsTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Limits
+  alias Cadence.Telemetry.Limits.Contracts.{DefinitionInterval, Event}
 
   test "resolves compare limit analysis buckets from telemetry samples" do
     from_time = ~U[2026-06-17 12:00:00Z]

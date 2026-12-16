@@ -6,9 +6,6 @@ defmodule Cadence.Fleet.MissionControl.ReconcilerTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.Data.Semantics.Observations
-  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Fleet.Governance
@@ -20,6 +17,9 @@ defmodule Cadence.Fleet.MissionControl.ReconcilerTest do
   alias Cadence.Platform.{ContentHash, ScopedReadUpdates}
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.RegisteredRegistry
+  alias Cadence.Telemetry.Alarms.{EpisodeEventRow, EpisodeRow}
+  alias Cadence.Telemetry.Semantics.Observations
+  alias Cadence.Telemetry.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.TestSupport.BindingFleet
 
   setup do

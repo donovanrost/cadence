@@ -8,9 +8,9 @@ defmodule Cadence.Fleet.ChangeSets.CatalogGenerationTest do
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.PacketBindings
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Missions
+  alias Cadence.Telemetry.PacketBindings
 
   alias Cadence.Fleet.SpacecraftConfiguration.Review
 
@@ -33,9 +33,9 @@ defmodule Cadence.Fleet.ChangeSets.CatalogGenerationTest do
   alias Cadence.Models.Catalog.CompositionPins
   alias Cadence.Models.TelemetryProjection
   alias Cadence.Reads.Readiness
-  alias Cadence.Reads.TelemetryDecom.Configs
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Telemetry.TelemetryDecomViews.Configs
 
   setup do
     org = "org-catalog-gen-#{System.unique_integer([:positive])}"

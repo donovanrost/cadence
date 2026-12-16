@@ -1,7 +1,7 @@
 defmodule Cadence.TestSupport.CapturingTelemetryStorageWriter do
   @moduledoc false
 
-  @behaviour Cadence.Data.Telemetry.Storage.Writer
+  @behaviour Cadence.Telemetry.Storage.Storage.Writer
 
   @impl true
   def child_spec(_opts), do: nil

@@ -5,9 +5,9 @@ defmodule Cadence.TestSupport.StubCurrentValueStore do
   configured backend.
   """
 
-  @behaviour Cadence.Data.Telemetry.CurrentValueStore
+  @behaviour Cadence.Telemetry.Storage.CurrentValueStore
 
-  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Telemetry.Storage.CurrentValueStore
   alias Cadence.TestSupport.StubHistoryStore
 
   def child_spec(_opts), do: nil

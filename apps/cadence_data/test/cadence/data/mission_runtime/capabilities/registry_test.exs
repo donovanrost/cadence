@@ -2,8 +2,8 @@ defmodule Cadence.MissionRuntime.Capabilities.RegistryTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Capability.Descriptor
-  alias Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandler
   alias Cadence.MissionRuntime.Capabilities.Registry
+  alias Cadence.Telemetry.Storage.Handlers.DefinitionBoundTelemetryHandler
 
   test "exposes descriptors for registered first-party capability families" do
     registry = Registry.default()

@@ -7,9 +7,6 @@ defmodule Cadence.MissionRuntime.Protocol.Contracts.OriginTest do
   """
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandler, as: Handler
-  alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
-  alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Dispatch.Contracts.WorkItem
   alias Cadence.MissionRuntime.Engine.PartitionOwner.DerivedSamples
@@ -21,6 +18,9 @@ defmodule Cadence.MissionRuntime.Protocol.Contracts.OriginTest do
   alias Cadence.Platform.ContentHash
   alias Cadence.Semantics.Update
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
+  alias Cadence.Telemetry.Storage.Handlers.DefinitionBoundTelemetryHandler, as: Handler
+  alias Cadence.Telemetry.Storage.Storage.{ObservationEnvelope, WriteContext}
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.ObservationRow
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

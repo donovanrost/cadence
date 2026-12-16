@@ -1,6 +1,6 @@
 # planes:home control
 # Compiles monitoring plans through Fleet's activation generations, which Data cannot see.
-defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
+defmodule Cadence.Telemetry.Semantics.EffectivePoliciesTest do
   @moduledoc """
   A spacecraft's monitoring policies from the compiled plan's entries (#451 T2, the 12-01 shape),
   compiled through the real compiler (`MonitoringPlanFixtures`): per `rule_id`, the craft's
@@ -17,8 +17,8 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics
 
-  alias Cadence.Data.Semantics.AlarmRules
   alias Cadence.Semantics.{MonitoringPlan, PlanDecoder, PlanIndex, PlanSource, State, Update}
+  alias Cadence.Telemetry.Semantics.AlarmRules
 
   @org "org-effective-policies"
   @parameter "/parameters/temperature"

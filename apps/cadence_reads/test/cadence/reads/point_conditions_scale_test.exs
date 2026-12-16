@@ -8,18 +8,18 @@ defmodule Cadence.Reads.PointConditionsScaleTest do
 
   @moduletag :scale
 
-  alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Store.LatestStateRow
-  alias Cadence.Data.Semantics.Observations
-  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
-  alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.PointCatalog
-  alias Cadence.Reads.{PointConditions, PointInfo}
+  alias Cadence.Telemetry.Limits
+  alias Cadence.Telemetry.Limits.Store.LatestStateRow
+  alias Cadence.Telemetry.PointCatalog
+  alias Cadence.Telemetry.{PointConditions, PointInfo}
+  alias Cadence.Telemetry.Semantics.Observations
+  alias Cadence.Telemetry.Semantics.Observations.LatestAlarmStateRow
+  alias Cadence.Telemetry.Storage.CurrentValueStore
+  alias Cadence.Telemetry.Storage.CurrentValueStore.ETS
 
   @org "org-pc-scale"
   @mission "mission-pc-scale"

@@ -1,10 +1,10 @@
-defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationRowTest do
+defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationRowTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.Telemetry.Storage.Storage.{ObservationEnvelope, WriteContext}
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.{
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.{
     ObservationLine,
     ObservationRow,
     ObservationWriter

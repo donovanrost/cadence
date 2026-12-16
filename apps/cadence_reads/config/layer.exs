@@ -19,7 +19,7 @@ config :cadence_reads,
       label: "Telemetry",
       description: "Latest and historical spacecraft telemetry.",
       module: Cadence.Reads.Dashboards.Sources.Telemetry,
-      probe_module: Cadence.Control.TelemetryProbes.Telemetry,
+      probe_module: Cadence.Telemetry.Probes.Telemetry,
       default_data_source_capabilities: %{
         latest?: true,
         range_scan?: true,
@@ -85,14 +85,14 @@ config :cadence_reads,
 # frames). Each area owns the kinds for its data and the dashboards source names none of them
 # (Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds).
 config :cadence_reads, :operational_observable_kinds, [
-  Cadence.Reads.TelemetryObservables.ConstellationHealth,
+  Cadence.Telemetry.TelemetryObservables.ConstellationHealth,
   Cadence.Contacts.ContactObservables.ContactPhase,
   Cadence.GroundNetwork.GroundNetworkObservables.Connection,
   Cadence.GroundNetwork.GroundNetworkObservables.AntennaPointing,
   Cadence.GroundNetwork.GroundNetworkObservables.LinkRf,
   Cadence.GroundNetwork.GroundNetworkObservables.TransportBitrate,
   Cadence.Reads.CommandObservables.CommandQueueDepth,
-  Cadence.Reads.TelemetryObservables.IngressProcessingLatency,
+  Cadence.Telemetry.TelemetryObservables.IngressProcessingLatency,
   Cadence.GroundNetwork.GroundNetworkObservables.TransportExecutionState,
   Cadence.MissionRuntime.RuntimeObservables.RuntimeActivity
 ]
@@ -104,7 +104,7 @@ config :cadence_reads, :organization_audit_sources, [
   Cadence.Reads.OrganizationAudit.RevisionEvents,
   Cadence.Reads.OrganizationAudit.SettingsEvents,
   Cadence.Reads.OrganizationAudit.CommandEvents,
-  Cadence.Reads.OrganizationAudit.AlarmEvents,
+  Cadence.Telemetry.AuditSources.AlarmEvents,
   Cadence.ContactPlanning.AuditSources.PlanEvents,
   Cadence.ContactPlanning.AuditSources.PolicyEvents,
   Cadence.Contacts.AuditSources.ContactEvents,

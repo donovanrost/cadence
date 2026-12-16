@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.ProfilerDisabledTest do
+defmodule Cadence.Telemetry.Storage.ProfilerDisabledTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Flight.Ingress.RawEvidence

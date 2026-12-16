@@ -3,9 +3,9 @@ defmodule Cadence.RuntimeTestSupport do
   # Data's runtime preparation: before and after a test, stop the missions the Data runtime holds
   # and reset the current-value store. `Cadence.ControlRuntimeTestSupport` does Control's part too.
 
-  alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.MissionRuntime.Engine
+  alias Cadence.Telemetry.Storage.CurrentValueStore
+  alias Cadence.Telemetry.Storage.CurrentValueStore.ETS
 
   def prepare_default_runtime do
     Cadence.DataCase.ensure_started!()

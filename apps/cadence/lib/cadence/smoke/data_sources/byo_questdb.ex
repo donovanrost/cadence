@@ -23,9 +23,9 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   alias Cadence.Reads.Dashboards.SourceRegistry
   alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
-  alias Cadence.Data.Telemetry.HistoryStore
+  alias Cadence.Telemetry.Storage.HistoryStore
 
-  alias Cadence.Data.Telemetry.Storage.{
+  alias Cadence.Telemetry.Storage.Storage.{
     ObservationEnvelope,
     QuestDB.ObservationWriter,
     QuestDB.SchemaMigrator,

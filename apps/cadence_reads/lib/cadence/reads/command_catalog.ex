@@ -19,7 +19,7 @@ defmodule Cadence.Reads.CommandCatalog do
   alias Cadence.Management.Commanding.Contracts.CommandPolicy
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
-  alias Cadence.Reads.PointCatalog
+  alias Cadence.Telemetry.PointCatalog
 
   @default_limit 100
   @max_limit 500

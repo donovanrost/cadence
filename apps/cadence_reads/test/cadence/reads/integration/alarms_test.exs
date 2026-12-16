@@ -3,12 +3,12 @@ defmodule Cadence.Integration.AlarmsTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.Alarms
-  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow, Episodes, Ground, Notify}
-  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Reads.AlarmEpisodes
+  alias Cadence.Telemetry.AlarmActions
+  alias Cadence.Telemetry.AlarmEpisodes
+  alias Cadence.Telemetry.Alarms.{EpisodeEventRow, EpisodeRow, Episodes, Ground, Notify}
+  alias Cadence.Telemetry.Limits.Contracts.Event
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("alarms")
@@ -27,18 +27,18 @@ defmodule Cadence.Integration.AlarmsTest do
       [episode] = list(ctx)
       assert %{status: :new, severity: :caution} = episode
 
-      {:ok, _} = Alarms.acknowledge(ctx.alice, ctx.mission, episode.id)
+      {:ok, _} = AlarmActions.acknowledge(ctx.alice, ctx.mission, episode.id)
       observe(ctx, :critical, 1)
       assert [%{status: :new, severity: :critical, peak_severity: :critical}] = list(ctx)
 
-      {:ok, _} = Alarms.acknowledge(ctx.alice, ctx.mission, episode.id)
+      {:ok, _} = AlarmActions.acknowledge(ctx.alice, ctx.mission, episode.id)
       observe(ctx, :caution, 2)
       assert [%{status: :acknowledged, severity: :caution}] = list(ctx)
 
       observe(ctx, :normal, 3)
       assert [] = list(ctx)
 
-      {:ok, detail} = Alarms.get_episode(ctx.alice, ctx.mission, episode.id)
+      {:ok, detail} = AlarmActions.get_episode(ctx.alice, ctx.mission, episode.id)
       assert %{status: :cleared, cleared_unacknowledged: false} = detail
 
       assert Enum.map(detail.events, & &1.kind) ==
@@ -101,22 +101,25 @@ defmodule Cadence.Integration.AlarmsTest do
       # #469: named only as a member of the organization (member_scope persists Alice's).
 
       assert {:ok, %{status: :acknowledged, acknowledged_by: %{name: "Alice"}}} =
-               Alarms.acknowledge(alice, mission, episode.id)
+               AlarmActions.acknowledge(alice, mission, episode.id)
 
       assert_receive {:alarms_changed, _, _}
-      assert {:ok, %{status: :acknowledged}} = Alarms.acknowledge(alice, mission, episode.id)
+
+      assert {:ok, %{status: :acknowledged}} =
+               AlarmActions.acknowledge(alice, mission, episode.id)
     end
 
     test "assign needs an organization member and doesn't acknowledge", ctx do
       %{alice: alice, mission: mission, episode: episode} = ctx
 
-      assert {:error, :assignee_not_member} = Alarms.assign(alice, mission, episode.id, "nobody")
+      assert {:error, :assignee_not_member} =
+               AlarmActions.assign(alice, mission, episode.id, "nobody")
 
       # Bob's user and membership are persisted by ConfigurationFixtures.member_scope (#471).
       bob_id = ctx.bob.user.user_id
 
       assert {:ok, %{assignee: %{id: ^bob_id, name: "Bob"}, status: :new}} =
-               Alarms.assign(alice, mission, episode.id, bob_id)
+               AlarmActions.assign(alice, mission, episode.id, bob_id)
 
       # #469: the stored assignee and actor documents carry no email.
       stored = Repo.get_by!(EpisodeRow, episode_id: episode.id)
@@ -128,26 +131,28 @@ defmodule Cadence.Integration.AlarmsTest do
       %{alice: alice, mission: mission, episode: episode} = ctx
 
       assert {:error, :note_required} =
-               Alarms.hand_off(alice, mission, episode.id, %{to: nil, note: " "})
+               AlarmActions.hand_off(alice, mission, episode.id, %{to: nil, note: " "})
 
       assert {:ok, %{assignee: nil}} =
-               Alarms.hand_off(alice, mission, episode.id, %{
+               AlarmActions.hand_off(alice, mission, episode.id, %{
                  to: nil,
                  note: "Next shift: watch VBAT"
                })
 
       observe(ctx, :normal, 1)
-      assert {:error, :episode_cleared} = Alarms.acknowledge(alice, mission, episode.id)
-      assert {:ok, _} = Alarms.add_note(alice, mission, episode.id, "Recovered after eclipse")
+      assert {:error, :episode_cleared} = AlarmActions.acknowledge(alice, mission, episode.id)
 
-      {:ok, %{events: events}} = Alarms.get_episode(alice, mission, episode.id)
+      assert {:ok, _} =
+               AlarmActions.add_note(alice, mission, episode.id, "Recovered after eclipse")
+
+      {:ok, %{events: events}} = AlarmActions.get_episode(alice, mission, episode.id)
       assert [:raised, :handed_off, :cleared, :note] = Enum.map(events, & &1.kind)
     end
 
     test "outsiders can't act", %{org: org, mission: mission, episode: episode} do
       outsider = member_scope(org) |> Map.put(:organization_membership, nil)
-      assert {:error, :forbidden} = Alarms.acknowledge(outsider, mission, episode.id)
-      assert {:ok, []} = Alarms.permissions(outsider, mission)
+      assert {:error, :forbidden} = AlarmActions.acknowledge(outsider, mission, episode.id)
+      assert {:ok, []} = AlarmActions.permissions(outsider, mission)
     end
   end
 
@@ -158,8 +163,8 @@ defmodule Cadence.Integration.AlarmsTest do
     test "an outsider's old-form documents read with neither email nor id (#469)", ctx do
       observe(ctx, :caution, 0)
       [episode] = list(ctx)
-      {:ok, _} = Alarms.assign(ctx.alice, ctx.mission, episode.id, ctx.bob.user.user_id)
-      {:ok, _} = Alarms.acknowledge(ctx.alice, ctx.mission, episode.id)
+      {:ok, _} = AlarmActions.assign(ctx.alice, ctx.mission, episode.id, ctx.bob.user.user_id)
+      {:ok, _} = AlarmActions.acknowledge(ctx.alice, ctx.mission, episode.id)
 
       old = %{"id" => "outsider-469", "name" => "out@example.test"}
       actor = Map.put(old, "kind", "user")
@@ -257,7 +262,7 @@ defmodule Cadence.Integration.AlarmsTest do
   end
 
   defp list(ctx, filters \\ %{}) do
-    {:ok, episodes} = Alarms.list_episodes(ctx.alice, ctx.mission, filters)
+    {:ok, episodes} = AlarmActions.list_episodes(ctx.alice, ctx.mission, filters)
     episodes
   end
 end

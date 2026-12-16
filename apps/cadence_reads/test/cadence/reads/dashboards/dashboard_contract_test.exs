@@ -36,8 +36,8 @@ defmodule Cadence.Reads.Dashboards.DashboardContractTest do
 
   alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
-  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.Telemetry.Limits.Contracts.Event
 
   @fixture_dir Path.expand("../../../../../cadence_management/test/fixtures/dashboards", __DIR__)
 

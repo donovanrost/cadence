@@ -7,7 +7,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.FrameBuilder do
   """
 
   alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
-  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
+  alias Cadence.Telemetry.Limits.Contracts.{DefinitionInterval, Event}
 
   @spec latest(PlannedSourceRequest.t(), binary(), Event.t() | nil, map()) :: Frame.t()
   def latest(%PlannedSourceRequest{} = request, observable_id, event, meta) do

@@ -16,11 +16,11 @@ defmodule Cadence.MissionRuntime.Engine.RelayObservationEndpointTest do
 
   import Ecto.Query
 
-  alias Cadence.Data.Telemetry.{HistoryStore, SpacecraftReceipts}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Engine.Persistence
   alias Cadence.MissionRuntime.Protocol.Contracts.Origin
   alias Cadence.Platform.Repo
+  alias Cadence.Telemetry.Storage.{HistoryStore, SpacecraftReceipts}
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 
@@ -95,7 +95,7 @@ defmodule Cadence.MissionRuntime.Engine.RelayObservationEndpointTest do
 
   defp rows(c) do
     Repo.all(
-      from(s in Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow,
+      from(s in Cadence.Telemetry.Storage.SampleRecords.TelemetrySampleRow,
         where: s.mission_id == ^c.mission.mission_id,
         select: %{
           spacecraft_id: s.spacecraft_id,

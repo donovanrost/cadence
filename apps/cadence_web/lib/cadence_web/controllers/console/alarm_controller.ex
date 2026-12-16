@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.AlarmController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Reads.AlarmList
+  alias Cadence.Telemetry.AlarmList
   alias CadenceWeb.Console.{AlarmJSON, Problem}
 
   @states ~w(active nominal all)

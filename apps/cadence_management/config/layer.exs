@@ -24,9 +24,9 @@ config :cadence_fleet,
   ],
   # Application definitions (Cadence.Fleet.Applications.Contracts.DefinitionSource): the telemetry
   # decommutation application is Telemetry's.
-  application_definitions: [Cadence.Management.TelemetryDecom],
+  application_definitions: [Cadence.Telemetry.TelemetryDecom],
   # Application inputs (Cadence.Fleet.Applications.Contracts.InputSource): the packet bindings are Telemetry's.
-  application_input_sources: [Cadence.Management.PacketBindingInputs]
+  application_input_sources: [Cadence.Telemetry.PacketBindingInputs]
 
 config :cadence_management,
   # The settings sections each area registers (Cadence.Contribution.Settings.SectionSource), in

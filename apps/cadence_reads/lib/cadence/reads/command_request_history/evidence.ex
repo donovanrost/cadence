@@ -24,7 +24,7 @@ defmodule Cadence.Reads.CommandRequestHistory.Evidence do
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.PointInfo
+  alias Cadence.Telemetry.PointInfo
 
   @spec load(binary(), binary(), binary(), [map()]) :: map()
   def load(org, mission, request_id, verifiers) do

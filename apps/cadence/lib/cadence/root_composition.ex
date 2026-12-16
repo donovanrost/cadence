@@ -25,7 +25,6 @@ defmodule Cadence.RootComposition do
   alias Cadence.Contacts.Supervisor, as: ContactsSupervisor
   alias Cadence.Control.CommandingSupervisor
   alias Cadence.Control.CommandingSupervisor.Composition, as: CommandingComposition
-  alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.DataConnections.Composition, as: DataConnectionsComposition
   alias Cadence.DataConnections.Supervisor, as: DataConnectionsSupervisor
   alias Cadence.Fleet.Composition, as: FleetComposition
@@ -37,6 +36,7 @@ defmodule Cadence.RootComposition do
   alias Cadence.Platform.Composition, as: PlatformComposition
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Reads.Composition, as: WorkspaceComposition
+  alias Cadence.Telemetry.Storage, as: DataTelemetry
 
   # The name of the root application's supervisor (`Cadence.Application`), which runs mission recovery.
   @root_supervisor Cadence.Supervisor

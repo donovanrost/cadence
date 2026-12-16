@@ -9,7 +9,7 @@ defmodule Cadence.Models.RevisionPlansTest do
 
   alias Cadence.Models.RevisionPlans
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
-  alias Cadence.Reads.MonitoredParameters
+  alias Cadence.Telemetry.MonitoredParameters
 
   @org "org-revision-plans"
   @temp "/parameters/temperature"

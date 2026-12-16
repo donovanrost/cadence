@@ -1,22 +1,22 @@
-defmodule Cadence.Data.Limits.LatestStatesTest do
-  alias Cadence.Data.Limits
+defmodule Cadence.Telemetry.Limits.LatestStatesTest do
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Telemetry.Limits
   alias Cadence.TestSupport.LayerJobRunner
 
-  alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.Data.Limits.LatestStates
-  alias Cadence.Data.Limits.Store
   alias Cadence.Platform.Jobs
+  alias Cadence.Telemetry.DerivedTelemetryHandoff, as: DerivedTelemetryService
+  alias Cadence.Telemetry.Limits.LatestStates
+  alias Cadence.Telemetry.Limits.Store
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.Limits.Contracts.Definition
-  alias Cadence.Data.Limits.Store
-  alias Cadence.Data.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow
-  alias Cadence.Data.Limits.Store.LimitEventRow, as: TelemetryLimitEventRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Semantics.Derived.Definition, as: DerivedTelemetryDefinition
+  alias Cadence.Telemetry.Limits.Contracts.Definition
+  alias Cadence.Telemetry.Limits.Store
+  alias Cadence.Telemetry.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow
+  alias Cadence.Telemetry.Limits.Store.LimitEventRow, as: TelemetryLimitEventRow
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest limit-state projection in an async job" do

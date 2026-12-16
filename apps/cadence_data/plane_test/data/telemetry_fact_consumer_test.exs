@@ -1,9 +1,9 @@
 defmodule Cadence.Data.TelemetryFactConsumerTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Data.Telemetry.Contracts.{Facts, ObservationIdentitySelectionChanged}
-  alias Cadence.Data.Telemetry.FactConsumer
   alias Cadence.Platform.EventBus
+  alias Cadence.Telemetry.Storage.Contracts.{Facts, ObservationIdentitySelectionChanged}
+  alias Cadence.Telemetry.Storage.FactConsumer
 
   test "refreshes the latest value of the point whose identity selection changed" do
     assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil

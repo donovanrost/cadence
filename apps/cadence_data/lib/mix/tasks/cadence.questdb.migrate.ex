@@ -31,7 +31,7 @@ defmodule Mix.Tasks.Cadence.Questdb.Migrate do
 
   use Mix.Task
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.SchemaMigrator
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.SchemaMigrator
 
   @shortdoc "Apply Cadence QuestDB schema migrations"
 

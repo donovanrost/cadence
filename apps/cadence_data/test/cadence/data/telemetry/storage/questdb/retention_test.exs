@@ -1,7 +1,7 @@
-defmodule Cadence.Data.Telemetry.Storage.QuestDB.RetentionTest do
+defmodule Cadence.Telemetry.Storage.Storage.QuestDB.RetentionTest do
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.{Retention, RetentionJob}
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.{Retention, RetentionJob}
 
   @now ~U[2026-11-25 12:00:00Z]
   @columns Enum.map(~w(name maxTimestamp numRows diskSize active), &%{"name" => &1})

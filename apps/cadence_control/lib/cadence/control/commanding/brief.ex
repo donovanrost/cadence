@@ -26,12 +26,12 @@ defmodule Cadence.Control.Commanding.Brief do
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Commanding.RequestBasis
-  alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
-  alias Cadence.Data.TelemetryQuery
   alias Cadence.Fleet.Directory
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Telemetry.Query
+  alias Cadence.Telemetry.Storage.Contracts.LatestProjectionOrder
 
   @prior_limit 5
   @default_targets 40
@@ -213,7 +213,7 @@ defmodule Cadence.Control.Commanding.Brief do
 
   defp newest_samples(mission_id, point_ids, spacecraft_ids) do
     mission_id
-    |> TelemetryQuery.latest_values_for_mission(
+    |> Query.latest_values_for_mission(
       point_ids: point_ids,
       spacecraft_ids: spacecraft_ids
     )

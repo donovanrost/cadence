@@ -7,12 +7,12 @@ defmodule Cadence.Data.FlightEventHookTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Layer, RuntimePlan}
-  alias Cadence.Data.Alarms.EpisodeRow
-  alias Cadence.Data.Semantics.Observations
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Engine.Persistence
   alias Cadence.Semantics.{MonitoringEvaluator, MonitoringPlan, Result, Update}
+  alias Cadence.Telemetry.Alarms.EpisodeRow
+  alias Cadence.Telemetry.Semantics.Observations
 
   @org "org-flight-event-hook"
   @mission "mission-flight-event-hook"

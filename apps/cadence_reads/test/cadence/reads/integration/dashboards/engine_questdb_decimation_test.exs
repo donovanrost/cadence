@@ -7,8 +7,8 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Telemetry.HistoryStore.QuestDB
-  alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
+  alias Cadence.Telemetry.Storage.HistoryStore.QuestDB
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader
 
   @fixture_dir Path.expand(
                  "../../../../../../cadence_management/test/fixtures/dashboards",

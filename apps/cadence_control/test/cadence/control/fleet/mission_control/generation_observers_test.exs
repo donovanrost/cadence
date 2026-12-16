@@ -6,9 +6,9 @@ defmodule Cadence.Fleet.MissionControl.GenerationObserversTest do
   """
   use ExUnit.Case, async: false
 
-  alias Cadence.Control.Alarms.GenerationObserver, as: AlarmsObserver
   alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Fleet.MissionControl.GenerationObservers
+  alias Cadence.Telemetry.AlarmActions.GenerationObserver, as: AlarmsObserver
 
   defmodule First do
     @moduledoc false

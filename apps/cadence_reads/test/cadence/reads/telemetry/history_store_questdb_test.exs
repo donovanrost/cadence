@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Telemetry.HistoryStoreQuestDBTest do
+defmodule Cadence.Telemetry.TelemetryViews.HistoryStoreQuestDBTest do
   @moduledoc """
   P1 (api-ops' share): the history and plot reads against a REAL QuestDB. Production reads
   telemetry history from QuestDB (`HistoryStore.QuestDB` → `ObservationReader`), while the rest of
@@ -14,8 +14,8 @@ defmodule Cadence.Reads.Telemetry.HistoryStoreQuestDBTest do
   import Cadence.TestSupport.QuestDBCase
   import Cadence.TestSupport.TCPContactFixture
 
-  alias Cadence.Reads.PointHistory
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.PointHistory
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
 
   @moduletag :questdb
 

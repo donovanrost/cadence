@@ -6,7 +6,7 @@ defmodule Cadence.Reads.FactConsumersTest do
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.FactConsumers.{Domain, Runtime}
 
-  alias Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
+  alias Cadence.Telemetry.Storage.Contracts.ObservationIdentitySelectionChanged
 
   alias Cadence.MissionRuntime.Engine.Contracts.{
     DownlinkRecordsPersisted,

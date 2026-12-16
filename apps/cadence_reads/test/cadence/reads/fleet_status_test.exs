@@ -1,11 +1,11 @@
 defmodule Cadence.Reads.FleetStatusTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.FleetStatus
+  alias Cadence.Telemetry.Limits.Contracts.Event
 
   @now ~U[2026-11-08 02:41:17Z]
 

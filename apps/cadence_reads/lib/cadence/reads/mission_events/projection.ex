@@ -11,8 +11,6 @@ defmodule Cadence.Reads.MissionEvents.Projection do
 
   alias Cadence.Contacts.Schedule.Contracts.ContactAction
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.MissionRuntime.Engine.Contracts.{CombinedDownlinkRecord, DownlinkDiagnostic}
@@ -20,6 +18,8 @@ defmodule Cadence.Reads.MissionEvents.Projection do
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
+  alias Cadence.Telemetry.Limits
+  alias Cadence.Telemetry.Limits.Contracts.Event, as: LimitEvent
 
   alias Cadence.MissionRuntime.Engine.Contracts.ManagedActionRequest
   alias Cadence.Platform.Repo

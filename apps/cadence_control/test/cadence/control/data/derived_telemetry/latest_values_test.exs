@@ -1,18 +1,21 @@
-defmodule Cadence.Data.DerivedTelemetry.LatestValuesTest do
+defmodule Cadence.Telemetry.DerivedTelemetry.LatestValuesTest do
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.LayerJobRunner
 
-  alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.Data.DerivedTelemetry.LatestValues
-  alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Platform.Jobs
+  alias Cadence.Telemetry.DerivedTelemetry.LatestValues
+  alias Cadence.Telemetry.DerivedTelemetry.Store, as: DerivedTelemetryStore
+  alias Cadence.Telemetry.DerivedTelemetryHandoff, as: DerivedTelemetryService
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.DerivedTelemetry.Store.LatestValueRow, as: DerivedTelemetryLatestValueRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Semantics.Derived.Definition
+
+  alias Cadence.Telemetry.DerivedTelemetry.Store.LatestValueRow,
+    as: DerivedTelemetryLatestValueRow
+
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest derived telemetry value projection in an async job" do

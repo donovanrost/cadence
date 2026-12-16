@@ -458,7 +458,7 @@ remains open for the generic semantic projector and its derived sinks.
 
 ### Sparse Monitoring Evaluation Persistence
 
-`Cadence.Data.Semantics.Observations.persist_many/1` now writes evaluation rows only
+`Cadence.Telemetry.Semantics.Observations.persist_many/1` now writes evaluation rows only
 when they support an alarm transition. A batch of normal or unchanged alarm
 evaluations performs no database operations at this boundary. Evaluation
 evidence, the transition, and the latest alarm state remain in one transaction;

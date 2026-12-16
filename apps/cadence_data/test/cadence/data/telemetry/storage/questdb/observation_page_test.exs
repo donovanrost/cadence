@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationPageTest do
+defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationPageTest do
   @moduledoc """
   #695: the QuestDB raw-observation page. The page is the query (a keyset predicate and a limit, no
   window loaded and cut), every value is a bound parameter, and the row's revision and observed_at
@@ -7,7 +7,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationPageTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationPage
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.ObservationPage
 
   @opts [organization_id: "org-1", spacecraft_id: "sc-1", realm: :flight]
 

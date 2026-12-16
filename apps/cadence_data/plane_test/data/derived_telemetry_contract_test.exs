@@ -1,7 +1,7 @@
 defmodule Cadence.DerivedTelemetryContractTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.DerivedTelemetry
+  alias Cadence.Telemetry.DerivedTelemetry
   alias Cadence.TestSupport.NotRunning
 
   test "data-plane evaluation requires an exact definition snapshot" do

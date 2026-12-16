@@ -9,7 +9,6 @@ defmodule Cadence.MissionRuntime.Engine.TCPSocketProviderTest do
   alias Cadence.Contacts.Execution
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
@@ -23,6 +22,7 @@ defmodule Cadence.MissionRuntime.Engine.TCPSocketProviderTest do
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
   alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket.ConnectionStateWriter
+  alias Cadence.Telemetry.Storage.SampleRecords.TelemetrySampleRow
 
   alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket.Instrumentation,
     as: TCPSocketInstrumentation

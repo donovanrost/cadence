@@ -29,7 +29,7 @@ defmodule Cadence.Platform.StoredHashGuardTest do
     SelectorScope
   }
 
-  alias Cadence.Management.PacketBindings.Contracts.{
+  alias Cadence.Telemetry.PacketBindings.Contracts.{
     PacketBinding,
     PacketBindingConfiguration,
     PacketBindingResource
@@ -232,7 +232,7 @@ defmodule Cadence.Platform.StoredHashGuardTest do
     for {name, owner} <- [
           {"binding_set", BindingSet},
           {"override_fingerprint", Declaration},
-          {"configuration_inputs", Cadence.Management.PacketBindingInputs}
+          {"configuration_inputs", Cadence.Telemetry.PacketBindingInputs}
         ],
         {module, included} <- owner.basis_struct_fields() do
       ContentBasisCanary.assert_struct_fields!(module, name, 1,

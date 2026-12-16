@@ -3,8 +3,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext do
 
   alias Cadence.Contribution.Dashboards.DataContext
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
-  alias Cadence.Data.Telemetry.Contracts.SelectionPolicy
-  alias Cadence.Data.TelemetryQuery.Contracts.Query
+  alias Cadence.Telemetry.Query.Contracts.Query
+  alias Cadence.Telemetry.Storage.Contracts.SelectionPolicy
 
   @default_limit 10_000
 

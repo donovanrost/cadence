@@ -2,11 +2,11 @@ defmodule Cadence.MissionRuntime.Engine.PartitionOwner.MonitoringSeedTest do
   @moduledoc "The seed reads the mission's active alarm states for the plan's policies."
   use Cadence.DataCase, async: true
 
-  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
   alias Cadence.MissionRuntime.Engine.PartitionOwner.MonitoringSeed
   alias Cadence.MissionRuntime.Engine.Persistence
   alias Cadence.Semantics.{MonitoringPlan, Scope, State}
+  alias Cadence.Telemetry.Semantics.Observations.LatestAlarmStateRow
 
   setup do
     suffix = System.unique_integer([:positive])

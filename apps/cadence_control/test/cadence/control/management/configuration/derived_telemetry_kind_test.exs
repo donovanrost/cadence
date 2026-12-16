@@ -16,7 +16,7 @@ defmodule Cadence.Fleet.ChangeSets.DerivedTelemetryKindTest do
   alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Governance.GovernedDerivedTelemetryDefinitionRow
-  alias Cadence.Management.DerivedTelemetryKind, as: ConfigKind
+  alias Cadence.Telemetry.DerivedTelemetryKind, as: ConfigKind
 
   setup do
     on_exit(with_approval_required(false))

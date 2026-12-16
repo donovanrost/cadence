@@ -14,7 +14,6 @@ defmodule Cadence.TestSupport.TCPContactFixture do
   alias Cadence.Contacts.Execution
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
@@ -23,6 +22,7 @@ defmodule Cadence.TestSupport.TCPContactFixture do
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Repo
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Telemetry.Storage.SampleRecords.TelemetrySampleRow
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

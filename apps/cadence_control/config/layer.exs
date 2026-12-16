@@ -7,7 +7,7 @@ import Config
 # The Control layer's durable job handlers, by job type (Cadence.Platform.Jobs.Handler). The root
 # merges every layer's map in dependency order (Cadence.RootComposition.job_handlers/0).
 config :cadence_control, :job_handlers, %{
-  replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run}
+  replay_telemetry_scope: {Cadence.Telemetry.ReplayRuns, :execute_enqueued_run}
 }
 
 # Who guards a switch of a platform-wide data binding
@@ -17,7 +17,7 @@ config :cadence_data_connections, :switch_guard, Cadence.Control.PlatformBinding
 
 # The QuestDB schema a managed QuestDB source is provisioned with
 # (Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema): the telemetry store's.
-config :cadence_data_connections, :questdb_schema, Cadence.Control.TelemetryProbes.QuestDBSchema
+config :cadence_data_connections, :questdb_schema, Cadence.Telemetry.Probes.QuestDBSchema
 
 config :cadence_control,
   command_dispatcher: [

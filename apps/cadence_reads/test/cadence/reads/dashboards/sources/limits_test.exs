@@ -15,9 +15,9 @@ defmodule Cadence.Reads.Dashboards.Sources.LimitsTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Limits
+  alias Cadence.Telemetry.Limits.Contracts.{DefinitionInterval, Event}
 
   test "resolves latest observed limit state into a scalar overlay frame" do
     generation_time = ~U[2026-06-17 12:00:00Z]

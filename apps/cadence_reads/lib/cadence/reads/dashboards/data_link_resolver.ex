@@ -9,7 +9,6 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
   alias Cadence.Contribution.Dashboards.DataLink
-  alias Cadence.Data.Limits
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.LifecycleEvent
   alias Cadence.MissionRuntime.IngressArchive
@@ -20,10 +19,11 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
   alias Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets
   alias Cadence.Reads.Dashboards.DataLinkResolver.SourceStateTargets
   alias Cadence.Reads.Dashboards.DataLinkResolver.TransportRuntimeTargets
-  alias Cadence.Reads.PointCatalog
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.Limits
+  alias Cadence.Telemetry.PointCatalog
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
 
-  alias Cadence.Data.TelemetryQuery
+  alias Cadence.Telemetry.Query
 
   @type inspector :: DataLinkInspector.t()
 
@@ -263,7 +263,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
   end
 
   defp resolve_telemetry_sample(%DataLink{} = link, organization_id, mission_id) do
-    case TelemetryQuery.fetch_sample_record(organization_id, mission_id, link.target_id) do
+    case Query.fetch_sample_record(organization_id, mission_id, link.target_id) do
       {:ok, sample} ->
         {:ok,
          inspector(
@@ -632,7 +632,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
 
   defp raw_evidence_related_links(%DataLink{} = link, evidence, organization_id, mission_id) do
     mission_id
-    |> TelemetryQuery.list_sample_records(
+    |> Query.list_sample_records(
       organization_id: organization_id,
       evidence_id: evidence.evidence_id,
       order: :receipt_desc,
@@ -673,7 +673,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
   defp comparison_sample(comparison, key, organization_id, mission_id) do
     case state_value(comparison, key) do
       sample_id when is_binary(sample_id) and sample_id != "" ->
-        case TelemetryQuery.fetch_sample_record(organization_id, mission_id, sample_id) do
+        case Query.fetch_sample_record(organization_id, mission_id, sample_id) do
           {:ok, sample} -> sample
           {:error, :not_found} -> nil
         end

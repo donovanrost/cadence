@@ -8,14 +8,14 @@ defmodule Cadence.Fleet.Applications.SaveTrailTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Monitoring.ConfigKinds.LimitDefinition, as: LimitDefinitionKind
-  alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
-  alias Cadence.Data.Limits.GovernedLimitDefinitionRow, as: LimitRow
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Governance.GovernedDerivedTelemetryDefinitionRow, as: DerivedRow
-  alias Cadence.Management.DerivedTelemetryKind
   alias Cadence.Semantics.Derived.Definition, as: DerivedDefinition
+  alias Cadence.Telemetry.DerivedTelemetryKind
+  alias Cadence.Telemetry.Limits
+  alias Cadence.Telemetry.Limits.Contracts.Definition, as: LimitDefinition
+  alias Cadence.Telemetry.Limits.GovernedLimitDefinitionRow, as: LimitRow
+  alias Cadence.Telemetry.Monitoring.ConfigKinds.LimitDefinition, as: LimitDefinitionKind
 
   @org "org-save-trail"
   @mission "mission-save-trail"

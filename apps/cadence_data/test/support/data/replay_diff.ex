@@ -11,10 +11,10 @@ defmodule Cadence.ReplayDiff do
 
   import Ecto.Query
 
-  alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.MissionRuntime.Replay.Store, as: ReplayStore
   alias Cadence.MissionRuntime.Replay.Store.ReplayTelemetrySampleRow
   alias Cadence.Platform.Repo
+  alias Cadence.Telemetry.Storage.SampleRecords
 
   @type report :: %{
           replay_run_id: binary(),

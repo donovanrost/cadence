@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.SpacecraftChannel do
 
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
-  alias Cadence.Reads.SpacecraftLive
+  alias Cadence.Telemetry.SpacecraftLive
   alias CadenceWeb.Console.{Access, ChannelAccess}
 
   @throttle_ms 1_000

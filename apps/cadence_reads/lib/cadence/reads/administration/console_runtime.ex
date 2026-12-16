@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Administration.ConsoleRuntime do
   alias Cadence.Fleet.MissionRuntimeStatus
   alias Cadence.Platform.PlatformAdmins
   alias Cadence.Reads.Administration.ConsoleOrganizations
-  alias Cadence.Reads.TelemetryReceipts
+  alias Cadence.Telemetry.TelemetryReceipts
 
   @cap 500
   @timeout_ms 5_000

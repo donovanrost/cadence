@@ -2,7 +2,7 @@ defmodule Cadence.TestSupport.TelemetryStub do
   @moduledoc """
   Source options that put test functions behind the telemetry stores.
 
-  `Cadence.Data.TelemetryQuery` reads through the captured store policies, so a test injects data
+  `Cadence.Telemetry.Query` reads through the captured store policies, so a test injects data
   by handing the telemetry source a stub `HistoryStore` and `CurrentValueStore` backend:
 
       source_opts: %{telemetry: TelemetryStub.source_opts(latest_fun: latest, watermark_fun: wm)}
@@ -14,7 +14,7 @@ defmodule Cadence.TestSupport.TelemetryStub do
   lookups (`fetch_sample`). Every other key passes through unchanged.
   """
 
-  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore}
+  alias Cadence.Telemetry.Storage.{CurrentValueStore, HistoryStore}
   alias Cadence.TestSupport.{StubCurrentValueStore, StubHistoryStore}
 
   @funs [

@@ -1,8 +1,12 @@
-defmodule Cadence.Data.Telemetry.Storage.QuestDB.SchemaMigratorTest do
+defmodule Cadence.Telemetry.Storage.Storage.QuestDB.SchemaMigratorTest do
   use Cadence.UnitCase, async: true
   @moduletag :tmp_dir
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, ObservationRow, SchemaMigrator}
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.{
+    ObservationReader,
+    ObservationRow,
+    SchemaMigrator
+  }
 
   test "default migrations include telemetry observations schema" do
     assert {:ok, migrations} =

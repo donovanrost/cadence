@@ -4,7 +4,7 @@ defmodule Cadence.Fleet.SpacecraftDraftsTest do
   alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.SpacecraftViews.Configuration, as: ConfigurationRead
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.TelemetryDecom.Packets
+  alias Cadence.Telemetry.TelemetryDecomViews.Packets
 
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput

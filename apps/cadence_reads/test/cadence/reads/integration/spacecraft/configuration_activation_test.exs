@@ -20,7 +20,7 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
   alias Cadence.Models.MissionModels.{ComparisonReportRow, QualificationCaseRow, RevisionRow}
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.TelemetryDecom.Configs
+  alias Cadence.Telemetry.TelemetryDecomViews.Configs
 
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.ModelPromotion

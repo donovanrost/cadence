@@ -40,8 +40,8 @@ defmodule Cadence.Reads.BootTest do
       Cadence.Reads.Supervisor |> Supervisor.which_children() |> Enum.map(&elem(&1, 0))
 
     for plane_process <- [
-          Cadence.Data.Telemetry.RuntimeHealth,
-          Cadence.Data.Telemetry.FactConsumer,
+          Cadence.Telemetry.Storage.RuntimeHealth,
+          Cadence.Telemetry.Storage.FactConsumer,
           Cadence.Reads.Dashboards.RuntimeCache,
           Cadence.Reads.Dashboards.SourceCircuitBreaker
         ] do
@@ -63,8 +63,8 @@ defmodule Cadence.Reads.BootTest do
     assert is_pid(Process.whereis(Cadence.Models.RevisionPlans))
 
     assert ids == [
-             Cadence.Reads.DurableReceiptCache,
-             Cadence.Reads.PointParameters,
+             Cadence.Telemetry.DurableReceiptCache,
+             Cadence.Telemetry.PointParameters,
              Cadence.Reads.Supervisor,
              Cadence.Reads.Dashboards.Supervisor
            ]

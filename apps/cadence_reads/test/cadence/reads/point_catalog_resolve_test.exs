@@ -6,7 +6,7 @@ defmodule Cadence.Reads.PointCatalogResolveTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Reads.PointCatalog
+  alias Cadence.Telemetry.PointCatalog
 
   @mode %{
     point_id: "HK.sc_mode",

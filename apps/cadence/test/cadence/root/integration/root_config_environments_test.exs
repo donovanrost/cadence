@@ -29,7 +29,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
        Cadence.Contacts.Schedule.MissionProcess
      ]},
-    {{:cadence_data_connections, :questdb_schema}, Cadence.Control.TelemetryProbes.QuestDBSchema},
+    {{:cadence_data_connections, :questdb_schema}, Cadence.Telemetry.Probes.QuestDBSchema},
     {{:cadence_models, :withdrawn_decisions}, Cadence.Fleet.ModelPromotion.WithdrawnPins},
     {{:cadence_attention, :attention_directory}, Cadence.Reads.FleetStatus.Members},
     {{:cadence_data_connections, :switch_guard}, Cadence.Control.PlatformBindings},
@@ -38,14 +38,15 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_mission_runtime, :runtime_plugins},
      [
        Cadence.MissionRuntime.Capabilities.BuiltIns,
-       Cadence.Data.Telemetry.Runtime.Plugin,
+       Cadence.Telemetry.Storage.Runtime.Plugin,
        Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
-       Cadence.Data.Semantics.Runtime.Plugin,
+       Cadence.Telemetry.Semantics.Runtime.Plugin,
        Cadence.Data.Commanding.Runtime.Plugin
      ]},
     {{:cadence_mission_runtime, :runtime_activity_outcomes},
      Cadence.Reads.CommandObservables.RuntimeActivityOutcomes},
-    {{:cadence_fleet, :generation_observers}, [Cadence.Control.Alarms.GenerationObserver]},
+    {{:cadence_fleet, :generation_observers},
+     [Cadence.Telemetry.AlarmActions.GenerationObserver]},
     {{:cadence_ground_network, :ephemeris_pairs}, Cadence.GroundNetwork.EphemerisViews.Pairs},
     {{:cadence_ground_network, :provider_delivery_generations},
      Cadence.GroundNetwork.ProviderDeliveryGenerations},
@@ -55,18 +56,18 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.Fleet.ChangeSets.FleetParticipant,
        Cadence.Contacts.Execution.ActivationParticipant,
        Cadence.Control.Commanding.ActivationParticipant,
-       Cadence.Control.Monitoring.ActivationParticipant
+       Cadence.Telemetry.Monitoring.ActivationParticipant
      ]},
     {{:cadence_fleet, :approval_tightening},
      Cadence.ContactPlanning.PlanningPolicies.GrantSuspension},
     {{:cadence_fleet, :spacecraft_archive_listeners},
      [Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener]},
-    {{:cadence_fleet, :application_definitions}, [Cadence.Management.TelemetryDecom]},
-    {{:cadence_fleet, :application_input_sources}, [Cadence.Management.PacketBindingInputs]},
+    {{:cadence_fleet, :application_definitions}, [Cadence.Telemetry.TelemetryDecom]},
+    {{:cadence_fleet, :application_input_sources}, [Cadence.Telemetry.PacketBindingInputs]},
     {{:cadence_contacts, :pass_contributions},
      [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]},
     {{:cadence_fleet, :application_status_providers},
-     %{"cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status}}
+     %{"cadence.telemetry_decom.status" => Cadence.Telemetry.TelemetryDecomViews.Status}}
   ]
 
   for env <- [:dev, :prod] do

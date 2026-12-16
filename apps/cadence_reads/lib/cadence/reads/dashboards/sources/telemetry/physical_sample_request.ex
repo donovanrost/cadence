@@ -10,8 +10,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.PhysicalSampleRequest do
   alias Cadence.Contribution.Dashboards.{ScopeContext, TimeContext}
   alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
-  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext
+  alias Cadence.Telemetry.Storage.Contracts.PhysicalSampleQuery
 
   @scope_fields [:mission_id, :spacecraft_id, :source_endpoint_id]
   @filter_fields [:mission_ids, :spacecraft_ids, :source_endpoint_ids]

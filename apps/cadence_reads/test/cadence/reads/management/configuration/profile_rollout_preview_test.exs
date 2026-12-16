@@ -20,7 +20,7 @@ defmodule Cadence.Fleet.ChangeSets.ProfileRolloutPreviewTest do
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.TelemetryDecom.Configs
+  alias Cadence.Telemetry.TelemetryDecomViews.Configs
 
   @fleet String.to_integer(System.get_env("ROLLOUT_FLEET", "500"))
 

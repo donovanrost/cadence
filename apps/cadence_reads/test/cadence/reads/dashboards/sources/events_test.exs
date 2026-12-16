@@ -25,10 +25,10 @@ defmodule Cadence.Reads.Dashboards.Sources.EventsTest do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent
   alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Reads.Dashboards.Sources.Events
+  alias Cadence.Telemetry.Storage.Contracts.ObservationIdentityDecisionEvent
 
   test "resolves contact intervals and mission timeline annotations" do
     from_time = ~U[2026-06-17 12:00:00Z]

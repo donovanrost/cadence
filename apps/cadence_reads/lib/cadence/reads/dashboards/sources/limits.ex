@@ -12,15 +12,15 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits do
 
   alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Limits.FrameBuilder
   alias Cadence.Reads.Dashboards.Sources.Limits.FrameMetadata
   alias Cadence.Reads.Dashboards.Sources.Limits.QueryContext
   alias Cadence.Reads.Dashboards.Sources.Limits.RecomputedAnalysis
   alias Cadence.Reads.Dashboards.Sources.Limits.RequestPolicy
-  alias Cadence.Reads.Limits, as: LimitReads
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.Limits.Contracts.{DefinitionInterval, Event}
+  alias Cadence.Telemetry.LimitViews, as: LimitReads
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
 
   @supported_products [:latest_state, :event_history, :definition_intervals, :analysis_buckets]
   @default_event_limit 1_000

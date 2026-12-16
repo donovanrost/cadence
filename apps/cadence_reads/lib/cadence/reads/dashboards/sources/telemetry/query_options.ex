@@ -7,8 +7,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.QueryOptions do
   alias Cadence.Reads.Dashboards.{ResolveWarning, TelemetryActions}
 
   alias Cadence.Contacts.Schedule
-  alias Cadence.Data.TelemetryQuery.Contracts.{Query, Target}
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext
+  alias Cadence.Telemetry.Query.Contracts.{Query, Target}
 
   @default_limit 10_000
 

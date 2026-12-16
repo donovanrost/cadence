@@ -1,11 +1,11 @@
 defmodule Cadence.MissionRuntime.Engine.SinksTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.Semantics.Runtime.OutputSink, as: ObservationSink
-  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.DataConnections.SourceWatermarks.Runtime.OutputSink, as: WatermarkSink
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Engine.{Persistence, Plugins, Sinks}
+  alias Cadence.Telemetry.Semantics.Runtime.OutputSink, as: ObservationSink
+  alias Cadence.Telemetry.Storage.Runtime.OutputSink, as: TelemetrySink
 
   defmodule Recorder do
     @moduledoc false

@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Alarms.RuleRetiredCompositionsTest do
+defmodule Cadence.Telemetry.Alarms.RuleRetiredCompositionsTest do
   @moduledoc """
   Two compositions in one mission (#451, after M): craft A runs revision X, craft B revision Y, each
   with its own compiled monitoring plan, so a generation keeps policies PER GROUP of spacecraft. A
@@ -12,14 +12,14 @@ defmodule Cadence.Data.Alarms.RuleRetiredCompositionsTest do
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 
-  alias Cadence.Control.Alarms.GenerationObserver
-  alias Cadence.Data.Alarms.EpisodeRow
-  alias Cadence.Data.Semantics.Observations
-  alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.FleetRevisionFixtures
   alias Cadence.MonitoringPlanFixtures, as: Plans
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.PlanDecoder
+  alias Cadence.Telemetry.AlarmActions.GenerationObserver
+  alias Cadence.Telemetry.Alarms.EpisodeRow
+  alias Cadence.Telemetry.Semantics.Observations
+  alias Cadence.Telemetry.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
 
   @org "org-retire-compositions"
   @t0 ~U[2026-11-20 12:00:00.000000Z]

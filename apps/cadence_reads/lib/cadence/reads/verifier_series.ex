@@ -15,9 +15,9 @@ defmodule Cadence.Reads.VerifierSeries do
   alias Cadence.Control.CommandGroups, as: ControlCommandGroups
   alias Cadence.Control.Commanding
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.PointCatalog
-  alias Cadence.Reads.{SpacecraftLive, Telemetry}
   alias Cadence.Reads.VerifierSeries.Points
+  alias Cadence.Telemetry.PointCatalog
+  alias Cadence.Telemetry.{SpacecraftLive, TelemetryViews}
 
   @max_targets 100
   @max_samples 300
@@ -326,7 +326,7 @@ defmodule Cadence.Reads.VerifierSeries do
     read =
       case Keyword.get(opts, :history_fun) do
         nil ->
-          &Telemetry.sample_history(org, mission, point_id,
+          &TelemetryViews.sample_history(org, mission, point_id,
             spacecraft_id: &1,
             from_observed_at: window.from,
             to_observed_at: window.to,

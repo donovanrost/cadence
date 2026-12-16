@@ -12,7 +12,7 @@
 -- SYMBOL CAPACITY is the expected number of distinct values; it is sized for 1,000+ spacecraft
 -- (4x headroom: 4,096) and for a mission catalog of thousands of points (16,384), so the symbol
 -- maps never resize mid-ingest. The default of 256 is far below a constellation's craft count.
--- Retention: Cadence drops whole day partitions (Cadence.Data.Telemetry.Storage.QuestDB.Retention).
+-- Retention: Cadence drops whole day partitions (Cadence.Telemetry.Storage.Storage.QuestDB.Retention).
 
 CREATE TABLE IF NOT EXISTS telemetry_observations (
   observed_at TIMESTAMP,

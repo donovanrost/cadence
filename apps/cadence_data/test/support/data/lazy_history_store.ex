@@ -1,7 +1,7 @@
 defmodule Cadence.TestSupport.LazyHistoryStore do
   @moduledoc false
 
-  @behaviour Cadence.Data.Telemetry.HistoryStore
+  @behaviour Cadence.Telemetry.Storage.HistoryStore
 
   def child_spec(_opts), do: nil
 

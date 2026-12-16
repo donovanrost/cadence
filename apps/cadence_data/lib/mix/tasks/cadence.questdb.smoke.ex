@@ -29,7 +29,7 @@ defmodule Mix.Tasks.Cadence.Questdb.Smoke do
 
   use Mix.Task
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.Smoke
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.Smoke
 
   @shortdoc "Smoke-test live QuestDB telemetry storage"
 

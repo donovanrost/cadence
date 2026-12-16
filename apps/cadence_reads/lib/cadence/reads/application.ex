@@ -23,8 +23,8 @@ defmodule Cadence.Reads.Application do
 
     children = [
       # The reads' cache of the history store's receipts (Fleet, a spacecraft's points).
-      Cadence.Reads.DurableReceiptCache,
-      Cadence.Reads.PointParameters,
+      Cadence.Telemetry.DurableReceiptCache,
+      Cadence.Telemetry.PointParameters,
       {Cadence.Reads.Supervisor, composition: composition},
       {Cadence.Reads.Dashboards.Supervisor, composition: composition}
     ]

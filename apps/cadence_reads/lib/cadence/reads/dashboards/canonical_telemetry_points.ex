@@ -7,7 +7,7 @@ defmodule Cadence.Reads.Dashboards.CanonicalTelemetryPoints do
   """
 
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Reads.PointCatalog
+  alias Cadence.Telemetry.PointCatalog
 
   @type option :: %{value: binary(), label: binary(), description: binary()}
   @type page :: %{query: binary(), options: [option()], more?: boolean()}

@@ -2,7 +2,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
   alias Cadence.Contacts.Schedule
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
   @moduledoc false
 
   import Cadence.DataCase, only: [persist_mission_scope: 2]
@@ -23,9 +23,9 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.Path
   alias Cadence.Models.Catalog.Contracts.Revision
 
-  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
+  alias Cadence.Telemetry.Storage.SampleRecords.TelemetrySampleRow
 
   alias Cadence.MissionRuntime.Engine.Contracts.{
     TransportActionRequest,
