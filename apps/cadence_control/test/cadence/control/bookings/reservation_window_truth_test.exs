@@ -11,9 +11,9 @@ defmodule Cadence.Control.Bookings.ReservationWindowTruthTest do
   alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.Execution
   alias Cadence.Control.Execution.CommandWindow
-  alias Cadence.Control.MissionProviders
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.{ContactStore, ScheduledContactRevisions}
+  alias Cadence.GroundNetwork.MissionProviders
   alias Cadence.MissionRuntime.Engine
   alias Cadence.ProviderChangeFixtures, as: Fixtures
 

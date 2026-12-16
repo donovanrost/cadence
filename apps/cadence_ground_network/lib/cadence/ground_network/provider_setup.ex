@@ -2,7 +2,7 @@ defmodule Cadence.GroundNetwork.ProviderSetup do
   @moduledoc """
   Management of mission providers: the versioned setup an operator authors (which account and grant a
   mission uses, its policy and endpoints), the keyed reads of it, archiving, and the operational
-  state a provider check records. Control calls the provider itself (`Cadence.Control.Providers`).
+  state a provider check records. Control calls the provider itself (`Cadence.GroundNetwork.Providers`).
   """
 
   import Ecto.Query

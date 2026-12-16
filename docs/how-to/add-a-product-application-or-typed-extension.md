@@ -73,7 +73,7 @@ Current owning registries include:
 | --- | --- |
 | Runtime capability | `Cadence.Capability.DefinitionRegistry` |
 | Transport kind | `Cadence.GroundNetwork.Comms.TransportKind` |
-| Provider connector | `Cadence.Control.Providers.Clients.Registry` |
+| Provider connector | `Cadence.GroundNetwork.Providers.Clients.Registry` |
 | Catalog importer | `Cadence.Catalog.Registry` |
 | Dashboard widget | `Cadence.Management.Dashboards.Contracts.WidgetRegistry` |
 | Dashboard source adapter | `Cadence.Platform.Extensions.SourceAdapterContribution` |

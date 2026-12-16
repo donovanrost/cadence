@@ -25,7 +25,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      Cadence.Control.Execution.ProviderArchiveReservations},
     {{:cadence_fleet, :mission_processes},
      [
-       Cadence.Control.DeliveryListeners.MissionProcess,
+       Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
        Cadence.Control.Schedule.MissionProcess
      ]},
     {{:cadence_data_connections, :questdb_schema}, Cadence.Control.TelemetryProbes.QuestDBSchema},
@@ -45,9 +45,9 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_mission_runtime, :runtime_activity_outcomes},
      Cadence.Reads.CommandObservables.RuntimeActivityOutcomes},
     {{:cadence_fleet, :generation_observers}, [Cadence.Control.Alarms.GenerationObserver]},
-    {{:cadence_control, :ephemeris_pairs}, Cadence.Reads.Ephemeris.Pairs},
+    {{:cadence_control, :ephemeris_pairs}, Cadence.GroundNetwork.EphemerisViews.Pairs},
     {{:cadence_ground_network, :provider_delivery_generations},
-     Cadence.Reads.ProviderDeliveryGenerations},
+     Cadence.GroundNetwork.ProviderDeliveryGenerations},
     {{:cadence_fleet, :activation_participants},
      [
        Cadence.GroundNetwork.Comms.ActivationParticipant,

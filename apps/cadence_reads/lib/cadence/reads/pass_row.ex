@@ -4,7 +4,7 @@ defmodule Cadence.Reads.PassRow do
   and antenna from the newest snapshot (Cadence accepted, then provider confirmed, then
   requested), the provider's elevation, cost and uplink capability when it supplied them, the
   booking evidence (U32), the plan and requirement it was booked for, and the off-plan marker
-  (L15). Fields the controller or `Cadence.Reads.PassGeometry` fill start as `nil`.
+  (L15). Fields the controller or `Cadence.GroundNetwork.PassGeometry` fill start as `nil`.
   """
 
   alias Cadence.Control.Bookings

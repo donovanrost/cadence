@@ -10,12 +10,12 @@ defmodule Cadence.ExtensionCatalog do
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.ImporterDescriptor
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
-  alias Cadence.Control.Providers.Clients.Definition, as: ProviderConnectorDefinition
-  alias Cadence.Control.Providers.Clients.Registry, as: ProviderConnectorRegistry
   alias Cadence.Fleet.Applications.Contracts.ApplicationDefinition
   alias Cadence.Fleet.Applications.Registry, as: ApplicationRegistry
   alias Cadence.GroundNetwork.Comms.TransportKind
   alias Cadence.GroundNetwork.Comms.TransportKind.Definition, as: TransportKindDefinition
+  alias Cadence.GroundNetwork.Providers.Clients.Definition, as: ProviderConnectorDefinition
+  alias Cadence.GroundNetwork.Providers.Clients.Registry, as: ProviderConnectorRegistry
   alias Cadence.MissionRuntime.Capabilities.Registry, as: CapabilityRegistry
   alias Cadence.MissionRuntime.ProviderAdapters
 

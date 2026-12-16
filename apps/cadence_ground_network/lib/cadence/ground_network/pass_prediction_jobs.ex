@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetwork.PassPredictionJobs do
   @moduledoc """
   Ground network's staging of the durable `:pass_prediction` jobs (#891), where the work runs
-  (`Cadence.Control.PassPrediction`). Station geometry stages it directly; fleet never names it:
+  (`Cadence.GroundNetwork.PassPrediction`). Station geometry stages it directly; fleet never names it:
   an archived spacecraft reaches it through `SpacecraftArchiveListener`, registered with
   `Cadence.Fleet.Spacecraft.Contracts.ArchiveListener`:
 

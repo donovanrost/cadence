@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Providers.EphemerisNotReadyTest do
+defmodule Cadence.GroundNetwork.Providers.EphemerisNotReadyTest do
   @moduledoc """
   Ephemeris readiness (#974): a pair the routing rules bind but with no ready route is recorded
   `not_ready` with the scheduling refusal, the reconcile doesn't stage it again while its basis is
@@ -10,15 +10,15 @@ defmodule Cadence.Control.Providers.EphemerisNotReadyTest do
   import Cadence.EphemerisUploadFixtures
   import Ecto.Query
 
-  alias Cadence.Control.Ephemeris
-  alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.GroundNetwork.Comms.RoutingRuleStore
   alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.CommsDirectory
+  alias Cadence.GroundNetwork.Ephemeris
+  alias Cadence.GroundNetwork.Providers.EphemerisUploads
   alias Cadence.GroundNetwork.ProviderSetup.ProviderRow, as: MissionProviderRow
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.CommsDirectory
 
   setup do
     setup_ephemeris()

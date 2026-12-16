@@ -8,13 +8,13 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.Boundary.Ids
   alias Cadence.Control.Bookings.ProviderBooking
   alias Cadence.Control.Execution
-  alias Cadence.Control.Providers
-  alias Cadence.Control.Providers.Clients.SimulatorHTTP
-  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Control.Schedule
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Dev.Seed.DeliveryTLS, as: SeedEnrollment
   alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.Providers
+  alias Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP
+  alias Cadence.GroundNetwork.Providers.Scheduling
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.MissionRuntime
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow

@@ -1,6 +1,5 @@
 defmodule Cadence.Dev.ReflectOrbital.Activation do
   @moduledoc "Activates and verifies the complete Earendil configuration through the governed APIs."
-  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Fleet.ActivationExecution
   alias Cadence.Fleet.ActivationGenerations
@@ -11,6 +10,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Fleet.SpacecraftDrafts
+  alias Cadence.GroundNetwork.Providers.Scheduling
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope

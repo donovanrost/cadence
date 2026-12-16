@@ -9,7 +9,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
 
   alias Cadence.Control.Bookings.{ScheduleCommands, UplinkLegs}
   alias Cadence.Control.Bookings.SingleBookings.Occupancy
-  alias Cadence.Control.Providers.Scheduling
+  alias Cadence.GroundNetwork.Providers.Scheduling
 
   alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.GroundStations

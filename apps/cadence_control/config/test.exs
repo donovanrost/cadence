@@ -45,7 +45,7 @@ config :cadence_fleet, :generation_observers, [Cadence.Control.Alarms.Generation
 # (Cadence.Fleet.MissionControl.Contracts.MissionProcess): the delivery listeners, then the contact
 # scheduler. Fleet's mission supervisor names neither; the root's config names the same list.
 config :cadence_fleet, :mission_processes, [
-  Cadence.Control.DeliveryListeners.MissionProcess,
+  Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
   Cadence.Control.Schedule.MissionProcess
 ]
 

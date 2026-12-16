@@ -3,11 +3,11 @@ defmodule Cadence.GroundNetwork.ProviderAuditTest do
 
   alias Ecto.Multi
 
-  alias Cadence.Control.ProviderEvents.Evidence
-  alias Cadence.Control.ProviderEvents.EvidenceRow, as: ProviderEvidenceRow
   alias Cadence.GroundNetwork.ProviderAudit
   alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.GroundNetwork.ProviderAudit.EntryRow, as: ProviderAuditEntryRow
+  alias Cadence.GroundNetwork.ProviderEvents.Evidence
+  alias Cadence.GroundNetwork.ProviderEvents.EvidenceRow, as: ProviderEvidenceRow
   alias Cadence.Platform.OperationalEvents
 
   @recorded_at ~U[2026-07-15 13:00:00.000000Z]

@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsController do
   @moduledoc """
   `GET /api/v1/missions/:mission_id/config/kinds/transport/provider-options` (comms
   parity 2): the provider-managed transport form's dependent choices and derived preview
-  (`Cadence.Reads.TransportProviderOptions`). Query: `provider_id`, `service_profile_id`,
+  (`Cadence.GroundNetwork.TransportProviderOptions`). Query: `provider_id`, `service_profile_id`,
   `delivery_profile_id`, each optional. Read-only; it serves staging, so it needs `config.stage`.
   Contract: docs/apogee/api/changes.md §Transport provider options.
   """
@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsController do
 
   alias Cadence.Fleet.ConfigurationAccess
   alias Cadence.GroundNetwork.Comms
-  alias Cadence.Reads.TransportProviderOptions
+  alias Cadence.GroundNetwork.TransportProviderOptions
   alias CadenceWeb.Console.Problem
 
   @params [

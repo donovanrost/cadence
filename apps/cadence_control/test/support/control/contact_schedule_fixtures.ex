@@ -1,6 +1,5 @@
 defmodule Cadence.ContactScheduleFixtures do
   @moduledoc false
-  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
@@ -8,6 +7,7 @@ defmodule Cadence.ContactScheduleFixtures do
   alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.GroundNetwork.Comms.RoutingRuleStore
   alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.Providers.Scheduling
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership

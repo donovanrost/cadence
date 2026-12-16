@@ -12,7 +12,7 @@ defmodule Cadence.Control.Bookings.ScheduleCommands do
     UplinkLegs
   }
 
-  alias Cadence.Control.Providers.Scheduling
+  alias Cadence.GroundNetwork.Providers.Scheduling
 
   alias Cadence.GroundNetwork.Comms
   alias Cadence.Platform.JSONBoundary

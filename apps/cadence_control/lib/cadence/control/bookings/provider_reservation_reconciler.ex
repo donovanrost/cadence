@@ -19,11 +19,11 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
     ReservationContactRepair
   }
 
-  alias Cadence.Control.Providers
-  alias Cadence.Control.Providers.Clients.Registry
+  alias Cadence.GroundNetwork.Providers
+  alias Cadence.GroundNetwork.Providers.Clients.Registry
 
-  alias Cadence.Control.Providers.Contracts.ProviderError
-  alias Cadence.Control.Providers.{CredentialResolver, ProviderContact}
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
+  alias Cadence.GroundNetwork.Providers.{CredentialResolver, ProviderContact}
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 

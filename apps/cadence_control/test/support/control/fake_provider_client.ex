@@ -1,9 +1,9 @@
 defmodule Cadence.TestSupport.FakeProviderClient do
   @moduledoc false
 
-  @behaviour Cadence.Control.Providers.Client
+  @behaviour Cadence.GroundNetwork.Providers.Client
 
-  alias Cadence.Control.Providers.{
+  alias Cadence.GroundNetwork.Providers.{
     DeliveryDescriptor,
     DeliveryProfile,
     Opportunity,

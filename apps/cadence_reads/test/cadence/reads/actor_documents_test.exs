@@ -17,9 +17,10 @@ defmodule Cadence.Reads.ActorDocumentsTest do
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.GroundNetwork.GroundStations.{GroundStationStore, StationAvailability}
   alias Cadence.GroundNetwork.GroundStations.StationAvailability.WindowRow
+  alias Cadence.GroundNetwork.StationWindowActors
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
-  alias Cadence.Reads.{PassEnders, PlanRounds, StationWindowActors}
+  alias Cadence.Reads.{PassEnders, PlanRounds}
 
   @at ~U[2026-11-20 00:00:00.000000Z]
 

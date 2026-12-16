@@ -290,7 +290,7 @@ administrators can inspect cursor health, backlog, quarantine count, last-event
 time, credential/grant status, and bounded audit activity. Correct the account,
 credential, provider payload, or adapter first; an organization-authorized
 recovery can then call
-`Cadence.Control.ProviderEvents.reprocess(current_scope, inbox_id)`.
+`Cadence.GroundNetwork.ProviderEvents.reprocess(current_scope, inbox_id)`.
 Reprocessing is itself audited and converges through provider revision and
 change identity rather than replaying an already-committed decision.
 

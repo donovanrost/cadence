@@ -87,13 +87,13 @@ config :cadence_reads,
 config :cadence_reads, :operational_observable_kinds, [
   Cadence.Reads.TelemetryObservables.ConstellationHealth,
   Cadence.Reads.ContactObservables.ContactPhase,
-  Cadence.Reads.GroundNetworkObservables.Connection,
-  Cadence.Reads.GroundNetworkObservables.AntennaPointing,
-  Cadence.Reads.GroundNetworkObservables.LinkRf,
-  Cadence.Reads.GroundNetworkObservables.TransportBitrate,
+  Cadence.GroundNetwork.GroundNetworkObservables.Connection,
+  Cadence.GroundNetwork.GroundNetworkObservables.AntennaPointing,
+  Cadence.GroundNetwork.GroundNetworkObservables.LinkRf,
+  Cadence.GroundNetwork.GroundNetworkObservables.TransportBitrate,
   Cadence.Reads.CommandObservables.CommandQueueDepth,
   Cadence.Reads.TelemetryObservables.IngressProcessingLatency,
-  Cadence.Reads.GroundNetworkObservables.TransportExecutionState,
+  Cadence.GroundNetwork.GroundNetworkObservables.TransportExecutionState,
   Cadence.MissionRuntime.RuntimeObservables.RuntimeActivity
 ]
 

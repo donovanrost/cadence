@@ -18,7 +18,7 @@ A provider integration can touch three independent layers:
 
 | Layer | Responsibility | Main behavior |
 | --- | --- | --- |
-| Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.Control.Providers.Client` |
+| Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.GroundNetwork.Providers.Client` |
 | Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.GroundNetwork.Comms.TransportKind` |
 | Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.MissionRuntime.ProviderAdapters.Adapter` |
 
@@ -40,7 +40,7 @@ the same wire behavior.
 ## 2. Implement the Provider Client
 
 Implement
-[`Cadence.Control.Providers.Client`](../../apps/cadence_control/lib/cadence/control/providers/client.ex)
+[`Cadence.GroundNetwork.Providers.Client`](../../apps/cadence_control/lib/cadence/control/providers/client.ex)
 under `apps/cadence_control/lib/cadence/control/providers/clients/`.
 
 The current canonical operations are:
@@ -56,10 +56,10 @@ The current canonical operations are:
 - optional provider event polling.
 
 The simulator reference implementation is
-[`Cadence.Control.Providers.Clients.SimulatorHTTP`](../../apps/cadence_control/lib/cadence/control/providers/clients/simulator_http.ex).
+[`Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP`](../../apps/cadence_control/lib/cadence/control/providers/clients/simulator_http.ex).
 It uses `Req`; new HTTP clients must also use the existing `Req` dependency.
 
-Provider Clients receive a `Cadence.Control.Providers.ProviderContext`. They do not
+Provider Clients receive a `Cadence.GroundNetwork.Providers.ProviderContext`. They do not
 read console screen state, simulator run state, or Transport runtime processes.
 
 Opportunity pages must retain bounded provider-level evidence independently of
@@ -72,7 +72,7 @@ provider-not-ready error, not successful empty availability.
 ## 3. Normalize and sanitize at the boundary
 
 Translate vendor payloads into the canonical types under
-`Cadence.Control.Providers`:
+`Cadence.GroundNetwork.Providers`:
 
 - `ProviderCapabilities`
 - `ServiceProfile`
@@ -121,7 +121,7 @@ acknowledgment-required, or a non-approvable configuration failure.
 ## 5. Register the provider type explicitly
 
 Add the client to
-[`Cadence.Control.Providers.Clients.Registry`](../../apps/cadence_control/lib/cadence/control/providers/clients/registry.ex).
+[`Cadence.GroundNetwork.Providers.Clients.Registry`](../../apps/cadence_control/lib/cadence/control/providers/clients/registry.ex).
 Then extend the allow-listed provider types and `client_for/1` mapping used by
 the Provider Account and Mission Provider boundaries.
 

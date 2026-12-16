@@ -3,11 +3,11 @@ defmodule Cadence.Control.GroundNetworks.ProviderContractTypesTest do
 
   alias Cadence.Platform.RedactedJson
 
-  alias Cadence.Control.ProviderEvents.Event
+  alias Cadence.GroundNetwork.ProviderEvents.Event
 
-  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
 
-  alias Cadence.Control.Providers.{
+  alias Cadence.GroundNetwork.Providers.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,

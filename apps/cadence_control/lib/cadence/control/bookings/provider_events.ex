@@ -7,12 +7,13 @@ defmodule Cadence.Control.Bookings.ProviderEvents do
   `ProviderEvents.Contracts.ReservationListener`.
   """
 
-  @behaviour Cadence.Control.ProviderEvents.Contracts.ReservationListener
+  @behaviour ReservationListener
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.{ProviderReservationReconciler, ProviderReservations}
+  alias Cadence.GroundNetwork.ProviderEvents.Contracts.ReservationListener
 
-  @type outcome :: Cadence.Control.ProviderEvents.Contracts.ReservationListener.outcome()
+  @type outcome :: ReservationListener.outcome()
 
   @impl true
   def reconcile_provider_event(entry, opts \\ []) when is_map(entry) and is_list(opts) do

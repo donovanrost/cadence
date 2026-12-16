@@ -7,9 +7,9 @@ defmodule Cadence.Control.Bookings.ProviderBookingTest do
   alias Cadence.GroundNetwork.ProviderSetup
 
   alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
-  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.Reads.PassReleaseAttention
   alias Cadence.TestSupport.FakeProviderClient

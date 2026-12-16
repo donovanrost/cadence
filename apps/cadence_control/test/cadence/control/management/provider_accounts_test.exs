@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetwork.ProviderAccountsTest do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.ProviderGrants.Operations
+  alias Cadence.GroundNetwork.ProviderGrants.Operations
 
   alias Cadence.GroundNetwork.{
     ProviderAccountGrants,

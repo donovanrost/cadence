@@ -16,16 +16,16 @@ defmodule Cadence.Control.Application do
 
   use Application
 
-  alias Cadence.Control.GroundNetworkSupervisor
+  alias Cadence.GroundNetwork.Supervisor
 
   @supervisor Cadence.Control.ApplicationSupervisor
 
   @impl true
   def start(_type, _args) do
-    :ok = GroundNetworkSupervisor.boot_check!()
+    :ok = Supervisor.boot_check!()
 
     children =
-      [Cadence.Control.Supervisor] ++ GroundNetworkSupervisor.maintenance_children()
+      [Cadence.Control.Supervisor] ++ Supervisor.maintenance_children()
 
     Supervisor.start_link(children, strategy: :one_for_one, name: @supervisor)
   end

@@ -14,7 +14,7 @@ defmodule Cadence.Reads.PlanAlternatives do
   spacecraft's today.
 
   Each alternative also carries its predicted geometry and `no_predicted_pass`
-  (`Cadence.Reads.PassGeometry.opportunities/4`, #892).
+  (`Cadence.GroundNetwork.PassGeometry.opportunities/4`, #892).
   """
 
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
@@ -25,7 +25,8 @@ defmodule Cadence.Reads.PlanAlternatives do
   alias Cadence.Management.ContactPlanning.Contracts.RequirementEvaluator
 
   alias Cadence.GroundNetwork.GroundStations
-  alias Cadence.Reads.{PassGeometry, PlanMeasures}
+  alias Cadence.GroundNetwork.PassGeometry
+  alias Cadence.Reads.PlanMeasures
 
   @spec load(binary(), binary(), binary(), binary()) :: {:ok, map()} | {:error, :plan_not_found}
   def load(organization_id, mission_id, plan_id, spacecraft_id) do

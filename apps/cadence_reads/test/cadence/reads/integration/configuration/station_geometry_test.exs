@@ -14,10 +14,10 @@ defmodule Cadence.Integration.Configuration.StationGeometryTest do
 
   alias Cadence.Fleet.ConfigKindSchema
   alias Cadence.Fleet.Configuration
+  alias Cadence.GroundNetwork.CommsDirectory
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.GroundNetwork.GroundStations.{GroundStationStore, StationLocations}
   alias Cadence.Platform.Jobs.BackgroundJobRow
-  alias Cadence.Reads.CommsDirectory
 
   @synced_at ~U[2026-11-27 12:00:00.000000Z]
 

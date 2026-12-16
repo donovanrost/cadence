@@ -9,14 +9,14 @@ defmodule Cadence.EphemerisUploadFixtures do
   import Ecto.Query
 
   alias Cadence.ContactScheduleFixtures
-  alias Cadence.Control.{ElementSets, Ephemeris}
-  alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
   alias Cadence.GroundNetwork.Comms.RoutingRuleStore
+  alias Cadence.GroundNetwork.{ElementSets, Ephemeris}
+  alias Cadence.GroundNetwork.Providers.EphemerisUploads
   alias Cadence.GroundNetwork.ProviderSetup.ProviderRow, as: MissionProviderRow
   alias Cadence.Platform.Repo
   alias Cadence.SourceEndpointFixtures

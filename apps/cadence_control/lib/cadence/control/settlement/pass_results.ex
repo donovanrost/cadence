@@ -16,12 +16,12 @@ defmodule Cadence.Control.Settlement.PassResults do
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Control.Providers
-  alias Cadence.Control.Providers.Clients.Registry
-  alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Control.Schedule
   alias Cadence.Control.Settlement.PassResults.{Outcome, Row}
   alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.Providers
+  alias Cadence.GroundNetwork.Providers.Clients.Registry
+  alias Cadence.GroundNetwork.Providers.CredentialResolver
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Management.PassReviewSettings
   alias Cadence.Platform.Repo

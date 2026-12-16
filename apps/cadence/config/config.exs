@@ -56,7 +56,7 @@ config :cadence_fleet, :generation_observers, [Cadence.Control.Alarms.Generation
 # then the contact scheduler (Contacts). Fleet's mission supervisor names neither. A root test
 # fails when the line is missing in dev or prod.
 config :cadence_fleet, :mission_processes, [
-  Cadence.Control.DeliveryListeners.MissionProcess,
+  Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
   Cadence.Control.Schedule.MissionProcess
 ]
 
@@ -69,13 +69,13 @@ config :cadence_fleet,
   }
 
 # Provider ephemeris pairs: one statement over several features' tables, so Reads owns it
-# (Cadence.Control.Ephemeris.Contracts.Pairs).
-config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
+# (Cadence.GroundNetwork.Ephemeris.Contracts.Pairs).
+config :cadence_control, :ephemeris_pairs, Cadence.GroundNetwork.EphemerisViews.Pairs
 # The delivery listener's generations check: one statement over four management features' tables,
 # owned by Reads (ProviderDeliveryCredentials.Contracts.Generations).
 config :cadence_ground_network,
        :provider_delivery_generations,
-       Cadence.Reads.ProviderDeliveryGenerations
+       Cadence.GroundNetwork.ProviderDeliveryGenerations
 
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
 config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
@@ -128,7 +128,7 @@ config :cadence_attention,
     Cadence.Reads.PlanCoverageAttention,
     Cadence.Reads.ScidMismatchAttention,
     Cadence.Fleet.WithdrawnApprovalAttention,
-    Cadence.Reads.ProviderEphemerisAttention,
+    Cadence.GroundNetwork.ProviderEphemerisAttention,
     Cadence.Reads.ProviderArchiveAttention,
     Cadence.Reads.RelayRefusalAttention,
     Cadence.Reads.AlarmEpisodes.QueueSource,

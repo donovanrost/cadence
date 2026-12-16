@@ -17,7 +17,7 @@ defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
   alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.ProviderEvents.EvidenceStore
+  alias Cadence.GroundNetwork.ProviderEvents.EvidenceStore
   alias Cadence.MissionRuntime.Engine.Contracts.TransportActionRequest
   alias Cadence.MissionRuntime.Engine.TransportRecords
   alias Cadence.MissionRuntime.Engine.TransportRecords.TransportActionRequestRow

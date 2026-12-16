@@ -1,5 +1,5 @@
 # planes:home root
-defmodule Cadence.Control.Providers.EphemerisUploadsTest do
+defmodule Cadence.GroundNetwork.Providers.EphemerisUploadsTest do
   @moduledoc """
   Ephemeris upload (#968): a new current element set stages one upload job for its batch; a run
   uploads it to each bound provider that accepts uploads, records lookup providers by whether
@@ -9,9 +9,9 @@ defmodule Cadence.Control.Providers.EphemerisUploadsTest do
 
   import Cadence.EphemerisUploadFixtures
 
-  alias Cadence.Control.Ephemeris
-  alias Cadence.Control.Providers.EphemerisUploads
-  alias Cadence.Control.Providers.ProviderCapabilities
+  alias Cadence.GroundNetwork.Ephemeris
+  alias Cadence.GroundNetwork.Providers.EphemerisUploads
+  alias Cadence.GroundNetwork.Providers.ProviderCapabilities
   alias Cadence.Platform.Jobs
 
   @now ~U[2026-11-28 12:00:00.000000Z]

@@ -9,15 +9,15 @@ defmodule Cadence.Control.Bookings.ProviderBooking do
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
+  alias Cadence.GroundNetwork.Providers.Clients.Registry
 
   alias Cadence.Control.Schedule
 
-  alias Cadence.Control.Providers, as: ProviderControl
+  alias Cadence.GroundNetwork.Providers, as: ProviderControl
 
-  alias Cadence.Control.Providers.Contracts.ProviderError
-  alias Cadence.Control.Providers.{CredentialResolver, ProviderContact}
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
+  alias Cadence.GroundNetwork.Providers.{CredentialResolver, ProviderContact}
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 

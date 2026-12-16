@@ -10,8 +10,9 @@ defmodule CadenceWeb.Console.SingleBookingController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.Bookings
+  alias Cadence.GroundNetwork.PassGeometry
   alias Cadence.Platform.Accounts
-  alias Cadence.Reads.{Passes, PassGeometry, PassListenerOverlap}
+  alias Cadence.Reads.{Passes, PassListenerOverlap}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def search(conn, params) do

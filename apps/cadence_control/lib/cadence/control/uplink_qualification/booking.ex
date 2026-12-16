@@ -7,10 +7,10 @@ defmodule Cadence.Control.UplinkQualification.Booking do
   """
 
   alias Cadence.Control.Bookings
-  alias Cadence.Control.Providers
-  alias Cadence.Control.Providers.Clients.Registry
-  alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Control.Schedule
+  alias Cadence.GroundNetwork.Providers
+  alias Cadence.GroundNetwork.Providers.Clients.Registry
+  alias Cadence.GroundNetwork.Providers.CredentialResolver
   alias Cadence.GroundNetwork.ProviderSetup
 
   @type t :: %{

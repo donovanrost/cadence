@@ -13,11 +13,11 @@ defmodule Cadence.Control.Bookings.SingleBookings.Routes do
 
   alias Cadence.Control.Bookings.SingleBookings.Search
   alias Cadence.Control.Bookings.UplinkLegs
-  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.Comms
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.Providers.Scheduling
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 

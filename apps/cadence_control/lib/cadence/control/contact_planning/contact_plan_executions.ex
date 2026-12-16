@@ -21,7 +21,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   alias Cadence.Control.Bookings
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
-  alias Cadence.Control.Providers.Scheduling
+  alias Cadence.GroundNetwork.Providers.Scheduling
 
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
 

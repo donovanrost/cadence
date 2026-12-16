@@ -11,12 +11,12 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   import Cadence.ReadyProviderFixtures
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.DeliveryListeners
-  alias Cadence.Control.DeliveryListeners.Reconciler
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.GroundNetwork.Comms
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.DeliveryListeners
+  alias Cadence.GroundNetwork.DeliveryListeners.Reconciler
   alias Cadence.GroundNetwork.LinkProfiles.ProfileStore
   alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderSetup}
   alias Cadence.GroundNetwork.ProviderCredentials

@@ -1,5 +1,5 @@
 # planes:home root
-defmodule Cadence.Control.Providers.EphemerisReconcileTest do
+defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
   @moduledoc """
   The ephemeris reconcile and buckets (#968): pairs follow the provider version the transport
   pins and the current provider-side ref; a provider newly able to take uploads, or a changed
@@ -10,8 +10,8 @@ defmodule Cadence.Control.Providers.EphemerisReconcileTest do
   import Cadence.EphemerisUploadFixtures
   import Ecto.Query
 
-  alias Cadence.Control.Ephemeris
-  alias Cadence.Control.Providers.EphemerisUploads
+  alias Cadence.GroundNetwork.Ephemeris
+  alias Cadence.GroundNetwork.Providers.EphemerisUploads
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
 

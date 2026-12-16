@@ -24,9 +24,9 @@ defmodule Cadence.Control.Supervisor do
   alias Cadence.Control.CommandingSupervisor.Composition, as: CommandingComposition
   alias Cadence.Control.ContactsSupervisor
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
-  alias Cadence.Control.GroundNetworkSupervisor
-  alias Cadence.Control.GroundNetworkSupervisor.Composition, as: GroundNetworkComposition
   alias Cadence.Fleet.Composition, as: FleetComposition
+  alias Cadence.GroundNetwork.Supervisor
+  alias Cadence.GroundNetwork.Supervisor.Composition, as: GroundNetworkComposition
 
   def child_spec(opts) do
     %{
@@ -47,7 +47,7 @@ defmodule Cadence.Control.Supervisor do
     shared = Keyword.take(opts, [:start_shared_resources?])
 
     children = [
-      {GroundNetworkSupervisor,
+      {Supervisor,
        [composition: composition(opts, :ground_network, GroundNetworkComposition)] ++ shared},
       {ContactsSupervisor, [composition: contacts] ++ shared},
       {CommandingSupervisor,

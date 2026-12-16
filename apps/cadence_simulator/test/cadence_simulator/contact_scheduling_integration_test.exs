@@ -36,17 +36,17 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Control.Schedule.ScheduledContactRevisions
 
-  alias Cadence.Control.Providers.Scheduling
+  alias Cadence.GroundNetwork.Providers.Scheduling
 
-  alias Cadence.Control.Providers.Clients.SimulatorHTTP
+  alias Cadence.GroundNetwork.Providers.Clients.SimulatorHTTP
 
-  alias Cadence.Control.Providers.Contracts.ProviderError
-  alias Cadence.Control.Providers.ProviderContact
   alias Cadence.GroundNetwork.{ProviderAudit, ProviderCredentials}
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
+  alias Cadence.GroundNetwork.Providers.ProviderContact
 
-  alias Cadence.Control.Providers
-  alias Cadence.Control.Providers.Opportunity
   alias Cadence.Fleet.Spacecraft
+  alias Cadence.GroundNetwork.Providers
+  alias Cadence.GroundNetwork.Providers.Opportunity
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
   alias CadenceSimulator.Provider.{FleetScenarios, Orchestrator, Router, Store}
 

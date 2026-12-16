@@ -2,9 +2,9 @@ defmodule Cadence.Control.ContactPlanning.PlannerTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.ContactPlanning.Planner
-  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User

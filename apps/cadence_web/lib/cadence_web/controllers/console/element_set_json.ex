@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.ElementSetJSON do
   The actor names a response needs are loaded once for all its rows (`Accounts.actor_names/2`).
   """
 
-  alias Cadence.Control.ElementSets.Contracts.ElementSet
+  alias Cadence.GroundNetwork.ElementSets.Contracts.ElementSet
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias CadenceWeb.Console.Problem

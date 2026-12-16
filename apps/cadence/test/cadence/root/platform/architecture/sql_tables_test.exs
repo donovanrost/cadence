@@ -37,14 +37,14 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
 
   test "another feature's table in a SQL string fails" do
     assert [%{kind: :sql_table, sink_module: "Cadence.GroundNetwork.ProviderSetup.ProviderRow"}] =
-             run("Cadence.Control.Ephemeris", :control, ~S|
+             run("Cadence.GroundNetwork.Ephemeris", :control, ~S|
                def q, do: Repo.query!("SELECT 1 FROM management.mission_providers p WHERE p.x = $1", [1])
              |)
   end
 
   test "heredocs, JOINs and interpolation around the table are scanned" do
     assert [_, _] =
-             run("Cadence.Control.Ephemeris", :control, ~S|
+             run("Cadence.GroundNetwork.Ephemeris", :control, ~S|
                def q(scope) do
                  sql = """
                  SELECT a.id FROM control.contacts a
@@ -57,7 +57,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
 
   test "`x in \"table\"` sources are scanned, a feature's own table is free" do
     assert [_] =
-             run("Cadence.Control.Ephemeris", :control, ~S|
+             run("Cadence.GroundNetwork.Ephemeris", :control, ~S|
                def q, do: from(p in "mission_providers", prefix: "management", select: p.id)
              |)
 
@@ -69,7 +69,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
 
   test "documentation and prose strings are not SQL" do
     assert [] ==
-             run("Cadence.Control.Ephemeris", :control, ~S|
+             run("Cadence.GroundNetwork.Ephemeris", :control, ~S|
                @moduledoc "Reads from mission_providers and joins comms_transports."
                def q, do: "no longer from mission_providers"
              |)
@@ -228,21 +228,25 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   end
 
   test "owners come from the compiled schemas, with their schema" do
-    {owners, conflicts} = SqlTables.owners(["Cadence.Control.Ephemeris.StateRow", "Cadence.Nope"])
-    assert {"Cadence.Control.Ephemeris.StateRow", "control"} = owners["provider_ephemeris_states"]
+    {owners, conflicts} =
+      SqlTables.owners(["Cadence.GroundNetwork.Ephemeris.StateRow", "Cadence.Nope"])
+
+    assert {"Cadence.GroundNetwork.Ephemeris.StateRow", "control"} =
+             owners["provider_ephemeris_states"]
+
     assert conflicts == []
   end
 
   test "a schema module's prefix must be its layer's schema" do
     files = [
-      file("Cadence.Control.Ephemeris.StateRow", :control),
+      file("Cadence.GroundNetwork.Ephemeris.StateRow", :control),
       file("Cadence.GroundNetwork.ProviderSetup.ProviderRow", :management)
     ]
 
     assert [] ==
              SqlTables.prefix_findings(
                [
-                 "Cadence.Control.Ephemeris.StateRow",
+                 "Cadence.GroundNetwork.Ephemeris.StateRow",
                  "Cadence.GroundNetwork.ProviderSetup.ProviderRow"
                ],
                files
@@ -251,8 +255,8 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
     # StateRow is a Control schema (prefix "control"); claiming it as a Data file is a finding.
     assert [%{kind: :schema_prefix, label: label}] =
              SqlTables.prefix_findings(
-               ["Cadence.Control.Ephemeris.StateRow"],
-               [file("Cadence.Control.Ephemeris.StateRow", :data)]
+               ["Cadence.GroundNetwork.Ephemeris.StateRow"],
+               [file("Cadence.GroundNetwork.Ephemeris.StateRow", :data)]
              )
 
     assert label =~ "must be \"data\""

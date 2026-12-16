@@ -10,8 +10,8 @@ defmodule Cadence.Management.GroundNetworks.PredictedPassesScaleTest do
   @moduletag :scale
   @moduletag timeout: 1_800_000
 
-  alias Cadence.Control.{ElementSets, PassPrediction}
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
+  alias Cadence.GroundNetwork.{ElementSets, PassPrediction}
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.GroundNetwork.GroundStations.GroundStationStore
 

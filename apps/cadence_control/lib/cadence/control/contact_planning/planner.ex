@@ -10,7 +10,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContactPlanningSearch, RequirementEvaluator}
 
-  alias Cadence.Control.Providers.Scheduling
+  alias Cadence.GroundNetwork.Providers.Scheduling
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,
@@ -18,7 +18,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
     ContentHash
   }
 
-  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.RedactedJson
 

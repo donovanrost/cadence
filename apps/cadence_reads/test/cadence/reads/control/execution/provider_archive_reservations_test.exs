@@ -14,9 +14,9 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservationsTest do
   alias Cadence.Control.Schedule
 
   alias Cadence.Attention.Issues
-  alias Cadence.Control.MissionProviders
-  alias Cadence.Control.Providers.Scheduling
+  alias Cadence.GroundNetwork.MissionProviders
   alias Cadence.GroundNetwork.{ProviderAudit, ProviderSetup}
+  alias Cadence.GroundNetwork.Providers.Scheduling
   alias Cadence.Reads.ProviderArchiveAttention
   alias Cadence.TestSupport.FakeProviderClient
   alias Ecto.Adapters.SQL.Sandbox

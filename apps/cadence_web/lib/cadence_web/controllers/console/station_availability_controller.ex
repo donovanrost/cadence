@@ -8,7 +8,8 @@ defmodule CadenceWeb.Console.StationAvailabilityController do
   use CadenceWeb, :controller
 
   alias Cadence.GroundNetwork.GroundStations
-  alias Cadence.Reads.{StationImpact, StationWindowActors}
+  alias Cadence.GroundNetwork.StationWindowActors
+  alias Cadence.Reads.StationImpact
   alias CadenceWeb.Console.{Problem, StationAvailabilityJSON, WindowParams}
 
   @kinds ~w(outage maintenance degraded)

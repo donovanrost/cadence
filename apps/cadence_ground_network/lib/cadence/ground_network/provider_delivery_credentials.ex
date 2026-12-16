@@ -51,7 +51,7 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials do
 
   @doc """
   The generations a listener may judge for a binding's credential, in one statement; see
-  `Cadence.Reads.ProviderDeliveryGenerations`. A binding that is retired, unknown or whose
+  `Cadence.GroundNetwork.ProviderDeliveryGenerations`. A binding that is retired, unknown or whose
   provider, grant or account is no longer active is `{:error, :delivery_binding_unavailable}`.
   """
   @spec generations(binary(), binary(), binary(), binary(), binary()) ::
