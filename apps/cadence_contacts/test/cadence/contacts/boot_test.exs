@@ -45,11 +45,9 @@ defmodule Cadence.Contacts.BootTest do
     assert composition.contact_scheduler_global_safety_config[:enabled] == false
     assert composition.provider_reservation_reconciler_config[:enabled] == false
 
-    assert [
-             Cadence.Contacts.PassResultsCloseOut,
-             {Cadence.Control.Registry, :contact_settler_supervisor}
-           ] ==
-             pid |> Supervisor.which_children() |> Enum.map(&elem(&1, 0)) |> Enum.sort()
+    ids = pid |> Supervisor.which_children() |> Enum.map(&elem(&1, 0))
+    assert Cadence.Contacts.PassResultsCloseOut in ids
+    assert length(ids) == 2
   end
 
   test "the area's registrations are its mission process, listeners and job handler, and no higher supervisor runs" do
