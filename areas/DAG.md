@@ -34,7 +34,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 10 | S7a Platform flight features home | S1 | merged |
 | 11 | S7b settings sections + Applications split | S1c, S7a | merged |
 | 12 | MS1 milestone | BS, S1–S7b, S4b | running |
-| 13 | X0 ◆ extraction design + checker transition | MS1 | todo |
+| 13 | X0 ◆ extraction design + checker transition | MS1 | running |
 | 14 | E1 ■ Mission runtime app | X0 | todo |
 | 15 | E2 ■ Attention app | E1 | todo |
 | 16 | E3 ■ Models app | E2 | todo |
