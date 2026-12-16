@@ -28,6 +28,15 @@ defmodule Cadence.Management.ActivationParticipantsTest do
       do: Map.new(ids, &{&1, %{routes: %{count: 2, items: [:r]}}})
 
     def uses(_org, _mission, {:spacecraft, ids}, _opts), do: Map.new(ids, &{&1, %{a: 1}})
+
+    def uses(_org, _mission, {:revision, ids}, _opts),
+      do: Map.new(ids, &{&1, %{waiting_groups: %{groups: [], total: 0}}})
+
+    def review_contribution(_org, _mission, %{fail: true}), do: {:error, :first_refused}
+
+    def review_contribution(_org, _mission, _review),
+      do: {:ok, %{capability_instances: [:a], rules: []}}
+
     def uses(_org, _mission, _subject, _opts), do: %{}
   end
 
@@ -38,6 +47,9 @@ defmodule Cadence.Management.ActivationParticipantsTest do
     def config_kinds, do: [{KindC, :derived}, {KindD, :entity}, {KindE, :holds}]
 
     def after_activation(_org, _mission, _applied), do: send(self(), :second_ran) && :ok
+
+    def review_contribution(_org, _mission, _review),
+      do: {:ok, %{capability_instances: [:b], rules: [:rule]}}
 
     def uses(_org, _mission, {:spacecraft, ids}, _opts), do: Map.new(ids, &{&1, %{b: 2}})
     def uses(_org, _mission, _subject, _opts), do: %{}
@@ -106,5 +118,21 @@ defmodule Cadence.Management.ActivationParticipantsTest do
 
     assert %{"g" => %{booked_passes: %{count: 0, next_at: nil}}} =
              ActivationParticipants.uses("o", "m", {:ground_station, ["g"]})
+  end
+
+  test "a review asks every participant that takes part, in registration order, and stops at a refusal" do
+    assert {:ok,
+            [
+              %{capability_instances: [:a], rules: []},
+              %{capability_instances: [:b], rules: [:rule]}
+            ]} = ActivationParticipants.review_contribution("o", "m", %{})
+
+    assert {:error, :first_refused} =
+             ActivationParticipants.review_contribution("o", "m", %{fail: true})
+  end
+
+  test "uses answers for a revision subject" do
+    assert %{"r" => %{waiting_groups: %{groups: [], total: 0}}} =
+             ActivationParticipants.uses("o", "m", {:revision, ["r"]})
   end
 end
