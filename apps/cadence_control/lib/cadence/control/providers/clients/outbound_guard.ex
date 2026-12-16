@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ProviderClients.OutboundGuard do
+defmodule Cadence.Control.Providers.Clients.OutboundGuard do
   @moduledoc """
   The network boundary of every provider HTTP call (api-ops' security sweep, 11-15). A provider
   account's address is typed by an organization admin, so Cadence must not let it reach the

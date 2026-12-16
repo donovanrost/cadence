@@ -1,17 +1,18 @@
 defmodule Cadence.Control.Contacts.ScheduleCommands do
   @moduledoc "Reviewed scheduling commands shared by durable operations and the console's scheduling endpoints."
-  alias Cadence.Management.ContactPlanning, as: ManagementPlanning
   alias Cadence.Platform.Policy
 
   alias Cadence.Control.Contacts.{
+    OpportunityCapability,
     ProviderBooking,
     ProviderReservations,
-    ProviderScheduling,
     ScheduleCancellations,
     SearchOutputBound,
     SingleBookings,
     UplinkLegs
   }
+
+  alias Cadence.Control.Providers.Scheduling
 
   alias Cadence.Management.Comms
   alias Cadence.Platform.JSONBoundary
@@ -53,7 +54,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
          true <- is_map(params["route_evidence"]),
          {:ok, window} <- search_window(form),
          {:ok, found} <-
-           ProviderScheduling.search_opportunities(
+           Scheduling.search_opportunities(
              scope.organization_id,
              mission_id,
              form["route_key"],
@@ -150,7 +151,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
   end
 
   defp verify_opportunity(token) do
-    case ManagementPlanning.verify_opportunity(token, max_age: @opportunity_max_age_seconds) do
+    case OpportunityCapability.verify(token, max_age: @opportunity_max_age_seconds) do
       {:ok, payload} when is_map(payload) ->
         case JSONBoundary.validate(payload) do
           :ok -> {:ok, payload}
@@ -172,7 +173,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
     with spacecraft_id when is_binary(spacecraft_id) <- payload["spacecraft_id"],
          route_key when is_binary(route_key) <- payload["route_key"],
          {:ok, route} <-
-           ProviderScheduling.resolve_ready_downlink_route(
+           Scheduling.resolve_ready_downlink_route(
              organization_id,
              mission_id,
              spacecraft_id,
@@ -206,7 +207,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
     if token_route(route) == signed_route, do: :ok, else: {:error, :route_changed}
   end
 
-  defp token_route(route), do: ProviderScheduling.route_evidence(route)
+  defp token_route(route), do: Scheduling.route_evidence(route)
 
   defp opportunity_current(%{
          "opportunity" => %{"expires_at" => expires, "availability" => availability}
@@ -322,7 +323,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
       "contract_version" => 1,
       "context" => %{"organization_id" => org, "mission_id" => mission},
       "search" => form,
-      "route" => ProviderScheduling.route_summary(route),
+      "route" => Scheduling.route_summary(route),
       "truncated" => Map.get(found, :truncated, false),
       "opportunities" =>
         Enum.map(opportunities, fn o ->
@@ -338,8 +339,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
             "cost" => number(get_in(o, ["extensions", "cost"])),
             # The provider's own pass geometry when it reports one (#893), shown as its elevation.
             "max_elevation_deg" => number(get_in(o, ["extensions", "max_elevation_deg"])),
-            "token" =>
-              ManagementPlanning.sign_opportunity(opportunity_payload(o, route, org, mission))
+            "token" => OpportunityCapability.sign(opportunity_payload(o, route, org, mission))
           }
         end)
     }

@@ -1,9 +1,5 @@
 import Config
 
-config :cadence_management,
-       :opportunity_capability_secret,
-       "cadence-test-opportunity-capability-secret-2026"
-
 # #447: a binding set that cannot be stored as membership falls back to rows in production, with
 # an error log and a count; under test it raises, so no suite passes through a fallback unseen. The
 # tests of the fallback itself turn this off for their own run.

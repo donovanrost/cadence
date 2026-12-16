@@ -5,7 +5,7 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.AttentionActions
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Platform.Repo
 
@@ -152,7 +152,7 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
   # The operator's "mark as seen": control writes it, the Reads source builds the item.
   defp acknowledge_start(scope, mission, id) do
     with {:ok, %{contact: contact, actor: actor, at: at}} <-
-           Contacts.acknowledge_missed_contact_start(scope, mission, id),
+           AttentionActions.acknowledge_missed_start(scope, mission, id),
          do:
            {:ok,
             ContactStartAttention.resolved_item(

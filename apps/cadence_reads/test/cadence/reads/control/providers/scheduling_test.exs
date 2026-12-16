@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
+defmodule Cadence.Control.Providers.SchedulingTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures, only: [member_scope: 2]
@@ -12,15 +12,16 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.ContactPlanning
 
   alias Cadence.Control.Contacts.{
     ContactRuntimeConfig,
+    OpportunityCapability,
     ProviderBooking,
     ProviderReservations,
-    ProviderScheduling,
     ScheduleCommands
   }
+
+  alias Cadence.Control.Providers.Scheduling
 
   alias Cadence.Control.Configuration
   alias Cadence.Control.Providers.FleetOpportunitySearch
@@ -56,7 +57,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
 
   test "resolves exact Routing Rule, Transport, Provider, and profile versions", context do
     assert {:ok, %{routes: [route], findings: []}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                context.organization_id,
                context.mission_id,
                context.spacecraft.spacecraft_id
@@ -76,7 +77,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
     opportunity = opportunity(route, starts_at)
 
     assert {:ok, %{route: searched_route, opportunities: [result]}} =
-             ProviderScheduling.search_opportunities(
+             Scheduling.search_opportunities(
                context.organization_id,
                context.mission_id,
                route.route_key,
@@ -112,7 +113,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
     assert newer_provider.version == context.provider.version + 1
 
     assert {:ok, %{routes: [route]}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                context.organization_id,
                context.mission_id,
                context.spacecraft.spacecraft_id
@@ -149,7 +150,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
       )
 
     assert {:ok, %{routes: [], findings: findings}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                context.organization_id,
                context.mission_id,
                context.spacecraft.spacecraft_id
@@ -236,14 +237,14 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
              TransportStore.archive_transport(c.organization_id, c.mission_id, route.transport_id)
 
     assert {:ok, %{routes: [], findings: [%{code: :transport_archived}]}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                c.organization_id,
                c.mission_id,
                c.spacecraft.spacecraft_id
              )
 
     assert {:error, :transport_archived} =
-             ProviderScheduling.resolve_ready_downlink_route(
+             Scheduling.resolve_ready_downlink_route(
                c.organization_id,
                c.mission_id,
                c.spacecraft.spacecraft_id,
@@ -267,12 +268,12 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
              )
 
     token =
-      ContactPlanning.sign_opportunity(%{
+      OpportunityCapability.sign(%{
         "organization_id" => c.organization_id,
         "mission_id" => c.mission_id,
         "spacecraft_id" => route.spacecraft_id,
         "route_key" => route.route_key,
-        "route" => ProviderScheduling.route_evidence(route),
+        "route" => Scheduling.route_evidence(route),
         "opportunity" => opportunity(route, DateTime.utc_now())
       })
 
@@ -289,7 +290,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
       persist_spacecraft(context.organization_id, context.mission_id, context.suffix, "unmapped")
 
     assert {:ok, %{routes: [], findings: [%{code: :missing_source_endpoint}]}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                context.organization_id,
                context.mission_id,
                unmapped.spacecraft_id
@@ -308,7 +309,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
       )
 
     assert {:ok, %{routes: [], findings: [%{code: :missing_downlink_route}]}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                context.organization_id,
                context.mission_id,
                unrouted.spacecraft_id
@@ -359,7 +360,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
       )
 
     assert {:ok, %{routes: [], findings: findings}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                context.organization_id,
                context.mission_id,
                spacecraft.spacecraft_id
@@ -370,7 +371,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
 
   test "rejects invalid windows and mismatched provider opportunities", context do
     assert {:ok, %{routes: [route]}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                context.organization_id,
                context.mission_id,
                context.spacecraft.spacecraft_id
@@ -386,7 +387,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
     }
 
     assert {:error, :invalid_opportunity_window} =
-             ProviderScheduling.search_opportunities(
+             Scheduling.search_opportunities(
                context.organization_id,
                context.mission_id,
                route.route_key,
@@ -397,7 +398,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
     mismatched = opportunity(route, starts_at) |> Map.put("spacecraft_ref", "OTHER")
 
     assert {:error, {:invalid_provider_opportunity, "opportunity-alpha"}} =
-             ProviderScheduling.search_opportunities(
+             Scheduling.search_opportunities(
                context.organization_id,
                context.mission_id,
                route.route_key,
@@ -413,7 +414,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
   test "asks providers for a whole-second window and checks offers against the same one",
        context do
     assert {:ok, %{routes: [route]}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                context.organization_id,
                context.mission_id,
                context.spacecraft.spacecraft_id
@@ -434,7 +435,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
       })
 
     assert {:ok, %{opportunities: [result]}} =
-             ProviderScheduling.search_opportunities(
+             Scheduling.search_opportunities(
                context.organization_id,
                context.mission_id,
                route.route_key,
@@ -455,7 +456,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
 
     # A window shorter than a second has no whole second in it.
     assert {:error, :invalid_opportunity_window} =
-             ProviderScheduling.search_opportunities(
+             Scheduling.search_opportunities(
                context.organization_id,
                context.mission_id,
                route.route_key,
@@ -471,14 +472,14 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
 
   test "route keys cannot cross organization or mission scope", context do
     assert {:ok, %{routes: [route]}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                context.organization_id,
                context.mission_id,
                context.spacecraft.spacecraft_id
              )
 
     assert {:error, :spacecraft_not_found} =
-             ProviderScheduling.resolve_ready_downlink_route(
+             Scheduling.resolve_ready_downlink_route(
                "another-organization",
                context.mission_id,
                context.spacecraft.spacecraft_id,
@@ -506,7 +507,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
     window = %{spacecraft_id: route.spacecraft_id, starts_at: from, ends_at: to}
 
     assert {:ok, %{opportunities: []}} =
-             ProviderScheduling.search_opportunities(
+             Scheduling.search_opportunities(
                c.organization_id,
                c.mission_id,
                route.route_key,
@@ -519,7 +520,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
           {DateTime.add(now, 30), :invalid_opportunity_window}
         ] do
       assert {:error, ^reason} =
-               ProviderScheduling.search_opportunities(
+               Scheduling.search_opportunities(
                  c.organization_id,
                  c.mission_id,
                  route.route_key,
@@ -560,7 +561,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
   test "fleet searches split a truncated simulator page while preserving route evidence",
        context do
     {:ok, %{routes: [first]}} =
-      ProviderScheduling.list_ready_downlink_routes(
+      Scheduling.list_ready_downlink_routes(
         context.organization_id,
         context.mission_id,
         context.spacecraft.spacecraft_id
@@ -629,7 +630,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
 
   test "only providers declaring a multi-spacecraft limit share a request", context do
     {:ok, %{routes: [first]}} =
-      ProviderScheduling.list_ready_downlink_routes(
+      Scheduling.list_ready_downlink_routes(
         context.organization_id,
         context.mission_id,
         context.spacecraft.spacecraft_id
@@ -796,7 +797,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
 
   defp only_route(c) do
     assert {:ok, %{routes: [route], findings: []}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                c.organization_id,
                c.mission_id,
                c.spacecraft.spacecraft_id
@@ -811,7 +812,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
     ends_at = DateTime.add(starts_at, 600)
 
     attrs =
-      Map.merge(ProviderScheduling.route_evidence(route), %{
+      Map.merge(Scheduling.route_evidence(route), %{
         "opportunity_ref" => id,
         "cadence_spacecraft_id" => route.spacecraft_id,
         "ground_station_ref" => "station-alpha",

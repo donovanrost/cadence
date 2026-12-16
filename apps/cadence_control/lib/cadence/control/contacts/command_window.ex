@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.CommandWindow do
+defmodule Cadence.Control.Contacts.CommandWindow do
   @moduledoc """
   Whether a realized contact may carry a command release now (director, P9CS night 11-14).
 
@@ -20,7 +20,14 @@ defmodule Cadence.Control.Commanding.CommandWindow do
   """
 
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Control.Contacts.Contracts.{ProviderReservation, RealizedContact}
+  alias Cadence.Control.Contacts.ContactStore
+
+  alias Cadence.Control.Contacts.Contracts.{
+    ProviderReservation,
+    RealizedContact,
+    ScheduledContact
+  }
+
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Control.Contacts.UplinkLegs
 
@@ -32,6 +39,61 @@ defmodule Cadence.Control.Commanding.CommandWindow do
       uplink_leg(org, mission, contact)
     end
   end
+
+  @doc """
+  The realized contacts of a mission that may carry a release at `at`: `defined` or `active`, booked
+  (a scheduled contact), and `check/4` passes. The same answer as `check/4` over each contact, from
+  three reads however many contacts there are: the candidate contacts, their scheduled contacts and
+  their reservations.
+  """
+  @spec candidates(binary(), binary(), DateTime.t()) :: [RealizedContact.t()]
+  def candidates(org, mission, %DateTime{} = at) do
+    case ContactStore.list_release_candidates(org, mission) do
+      [] ->
+        []
+
+      contacts ->
+        scheduled =
+          ContactStore.fetch_scheduled_many(
+            org,
+            mission,
+            Enum.map(contacts, & &1.scheduled_contact_id)
+          )
+
+        reservations =
+          case Enum.flat_map(contacts, &reservation_ids/1) do
+            [] -> %{}
+            ids -> ProviderReservations.fetch_many(org, mission, ids)
+          end
+
+        Enum.filter(contacts, fn contact ->
+          open_in_pass?(Map.get(scheduled, contact.scheduled_contact_id), at) and
+            not leg_dropped?(contact, reservations)
+        end)
+    end
+  end
+
+  defp reservation_ids(%RealizedContact{metadata: %{"provider_reservation_id" => id}})
+       when is_binary(id),
+       do: [id]
+
+  defp reservation_ids(%RealizedContact{}), do: []
+
+  # A missing scheduled contact is open, as in `within_pass/4`.
+  defp open_in_pass?(nil, _at), do: true
+
+  defp open_in_pass?(%ScheduledContact{} = scheduled, at),
+    do: started?(scheduled.starts_at, at) and not ended?(scheduled.ends_at, at)
+
+  defp leg_dropped?(%RealizedContact{metadata: %{"provider_reservation_id" => id}}, reservations)
+       when is_binary(id) do
+    case Map.fetch(reservations, id) do
+      {:ok, %ProviderReservation{} = reservation} -> UplinkLegs.dropped?(reservation)
+      :error -> false
+    end
+  end
+
+  defp leg_dropped?(%RealizedContact{}, _reservations), do: false
 
   defp within_pass(_org, _mission, %RealizedContact{scheduled_contact_id: nil}, _at), do: :ok
 

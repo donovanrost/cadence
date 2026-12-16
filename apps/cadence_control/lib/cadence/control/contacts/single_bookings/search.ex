@@ -7,12 +7,8 @@ defmodule Cadence.Control.Contacts.SingleBookings.Search do
   (DECISIONS #78), so the console disables it with the reason.
   """
 
-  alias Cadence.Control.Contacts.{
-    ProviderScheduling,
-    ScheduleCommands,
-    SingleBookings,
-    UplinkLegs
-  }
+  alias Cadence.Control.Contacts.{ScheduleCommands, SingleBookings, UplinkLegs}
+  alias Cadence.Control.Providers.Scheduling
 
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
@@ -51,7 +47,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Search do
     with {:ok, query} <- query(params),
          {:ok, sc} <- spacecraft(org, mission, query.spacecraft_id),
          {:ok, %{routes: ready, findings: findings}} <-
-           ProviderScheduling.list_ready_downlink_routes(org, mission, sc.spacecraft_id),
+           Scheduling.list_ready_downlink_routes(org, mission, sc.spacecraft_id),
          {:ok, routes} <- chosen(ready, query.route_keys),
          {:ok, found, failed, truncated} <- search_routes(scope, mission, query, routes) do
       offers =
@@ -176,7 +172,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Search do
              "starts_at" => DateTime.to_iso8601(query.from),
              "ends_at" => DateTime.to_iso8601(query.to)
            },
-           "route_evidence" => ProviderScheduling.route_evidence(route)
+           "route_evidence" => Scheduling.route_evidence(route)
          })}
       end)
 

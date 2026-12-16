@@ -8,9 +8,9 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.Boundary.Ids
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ProviderBooking
-  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
-  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.Providers
+  alias Cadence.Control.Providers.Clients.SimulatorHTTP
+  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal
   alias Cadence.Data.ProviderAdapters.TCPSocket
@@ -220,7 +220,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
 
   defp book!(setup, start_after) do
     {:ok, %{opportunities: [opportunity | _]}} =
-      ProviderScheduling.search_opportunities(
+      Scheduling.search_opportunities(
         setup.organization_id,
         setup.mission_id,
         setup.route.route_key,

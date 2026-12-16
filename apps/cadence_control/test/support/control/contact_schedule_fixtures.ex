@@ -1,6 +1,6 @@
 defmodule Cadence.ContactScheduleFixtures do
   @moduledoc false
-  alias Cadence.Control.Contacts.ProviderScheduling
+  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Comms.Transports
@@ -29,7 +29,7 @@ defmodule Cadence.ContactScheduleFixtures do
     rule = persist_rule!(org, mid, spacecraft, transport, suffix)
 
     {:ok, %{routes: [route]}} =
-      ProviderScheduling.list_ready_downlink_routes(org, mid, spacecraft.spacecraft_id)
+      Scheduling.list_ready_downlink_routes(org, mid, spacecraft.spacecraft_id)
 
     %{
       organization_id: org,

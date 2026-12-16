@@ -1,8 +1,8 @@
-defmodule Cadence.Control.Contacts.ProviderClients.Registry do
+defmodule Cadence.Control.Providers.Clients.Registry do
   @moduledoc "Compile-time registry for provider control-plane clients."
 
-  alias Cadence.Control.Contacts.ProviderClients.Definition
-  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
+  alias Cadence.Control.Providers.Clients.Definition
+  alias Cadence.Control.Providers.Clients.SimulatorHTTP
 
   alias Cadence.Management.Extensions.Contracts.{
     ConfigurationDefinition,

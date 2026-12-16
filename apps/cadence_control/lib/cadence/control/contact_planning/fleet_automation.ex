@@ -7,7 +7,8 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
   that exact grant before changing Plan or provider state.
   """
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.ContactPlanning
+  alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, PlanApproval}
   alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ContactPlanning, as: PlanRecords
@@ -334,7 +335,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
          opts
        ) do
     with {:ok, _handoff} <-
-           ControlContacts.approve_and_accept_plan(
+           PlanApproval.approve_and_accept(
              scope,
              plan.mission_id,
              plan.contact_plan_id,
@@ -368,7 +369,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
              plan.mission_id,
              plan.contact_plan_id
            ),
-         :ok <- ControlContacts.accept_approved_plan(handoff),
+         :ok <- ContactPlanExecutions.accept(handoff),
          {:ok, approval} <- fetch_approval(plan) do
       {:ok, plan, approval}
     end
@@ -429,7 +430,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
              opts
            ),
          {:ok, execution} <-
-           ControlContacts.execute_approved_plan(
+           ContactPlanning.execute_approved_plan(
              scope,
              plan.mission_id,
              plan.contact_plan_id,

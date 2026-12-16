@@ -18,7 +18,6 @@ defmodule Cadence.Management.ContactPlanning do
   alias Cadence.Management.ContactPlanning.{
     ContactPlanApprovals,
     ContactPlans,
-    Contracts.OpportunityCapability,
     PlanningBasisBuilder,
     PlanningResults
   }
@@ -216,21 +215,4 @@ defmodule Cadence.Management.ContactPlanning do
   end
 
   def confirmation_overdue?(_item, _opts), do: false
-
-  @doc "Signs an opportunity reservation `payload` with the configured secret; see `Contracts.OpportunityCapability`."
-  @spec sign_opportunity(map(), keyword()) :: binary()
-  def sign_opportunity(payload, opts \\ []),
-    do: OpportunityCapability.sign(payload, opportunity_secret!(), opts)
-
-  @doc "Verifies an opportunity capability `token` against the configured secret."
-  @spec verify_opportunity(binary(), keyword()) :: {:ok, map()} | {:error, term()}
-  def verify_opportunity(token, opts \\ []),
-    do: OpportunityCapability.verify(token, opportunity_secret!(), opts)
-
-  defp opportunity_secret! do
-    case Application.get_env(:cadence_management, :opportunity_capability_secret) do
-      secret when is_binary(secret) and byte_size(secret) >= 32 -> secret
-      _missing_or_short -> raise "Cadence opportunity capability secret is not configured"
-    end
-  end
 end

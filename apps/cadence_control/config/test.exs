@@ -1,5 +1,9 @@
 import Config
 
+config :cadence_control,
+       :opportunity_capability_secret,
+       "cadence-test-opportunity-capability-secret-2026"
+
 config :cadence_control, control_supervisor: [start_mission_recovery?: false]
 
 config :cadence_control, contact_scheduler: [enabled: false]
@@ -30,6 +34,10 @@ config :cadence_platform, :extension_ports, Cadence.Data.TestPorts
 config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
 config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 config :cadence_management, :configuration_generation, Cadence.Control.Configuration.Generation
+
+# Contacts announces a settled or lost booking to the listeners registered here.
+config :cadence_control,
+  booking_outcome_listeners: [Cadence.Control.ContactPlanning.BookingOutcomeListener]
 
 # The activation participants, in registration order (each lists its change-set kinds).
 config :cadence_management,

@@ -1,7 +1,7 @@
-defmodule Cadence.Control.Contacts.ProviderClients.SimulatorHTTPTest do
+defmodule Cadence.Control.Providers.Clients.SimulatorHTTPTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
+  alias Cadence.Control.Providers.Clients.SimulatorHTTP
 
   alias Cadence.Control.ProviderEvents.Event
 

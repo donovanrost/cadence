@@ -214,7 +214,7 @@ Provider integration spans three deliberately separate responsibilities:
 - provider account, credential, grant, and mission-provider administration is
   management-plane work;
 - provider capabilities, inventory, opportunities, reservations, and recovery
-  use the control-plane `Cadence.Control.Contacts.ProviderClient` boundary (its canonical types
+  use the control-plane `Cadence.Control.Providers.Client` boundary (its canonical types
   are under `Cadence.Control.Providers`); and
 - live data delivery uses path-local data-plane provider adapters.
 
@@ -570,7 +570,7 @@ When adding new code, these are the first places to look. Paths are under the la
 ### Provider adapters
 
 - `data/provider_adapters`: path-local delivery adapters (data).
-- `control/contacts/provider_clients` and `control/providers`: provider clients and their canonical
+- `control/providers/clients` and `control/providers`: provider clients and their canonical
   types (control).
 - `management/providers`, `management/provider_accounts`, `management/provider_credentials`:
   provider administration.

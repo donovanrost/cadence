@@ -1,7 +1,7 @@
-defmodule Cadence.Control.Contacts.ProviderClients.RegistryTest do
+defmodule Cadence.Control.Providers.Clients.RegistryTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.Contacts.ProviderClients.{Definition, Registry, SimulatorHTTP}
+  alias Cadence.Control.Providers.Clients.{Definition, Registry, SimulatorHTTP}
   alias Cadence.Control.Providers.ProviderContext
   alias Cadence.Management.Extensions.Contracts.ConfigurationDefinition
 

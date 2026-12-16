@@ -3,8 +3,8 @@ defmodule Cadence.Control.ContactPlanning.FleetSearch do
 
   alias Cadence.Control.ContactPlanning.FleetPlanningRuns
   alias Cadence.Control.ContactPlanning.Planner
-  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.Providers.FleetOpportunitySearch
+  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.GroundStations
 
@@ -60,7 +60,7 @@ defmodule Cadence.Control.ContactPlanning.FleetSearch do
     spacecraft_ids = requirements |> Enum.map(& &1.spacecraft_id) |> Enum.uniq()
 
     with {:ok, route_results, providers} <-
-           ProviderScheduling.list_ready_downlink_routes_for_fleet(
+           Scheduling.list_ready_downlink_routes_for_fleet(
              run.organization_id,
              run.mission_id,
              spacecraft_ids

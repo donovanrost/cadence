@@ -1,8 +1,10 @@
-defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapability do
+defmodule Cadence.Control.Contacts.OpportunityCapability do
   @moduledoc """
-  Core-owned, expiring capability for a provider opportunity reservation: a payload signed with a
-  secret the caller passes in. `Cadence.Management.ContactPlanning.sign_opportunity/2` and
-  `verify_opportunity/2` supply the configured secret.
+  Core-owned, expiring capability for a provider opportunity reservation: a payload signed with
+  the secret configured as `config :cadence_control, :opportunity_capability_secret` (at least 32
+  bytes; production sets it from `CADENCE_OPPORTUNITY_CAPABILITY_SECRET`). A booking search signs
+  the opportunity it offers and the reservation verifies it, so only an offered opportunity can be
+  booked. It belongs to the booking side (`Cadence.Control.Contacts`).
   """
 
   @salt "cadence-contact-opportunity-v1"
@@ -11,19 +13,22 @@ defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapability do
   @minimum_secret_bytes 32
 
   @doc "Signs `payload`. `issued_at:` (Unix seconds, default now) dates it, for tests of expiry."
-  @spec sign(map(), binary(), keyword()) :: binary()
-  def sign(payload, secret, opts \\ []) when is_map(payload) do
+  @spec sign(map(), keyword()) :: binary()
+  def sign(payload, opts \\ []) when is_map(payload) do
     issued_at = Keyword.get_lazy(opts, :issued_at, fn -> System.system_time(:second) end)
     body = canonical_json!(Map.put(payload, "issued_at", issued_at))
-    signature = authenticate(body, secret)
+    signature = authenticate(body, secret!())
 
     Base.url_encode64(body <> signature, padding: false)
   end
 
-  @spec verify(binary(), binary(), keyword()) :: {:ok, map()} | {:error, term()}
-  def verify(token, secret, opts \\ [])
+  @doc "Verifies a capability `token`; `max_age:` (seconds, default 15 minutes) bounds its age."
+  @spec verify(binary(), keyword()) :: {:ok, map()} | {:error, term()}
+  def verify(token, opts \\ [])
 
-  def verify(token, secret, opts) when is_binary(token) do
+  def verify(token, opts) when is_binary(token) do
+    secret = secret!()
+
     with {:ok, encoded} <- Base.url_decode64(token, padding: false),
          true <- byte_size(encoded) > @signature_bytes,
          {body, signature} <- split_signature(encoded),
@@ -39,7 +44,14 @@ defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapability do
     end
   end
 
-  def verify(_token, _secret, _opts), do: {:error, :invalid_opportunity_capability}
+  def verify(_token, _opts), do: {:error, :invalid_opportunity_capability}
+
+  defp secret! do
+    case Application.get_env(:cadence_control, :opportunity_capability_secret) do
+      secret when is_binary(secret) and byte_size(secret) >= @minimum_secret_bytes -> secret
+      _missing_or_short -> raise "Cadence opportunity capability secret is not configured"
+    end
+  end
 
   defp split_signature(encoded) do
     :erlang.split_binary(encoded, byte_size(encoded) - @signature_bytes)

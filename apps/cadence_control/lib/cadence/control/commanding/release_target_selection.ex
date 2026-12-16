@@ -3,13 +3,14 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
   Selects eligible realized contacts, uplink paths, and transport bindings.
   """
 
-  alias Cadence.Control.Commanding.{CommandWindow, ReleaseTargetGuard}
+  alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.CommandWindow
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
 
-  @doc "The contact, if it may carry a release at `at` (`CommandWindow`: in its pass, uplink kept)."
+  @doc "The contact, if it may carry a release at `at` (`Contacts.command_window/4`: in its pass, uplink kept)."
   @spec fetch_realized_contact(binary(), binary(), binary(), DateTime.t()) ::
           {:ok, RealizedContact.t()} | {:error, term()}
   def fetch_realized_contact(organization_id, mission_id, realized_contact_id, at) do
@@ -41,16 +42,15 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
         {:error, _unknown} -> nil
       end
 
-    organization_id
-    |> Contacts.list_realized_contacts(mission_id)
-    |> Enum.filter(fn %RealizedContact{} = realized_contact ->
-      # Director, 11-14: an armed group releases by itself only into a scheduled pass; a
-      # hand-started contact takes a command only when an operator names it.
-      realized_contact.scheduled_contact_id != nil and
-        ensure_realized_contact_releasable(realized_contact) == :ok and target != nil and
-        ReleaseTargetGuard.contact(organization_id, mission_id, target, realized_contact) == :ok and
-        CommandWindow.check(organization_id, mission_id, realized_contact, at) == :ok
-    end)
+    # Director, 11-14: an armed group releases by itself only into a scheduled pass; a
+    # hand-started contact takes a command only when an operator names it. Contacts hands back
+    # the booked ones whose command window is open, in one batch of reads.
+    candidates =
+      if target == nil,
+        do: [],
+        else: release_candidates(organization_id, mission_id, target, at)
+
+    candidates
     |> Enum.sort_by(&dispatch_contact_sort_key/1)
     |> Enum.reduce_while(
       {:error,
@@ -75,6 +75,22 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
         end
       end
     )
+  end
+
+  defp release_candidates(organization_id, mission_id, target, at) do
+    contacts =
+      organization_id
+      |> Contacts.release_candidates(mission_id, at)
+      |> Enum.filter(&(ensure_realized_contact_releasable(&1) == :ok))
+
+    owners =
+      ReleaseTargetGuard.owners(
+        organization_id,
+        mission_id,
+        Enum.flat_map(contacts, & &1.source_endpoint_refs)
+      )
+
+    Enum.filter(contacts, &(ReleaseTargetGuard.contact_owned(target, &1, owners) == :ok))
   end
 
   defp guarded(organization_id, mission_id, realized_contact, command_request) do

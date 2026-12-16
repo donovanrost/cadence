@@ -21,7 +21,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Control.Contacts.{ProviderBooking, ProviderReservations}
-  alias Cadence.Control.Contacts.{ProviderScheduling, UplinkLegs}
+  alias Cadence.Control.Contacts.UplinkLegs
+  alias Cadence.Control.Providers.Scheduling
 
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
 
@@ -97,7 +98,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
            ),
          _processed <- process_items(items, booking_opts),
          # A booking confirmed while its item was being written settles here; one confirmed
-         # later settles through BookingOutcomes.booking_settled/2.
+         # later settles through BookingOutcomeListener.booking_settled/1.
          _settled <-
            settle_uncertain(current_scope.organization_id, mission_id, plan, booking_opts),
          {:ok, projected_plan, projected_items} <-
@@ -343,7 +344,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   defp resolve_exact_route(snapshot, opts) do
     resolver =
-      Keyword.get(opts, :resolve_route, &ProviderScheduling.resolve_ready_downlink_route/4)
+      Keyword.get(opts, :resolve_route, &Scheduling.resolve_ready_downlink_route/4)
 
     binding = snapshot.route_binding_document
 

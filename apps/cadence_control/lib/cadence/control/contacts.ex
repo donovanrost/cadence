@@ -1,18 +1,16 @@
 defmodule Cadence.Control.Contacts do
   @moduledoc """
   Control's boundary for contacts: scheduled and realized contacts and their lifecycle, the
-  reconciler's wakeups, provider reservation resolution, and the approved-plan handoff.
+  reconciler's wakeups and provider reservation resolution.
 
   What control runs against, the exact runtime spec handed to data, is
   `Cadence.Control.Contacts.Runtime`.
   """
 
-  alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, ContactPlanExecutions}
-  alias Cadence.Management.ApprovedPlans
-
   alias Cadence.Control.Contacts.{
     AttentionActions,
     BookingResolutions,
+    CommandWindow,
     ContactLifecycle,
     ContactRuntimeConfig,
     ContactStore,
@@ -20,8 +18,10 @@ defmodule Cadence.Control.Contacts do
     ListenerRefusals,
     OpenContacts,
     ProviderArchiveReservations,
+    ProviderBooking,
     ProviderChangeApprovals,
     ProviderReservationChanges,
+    ProviderReservationReconciler,
     ProviderReservations,
     Runtime,
     ScheduleCommands,
@@ -34,15 +34,13 @@ defmodule Cadence.Control.Contacts do
   }
 
   alias Cadence.Control.Contacts.Contracts.{
+    BookingResolution,
     ContactAction,
     ProviderReservation,
     RealizedContact,
     ScheduledContact
   }
 
-  alias Cadence.Control.ContactPlanning.FleetRunLock
-  alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
-  alias Cadence.Management.ContactPlanning, as: ManagementPlanning
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
@@ -71,146 +69,30 @@ defmodule Cadence.Control.Contacts do
     end
   end
 
+  @doc """
+  Whether a command may release over `contact` at `at`: inside its booked pass, with the uplink leg
+  the booking was made with. `{:error, {:command_window_closed, contact_id, why}}` says why not. A
+  contact started by hand has no booked window and is open.
+  """
+  @spec command_window(binary(), binary(), RealizedContact.t(), DateTime.t()) ::
+          :ok | {:error, CommandWindow.reason()}
+  def command_window(organization_id, mission_id, %RealizedContact{} = contact, %DateTime{} = at),
+    do: CommandWindow.check(organization_id, mission_id, contact, at)
+
+  @doc """
+  The mission's realized contacts a command may release over at `at`: `defined` or `active`, booked,
+  with an open `command_window/4`. One batch of reads, the same set as asking about each contact.
+  """
+  @spec release_candidates(binary(), binary(), DateTime.t()) :: [RealizedContact.t()]
+  def release_candidates(organization_id, mission_id, %DateTime{} = at),
+    do: CommandWindow.candidates(organization_id, mission_id, at)
+
   @doc "Waits for in-flight contact scheduling before mission shutdown or reconfiguration."
   @spec await_scheduler_settled(GenServer.server()) :: {:ok, term()} | {:error, :noproc}
   def await_scheduler_settled(server) do
     case GenServer.whereis(server) do
       pid when is_pid(pid) -> Scheduler.await_settled(server)
       nil -> {:ok, :disabled}
-    end
-  end
-
-  @spec accept_approved_plan(ApprovedContactPlan.t()) :: :ok | {:error, term()}
-  def accept_approved_plan(%ApprovedContactPlan{} = approved_plan),
-    do: ContactPlanExecutions.accept(approved_plan)
-
-  @spec approve_and_accept_plan(
-          Scope.t(),
-          binary(),
-          binary(),
-          pos_integer(),
-          binary(),
-          binary(),
-          keyword()
-        ) :: {:ok, ApprovedContactPlan.t()} | {:error, term()}
-  def approve_and_accept_plan(
-        %Scope{} = current_scope,
-        mission_id,
-        plan_id,
-        expected_version,
-        expected_hash,
-        reason,
-        opts \\ []
-      ) do
-    with {:ok, approved_plan} <-
-           ApprovedPlans.approve(
-             current_scope,
-             mission_id,
-             plan_id,
-             expected_version,
-             expected_hash,
-             reason,
-             opts
-           ),
-         :ok <- accept_approved_plan(approved_plan) do
-      {:ok, approved_plan}
-    end
-  end
-
-  @spec execute_approved_plan(Scope.t(), binary(), binary(), keyword()) ::
-          {:ok, %{plan: struct(), items: [ContactPlanExecutionItem.t()]}} | {:error, term()}
-  def execute_approved_plan(%Scope{} = current_scope, mission_id, plan_id, opts \\ []) do
-    with {:ok, approved_plan} <-
-           ApprovedPlans.fetch(
-             current_scope.organization_id,
-             mission_id,
-             plan_id
-           ),
-         :ok <- expected_approved_plan(approved_plan, opts),
-         :ok <- accept_approved_plan(approved_plan) do
-      ContactPlanExecutions.execute(current_scope, mission_id, plan_id, opts)
-    end
-  end
-
-  defp expected_approved_plan(approved_plan, opts) do
-    case {Keyword.fetch(opts, :expected_plan_version), Keyword.fetch(opts, :expected_plan_hash)} do
-      {:error, :error} ->
-        :ok
-
-      {{:ok, version}, {:ok, hash}}
-      when is_integer(version) and is_binary(hash) and
-             version == approved_plan.contact_plan_version and
-             hash == approved_plan.content_sha256 ->
-        :ok
-
-      _ ->
-        {:error, :stale_contact_plan_evidence}
-    end
-  end
-
-  @spec list_plan_execution(binary(), binary(), binary(), pos_integer()) ::
-          [ContactPlanExecutionItem.t()]
-  def list_plan_execution(organization_id, mission_id, plan_id, version),
-    do: ContactPlanExecutions.list(organization_id, mission_id, plan_id, version)
-
-  @doc """
-  A plan's lifecycle as operators see it (DECISIONS #52). An `executing` plan that no session
-  is executing reads by its unfinished items:
-
-  - `:interrupted` when any were never placed (`pending`/`requesting`). Execute resumes those
-    and only re-reads `uncertain` ones; it never re-sends them.
-  - `:unconfirmed` when an `uncertain` item (placed, provider hasn't answered) has waited past
-    the provider confirmation window, counted from placement (`started_at`, set when the item is
-    claimed just before the provider call), so later provider errors don't restart it. It needs
-    operator resolution, not Execute.
-  - `:executing` when every unfinished item is `uncertain` within the window. Nothing to
-    resume; the plan settles when the provider confirms.
-
-  A `partially_reserved` plan reads the same way when no session is executing it (U61, 11-16):
-  the execution projection writes `partially_reserved` as soon as one item is reserved, while the
-  rest may still be pending. A run that stopped after booking some passes then reads
-  `:interrupted`, not booked. With nothing unfinished it stays `:partially_reserved` (the
-  failed items have their own resolution).
-
-  Options: `:now`, `:confirmation_window_ms` (default from `:provider_confirmation_window_ms`).
-  """
-  @spec plan_state(binary(), binary(), binary(), atom(), keyword()) :: atom()
-  def plan_state(organization_id, mission_id, plan_id, lifecycle_state, opts \\ [])
-
-  def plan_state(organization_id, mission_id, plan_id, state, opts)
-      when state in [:executing, :partially_reserved] do
-    if FleetRunLock.key_held?(
-         ContactPlanExecutions.execution_key(organization_id, mission_id, plan_id)
-       ),
-       do: state,
-       else: unattended_state(organization_id, mission_id, plan_id, state, opts)
-  end
-
-  def plan_state(_organization_id, _mission_id, _plan_id, lifecycle_state, _opts),
-    do: lifecycle_state
-
-  defp unattended_state(organization_id, mission_id, plan_id, state, opts) do
-    unfinished =
-      organization_id
-      |> plan_items(mission_id, plan_id)
-      |> Enum.filter(&(&1.lifecycle_state in [:pending, :requesting, :uncertain]))
-
-    cond do
-      unfinished == [] and state == :partially_reserved -> :partially_reserved
-      unfinished == [] -> :interrupted
-      Enum.any?(unfinished, &(&1.lifecycle_state != :uncertain)) -> :interrupted
-      Enum.any?(unfinished, &ManagementPlanning.confirmation_overdue?(&1, opts)) -> :unconfirmed
-      true -> state
-    end
-  end
-
-  defp plan_items(organization_id, mission_id, plan_id) do
-    case ApprovedPlans.fetch(organization_id, mission_id, plan_id) do
-      {:ok, approved} ->
-        list_plan_execution(organization_id, mission_id, plan_id, approved.contact_plan_version)
-
-      {:error, _reason} ->
-        []
     end
   end
 
@@ -501,25 +383,9 @@ defmodule Cadence.Control.Contacts do
   def uplink_booking_keys(organization_id, mission_id, offer_keys),
     do: UplinkLegs.booking_keys(organization_id, mission_id, offer_keys)
 
-  @doc "Marks a missed pass as seen; see `AttentionActions.acknowledge_missed_start/3`."
-  def acknowledge_missed_contact_start(scope, mission_id, id),
-    do: AttentionActions.acknowledge_missed_start(scope, mission_id, id)
-
   @doc "Whether a contact that failed to start is missed; see `AttentionActions.start_window_state/3`."
   def contact_start_window_state(contact, reservation, now),
     do: AttentionActions.start_window_state(contact, reservation, now)
-
-  @doc "Closes a lost settlement as seen; see `AttentionActions.acknowledge_lost_settlement/3`."
-  def acknowledge_lost_settlement(scope, mission_id, id),
-    do: AttentionActions.acknowledge_lost_settlement(scope, mission_id, id)
-
-  @doc "Starts a stopped settlement replay again; see `AttentionActions.retry_settlement/3`."
-  def retry_contact_settlement(scope, mission_id, id),
-    do: AttentionActions.retry_settlement(scope, mission_id, id)
-
-  @doc "Marks a SCID mismatch as seen; see `AttentionActions.acknowledge_scid_mismatch/3`."
-  def acknowledge_scid_mismatch(scope, mission_id, id),
-    do: AttentionActions.acknowledge_scid_mismatch(scope, mission_id, id)
 
   @doc "How long a settled contact's journal stays on disk."
   @spec journal_retention_ms() :: pos_integer()
@@ -567,17 +433,39 @@ defmodule Cadence.Control.Contacts do
   def reserve_single_booking(scope, mission_id, params),
     do: SingleBookings.reserve(scope, mission_id, params)
 
-  @doc "Resolves an unconfirmed booking by the operator's word; see `BookingResolutions.resolve/6`."
-  def resolve_booking(scope, mission_id, item_id, action, attrs, opts \\ []),
-    do: BookingResolutions.resolve(scope, mission_id, item_id, action, attrs, opts)
+  @doc "Records an operator's resolution of an unconfirmed booking; see `BookingResolutions.record/3`."
+  @spec record_booking_resolution(map(), ProviderReservation.t(), map()) ::
+          {:ok, BookingResolution.t()} | {:error, term()}
+  def record_booking_resolution(item, %ProviderReservation{} = reservation, attrs),
+    do: BookingResolutions.record(item, reservation, attrs)
 
-  @doc "Acknowledges an open booking conflict; see `BookingResolutions.acknowledge_conflict/3`."
-  def acknowledge_booking_conflict(scope, mission_id, id),
-    do: BookingResolutions.acknowledge_conflict(scope, mission_id, id)
+  @doc "The resolution recorded for a plan execution item, if any."
+  @spec booking_resolution_for_item(binary()) :: BookingResolution.t() | nil
+  def booking_resolution_for_item(item_id), do: BookingResolutions.for_item(item_id)
 
-  @doc "Resolves a booking conflict by hand; see `BookingResolutions.resolve_conflict/4`."
-  def resolve_booking_conflict(scope, mission_id, id, action),
-    do: BookingResolutions.resolve_conflict(scope, mission_id, id, action)
+  @doc "Records the provider's answer to the cancel of a booking marked not booked."
+  @spec record_booking_cancel_result(binary(), term()) :: BookingResolution.t()
+  def record_booking_cancel_result(resolution_id, canceled),
+    do: BookingResolutions.record_cancel_result(resolution_id, canceled)
+
+  @doc "Reads the provider's current answer for a reservation; see `ProviderReservationReconciler.reconcile_reservation/2`."
+  def reconcile_provider_reservation(reservation, opts \\ []),
+    do: ProviderReservationReconciler.reconcile_reservation(reservation, opts)
+
+  @doc "Marks a reservation as booked by an operator's word and materializes its contact (#53)."
+  @spec attest_provider_booking(ProviderReservation.t(), map()) :: {:ok, map()} | {:error, term()}
+  def attest_provider_booking(reservation, document),
+    do: ProviderReservations.attest_booking(reservation, document)
+
+  @doc "Marks a reservation with an operator resolution; its lifecycle is unchanged (#53)."
+  @spec put_operator_resolution(ProviderReservation.t(), map()) ::
+          {:ok, ProviderReservation.t()} | {:error, term()}
+  def put_operator_resolution(reservation, document),
+    do: ProviderReservations.put_operator_resolution(reservation, document)
+
+  @doc "Sends the provider cancel for a booking; see `ProviderBooking.cancel/4`."
+  def cancel_provider_booking(organization_id, mission_id, provider_reservation_id, opts \\ []),
+    do: ProviderBooking.cancel(organization_id, mission_id, provider_reservation_id, opts)
 
   @doc "A scheduled contact's recorded revisions, oldest first."
   @spec list_contact_revisions(binary(), binary()) :: [map()]

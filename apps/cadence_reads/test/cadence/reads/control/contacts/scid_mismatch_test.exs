@@ -4,7 +4,7 @@ defmodule Cadence.Control.Contacts.ScidMismatchTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.AttentionActions
   alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, ScidMismatch}
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Reads.ScidMismatchAttention
@@ -223,7 +223,7 @@ defmodule Cadence.Control.Contacts.ScidMismatchTest do
 
   defp acknowledge_scid(scope, mission, id) do
     with {:ok, %{contact: contact, actor: actor, at: at}} <-
-           Contacts.acknowledge_scid_mismatch(scope, mission, id),
+           AttentionActions.acknowledge_scid_mismatch(scope, mission, id),
          do:
            {:ok,
             ScidMismatchAttention.resolved_item(

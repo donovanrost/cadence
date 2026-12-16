@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ProviderSchedulingArchivedTest do
+defmodule Cadence.Control.Providers.SchedulingArchivedTest do
   @moduledoc """
   An archived provider's routes are refused everywhere scheduling resolves them (#985). Archiving
   adds a newer, archived version while the transport keeps pinning the older active one; that
@@ -7,8 +7,8 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingArchivedTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactScheduleFixtures
-  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.Contacts.SingleBookings.Search
+  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Management.Providers
   alias Cadence.TestSupport.FakeProviderClient
 
@@ -30,7 +30,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingArchivedTest do
 
   test "the route list refuses the route with mission_provider_archived on its rule", c do
     assert {:ok, %{routes: [], findings: findings}} =
-             ProviderScheduling.list_ready_downlink_routes(
+             Scheduling.list_ready_downlink_routes(
                c.organization_id,
                c.mission_id,
                c.spacecraft.spacecraft_id
@@ -44,7 +44,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingArchivedTest do
 
   test "the fleet route list (fleet search, plans, ephemeris uploads) offers nothing", c do
     assert {:ok, routes, _providers} =
-             ProviderScheduling.list_ready_downlink_routes_for_fleet(
+             Scheduling.list_ready_downlink_routes_for_fleet(
                c.organization_id,
                c.mission_id,
                [c.spacecraft.spacecraft_id]
@@ -55,7 +55,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingArchivedTest do
 
   test "plan execution's route resolution and an opportunity search never reach it", c do
     assert {:error, :provider_scheduling_route_not_ready} =
-             ProviderScheduling.resolve_ready_downlink_route(
+             Scheduling.resolve_ready_downlink_route(
                c.organization_id,
                c.mission_id,
                c.spacecraft.spacecraft_id,
@@ -65,7 +65,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingArchivedTest do
     starts_at = DateTime.utc_now() |> DateTime.add(120) |> DateTime.truncate(:second)
 
     assert {:error, :provider_scheduling_route_not_ready} =
-             ProviderScheduling.search_opportunities(
+             Scheduling.search_opportunities(
                c.organization_id,
                c.mission_id,
                c.route.route_key,

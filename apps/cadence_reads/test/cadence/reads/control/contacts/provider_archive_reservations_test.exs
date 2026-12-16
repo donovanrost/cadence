@@ -12,8 +12,8 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
 
   alias Cadence.Control.Contacts
 
-  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.MissionProviders
+  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Management.{ProviderAudit, Providers}
   alias Cadence.Platform.Attention
   alias Cadence.Reads.ProviderArchiveAttention
@@ -282,7 +282,7 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
     ends_at = DateTime.add(starts_at, 600)
 
     attrs =
-      Map.merge(ProviderScheduling.route_evidence(route), %{
+      Map.merge(Scheduling.route_evidence(route), %{
         "opportunity_ref" => id,
         "cadence_spacecraft_id" => route.spacecraft_id,
         "ground_station_ref" => "station-alpha",

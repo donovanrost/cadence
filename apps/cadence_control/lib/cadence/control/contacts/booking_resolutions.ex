@@ -1,84 +1,36 @@
 defmodule Cadence.Control.Contacts.BookingResolutions do
   @moduledoc """
-  Operator resolution of unconfirmed bookings (DECISIONS #53) and the conflicts it can leave
-  for acknowledgment (#54). Reads and acknowledgment are in `BookingResolutions.Attention`.
-
-  `resolve/6` takes a booking whose provider hasn't answered past the confirmation window
-  (#52). It always re-reads the provider first; a decisive answer settles the item and no
-  operator claim is recorded beyond the audit row. Otherwise:
-
-  - **Mark booked** (provider reference + note): the reservation stays at the provider's state
-    but carries the operator's attestation, so its scheduled contact materializes with evidence
-    `operator_attested`, and no `:command_window` until the provider itself confirms uplink.
-    The item becomes `reserved`.
-  - **Mark not booked** (note): Cadence sends the provider cancel first, then fails the item
-    with `operator_not_booked`, which feeds repair like `booking_lost`.
+  The ledger of operators' resolutions of unconfirmed bookings (DECISIONS #53) and the conflicts a
+  later provider answer can raise against one (#54). Contact planning decides the resolution
+  (`Cadence.Control.ContactPlanning.UnconfirmedBookings`) and records it here with `record/3`;
+  this module keeps what follows from the provider's side.
 
   Later provider answers are checked by `provider_answered/1` (from `ProviderReservations`):
-  an answer that contradicts the attestation, a late confirmation of a pass marked not booked,
-  or a failed cancel raises a conflict on the resolution row; nothing is re-booked silently.
+  an answer that contradicts an attestation, a late confirmation of a pass marked not booked,
+  or a failed cancel raises a conflict on the resolution row; nothing is re-booked silently. An
+  open conflict is acknowledged or resolved by hand with `acknowledge_conflict/3` and
+  `resolve_conflict/4`.
   """
 
   import Ecto.Query
   require Logger
 
-  alias Cadence.Control.ContactPlanning.ContactPlanExecutions
+  alias Cadence.Boundary.Ids
   alias Cadence.Control.Contacts.BookingResolutions.Row
-  alias Cadence.Management.ContactPlanning, as: ManagementPlanning
+  alias Cadence.Control.Contacts.Contracts.{BookingResolution, ProviderReservation}
+  alias Cadence.Control.Contacts.{LateUplink, ProviderReservations}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
-
-  alias Cadence.Control.Contacts.Contracts.ProviderReservation
-
-  alias Cadence.Control.Contacts.{
-    LateUplink,
-    ProviderBooking,
-    ProviderReservationReconciler,
-    ProviderReservations
-  }
-
-  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 
   @marker "operator_resolution"
-  @decisive ~w(confirmed active completed rejected failed canceled)a
   @materialized ~w(confirmed active completed)a
   @dead ~w(rejected failed canceled)a
   @live_conflicts ~w(open acknowledged)
 
   @doc "The reservation metadata key that marks an operator resolution."
   def marker, do: @marker
-
-  @doc """
-  Resolves one unconfirmed booking. `attrs`: `"note"` (required) and, for `:booked`,
-  `"provider_reference"`. Options: `:now`, `:confirmation_window_ms`, `:reconcile` (fresh
-  provider read), `:cancel` (provider cancel).
-  """
-  @spec resolve(Scope.t(), binary(), binary(), :booked | :not_booked, map(), keyword()) ::
-          {:ok, map()} | {:error, term()}
-  def resolve(%Scope{} = scope, mission_id, item_id, action, attrs, opts \\ [])
-      when action in [:booked, :not_booked] do
-    org = scope.organization_id
-
-    with {:ok, actor} <- authorize(scope),
-         {:ok, input} <- input(action, attrs),
-         {:ok, item} <- ContactPlanExecutions.fetch_item(org, mission_id, item_id),
-         :ok <- unconfirmed(item, opts),
-         {:ok, reservation} <-
-           ProviderReservations.fetch(org, mission_id, item.provider_reservation_id) do
-      {answer, reservation} = fresh_read(reservation, opts)
-      row = row_attrs(item, reservation, action, input, actor, answer)
-
-      result =
-        if reservation.lifecycle_state in @decisive,
-          do: settle_from_provider(item, reservation, row, opts),
-          else: apply_action(action, item, reservation, row, opts)
-
-      if match?({:ok, _}, result), do: changed(org, mission_id)
-      result
-    end
-  end
 
   ## Provider answers after a resolution
 
@@ -123,253 +75,17 @@ defmodule Cadence.Control.Contacts.BookingResolutions do
       :ok
   end
 
-  ## Resolve steps
+  ## The ledger, for the plan side
 
-  defp authorize(%Scope{user: %{user_id: id, display_name: name}} = scope) do
-    with :ok <-
-           Policy.authorize(scope, :approve_contact_plans, %{
-             organization_id: scope.organization_id
-           }) do
-      {:ok, %{"kind" => "user", "id" => id, "name" => name}}
-    end
-  end
-
-  defp authorize(_scope), do: {:error, :forbidden}
-
-  defp input(action, attrs) when is_map(attrs) do
-    note = text(attrs["note"])
-    reference = text(attrs["provider_reference"])
-
-    cond do
-      is_nil(note) ->
-        {:error, {:invalid, %{note: "is required"}}}
-
-      action == :booked and is_nil(reference) ->
-        {:error, {:invalid, %{provider_reference: "is required"}}}
-
-      true ->
-        {:ok, %{note: note, provider_reference: if(action == :booked, do: reference)}}
-    end
-  end
-
-  defp input(_action, _attrs), do: {:error, {:invalid, %{note: "is required"}}}
-
-  defp text(value) when is_binary(value) do
-    case String.trim(value) do
-      "" -> nil
-      trimmed -> String.slice(trimmed, 0, 2_000)
-    end
-  end
-
-  defp text(_value), do: nil
-
-  defp unconfirmed(item, opts) do
-    cond do
-      ManagementPlanning.confirmation_overdue?(item, opts) -> :ok
-      resolved = for_item(item) -> {:error, {:booking_already_resolved, resolved.actor_document}}
-      true -> {:error, :booking_not_unconfirmed}
-    end
-  end
-
-  defp for_item(item),
-    do: Repo.get_by(Row, contact_plan_execution_item_id: item.contact_plan_execution_item_id)
-
-  defp fresh_read(reservation, opts) do
-    reconcile =
-      Keyword.get(opts, :reconcile, &ProviderReservationReconciler.reconcile_reservation/1)
-
-    read_at = DateTime.to_iso8601(DateTime.utc_now())
-
-    case reconcile.(reservation) do
-      {:ok, %ProviderReservation{} = updated} ->
-        {%{"status" => Atom.to_string(updated.lifecycle_state), "read_at" => read_at}, updated}
-
-      error ->
-        {%{"error" => inspect(error_reason(error)), "read_at" => read_at}, refetch(reservation)}
-    end
-  end
-
-  defp error_reason({:error, _reservation, reason}), do: reason
-  defp error_reason({:error, reason}), do: reason
-  defp error_reason(other), do: other
-
-  defp refetch(reservation) do
-    case ProviderReservations.fetch(
-           reservation.organization_id,
-           reservation.mission_id,
-           reservation.provider_reservation_id
-         ) do
-      {:ok, current} -> current
-      _missing -> reservation
-    end
-  end
-
-  # The provider answered on the re-read: settle the item from that answer, record the audit
-  # row, and claim nothing.
-  defp settle_from_provider(item, reservation, row, opts) do
-    Repo.transaction(fn ->
-      {:ok, current} =
-        ContactPlanExecutions.fetch_item(
-          item.organization_id,
-          item.mission_id,
-          item.contact_plan_execution_item_id
-        )
-
-      with {:ok, settled} <- settle_item(current, reservation, opts),
-           {:ok, _plan, _items} <- project(settled, opts),
-           {:ok, inserted} <- insert(Map.put(row, :outcome, "provider_answered")) do
-        %{outcome: :provider_answered, item: settled, resolution: inserted}
-      else
-        {:error, reason} -> Repo.rollback(reason)
-      end
-    end)
-  end
-
-  defp settle_item(
-         %{lifecycle_state: :uncertain} = item,
-         %{lifecycle_state: :canceled} = r,
-         opts
-       ),
-       do:
-         ContactPlanExecutions.finish_item(
-           item,
-           :failed,
-           r.provider_reservation_id,
-           %{"code" => "provider_canceled"},
-           opts
-         )
-
-  defp settle_item(%{lifecycle_state: :uncertain} = item, reservation, opts),
-    do: ContactPlanExecutions.finish_with_reservation(item, reservation, opts)
-
-  defp settle_item(item, _reservation, _opts), do: {:ok, item}
-
-  defp apply_action(:booked, item, reservation, row, opts) do
-    Repo.transaction(fn ->
-      with {:ok, inserted} <- insert(Map.put(row, :outcome, "attested")),
-           {:ok, _} <- ProviderReservations.attest_booking(reservation, marker_document(inserted)),
-           {:ok, reserved} <-
-             ContactPlanExecutions.finish_item(
-               item,
-               :reserved,
-               reservation.provider_reservation_id,
-               %{
-                 "evidence" => "operator_attested",
-                 "resolution_id" => inserted.booking_resolution_id,
-                 "resolved_by" => Map.take(inserted.actor_document || %{}, ["kind", "id"]),
-                 "resolved_at" => DateTime.to_iso8601(inserted.inserted_at)
-               },
-               opts
-             ),
-           {:ok, _plan, _items} <- project(reserved, opts) do
-        %{outcome: :attested, item: reserved, resolution: inserted}
-      else
-        {:error, reason} -> Repo.rollback(reason)
-      end
-    end)
-  end
-
-  defp apply_action(:not_booked, item, reservation, row, opts) do
-    with {:ok, inserted} <- Repo.transaction(fn -> record_not_booked(reservation, row) end) do
-      cancel = Keyword.get(opts, :cancel, &ProviderBooking.cancel/3)
-
-      canceled =
-        cancel.(item.organization_id, item.mission_id, reservation.provider_reservation_id)
-
-      finish_not_booked(item, inserted, canceled, opts)
-    end
-  end
-
-  # The decision and the reservation marker are written before the provider cancel, so a
-  # confirmation that races it is already caught as a conflict.
-  defp record_not_booked(reservation, row) do
-    with {:ok, inserted} <- insert(Map.put(row, :outcome, "not_booked")),
-         {:ok, _} <-
-           ProviderReservations.put_operator_resolution(reservation, marker_document(inserted)) do
-      inserted
-    else
-      {:error, reason} -> Repo.rollback(reason)
-    end
-  end
-
-  defp finish_not_booked(item, inserted, canceled, opts) do
-    error = %{
-      "code" => "operator_not_booked",
-      "resolution_id" => inserted.booking_resolution_id,
-      # ux U29 "by <name> at <time>".
-      "resolved_by" => Map.take(inserted.actor_document || %{}, ["kind", "id"]),
-      "resolved_at" => DateTime.to_iso8601(inserted.inserted_at)
-    }
-
-    Repo.transaction(fn ->
-      with {:ok, current} <-
-             ContactPlanExecutions.fetch_item(
-               item.organization_id,
-               item.mission_id,
-               item.contact_plan_execution_item_id
-             ),
-           {:ok, failed} <-
-             ContactPlanExecutions.finish_item(
-               current,
-               :failed,
-               item.provider_reservation_id,
-               error,
-               opts
-             ),
-           {:ok, _plan, _items} <- project(failed, opts) do
-        row = Repo.get!(Row, inserted.booking_resolution_id)
-        row = cancel_conflict(row, canceled)
-        %{outcome: :not_booked, item: failed, resolution: row}
-      else
-        {:error, reason} -> Repo.rollback(reason)
-      end
-    end)
-  end
-
-  defp cancel_conflict(row, {:ok, _booking}), do: row
-
-  defp cancel_conflict(row, error) do
-    {:ok, row} =
-      row
-      |> Row.conflict_changeset(
-        "cancel_failed",
-        %{"provider_message" => inspect(error_reason(error))},
-        DateTime.utc_now()
-      )
-      |> Repo.update()
-
-    row
-  end
-
-  defp project(item, opts),
-    do:
-      ContactPlanExecutions.project_plan(
-        item.organization_id,
-        item.mission_id,
-        item.contact_plan_id,
-        item.contact_plan_version,
-        opts
-      )
-
-  defp insert(attrs) do
-    attrs
-    |> Map.put(:booking_resolution_id, Ids.new("booking_resolution"))
-    |> Row.changeset()
-    |> Repo.insert()
-    |> case do
-      {:ok, row} ->
-        {:ok, row}
-
-      {:error, %Ecto.Changeset{errors: [contact_plan_execution_item_id: _]}} ->
-        {:error, {:booking_already_resolved, nil}}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
-  defp row_attrs(item, reservation, action, input, actor, answer) do
-    %{
+  @doc """
+  Records an operator's resolution of the unconfirmed booking behind plan execution item `item`
+  (a map with the item's ids). `attrs`: `:action` (`:booked | :not_booked`), `:outcome`, `:note`,
+  `:provider_reference`, `:actor`, `:provider_answer`. An item is resolved once.
+  """
+  @spec record(map(), ProviderReservation.t(), map()) ::
+          {:ok, BookingResolution.t()} | {:error, term()}
+  def record(item, %ProviderReservation{} = reservation, attrs) do
+    row_attrs = %{
       organization_id: item.organization_id,
       mission_id: item.mission_id,
       contact_plan_id: item.contact_plan_id,
@@ -383,16 +99,86 @@ defmodule Cadence.Control.Contacts.BookingResolutions do
       provider_id: reservation.provider_id,
       starts_at: reservation.starts_at,
       ends_at: reservation.ends_at,
-      action: Atom.to_string(action),
-      provider_reference: input.provider_reference,
-      note: input.note,
-      actor_document: actor,
-      provider_answer_document: answer
+      action: Atom.to_string(attrs.action),
+      outcome: attrs.outcome,
+      provider_reference: attrs.provider_reference,
+      note: attrs.note,
+      actor_document: attrs.actor,
+      provider_answer_document: attrs.provider_answer
+    }
+
+    row_attrs
+    |> Map.put(:booking_resolution_id, Ids.new("booking_resolution"))
+    |> Row.changeset()
+    |> Repo.insert()
+    |> case do
+      {:ok, row} ->
+        {:ok, to_contract(row)}
+
+      {:error, %Ecto.Changeset{errors: [contact_plan_execution_item_id: _]}} ->
+        {:error, {:booking_already_resolved, nil}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc "The resolution recorded for a plan execution item, if any."
+  @spec for_item(binary()) :: BookingResolution.t() | nil
+  def for_item(item_id) do
+    case Repo.get_by(Row, contact_plan_execution_item_id: item_id) do
+      nil -> nil
+      row -> to_contract(row)
+    end
+  end
+
+  @doc """
+  Records what the provider cancel answered after 'Mark not booked': a failed cancel raises the
+  `cancel_failed` conflict on the resolution. Returns the resolution as it now stands.
+  """
+  @spec record_cancel_result(binary(), {:ok, term()} | {:error, term()} | term()) ::
+          BookingResolution.t()
+  def record_cancel_result(resolution_id, canceled) do
+    row = Repo.get!(Row, resolution_id)
+
+    case canceled do
+      {:ok, _booking} ->
+        to_contract(row)
+
+      error ->
+        {:ok, row} =
+          row
+          |> Row.conflict_changeset(
+            "cancel_failed",
+            %{"provider_message" => inspect(error_reason(error))},
+            DateTime.utc_now()
+          )
+          |> Repo.update()
+
+        to_contract(row)
+    end
+  end
+
+  defp error_reason({:error, _reservation, reason}), do: reason
+  defp error_reason({:error, reason}), do: reason
+  defp error_reason(other), do: other
+
+  defp to_contract(%Row{} = row) do
+    %BookingResolution{
+      booking_resolution_id: row.booking_resolution_id,
+      action: row.action,
+      outcome: row.outcome,
+      provider_answer_document: row.provider_answer_document,
+      provider_reference: row.provider_reference,
+      note: row.note,
+      actor_document: row.actor_document,
+      conflict: row.conflict,
+      conflict_state: row.conflict_state,
+      inserted_at: row.inserted_at
     }
   end
 
-  @doc false
-  def station_ref(%ProviderReservation{} = reservation) do
+  defp station_ref(%ProviderReservation{} = reservation) do
     Enum.find_value(
       [
         reservation.provider_confirmed_snapshot_document,
@@ -401,16 +187,6 @@ defmodule Cadence.Control.Contacts.BookingResolutions do
       ],
       &(is_map(&1) && &1["ground_station_ref"])
     )
-  end
-
-  defp marker_document(%Row{} = row) do
-    %{
-      "resolution_id" => row.booking_resolution_id,
-      "action" => row.action,
-      "provider_reference" => row.provider_reference,
-      "actor" => row.actor_document,
-      "at" => DateTime.to_iso8601(row.inserted_at)
-    }
   end
 
   ## Reacting to provider answers

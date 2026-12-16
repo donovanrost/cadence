@@ -153,7 +153,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
 
   @doc """
   The resolved item of a lost settlement an operator marked as seen (control wrote it, from
-  `Contacts.acknowledge_lost_settlement/3`).
+  `AttentionActions.acknowledge_lost_settlement/3`).
   """
   @spec resolved_item(RealizedContact.t(), map(), DateTime.t()) :: map()
   def resolved_item(%RealizedContact{} = updated, actor, %DateTime{} = at) do
@@ -174,7 +174,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
 
   @doc """
   The open item of a contact, with its booking: what a settlement retry answers with
-  (`Contacts.retry_contact_settlement/3`, and the item a refused retry hands back).
+  (`AttentionActions.retry_settlement/3`, and the item a refused retry hands back).
   """
   @spec open_item(binary(), binary(), RealizedContact.t()) :: map()
   def open_item(org, mission, %RealizedContact{} = contact),

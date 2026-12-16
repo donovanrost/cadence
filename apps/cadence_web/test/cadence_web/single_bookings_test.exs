@@ -3,8 +3,8 @@ defmodule CadenceWeb.SingleBookingsTest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.ContactScheduleFixtures, as: Fixtures
+  alias Cadence.Control.Contacts.OpportunityCapability
   alias Cadence.Control.Contacts.{ProviderReservations, SingleBookings}
-  alias Cadence.Management.ContactPlanning
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
@@ -145,12 +145,12 @@ defmodule CadenceWeb.SingleBookingsTest do
       })
 
     # The same genuine offer, issued 1,000 s ago (the limit is 900).
-    {:ok, payload} = ContactPlanning.verify_opportunity(token)
+    {:ok, payload} = OpportunityCapability.verify(token)
 
     stale =
       payload
       |> Map.delete("issued_at")
-      |> ContactPlanning.sign_opportunity(issued_at: System.system_time(:second) - 1_000)
+      |> OpportunityCapability.sign(issued_at: System.system_time(:second) - 1_000)
 
     assert {:error, :opportunity_expired} =
              SingleBookings.reserve(c.booker, c.mission_id, %{"token" => stale})

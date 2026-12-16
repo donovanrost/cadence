@@ -32,4 +32,4 @@ config :cadence_management,
   composition_pins: Cadence.Management.MissionModels.CompositionPin
 
 # No prod.exs: production values are runtime config (the web project's runtime.exs).
-if config_env() in [:dev, :test], do: import_config("#{config_env()}.exs")
+if config_env() == :test, do: import_config("test.exs")

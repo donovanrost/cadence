@@ -15,10 +15,10 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.Control.ContactPlanning.BookingOutcomes
   alias Cadence.Management.Comms.Contracts.Transport
 
   alias Cadence.Control.Contacts.{
+    BookingOutcomes,
     BookingResolutions,
     ContactStore,
     ProviderReservationChanges,
@@ -463,6 +463,16 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
     |> order_by([row], desc: row.starts_at, desc: row.provider_reservation_id)
     |> Repo.all()
     |> Enum.map(&ProviderReservationRow.to_domain/1)
+  end
+
+  @doc "Reservations of one mission by id in bounded batches: `%{provider_reservation_id => reservation}`."
+  @spec fetch_many(binary(), binary(), [binary()]) :: %{binary() => ProviderReservation.t()}
+  def fetch_many(organization_id, mission_id, ids)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(ids) do
+    ProviderReservationRow
+    |> where([row], row.organization_id == ^organization_id and row.mission_id == ^mission_id)
+    |> BulkLookup.by_id(:provider_reservation_id, ids)
+    |> Map.new(&{&1.provider_reservation_id, ProviderReservationRow.to_domain(&1)})
   end
 
   @doc "Provider and timing for a set of reservations on one mission, in bounded batches."
@@ -1306,7 +1316,7 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
            reservation.mission_id,
            reservation.provider_reservation_id
          ) do
-      {:ok, _result} -> BookingOutcomes.booking_settled(reservation)
+      {:ok, _result} -> BookingOutcomes.settled(reservation)
       {:error, reason} -> {:error, reason}
     end
   end
@@ -1367,11 +1377,11 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
     # A booking the provider rejects once its contact exists is lost like a canceled one (#53).
     if lost?(reservation) do
       with :ok <- cancel_scheduled_contact(reservation, :rejected),
-           :ok <- BookingOutcomes.booking_lost(reservation) do
-        BookingOutcomes.booking_settled(reservation)
+           :ok <- BookingOutcomes.lost(reservation) do
+        BookingOutcomes.settled(reservation)
       end
     else
-      BookingOutcomes.booking_settled(reservation)
+      BookingOutcomes.settled(reservation)
     end
   end
 
@@ -1379,8 +1389,8 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
 
   defp release_contact(reservation, state) do
     with :ok <- cancel_scheduled_contact(reservation, state),
-         :ok <- BookingOutcomes.booking_lost(reservation) do
-      BookingOutcomes.booking_settled(reservation)
+         :ok <- BookingOutcomes.lost(reservation) do
+      BookingOutcomes.settled(reservation)
     end
   end
 

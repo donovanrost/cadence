@@ -184,8 +184,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
                plan_version.version
              )
 
-    assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
-    assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
+    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
+    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved_plan, _version} =
              ContactPlans.fetch(organization_id, mission_id, plan.contact_plan_id)
@@ -887,7 +887,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
       # Released in an after: a failed assert can't leave the holder blocked with its session open.
       try do
         assert {:error, :fleet_planning_run_busy} =
-                 ControlContacts.execute_approved_plan(
+                 ContactPlanning.execute_approved_plan(
                    context.member_scope,
                    context.mission_id,
                    context.plan.contact_plan_id,

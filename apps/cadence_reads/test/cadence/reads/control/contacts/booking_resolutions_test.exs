@@ -2,6 +2,7 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Control.Contacts
   alias Cadence.Management.ContactPlanning.ContactPlans
@@ -42,7 +43,7 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
 
   defp resolve(c, item, action, attrs, opts \\ silent()),
     do:
-      BookingResolutions.resolve(
+      ContactPlanning.resolve_booking(
         c.admin_scope,
         c.mission_id,
         item.contact_plan_execution_item_id,
@@ -194,7 +195,7 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
     attrs = %{"note" => "n", "provider_reference" => "r"}
 
     assert {:error, _forbidden} =
-             BookingResolutions.resolve(
+             ContactPlanning.resolve_booking(
                c.member_scope,
                c.mission_id,
                c.first.contact_plan_execution_item_id,
@@ -336,12 +337,12 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
   end
 
   defp acknowledge_conflict(scope, mission, id) do
-    with {:ok, row} <- Contacts.acknowledge_booking_conflict(scope, mission, id),
+    with {:ok, row} <- BookingResolutions.acknowledge_conflict(scope, mission, id),
          do: {:ok, Attention.item(row)}
   end
 
   defp resolve_conflict(scope, mission, id, action) do
-    with {:ok, row} <- Contacts.resolve_booking_conflict(scope, mission, id, action),
+    with {:ok, row} <- BookingResolutions.resolve_conflict(scope, mission, id, action),
          do: {:ok, Attention.item(row)}
   end
 end

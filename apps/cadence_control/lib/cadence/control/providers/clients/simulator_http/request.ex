@@ -1,11 +1,11 @@
-defmodule Cadence.Control.Contacts.ProviderClients.SimulatorHTTP.Request do
+defmodule Cadence.Control.Providers.Clients.SimulatorHTTP.Request do
   @moduledoc """
-  How `Cadence.Control.Contacts.ProviderClients.SimulatorHTTP` talks HTTP to a Provider Contract v1
+  How `Cadence.Control.Providers.Clients.SimulatorHTTP` talks HTTP to a Provider Contract v1
   provider: the context's base URL and environment, the resolved credential, every request
   through the outbound guard, and the response normalized to data or a `ProviderError`.
   """
 
-  alias Cadence.Control.Contacts.ProviderClients.OutboundGuard
+  alias Cadence.Control.Providers.Clients.OutboundGuard
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Control.Providers.ProviderContext
   alias Cadence.Platform.RedactedJson

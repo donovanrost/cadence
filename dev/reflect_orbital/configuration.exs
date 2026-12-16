@@ -1,6 +1,6 @@
 defmodule Cadence.Dev.ReflectOrbital.Configuration do
   @moduledoc "Imports and assigns the demo command and telemetry database to the Earendil fleet."
-  alias Cadence.Control.Contacts.ProviderScheduling
+  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Actor
@@ -26,7 +26,7 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
     |> Enum.with_index(1)
     |> Enum.each(fn {craft, index} ->
       {:ok, %{routes: routes, findings: []}} =
-        ProviderScheduling.list_ready_downlink_routes(
+        Scheduling.list_ready_downlink_routes(
           F.organization_id(),
           F.mission_id(),
           craft.spacecraft_id

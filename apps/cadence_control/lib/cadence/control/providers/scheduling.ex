@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ProviderScheduling do
+defmodule Cadence.Control.Providers.Scheduling do
   @moduledoc """
   Resolves durable mission routing into provider opportunity-search routes.
 
@@ -10,7 +10,8 @@ defmodule Cadence.Control.Contacts.ProviderScheduling do
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
 
-  alias Cadence.Control.Contacts.{ProviderClients.Registry, ProviderScheduling.RoutePins}
+  alias Cadence.Control.Providers.Clients.Registry
+  alias Cadence.Control.Providers.Scheduling.RoutePins
   alias Cadence.Management.Comms
   alias Cadence.Management.Contacts.Contracts.LinkAssignment
 

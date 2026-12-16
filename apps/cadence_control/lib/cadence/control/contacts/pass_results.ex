@@ -17,8 +17,8 @@ defmodule Cadence.Control.Contacts.PassResults do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Control.Contacts.PassResults.{Outcome, Row}
-  alias Cadence.Control.Contacts.ProviderClients.Registry
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Management.GroundStations
   alias Cadence.Management.PassReviewSettings

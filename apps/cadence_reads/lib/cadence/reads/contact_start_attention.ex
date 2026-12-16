@@ -123,7 +123,7 @@ defmodule Cadence.Reads.ContactStartAttention do
 
   @doc """
   The resolved item of a missed pass an operator marked as seen (control wrote it, from
-  `Contacts.acknowledge_missed_contact_start/3`). Realized or, with no run, scheduled.
+  `AttentionActions.acknowledge_missed_start/3`). Realized or, with no run, scheduled.
   """
   @spec resolved_item(
           RealizedContact.t() | ScheduledContact.t(),

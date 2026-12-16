@@ -18,6 +18,11 @@ defmodule Cadence.Integration.RootCompositionTest do
     end
   end
 
+  test "the composition registers Contact planning to hear Contacts' booking outcomes" do
+    assert [Cadence.Control.ContactPlanning.BookingOutcomeListener] ==
+             Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
+  end
+
   test "the root builds one composition per layer and passes the lower layers' values up" do
     composition = composition(:alpha)
 

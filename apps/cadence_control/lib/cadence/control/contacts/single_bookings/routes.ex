@@ -11,8 +11,9 @@ defmodule Cadence.Control.Contacts.SingleBookings.Routes do
   one, `false` when it has none via that provider at all, `nil` when it depends on the station.
   """
 
-  alias Cadence.Control.Contacts.{ProviderScheduling, UplinkLegs}
   alias Cadence.Control.Contacts.SingleBookings.Search
+  alias Cadence.Control.Contacts.UplinkLegs
+  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
@@ -28,7 +29,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Routes do
            Policy.authorize(scope, :operate_mission, %{organization_id: org, mission_id: mission}),
          {:ok, sc} <- spacecraft(org, mission, spacecraft_id),
          {:ok, %{routes: routes, findings: findings}} <-
-           ProviderScheduling.list_ready_downlink_routes(org, mission, sc.spacecraft_id) do
+           Scheduling.list_ready_downlink_routes(org, mission, sc.spacecraft_id) do
       stations = GroundStations.station_ref_index(org, mission)
       pins = pins(org, mission, sc.spacecraft_id)
       uplink = UplinkLegs.uplink_stations(org, mission, sc.spacecraft_id)
