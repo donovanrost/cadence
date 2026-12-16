@@ -36,7 +36,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 12 | MS1 milestone | BS, S1–S7b, S4b | merged |
 | 13 | X0 ◆ extraction design (+ X0i: map targets, checker transition) | MS1 | merged |
 | 14 | X1 tooling, test infrastructure, Platform homecoming | X0 | merged |
-| 15 | W1 Control wiring split per area (in place) | X1 | running |
+| 15 | W1 Control wiring split per area (in place) | X1 | merged |
 | 16 | D1 ◆ `packages/cadence_contributions` | X1 | running |
 | 17 | T1 telemetry freshness, ProtocolAnomalies names | X1 | merged |
 | 18 | F1a ◆ Models independent of Fleet | W1, D1, T1 | todo |
