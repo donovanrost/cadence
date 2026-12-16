@@ -589,3 +589,10 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-E1-6: tests that need Data (telemetry, commanding) stay in `cadence_data` under `test/cadence/data/mission_runtime/`
 - `check_test_homes` found 22 moved files (and 5 support modules) that need Data: engine tests on the sinks, the COP-1 gateway, the persistence policy, the file archives with telemetry fixtures, and the support (`RuntimeCase`, `RuntimeTestSupport`, `ConfigCase`, `ProcessDataCase`, `ReplayDiff`). They keep their `MissionRuntime` module names and sit in `apps/cadence_data/test/cadence/data/mission_runtime/<path>` so E9 and E10 can move them. Three files pinned with `planes:home` (a test that only reads plug-in config the app's test config registers: `definition_registry_test`, `mission_model_semantic_runtime_test`; `binding_set_storage_test` in Control needs Management, which has no mission runtime dependency).
+
+## DEC-ORCH-21: E1 review
+- DEC-E1-1..6 are accepted.
+- DEC-E1-3 loosens the checker for the transition. AZ must tighten it: plug-in pattern only for
+  runtime internals, and own tables plus the directory views for the read role.
+- DEC-E1-2: views read directly where the Mix direction forbids calling Fleet. This is sanctioned
+  (ADR-026 §4).

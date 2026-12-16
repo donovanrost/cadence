@@ -45,8 +45,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 21 | F1b ◆ Fleet outbound fixes | F1a | merged |
 | 22 | C1 ◆ Control.Contacts four-way split in place (C1a: Control) | G1b | merged |
 | 22b | C1b pass contributions: Reads and web | C1 | merged |
-| 23 | E1 ■ Mission runtime app | F1b, C1b, G1a | running |
-| 24 | E2 ■ Attention app | E1 | todo |
+| 23 | E1 ■ Mission runtime app | F1b, C1b, G1a | merged |
+| 24 | E2 ■ Attention app | E1 | running |
 | 25 | E3 ■ Models app | E2 | todo |
 | 26 | E4a ■ Fleet app (Management.*) | E3 | todo |
 | 27 | E4b ■ Fleet app (Control.*, Reads.*) | E4a | todo |
@@ -470,6 +470,9 @@ As ADR-025's DB node, using `scripts/db/`:
 - Extend the surface rule across areas: another area may reference only a feature's top module and
   `Contracts`.
 - Report same-area sibling-internal references as an informational count; not blocking.
+- Tighten DEC-E1-3's transition exemptions:
+  - the runtime-role exemption to the plug-in pattern only (`Cadence.<Area>.<Feature>.Runtime.*`);
+  - read-role "any table" to the area's own tables plus the directory views.
 - Update the runtime plug-in exemption to `Cadence.<Area>.Runtime.*` (DEC-ORCH-3).
 
 ### 40 WB Web by area · M · deps: E12
