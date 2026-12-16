@@ -29,11 +29,11 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 06 | S4 ◆ attention (S4a: contract, sources, actors) | AM1 | merged |
 | 06b | S4b attention queue kinds + ActionQueue + console `actions` | S4 | merged |
 | 07 | S5a observable kinds + OperationalState | AM1 | merged |
-| 08 | S5b audit and event-log projections | S5a | running |
+| 08 | S5b audit and event-log projections | S5a | merged |
 | 09 | S6 fleet directory | AM1 | merged |
 | 10 | S7a Platform flight features home | S1 | merged |
 | 11 | S7b settings sections + Applications split | S1c, S7a | merged |
-| 12 | MS1 milestone | BS, S1–S7b, S4b | todo |
+| 12 | MS1 milestone | BS, S1–S7b, S4b | running |
 | 13 | X0 ◆ extraction design + checker transition | MS1 | todo |
 | 14 | E1 ■ Mission runtime app | X0 | todo |
 | 15 | E2 ■ Attention app | E1 | todo |
