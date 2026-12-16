@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.MissionModelApprovals.RevisionRows do
+defmodule Cadence.Models.ApprovalRows do
   @moduledoc """
   What the console's model approval screen reads (U65, DECISIONS #92 a): revisions by status
   with their decisions, the latest comparison report per revision, and whether a revision's

@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.SpacecraftViews.ConfigurationCatalogs do
+defmodule Cadence.Models.CatalogChoices do
   @moduledoc "Bounded catalog choices for spacecraft setup; list reads do not hydrate model documents."
 
   import Ecto.Query

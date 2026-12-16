@@ -14,7 +14,7 @@ defmodule Cadence.Commanding.SpacecraftUplink do
   alias Cadence.Commanding.{CommandGroupViews, Commands, PassUplink}
   alias Cadence.Commanding.Queue
   alias Cadence.Commanding.UplinkBlockedAttention, as: UplinkBlocked
-  alias Cadence.Commanding.UplinkPasses
+  alias Cadence.Contacts.UplinkPasses
   alias Cadence.Contacts.UplinkReadiness
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft

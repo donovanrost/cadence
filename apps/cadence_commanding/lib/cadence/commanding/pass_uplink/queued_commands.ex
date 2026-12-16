@@ -7,7 +7,7 @@ defmodule Cadence.Commanding.PassUplink.QueuedCommands do
 
   alias Cadence.Commanding.GroupPasses
   alias Cadence.Commanding.Queue
-  alias Cadence.Commanding.UplinkPasses
+  alias Cadence.Contacts.UplinkPasses
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
 

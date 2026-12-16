@@ -1,0 +1,7 @@
+# DB: statements that read another area's tables move to the area that owns them
+# (ADR-026 section 7, the cross-schema read rule).
+# Fleet's model approval and setup-catalog queries read only Models' tables.
+Cadence.Fleet.MissionModelApprovals.RevisionRows -> Cadence.Models.ApprovalRows @ cadence_models
+Cadence.Fleet.SpacecraftViews.ConfigurationCatalogs -> Cadence.Models.CatalogChoices @ cadence_models
+# Commanding's upcoming-passes query reads only Contacts' tables.
+Cadence.Commanding.UplinkPasses -> Cadence.Contacts.UplinkPasses @ cadence_contacts
