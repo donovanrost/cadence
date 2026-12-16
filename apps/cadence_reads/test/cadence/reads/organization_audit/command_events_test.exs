@@ -12,8 +12,11 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEventsTest do
   alias Cadence.Control.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow}
   alias Cadence.Reads.OrganizationAudit.CommandEvents
 
-  defp actions(org, mission, opts \\ %{}),
-    do: org |> CommandEvents.list(mission, opts) |> Enum.sort_by(& &1.at, DateTime)
+  defp actions(org, mission, since \\ nil),
+    do:
+      org
+      |> CommandEvents.entries_since({:mission, mission}, since)
+      |> Enum.sort_by(& &1.at, DateTime)
 
   test "a group reads as its decisions: submitted, GO excluding, aborted; no member rows" do
     c = setup!(3)
@@ -151,6 +154,6 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEventsTest do
              Enum.find(events, &String.starts_with?(&1.action, "Canceled")).actor
 
     # The window is applied in SQL: nothing before `from`.
-    assert actions(org, mission, %{from: DateTime.add(now, 3_600)}) == []
+    assert actions(org, mission, DateTime.add(now, 3_600)) == []
   end
 end

@@ -7,6 +7,8 @@ defmodule Cadence.Reads.OrganizationAudit.ProviderAccountEvents do
   events stay out of it.
   """
 
+  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+
   alias Cadence.Management.{ProviderAccounts, ProviderAudit}
 
   @actions ~w(
@@ -14,13 +16,16 @@ defmodule Cadence.Reads.OrganizationAudit.ProviderAccountEvents do
     provider_account.retired provider_credential.created provider_credential.rotated
     provider_credential.revoked provider_account_grant.granted provider_account_grant.revoked
   )
-  @limit 500
+  @all 2_000_000_000
 
-  @spec list(binary()) :: [map()]
-  def list(organization_id) do
+  @impl true
+  def entries_since(organization_id, :organization, _since), do: list(organization_id)
+  def entries_since(_organization_id, {:mission, _mission_id}, _since), do: []
+
+  defp list(organization_id) do
     entries =
       organization_id
-      |> ProviderAudit.list_entries(actions: @actions, limit: @limit)
+      |> ProviderAudit.list_entries(actions: @actions, limit: @all)
       |> Enum.filter(&(&1.outcome in ["succeeded", :succeeded]))
 
     names = names(organization_id, entries)

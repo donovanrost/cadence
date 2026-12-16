@@ -13,6 +13,8 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   Bounded by the page's `from`/`to` in SQL and capped (`Commanding.Groups.AuditRecords`).
   """
 
+  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+
   alias Cadence.Control.Commanding
   alias Cadence.Control.Contacts
   alias Cadence.Management.GroundStations
@@ -24,10 +26,13 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
 
   @kind "commanding"
 
-  @spec list(binary(), binary(), map()) :: [map()]
-  def list(org, mission, opts) do
+  @impl true
+  def entries_since(org, {:mission, mission}, since), do: list(org, mission, %{from: since})
+  def entries_since(_org, :organization, _since), do: []
+
+  defp list(org, mission, opts) do
     records =
-      AuditRecords.records(org, mission, %{from: opts[:from], to: opts[:to]})
+      AuditRecords.records(org, mission, %{from: opts[:from], to: nil})
 
     names = if names?(records), do: spacecraft_names(org, mission), else: %{}
     ctx = %{org: org, mission: mission, names: &Map.get(names, &1)}

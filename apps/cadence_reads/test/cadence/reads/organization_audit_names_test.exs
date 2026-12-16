@@ -66,7 +66,10 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
             not String.ends_with?(file, "platform/accounts.ex"),
             do: Path.relative_to(file, lib())
 
-      assert callers == ["cadence/reads/organization_audit.ex"]
+      assert callers == [
+               "cadence/reads/organization_audit.ex",
+               "cadence/reads/organization_audit/access_events.ex"
+             ]
     end
   end
 

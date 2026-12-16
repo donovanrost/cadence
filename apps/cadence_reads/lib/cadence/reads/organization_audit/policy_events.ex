@@ -6,14 +6,21 @@ defmodule Cadence.Reads.OrganizationAudit.PolicyEvents do
   "planning_policy", id, label: "Planning policy"}`; actors are users (names filled later).
   """
 
+  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+
   import Ecto.Query
 
   alias Cadence.Management.PlanningPolicies
   alias Cadence.Management.PlanningPolicies.Store.FleetPlanningPolicyVersionRow
   alias Cadence.Platform.Repo
 
-  @spec list(binary(), binary()) :: [map()]
-  def list(organization_id, mission_id) do
+  @impl true
+  def entries_since(organization_id, {:mission, mission_id}, _since),
+    do: list(organization_id, mission_id)
+
+  def entries_since(_organization_id, :organization, _since), do: []
+
+  defp list(organization_id, mission_id) do
     case PlanningPolicies.fetch_policy(organization_id, mission_id) do
       {:ok, policy, _current} ->
         id = policy.fleet_planning_policy_id

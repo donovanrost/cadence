@@ -5,8 +5,8 @@ defmodule Cadence.Reads.EventLog.Context do
   """
 
   alias Cadence.Management.Dashboards
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts
   alias Cadence.Reads.EventSentences
 
@@ -52,7 +52,7 @@ defmodule Cadence.Reads.EventLog.Context do
     organization_id
     # Archived craft keep their name (L22): their past events still name them, and a Timeline row
     # never goes out with a known craft unnamed.
-    |> Spacecraft.list_spacecraft(mission_id, include_archived: true)
+    |> FleetDirectory.spacecraft(mission_id, include_archived: true)
     |> Map.new(&{&1.spacecraft_id, {&1.display_name, &1.scid}})
   end
 end

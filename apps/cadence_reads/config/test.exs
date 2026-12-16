@@ -3,6 +3,12 @@ import Config
 # The fleet read asks the durable history store every time in tests (the cache is tested on its own).
 config :cadence_reads, durable_receipts_ttl_ms: 0
 
+# The organization audit builds its entries on every read in tests (the bound is tested on its own).
+config :cadence_reads, organization_audit_ttl_ms: 0
+
+# ... and reads the whole history again (an overlap of ten years): tests insert rows at any time.
+config :cadence_reads, organization_audit_overlap_ms: 315_360_000_000
+
 config :cadence_reads, data_sources: [persisted?: false, bootstrap_defaults?: false]
 
 config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]

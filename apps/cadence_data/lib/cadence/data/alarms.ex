@@ -35,8 +35,8 @@ defmodule Cadence.Data.Alarms do
   @spec episode_view(EpisodeRow.t()) :: map()
   def episode_view(%EpisodeRow{} = episode), do: Queries.view(episode)
 
-  @doc "People's actions on a mission's alarm episodes in `[from, to)`, newest first."
-  @spec list_actions(String.t(), DateTime.t(), DateTime.t(), pos_integer()) :: [map()]
+  @doc "People's actions on a mission's alarm episodes in `[from, to)`, newest first.  `limit: :all` is every action."
+  @spec list_actions(String.t(), DateTime.t(), DateTime.t(), pos_integer() | :all) :: [map()]
   def list_actions(mission_id, from, to, limit \\ 500),
     do: Queries.list_actions(mission_id, from, to, limit)
 

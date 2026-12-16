@@ -252,19 +252,21 @@ defmodule Cadence.Platform.ScopedSettings do
   end
 
   @doc """
-  A section's last ten revisions, with who saved each as `actor_id` only. The stored
+  A section's last ten revisions (`limit: n`, or `limit: :all`; `since: datetime` keeps those saved
+  at or after it), with who saved each as `actor_id` only. The stored
   `actor_name` isn't returned: it is `display_name || email` in rows saved before #470. Readers
   name the actor live (`Management.SettingsHistory`, or the organization's own Audit).
   """
-  def history(organization_id, mission_id, section_id) do
+  def history(organization_id, mission_id, section_id, opts \\ []) do
     key = scope_key(mission_id)
 
     from(row in RevisionRow,
       where: row.organization_id == ^organization_id and row.scope_key == ^key,
       where: row.section_id == ^section_id,
-      order_by: [desc: row.version],
-      limit: 10
+      order_by: [desc: row.version]
     )
+    |> history_limit(Keyword.get(opts, :limit, 10))
+    |> history_since(Keyword.get(opts, :since))
     |> Repo.all()
     |> Enum.map(
       &%{
@@ -277,6 +279,14 @@ defmodule Cadence.Platform.ScopedSettings do
       }
     )
   end
+
+  defp history_limit(query, :all), do: query
+  defp history_limit(query, limit), do: limit(query, ^limit)
+
+  defp history_since(query, nil), do: query
+
+  defp history_since(query, %DateTime{} = since),
+    do: where(query, [row], row.inserted_at >= ^since)
 
   @doc """
   Writes `document` as a mission override's next revision when its latest is still

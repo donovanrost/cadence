@@ -8,6 +8,8 @@ defmodule Cadence.Reads.OrganizationAudit.SettingsEvents do
   (`actor` nil), with no target, at its last write.
   """
 
+  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedSettings
   alias Cadence.Reads.OrganizationAudit.ApprovalSettingLines
@@ -18,11 +20,19 @@ defmodule Cadence.Reads.OrganizationAudit.SettingsEvents do
     {"cadence.pass_review", "Pass review"}
   ]
 
-  @spec list(binary(), binary() | nil, map() | nil) :: [map()]
-  def list(organization_id, mission_id, mission) do
+  @impl true
+  def entries_since(organization_id, {:mission, mission_id}, _since),
+    do: list(organization_id, mission_id)
+
+  def entries_since(organization_id, :organization, _since), do: list(organization_id, nil)
+
+  # Every revision (a section's history is short), so the "migrated" line sums the same ones as
+  # ever; the projection drops what is older than `since`. The events carry no mission: the
+  # projection names the mission of the scope they were read for.
+  defp list(organization_id, mission_id) do
     entries =
       for {section, title} <- @settings,
-          entry <- ScopedSettings.history(organization_id, mission_id, section) do
+          entry <- ScopedSettings.history(organization_id, mission_id, section, limit: :all) do
         {:ok, at, _offset} = DateTime.from_iso8601(entry.saved_at)
         Map.merge(entry, %{at: at, section: section, title: title})
       end
@@ -31,9 +41,10 @@ defmodule Cadence.Reads.OrganizationAudit.SettingsEvents do
     where = if mission_id, do: "", else: " (organization default)"
 
     names = names(organization_id, mission_id, changed)
+    mission = mission_ref(organization_id, mission_id, changed)
 
     Enum.map(changed, &changed(&1, where, mission, names)) ++
-      migrated(migrated, mission_id, mission)
+      migrated(migrated, mission_id)
   end
 
   # #430: an organization approval-setting change lists the missions it moved, named under this
@@ -46,21 +57,37 @@ defmodule Cadence.Reads.OrganizationAudit.SettingsEvents do
 
   defp names(_organization_id, _mission_id, _entries), do: %{}
 
+  # An approval-setting line names its mission as the organization names it now (read only when an
+  # entry has a line to word).
+  defp mission_ref(organization_id, mission_id, entries) when is_binary(mission_id) do
+    if Enum.any?(entries, &is_map(&1.audit)) do
+      organization_id
+      |> Missions.list_missions()
+      |> Enum.find(&(&1.mission_id == mission_id))
+      |> case do
+        nil -> %{id: mission_id, name: nil}
+        mission -> %{id: mission_id, name: mission.display_name}
+      end
+    end
+  end
+
+  defp mission_ref(_organization_id, _mission_id, _entries), do: nil
+
   # #233: an approval setting change says which way it went, with the raw before and after.
   defp changed(%{section: "cadence.governance", audit: audit} = entry, where, mission, names)
        when is_map(audit) do
     case ApprovalSettingLines.line(audit, mission, names) do
       {action, change} ->
-        entry |> changed_entry(where, mission) |> Map.merge(%{action: action, change: change})
+        entry |> changed_entry(where) |> Map.merge(%{action: action, change: change})
 
       nil ->
-        changed_entry(entry, where, mission)
+        changed_entry(entry, where)
     end
   end
 
-  defp changed(entry, where, mission, _names), do: changed_entry(entry, where, mission)
+  defp changed(entry, where, _mission, _names), do: changed_entry(entry, where)
 
-  defp changed_entry(entry, where, mission) do
+  defp changed_entry(entry, where) do
     %{
       id: "config:settings:#{entry.section}:#{DateTime.to_unix(entry.at, :microsecond)}",
       at: entry.at,
@@ -69,14 +96,14 @@ defmodule Cadence.Reads.OrganizationAudit.SettingsEvents do
       kind: "config",
       action: "Changed #{entry.title} settings#{where}",
       target: %{kind: "settings", id: entry.section, label: entry.title},
-      mission: mission,
+      mission: nil,
       reason: nil
     }
   end
 
-  defp migrated([], _mission_id, _mission), do: []
+  defp migrated([], _mission_id), do: []
 
-  defp migrated(entries, mission_id, mission) do
+  defp migrated(entries, mission_id) do
     at = entries |> Enum.map(& &1.at) |> Enum.max(DateTime)
     governance_kept? = Enum.any?(entries, &(&1.migration["governance_kept"] == true))
 
@@ -88,7 +115,7 @@ defmodule Cadence.Reads.OrganizationAudit.SettingsEvents do
         kind: "config",
         action: ScopedSettings.migration_note(governance_kept?),
         target: nil,
-        mission: mission,
+        mission: nil,
         reason: nil
       }
     ]
