@@ -160,10 +160,10 @@ defmodule Cadence.Telemetry.Semantics.Observations.FleetAlarms do
 
     repo.query!(
       """
-      DELETE FROM data.semantic_fleet_alarm_summaries s
+      DELETE FROM telemetry.semantic_fleet_alarm_summaries s
       WHERE s.organization_id = $1 AND s.mission_id = $2 AND s.spacecraft_id = ANY($3)
         AND NOT EXISTS (
-          SELECT 1 FROM data.semantic_latest_alarm_states l
+          SELECT 1 FROM telemetry.semantic_latest_alarm_states l
           WHERE l.organization_id = s.organization_id AND l.mission_id = s.mission_id
             AND l.spacecraft_id = s.spacecraft_id AND l.#{@active})
       """,
@@ -172,11 +172,11 @@ defmodule Cadence.Telemetry.Semantics.Observations.FleetAlarms do
 
     repo.query!(
       """
-      INSERT INTO data.semantic_fleet_alarm_summaries
+      INSERT INTO telemetry.semantic_fleet_alarm_summaries
         (organization_id, mission_id, spacecraft_id, worst_rank, active, last_received_at, worst_state_id)
       SELECT organization_id, mission_id, spacecraft_id, max(#{@rank}), count(*), max(receipt_time),
         (array_agg(id ORDER BY #{@rank} DESC, receipt_time DESC, id DESC))[1]
-      FROM data.semantic_latest_alarm_states
+      FROM telemetry.semantic_latest_alarm_states
       WHERE organization_id = $1 AND mission_id = $2 AND spacecraft_id = ANY($3) AND #{@active}
       GROUP BY organization_id, mission_id, spacecraft_id
       ON CONFLICT (organization_id, mission_id, spacecraft_id) DO UPDATE SET

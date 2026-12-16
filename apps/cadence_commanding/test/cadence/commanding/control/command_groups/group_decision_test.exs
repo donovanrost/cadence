@@ -240,7 +240,7 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecisionTest do
   defp as_requested_by(c, document) do
     Repo.update_all(
       from(g in "command_groups",
-        prefix: "control",
+        prefix: "commanding",
         where: g.command_group_id == ^c.group.command_group_id
       ),
       set: [requested_by_document: %{"value" => document}]
@@ -270,7 +270,7 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecisionTest do
     # Another request takes the first member's place: same count, different members.
     Repo.update_all(
       from(r in "command_requests",
-        prefix: "control",
+        prefix: "commanding",
         where: r.command_request_id == ^first.command_request_id
       ),
       set: [command_request_id: first.command_request_id <> "-swapped"]

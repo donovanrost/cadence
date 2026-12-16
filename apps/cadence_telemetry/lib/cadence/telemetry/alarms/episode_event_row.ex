@@ -7,7 +7,7 @@ defmodule Cadence.Telemetry.Alarms.EpisodeEventRow do
   @kinds ~w(raised escalated deescalated acknowledged assigned unassigned note handed_off cleared rule_changed)
 
   @primary_key {:event_id, :string, autogenerate: false}
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "alarm_episode_events" do
     field(:episode_id, :string)
     field(:organization_id, :string)

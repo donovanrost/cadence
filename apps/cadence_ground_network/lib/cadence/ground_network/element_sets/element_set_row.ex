@@ -10,7 +10,7 @@ defmodule Cadence.GroundNetwork.ElementSets.ElementSetRow do
 
   @primary_key {:element_set_id, :string, autogenerate: false}
 
-  @schema_prefix "control"
+  @schema_prefix "ground_network"
   schema "orbit_element_sets" do
     field(:organization_id, :string)
     field(:mission_id, :string)

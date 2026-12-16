@@ -11,7 +11,7 @@ defmodule Cadence.DataConnections.SourceWatermarks.EventRow do
   @primary_key {:source_watermark_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "data_connections"
   schema "data_source_watermark_events" do
     field(:source_watermark_key, :string)
     field(:organization_id, :string)

@@ -3,7 +3,7 @@ defmodule Cadence.Commanding.Queue.Drafts.DraftRow do
   use Ecto.Schema
 
   @primary_key false
-  @schema_prefix "control"
+  @schema_prefix "commanding"
   schema "command_drafts" do
     field(:organization_id, :string)
     field(:mission_id, :string)

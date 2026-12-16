@@ -7,7 +7,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine.EntryRow do
   @primary_key {:quarantine_entry_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "data"
+  @schema_prefix "mission_runtime"
   schema "protocol_archive_quarantine" do
     field(:mission_id, :string)
     field(:organization_id, :string)

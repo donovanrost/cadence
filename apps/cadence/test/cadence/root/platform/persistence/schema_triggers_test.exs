@@ -137,7 +137,7 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
 
     test "a real decision table carries it, in platform, management and control" do
       for table <-
-            ~w(platform.service_identity_accountables management.activation_decisions control.command_approvals) do
+            ~w(platform.service_identity_accountables fleet.activation_decisions commanding.command_approvals) do
         %{rows: [[count]]} =
           Repo.query!(
             """
@@ -172,14 +172,14 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
     test "composition rows, packet definitions and binding sets refuse their changes" do
       probe!("composition_probe", "x integer", """
       CREATE TRIGGER composition BEFORE UPDATE OR DELETE ON composition_probe
-        FOR EACH ROW EXECUTE FUNCTION management.mission_model_composition_immutable()
+        FOR EACH ROW EXECUTE FUNCTION models.mission_model_composition_immutable()
       """)
 
       probe!("packet_probe", "x integer", """
       CREATE TRIGGER packet_rows BEFORE UPDATE OR DELETE ON packet_probe
-        FOR EACH ROW EXECUTE FUNCTION management.governed_packet_definition_immutable();
+        FOR EACH ROW EXECUTE FUNCTION models.governed_packet_definition_immutable();
       CREATE TRIGGER packet_truncate BEFORE TRUNCATE ON packet_probe
-        FOR EACH STATEMENT EXECUTE FUNCTION management.governed_packet_definition_no_truncate()
+        FOR EACH STATEMENT EXECUTE FUNCTION models.governed_packet_definition_no_truncate()
       """)
 
       probe!(
@@ -187,7 +187,7 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
         "storage_form text, content_sha256 text, member_count integer, members_sha256 text",
         """
         CREATE TRIGGER set_storage BEFORE UPDATE ON set_probe
-          FOR EACH ROW EXECUTE FUNCTION management.governed_binding_set_storage_immutable()
+          FOR EACH ROW EXECUTE FUNCTION fleet.governed_binding_set_storage_immutable()
         """
       )
 
@@ -209,7 +209,7 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
     test "a withdrawn model revision stays withdrawn" do
       probe!("revision_probe", "revision_id text, status text", """
       CREATE TRIGGER revision_withdrawn BEFORE UPDATE ON revision_probe
-        FOR EACH ROW EXECUTE FUNCTION management.cadence_model_revision_withdrawn_terminal()
+        FOR EACH ROW EXECUTE FUNCTION models.cadence_model_revision_withdrawn_terminal()
       """)
 
       Repo.query!("INSERT INTO revision_probe VALUES ('r1', 'approved'), ('r2', 'withdrawn')")
@@ -228,7 +228,7 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
     test "a revoked provider delivery credential cannot change" do
       probe!("delivery_probe", "x integer", """
       CREATE TRIGGER delivery BEFORE UPDATE OR DELETE ON delivery_probe
-        FOR EACH ROW EXECUTE FUNCTION management.cadence_provider_delivery_terminal()
+        FOR EACH ROW EXECUTE FUNCTION ground_network.cadence_provider_delivery_terminal()
       """)
 
       Repo.query!("INSERT INTO delivery_probe VALUES (1)")
@@ -243,7 +243,7 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
 
       probe!("field_probe", columns, """
       CREATE TRIGGER field_fill BEFORE UPDATE ON field_probe
-        FOR EACH ROW EXECUTE FUNCTION management.governed_packet_definition_field_fill_only()
+        FOR EACH ROW EXECUTE FUNCTION models.governed_packet_definition_field_fill_only()
       """)
 
       Repo.query!("INSERT INTO field_probe (id, name) VALUES (1, 'a')")
@@ -258,7 +258,7 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
     test "governed binding artifacts and members refuse UPDATE and DELETE" do
       probe!("binding_probe", "x integer", """
       CREATE TRIGGER binding BEFORE UPDATE OR DELETE ON binding_probe
-        FOR EACH ROW EXECUTE FUNCTION management.governed_binding_insert_only()
+        FOR EACH ROW EXECUTE FUNCTION fleet.governed_binding_insert_only()
       """)
 
       Repo.query!("INSERT INTO binding_probe VALUES (1)")
@@ -268,12 +268,12 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
 
     test "the real binding tables carry the trigger" do
       for table <-
-            ~w(management.governed_binding_artifacts management.governed_binding_set_members) do
+            ~w(fleet.governed_binding_artifacts fleet.governed_binding_set_members) do
         assert %{rows: [[1]]} =
                  Repo.query!(
                    """
                    SELECT count(*) FROM pg_trigger WHERE tgrelid = $1::text::regclass
-                     AND tgfoid = 'management.governed_binding_insert_only'::regproc
+                     AND tgfoid = 'fleet.governed_binding_insert_only'::regproc
                    """,
                    [table]
                  )
@@ -288,7 +288,7 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
 
       probe!("authored_probe", columns, """
       CREATE TRIGGER authored AFTER INSERT ON authored_probe
-        FOR EACH ROW EXECUTE FUNCTION management.cadence_authored_version_applied()
+        FOR EACH ROW EXECUTE FUNCTION models.cadence_authored_version_applied()
       """)
 
       assert_refused(

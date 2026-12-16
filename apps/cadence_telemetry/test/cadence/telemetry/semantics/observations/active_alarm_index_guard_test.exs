@@ -13,7 +13,7 @@ defmodule Cadence.Telemetry.Semantics.Observations.ActiveAlarmIndexGuardTest do
   test "semantic_latest_alarm_states_active_idx names exactly the alarming severities" do
     %{rows: [[definition]]} =
       Repo.query!(
-        "SELECT pg_get_indexdef('data.semantic_latest_alarm_states_active_idx'::regclass)"
+        "SELECT pg_get_indexdef('telemetry.semantic_latest_alarm_states_active_idx'::regclass)"
       )
 
     states = AlarmLevel.states_of(:caution) ++ AlarmLevel.states_of(:critical)

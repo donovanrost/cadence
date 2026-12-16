@@ -8,7 +8,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.Contracts.DashboardLibraryVersi
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
   @type t :: %__MODULE__{}
 
-  @schema_prefix "management"
+  @schema_prefix "workspace"
   schema "dashboard_library_versions" do
     field(:dashboard_library_item_id, :string)
     field(:version, :integer)

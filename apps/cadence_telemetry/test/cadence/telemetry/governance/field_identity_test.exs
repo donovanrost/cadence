@@ -43,9 +43,9 @@ defmodule Cadence.Fleet.Governance.FieldIdentityTest do
     # Rows as written before #73: no identity. The named basis leaves identity out.
     # #534's trigger allows only filling the identity, never clearing it; this test lifts it in its
     # own sandbox to make the rows a pre-#73 write left behind.
-    Repo.query!("ALTER TABLE management.governed_packet_definition_fields DISABLE TRIGGER USER")
+    Repo.query!("ALTER TABLE models.governed_packet_definition_fields DISABLE TRIGGER USER")
     {1, _} = Repo.update_all(identity_rows(), set: [parameter_id: nil, qualified_name: nil])
-    Repo.query!("ALTER TABLE management.governed_packet_definition_fields ENABLE TRIGGER USER")
+    Repo.query!("ALTER TABLE models.governed_packet_definition_fields ENABLE TRIGGER USER")
     {:ok, before} = Governance.fetch_binding_set(@org, @mission, "hk-v1", 1)
     assert [%{parameter_id: nil}] = fields(before)
     stored_hash = BindingSet.content_sha256(before)

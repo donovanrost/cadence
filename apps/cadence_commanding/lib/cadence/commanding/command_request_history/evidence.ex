@@ -66,7 +66,7 @@ defmodule Cadence.Commanding.CommandRequestHistory.Evidence do
 
   defp samples(org, mission, ids) do
     from(s in "telemetry_samples",
-      prefix: "data",
+      prefix: "telemetry",
       where: s.organization_id == ^org and s.mission_id == ^mission and s.sample_id in ^ids,
       select: %{
         sample_id: s.sample_id,
@@ -117,7 +117,7 @@ defmodule Cadence.Commanding.CommandRequestHistory.Evidence do
 
   defp actions(org, mission, request_id, ids) do
     from(a in "transport_action_requests",
-      prefix: "data",
+      prefix: "mission_runtime",
       where:
         a.organization_id == ^org and a.mission_id == ^mission and
           a.command_request_id == ^request_id and a.action_request_id in ^ids,
@@ -149,7 +149,7 @@ defmodule Cadence.Commanding.CommandRequestHistory.Evidence do
 
   defp capability_records(org, mission, ids) do
     from(c in "transport_capability_records",
-      prefix: "data",
+      prefix: "mission_runtime",
       where:
         c.organization_id == ^org and c.mission_id == ^mission and c.transport_record_id in ^ids,
       select: %{

@@ -46,7 +46,7 @@ defmodule Cadence.Telemetry.RelayRefusalAttentionTest do
           inserted_at: DateTime.to_naive(at)
         }
       ],
-      prefix: "data"
+      prefix: "mission_runtime"
     )
   end
 

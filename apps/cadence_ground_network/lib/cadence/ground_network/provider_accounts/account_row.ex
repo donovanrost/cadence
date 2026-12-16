@@ -11,7 +11,7 @@ defmodule Cadence.GroundNetwork.ProviderAccounts.AccountRow do
   @primary_key {:provider_account_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "ground_network"
   schema "provider_accounts" do
     field(:organization_id, :string)
     field(:display_name, :string)

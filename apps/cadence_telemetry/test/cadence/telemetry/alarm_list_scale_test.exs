@@ -73,7 +73,7 @@ defmodule Cadence.Telemetry.AlarmListScaleTest do
       Repo.insert_all(LatestAlarmStateRow, rows)
     end
 
-    Repo.query!("ANALYZE data.semantic_latest_alarm_states")
+    Repo.query!("ANALYZE telemetry.semantic_latest_alarm_states")
   end
 
   defp timed(filters) do

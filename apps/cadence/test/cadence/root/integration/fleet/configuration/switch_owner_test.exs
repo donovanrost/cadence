@@ -191,7 +191,7 @@ defmodule Cadence.Fleet.ChangeSets.SwitchOwnerTest do
 
     # The legacy state (qa, Earendil 11-17): running with both switches on, rows never set.
     Repo.query!(
-      "UPDATE management.mission_spacecraft SET telemetry_enabled = NULL, commanding_enabled = NULL WHERE spacecraft_id = $1",
+      "UPDATE fleet.mission_spacecraft SET telemetry_enabled = NULL, commanding_enabled = NULL WHERE spacecraft_id = $1",
       [id]
     )
 

@@ -13,7 +13,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.EventRow do
   @primary_key {:source_credential_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "data_connections"
   schema "data_source_credential_events" do
     field(:credentials_ref, :string)
     field(:organization_id, :string)

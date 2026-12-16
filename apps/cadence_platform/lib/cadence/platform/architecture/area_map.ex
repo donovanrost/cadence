@@ -90,8 +90,8 @@ defmodule Cadence.Platform.Architecture.AreaMap do
   # areas' SQL may read. The DB node enforces the views side from `directory_views/0`.
   @directory_features ["Cadence.Fleet.Directory"]
   @directory_views [
-    {"management", "fleet_spacecraft_directory"},
-    {"management", "fleet_source_endpoint_directory"}
+    {"fleet", "fleet_spacecraft_directory"},
+    {"fleet", "fleet_source_endpoint_directory"}
   ]
 
   @relative_path "apps/cadence_platform/priv/architecture/area_map.exs"

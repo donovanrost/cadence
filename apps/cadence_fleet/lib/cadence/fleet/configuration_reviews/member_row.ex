@@ -5,7 +5,7 @@ defmodule Cadence.Fleet.ConfigurationReviews.MemberRow do
   @type t :: %__MODULE__{}
 
   @primary_key false
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "spacecraft_configuration_review_members" do
     field(:mission_id, :string, primary_key: true)
     field(:review_sha256, :string, primary_key: true)

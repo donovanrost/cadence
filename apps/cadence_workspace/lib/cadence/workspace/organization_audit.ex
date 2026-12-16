@@ -2,7 +2,7 @@ defmodule Cadence.Workspace.OrganizationAudit do
   @moduledoc """
   AU1, the organization audit log: who did what, newest first, with server-made action sentences.
 
-  The screen is one statement over the Workspace-owned `reads.organization_audit_entries`
+  The screen is one statement over the Workspace-owned `workspace.organization_audit_entries`
   (`OrganizationAudit.Projection`), which is built from each domain's own records
   (`OrganizationAudit.Sources`: `config`, `commanding`, `access`, `alarms`, `contacts`, `data`,
   `provider_accounts`, `account` and `platform`). Actors are named here, once, per page, under the

@@ -137,10 +137,10 @@ defmodule Cadence.Models.MissionModels.Compositions do
 
     Repo.query!(
       """
-      INSERT INTO management.mission_model_composition_numbers
+      INSERT INTO models.mission_model_composition_numbers
         (organization_id, mission_id, composition_id, number, inserted_at)
       SELECT $1::text, $2::text, $3::text, COALESCE(MAX(number), 0) + 1, now()
-        FROM management.mission_model_composition_numbers
+        FROM models.mission_model_composition_numbers
        WHERE organization_id = $1::text AND mission_id = $2::text
       ON CONFLICT (organization_id, mission_id, composition_id) DO NOTHING
       """,

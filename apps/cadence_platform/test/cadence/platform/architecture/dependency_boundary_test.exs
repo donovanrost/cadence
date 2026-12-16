@@ -172,7 +172,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
     files = %{
       "lib/c.ex" => ~S|defmodule X do
-        def q, do: Repo.query!("SELECT 1 FROM management.mission_providers p")
+        def q, do: Repo.query!("SELECT 1 FROM ground_network.mission_providers p")
       end|
     }
 
@@ -182,7 +182,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
         table_owners:
           {%{
              "mission_providers" =>
-               {"Cadence.GroundNetwork.ProviderSetup.ProviderRow", "management"}
+               {"Cadence.GroundNetwork.ProviderSetup.ProviderRow", "ground_network"}
            }, []}
       )
 

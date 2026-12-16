@@ -12,7 +12,7 @@ defmodule Cadence.MissionRuntime.Replay.Store.ReplayTelemetrySampleRow do
   @primary_key {:sample_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "mission_runtime"
   schema "replay_telemetry_samples" do
     field(:replay_run_id, :string)
     field(:packet_id, :string)

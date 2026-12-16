@@ -12,7 +12,7 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleRow do
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "ground_network"
   schema "comms_routing_rules" do
     field(:routing_rule_id, :string)
     field(:organization_id, :string)

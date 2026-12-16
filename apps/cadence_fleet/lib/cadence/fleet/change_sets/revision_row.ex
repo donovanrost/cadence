@@ -7,7 +7,7 @@ defmodule Cadence.Fleet.ChangeSets.RevisionRow do
   @kinds ~w(baseline change_set rollback)
 
   @primary_key {:revision_id, :string, autogenerate: false}
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "mission_config_revisions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

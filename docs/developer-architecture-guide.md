@@ -136,10 +136,11 @@ one app's suite (an area's also runs its no-start `plane_test/<area>/` files), `
 runs everything. Tests tagged `:scale` and `:questdb` are excluded by default; see
 `scripts/ci/run_scale_tests.py` for the scale selection, which spans every app.
 
-Migrations are per layer: `apps/cadence_platform/priv/repo/<layer>/` holds that layer's baseline and
-later migrations (until the DB node gives each area its own), and every table lives in its layer's Postgres schema (`platform`, `management`, `data`,
-`control`, `reads`). `mix cadence.db.migrate` (from any app) runs all five directories, lowest layer
-first; `mix db.setup.test` creates and migrates the test database.
+Migrations are per area: `apps/cadence_<area>/priv/repo/<area>/` holds that area's baseline and later
+migrations, and every table lives in its area's Postgres schema (`platform`, `mission_runtime`, `models`,
+`fleet`, `data_connections`, `ground_network`, `contacts`, `contact_planning`, `telemetry`, `commanding`,
+`workspace`). `mix cadence.db.migrate` (from any app) runs the directories of the apps on its code path,
+in baseline order; `mix db.setup.test` creates and migrates the test database.
 
 A test file lives in the lowest app that can compile it, because every module it references (and
 every support module it uses) lives in that app or below. A test that drives several areas, or

@@ -51,8 +51,8 @@ defmodule Cadence.Telemetry.Semantics.Observations.FleetAlarmsWriteScaleTest do
     for chunk <- Enum.chunk_every(rows, 2_000), do: Repo.insert_all(LatestAlarmStateRow, chunk)
     Repo.query!("SET LOCAL session_replication_role = origin")
     FleetAlarms.refresh(Repo, @org, @mission, for(c <- 1..@crafts, do: "sc-#{c}"))
-    Repo.query!("ANALYZE data.semantic_latest_alarm_states")
-    Repo.query!("ANALYZE data.semantic_fleet_alarm_summaries")
+    Repo.query!("ANALYZE telemetry.semantic_latest_alarm_states")
+    Repo.query!("ANALYZE telemetry.semantic_fleet_alarm_summaries")
 
     counter = :counters.new(1, [])
 

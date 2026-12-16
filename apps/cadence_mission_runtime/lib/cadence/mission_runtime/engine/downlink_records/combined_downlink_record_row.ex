@@ -12,7 +12,7 @@ defmodule Cadence.MissionRuntime.Engine.DownlinkRecords.CombinedDownlinkRecordRo
   @primary_key {:merged_record_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "mission_runtime"
   schema "combined_downlink_records" do
     field(:mission_id, :string)
     field(:organization_id, :string)

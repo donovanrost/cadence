@@ -13,7 +13,7 @@ defmodule Cadence.Contacts.Schedule.ContactStore.ScheduledContactRow do
   @primary_key {:scheduled_contact_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "control"
+  @schema_prefix "contacts"
   schema "scheduled_contacts" do
     field(:mission_id, :string)
     field(:organization_id, :string)

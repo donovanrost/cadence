@@ -1,6 +1,6 @@
 defmodule Cadence.Workspace.OrganizationAudit.Projection do
   @moduledoc """
-  The organization audit's Workspace-owned table (`reads.organization_audit_entries`).
+  The organization audit's Workspace-owned table (`workspace.organization_audit_entries`).
 
   The table holds every entry of every registered source (`Contracts.Source`), never a capped
   window. `refresh/1` is the build: the first one for an organization reads everything (the

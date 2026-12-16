@@ -7,7 +7,7 @@ defmodule Cadence.Contacts.Settlement.PassResults.Row do
   @type t :: %__MODULE__{}
 
   @primary_key {:provider_reservation_id, :string, autogenerate: false}
-  @schema_prefix "control"
+  @schema_prefix "contacts"
   schema "contact_pass_results" do
     field(:organization_id, :string)
     field(:mission_id, :string)

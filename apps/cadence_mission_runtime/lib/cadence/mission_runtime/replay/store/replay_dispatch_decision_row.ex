@@ -12,7 +12,7 @@ defmodule Cadence.MissionRuntime.Replay.Store.ReplayDispatchDecisionRow do
   @primary_key {:dispatch_decision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "mission_runtime"
   schema "replay_dispatch_decisions" do
     field(:replay_run_id, :string)
     field(:evidence_id, :string)

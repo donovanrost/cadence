@@ -32,7 +32,7 @@ defmodule Cadence.Telemetry.Semantics.Observations.AlarmTransitionRow do
   @primary_key {:transition_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "semantic_alarm_transitions" do
     field(:evaluation_id, :string)
     field(:organization_id, :string)

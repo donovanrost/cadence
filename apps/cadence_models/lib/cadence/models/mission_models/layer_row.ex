@@ -11,7 +11,7 @@ defmodule Cadence.Models.MissionModels.LayerRow do
   @primary_key {:layer_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "models"
   schema "mission_model_layers" do
     field(:organization_id, :string)
     field(:mission_id, :string)

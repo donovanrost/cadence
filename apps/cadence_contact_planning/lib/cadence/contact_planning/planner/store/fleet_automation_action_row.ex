@@ -11,7 +11,7 @@ defmodule Cadence.ContactPlanning.Planner.Store.FleetAutomationActionRow do
   @primary_key {:fleet_automation_action_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "control"
+  @schema_prefix "contact_planning"
   schema "fleet_automation_actions" do
     field(:idempotency_key, :string)
     field(:organization_id, :string)

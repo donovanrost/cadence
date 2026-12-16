@@ -10,7 +10,7 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.Store.FleetPlanningPolicyRow 
   @primary_key {:fleet_planning_policy_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "contact_planning"
   schema "fleet_planning_policies" do
     field(:organization_id, :string)
     field(:mission_id, :string)

@@ -11,7 +11,7 @@ defmodule Cadence.Fleet.Applications.ApplicationInstallations.LifecycleEventRow 
   @primary_key {:application_installation_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "application_installation_events" do
     field(:application_installation_id, :string)
     field(:organization_id, :string)

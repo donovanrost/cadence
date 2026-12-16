@@ -382,7 +382,7 @@ defmodule Cadence.MissionRuntime.Engine.UplinkSessionGateTest do
 
     refute Repo.exists?(
              from(r in "transport_capability_records",
-               prefix: "data",
+               prefix: "mission_runtime",
                where: r.mission_id == "gate-mission"
              )
            )
@@ -557,7 +557,7 @@ defmodule Cadence.MissionRuntime.Engine.UplinkSessionGateTest do
     """)
 
     Repo.query!("""
-    CREATE TRIGGER reject_send_record BEFORE #{operation} ON data.transport_action_requests
+    CREATE TRIGGER reject_send_record BEFORE #{operation} ON mission_runtime.transport_action_requests
     FOR EACH ROW EXECUTE FUNCTION pg_temp.reject_send_record()
     """)
   end

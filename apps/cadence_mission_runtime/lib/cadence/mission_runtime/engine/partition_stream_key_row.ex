@@ -8,7 +8,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionStreamKeyRow do
 
   @primary_key {:ordinal, :id, []}
 
-  @schema_prefix "data"
+  @schema_prefix "mission_runtime"
   schema "partition_stream_keys" do
     field(:mission_id, :string)
     field(:partition_id, :string)

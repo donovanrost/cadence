@@ -6,10 +6,11 @@ import Config
 # each project reads only its own runtime config.
 #
 # One database per app (X0 design 5.8, DEC-X0-5): `cadence_test_<app>_<partition>`, named after the app
-# without its `cadence_` prefix (`platform` and each area
-# app as it is extracted); `full` for the apps that run the whole node (the root, web, simulator).
-# Until the DB node every test database is the full one: the layers' baselines all live in the Platform
-# app (`Repo.migration_paths/0`), so every schema exists whichever app runs.
+# without its `cadence_` prefix; `full` for the apps that run the whole node (the root, web, simulator).
+# An area app's database holds its own area's schema and those of the areas it depends on: its baseline
+# lives in its own `priv/repo/<area>/`, and `Repo.migration_paths/0` finds the baselines of the apps on
+# the code path (ADR-026 section 7). A test of an area therefore cannot touch a table of an area it does
+# not depend on.
 partition = System.get_env("MIX_TEST_PARTITION", "")
 app = Mix.Project.config()[:app]
 

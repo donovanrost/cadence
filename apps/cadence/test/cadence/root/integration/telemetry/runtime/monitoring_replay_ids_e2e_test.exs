@@ -292,7 +292,7 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
     snapshots = fn ->
       Repo.all(
         from(s in "semantic_runtime_snapshots",
-          prefix: "data",
+          prefix: "mission_runtime",
           where: s.mission_id == ^c.mission.mission_id,
           select: s.resume
         )
@@ -549,7 +549,7 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
   defp snapshot_rows(c) do
     Repo.all(
       from(s in "semantic_runtime_snapshots",
-        prefix: "data",
+        prefix: "mission_runtime",
         where: s.mission_id == ^c.mission.mission_id,
         select: %{resume: s.resume}
       )
@@ -593,7 +593,7 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
     refute log =~ "MM_REPLAY_ID_CONFLICT"
   end
 
-  @semantic_tables ["data.semantic_runtime_heads", "data.semantic_runtime_snapshots"]
+  @semantic_tables ["mission_runtime.semantic_runtime_heads", "mission_runtime.semantic_runtime_snapshots"]
 
   defp drop_semantic_rows!(c) do
     for table <- Enum.reverse(@semantic_tables) do
@@ -613,7 +613,7 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
     ids = fn table, column ->
       Repo.all(
         from(row in table,
-          prefix: "data",
+          prefix: "telemetry",
           where: row.mission_id == ^mission,
           select: field(row, ^column)
         )
@@ -643,7 +643,7 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
 
     Repo.delete_all(
       from(row in "semantic_latest_alarm_states",
-        prefix: "data",
+        prefix: "telemetry",
         where: row.mission_id == ^c.mission.mission_id
       )
     )

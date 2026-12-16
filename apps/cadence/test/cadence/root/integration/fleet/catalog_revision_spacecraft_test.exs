@@ -84,7 +84,7 @@ defmodule Cadence.Fleet.CatalogRevisionSpacecraftTest do
               inserted_at: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
             }
           ],
-          prefix: "management"
+          prefix: "fleet"
         )
 
         id

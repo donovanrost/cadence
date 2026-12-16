@@ -27,7 +27,7 @@ defmodule Cadence.Telemetry.LimitBandsTest do
   defp receipts(c) do
     Repo.all(
       from(r in "mission_generation_receipts",
-        prefix: "control",
+        prefix: "fleet",
         where: r.mission_id == ^c.mission.mission_id,
         order_by: [asc: r.applied_at, asc: r.generation],
         select: type(r.applied_at, :utc_datetime_usec)

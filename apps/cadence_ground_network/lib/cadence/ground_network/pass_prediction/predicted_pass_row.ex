@@ -9,7 +9,7 @@ defmodule Cadence.GroundNetwork.PassPrediction.PredictedPassRow do
 
   @type t :: %__MODULE__{}
 
-  @schema_prefix "control"
+  @schema_prefix "ground_network"
   schema "predicted_passes" do
     field(:organization_id, :string)
     field(:mission_id, :string)

@@ -200,9 +200,9 @@ jobs:
       # here as soon as the first lands (#767/#769 on 11-26).
       - name: Migration versions are unique and follow the baselines
         if: ${{ !cancelled() }}
-        # Per-layer migration directories (apps/<app>/priv/repo/<layer>/migrations) share one
-        # version space: unique across all of them, and every migration that is not one of the five
-        # layer baselines (20261213000001..05) sorts after them.
+        # Per-area migration directories (apps/<app>/priv/repo/<area>/migrations) share one
+        # version space: unique across all of them, and every migration that is not one of the
+        # eleven area baselines (20261217003801..11) sorts after them.
         run: |
           status=0
           dirs=$(ls -d apps/*/priv/repo/*/migrations apps/*/priv/repo/migrations apps/*/priv/questdb/migrations 2>/dev/null || true)
@@ -211,7 +211,7 @@ jobs:
             echo "::error title=Duplicate migration version::$version appears in more than one migration file"
             status=1
           done
-          last_baseline=20261213000005
+          last_baseline=20261217003811
           for dir in $dirs; do
             case "$dir" in *questdb*) continue ;; esac
             for file in "$dir"/[0-9]*.exs; do
@@ -219,7 +219,7 @@ jobs:
               case "$file" in *_baseline.exs) continue ;; esac
               version=$(basename "$file" | cut -c1-14)
               if [ "$version" -le "$last_baseline" ]; then
-                echo "::error title=Migration precedes the layer baselines::$file must have a version after $last_baseline; re-time-stamp this PR's migration"
+                echo "::error title=Migration precedes the area baselines::$file must have a version after $last_baseline; re-time-stamp this PR's migration"
                 status=1
               fi
             done

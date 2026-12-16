@@ -12,7 +12,7 @@ defmodule Cadence.GroundNetwork.LinkProfiles.ProfileStore.ProviderProfileRow do
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "ground_network"
   schema "contact_provider_profiles" do
     field(:provider_profile_id, :string)
     field(:organization_id, :string)

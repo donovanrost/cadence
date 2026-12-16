@@ -13,7 +13,7 @@ defmodule Cadence.Telemetry.Limits.Store.LatestStateRow do
   @mission_scope_key "__mission__"
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "telemetry_latest_limit_states" do
     field(:limit_event_id, :string)
     field(:mission_id, :string)

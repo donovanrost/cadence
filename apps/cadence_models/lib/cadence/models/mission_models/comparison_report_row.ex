@@ -10,7 +10,7 @@ defmodule Cadence.Models.MissionModels.ComparisonReportRow do
   @primary_key {:comparison_report_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "models"
   schema "mission_model_comparison_reports" do
     field(:organization_id, :string)
     field(:mission_id, :string)

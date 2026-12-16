@@ -150,7 +150,7 @@ defmodule Cadence.Workspace.ConsoleSample do
 
   defp packet_name(org, mission, definition_id, version) do
     from(d in "governed_packet_definitions",
-      prefix: "management",
+      prefix: "models",
       where:
         d.organization_id == ^org and d.mission_id == ^mission and
           d.packet_definition_id == ^definition_id,
@@ -169,7 +169,7 @@ defmodule Cadence.Workspace.ConsoleSample do
 
   defp replay_run_label(org, mission, run_id) do
     from(r in "replay_runs",
-      prefix: "data",
+      prefix: "mission_runtime",
       where:
         r.organization_id == ^org and r.mission_id == ^mission and r.replay_run_id == ^run_id,
       select: fragment("?->>'label'", r.metadata)

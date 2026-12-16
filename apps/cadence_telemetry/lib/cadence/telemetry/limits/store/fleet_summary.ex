@@ -137,10 +137,10 @@ defmodule Cadence.Telemetry.Limits.Store.FleetSummary do
 
   defp delete_sql(scope) do
     """
-    DELETE FROM data.telemetry_fleet_limit_summaries s
+    DELETE FROM telemetry.telemetry_fleet_limit_summaries s
     WHERE s.mission_id = $1 #{String.replace(scope, "SCOPE_COLUMN", "s.spacecraft_id")}
       AND NOT EXISTS (
-        SELECT 1 FROM data.telemetry_latest_limit_states l
+        SELECT 1 FROM telemetry.telemetry_latest_limit_states l
         WHERE l.mission_id = s.mission_id AND l.organization_id = s.organization_id
           AND l.spacecraft_scope_id = s.spacecraft_id AND l.spacecraft_id IS NOT NULL)
     """
@@ -148,12 +148,12 @@ defmodule Cadence.Telemetry.Limits.Store.FleetSummary do
 
   defp upsert_sql(scope) do
     """
-    INSERT INTO data.telemetry_fleet_limit_summaries
+    INSERT INTO telemetry.telemetry_fleet_limit_summaries
       (organization_id, mission_id, spacecraft_id, worst_rank, violating, last_received_at, worst_state_id)
     SELECT organization_id, mission_id, spacecraft_id, max(#{@rank}), count(*) FILTER (WHERE violation),
       max(receipt_time),
       (array_agg(id ORDER BY #{@rank} DESC, receipt_time DESC, id DESC) FILTER (WHERE violation))[1]
-    FROM data.telemetry_latest_limit_states
+    FROM telemetry.telemetry_latest_limit_states
     WHERE mission_id = $1 #{String.replace(scope, "SCOPE_COLUMN", "spacecraft_scope_id")}
       AND spacecraft_id IS NOT NULL AND organization_id IS NOT NULL
     GROUP BY organization_id, mission_id, spacecraft_id

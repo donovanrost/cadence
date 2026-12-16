@@ -11,7 +11,7 @@ defmodule Cadence.Contacts.Bookings.Store.ProviderReservationRow do
   @primary_key {:provider_reservation_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "control"
+  @schema_prefix "contacts"
   schema "provider_reservations" do
     field(:organization_id, :string)
     field(:mission_id, :string)

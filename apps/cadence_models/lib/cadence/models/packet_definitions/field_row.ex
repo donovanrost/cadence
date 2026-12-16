@@ -9,7 +9,7 @@ defmodule Cadence.Models.PacketDefinitions.FieldRow do
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "models"
   schema "governed_packet_definition_fields" do
     field(:packet_definition_row_id, :id)
     field(:field_id, :string)

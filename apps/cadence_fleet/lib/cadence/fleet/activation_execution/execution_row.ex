@@ -11,7 +11,7 @@ defmodule Cadence.Fleet.ActivationExecution.ExecutionRow do
   @primary_key {:activation_execution_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "control"
+  @schema_prefix "fleet"
   schema "activation_executions" do
     field(:activation_request_id, :string)
     field(:organization_id, :string)

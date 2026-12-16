@@ -12,7 +12,7 @@ defmodule Cadence.GroundNetwork.ProviderCredentials.CredentialRow do
   @primary_key {:provider_credential_ref, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "ground_network"
   schema "provider_credentials" do
     field(:organization_id, :string)
     field(:provider_account_id, :string)

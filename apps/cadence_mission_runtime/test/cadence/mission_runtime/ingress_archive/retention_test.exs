@@ -64,14 +64,14 @@ defmodule Cadence.MissionRuntime.IngressArchive.RetentionTest do
         }
       end
 
-    {_count, _} = Repo.insert_all("ingress_archive_evidence_entries", rows, prefix: "data")
+    {_count, _} = Repo.insert_all("ingress_archive_evidence_entries", rows, prefix: "mission_runtime")
     object_key
   end
 
   defp rows_of(key),
     do:
       Repo.query!(
-        "SELECT count(*) FROM data.ingress_archive_evidence_entries WHERE object_key = $1",
+        "SELECT count(*) FROM mission_runtime.ingress_archive_evidence_entries WHERE object_key = $1",
         [
           key
         ]

@@ -10,7 +10,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.Store.ContactRequirementRo
   @primary_key {:contact_requirement_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "contact_planning"
   schema "contact_requirements" do
     field(:organization_id, :string)
     field(:mission_id, :string)

@@ -10,7 +10,7 @@ defmodule Cadence.Telemetry.Semantics.Observations.AlarmAcknowledgementRow do
   @primary_key {:acknowledgement_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "semantic_alarm_acknowledgements" do
     field(:transition_id, :string)
     field(:organization_id, :string)

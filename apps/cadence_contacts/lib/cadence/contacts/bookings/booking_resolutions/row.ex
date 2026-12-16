@@ -12,7 +12,7 @@ defmodule Cadence.Contacts.Bookings.BookingResolutions.Row do
   @conflict_states ~w(open acknowledged resolved)
 
   @primary_key {:booking_resolution_id, :string, autogenerate: false}
-  @schema_prefix "control"
+  @schema_prefix "contacts"
   schema "booking_resolutions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

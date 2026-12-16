@@ -56,7 +56,7 @@ defmodule Cadence.Fleet.MissionControl.ReconcilerTest do
     assert "membership" ==
              Repo.one!(
                from(row in "governed_binding_sets",
-                 prefix: "management",
+                 prefix: "fleet",
                  where: row.mission_id == ^mission,
                  select: row.storage_form
                )
@@ -82,14 +82,14 @@ defmodule Cadence.Fleet.MissionControl.ReconcilerTest do
     row =
       Repo.one!(
         from(row in "governed_binding_sets",
-          prefix: "management",
+          prefix: "fleet",
           where: row.mission_id == ^mission,
           select: %{id: row.id, organization_id: row.organization_id}
         )
       )
 
     %{rows: [[sha]]} =
-      Repo.query!("SELECT artifact_sha256 FROM management.governed_binding_set_members LIMIT 1")
+      Repo.query!("SELECT artifact_sha256 FROM fleet.governed_binding_set_members LIMIT 1")
 
     Repo.insert_all(
       "governed_binding_set_members",
@@ -103,7 +103,7 @@ defmodule Cadence.Fleet.MissionControl.ReconcilerTest do
           inserted_at: DateTime.utc_now()
         }
       ],
-      prefix: "management"
+      prefix: "fleet"
     )
 
     assert {:error, :binding_set_members_mismatch} = Reconciler.reconcile(mission)
@@ -348,7 +348,7 @@ defmodule Cadence.Fleet.MissionControl.ReconcilerTest do
   end
 
   defp set_hash!(mission, hash) do
-    for table <- ~w(control.mission_binding_set_activations control.mission_active_binding_sets) do
+    for table <- ~w(fleet.mission_binding_set_activations fleet.mission_active_binding_sets) do
       Repo.query!(
         "UPDATE #{table} SET binding_set_content_sha256 = $1 WHERE mission_id = $2",
         [hash, mission]

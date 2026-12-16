@@ -104,7 +104,7 @@ defmodule Cadence.Fleet.MissionModels.RevisionHistoryTest do
       # rows left behind (BUG-ORCH-1). ANALYZE sees this transaction's fixture, so the plan under
       # test is the one production tables get.
       Repo.query!(
-        "ANALYZE management.activation_fleet_entries, management.activation_fleet_members, control.mission_generation_receipts, control.mission_binding_set_activations"
+        "ANALYZE fleet.activation_fleet_entries, fleet.activation_fleet_members, fleet.mission_generation_receipts, fleet.mission_binding_set_activations"
       )
 
       assert {"left", single_query} =
@@ -169,7 +169,7 @@ defmodule Cadence.Fleet.MissionModels.RevisionHistoryTest do
       ])
       |> Map.put(:applied_at, DateTime.to_naive(at))
 
-    assert {1, nil} = Repo.insert_all("mission_generation_receipts", [receipt], prefix: "control")
+    assert {1, nil} = Repo.insert_all("mission_generation_receipts", [receipt], prefix: "fleet")
   end
 
   defp with_one_query(fun) do

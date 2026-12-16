@@ -62,7 +62,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.RetentionTest
           }
         ],
         returning: [:id],
-        prefix: "data"
+        prefix: "mission_runtime"
       )
 
     Repo.insert_all(
@@ -70,7 +70,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.RetentionTest
       for n <- 1..3 do
         %{record_kind: "packet", record_id: "#{name}-#{n}", content_sha256: <<n>>, segment_id: id}
       end,
-      prefix: "data"
+      prefix: "mission_runtime"
     )
 
     object_key
@@ -86,7 +86,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.RetentionTest
 
   defp rows_of(key) do
     %{rows: [[count]]} =
-      Repo.query!("SELECT count(*) FROM data.protocol_archive_segments WHERE object_key = $1", [
+      Repo.query!("SELECT count(*) FROM mission_runtime.protocol_archive_segments WHERE object_key = $1", [
         key
       ])
 
@@ -97,8 +97,8 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.RetentionTest
     do:
       Repo.query!(
         """
-        SELECT count(*) FROM data.protocol_archive_record_identities i
-        JOIN data.protocol_archive_segments s ON s.id = i.segment_id WHERE s.mission_id = $1
+        SELECT count(*) FROM mission_runtime.protocol_archive_record_identities i
+        JOIN mission_runtime.protocol_archive_segments s ON s.id = i.segment_id WHERE s.mission_id = $1
         """,
         [c.mission]
       ).rows
@@ -172,7 +172,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.RetentionTest
       kept = segment(c, "kept-old-dir", 29)
 
       Repo.query!(
-        "UPDATE data.protocol_archive_segments SET last_receipt_time = $1 WHERE object_key = $2",
+        "UPDATE mission_runtime.protocol_archive_segments SET last_receipt_time = $1 WHERE object_key = $2",
         [
           NaiveDateTime.add(~N[2026-11-26 12:00:00], -29 * 86_400),
           kept
