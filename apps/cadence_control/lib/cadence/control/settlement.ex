@@ -10,6 +10,7 @@ defmodule Cadence.Control.Settlement do
     AttentionActions,
     JournalReclaim,
     ListenerRefusals,
+    PassResults,
     ScidMismatch
   }
 
@@ -52,4 +53,8 @@ defmodule Cadence.Control.Settlement do
 
   @doc "Seconds after settle that an unseen item retires; see `ScidMismatch.retire_after_s/0`."
   def scid_mismatch_retire_after_s, do: ScidMismatch.retire_after_s()
+
+  @doc "Records the provider result of passes past LOS or canceled; see `PassResults.close_out/2`."
+  def close_out_pass_results(organization_id, opts \\ []),
+    do: PassResults.close_out(organization_id, opts)
 end

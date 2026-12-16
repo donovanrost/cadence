@@ -17,7 +17,7 @@ defmodule Cadence.Control.Bookings.SingleBookings do
   import Ecto.Query
 
   alias Cadence.Control.Bookings.{ProviderReservations, ScheduleCommands, ScheduleOperations}
-  alias Cadence.Control.Bookings.SingleBookings.{Occupancy, Routes, Search}
+  alias Cadence.Control.Bookings.SingleBookings.{Routes, Search}
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Management.Providers
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -119,22 +119,6 @@ defmodule Cadence.Control.Bookings.SingleBookings do
         error
     end
   end
-
-  @doc "Live reservations overlapping `[from, to)` (`SingleBookings.Occupancy.list/5`)."
-  defdelegate occupancy(organization_id, mission_id, from, to, opts \\ []),
-    to: Occupancy,
-    as: :list
-
-  @doc "A planning run's fixed occupancy (`SingleBookings.Occupancy.document/3`)."
-  defdelegate occupancy_document(organization_id, mission_id, attrs),
-    to: Occupancy,
-    as: :document
-
-  @doc "The live booking a slot overlaps, or nil (`SingleBookings.Occupancy.overlap/2`)."
-  defdelegate overlap(occupancy, slot), to: Occupancy
-
-  @doc "Live single bookings overlapping `[from, to)` (`SingleBookings.Occupancy.live/4`)."
-  defdelegate live(organization_id, mission_id, from, to), to: Occupancy
 
   ## Reserve and cancel steps
 

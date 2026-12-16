@@ -16,7 +16,10 @@ defmodule Cadence.Control.Bookings do
     UplinkLegs
   }
 
+  alias Cadence.Control.Bookings.SingleBookings.Occupancy
+
   alias Cadence.Control.Bookings.Contracts.{BookingResolution, ProviderReservation}
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.ResolutionEvidence
@@ -137,4 +140,93 @@ defmodule Cadence.Control.Bookings do
   @doc "Sends the provider cancel for a booking; see `ProviderBooking.cancel/4`."
   def cancel_provider_booking(organization_id, mission_id, provider_reservation_id, opts \\ []),
     do: ProviderBooking.cancel(organization_id, mission_id, provider_reservation_id, opts)
+
+  @doc """
+  The station the booking behind a realized contact was made at, or nil: the accepted snapshot,
+  else the provider's confirmed one, else the reservation's metadata. Asked lazily by the runtime
+  handoff when the contact itself names no ground station.
+  """
+  @spec booked_ground_station_ref(RealizedContact.t()) :: binary() | nil
+  def booked_ground_station_ref(%RealizedContact{
+        organization_id: org,
+        mission_id: mission,
+        scheduled_contact_id: scheduled_id,
+        metadata: %{"provider_reservation_id" => reservation_id}
+      })
+      when is_binary(scheduled_id) and is_binary(reservation_id) do
+    case ProviderReservations.fetch(org, mission, reservation_id) do
+      {:ok, %ProviderReservation{scheduled_contact_id: ^scheduled_id} = booking} ->
+        (booking.cadence_accepted_snapshot_document || %{})["ground_station_ref"] ||
+          (booking.provider_confirmed_snapshot_document || %{})["ground_station_ref"] ||
+          booking.metadata["ground_station_ref"]
+
+      _missing ->
+        nil
+    end
+  end
+
+  def booked_ground_station_ref(%RealizedContact{}), do: nil
+
+  @doc "Reserves a pass with a provider; see `ProviderBooking.reserve/5`."
+  def reserve_provider_booking(organization_id, mission_id, provider_id, attrs, opts \\ []),
+    do: ProviderBooking.reserve(organization_id, mission_id, provider_id, attrs, opts)
+
+  @doc "The uplink leg to request with a booking; see `UplinkLegs.for_booking/5,6`."
+  def uplink_leg_for_booking(
+        organization_id,
+        mission_id,
+        spacecraft_id,
+        station_ref,
+        provider_id
+      ),
+      do:
+        UplinkLegs.for_booking(
+          organization_id,
+          mission_id,
+          spacecraft_id,
+          station_ref,
+          provider_id
+        )
+
+  @doc "`uplink_leg_for_booking/5` with the caller's preloaded station index."
+  def uplink_leg_for_booking(
+        organization_id,
+        mission_id,
+        spacecraft_id,
+        station_ref,
+        provider_id,
+        stations
+      ),
+      do:
+        UplinkLegs.for_booking(
+          organization_id,
+          mission_id,
+          spacecraft_id,
+          station_ref,
+          provider_id,
+          stations
+        )
+
+  @doc "A provider reservation by the idempotency key of its request."
+  @spec fetch_provider_reservation_by_idempotency_key(binary(), binary(), binary(), binary()) ::
+          {:ok, ProviderReservation.t()} | {:error, :provider_reservation_not_found}
+  def fetch_provider_reservation_by_idempotency_key(org, mission, provider_id, key),
+    do: ProviderReservations.fetch_by_idempotency_key(org, mission, provider_id, key)
+
+  @doc "The words a plan item shows for its reservations; see `ProviderReservations.booking_display_fields/3`."
+  def booking_display_fields(org, mission, ids),
+    do: ProviderReservations.booking_display_fields(org, mission, ids)
+
+  @doc "A planning run's fixed occupancy; see `SingleBookings.Occupancy.document/3`."
+  def single_booking_occupancy_document(organization_id, mission_id, attrs),
+    do: Occupancy.document(organization_id, mission_id, attrs)
+
+  @doc "Live single bookings overlapping `[from, to)`; see `SingleBookings.Occupancy.live/4`."
+  def single_booking_occupancy(organization_id, mission_id, from, to),
+    do: Occupancy.live(organization_id, mission_id, from, to)
+
+  @doc "The passes live at `now` on these missions; see `ProviderReservations.live_on/2`."
+  @spec provider_reservations_live_on([binary()], DateTime.t()) :: [struct()]
+  def provider_reservations_live_on(mission_ids, %DateTime{} = now),
+    do: ProviderReservations.live_on(mission_ids, now)
 end

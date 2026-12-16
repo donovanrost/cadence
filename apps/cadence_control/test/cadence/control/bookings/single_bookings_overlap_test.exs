@@ -2,7 +2,7 @@ defmodule Cadence.Control.Bookings.SingleBookingsOverlapTest do
   @moduledoc "Book a pass: which live booking an offer overlaps, and why (DECISIONS #78)."
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.Bookings.SingleBookings
+  alias Cadence.Control.Bookings.SingleBookings.Occupancy
 
   @t ~U[2026-11-15 10:00:00Z]
 
@@ -28,10 +28,10 @@ defmodule Cadence.Control.Bookings.SingleBookingsOverlapTest do
     occupancy = [booked("r-ant", "sc-2", "ant-1", 0, 10), booked("r-own", "sc-1", "ant-9", 5, 15)]
 
     assert %{reservation_id: "r-own", reason: "same_spacecraft", spacecraft: %{name: "SC-1"}} =
-             SingleBookings.overlap(occupancy, slot("sc-1", "ant-1", 8, 12))
+             Occupancy.overlap(occupancy, slot("sc-1", "ant-1", 8, 12))
 
     assert %{reservation_id: "r-ant", reason: "same_antenna", station_code: "SVA"} =
-             SingleBookings.overlap(occupancy, slot("sc-1", "ant-1", 0, 4))
+             Occupancy.overlap(occupancy, slot("sc-1", "ant-1", 0, 4))
   end
 
   test "an opportunity two routes reach is offered once, through the first route" do
@@ -63,8 +63,8 @@ defmodule Cadence.Control.Bookings.SingleBookingsOverlapTest do
   test "touching ends, another antenna, or no antenna is free" do
     occupancy = [booked("r", "sc-2", "ant-1", 0, 10)]
 
-    assert SingleBookings.overlap(occupancy, slot("sc-1", "ant-1", 10, 20)) == nil
-    assert SingleBookings.overlap(occupancy, slot("sc-1", "ant-2", 0, 10)) == nil
-    assert SingleBookings.overlap(occupancy, slot("sc-1", nil, 0, 10)) == nil
+    assert Occupancy.overlap(occupancy, slot("sc-1", "ant-1", 10, 20)) == nil
+    assert Occupancy.overlap(occupancy, slot("sc-1", "ant-2", 0, 10)) == nil
+    assert Occupancy.overlap(occupancy, slot("sc-1", nil, 0, 10)) == nil
   end
 end

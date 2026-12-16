@@ -17,6 +17,7 @@ defmodule Cadence.Control.Schedule.ContactStore do
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.Schedule.ScheduledContactRevisions
+  alias Cadence.Control.Schedule.OpenContacts
   alias Cadence.Control.Schedule.Scheduler
   alias Cadence.Control.Schedule.SchedulerReadModel
   alias Cadence.Control.Schedule.Validation
@@ -246,7 +247,8 @@ defmodule Cadence.Control.Schedule.ContactStore do
     |> where(
       [row],
       row.organization_id == ^organization_id and row.mission_id == ^mission_id and
-        row.lifecycle_state in ^~w(defined active) and not is_nil(row.scheduled_contact_id)
+        row.lifecycle_state in ^Enum.map(OpenContacts.states(), &Atom.to_string/1) and
+        not is_nil(row.scheduled_contact_id)
     )
     |> order_by([row], asc: row.realized_at, asc: row.realized_contact_id)
     |> Repo.all()

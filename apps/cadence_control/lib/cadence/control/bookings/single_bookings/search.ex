@@ -7,7 +7,8 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
   (DECISIONS #78), so the console disables it with the reason.
   """
 
-  alias Cadence.Control.Bookings.{ScheduleCommands, SingleBookings, UplinkLegs}
+  alias Cadence.Control.Bookings.{ScheduleCommands, UplinkLegs}
+  alias Cadence.Control.Bookings.SingleBookings.Occupancy
   alias Cadence.Control.Providers.Scheduling
 
   alias Cadence.Management.FleetDirectory
@@ -257,7 +258,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
           if(is_number(offer["max_elevation_deg"]), do: offer["max_elevation_deg"]),
         listener_overlap: Map.get(listener, offer["id"]),
         overlaps:
-          SingleBookings.overlap(occupancy, %{
+          Occupancy.overlap(occupancy, %{
             spacecraft_id: sc.spacecraft_id,
             antenna_ref: offer["antenna"],
             starts_at: starts_at,
@@ -271,7 +272,7 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
 
   defp occupancy(org, mission, found) do
     times = Enum.flat_map(found, fn {_route, o} -> [at(o["starts_at"]), at(o["ends_at"])] end)
-    SingleBookings.occupancy(org, mission, Enum.min(times, DateTime), Enum.max(times, DateTime))
+    Occupancy.list(org, mission, Enum.min(times, DateTime), Enum.max(times, DateTime))
   end
 
   # Uplink: only offers that can carry an uplink leg; the stations left out are counted.

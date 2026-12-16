@@ -7,7 +7,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
   that exact grant before changing Plan or provider state.
   """
 
-  alias Cadence.Control.Bookings.SingleBookings
+  alias Cadence.Control.Bookings
   alias Cadence.Control.ContactPlanning
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, PlanApproval}
   alias Cadence.Management.ApprovedPlans
@@ -36,7 +36,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
            Map.put(
              attrs,
              :occupied_document,
-             SingleBookings.occupancy_document(scope.organization_id, mission_id, attrs)
+             Bookings.single_booking_occupancy_document(scope.organization_id, mission_id, attrs)
            ),
          {:ok, run, _refs} <- FleetPlanner.start(scope, mission_id, attrs, opts) do
       run(scope, mission_id, run.fleet_planning_run_id, grant_id, opts)

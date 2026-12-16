@@ -5,8 +5,6 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
 
   alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Execution
-  alias Cadence.Control.Execution.CommandWindow
-  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
@@ -15,12 +13,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
   @spec fetch_realized_contact(binary(), binary(), binary(), DateTime.t()) ::
           {:ok, RealizedContact.t()} | {:error, term()}
   def fetch_realized_contact(organization_id, mission_id, realized_contact_id, at) do
-    with {:ok, %RealizedContact{} = realized_contact} <-
-           Schedule.fetch_realized_contact(organization_id, mission_id, realized_contact_id),
-         :ok <- ensure_realized_contact_releasable(realized_contact),
-         :ok <- CommandWindow.check(organization_id, mission_id, realized_contact, at) do
-      {:ok, realized_contact}
-    end
+    Execution.fetch_releasable_contact(organization_id, mission_id, realized_contact_id, at)
   end
 
   @spec resolve_dispatch(binary(), binary(), CommandRequest.t(), DateTime.t()) ::
@@ -79,10 +72,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
   end
 
   defp release_candidates(organization_id, mission_id, target, at) do
-    contacts =
-      organization_id
-      |> Execution.release_candidates(mission_id, at)
-      |> Enum.filter(&(ensure_realized_contact_releasable(&1) == :ok))
+    contacts = Execution.release_candidates(organization_id, mission_id, at)
 
     owners =
       ReleaseTargetGuard.owners(
@@ -123,16 +113,6 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
            resolve_release_transport_binding(path, command_request, opts) do
       {:ok, %{path: path, transport_binding: transport_binding}}
     end
-  end
-
-  defp ensure_realized_contact_releasable(%RealizedContact{lifecycle_state: lifecycle_state})
-       when lifecycle_state in [:defined, :active],
-       do: :ok
-
-  defp ensure_realized_contact_releasable(%RealizedContact{} = realized_contact) do
-    {:error,
-     {:realized_contact_not_releasable, realized_contact.realized_contact_id,
-      realized_contact.lifecycle_state}}
   end
 
   defp dispatch_contact_sort_key(%RealizedContact{} = realized_contact) do

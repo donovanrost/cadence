@@ -20,8 +20,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
-  alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
-  alias Cadence.Control.Bookings.UplinkLegs
+  alias Cadence.Control.Bookings
   alias Cadence.Control.Providers.Scheduling
 
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
@@ -222,7 +221,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
        )
        when is_binary(reservation_id) and reservation_id != "" and
               state in [:pending, :requesting, :uncertain] do
-    case ProviderReservations.fetch(
+    case Bookings.fetch_provider_reservation(
            item.organization_id,
            item.mission_id,
            reservation_id
@@ -265,7 +264,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   defp finish_closed_window(item, snapshot, opts) do
     with provider_id when is_binary(provider_id) <- snapshot.route_binding_document["provider_id"],
          {:ok, reservation} <-
-           ProviderReservations.fetch_by_idempotency_key(
+           Bookings.fetch_provider_reservation_by_idempotency_key(
              item.organization_id,
              item.mission_id,
              provider_id,
@@ -368,7 +367,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   end
 
   defp reserve(item, snapshot, route, opts) do
-    reserve_fun = Keyword.get(opts, :reserve, &ProviderBooking.reserve/5)
+    reserve_fun = Keyword.get(opts, :reserve, &Bookings.reserve_provider_booking/5)
     attrs = booking_attrs(item, snapshot, route, Keyword.fetch!(opts, :station_index))
 
     result =
@@ -441,7 +440,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
       "contact_plan_version" => item.contact_plan_version,
       "contact_opportunity_snapshot_id" => item.contact_opportunity_snapshot_id,
       "uplink" =>
-        UplinkLegs.for_booking(
+        Bookings.uplink_leg_for_booking(
           item.organization_id,
           item.mission_id,
           route.spacecraft_id,

@@ -7,6 +7,7 @@ defmodule Cadence.Control.Execution do
 
   @behaviour Cadence.Control.Schedule.Contracts.Reconciler
 
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Execution.{CommandWindow, ContactLifecycle, ProviderArchiveReservations}
   alias Cadence.Control.Schedule.Contracts.RealizedContact
 
@@ -19,6 +20,22 @@ defmodule Cadence.Control.Execution do
           :ok | {:error, CommandWindow.reason()}
   def command_window(organization_id, mission_id, %RealizedContact{} = contact, %DateTime{} = at),
     do: CommandWindow.check(organization_id, mission_id, contact, at)
+
+  @doc """
+  The realized contact `realized_contact_id` if a command may release over it at `at`: it exists, its
+  lifecycle is open (`defined` or `active`) and `command_window/4` is open. Same errors, same order
+  as the by-id path of command dispatch always had.
+  """
+  @spec fetch_releasable_contact(binary(), binary(), binary(), DateTime.t()) ::
+          {:ok, RealizedContact.t()} | {:error, term()}
+  def fetch_releasable_contact(organization_id, mission_id, realized_contact_id, %DateTime{} = at) do
+    with {:ok, %RealizedContact{} = contact} <-
+           Schedule.fetch_realized_contact(organization_id, mission_id, realized_contact_id),
+         :ok <- CommandWindow.ensure_releasable(contact),
+         :ok <- CommandWindow.check(organization_id, mission_id, contact, at) do
+      {:ok, contact}
+    end
+  end
 
   @doc """
   The mission's realized contacts a command may release over at `at`: `defined` or `active`, booked,

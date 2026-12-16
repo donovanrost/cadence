@@ -6,7 +6,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
   say which passes wait on which provider instead of guessing from reservation states.
   """
 
-  alias Cadence.Control.Bookings.ProviderReservations
+  alias Cadence.Control.Bookings
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ContactPlanning, as: ManagementPlanning
@@ -266,7 +266,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
           placed?(item),
           do: item.provider_reservation_id
 
-    reservations = ProviderReservations.booking_display_fields(org, mission, ids)
+    reservations = Bookings.booking_display_fields(org, mission, ids)
 
     providers =
       if map_size(reservations) == 0 do

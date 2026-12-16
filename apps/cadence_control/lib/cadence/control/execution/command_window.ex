@@ -21,12 +21,25 @@ defmodule Cadence.Control.Execution.CommandWindow do
 
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.ContactStore
+  alias Cadence.Control.Schedule.OpenContacts
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
 
   alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.Bookings.UplinkLegs
+
+  @doc """
+  Whether the contact's lifecycle lets a release target it (`defined` or `active`, the one rule of
+  `Schedule.OpenContacts.states/0`), or why not.
+  """
+  @spec ensure_releasable(RealizedContact.t()) ::
+          :ok | {:error, {:realized_contact_not_releasable, binary(), atom()}}
+  def ensure_releasable(%RealizedContact{lifecycle_state: state} = contact) do
+    if state in OpenContacts.states(),
+      do: :ok,
+      else: {:error, {:realized_contact_not_releasable, contact.realized_contact_id, state}}
+  end
 
   @type reason :: {:command_window_closed, binary(), :outside_pass | :uplink_leg_dropped}
 

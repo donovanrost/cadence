@@ -9,7 +9,7 @@ defmodule Cadence.Control.PassResultsCloseOut do
 
   require Logger
 
-  alias Cadence.Control.Settlement.PassResults
+  alias Cadence.Control.Settlement
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.Protocol, as: DataProtocol
   alias Cadence.Platform.Organizations
@@ -22,7 +22,7 @@ defmodule Cadence.Control.PassResultsCloseOut do
   @spec run(keyword()) :: :ok
   def run(opts \\ []) do
     Enum.each(Organizations.list_organizations(), fn organization ->
-      PassResults.close_out(
+      Settlement.close_out_pass_results(
         organization.organization_id,
         Keyword.put_new(opts, :received, &received/2)
       )

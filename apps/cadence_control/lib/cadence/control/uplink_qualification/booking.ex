@@ -6,7 +6,7 @@ defmodule Cadence.Control.UplinkQualification.Booking do
   the same booking.
   """
 
-  alias Cadence.Control.Bookings.ProviderReservations
+  alias Cadence.Control.Bookings
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Control.Schedule
@@ -40,7 +40,11 @@ defmodule Cadence.Control.UplinkQualification.Booking do
            ),
          {:ok, reservation_id} <- reservation_id(scheduled.metadata),
          {:ok, reservation} <-
-           ProviderReservations.fetch(realized.organization_id, mission_id, reservation_id),
+           Bookings.fetch_provider_reservation(
+             realized.organization_id,
+             mission_id,
+             reservation_id
+           ),
          ref when is_binary(ref) <- reservation.provider_contact_ref,
          {:ok, provider} <-
            Providers.fetch_provider_version(
