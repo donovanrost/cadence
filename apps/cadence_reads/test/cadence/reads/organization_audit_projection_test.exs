@@ -8,13 +8,22 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Platform.Accounts.AccountEvents
+  alias Cadence.Platform.Accounts.{AccountEventRow, AccountEvents}
   alias Cadence.Platform.Accounts.Contracts.{OrganizationMembership, User}
   alias Cadence.Platform.Accounts.{MembershipAdministration, OrganizationMembershipRow, UserRow}
   alias Cadence.Platform.PlatformAudit
   alias Cadence.Platform.ScopedSettings.RevisionRow
   alias Cadence.Reads.OrganizationAudit
-  alias Cadence.Reads.OrganizationAudit.Projection
+
+  alias Cadence.Reads.OrganizationAudit.{
+    BuildRow,
+    Contracts,
+    EntryRow,
+    PlatformEvents,
+    Projection,
+    RevisionEvents,
+    Sources
+  }
 
   @org "org-s5b"
 
@@ -104,9 +113,9 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
   end
 
   test "an organization with no entries is built by its first read, then kept for the bound" do
-    assert Repo.aggregate(Cadence.Reads.OrganizationAudit.BuildRow, :count) == 0
+    assert Repo.aggregate(BuildRow, :count) == 0
     count = length(list(%{}))
-    assert Repo.aggregate(Cadence.Reads.OrganizationAudit.BuildRow, :count) == 1
+    assert Repo.aggregate(BuildRow, :count) == 1
 
     Application.put_env(:cadence_reads, :organization_audit_ttl_ms, 60_000)
     on_exit(fn -> Application.put_env(:cadence_reads, :organization_audit_ttl_ms, 0) end)
@@ -123,7 +132,7 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
       base = ~U[2026-02-01 00:00:00.000000Z]
 
       for n <- 0..519 do
-        Repo.insert!(%Cadence.Platform.Accounts.AccountEventRow{
+        Repo.insert!(%AccountEventRow{
           account_event_id: "acev-s5b-#{n}",
           user_id: "mira-s5b",
           actor_id: "mira-s5b",
@@ -173,13 +182,13 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
 
     test "a new entry arrives once; an unchanged one stays one row; an entry older than the watermark waits for a rebuild" do
       count = length(list(%{}))
-      rows = Repo.aggregate(Cadence.Reads.OrganizationAudit.EntryRow, :count)
+      rows = Repo.aggregate(EntryRow, :count)
       assert rows == count
 
       AccountEvents.record("mira-s5b", "mira-s5b", "password_changed", %{})
       assert length(list(%{})) == count + 1
       assert length(list(%{})) == count + 1
-      assert Repo.aggregate(Cadence.Reads.OrganizationAudit.EntryRow, :count) == rows + 1
+      assert Repo.aggregate(EntryRow, :count) == rows + 1
 
       settings!("cadence.pass_review", 9, "kit-s5b", 9)
       assert length(list(%{})) == count + 1
@@ -193,29 +202,27 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
       since = DateTime.add(DateTime.utc_now(), -1, :second)
 
       assert [] =
-               Cadence.Reads.OrganizationAudit.Sources.collect(
+               Sources.collect(
                  @org,
                  DateTime.add(since, 3_600, :second)
                )
 
-      assert length(Cadence.Reads.OrganizationAudit.Sources.collect(@org, nil)) >= 8
+      assert length(Sources.collect(@org, nil)) >= 8
     end
   end
 
   test "the registered sources implement the contract, in the merge's order" do
-    modules = Cadence.Reads.OrganizationAudit.Sources.modules()
+    modules = Sources.modules()
     assert length(modules) == 15
 
     for module <- modules do
-      assert Cadence.Reads.OrganizationAudit.Contracts.Source in (module.module_info(:attributes)
-                                                                  |> Keyword.get_values(
-                                                                    :behaviour
-                                                                  )
-                                                                  |> List.flatten())
+      assert Contracts.Source in (module.module_info(:attributes)
+                                  |> Keyword.get_values(:behaviour)
+                                  |> List.flatten())
     end
 
-    assert hd(modules) == Cadence.Reads.OrganizationAudit.RevisionEvents
-    assert List.last(modules) == Cadence.Reads.OrganizationAudit.PlatformEvents
+    assert hd(modules) == RevisionEvents
+    assert List.last(modules) == PlatformEvents
   end
 
   defp list(filter),
