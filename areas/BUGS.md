@@ -42,3 +42,8 @@ Bugs found while executing [DAG.md](DAG.md) (format in [AGENT_GUIDE.md](AGENT_GU
 - Fix: registered in the root `config/config.exs`, confirmed set in `MIX_ENV=dev`. Every other DEC-SP-4
   port was checked: all are set outside test config.
 - Status: fixed (BF-2). X1 no longer needs to carry it.
+
+## BUG-E4b-1: intermittent listen-port collision in ProviderStage3BoundaryTest
+- Node: E4b, seen once in a full `cadence_control` run (1039/1040). It passes alone.
+- Suspected cause: a fixed listen host/port shared with another test running at the same time.
+- Status: open (watch at MS2).

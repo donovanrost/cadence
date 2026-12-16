@@ -1,4 +1,4 @@
-defmodule Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpecTest do
+defmodule Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpecPlaneTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Capability.Dispatch.BindingSet
