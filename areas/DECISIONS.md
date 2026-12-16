@@ -876,3 +876,11 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - The 8 tests E11a pinned are unpinned and moved into the Workspace app (the cache, the invalidation consumer, the fact consumers and the switch guard are Workspace's now), with 27 other Reads tests the checker now places in Workspace (`organization_audit_*`, `fleet_status_*`, the `Contacts`/`Fleet`/`Management`-named cases that read the Workspace screens) and the no-start `FactConsumersTest` (`plane_test/workspace`, listed in the root `@area_apps`). Their folder names (`test/cadence/workspace/control/...`) follow the old paths, as in E11a. Workspace's test config now names the root's full attention list (the moved cases need the contacts and fleet sources).
 - Reads keeps 17 test files: 15 pinned (`planes:home reads`) multi-area tests (`plane_supervision_test` among them), one test that needs only Reads and the new `BootTest` that asserts Reads starts nothing; E12 moves them to the root integration tests. `plane_supervision_test` (restarts Control's and Workspace's supervisors) is pinned too.
 - `config :cadence_data_connections, :switch_guard, Workspace.PlatformBindings` moved from Control's `layer.exs` to the root's composition block (it names a higher area), and to Workspace's `test.exs`; the root pin test already covered it.
+
+## DEC-ORCH-32: E11b review
+- DEC-E11b-1 and -2 are accepted: `Fleet.AuditSources` holds revision and model events; Workspace's
+  application supervisor is renamed; the `compiled_graph` tolerance for an empty plane app is
+  temporary (E12 or AZ removes it).
+- Left for E12: management (1 mix task, 6 tests, TestPorts); control (application, empty supervisor,
+  2 mix tasks, 79 pinned multi-area tests, 2 support modules); data (1 mix task, boot test); Reads
+  (17 tests).

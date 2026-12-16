@@ -58,8 +58,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 33 | E9 ■ Telemetry & monitoring app | E8 | merged |
 | 34 | E10 ■ Commanding app | E9 | merged |
 | 35 | E11a ■ Workspace app (dashboards) | E10 | merged |
-| 36 | E11b ■ Workspace app (rest) | E11a | running |
-| 37 | E12 ■ dissolve the plane apps | E11b | todo |
+| 36 | E11b ■ Workspace app (rest) | E11a | merged |
+| 37 | E12 ■ dissolve the plane apps | E11b | running |
 | 38 | DB ■ per-area schemas + baselines | E12 | todo |
 | 39 | AZ enforcement final | DB | todo |
 | 40 | WB web by area | E12 | todo |
