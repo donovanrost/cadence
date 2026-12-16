@@ -75,7 +75,10 @@ defmodule Cadence.Telemetry.Storage.Storage.IdentityStateRetentionTest do
       assert Rule.cutoff(@now) == ago(96)
 
       # A store that keeps observations longer than the re-delivery window wins.
-      Application.put_env(:cadence_telemetry, :telemetry_observation_retention, retention_days: 10)
+      Application.put_env(:cadence_telemetry, :telemetry_observation_retention,
+        retention_days: 10
+      )
+
       assert Rule.cutoff(@now) == ago(240)
     end
 
@@ -137,7 +140,10 @@ defmodule Cadence.Telemetry.Storage.Storage.IdentityStateRetentionTest do
     test "keeps a state whose observation is still in the observation store" do
       # The store keeps 240 h here: a state last seen 200 h ago still describes a stored row.
       in_store = state!("in-store", last_seen_hours_ago: 200)
-      Application.put_env(:cadence_telemetry, :telemetry_observation_retention, retention_days: 10)
+
+      Application.put_env(:cadence_telemetry, :telemetry_observation_retention,
+        retention_days: 10
+      )
 
       assert %{rows: 0} = sweep()
       assert present?(in_store)

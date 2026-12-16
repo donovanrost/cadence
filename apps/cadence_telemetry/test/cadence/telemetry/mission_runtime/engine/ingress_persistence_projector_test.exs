@@ -1,3 +1,5 @@
+# planes:home telemetry
+# Builds its persistence policy from the telemetry stores (Cadence.TestSupport.TelemetryPersistencePolicies).
 defmodule Cadence.MissionRuntime.Engine.IngressPersistenceProjectorTest do
   use Cadence.UnitCase, async: false
 

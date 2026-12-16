@@ -1,3 +1,4 @@
+# planes:home telemetry
 # The application definitions and change-set kinds this test reads are registered in this area's config.
 defmodule Cadence.Fleet.Applications.ApplicationInstallationsTest do
   use Cadence.DataCase, async: false

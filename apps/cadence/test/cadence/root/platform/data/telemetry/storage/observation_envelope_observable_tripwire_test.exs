@@ -18,7 +18,7 @@ defmodule Cadence.Telemetry.Storage.Storage.ObservationEnvelopeObservableTripwir
 
   # Reviewed 11-17: each mentions observable_id: only in an event's attributes, not in write options.
   @reviewed %{
-    "cadence/data/telemetry/storage.ex" =>
+    "cadence/telemetry/storage/storage.ex" =>
       "ObservationsCommitted fact attrs, built from the envelope"
   }
 

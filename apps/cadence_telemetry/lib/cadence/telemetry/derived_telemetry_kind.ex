@@ -22,8 +22,8 @@ defmodule Cadence.Telemetry.DerivedTelemetryKind do
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.SaveTrail
-  alias Cadence.Telemetry.PointCatalog
   alias Cadence.Semantics.Derived.{Definition, ExpressionParser}
+  alias Cadence.Telemetry.DerivedPointIds
 
   @fields ~w(point_id point_name expression metadata)
 
@@ -88,7 +88,7 @@ defmodule Cadence.Telemetry.DerivedTelemetryKind do
   def validate(_organization_id, _mission_id, :delete, _id, _previous, nil), do: :ok
 
   def validate(org, mission_id, action, _id, previous, proposed) do
-    catalog = PointCatalog.point_ids(org, mission_id)
+    catalog = DerivedPointIds.point_ids(org, mission_id)
     live = Governance.list_derived_definitions(org, mission_id)
 
     errors =

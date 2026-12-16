@@ -1,3 +1,5 @@
+# planes:home telemetry
+# Runs the telemetry plug-in's capability family, which this app's test config registers.
 defmodule Cadence.MissionRuntime.Engine.MissionModelSemanticRuntimeTest do
   use ExUnit.Case, async: false
 

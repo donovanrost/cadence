@@ -68,6 +68,28 @@ defmodule Cadence.MissionRuntime.Engine.SinksTest do
     assert_received {:publish, :third, [:first, :second, :third]}
   end
 
+  test "a batch the first sink already wrote goes on with the sinks after it, then every sink publishes" do
+    sinks = sinks([%{name: :first}, %{name: :second}, %{name: :third}])
+
+    assert :ok = Sinks.persist_after(sinks, Recorder, %{first: 1}, [])
+
+    refute_received {:persist, :first, _persisted}
+    assert_received {:persist, :second, [:first]}
+    assert_received {:persist, :third, [:first, :second]}
+    assert_received {:publish, :first, [:first, :second, :third]}
+    assert_received {:publish, :second, [:first, :second, :third]}
+    assert_received {:publish, :third, [:first, :second, :third]}
+  end
+
+  test "a failing sink after the written one stops the continued batch and nothing is published" do
+    sinks = sinks([%{name: :first}, %{name: :second, fail?: true}, %{name: :third}])
+
+    assert {:error, {:failed, :second}} = Sinks.persist_after(sinks, Recorder, %{}, [])
+
+    refute_received {:persist, :third, _persisted}
+    refute_received {:publish, _name, _persisted}
+  end
+
   test "a failing sink stops the batch: later sinks do not run and nothing is published" do
     sinks = sinks([%{name: :first}, %{name: :second, fail?: true}, %{name: :third}])
 

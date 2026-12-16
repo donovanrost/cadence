@@ -1,3 +1,5 @@
+# planes:home control
+# Needs Commanding, which is Control.Commanding until E10 extracts it.
 defmodule Cadence.Fleet.Configuration.ParticipantsOrderTest do
   @moduledoc """
   The change-set kinds' order is now the activation participants' phases and registration order

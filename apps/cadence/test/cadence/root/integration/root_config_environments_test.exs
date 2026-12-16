@@ -62,6 +62,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      Cadence.ContactPlanning.PlanningPolicies.GrantSuspension},
     {{:cadence_fleet, :spacecraft_archive_listeners},
      [Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener]},
+    {{:cadence_telemetry, :derived_point_catalog}, Cadence.Telemetry.PointCatalog},
     {{:cadence_fleet, :application_definitions}, [Cadence.Telemetry.TelemetryDecom]},
     {{:cadence_fleet, :application_input_sources}, [Cadence.Telemetry.PacketBindingInputs]},
     {{:cadence_contacts, :pass_contributions},

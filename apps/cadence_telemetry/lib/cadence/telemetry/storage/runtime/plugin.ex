@@ -122,7 +122,8 @@ defmodule Cadence.Telemetry.Storage.Runtime.Plugin do
       |> Application.get_env(:telemetry_observation_retention, [])
       |> Keyword.get(:enabled?, false)
 
-    writer = :cadence_telemetry |> Application.get_env(:telemetry_storage, []) |> Keyword.get(:writer)
+    writer =
+      :cadence_telemetry |> Application.get_env(:telemetry_storage, []) |> Keyword.get(:writer)
 
     if enabled? and writer == Cadence.Telemetry.Storage.Storage.Writers.QuestDB,
       do: [Cadence.Telemetry.Storage.Storage.QuestDB.RetentionJob],

@@ -10,9 +10,7 @@ defmodule CadenceWorkspace.MixProject do
     platform: [],
     mission_runtime: [
       "plane_test/mission_runtime",
-      "test/cadence/mission_runtime/engine/ingress_persistence_projector_test.exs",
       "test/cadence/mission_runtime/engine/processed_ingress_batch_test.exs",
-      "test/cadence/mission_runtime/engine/provider_ingress_executor_test.exs",
       "test/cadence/mission_runtime/engine/timer_service_test.exs",
       "test/cadence/mission_runtime/engine/transport_runtime_test.exs"
     ],
@@ -23,7 +21,11 @@ defmodule CadenceWorkspace.MixProject do
     ground_network: [],
     contacts: [],
     contact_planning: [],
-    telemetry: ["plane_test/telemetry"],
+    telemetry: [
+      "plane_test/telemetry",
+      "test/cadence/telemetry/mission_runtime/engine/ingress_persistence_projector_test.exs",
+      "test/cadence/telemetry/mission_runtime/engine/provider_ingress_executor_test.exs"
+    ],
     data: ["plane_test/data"],
     management: ["plane_test/management"],
     control: ["plane_test/control"],

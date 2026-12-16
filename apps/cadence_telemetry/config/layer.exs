@@ -45,6 +45,11 @@ config :cadence_fleet,
   # Application inputs (Cadence.Fleet.Applications.Contracts.InputSource): the packet bindings.
   application_input_sources: [Cadence.Telemetry.PacketBindingInputs]
 
+# The mission's catalog points for the derived_telemetry and limit-definition kinds' checks
+# (Cadence.Telemetry.DerivedPointIds): the point catalog, a read feature the two kinds do not
+# reference themselves.
+config :cadence_telemetry, :derived_point_catalog, Cadence.Telemetry.PointCatalog
+
 # The QuestDB schema a managed QuestDB source is provisioned with
 # (Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema): the telemetry store's.
 config :cadence_data_connections, :questdb_schema, Cadence.Telemetry.Probes.QuestDBSchema

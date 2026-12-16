@@ -27,7 +27,10 @@ defmodule Cadence.Telemetry.RelayRefusalAttention.OpenRefusals do
   @spec load(binary(), binary()) :: map()
   def load(organization_id, mission_id) do
     now = DateTime.utc_now()
-    window = Application.get_env(:cadence_telemetry, :relay_refusal_open_window_s, @default_window_s)
+
+    window =
+      Application.get_env(:cadence_telemetry, :relay_refusal_open_window_s, @default_window_s)
+
     since = DateTime.add(now, -window, :second)
     {received, status} = TelemetryReceipts.last_received_with_status(organization_id, mission_id)
 
