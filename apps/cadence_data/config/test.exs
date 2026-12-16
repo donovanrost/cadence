@@ -27,7 +27,6 @@ config :cadence_data,
 config :cadence_data,
   telemetry_history_store: [module: Cadence.Data.Telemetry.HistoryStore.Postgres]
 
-
 # No QuestDB in tests: the retention job is exercised with an injected `exec_fun`.
 config :cadence_data, :telemetry_observation_retention, enabled?: false
 
