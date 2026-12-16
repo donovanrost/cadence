@@ -82,7 +82,12 @@ defmodule Cadence.Reads.ContactStations.QueueSource do
   end
 
   defp lookback_s,
-    do: Application.get_env(:cadence_attention, :action_queue_failure_lookback_s, @default_lookback_s)
+    do:
+      Application.get_env(
+        :cadence_attention,
+        :action_queue_failure_lookback_s,
+        @default_lookback_s
+      )
 
   defp missed_issue(spacecraft_id, missed, next, now) do
     missed = Enum.sort_by(missed, & &1.planned_aos, {:desc, DateTime})

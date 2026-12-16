@@ -10,8 +10,8 @@ defmodule Cadence.Attention.Issues do
   Updates publish `:attention_changed` on the mission's read-updates topic (the actors do).
   """
 
-  alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Resolution, Source}
   alias Cadence.Attention.Issues.{Builder, Merge, Registry}
+  alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Resolution, Source}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.ReadMemo
