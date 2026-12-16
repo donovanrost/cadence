@@ -105,6 +105,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     refute Process.alive?(alpha_roots.platform)
     refute Process.alive?(alpha_roots.runtime)
     refute Process.alive?(alpha_roots.control)
+    refute Process.alive?(alpha_roots.contacts)
     refute Process.alive?(alpha_roots.fleet)
     refute Process.alive?(alpha_roots.projections)
     refute Process.alive?(alpha_journal_pid)
@@ -114,6 +115,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     assert Process.alive?(bravo_roots.platform)
     assert Process.alive?(bravo_roots.runtime)
     assert Process.alive?(bravo_roots.control)
+    assert Process.alive?(bravo_roots.contacts)
     assert Process.alive?(bravo_roots.fleet)
     assert Process.alive?(bravo_roots.projections)
     assert Process.alive?(bravo_journal_pid)
@@ -170,12 +172,18 @@ defmodule Cadence.Platform.RootLifecycleTest do
             id: {Cadence.Fleet.Supervisor, composition.fleet.process_namespace.registry}
           )
         ),
+      contacts:
+        start_supervised!(
+          Supervisor.child_spec(
+            {Cadence.Contacts.Supervisor, composition: composition.contacts},
+            id: {Cadence.Contacts.Supervisor, composition.fleet.process_namespace.root_supervisor}
+          )
+        ),
       control:
         start_supervised!(
           {Cadence.Control.Supervisor,
            fleet: composition.fleet,
            data_connections: composition.data_connections,
-           contacts: composition.contacts,
            commanding: composition.commanding}
         ),
       projections:
@@ -805,6 +813,11 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   defp stop_root_set(composition) do
     assert :ok = stop_supervised(composition.fleet.process_namespace.root_supervisor)
+
+    assert :ok =
+             stop_supervised(
+               {Cadence.Contacts.Supervisor, composition.fleet.process_namespace.root_supervisor}
+             )
 
     assert :ok =
              stop_supervised(

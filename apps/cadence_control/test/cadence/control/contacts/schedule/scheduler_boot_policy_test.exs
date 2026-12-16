@@ -7,6 +7,7 @@ defmodule Cadence.Contacts.Schedule.SchedulerBootPolicyTest do
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Contacts.Schedule.Scheduler
+  alias Cadence.Contacts.Supervisor, as: ContactsSupervisor
   alias Cadence.Control.Supervisor, as: ControlSupervisor
   alias Cadence.Fleet.Composition, as: FleetComposition
   alias Cadence.Fleet.MissionControl, as: ControlMissions
@@ -59,11 +60,12 @@ defmodule Cadence.Contacts.Schedule.SchedulerBootPolicyTest do
     )
 
     start_supervised!(
+      {ContactsSupervisor, composition: contacts, start_shared_resources?: false}
+    )
+
+    start_supervised!(
       {ControlSupervisor,
-       fleet: fleet,
-       contacts: contacts,
-       start_fact_consumers?: false,
-       start_shared_resources?: false}
+       fleet: fleet, start_fact_consumers?: false, start_shared_resources?: false}
     )
 
     Application.put_env(:cadence_contacts, :contact_scheduler, enabled: false)

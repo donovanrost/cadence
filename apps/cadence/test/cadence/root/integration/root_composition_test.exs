@@ -76,6 +76,21 @@ defmodule Cadence.Integration.RootCompositionTest do
              telemetry(composition).telemetry_storage_policy
   end
 
+  test "the drain stops the whole Contacts area through the application's supervisor, between Commanding and Ground network" do
+    order = composition(:alpha) |> RootComposition.drain_order() |> Enum.map(&elem(&1, 1))
+
+    assert [
+             Cadence.Fleet.MissionControl.Recovery,
+             Cadence.Control.CommandingSupervisor,
+             Cadence.Contacts.Supervisor
+             | _ground_network_and_below
+           ] = order
+
+    assert {Cadence.Contacts.ApplicationSupervisor, Cadence.Contacts.Supervisor} in RootComposition.drain_order(
+             composition(:alpha)
+           )
+  end
+
   test "each layer declares its job handlers under its own key and the root merges them" do
     declared =
       Enum.map(RootComposition.job_handler_apps(), &Application.fetch_env!(&1, :job_handlers))
