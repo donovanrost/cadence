@@ -503,3 +503,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   `Execution.LostBookingContacts` as the first booking-outcome listener (root block plus the
   prod-like test); Planning's calls through new top functions.
 - Split: C1 (C1a: Control) then C1b (pass contributions in Reads and web).
+
+## DEC-ORCH-18: F1b design review
+- Approved: `ConfigKind.schema/2` and `label/2`; the `{:revision, [id]}` subject for `uses/4`;
+  `packets/4` moved to `Reads.TelemetryDecom.Packets`; `ApplicationDefinition.requests_activation`;
+  the registered `:application_status_providers`.
