@@ -654,6 +654,50 @@ defmodule Planes.MoveTest do
       assert out =~ "target app that does not exist: nope"
     end
 
+    test "moves files into a package when only packages/<name> exists", %{tmp_dir: dir} do
+      File.mkdir_p!(Path.join(dir, "apps/a/lib"))
+      File.mkdir_p!(Path.join(dir, "packages/p/lib"))
+      File.write!(Path.join(dir, "apps/a/lib/x.ex"), "defmodule Cadence.Old.X do\nend\n")
+
+      File.write!(
+        Path.join(Path.dirname(dir), "m.txt"),
+        "Cadence.Old.X -> Cadence.Contribution.X @ p\n"
+      )
+
+      git(dir, ~w(init -q))
+      git(dir, ~w(add -A))
+
+      args = [
+        "move.exs",
+        "--root",
+        dir,
+        "--no-format",
+        "--quiet",
+        "--no-hoist",
+        Path.join(Path.dirname(dir), "m.txt")
+      ]
+
+      {out, status} =
+        System.cmd("elixir", args,
+          cd: __DIR__,
+          env: [{"PLANES_MOVE_LIB", nil}],
+          stderr_to_stdout: true
+        )
+
+      assert status == 0, out
+      assert File.exists?(Path.join(dir, "packages/p/lib/cadence/contribution/x.ex"))
+      refute File.exists?(Path.join(dir, "apps/a/lib/x.ex"))
+
+      {out, status} =
+        System.cmd("elixir", args,
+          cd: __DIR__,
+          env: [{"PLANES_MOVE_LIB", nil}],
+          stderr_to_stdout: true
+        )
+
+      assert status == 0, out
+    end
+
     defp git(dir, args),
       do: {_, 0} = System.cmd("git", ["-C", dir | args], stderr_to_stdout: true)
   end

@@ -34,7 +34,7 @@ Every module in a layer app's `lib` (`apps/cadence_<layer>/lib`) is named `Caden
 
 Also classified by where they live, not by prefix:
 - **Libraries** are `packages/*` (`ccsds`, `xtce`, `sgp4`, `cadence_catalog`, `cadence_boundary`,
-  `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types`). They name themselves
+  `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types`, `cadence_contributions`). They name themselves
   `Cadence.Boundary`, `Cadence.Semantics`, `Cadence.Capability`, `Cadence.Flight`, and so on,
   never with a layer prefix.
 - **Web** is `cadence_web` (`CadenceWeb.*`).

@@ -724,6 +724,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: packages/cadence_flight_types
         run: mix test
+      - name: cadence_contributions
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        working-directory: packages/cadence_contributions
+        run: mix test
       # The simulator suite uses Cadence.Platform.Repo but, unlike apps/cadence, has no DB setup alias.
       - name: Create and migrate the cadence test database
         id: db

@@ -73,7 +73,7 @@ tests); `apps/cadence_web` is the console edge and `apps/cadence_simulator` the 
 | `Cadence.Data` (`cadence_data`) | live execution: runtime, ingress, protocol, telemetry, delivery adapters |
 | `Cadence.Platform` (`cadence_platform`) | tenancy, identity (`Scope`, `Accounts`, `Auth`), infrastructure; no flight logic |
 | `Cadence.Reads` (`cadence_reads`) | screen queries, projections, the dashboard engine; no authority |
-| `packages/*` | pure libraries: `ccsds`, `xtce`, `sgp4`, `cadence_catalog`, `cadence_boundary`, `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types` |
+| `packages/*` | pure libraries: `ccsds`, `xtce`, `sgp4`, `cadence_catalog`, `cadence_boundary`, `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types`, `cadence_contributions` |
 
 Direction (a row may depend on its listed layers and libraries):
 
