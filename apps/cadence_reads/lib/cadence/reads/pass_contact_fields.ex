@@ -8,24 +8,19 @@ defmodule Cadence.Reads.PassContactFields do
       `provider_canceled`, `provider_rejected`, …) when Cadence canceled it because the
       reservation won't fly; then `reason` is the provider's own words and `reason_code` its code.
 
-  `detail/4` adds the pass detail's `queued_commands` (the spacecraft's queued requests, those
-  expiring before its next commandable contact, and that contact: corrected windows, canceled
-  and uplink-dropped contacts skipped) and `window_moves` (the provider's moves, newest first), and U50's `second_connections_refused`.
+  `detail/3` adds the pass detail's contact fields: `window_moves` (the provider's moves, newest
+  first), U50's `second_connections_refused`, and the settlement facts `telemetry_stored`,
+  `incomplete_at_end` and `scid_mismatch`. What Commanding and Contact planning add to a pass
+  comes through `Cadence.Reads.PassContributions`.
   """
-
-  alias Cadence.Control.Commanding
 
   alias Cadence.Control.Schedule.Contracts.ContactAction
   alias Cadence.Control.Settlement
-  alias Cadence.Management.GroundStations
   alias Cadence.Reads.Contacts.OpenContacts
   alias Cadence.Reads.Contacts.PassContacts
 
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.Accounts
-  alias Cadence.Reads.GroupPasses
-  alias Cadence.Reads.{PassBooking, PassIncompleteAtEnd, PassScidMismatch, PassTelemetryStored}
-  alias Cadence.Reads.UplinkPasses
+  alias Cadence.Reads.{PassIncompleteAtEnd, PassScidMismatch, PassTelemetryStored}
 
   @terminal [:canceled, :completed, :expired]
 
@@ -64,15 +59,14 @@ defmodule Cadence.Reads.PassContactFields do
     Accounts.member_names(org, ids)
   end
 
-  @spec detail(binary(), binary(), map(), DateTime.t()) :: map()
-  def detail(org, mission, pass, now) do
+  @spec detail(binary(), binary(), map()) :: map()
+  def detail(org, mission, pass) do
     # A hand-started row (U78) is its realized contact; a booking finds the one it realized.
     realized =
       Map.get(pass, :realized_contact_id) ||
         realized_contact_id(org, mission, pass.scheduled_contact_id)
 
     %{
-      queued_commands: queued(org, mission, pass, now),
       window_moves: PassContacts.window_moves(org, pass.scheduled_contact_id),
       second_connections_refused: second_connections(org, mission, realized),
       # ux U60: did this pass's data reach the store (domain's settle event).
@@ -82,7 +76,6 @@ defmodule Cadence.Reads.PassContactFields do
       # ux U81 §2 (#102): frames refused for another SCID, per path (domain's settlement).
       scid_mismatch: PassScidMismatch.read(org, mission, realized)
     }
-    |> Map.merge(PassBooking.names(org, mission, pass))
   end
 
   defp realized_contact_id(_org, _mission, nil), do: nil
@@ -179,68 +172,4 @@ defmodule Cadence.Reads.PassContactFields do
     do: Map.get(map, key) || Map.get(map, Map.fetch!(@keys, key))
 
   defp value(_map, _key), do: nil
-
-  # The spacecraft's queued requests; how many expire before its next commandable contact.
-  defp queued(org, mission, pass, now) do
-    spacecraft_id = pass.spacecraft && pass.spacecraft.id
-
-    case spacecraft_id do
-      nil -> nil
-      id -> queued_for(org, mission, id, after_pass(pass, now))
-    end
-  end
-
-  defp queued_for(org, mission, spacecraft_id, after_at) do
-    refs =
-      for {ref, ^spacecraft_id} <- GroupPasses.spacecraft_by_endpoint(org, mission), do: ref
-
-    requests =
-      Enum.flat_map(refs, fn ref ->
-        Commanding.list_command_requests(org, mission,
-          source_endpoint_ref: ref,
-          lifecycle_state: :queued
-        )
-      end)
-
-    next =
-      org
-      |> UplinkPasses.upcoming(mission, [spacecraft_id], after_at, 1)
-      |> Map.get(spacecraft_id, [])
-      |> List.first()
-
-    %{
-      count: length(requests),
-      expiring_before_next: expiring(requests, next),
-      next_contact: next && next_contact(org, mission, next)
-    }
-  end
-
-  defp expiring(_requests, nil), do: nil
-
-  defp expiring(requests, %{starts_at: starts_at}) do
-    case for(
-           %{expires_at: %DateTime{} = at} <- requests,
-           DateTime.compare(at, starts_at) == :lt,
-           do: at
-         ) do
-      [] -> nil
-      times -> %{count: length(times), earliest_at: Enum.min(times, DateTime)}
-    end
-  end
-
-  defp next_contact(org, mission, next) do
-    %{
-      station:
-        StationRefs.resolve(
-          next.ground_station_ref,
-          GroundStations.station_ref_index(org, mission)
-        ),
-      starts_at: next.starts_at
-    }
-  end
-
-  defp after_pass(%{ends_at: %DateTime{} = ends_at}, now),
-    do: if(DateTime.compare(ends_at, now) == :gt, do: ends_at, else: now)
-
-  defp after_pass(_pass, now), do: now
 end

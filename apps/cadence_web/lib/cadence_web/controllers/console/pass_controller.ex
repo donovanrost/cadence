@@ -18,8 +18,8 @@ defmodule CadenceWeb.Console.PassController do
   alias Cadence.Reads.{
     AttentionObject,
     PassContactFields,
+    PassContributions,
     Passes,
-    PassUplink,
     ProviderChangeAttention
   }
 
@@ -51,16 +51,16 @@ defmodule CadenceWeb.Console.PassController do
       {:ok, pass} ->
         %{passes: [pass]} = decorate(conn, %{passes: [pass]})
 
-        # D2 Release sheet: the groups that would lose this pass, and where they'd go instead.
-        queued = PassUplink.queued_for_pass(org_id(conn), mission_id(conn), pass)
+        # D2 Release sheet: the groups that would lose this pass, and where they'd go instead;
+        # U55 queued requests; the plan and requirement it was booked from: each area's own.
+        [pass] = PassContributions.decorate(request(conn), [pass], :detail)
 
         json(conn, %{
           data:
             pass
-            |> Map.put(:queued_command_groups, queued)
             |> Map.put(:provider_changes, provider_changes(conn, pass.id))
-            # U55/U56 queued requests and the provider's moves; U50 second connections refused.
-            |> Map.merge(PassContactFields.detail(org_id(conn), mission_id(conn), pass, now()))
+            # U55/U56 the provider's moves; U50 second connections refused.
+            |> Map.merge(PassContactFields.detail(org_id(conn), mission_id(conn), pass))
         })
 
       {:error, :pass_not_found} ->
@@ -84,16 +84,14 @@ defmodule CadenceWeb.Console.PassController do
         _forbidden -> []
       end
 
-    # Blocked uplinks feed the readiness map. Other items appear as the pass's attentions.
-    {blocked, resolutions} = Enum.split_with(items, &(&1.source == "uplink_blocked"))
+    # Blocked uplinks feed the contributions (Commanding's readiness). Other items appear as the
+    # pass's attentions.
+    resolutions = Enum.reject(items, &(&1.source == "uplink_blocked"))
 
     conn
     |> with_replacements(result)
     |> with_attention(conn, resolutions)
-    |> with_readiness(
-      conn,
-      Map.new(blocked, &{&1.pass_refs.scheduled_contact_id, &1.fields.item})
-    )
+    |> with_contributions(conn, items)
     |> with_releasable(conn)
     |> with_bookers(org_id(conn))
     |> with_contact_fields(conn)
@@ -322,11 +320,19 @@ defmodule CadenceWeb.Console.PassController do
     {priority, due, if(issue.source == "contact_start", do: 0, else: 1)}
   end
 
-  # U33: live uplink readiness per pass.
-  defp with_readiness(%{passes: passes} = result, conn, blocked),
+  # U33: what each registered area adds to a page of passes (Commanding's live uplink readiness).
+  defp with_contributions(%{passes: passes} = result, conn, items),
     do: %{
       result
-      | passes: PassUplink.put_readiness(org_id(conn), mission_id(conn), passes, blocked)
+      | passes: PassContributions.decorate(request(conn, items), passes, :list)
+    }
+
+  defp request(conn, items \\ []),
+    do: %{
+      organization_id: org_id(conn),
+      mission_id: mission_id(conn),
+      now: now(),
+      attention: items
     }
 
   @doc "`POST …/passes/:id/recover-uplink` (U33): re-runs the pass's uplink qualification."

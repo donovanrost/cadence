@@ -114,6 +114,12 @@ config :cadence_control,
   reservation_listener: Cadence.Control.Bookings.ProviderEvents,
   archive_listener: Cadence.Control.Execution.ProviderArchiveReservations
 
+# What other areas add to a pass (Cadence.Contribution.PassContribution), in order: Commanding's uplink
+# readiness and queued commands, then Contact planning's plan and requirement names. Contacts' pass
+# read names neither; a deployment without one leaves it out and the fields are absent.
+config :cadence_reads,
+  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
+
 # The activation participants (Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase
 # and takes part in the apply. A list is replaced, not merged, so this one wins over Management's

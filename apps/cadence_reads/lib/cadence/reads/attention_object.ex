@@ -17,7 +17,7 @@ defmodule Cadence.Reads.AttentionObject do
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AttentionObject.SourceKeys
   alias Cadence.Reads.ContactStartAttention.StartFields
-  alias Cadence.Reads.PassUplink
+  alias Cadence.Reads.PassContributions
   alias Cadence.Reads.ScidMismatchAttention.MismatchFields
 
   @doc "Spacecraft ids an item names: its own and a `contact_start` holder's or the journal disk's holders."
@@ -88,10 +88,10 @@ defmodule Cadence.Reads.AttentionObject do
       raised_at: attention.raised_at,
       provider_message: Map.get(attention, :provider_message),
       resolution: Map.get(attention, :resolution),
-      uplink: uplink(attention),
       release: release(attention)
     }
     |> Map.merge(source_fields(attention, names))
+    |> Map.merge(PassContributions.attention_fields(attention))
   end
 
   defp source_fields(%{source: "contact_start"} = attention, names),
@@ -144,18 +144,6 @@ defmodule Cadence.Reads.AttentionObject do
     do: %{outcome: Map.get(attention, :outcome), reason: Map.get(attention, :provider_reason)}
 
   defp release(_attention), do: nil
-
-  # U33 / DECISIONS #58: a blocked pass holding queued command groups back.
-  defp uplink(%{source: "uplink_blocked"} = attention) do
-    %{
-      state: "blocked",
-      reason: PassUplink.reason_key(attention.reason),
-      since: attention.raised_at,
-      command_group_ids: Map.get(attention, :command_group_ids, [])
-    }
-  end
-
-  defp uplink(_attention), do: nil
 
   # A provider closure names the provider; a user names themself; a system closure has no actor
   # name (ux: "Resolved: cancel confirmed").
