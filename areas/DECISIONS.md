@@ -342,3 +342,35 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   `:wiring` pseudo-area, and the pre-nodes and order.
 - BUG-X0-1 was fixed by the orchestrator as BF-2. X1 adds a prod-like root-config test.
 - The DAG's web node is renamed WB (W1 is now X0's Control wiring node).
+
+## DEC-X0-1: area namespaces, apps and config keys (approved)
+- `Cadence.<Area>` with `MissionRuntime`, `Models`, `Fleet`, `DataConnections`, `GroundNetwork`, `Contacts`, `ContactPlanning`, `Commanding`, `Telemetry`, `Attention`, `Workspace`; app `cadence_<area atom>` (so `cadence_mission_runtime`, not the ADR's `cadence_runtime`); config `:cadence_<area atom>`; test database `cadence_test_<app>_<partition>`. A feature keeps its name unless it collides inside its area or repeats its area (X0 design 2.2, all 351 names in `areas/nodes/X0-targets.tsv`, now the `target` of each map entry).
+- Consequence: `Layer` classifies the eleven area namespaces as layer `:area`; library modules under the same names (`Cadence.Telemetry.PacketDefinition` and `FieldDefinition` in `packages/cadence_catalog`) are not in the app graph the checker reads, and E9 must not give a feature either name.
+
+## DEC-X0-2: two matrix amendments and the E9/E10 swap (approved)
+- `commanding` may depend on `telemetry` (verifier evaluation, 7 file edges) and `contacts` on `data_connections` (settlement's source watermark, 1 file edge). Acyclic. Telemetry is E9, Commanding E10. ADR-026 section 2 patched.
+
+## DEC-X0-3: 26 re-homes (approved)
+- Control.Missions, RuntimeFactConsumer, Replay, PlatformBindings; Reads.WatermarkEvents, MissionRuntimeAttention, MissionRuntimeStatus; Control.ModelPromotion and the model-approval and apply-refusal screens to Fleet; the fleet and pass screens that compose several areas to Workspace; SpacecraftLive to Telemetry; PassUplink to Commanding (X0 design 2.4). ADR-026 section 1 patched: promotion's apply side is Fleet's. Applied to the map by X0i.
+
+## DEC-X0-4: runtime plug-ins stay `Cadence.<Area>.<Feature>.Runtime.*` (approved)
+- Not `Cadence.<Area>.Runtime.*`: the checker's exemption (`["Cadence", area, feature, "Runtime" | _]`) is unchanged and AZ's update of DEC-ORCH-3 is a no-op.
+
+## DEC-X0-5: every app's test database is the full one until DB (approved)
+- Baselines of the four plane apps move into `cadence_platform/priv/repo/` (X1); `cadence_test_<app>_<p>` holds every schema; the SQL rules replace the per-app isolation; DB regenerates per-area baselines and restores the stacks. The schema-prefix rule already reads the expected schema of a module from `scripts/db/schema_map.tsv` (owner module to schema), so a moved feature keeps its layer schema until DB.
+
+## DEC-X0-6: Fleet owns the per-mission process tree (approved)
+- `Fleet.MissionControl` supervises a mission's reconcilers and the registered `MissionProcess` plug-ins (Ground network's delivery listeners, Contacts' scheduler: `config :cadence_fleet, :mission_processes`). `Missions.Recovery` is started by the root after every area app. Drain stops the area supervisors in reverse start order, then the runtime.
+
+## DEC-X0-7: contribution contracts are a library package (approved)
+- `packages/cadence_contributions`, namespace `Cadence.Contribution.*` (classified `:library` by `Layer`), holds the dashboard kind contract and value types, the event and audit producer contracts and the settings section contracts (D1). The interval core of `OperationalIntervals` goes to Platform.
+
+## DEC-X0-8: `Control.Contacts` is split in place first (approved)
+- C1 splits it into `Control.Bookings`, `Schedule`, `Execution`, `Settlement` (plus `UplinkQualification`, `UplinkReadiness`, `PassResultsCloseOut` as their own features) before E7, and adds `Contacts.Contracts.PassContribution`. The map marks it `:split` until then.
+
+## DEC-X0-9: the strict ratchet and the `:wiring` pseudo-area (approved)
+- `apps/cadence_platform/priv/architecture/area_policy.exs` (`%{strict_areas: []}`): cross-area, role and cycle findings whose source area is listed fail the check; each E node adds its area. The four Control wiring features are mapped `{:wiring, role, :dissolve}`: they may reference and be referenced by every area, are in no cycle and are counted on `Architecture area targets:` until W1.
+- Map entries are `{area, role}` or `{area, role, target}` (`:split`, `:dissolve` or the final `"<Namespace>.<Feature>"`); a key in an area namespace must be mapped to that area, targets are unique, and the move tool rekeys moved features (X1).
+
+## DEC-X0-10: new nodes and order (approved)
+- Pre-extraction nodes `X0i`, `X1`, `W1`, `D1`, `T1`, `F1a`, `G1a`, `G1b`, `F1b`, `C1` in three waves before E1; E4, E6, E11 in two halves; E9 Telemetry before E10 Commanding. The web node is renamed WB (the orchestrator edits `DAG.md`).

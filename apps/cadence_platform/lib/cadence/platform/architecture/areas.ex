@@ -20,11 +20,15 @@ defmodule Cadence.Platform.Architecture.Areas do
     * `:area_cycle`: a strongly connected component of more than one area in the graph of all
       cross-area references.
 
-  The fleet directory (`AreaMap.directory_module?/1`: `Cadence.Management.FleetDirectory` and its
-  `Contracts`, ADR-026 section 4) is the one identity read any area may make: references to it are
-  neither area edges nor part of a cycle.
+  The fleet directory (`AreaMap.directory_module?/1`: `Cadence.Management.FleetDirectory`, later
+  `Cadence.Fleet.Directory`, and its `Contracts`, ADR-026 section 4) is the one identity read any
+  area may make: references to it are neither area edges nor part of a cycle.
 
-  Everything but `:unmapped` is informational unless `--areas-strict` is given.
+  The pseudo-area `:wiring` (the Control wiring features until W1 splits them) may reference every
+  area and be referenced by every area; its edges are neither area edges nor part of a cycle.
+
+  Everything but `:unmapped` is informational unless `--areas-strict` is given, or the finding's
+  source area is on the strict ratchet (`AreaMap.strict_areas/1`, X0 design section 10.4).
   """
 
   alias Cadence.Platform.Architecture.{AreaMap, Layer}
@@ -34,6 +38,7 @@ defmodule Cadence.Platform.Architecture.Areas do
           required(:source) => String.t(),
           required(:sink) => String.t(),
           required(:weight) => non_neg_integer(),
+          optional(:source_area) => atom() | [atom()],
           required(:message) => String.t()
         }
 
@@ -50,23 +55,48 @@ defmodule Cadence.Platform.Architecture.Areas do
           role_edge: [finding()],
           area_cycle: [finding()]
         }
-  def analyze(graph, modules, map) do
+  def analyze(graph, modules, raw_map) do
     features = features(modules)
+    map = Map.new(raw_map, fn {key, entry} -> {key, normalize(entry)} end)
     edges = feature_edges(graph, modules, features, map)
 
     %{
-      unmapped: unmapped(features, map),
+      unmapped: unmapped(features, raw_map),
       area_edge: area_edges(edges),
       role_edge: role_edges(edges),
       area_cycle: cycles(edges)
     }
   end
 
-  @doc "The findings of the `kind`s that fail the check: `:unmapped`, and all with `strict`."
-  @spec blocking(map(), boolean()) :: [finding()]
-  def blocking(result, strict) do
+  @doc """
+  The findings that fail the check: `:unmapped`; all the others with `strict`; and, on the strict
+  ratchet, the cross-area, role and cycle findings whose source area is in `strict_areas`.
+  """
+  @spec blocking(map(), boolean(), [atom()]) :: [finding()]
+  def blocking(result, strict, strict_areas \\ []) do
     kinds = if strict, do: [:unmapped, :area_edge, :role_edge, :area_cycle], else: [:unmapped]
-    Enum.flat_map(kinds, &Map.fetch!(result, &1))
+
+    ratchet =
+      for kind <- [:area_edge, :role_edge, :area_cycle],
+          kind not in kinds,
+          finding <- Map.fetch!(result, kind),
+          on_ratchet?(finding, strict_areas),
+          do: finding
+
+    Enum.flat_map(kinds, &Map.fetch!(result, &1)) ++ ratchet
+  end
+
+  defp on_ratchet?(%{source_area: areas}, strict_areas) when is_list(areas),
+    do: Enum.any?(areas, &(&1 in strict_areas))
+
+  defp on_ratchet?(%{source_area: area}, strict_areas), do: area in strict_areas
+  defp on_ratchet?(_finding, _strict_areas), do: false
+
+  @doc "The pending-targets line: entries with a third element and features still in `:wiring`."
+  @spec pending_summary(AreaMap.t()) :: String.t()
+  def pending_summary(map) do
+    "Architecture area targets: #{length(AreaMap.pending(map))} features pending their target, " <>
+      "#{length(AreaMap.wiring_features(map))} wiring features pending W1."
   end
 
   @doc "The summary line: counts after the existing boundary counts."
@@ -76,6 +106,10 @@ defmodule Cadence.Platform.Architecture.Areas do
       "#{length(result.role_edge)} role edges, #{length(result.area_cycle)} cycles, " <>
       "#{length(result.unmapped)} unmapped features."
   end
+
+  defp normalize({_area, _role} = entry), do: entry
+  defp normalize({area, role, _target}), do: {area, role}
+  defp normalize(other), do: other
 
   defp features(modules) do
     modules
@@ -157,6 +191,7 @@ defmodule Cadence.Platform.Architecture.Areas do
           "#{length(group)} file(s); #{edge.source_area} may depend on " <>
           "#{allowed_text(edge.source_area)}; #{@fix}"
       )
+      |> Map.put(:source_area, edge.source_area)
     end)
     |> Enum.sort_by(& &1.message)
   end
@@ -168,6 +203,8 @@ defmodule Cadence.Platform.Architecture.Areas do
     end
   end
 
+  defp area_allowed?(%{sink_area: :wiring}), do: true
+  defp area_allowed?(%{source_area: :wiring}), do: true
   defp area_allowed?(%{sink_area: :platform}), do: true
   defp area_allowed?(%{source_area: :platform}), do: false
 
@@ -194,7 +231,12 @@ defmodule Cadence.Platform.Architecture.Areas do
   end
 
   defp role_edges(edges) do
-    for(edge <- edges, rule <- role_rules(edge), do: {rule, edge})
+    for(
+      edge <- edges,
+      :wiring not in [edge.source_area, edge.sink_area],
+      rule <- role_rules(edge),
+      do: {rule, edge}
+    )
     |> Enum.group_by(fn {rule, edge} -> {rule, edge.source, edge.sink} end)
     |> Enum.map(fn {{rule, source, sink}, [{_, edge} | _] = group} ->
       finding(
@@ -205,6 +247,7 @@ defmodule Cadence.Platform.Architecture.Areas do
         "role edge: #{rule_text(rule)}: #{source} (#{edge.source_role}) -> #{sink} " <>
           "(#{edge.sink_role}), #{length(group)} file(s); #{@fix}"
       )
+      |> Map.put(:source_area, edge.source_area)
     end)
     |> Enum.sort_by(& &1.message)
   end
@@ -238,7 +281,8 @@ defmodule Cadence.Platform.Architecture.Areas do
     graph =
       edges
       |> Enum.filter(
-        &(&1.source_area != &1.sink_area and not AreaMap.directory_module?(&1.sink_module))
+        &(&1.source_area != &1.sink_area and not AreaMap.directory_module?(&1.sink_module) and
+            :wiring not in [&1.source_area, &1.sink_area])
       )
       |> Enum.reduce(%{}, fn edge, acc ->
         acc
@@ -267,6 +311,7 @@ defmodule Cadence.Platform.Architecture.Areas do
           "upstream area, adding a Contracts type, or registering a behaviour the downstream " <>
           "area implements (ADR-026 section 2)"
       )
+      |> Map.put(:source_area, component)
     end)
   end
 

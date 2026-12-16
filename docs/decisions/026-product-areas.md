@@ -72,8 +72,8 @@ The findings:
 |---|---|
 | **Platform** | Tenancy, identity (`Scope`, accounts, auth, organizations, people, platform admins, platform audit), policy, jobs, secrets, observability, event bus, operational events, retention, notifications, scoped settings storage. No flight logic. |
 | **Mission runtime** | The shared live-execution engine: mission runtime and partitions, protocol, provider adapters, ingress journal and archive, transport and uplink sessions, dispatch, capability registry, mission generations, process namespace. It names no other area. Areas plug in (§3). |
-| **Models** | What a spacecraft is and speaks: the command and telemetry catalog, mission models and their declarations and plans, model promotion and its approval gate. Its pure parts stay in `packages/cadence_catalog` and `packages/xtce`. |
-| **Fleet** | Which spacecraft we fly and how they are configured: spacecraft, spacecraft types (profiles), assignments, source endpoints, change sets and the ledger, governance, activation (requests, policy, locks, generations, execution), the fleet snapshot, the application framework, and the **fleet directory** (§4). |
+| **Models** | What a spacecraft is and speaks: the command and telemetry catalog, mission models and their declarations and plans, and the revisions authors submit. Promoting a revision to the fleet, with its approval gate and apply refusals, is Fleet's (X0 amendment, DEC-X0-3). Its pure parts stay in `packages/cadence_catalog` and `packages/xtce`. |
+| **Fleet** | Which spacecraft we fly and how they are configured: spacecraft, spacecraft types (profiles), assignments, source endpoints, change sets and the ledger, governance, activation (requests, policy, locks, generations, execution), model promotion and the revision decisions, the fleet snapshot, the application framework, and the **fleet directory** (§4). |
 | **Data connections** | Where each mission's data lives and is read from: data-source definitions and bindings (including platform-wide defaults), credentials, health probes, provisioning of managed stores. |
 | **Ground network** | Stations and their geometry, providers, provider accounts, credentials, grants and audit, comms (transports, routing rules, link profiles, path templates), element sets, ephemeris and its uploads, pass prediction, provider clients, opportunity search, provider events, delivery listeners, SCID sharing. |
 | **Contacts** | A pass from booking to settlement, in four sub-features: **Bookings** (provider reservations, changes and approvals, single bookings, reconciliation, uplink legs), **Schedule** (scheduled contacts, the scheduler, revisions, cancellations), **Execution** (realized contacts, lifecycle, start failures, listener refusals, uplink qualification and readiness), **Settlement** (settlement, SCID mismatch, journal reclaim, pass results and their review settings). |
@@ -96,6 +96,10 @@ The findings:
   Workspace ──► area read contracts, Data connections
 ```
 
+- **Amendments of X0 (DEC-X0-2).** Two edges the code forces are added to the matrix: Commanding may
+  depend on Telemetry (command verifiers read telemetry points) and Contacts may depend on Data
+  connections (settlement reads the source watermark). Both are acyclic. The pseudo-area `wiring`
+  of the area map holds the four Control wiring features until W1 splits them per area.
 - **Upstream areas never name downstream ones.** Where an upstream area needs downstream behaviour,
   it defines a behaviour and the downstream area registers an implementation at composition. Two
   cases are already planned:

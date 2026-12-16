@@ -124,22 +124,50 @@ defmodule Cadence.Platform.Architecture.SqlTables do
   Findings for schema modules whose `@schema_prefix` is not their layer's Postgres schema
   (`module_names` are the compiled modules of the graph).
   """
-  @spec prefix_findings([String.t()], [map()]) :: [Finding.t()]
-  def prefix_findings(module_names, files) do
+  @spec prefix_findings([String.t()], [map()], %{String.t() => String.t()}) :: [Finding.t()]
+  def prefix_findings(module_names, files, schema_map \\ %{}) do
     by_module = Map.new(files, &{&1.module, &1})
 
     for name <- module_names,
         {source, prefix} = schema_source(name),
         source != nil,
         file = Map.get(by_module, name),
-        to_string(file.layer) in @layer_schemas,
-        prefix != Atom.to_string(file.layer) do
+        expected = expected_schema(file, schema_map),
+        expected != nil,
+        prefix != expected do
       Finding.between(
         :schema_prefix,
         file,
         file,
-        "schema prefix #{inspect(prefix)} of table #{source} must be #{inspect(Atom.to_string(file.layer))}"
+        "schema prefix #{inspect(prefix)} of table #{source} must be #{inspect(expected)}"
       )
+    end
+  end
+
+  # The schema of a table is the one its owner's row of `scripts/db/schema_map.tsv` says (the DB
+  # node rewrites both), so a feature moved to an area app keeps its layer's schema until then.
+  # Without a row (a unit test, a module the file does not list) the layer decides, as before.
+  defp expected_schema(file, schema_map) do
+    case Map.get(schema_map, file.module) do
+      schema when is_binary(schema) -> schema
+      nil -> if to_string(file.layer) in @layer_schemas, do: Atom.to_string(file.layer)
+    end
+  end
+
+  @doc "`owner module => schema` from the second and third columns of `scripts/db/schema_map.tsv`."
+  @spec schema_map(Path.t()) :: %{String.t() => String.t()}
+  def schema_map(repo_root) do
+    path = Path.join(repo_root, "scripts/db/schema_map.tsv")
+
+    case File.read(path) do
+      {:ok, text} ->
+        for line <- text |> String.split("\n", trim: true) |> Enum.drop(1),
+            [_old, schema, owner | _] <- [String.split(line, "\t")],
+            into: %{},
+            do: {owner, schema}
+
+      {:error, _} ->
+        %{}
     end
   end
 

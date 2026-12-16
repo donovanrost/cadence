@@ -85,7 +85,10 @@ defmodule Cadence.Platform.Architecture.AreasTest do
            ] = Enum.sort_by(result.area_edge, & &1.source)
 
     assert m1 =~ "area edge: Control.Alpha (contacts) -> Management.Beta (commanding)"
-    assert m1 =~ "contacts may depend on platform, fleet, ground_network, mission_runtime"
+
+    assert m1 =~
+             "contacts may depend on platform, fleet, ground_network, data_connections, mission_runtime"
+
     assert m1 =~ "fix:"
   end
 
@@ -210,5 +213,91 @@ defmodule Cadence.Platform.Architecture.AreasTest do
     assert Areas.summary(result) =~ "0 cross-area edges, 1 role edges, 0 cycles, 0 unmapped"
     assert Areas.blocking(result, false) == []
     assert [%{kind: :role_edge}] = Areas.blocking(result, true)
+  end
+
+  describe "X0 transition" do
+    test "a target on an entry does not change its area or role" do
+      map = full_map(%{"Control.Alpha" => {:contacts, :orchestration, "Contacts.Alpha"}})
+      assert run(map, a: :b).area_edge == []
+      assert run(map, []).unmapped == []
+    end
+
+    test "the amended matrix: commanding may depend on telemetry, contacts on data_connections" do
+      map =
+        full_map(%{
+          "Control.Alpha" => {:commanding, :orchestration},
+          "Management.Beta" => {:telemetry, :authoring}
+        })
+
+      assert run(map, a: :b).area_edge == []
+      assert [%{source: "Management.Beta"}] = run(map, b: :a).area_edge
+
+      map =
+        full_map(%{
+          "Control.Alpha" => {:contacts, :orchestration},
+          "Management.Beta" => {:data_connections, :authoring}
+        })
+
+      assert run(map, a: :b).area_edge == []
+      assert [%{source: "Management.Beta"}] = run(map, b: :a).area_edge
+    end
+
+    test "the wiring pseudo-area depends on everything and is depended on by everything, in no cycle" do
+      map =
+        full_map(%{
+          "Control.Alpha" => {:wiring, :orchestration, :dissolve},
+          "Management.Beta" => {:fleet, :authoring},
+          "Data.Gamma" => {:models, :runtime}
+        })
+
+      result = run(map, a: :b, a: :c, b: :a, c: :a)
+      assert result.area_edge == []
+      assert result.area_cycle == []
+      assert result.role_edge == []
+    end
+
+    test "the directory is also `Cadence.Fleet.Directory`" do
+      files = [a: "Cadence.Control.Alpha", d: "Cadence.Fleet.Directory"]
+      map = %{"Control.Alpha" => {:models, :orchestration}, "Fleet.Directory" => {:fleet, :read}}
+      assert run(map, [a: :d], files).area_edge == []
+    end
+
+    test "the ratchet makes the findings of a strict source area blocking, others stay information" do
+      result = run(full_map(), b: :c, a: :d)
+      assert [_, _] = result.role_edge
+
+      assert Areas.blocking(result, false) == []
+      assert [%{kind: :role_edge}] = Areas.blocking(result, false, [:contacts]) |> Enum.take(1)
+      assert length(Areas.blocking(result, false, [:contacts])) == 2
+      assert Areas.blocking(result, false, [:fleet]) == []
+    end
+
+    test "the ratchet covers area edges by their source area and cycles by any member area" do
+      map =
+        full_map(%{
+          "Management.Beta" => {:fleet, :authoring},
+          "Data.Gamma" => {:models, :runtime}
+        })
+
+      cyclic = run(map, a: :b, b: :a)
+      assert [%{kind: :area_edge, source_area: :fleet}] = cyclic.area_edge
+
+      assert Areas.blocking(cyclic, false, [:fleet]) |> Enum.map(& &1.kind) |> Enum.sort() ==
+               [:area_cycle, :area_edge]
+
+      assert [%{kind: :area_cycle}] = Areas.blocking(cyclic, false, [:contacts])
+      assert Areas.blocking(cyclic, false, [:telemetry]) == []
+    end
+
+    test "the pending line counts targets and wiring features" do
+      map = %{
+        "Control.A" => {:fleet, :orchestration, "Fleet.A"},
+        "Fleet.B" => {:fleet, :authoring},
+        "Control.Supervisor" => {:wiring, :orchestration, :dissolve}
+      }
+
+      assert Areas.pending_summary(map) ==
+               "Architecture area targets: 2 features pending their target, 1 wiring features pending W1."
+    end
   end
 end

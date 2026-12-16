@@ -21,6 +21,23 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     "lib/c.ex" => "Cadence.Control.Commanding.Contracts.Order"
   }
 
+  test "an area's read feature is never a sealed sink; any other area feature is" do
+    graph = %{"lib/w.ex" => %{"lib/r.ex" => "runtime", "lib/i.ex" => "runtime"}}
+
+    modules = %{
+      "lib/w.ex" => "CadenceWeb.Thing",
+      "lib/r.ex" => "Cadence.Fleet.SpacecraftViews.Row",
+      "lib/i.ex" => "Cadence.Fleet.Spacecraft.Store"
+    }
+
+    read = MapSet.new(["Fleet.SpacecraftViews"])
+
+    assert [%{kind: :surface, sink_module: "Cadence.Fleet.Spacecraft.Store"}] =
+             analyze(graph, modules, read_features: read).findings
+
+    assert [:surface, :surface] = kinds(analyze(graph, modules))
+  end
+
   test "composition is exempt and unclassified modules fail" do
     graph = %{
       "lib/a.ex" => %{"lib/b.ex" => "runtime"},

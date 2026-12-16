@@ -1,0 +1,21 @@
+# DRAFT move manifest for node E3 (E3), generated from areas/nodes/X0-targets.tsv by X0.
+# One prefix rule per feature; tests follow by the tool's <Old>Test rule; support modules and off-convention tests
+# are moved by hand (areas/nodes/X0-design.md appendix C and scripts/refactor/tests_of.exs).
+# The ` @ <app>` suffix is the target-app extension of the move tool (X1, section 12 of the design): the file
+# lands in apps/<app>/lib/... and the area map key is rekeyed. Regenerate with scripts/refactor/area_moves.exs
+# (X0i) after the pre-extraction nodes: C1 and W1 introduce the in-place names of the split and wiring features.
+Cadence.Management.AuthoredHead.* -> Cadence.Models.AuthoredHead.* @ cadence_models
+Cadence.Management.AuthoredLayer.* -> Cadence.Models.AuthoredLayer.* @ cadence_models
+Cadence.Management.Catalog.* -> Cadence.Models.Catalog.* @ cadence_models
+Cadence.Management.CatalogApids.* -> Cadence.Models.CatalogApids.* @ cadence_models
+Cadence.Management.CatalogReimport.* -> Cadence.Models.CatalogReimport.* @ cadence_models
+Cadence.Management.CatalogUpload.* -> Cadence.Models.CatalogUpload.* @ cadence_models
+Cadence.Management.MissionModels.* -> Cadence.Models.MissionModels.* @ cadence_models
+Cadence.Management.TelemetryProjection.* -> Cadence.Models.TelemetryProjection.* @ cadence_models
+Cadence.Reads.Catalog.* -> Cadence.Models.CatalogViews.* @ cadence_models
+Cadence.Reads.CatalogApids.* -> Cadence.Models.CatalogApidViews.* @ cadence_models
+Cadence.Reads.CatalogCompositions.* -> Cadence.Models.CatalogCompositions.* @ cadence_models
+Cadence.Reads.CatalogDiff.* -> Cadence.Models.CatalogDiff.* @ cadence_models
+Cadence.Reads.CatalogSystems.* -> Cadence.Models.CatalogSystems.* @ cadence_models
+Cadence.Reads.CompositionActors.* -> Cadence.Models.CompositionActors.* @ cadence_models
+Cadence.Reads.RevisionPlans.* -> Cadence.Models.RevisionPlans.* @ cadence_models

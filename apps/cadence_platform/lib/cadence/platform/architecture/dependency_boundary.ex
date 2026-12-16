@@ -45,7 +45,10 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
           read_source: (String.t() -> String.t() | nil),
           table_owners: {%{String.t() => SqlTables.owner()}, [{String.t(), [String.t()]}]},
           config_values: %{{atom(), atom()} => [String.t()]},
-          describe: (String.t() -> ConfigInversion.described() | nil)
+          describe: (String.t() -> ConfigInversion.described() | nil),
+          read_features: MapSet.t(String.t()),
+          config_allowed: (map(), map() -> boolean()),
+          schema_map: %{String.t() => String.t()}
         ]
 
   @doc """
@@ -54,7 +57,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   @spec analyze(map(), %{String.t() => String.t()}, options()) :: %{findings: [finding()]}
   def analyze(graph, modules, opts) do
     read_source = Keyword.get(opts, :read_source, fn _path -> nil end)
-    info = file_info(graph, modules, read_source)
+    read_features = Keyword.get(opts, :read_features, MapSet.new())
+    info = file_info(graph, modules, read_source, read_features)
     edges = for {source, sinks} <- graph, {sink, label} <- sinks, do: {source, sink, label}
 
     edge_findings =
@@ -70,7 +74,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
         contracts_purity_findings(edges, info) ++
         contracts_environment_findings(files, read_source) ++
         classification_findings(info) ++
-        sql_findings(files, Keyword.get(opts, :table_owners), read_source) ++
+        sql_findings(files, Keyword.get(opts, :table_owners), read_source, opts) ++
         inversion_findings(files, opts, read_source)
 
     %{findings: findings |> Enum.uniq_by(& &1.fingerprint) |> Enum.sort_by(& &1.fingerprint)}
@@ -79,7 +83,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   @spec format_finding(finding()) :: String.t()
   defdelegate format_finding(finding), to: Finding, as: :format
 
-  defp file_info(graph, modules, read_source) do
+  defp file_info(graph, modules, read_source, read_features) do
     paths = graph |> Enum.flat_map(fn {s, sinks} -> [s | Map.keys(sinks)] end) |> Enum.uniq()
 
     Map.new(paths, fn path ->
@@ -91,6 +95,11 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
          module: module,
          layer: module && Layer.classify(module),
          feature: module && Layer.feature_key(module),
+         # A read-role feature (the area map, or the Reads layer): never a sealed sink, never a writer.
+         read?:
+           module != nil and
+             (Layer.classify(module) == :reads or
+                MapSet.member?(read_features, Layer.feature_key(module))),
          schema?: module != nil and schema?(read_source.(path))
        }}
     end)
@@ -115,12 +124,13 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   # A cross-layer edge (in an allowed direction) into a plane or Platform feature's internals.
   defp surface_candidate?(source, sink) do
     source.layer != sink.layer and Layer.surface_sink?(sink.layer) and sink.feature != nil and
-      not Layer.public_surface?(sink.module) and not (source.layer == :reads and sink.schema?)
+      not Layer.public_surface?(sink.module) and not sink.read? and
+      not (source.read? and sink.schema?)
   end
 
   defp schema_findings(source, sink, label) do
-    if sink.schema? and source.feature != nil and sink.feature != nil and source.layer != :reads and
-         source.layer in [:management, :control, :data, :platform] and
+    if sink.schema? and source.feature != nil and sink.feature != nil and not source.read? and
+         source.layer in [:management, :control, :data, :platform, :area] and
          source.feature != sink.feature and not Layer.public_surface?(sink.module),
        do: [
          Finding.between(:schema_internal, source, sink, "#{label}; schema of #{sink.feature}")
@@ -171,8 +181,9 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   defp call_write_findings(edges, info, read_source) do
     edges
     |> Enum.filter(fn {s, t, _label} ->
-      info[s].layer == :reads and not info[t].schema? and info[t].module != nil and
-        info[t].layer in [:management, :control, :data, :platform] and writable?(info[t].module)
+      info[s].read? and not info[t].schema? and info[t].module != nil and
+        info[t].layer in [:management, :control, :data, :platform, :area] and
+        writable?(info[t].module)
     end)
     |> Enum.group_by(fn {s, _t, _label} -> s end)
     |> Enum.flat_map(fn {source, group} ->
@@ -206,8 +217,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   defp schema_write_findings(edges, info, read_source) do
     edges
     |> Enum.filter(fn {s, t, _label} ->
-      info[s].layer == :reads and info[t].schema? and
-        info[t].layer in [:management, :control, :data, :platform]
+      info[s].read? and info[t].schema? and
+        info[t].layer in [:management, :control, :data, :platform, :area] and not info[t].read?
     end)
     |> Enum.group_by(fn {s, _t, _label} -> s end)
     |> Enum.flat_map(fn {source, group} ->
@@ -231,11 +242,15 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
     end
   end
 
-  defp sql_findings(_files, nil, _read_source), do: []
+  defp sql_findings(_files, nil, _read_source, _opts), do: []
 
-  defp sql_findings(files, {owners, conflicts}, read_source) do
+  defp sql_findings(files, {owners, conflicts}, read_source, opts) do
     SqlTables.conflict_findings(conflicts, files) ++
-      SqlTables.prefix_findings(Enum.map(files, & &1.module), files) ++
+      SqlTables.prefix_findings(
+        Enum.map(files, & &1.module),
+        files,
+        Keyword.get(opts, :schema_map, %{})
+      ) ++
       SqlTables.findings(files, owners, read_source)
   end
 
@@ -246,7 +261,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
 
       values ->
         describe = Keyword.get(opts, :describe, &ConfigInversion.describe/1)
-        ConfigInversion.findings(files, values, read_source, describe)
+        allowed? = Keyword.get(opts, :config_allowed, &ConfigInversion.layer_allowed?/2)
+        ConfigInversion.findings(files, values, read_source, describe, allowed?)
     end
   end
 

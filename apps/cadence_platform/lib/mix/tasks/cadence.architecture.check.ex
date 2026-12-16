@@ -122,6 +122,9 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
       DependencyBoundary.analyze(graph, modules,
         read_source: DependencyBoundary.source_reader(repo_root),
         table_owners: SqlTables.owners(Map.values(modules)),
+        schema_map: SqlTables.schema_map(repo_root),
+        read_features: read_features(repo_root),
+        config_allowed: config_allowed(repo_root),
         config_values: ConfigInversion.config_values(config_sources(repo_root))
       )
 
@@ -135,13 +138,57 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     report.failures ++ areas(repo_root, graph, modules, opts) ++ library_purity(repo_root, opts)
   end
 
+  # Features the area map gives the `read` role (Reads, and screen queries moved into areas).
+  defp read_features(repo_root) do
+    for {key, entry} <- AreaMap.load!(repo_root),
+        elem(entry, 1) == :read,
+        into: MapSet.new(),
+        do: key
+  end
+
+  # A config value naming a module of a downstream area needs a behaviour in the reader's area or
+  # upstream (X0 design section 11.2); between plane layers the layer table decides, as before.
+  defp config_allowed(repo_root) do
+    map = AreaMap.load!(repo_root)
+
+    fn file, impl ->
+      with :area <- file.layer,
+           :area <- impl.layer,
+           %{} = reader <- map_entry(map, file),
+           %{} = target <- map_entry(map, impl) do
+        reader.area == target.area or target.area == :platform or
+          reader.area == :wiring or target.area == :wiring or
+          target.area in AreaMap.allowed(reader.area)
+      else
+        _ -> ConfigInversion.layer_allowed?(file, impl)
+      end
+    end
+  end
+
+  defp map_entry(map, %{feature: feature}) when is_binary(feature) do
+    case Map.get(map, feature) do
+      nil -> nil
+      entry -> elem(AreaMap.area_role(entry), 0) |> then(&%{area: &1})
+    end
+  end
+
+  defp map_entry(_map, _file), do: nil
+
   defp areas(repo_root, graph, modules, opts) do
-    result = Areas.analyze(graph, modules, AreaMap.load!(repo_root))
-    blocking = Areas.blocking(result, Keyword.get(opts, :areas_strict, false))
+    map = AreaMap.load!(repo_root)
+    result = Areas.analyze(graph, modules, map)
+
+    blocking =
+      Areas.blocking(
+        result,
+        Keyword.get(opts, :areas_strict, false),
+        AreaMap.strict_areas(repo_root)
+      )
 
     unless Keyword.get(opts, :summary, false), do: print_areas(result, blocking)
 
     Mix.shell().info(Areas.summary(result))
+    Mix.shell().info(Areas.pending_summary(map))
     Enum.map(blocking, & &1.message)
   end
 
