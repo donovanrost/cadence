@@ -15,8 +15,8 @@ defmodule Cadence.Management.Comms.ConfigUses do
 
   alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Comms
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
 
   @doc "`except:` uses being deleted beside it, as `{kind, entity_id}` (Staging's `deleting`)."
@@ -71,7 +71,7 @@ defmodule Cadence.Management.Comms.ConfigUses do
     %{
       transports: transports,
       stations: Map.new(stations, &{&1.ground_station_id, &1}),
-      spacecraft: Map.new(Spacecraft.list_spacecraft(org, mission), &{&1.spacecraft_id, &1}),
+      spacecraft: Map.new(FleetDirectory.spacecraft(org, mission), &{&1.spacecraft_id, &1}),
       rules: org |> Comms.list_routing_rules(mission) |> Enum.reject(&going?(&1, except)),
       profiles:
         org

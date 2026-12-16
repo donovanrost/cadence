@@ -20,6 +20,10 @@ defmodule Cadence.Platform.Architecture.Areas do
     * `:area_cycle`: a strongly connected component of more than one area in the graph of all
       cross-area references.
 
+  The fleet directory (`AreaMap.directory_module?/1`: `Cadence.Management.FleetDirectory` and its
+  `Contracts`, ADR-026 section 4) is the one identity read any area may make: references to it are
+  neither area edges nor part of a cycle.
+
   Everything but `:unmapped` is informational unless `--areas-strict` is given.
   """
 
@@ -170,11 +174,16 @@ defmodule Cadence.Platform.Architecture.Areas do
   defp area_allowed?(%{sink_area: :attention, sink_module: module}),
     do: Layer.public_surface?(module)
 
-  defp area_allowed?(%{sink_area: :mission_runtime} = edge) do
+  # The fleet directory (ADR-026 section 4) is the one identity read every area may make.
+  defp area_allowed?(%{sink_module: module} = edge) do
+    AreaMap.directory_module?(module) or area_allowed_by_matrix?(edge)
+  end
+
+  defp area_allowed_by_matrix?(%{sink_area: :mission_runtime} = edge) do
     plug_in?(edge.source_module) or :mission_runtime in AreaMap.allowed(edge.source_area)
   end
 
-  defp area_allowed?(edge), do: edge.sink_area in AreaMap.allowed(edge.source_area)
+  defp area_allowed_by_matrix?(edge), do: edge.sink_area in AreaMap.allowed(edge.source_area)
 
   # A runtime plug-in: a module with a `Runtime` segment under its feature.
   defp plug_in?(module) do
@@ -228,7 +237,9 @@ defmodule Cadence.Platform.Architecture.Areas do
   defp cycles(edges) do
     graph =
       edges
-      |> Enum.filter(&(&1.source_area != &1.sink_area))
+      |> Enum.filter(
+        &(&1.source_area != &1.sink_area and not AreaMap.directory_module?(&1.sink_module))
+      )
       |> Enum.reduce(%{}, fn edge, acc ->
         acc
         |> Map.update(

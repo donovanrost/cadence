@@ -3,10 +3,9 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
 
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
 
   def validate(organization_id, mission_id, metadata) do
     with {:ok, entries} <- FleetSnapshot.entries(metadata),
@@ -23,9 +22,9 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
     ids = entries |> Map.keys() |> Enum.sort()
 
     with {:ok, spacecraft} <-
-           Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids) do
+           FleetDirectory.spacecraft_by_ids(organization_id, mission_id, ids) do
       endpoints =
-        SourceEndpoints.list_source_endpoints_for_spacecrafts(organization_id, mission_id, ids)
+        FleetDirectory.source_endpoints_by_spacecraft(organization_id, mission_id, ids)
 
       context = %{spacecraft: spacecraft, endpoints: endpoints}
       each_entry(ids, entries, {organization_id, mission_id}, context)
@@ -242,7 +241,7 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   defp profile_framing(_entry), do: nil
 
   defp validate_endpoints(endpoints, spacecraft_id, entry) do
-    own = endpoints |> Map.get(spacecraft_id, []) |> MapSet.new(& &1.source_endpoint_id)
+    own = endpoints |> Map.get(spacecraft_id, []) |> MapSet.new(& &1.id)
 
     if Enum.all?(entry["source_endpoint_ids"], &MapSet.member?(own, &1)),
       do: :ok,

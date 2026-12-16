@@ -14,8 +14,7 @@ defmodule Cadence.Management.Contacts.LinkAssignmentStore do
   alias Cadence.Management.Contacts.LinkAssignmentStore.LinkAssignmentRow
   alias Cadence.Management.Contacts.PathTemplateStore
   alias Cadence.Management.Contacts.ProfileStore
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Platform.{BulkInsert, BulkLookup, JsonDocument}
   alias Cadence.Platform.Listing
   alias Cadence.Platform.Missions
@@ -252,13 +251,13 @@ defmodule Cadence.Management.Contacts.LinkAssignmentStore do
              :missing_path_template_id
            ),
          {:ok, spacecraft} <-
-           SpacecraftStore.fetch_spacecraft(
+           FleetDirectory.fetch_spacecraft(
              assignment.organization_id,
              assignment.mission_id,
              assignment.spacecraft_id
            ),
          {:ok, source_endpoint} <-
-           SourceEndpoints.fetch_source_endpoint(
+           FleetDirectory.fetch_source_endpoint(
              assignment.organization_id,
              assignment.mission_id,
              assignment.source_endpoint_ref

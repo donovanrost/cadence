@@ -10,9 +10,9 @@ defmodule Cadence.Control.Contacts.SingleBookings.Search do
   alias Cadence.Control.Contacts.{ScheduleCommands, SingleBookings, UplinkLegs}
   alias Cadence.Control.Providers.Scheduling
 
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.Spacecraft
 
   @max_window_s 7 * 86_400
   # A16b (user ruling): how far ahead a search may reach, server-set.
@@ -148,7 +148,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Search do
   end
 
   defp spacecraft(org, mission, id) when is_binary(id) do
-    case Spacecraft.fetch_spacecraft(org, mission, id) do
+    case FleetDirectory.fetch_spacecraft(org, mission, id) do
       {:ok, sc} -> {:ok, sc}
       _missing -> {:error, :not_found}
     end
