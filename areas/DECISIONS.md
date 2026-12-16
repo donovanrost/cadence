@@ -299,3 +299,11 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - S6: DEC-S6-1 (`Management.FleetDirectory` as its own feature) and DEC-S6-3 (the protocol-family
   literals in `TCPSocket.Configuration`, behaviour unchanged) are accepted. The directory views are in
   a migration, not the baselines; DB moves them to the fleet schema.
+
+## DEC-S5b-1: the organization audit is a Workspace table built from the sources, bounded by a TTL (publications deferred)
+- Context: the audit merged 14 sources per request (55 queries for two empty missions). The 14 sources have about 60 write sites across five layers, and most publish no fact; hooking each one safely is more than one node, and tests insert rows directly.
+- Choice: `reads.organization_audit_entries` (+ `organization_audit_builds`) is built per organization by `OrganizationAudit.Projection` from `OrganizationAudit.Sources` (the old merge, unchanged, in the old order, each event keeping its merge position). The screen is one statement. An organization with no build row is built by its first read (backfill, no data migration). Entries older than `:organization_audit_ttl_ms` (5000; 0 in tests) are rebuilt by the next read, so unpublished writers still show within the bound.
+- Consequence: the fact-driven path (`AuditChanged` published by each area's writers, a consumer in `FactConsumers`, the TTL removed) is the follow-up, one writer at a time. Mission names are read live; a sentence that bakes a name in (command spacecraft, approval-setting missions) reflects the last build.
+
+## DEC-S5b-2: Workspace's timeline and event log still read three non-Workspace features
+- `EventLog.Context` and `EventLog.spacecraft_filter` (plane, from `Management.Spacecraft` metadata, not in the directory ref), `GroundStations.station_ref_index` (contact_scid_mismatch titles), `ConfigRevisionEvents` and `OffPlanBookingEvents` (merged into the timeline at request time). Identity reads moved to `FleetDirectory`. Projecting the two entry families into `reads.mission_events` (with density and permalinks) and adding `plane` to the directory view are separate items.
