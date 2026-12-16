@@ -6,7 +6,7 @@ defmodule Cadence.Control.Execution.RuntimeAttentionActions do
   a job whose outcome is unknown (`job_outcome_unknown`).
 
   An `Cadence.Platform.Attention.Contracts.Actor`. Each action writes through the owning feature
-  (`Cadence.Data.Ingress`, `Cadence.Data.Protocol`, `Cadence.Platform.Jobs`), publishes
+  (`Cadence.MissionRuntime.Ingress`, `Cadence.MissionRuntime.Protocol`, `Cadence.Platform.Jobs`), publishes
   `:attention_changed` and answers with what the source needs to word its item. Retry or discard is
   the answer for quarantined entries and jobs, so acknowledging those is
   `{:error, :attention_item_not_open}`. Only operators acknowledge lost telemetry
@@ -15,8 +15,8 @@ defmodule Cadence.Control.Execution.RuntimeAttentionActions do
 
   @behaviour Cadence.Platform.Attention.Contracts.Actor
 
-  alias Cadence.Data.Ingress
-  alias Cadence.Data.Protocol
+  alias Cadence.MissionRuntime.Ingress
+  alias Cadence.MissionRuntime.Protocol
   alias Cadence.Platform.Attention.Contracts.Issue
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Jobs

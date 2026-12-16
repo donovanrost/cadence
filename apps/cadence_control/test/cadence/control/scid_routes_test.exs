@@ -8,10 +8,10 @@ defmodule Cadence.Control.ScidRoutesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.ScidRoutes, as: Builder
-  alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Protocol.Contracts.ScidRoutes
 
   setup do
     suffix = Integer.to_string(System.unique_integer([:positive]))

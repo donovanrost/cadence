@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
+defmodule Cadence.MissionRuntime.Engine.ManagedApplicationRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
@@ -16,15 +16,15 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
 
   alias Cadence.Flight.Ingress.RawEvidence
 
-  alias Cadence.Data.Runtime.ManagedRecords.{
+  alias Cadence.MissionRuntime.Engine.ManagedRecords.{
     ManagedActionRequestRow,
     ManagedCapabilityRecordRow,
     ManagedTimerEventRow
   }
 
-  alias Cadence.Data.Runtime
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -32,7 +32,7 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
       "mission-managed-runtime-" <> Integer.to_string(System.unique_integer([:positive]))
 
     on_exit(fn ->
-      Runtime.stop_mission(mission_id)
+      Engine.stop_mission(mission_id)
     end)
 
     %{mission_id: mission_id}
@@ -72,7 +72,7 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
     assert Repo.aggregate(ManagedTimerEventRow, :count, :timer_event_id) == 1
 
     assert {:ok, snapshot_before_flush} =
-             Runtime.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
 
     assert snapshot_before_flush.managed_application_count == 1
     assert snapshot_before_flush.timer_count == 1
@@ -166,7 +166,7 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
     assert first_result.outputs == []
 
     assert {:ok, armed_snapshot} =
-             Runtime.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
 
     assert armed_snapshot.timer_count == 1
     assert Repo.aggregate(ManagedTimerEventRow, :count, :timer_event_id) == 1
@@ -298,7 +298,7 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
   end
 
   defp await_snapshot(mission_id, source_endpoint_ref, predicate, attempts) do
-    assert {:ok, snapshot} = Runtime.partition_snapshot(mission_id, source_endpoint_ref)
+    assert {:ok, snapshot} = Engine.partition_snapshot(mission_id, source_endpoint_ref)
 
     if predicate.(snapshot) do
       {:ok, snapshot}

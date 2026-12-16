@@ -26,7 +26,10 @@ defmodule Cadence.Management.ActivationGovernanceTest do
   end
 
   test "persists a distinct human approval without booting Control or Data" do
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Data.Runtime.Supervisor"])
+    NotRunning.assert_not_running([
+      "Cadence.Control.Supervisor",
+      "Cadence.MissionRuntime.Engine.Supervisor"
+    ])
 
     organization_id = unique("org-activation")
     mission_id = unique("mission-activation")
@@ -73,7 +76,10 @@ defmodule Cadence.Management.ActivationGovernanceTest do
     assert approved.approval_decision_ids == [decision.activation_decision_id]
     assert {:ok, ^approved} = Activations.fetch_approved(request.activation_request_id)
 
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Data.Runtime.Supervisor"])
+    NotRunning.assert_not_running([
+      "Cadence.Control.Supervisor",
+      "Cadence.MissionRuntime.Engine.Supervisor"
+    ])
   end
 
   defp persist_basis(organization_id, mission_id) do

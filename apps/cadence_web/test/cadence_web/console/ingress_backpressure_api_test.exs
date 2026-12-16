@@ -7,8 +7,8 @@ defmodule CadenceWeb.Console.IngressBackpressureAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Data.Ingress.ReceiveBackpressure
-  alias Cadence.Data.Runtime.IngressBackpressureMonitor
+  alias Cadence.MissionRuntime.Engine.IngressBackpressureMonitor
+  alias Cadence.MissionRuntime.Ingress.ReceiveBackpressure
   alias CadenceWeb.TestFixtures
 
   setup do

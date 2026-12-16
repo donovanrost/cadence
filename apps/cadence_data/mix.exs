@@ -28,7 +28,7 @@ defmodule CadenceData.MixProject do
   def application do
     [
       extra_applications: [:logger, :os_mon, :ssl, :crypto],
-      mod: {Cadence.Data.Application, []}
+      mod: {Cadence.MissionRuntime.Application, []}
     ]
   end
 

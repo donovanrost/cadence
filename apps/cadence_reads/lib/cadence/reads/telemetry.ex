@@ -3,10 +3,10 @@ defmodule Cadence.Reads.Telemetry do
   Read-side queries over live current values and optional telemetry history.
   """
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.TelemetryQuery
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @doc "Reads the exact physical sample, never a canonical replacement or latest value."
   @spec fetch_sample(PhysicalSampleQuery.t(), keyword()) :: {:ok, Sample.t()} | {:error, term()}

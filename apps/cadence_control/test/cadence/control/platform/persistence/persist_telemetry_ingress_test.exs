@@ -1,17 +1,17 @@
 defmodule Cadence.Platform.Persistence.PersistTelemetryIngressTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine.Persistence, as: RuntimePersistence
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Platform.EventBus
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.TestSupport.TelemetryPersistencePolicies

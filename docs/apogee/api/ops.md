@@ -493,7 +493,7 @@ commanding, workspace, fleet and contacts) assigns its own priority.
       also need free space below it. Dev (the host's shared disk): 0.95 / 0.97 / 0.93, reclaim
       0.97 -> 0.95, floor 10 GiB. The row always carries the shared keys (`contact_id`, `station`,
       `provider`, `starts_at`, `provider_message`, `acknowledged_by`), null here.
-    - The state is in the node's memory (`Cadence.Data.Runtime.IngressBackpressureMonitor`, sampled every
+    - The state is in the node's memory (`Cadence.MissionRuntime.Engine.IngressBackpressureMonitor`, sampled every
       5 s): a node restart clears it, along with the backlog itself. Opening and clearing
       publish `invalidate` with `attention`.
   - **`provider_ephemeris`** (#972, pass prediction #732): a provider that can't use some
@@ -1185,7 +1185,7 @@ days by default) from `recorded_at` and then swept, every kind alike. The reads 
 kept, so a window reaching back past it (the longest a read takes is 31 days) returns less; inside
 retention nothing changes.
 
-**`kind` is a closed vocabulary** (`Cadence.Data.Protocol.Contracts.ProtocolAnomaly.kinds/0`; decode it with a
+**`kind` is a closed vocabulary** (`Cadence.MissionRuntime.Protocol.Contracts.ProtocolAnomaly.kinds/0`; decode it with a
 `known` reader and handle every member): `frame_decode_dropped`, `frame_reassembly_error`,
 `frame_sequence_discontinuity`, `master_channel_frame_count_discontinuity`,
 `partial_packet_on_frame_count_discontinuity`, `orphan_packet_continuation`,

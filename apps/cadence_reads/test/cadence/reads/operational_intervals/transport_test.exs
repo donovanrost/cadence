@@ -3,7 +3,7 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
 
   import Cadence.OperationalEventsFixtures
 
-  alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
+  alias Cadence.MissionRuntime.Engine.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.TransportIntervals
 

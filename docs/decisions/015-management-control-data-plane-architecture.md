@@ -221,9 +221,9 @@ Cadence.Control.Commanding
 Cadence.Control.Missions
 
 Cadence.Data.Contacts
-Cadence.Data.Runtime.Transports
+Cadence.MissionRuntime.Engine.Transports
 Cadence.Data.Commanding
-Cadence.Data.Runtime.Telemetry
+Cadence.MissionRuntime.Engine.Telemetry
 ```
 
 Read-side projections live under `Cadence.Projections` and `Cadence.Reads`, named for what they

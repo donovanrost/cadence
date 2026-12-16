@@ -19,11 +19,11 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
 
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
-  alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Contacts.Contracts.Path
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
@@ -47,7 +47,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
         "managed-runtime-contact"
       )
 
-      Runtime.stop_mission(mission_id)
+      Engine.stop_mission(mission_id)
     end)
 
     %{organization_id: organization_id, mission_id: mission_id}

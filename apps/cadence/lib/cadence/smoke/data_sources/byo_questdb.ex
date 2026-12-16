@@ -10,11 +10,11 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
 
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Control.DataSources, as: DataSourceControl
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Flight.DataSources.{DataBinding, DataSource, SourceCredentialMaterial}
   alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
   alias Cadence.Management.DataSourceCredentials.EnvMaterialResolver
   alias Cadence.Management.DataSources
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations

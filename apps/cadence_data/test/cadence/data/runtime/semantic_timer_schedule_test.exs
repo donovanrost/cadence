@@ -1,8 +1,8 @@
-defmodule Cadence.Data.Runtime.PartitionOwner.SemanticTimerScheduleTest do
+defmodule Cadence.MissionRuntime.Engine.PartitionOwner.SemanticTimerScheduleTest do
   @moduledoc "Live semantic timers skip to now: at most one late tick, then the grid (director 11-15)."
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.Runtime.PartitionOwner.SemanticTimerSchedule
+  alias Cadence.MissionRuntime.Engine.PartitionOwner.SemanticTimerSchedule
 
   @interval_ms 60_000
   @activated_at ~U[2026-11-14 12:00:00.000000Z]

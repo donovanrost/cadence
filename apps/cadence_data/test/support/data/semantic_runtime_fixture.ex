@@ -3,7 +3,7 @@ defmodule Cadence.TestSupport.SemanticRuntimeFixture do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer}
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.Semantics.Update
 
   @doc "`{runtime_spec, input_parameter_id}`."

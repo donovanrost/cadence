@@ -86,7 +86,7 @@ node. For example, in deployment runtime configuration:
 ```elixir
 config :cadence_data, :runtime_cluster,
   id: :cadence_production,
-  scope: Cadence.Data.Runtime.ClusterGroups,
+  scope: Cadence.MissionRuntime.Engine.ClusterGroups,
   execution?: true,
   topologies: [
     runtime: [

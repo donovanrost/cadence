@@ -1,15 +1,19 @@
-defmodule Cadence.Data.Runtime.ReplaySessionTest do
+defmodule Cadence.MissionRuntime.Engine.ReplaySessionTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.ReplaySession
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Engine.ReplaySession
   alias Cadence.TestSupport.MissionModelBuilders
   alias Cadence.TestSupport.NotRunning
 
   test "processes a bounded replay without management, control, projections, or Repo" do
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Reads.Supervisor", "Cadence.Platform.Repo"])
+    NotRunning.assert_not_running([
+      "Cadence.Control.Supervisor",
+      "Cadence.Reads.Supervisor",
+      "Cadence.Platform.Repo"
+    ])
 
     mission_id = "isolated-replay-#{System.unique_integer([:positive])}"
 
@@ -55,7 +59,11 @@ defmodule Cadence.Data.Runtime.ReplaySessionTest do
              timer_events: []
            }
 
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Reads.Supervisor", "Cadence.Platform.Repo"])
+    NotRunning.assert_not_running([
+      "Cadence.Control.Supervisor",
+      "Cadence.Reads.Supervisor",
+      "Cadence.Platform.Repo"
+    ])
   end
 
   defp build_space_packet(apid, sequence_count, packet_data) do

@@ -28,7 +28,7 @@ config :cadence_control, :ephemeris_upload_retries, enabled?: false
 # Ports and composition values a layer reads but a higher layer implements (DEC-SP-4): this app's
 # tests name Control's modules or a test double (Data's registries behind Platform's). The root's config names the real catalog and the
 # full vocabulary list after this one.
-config :cadence_platform, :extension_ports, Cadence.Data.TestPorts
+config :cadence_platform, :extension_ports, Cadence.MissionRuntime.TestPorts
 
 # Data reads the session policy and Management reads five values whose modules Control owns.
 config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
@@ -60,11 +60,11 @@ config :cadence_management,
 # (Cadence.Platform.OperationalEvents.Contracts.Vocabulary).
 config :cadence_platform,
   operational_event_vocabularies: [
-    Cadence.Data.Runtime.Contracts.OperationalEvents,
-    Cadence.Data.Runtime.Contracts.ManagedOperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
     Cadence.Data.SourceState.Contracts.SourceStateEvents,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
-    Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Management.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,

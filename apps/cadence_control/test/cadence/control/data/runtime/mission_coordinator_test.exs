@@ -1,17 +1,17 @@
-defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
+defmodule Cadence.MissionRuntime.Engine.MissionCoordinatorTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.MissionGenerations
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
+  alias Cadence.MissionRuntime.MissionGenerations
+  alias Cadence.MissionRuntime.ProcessNamespace
   alias Cadence.Telemetry.PacketDefinition
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
@@ -20,21 +20,21 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     mission_id = "mission-runtime-" <> Integer.to_string(System.unique_integer([:positive]))
 
     on_exit(fn ->
-      Runtime.stop_mission(mission_id)
+      Engine.stop_mission(mission_id)
     end)
 
     %{mission_id: mission_id}
   end
 
   test "reports only currently running mission runtimes", %{mission_id: mission_id} do
-    refute mission_id in Runtime.running_mission_ids()
+    refute mission_id in Engine.running_mission_ids()
 
-    assert {:ok, mission_runtime} = Runtime.ensure_mission_started(mission_id)
+    assert {:ok, mission_runtime} = Engine.ensure_mission_started(mission_id)
     assert is_pid(mission_runtime)
-    assert mission_id in Runtime.running_mission_ids()
+    assert mission_id in Engine.running_mission_ids()
 
-    assert :ok = Runtime.stop_mission(mission_id)
-    refute mission_id in Runtime.running_mission_ids()
+    assert :ok = Engine.stop_mission(mission_id)
+    refute mission_id in Engine.running_mission_ids()
   end
 
   test "reconciliation preserves exact generation identity and reapplies after a runtime restart",
@@ -55,7 +55,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     assert {:error, {:generation_conflict, 1}} =
              MissionGenerations.apply(%{spec | runtime_basis_sha256: "different-basis"})
 
-    assert :ok = Runtime.stop_mission(mission_id)
+    assert :ok = Engine.stop_mission(mission_id)
     assert {:ok, recovered} = MissionGenerations.apply(spec)
     assert recovered.activation_id == observation.activation_id
     assert recovered.generation == observation.generation
@@ -88,7 +88,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     refute Map.has_key?(result_v1, :runtime_spec)
 
     assert {:ok, partition_snapshot_v1} =
-             Runtime.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
 
     assert partition_snapshot_v1.binding_set_version == 1
 
@@ -108,7 +108,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     assert Enum.map(result_v2.outputs, & &1.point_name) == ["THERMAL.counter"]
 
     assert {:ok, partition_snapshot_v2} =
-             Runtime.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
 
     assert partition_snapshot_v2.binding_set_version == 2
     assert partition_snapshot_v2.handler_keys == [:definition_bound_telemetry]
@@ -116,7 +116,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     # The supervisor must keep a small admission reference, not the specification
     # from the owner's birth generation. A crash after activation must recover v2.
     key = partition_key(source_endpoint)
-    assert {:ok, original_owner} = Runtime.PartitionOwner.lookup(mission_id, key)
+    assert {:ok, original_owner} = Engine.PartitionOwner.lookup(mission_id, key)
     handler = gate_recovery(mission_id, key)
     Process.exit(original_owner, :kill)
     assert_receive {:recovery_started, replacement}, 1_000
@@ -126,7 +126,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
       send(replacement, :release_recovery)
 
       assert {:ok, %{generation: 2, binding_set_version: 2}} =
-               Runtime.MissionCoordinator.partition_snapshot(mission_id, key)
+               Engine.MissionCoordinator.partition_snapshot(mission_id, key)
 
       assert {:ok, result_after_restart} =
                Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
@@ -212,12 +212,12 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     assert Enum.map(beta_result.outputs, & &1.point_name) == ["BETA.counter"]
 
     assert {:ok, alpha_snapshot} =
-             Runtime.partition_snapshot(mission_id, source_endpoint_alpha.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint_alpha.source_endpoint_id)
 
     assert alpha_snapshot.rule_count == 1
 
     assert {:ok, beta_snapshot} =
-             Runtime.partition_snapshot(mission_id, source_endpoint_beta.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint_beta.source_endpoint_id)
 
     assert beta_snapshot.rule_count == 2
 
@@ -227,8 +227,8 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
       value: source_endpoint_alpha.source_endpoint_id
     }
 
-    {:ok, alpha_owner} = Runtime.PartitionOwner.lookup(mission_id, key)
-    coordinator = Runtime.MissionRuntime.coordinator_name(mission_id)
+    {:ok, alpha_owner} = Engine.PartitionOwner.lookup(mission_id, key)
+    coordinator = Engine.MissionRuntime.coordinator_name(mission_id)
     :ok = :sys.suspend(alpha_owner)
 
     request =
@@ -269,7 +269,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
       })
 
     assert {:ok, _first_result} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
-    supervisor = GenServer.whereis(Runtime.MissionRuntime.partition_supervisor_name(mission_id))
+    supervisor = GenServer.whereis(Engine.MissionRuntime.partition_supervisor_name(mission_id))
     :ok = :sys.suspend(supervisor)
 
     try do
@@ -389,7 +389,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
       assert {:ok, ^next} = MissionGenerations.applied_spec(mission_id)
 
       assert {:ok, %{generation: 2}} =
-               Runtime.MissionCoordinator.partition_snapshot(mission_id, beta)
+               Engine.MissionCoordinator.partition_snapshot(mission_id, beta)
     after
       :telemetry.detach(handler)
       send(owner, :release_recovery)
@@ -404,7 +404,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     next = %{original | generation: 2, activation_id: "compact-restart", metadata: metadata}
     assert {:ok, _} = MissionGenerations.apply(next)
     assert {:ok, _} = GenServer.call(coordinator, {:partition_snapshot, key})
-    supervisor = Runtime.MissionRuntime.partition_supervisor_name(mission_id)
+    supervisor = Engine.MissionRuntime.partition_supervisor_name(mission_id)
     children = :sys.get_state(supervisor).children
     assert map_size(children) == 2
     assert :erts_debug.flat_size(children) * :erlang.system_info(:wordsize) < 8_192
@@ -444,7 +444,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
                Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
 
       assert {:error, {:partition_generation_unavailable, 2, _}} =
-               Runtime.MissionCoordinator.partition_snapshot(mission_id, beta)
+               Engine.MissionCoordinator.partition_snapshot(mission_id, beta)
 
       :telemetry.detach(handler)
       assert {:ok, %{generation: 2}} = MissionGenerations.apply(next)
@@ -496,7 +496,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     assert first_result.outputs == []
 
     assert {:ok, first_snapshot} =
-             Runtime.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
 
     assert first_snapshot.tm_packet_buffer_vcid_count == 1
     assert first_snapshot.tm_frame_remainder_bytes == 0
@@ -515,7 +515,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     assert packet_record.protocol_family == :tm
 
     assert {:ok, second_snapshot} =
-             Runtime.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
 
     assert second_snapshot.tm_packet_buffer_vcid_count == 0
     assert second_snapshot.tm_frame_remainder_bytes == 0
@@ -585,7 +585,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     assert {:ok, ^first_result} = Cadence.IngressTestSupport.process_telemetry_ingress(first)
 
     assert {:ok, snapshot} =
-             Runtime.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
 
     assert snapshot.tm_frame_remainder_bytes == 7
     assert first_result.packet_records == []
@@ -597,14 +597,14 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     assert second_result.protocol_anomalies == []
 
     assert {:ok, snapshot} =
-             Runtime.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
 
     assert snapshot.tm_frame_remainder_bytes == 0
     assert snapshot.tm_packet_buffer_vcid_count == 0
   end
 
   defp await_partition_unregistered(mission_id, partition, attempts \\ 100) do
-    case Runtime.PartitionOwner.lookup(mission_id, partition) do
+    case Engine.PartitionOwner.lookup(mission_id, partition) do
       {:error, :partition_not_running} ->
         :ok
 
@@ -639,7 +639,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     assert {:ok, _} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
 
     %{
-      coordinator: Runtime.MissionRuntime.coordinator_name(mission_id),
+      coordinator: Engine.MissionRuntime.coordinator_name(mission_id),
       alpha_evidence: evidence,
       beta: partition_key(beta)
     }

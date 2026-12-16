@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.TCPSocketIngestMatrixTest do
+defmodule Cadence.MissionRuntime.Engine.TCPSocketIngestMatrixTest do
   @moduledoc """
   The TCP downlink end to end, with the ingress journal on AND off (production's default is off):
   every frame lands, each with its own receipt time and its own observation identity, and none is
@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.TCPSocketIngestMatrixTest do
 
   import Cadence.TestSupport.TCPContactFixture
 
-  alias Cadence.Data.Ingress.ReceiveBackpressure
+  alias Cadence.MissionRuntime.Ingress.ReceiveBackpressure
 
   @moduletag :ingest_journal_matrix
 

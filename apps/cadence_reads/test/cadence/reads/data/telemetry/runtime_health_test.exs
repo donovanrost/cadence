@@ -2,9 +2,9 @@ defmodule Cadence.Data.Telemetry.RuntimeHealthTest do
   # The collector subscribes to global telemetry and asserts exact event counts.
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Data.Ingress.Profiler
   alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Ingress.Profiler
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias Cadence.Reads.Dashboards.RuntimeInvalidation.Event
 

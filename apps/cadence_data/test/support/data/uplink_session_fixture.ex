@@ -2,11 +2,11 @@ defmodule Cadence.UplinkSessionFixture do
   @moduledoc false
   import ExUnit.Callbacks
   import Cadence.DataCase, only: [persist_mission_scope: 2]
-  alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
 
-  alias Cadence.Data.ProcessNamespace
+  alias Cadence.MissionRuntime.ProcessNamespace
 
-  alias Cadence.Data.Runtime.{
+  alias Cadence.MissionRuntime.Engine.{
     CapabilityRegistry,
     MissionRuntime,
     ProviderIngressExecutor,
@@ -14,7 +14,7 @@ defmodule Cadence.UplinkSessionFixture do
     TransportRuntime
   }
 
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
 
   alias Cadence.SessionTestSupport
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
+defmodule Cadence.MissionRuntime.Engine.TCPSocketProviderTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
@@ -8,13 +8,6 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
-  alias Cadence.Data.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
-  alias Cadence.Data.ProviderAdapters.TCPSocket.ConnectionStateWriter
-  alias Cadence.Data.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Governance
@@ -23,6 +16,16 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
+  alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket.ConnectionStateWriter
+
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket.Instrumentation,
+    as: TCPSocketInstrumentation
+
   alias Cadence.Platform.ObservableIntervals
   alias Cadence.Telemetry.PacketDefinition
   alias CCSDS.Core.SDUOctets
@@ -192,7 +195,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
       with_connection_writer_suspended(fn ->
         snapshot = fn ->
           assert {:ok, path} =
-                   Runtime.path_runtime_snapshot(
+                   Engine.path_runtime_snapshot(
                      mission_id,
                      realized_contact.realized_contact_id,
                      downlink_path_id
@@ -265,7 +268,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
 
     assert_eventually(fn ->
       {:ok, snapshot} =
-        Runtime.path_runtime_snapshot(
+        Engine.path_runtime_snapshot(
           mission_id,
           realized_contact.realized_contact_id,
           downlink_path_id
@@ -276,7 +279,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
     end)
 
     assert {:ok, refreshed_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                downlink_path_id
@@ -364,7 +367,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
     [frame_three, frame_four] = build_tm_space_packet_frames(42, 5, <<0, 22>>, frame_size)
     assert :ok = :gen_tcp.send(socket, frame_three <> frame_four)
     assert_receive {:read_before_append, receiver}
-    drain = Task.async(fn -> Runtime.drain() end)
+    drain = Task.async(fn -> Engine.drain() end)
     assert {:error, :closed} = :gen_tcp.recv(socket, 0, 1_000)
     send(receiver, :finish_read)
 
@@ -377,7 +380,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
     assert {:ok, %{contacts: 1, journals: [journal]}} = Task.await(drain)
     assert journal.tail == captured_bytes + accepted_bytes
     assert journal.cursors == %{processing: journal.tail, archive: journal.tail}
-    assert Runtime.running_mission_ids() == []
+    assert Engine.running_mission_ids() == []
 
     assert [_, closed_connected, disconnected] =
              connection_intervals(organization_id, mission_id, transport_id)
@@ -395,7 +398,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
 
     assert checkpoint.cursors == journal.cursors
 
-    refute Runtime.realized_contact_running?(
+    refute Engine.realized_contact_running?(
              mission_id,
              realized_contact.realized_contact_id
            )
@@ -534,7 +537,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
              )
 
     assert {:ok, path_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                path_id
@@ -582,7 +585,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
 
         assert_eventually(fn ->
           {:ok, snapshot} =
-            Runtime.path_runtime_snapshot(
+            Engine.path_runtime_snapshot(
               mission_id,
               realized_contact.realized_contact_id,
               path_id
@@ -613,7 +616,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
     end)
 
     assert {:ok, recovered_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                path_id
@@ -631,7 +634,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
 
     assert_eventually(fn ->
       {:ok, snapshot} =
-        Runtime.path_runtime_snapshot(
+        Engine.path_runtime_snapshot(
           mission_id,
           realized_contact.realized_contact_id,
           path_id
@@ -658,7 +661,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
     assert Enum.all?(sessions, &is_binary/1)
 
     assert :ok =
-             Runtime.stop_realized_contact_sync(
+             Engine.stop_realized_contact_sync(
                mission_id,
                realized_contact.realized_contact_id
              )

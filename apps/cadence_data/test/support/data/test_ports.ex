@@ -1,7 +1,7 @@
-defmodule Cadence.Data.TestPorts do
+defmodule Cadence.MissionRuntime.TestPorts do
   @moduledoc """
   The `Cadence.Platform.ExtensionPorts` implementation a test run above Data configures when it
-  needs Data's real registries (`config :cadence_platform, :extension_ports, Cadence.Data.TestPorts`
+  needs Data's real registries (`config :cadence_platform, :extension_ports, Cadence.MissionRuntime.TestPorts`
   in the Control app's `config/test.exs`).
 
   `Cadence.Platform.TestPorts` answers with empty registries. The provider adapter keys and the
@@ -12,8 +12,8 @@ defmodule Cadence.Data.TestPorts do
 
   @behaviour Cadence.Platform.ExtensionPorts
 
-  alias Cadence.Data.Capabilities.Registry, as: CapabilityRegistry
-  alias Cadence.Data.ProviderAdapters
+  alias Cadence.MissionRuntime.Capabilities.Registry, as: CapabilityRegistry
+  alias Cadence.MissionRuntime.ProviderAdapters
   alias Cadence.Platform.TestPorts
 
   @impl true

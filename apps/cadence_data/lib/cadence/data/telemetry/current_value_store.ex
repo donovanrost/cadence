@@ -4,7 +4,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
   """
 
   alias Cadence.Boundary.Modules
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @default_backend Cadence.Data.Telemetry.CurrentValueStore.ETS
 

@@ -7,8 +7,8 @@ defmodule Cadence.Reads.Dashboards.Sources.EventsOperationalReplayTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Runtime.Contracts.ManagedActionRequest
-  alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
+  alias Cadence.MissionRuntime.Engine.Contracts.ManagedActionRequest
+  alias Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents, as: ManagedEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Reads.Dashboards.Sources.Events

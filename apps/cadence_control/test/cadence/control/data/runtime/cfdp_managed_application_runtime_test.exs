@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.CFDPManagedApplicationRuntimeTest do
+defmodule Cadence.MissionRuntime.Engine.CFDPManagedApplicationRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{
@@ -12,19 +12,19 @@ defmodule Cadence.Data.Runtime.CFDPManagedApplicationRuntimeTest do
 
   alias Cadence.Management.Governance
 
-  alias Cadence.Data.Cfdp.TransactionEvent
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.ManagedRecords.ManagedCapabilityRecordRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.Cfdp.TransactionEvent
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.ManagedRecords.ManagedCapabilityRecordRow
   alias CCSDS.CFDP.Class1.Sender
   alias CCSDS.CFDP.Codec
 
   setup do
     mission_id = "mission-cfdp-runtime-#{System.unique_integer([:positive])}"
 
-    on_exit(fn -> Runtime.stop_mission(mission_id) end)
+    on_exit(fn -> Engine.stop_mission(mission_id) end)
 
     %{mission_id: mission_id}
   end
@@ -52,7 +52,7 @@ defmodule Cadence.Data.Runtime.CFDPManagedApplicationRuntimeTest do
            end)
 
     assert {:ok, checking_snapshot} =
-             Runtime.partition_snapshot(context.mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(context.mission_id, source_endpoint.source_endpoint_id)
 
     assert checking_snapshot.managed_application_count == 1
     assert checking_snapshot.timer_count == 1
@@ -78,7 +78,7 @@ defmodule Cadence.Data.Runtime.CFDPManagedApplicationRuntimeTest do
            end)
 
     assert {:ok, completed_snapshot} =
-             Runtime.partition_snapshot(context.mission_id, source_endpoint.source_endpoint_id)
+             Engine.partition_snapshot(context.mission_id, source_endpoint.source_endpoint_id)
 
     [completed_application] = completed_snapshot.managed_applications
     assert completed_snapshot.timer_count == 0

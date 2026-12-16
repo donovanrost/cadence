@@ -1,8 +1,8 @@
-defmodule Cadence.Data.Runtime.Contracts.MissionRuntimeSpecTest do
+defmodule Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpecTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.TestSupport.MissionModelBuilders
 
   test "constructs an exact specification with a deterministic content hash" do

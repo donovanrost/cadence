@@ -4,7 +4,7 @@ defmodule Cadence.Data.Capability.DefinitionRegistryTest do
   alias Cadence.Capability.{DefinitionRegistry, ValidationContext}
   alias Cadence.Capability.Definitions.DefinitionBoundTelemetry
   alias Cadence.Capability.Dispatch.CapabilityInstance
-  alias Cadence.Data.Capabilities.Registry
+  alias Cadence.MissionRuntime.Capabilities.Registry
 
   test "resolves exact capability family versions" do
     definitions = DefinitionRegistry.default()

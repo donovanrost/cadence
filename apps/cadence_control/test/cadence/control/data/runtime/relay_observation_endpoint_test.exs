@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.RelayObservationEndpointTest do
+defmodule Cadence.MissionRuntime.Engine.RelayObservationEndpointTest do
   @moduledoc """
   #1189, decided A (telemetry, console and ground, written on the issue; #1078): a relayed
   sample's observation row keeps the endpoint its evidence **arrived on**, and its spacecraft is
@@ -15,10 +15,10 @@ defmodule Cadence.Data.Runtime.RelayObservationEndpointTest do
 
   import Ecto.Query
 
-  alias Cadence.Data.Protocol.Contracts.Origin
-  alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.Telemetry.{HistoryStore, SpacecraftReceipts}
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Engine.Persistence
+  alias Cadence.MissionRuntime.Protocol.Contracts.Origin
   alias Cadence.Platform.Repo
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation

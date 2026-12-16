@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.TCPIngestQuestDBTest do
+defmodule Cadence.MissionRuntime.Engine.TCPIngestQuestDBTest do
   @moduledoc """
   P1 (docs/ci/questdb-integration.md; api-ops' share, ingest): a TCP downlink ingested end to end
   into a REAL QuestDB, journal → processing → Writers.QuestDB. Production writes telemetry here,

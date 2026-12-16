@@ -3,11 +3,11 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.Data.SemanticRuntime.Terms
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
+  alias Cadence.MissionRuntime.SemanticRuntime.Terms
 
   def run(duration_seconds, scids \\ Enum.to_list(1..10), opts \\ [])
       when duration_seconds in 60..28_800 do
@@ -47,7 +47,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
 
       # Recover the decoder before the short path-snapshot call. A coordinator
       # replaying saved telemetry cannot answer that call within five seconds.
-      partition = %Cadence.Data.Runtime.Contracts.PartitionKey{
+      partition = %Cadence.MissionRuntime.Engine.Contracts.PartitionKey{
         affinity: :source_endpoint,
         value: "spacecraft_runtime:#{craft.spacecraft_id}"
       }
@@ -60,7 +60,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
         )
 
       {:ok, snapshot} =
-        Runtime.path_runtime_snapshot(
+        Engine.path_runtime_snapshot(
           F.mission_id(),
           realized.realized_contact_id,
           path.path_id

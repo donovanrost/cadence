@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.PreparedSendReconciliationTest do
+defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
   use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
   alias Cadence.Boundary.Ids
   alias Cadence.CommandReviewFixtures
@@ -18,9 +18,9 @@ defmodule Cadence.Data.Runtime.PreparedSendReconciliationTest do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.ProviderEvents.EvidenceStore
-  alias Cadence.Data.Runtime.Contracts.TransportActionRequest
-  alias Cadence.Data.Runtime.TransportRecords
-  alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
+  alias Cadence.MissionRuntime.Engine.Contracts.TransportActionRequest
+  alias Cadence.MissionRuntime.Engine.TransportRecords
+  alias Cadence.MissionRuntime.Engine.TransportRecords.TransportActionRequestRow
   alias Cadence.Platform.ContentHash
 
   setup do

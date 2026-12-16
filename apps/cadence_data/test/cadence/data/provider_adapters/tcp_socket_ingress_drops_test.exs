@@ -1,10 +1,10 @@
-defmodule Cadence.Data.ProviderAdapters.TCPSocket.IngressDropsTest do
+defmodule Cadence.MissionRuntime.ProviderAdapters.TCPSocket.IngressDropsTest do
   @moduledoc "#38: dropped inbound bytes on a TCP provider binding warn, at most once a minute."
   use ExUnit.Case, async: true
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Data.ProviderAdapters.TCPSocket.IngressDrops
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket.IngressDrops
 
   @receiver %{
     provider_binding_id: "provider-uplink-010",

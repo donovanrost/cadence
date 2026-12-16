@@ -1,13 +1,13 @@
-defmodule Cadence.Data.Runtime.ProtocolRestorationTest do
+defmodule Cadence.MissionRuntime.Engine.ProtocolRestorationTest do
   use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
   alias Cadence.Control.Commanding.VerifierTransportSignals
-  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
-  alias Cadence.Data.ActionRequests.ProviderRequest
+  alias Cadence.MissionRuntime.ActionRequests.Contracts.UplinkRequest
+  alias Cadence.MissionRuntime.ActionRequests.ProviderRequest
   alias Cadence.Platform.{ContentHash, PreparedSendEvidence}
 
-  alias Cadence.Data.Runtime.{ProtocolCheckpoint, TransportRecords, TransportRuntime}
+  alias Cadence.MissionRuntime.Engine.{ProtocolCheckpoint, TransportRecords, TransportRuntime}
 
-  alias Cadence.Data.Runtime.TransportRecords.{
+  alias Cadence.MissionRuntime.Engine.TransportRecords.{
     TransportActionRequestRow,
     TransportCapabilityRecordRow
   }

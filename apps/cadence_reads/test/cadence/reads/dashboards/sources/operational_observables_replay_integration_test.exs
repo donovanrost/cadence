@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayIntegrati
   alias Cadence.Contribution.Dashboards.Frame
   alias Cadence.Reads.Dashboards.SourceResult
 
-  alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
+  alias Cadence.MissionRuntime.Engine.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables

@@ -2,7 +2,7 @@ defmodule Cadence.Control.Providers.Client do
   @moduledoc """
   Provider-neutral control-plane boundary for external ground networks.
 
-  This remains separate from `Cadence.Data.ProviderAdapters.Adapter`, which owns
+  This remains separate from `Cadence.MissionRuntime.ProviderAdapters.Adapter`, which owns
   path-local byte I/O only after a Contact has been realized.
   """
 

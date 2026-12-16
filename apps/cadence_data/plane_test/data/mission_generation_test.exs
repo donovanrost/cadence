@@ -1,18 +1,18 @@
-defmodule Cadence.Data.Runtime.MissionGenerationTest do
+defmodule Cadence.MissionRuntime.Engine.MissionGenerationTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Data.MissionGenerations
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.GenerationApplied
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.GenerationApplied
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.MissionGenerations
   alias Cadence.TestSupport.MissionModelBuilders
   alias Cadence.TestSupport.NotRunning
 
   test "applies exact generations idempotently without management, control, or Repo" do
     NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
 
-    start_supervised!(Cadence.Data.Runtime.Supervisor)
+    start_supervised!(Cadence.MissionRuntime.Engine.Supervisor)
 
     mission_id = "isolated-generation-#{System.unique_integer([:positive])}"
     spec_v1 = runtime_spec(mission_id, "basis", 1, 1, "activation-1")
@@ -31,7 +31,7 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
     assert {:error, {:stale_generation, 2}} = MissionGenerations.apply(spec_v1)
     assert {:ok, ^spec_v2} = MissionGenerations.applied_spec(mission_id)
 
-    assert {:ok, mission_runtime} = Runtime.ensure_mission_started(mission_id)
+    assert {:ok, mission_runtime} = Engine.ensure_mission_started(mission_id)
 
     refute Enum.any?(Supervisor.which_children(mission_runtime), fn
              {_id, _pid, _type, modules} ->

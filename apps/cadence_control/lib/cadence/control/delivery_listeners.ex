@@ -7,16 +7,16 @@ defmodule Cadence.Control.DeliveryListeners do
   runtime spec (`authorizations_for_contact/1`) and keeps current while the contact runs
   (`Reconciler`). Data applies what it is given and never reads management configuration.
 
-  The authorization is leased (see `Cadence.Data.ProviderAdapters.Contracts.ListenerAuthorization`):
+  The authorization is leased (see `Cadence.MissionRuntime.ProviderAdapters.Contracts.ListenerAuthorization`):
   a control outage longer than the lease drops live listener peers, as a database outage did when
   the listener read the rows itself.
   """
 
   alias Cadence.Control.DeliveryListeners.{Eligibility, Reconciler}
-  alias Cadence.Data.ProviderAdapters
-  alias Cadence.Data.ProviderAdapters.Contracts.{ListenerAuthorization, ListenerBinding}
   alias Cadence.Management.Comms
   alias Cadence.Management.ProviderDeliveryCredentials
+  alias Cadence.MissionRuntime.ProviderAdapters
+  alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{ListenerAuthorization, ListenerBinding}
 
   @doc """
   The supervision child that keeps one mission's running listeners current: a

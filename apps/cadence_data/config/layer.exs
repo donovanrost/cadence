@@ -16,12 +16,12 @@ config :cadence_data, :job_handlers, %{
   telemetry_latest_limit_state_rebuild: {Cadence.Data.Limits.LatestStates, :execute_enqueued_run}
 }
 
-# The runtime plug-ins (Cadence.Data.Runtime.Contracts.Plugin): what each area contributes to the
+# The runtime plug-ins (Cadence.MissionRuntime.Engine.Contracts.Plugin): what each area contributes to the
 # Mission runtime. The deployment supplies the list; the engine names no family. The order is the
 # order the output sinks run in: telemetry storage, source watermarks, semantic observations. After the
 # extraction the root's composition block supplies it.
 config :cadence_data, :runtime_plugins, [
-  Cadence.Data.Capabilities.BuiltIns,
+  Cadence.MissionRuntime.Capabilities.BuiltIns,
   Cadence.Data.Telemetry.Runtime.Plugin,
   Cadence.Data.SourceWatermarks.Runtime.Plugin,
   Cadence.Data.Semantics.Runtime.Plugin,
@@ -29,7 +29,7 @@ config :cadence_data, :runtime_plugins, [
 ]
 
 # os_mon runs for disksup only: the ingress journal reads its own disk on demand
-# (Cadence.Data.IngressJournal.Volume, ux U66). No cpu/mem/os supervisors; its periodic check is
+# (Cadence.MissionRuntime.IngressJournal.Volume, ux U66). No cpu/mem/os supervisors; its periodic check is
 # hourly and its almost-full alarm threshold is 100 %, so it never raises alarms of its own.
 config :os_mon,
   start_cpu_sup: false,
@@ -55,7 +55,7 @@ config :cadence_data,
     consumers: [:processing, :archive]
   ],
   ingress_archive: [
-    module: Cadence.Data.IngressArchive.FileSystem,
+    module: Cadence.MissionRuntime.IngressArchive.FileSystem,
     base_path: Path.expand("../../../var/ingress_archive", __DIR__),
     flush_interval_ms: 250,
     flush_count: 100
@@ -69,7 +69,7 @@ config :cadence_data,
     retry_max_ms: 5_000
   ],
   protocol_record_archive: [
-    module: Cadence.Data.Protocol.RecordArchive.FileSystem,
+    module: Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem,
     base_path: Path.expand("../../../var/protocol_record_archive", __DIR__),
     flush_interval_ms: 250,
     flush_count: 250

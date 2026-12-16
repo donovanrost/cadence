@@ -12,10 +12,10 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
   alias Cadence.Control.Settlement.AttentionActions
-  alias Cadence.Data.Runtime
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
 
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Settlement.{ContactSettlement, ContactSettler}
@@ -77,21 +77,21 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     assert [b_run] = summary.realized_scheduled_contact_ids
     assert summary.errors == []
     assert settlement(ctx, a_run)["state"] == "settling"
-    assert Runtime.realized_contact_running?(ctx.mission_id, a_run)
+    assert Engine.realized_contact_running?(ctx.mission_id, a_run)
 
     # B completes on schedule and settles while A is still waiting on the TSDB.
     assert {:ok, %{completed_realized_contact_ids: [^b_run]}} =
              Execution.reconcile(ctx.mission_id, DateTime.add(now, 200))
 
     assert_eventually(fn -> settlement(ctx, b_run)["state"] == "settled" end)
-    refute Runtime.realized_contact_running?(ctx.mission_id, b_run)
+    refute Engine.realized_contact_running?(ctx.mission_id, b_run)
     assert settlement(ctx, a_run)["state"] == "settling"
     assert samples(ctx) == 0
 
     # The TSDB returns: A drains, settles and stops. Nothing was lost.
     OutageTelemetryWriter.outage(false)
     assert_eventually(fn -> settlement(ctx, a_run)["state"] == "settled" end)
-    refute Runtime.realized_contact_running?(ctx.mission_id, a_run)
+    refute Engine.realized_contact_running?(ctx.mission_id, a_run)
     assert samples(ctx) == 1
     assert ContactSettlementAttention.items(ctx.organization_id, ctx.mission_id) == []
     assert b.scheduled_contact_id <> "_run" == b_run
@@ -116,7 +116,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
              Execution.reconcile(ctx.mission_id, DateTime.add(now, 130))
 
     assert_eventually(fn -> settlement(ctx, a_run)["state"] == "unsettled" end)
-    refute Runtime.realized_contact_running?(ctx.mission_id, a_run)
+    refute Engine.realized_contact_running?(ctx.mission_id, a_run)
 
     settled = settlement(ctx, a_run)
     assert settled["reason"] == "settle_deadline"
@@ -177,13 +177,13 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     # As before #71: completed, with no settlement, and its runtime still running.
     {:ok, contact} = ContactStore.fetch_realized(ctx.mission_id, a_run)
     {:ok, _completed} = ContactStore.update_realized_lifecycle(contact, :completed, %{})
-    assert Runtime.realized_contact_running?(ctx.mission_id, a_run)
+    assert Engine.realized_contact_running?(ctx.mission_id, a_run)
 
     assert {:ok, %{settling_realized_contact_ids: [^a_run], errors: []}} =
              Execution.reconcile(ctx.mission_id, DateTime.add(now, 10))
 
     assert_eventually(fn -> settlement(ctx, a_run)["state"] == "settled" end)
-    refute Runtime.realized_contact_running?(ctx.mission_id, a_run)
+    refute Engine.realized_contact_running?(ctx.mission_id, a_run)
 
     assert {:ok, %{settling_realized_contact_ids: []}} =
              Execution.reconcile(ctx.mission_id, DateTime.add(now, 20))
@@ -265,7 +265,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       await_replay!(ctx.mission_id)
       assert settlement(ctx, a_run)["state"] == "settled"
       assert settlement(ctx, a_run)["replayed_at"]
-      refute Runtime.realized_contact_running?(ctx.mission_id, a_run)
+      refute Engine.realized_contact_running?(ctx.mission_id, a_run)
       assert samples(ctx) == 1
       assert ContactSettlementAttention.items(ctx.organization_id, ctx.mission_id) == []
 
@@ -354,7 +354,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       assert_eventually(fn -> projector_failed?(ctx, a_run, a) end)
 
       # As before #71: the runtime died with its contact ended and no settlement recorded.
-      :ok = Runtime.terminate_realized_contact(ctx.mission_id, a_run)
+      :ok = Engine.terminate_realized_contact(ctx.mission_id, a_run)
       {:ok, contact} = ContactStore.fetch_realized(ctx.mission_id, a_run)
       {:ok, _} = ContactStore.update_realized_lifecycle(contact, :completed, %{})
       OutageTelemetryWriter.outage(false)
@@ -390,7 +390,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       assert_eventually(fn -> projector_failed?(ctx, a_run, a) end)
 
       # As 39LEY: settled with no runtime to drain (a node stop mid-pass), journal not inspected.
-      :ok = Runtime.terminate_realized_contact(ctx.mission_id, a_run)
+      :ok = Engine.terminate_realized_contact(ctx.mission_id, a_run)
       {:ok, contact} = ContactStore.fetch_realized(ctx.mission_id, a_run)
 
       absent = %{
@@ -645,7 +645,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
 
   defp provider(ctx, realized_contact_id, scheduled) do
     {:ok, snapshot} =
-      Runtime.path_runtime_snapshot(
+      Engine.path_runtime_snapshot(
         ctx.mission_id,
         realized_contact_id,
         downlink_path_id(scheduled)

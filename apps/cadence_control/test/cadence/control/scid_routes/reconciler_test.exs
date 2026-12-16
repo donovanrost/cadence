@@ -11,12 +11,12 @@ defmodule Cadence.Control.ScidRoutes.ReconcilerTest do
 
   alias Cadence.Control.FleetSupervisor.ProcessNamespace
   alias Cadence.Control.ScidRoutes.Reconciler
-  alias Cadence.Data.Protocol.Contracts.ScidRefused
-  alias Cadence.Data.Protocol.Contracts.ScidRoutes
-  alias Cadence.Data.Protocol.Contracts.UpdateScidRoutes
-  alias Cadence.Data.Runtime.Contracts.Facts
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
+  alias Cadence.MissionRuntime.Engine.Contracts.Facts
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
+  alias Cadence.MissionRuntime.Protocol.Contracts.ScidRefused
+  alias Cadence.MissionRuntime.Protocol.Contracts.ScidRoutes
+  alias Cadence.MissionRuntime.Protocol.Contracts.UpdateScidRoutes
   alias Cadence.Platform.ScopedReadUpdates
 
   @org "org-reconciler"

@@ -12,8 +12,8 @@ defmodule Cadence.Reads.MissionHealthSampler do
   alias Cadence.Control.Missions
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Data.Runtime
   alias Cadence.Data.TelemetryQuery
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Observability
 
   @default_freshness_grace_seconds 30
@@ -284,7 +284,7 @@ defmodule Cadence.Reads.MissionHealthSampler do
 
   defp schedule_sample(interval_ms), do: Process.send_after(self(), :sample, interval_ms)
 
-  defp active_mission_ids, do: Runtime.running_mission_ids()
+  defp active_mission_ids, do: Engine.running_mission_ids()
 
   defp contacts(mission_id) do
     %{

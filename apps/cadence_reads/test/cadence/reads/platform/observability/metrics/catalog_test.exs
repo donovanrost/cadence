@@ -1,8 +1,11 @@
 defmodule Cadence.Platform.Observability.Metrics.CatalogTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Ingress.Profiler
-  alias Cadence.Data.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
+  alias Cadence.MissionRuntime.Ingress.Profiler
+
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket.Instrumentation,
+    as: TCPSocketInstrumentation
+
   alias Cadence.Platform.Observability.Metrics.Catalog
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
 

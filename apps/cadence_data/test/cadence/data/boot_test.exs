@@ -27,8 +27,8 @@ defmodule Cadence.Data.BootTest do
 
   test "starts Data with Platform, without Management, Control or Reads" do
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
-    assert is_pid(Process.whereis(Cadence.Data.Supervisor))
-    assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))
+    assert is_pid(Process.whereis(Cadence.MissionRuntime.Supervisor))
+    assert is_pid(Process.whereis(Cadence.MissionRuntime.Engine.Supervisor))
 
     NotRunning.assert_not_running([
       "Cadence.Control.Supervisor",
@@ -38,23 +38,23 @@ defmodule Cadence.Data.BootTest do
 
     # Data's tree, in start order (DEC-AD-2): the node-wide processes, then the runtime root.
     ids =
-      Cadence.Data.Supervisor
+      Cadence.MissionRuntime.Supervisor
       |> Supervisor.which_children()
       |> Enum.map(&elem(&1, 0))
       |> Enum.reverse()
 
     assert Enum.take(ids, 4) == [
              Cadence.Data.SourceWatermarks.WatermarkCoalescer,
-             Cadence.Data.Runtime.SemanticSnapshotNotifier,
-             Cadence.Data.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
-             Cadence.Data.Runtime.Supervisor
+             Cadence.MissionRuntime.Engine.SemanticSnapshotNotifier,
+             Cadence.MissionRuntime.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
+             Cadence.MissionRuntime.Engine.Supervisor
            ]
 
     for name <- [
           Cadence.Data.SourceWatermarks.WatermarkCoalescer,
-          Cadence.Data.Runtime.CapabilityRegistry,
-          Cadence.Data.Runtime.Registry,
-          Cadence.Data.Runtime.MissionSupervisor,
+          Cadence.MissionRuntime.Engine.CapabilityRegistry,
+          Cadence.MissionRuntime.Engine.Registry,
+          Cadence.MissionRuntime.Engine.MissionSupervisor,
           Cadence.Data.Telemetry.RuntimeHealth,
           Cadence.Data.Telemetry.FactConsumer
         ] do

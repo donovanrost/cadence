@@ -22,7 +22,7 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
 
   Options: `:mission_id` (required), `:process_namespace`, `:runtime_process_namespace`,
   `:tick_ms`, `:data` (a module with `listener_authorizations/2` and
-  `update_listener_authorization/7`, default `Cadence.Data.ProviderAdapters`) and `:resolver` (a
+  `update_listener_authorization/7`, default `Cadence.MissionRuntime.ProviderAdapters`) and `:resolver` (a
   function from a `ListenerBinding` to a `ListenerAuthorization`).
   """
 
@@ -32,10 +32,15 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
 
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Control.FleetSupervisor.ProcessNamespace
-  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.Data.ProviderAdapters
-  alias Cadence.Data.ProviderAdapters.Contracts.{ListenerStarted, UpdateListenerAuthorization}
   alias Cadence.Management.ProviderDeliveryCredentials.Contracts.Facts
+  alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.MissionRuntime.ProviderAdapters
+
+  alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{
+    ListenerStarted,
+    UpdateListenerAuthorization
+  }
+
   alias Cadence.Platform.ScopedReadUpdates
 
   @default_tick_ms 30_000

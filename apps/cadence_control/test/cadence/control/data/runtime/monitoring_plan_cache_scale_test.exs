@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.MonitoringPlanCacheScaleTest do
+defmodule Cadence.MissionRuntime.Engine.MonitoringPlanCacheScaleTest do
   @moduledoc """
   What the plan cache saves a partition per batch (#451 T1), on a 5,000-parameter plan (0.5 to 1 MB
   of plans): the old path decoded the whole plan for every batch and scanned every monitoring plan
@@ -10,7 +10,7 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCacheScaleTest do
   @moduletag :scale
 
   alias Cadence.Catalog.MissionModel.{Expression, RuntimePlan}
-  alias Cadence.Data.Runtime.MonitoringPlanCache
+  alias Cadence.MissionRuntime.Engine.MonitoringPlanCache
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics

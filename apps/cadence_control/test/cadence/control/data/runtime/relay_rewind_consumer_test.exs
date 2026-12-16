@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.RelayRewindConsumerTest do
+defmodule Cadence.MissionRuntime.Engine.RelayRewindConsumerTest do
   @moduledoc """
   #1078 P5 slice E1b-2, through the real journal consumer and snapshot notifier. A relay's stream
   is shared by two partitions, the relay's (R) and its origin craft's (A). When A recovers from an
@@ -18,11 +18,11 @@ defmodule Cadence.Data.Runtime.RelayRewindConsumerTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Runtime.{IngressJournalConsumer, PartitionOwner, Persistence}
-  alias Cadence.Data.Runtime.{ProviderIngressExecutor, SemanticSnapshotNotifier}
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
+  alias Cadence.MissionRuntime.Engine.{IngressJournalConsumer, PartitionOwner, Persistence}
+  alias Cadence.MissionRuntime.Engine.{ProviderIngressExecutor, SemanticSnapshotNotifier}
+  alias Cadence.MissionRuntime.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.RelayMissionFixture, as: Mission
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation

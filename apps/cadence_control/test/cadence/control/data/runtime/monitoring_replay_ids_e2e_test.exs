@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
+defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
   @moduledoc """
   DECISIONS #99, the end-to-end test (lead 11-17: required before #99's restart). A live mission
   runtime with a catalog limit takes journal-positioned TM frames; the limit fires and the alarm
@@ -21,7 +21,6 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Control.ScidRoutes.Reconciler, as: ScidRoutesReconciler
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
@@ -29,15 +28,16 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ReplayId
 
-  alias Cadence.Data.ProcessNamespace
+  alias Cadence.MissionRuntime.ProcessNamespace
 
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
 
-  alias Cadence.Data.Runtime.{
+  alias Cadence.MissionRuntime.Engine.{
     MissionAdmission,
     MissionCoordinator,
     MissionRuntime,
@@ -107,7 +107,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
 
     readmit!(c)
 
-    on_exit(fn -> Runtime.stop_mission(mid) end)
+    on_exit(fn -> Engine.stop_mission(mid) end)
     c
   end
 

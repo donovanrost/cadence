@@ -13,7 +13,7 @@ defmodule Cadence.Reads.Dashboards.SourceWatermarksTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @organization_id "org-source-watermarks"
   @mission_id "mission-source-watermarks"

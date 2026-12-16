@@ -2,16 +2,20 @@ defmodule Cadence.Reads.FactConsumersTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
-  alias Cadence.Data.Runtime.Contracts.Facts
+  alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.FactConsumers.{Domain, Runtime}
 
-  alias Cadence.Data.Runtime.Contracts.{DownlinkRecordsPersisted, ManagedRecordsPersisted}
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
+
+  alias Cadence.MissionRuntime.Engine.Contracts.{
+    DownlinkRecordsPersisted,
+    ManagedRecordsPersisted
+  }
 
   test "projects committed facts without starting authoritative plane services" do
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
 
     start_supervised!(EventBus)
@@ -59,7 +63,7 @@ defmodule Cadence.Reads.FactConsumersTest do
     assert_receive {:domain_fact, ^activation}
 
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
   end
 end

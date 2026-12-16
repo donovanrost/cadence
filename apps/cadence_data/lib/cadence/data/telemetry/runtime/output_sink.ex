@@ -14,11 +14,11 @@ defmodule Cadence.Data.Telemetry.Runtime.OutputSink do
   (`CurrentValueSeed`).
   """
 
-  @behaviour Cadence.Data.Runtime.Contracts.OutputSink
+  @behaviour Cadence.MissionRuntime.Engine.Contracts.OutputSink
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
   alias Cadence.Data.Telemetry.Runtime.CurrentValueSeed
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @impl true
   def init(%{telemetry_storage_policy: policy}), do: policy

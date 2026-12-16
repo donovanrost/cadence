@@ -7,7 +7,7 @@ defmodule Cadence.Reads.Dashboards.Sources.LimitsAnalysisBucketsTest do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Limits
 
   test "resolves compare limit analysis buckets from telemetry samples" do

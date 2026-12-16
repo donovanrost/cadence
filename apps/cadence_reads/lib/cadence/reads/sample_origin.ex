@@ -17,8 +17,8 @@ defmodule Cadence.Reads.SampleOrigin do
     * `"archive_unavailable"`: the archive could not be read now.
   """
 
-  alias Cadence.Data.Protocol, as: DataProtocol
-  alias Cadence.Data.Protocol.Contracts.Origin
+  alias Cadence.MissionRuntime.Protocol, as: DataProtocol
+  alias Cadence.MissionRuntime.Protocol.Contracts.Origin
 
   @derived_prefix "mission_model_algorithm:"
 

@@ -1,13 +1,13 @@
-defmodule Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpecTest do
+defmodule Cadence.MissionRuntime.Engine.Contracts.RealizedContactRuntimeSpecTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Data.Runtime, as: DataRuntime
-  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
+  alias Cadence.MissionRuntime.Engine, as: DataRuntime
+  alias Cadence.MissionRuntime.Engine.Contracts.RealizedContactRuntimeSpec
   alias Cadence.TestSupport.NotRunning
 
   test "starts an exact realized Contact spec without Control or Repo" do
     NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
-    start_supervised!(Cadence.Data.Runtime.Supervisor)
+    start_supervised!(Cadence.MissionRuntime.Engine.Supervisor)
 
     mission_id = "isolated-contact-#{System.unique_integer([:positive])}"
 

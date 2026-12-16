@@ -105,10 +105,10 @@ The current TCP path:
 3. splits the stream into configured fixed-size messages;
 4. creates one `Cadence.Flight.Ingress.RawEvidence` value per message;
 5. enqueues those values into a path-local
-   `Cadence.Data.Runtime.ProviderIngressExecutor`;
+   `Cadence.MissionRuntime.Engine.ProviderIngressExecutor`;
 6. performs ordered runtime decoding and semantic work; and
 7. sends successful processing results to an asynchronous
-   `Cadence.Data.Runtime.IngressPersistenceProjector`.
+   `Cadence.MissionRuntime.Engine.IngressPersistenceProjector`.
 
 The TCP receiver pauses reads when the executor queue reaches a high watermark
 and resumes below a low watermark. This is the correct behavior for a source

@@ -124,7 +124,7 @@ defmodule Cadence.Platform.Architecture.AreasTest do
     files = [
       p: "Cadence.Data.Limits.Runtime.Sink",
       q: "Cadence.Data.Limits",
-      m: "Cadence.Data.Runtime"
+      m: "Cadence.MissionRuntime.Engine"
     ]
 
     map = %{

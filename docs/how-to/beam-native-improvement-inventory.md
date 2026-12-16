@@ -37,8 +37,8 @@ The better BEAM shape is:
 
 Current example:
 
-- `Cadence.Data.ProviderAdapters.TCPSocket` pauses passive TCP reads when
-  `Cadence.Data.Runtime.ProviderIngressExecutor` crosses the executor high
+- `Cadence.MissionRuntime.ProviderAdapters.TCPSocket` pauses passive TCP reads when
+  `Cadence.MissionRuntime.Engine.ProviderIngressExecutor` crosses the executor high
   watermark.
 - The current working-tree slice adds
   `ProviderIngressExecutor.notify_when_below/4` so the TCP receiver waits for a
@@ -46,8 +46,8 @@ Current example:
 
 Current state:
 
-- `Cadence.Data.Runtime.ProviderIngressExecutor` still gates on
-  `Cadence.Data.Runtime.IngressPersistenceProjector.snapshot/1` before processing,
+- `Cadence.MissionRuntime.Engine.ProviderIngressExecutor` still gates on
+  `Cadence.MissionRuntime.Engine.IngressPersistenceProjector.snapshot/1` before processing,
   then registers with `IngressPersistenceProjector.notify_when_below/4` and
   waits for a low-watermark message when the projector is backpressured.
 
@@ -63,10 +63,10 @@ the caller to wait for the buffer mutation.
 
 Current examples:
 
-- `Cadence.Data.IngressArchive.FileSystem.Writer.enqueue/1`
-- `Cadence.Data.IngressArchive.FileSystem.Writer.enqueue_many/1`
-- `Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.enqueue/3`
-- `Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.enqueue_many/1`
+- `Cadence.MissionRuntime.IngressArchive.FileSystem.Writer.enqueue/1`
+- `Cadence.MissionRuntime.IngressArchive.FileSystem.Writer.enqueue_many/1`
+- `Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.Writer.enqueue/3`
+- `Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.Writer.enqueue_many/1`
 
 Those currently use `GenServer.call/2`, while flush, stats, reset, and manual
 flush operations also use `call`. The control operations should remain calls.
@@ -85,10 +85,10 @@ runtime work.
 
 Current queue owners:
 
-- `Cadence.Data.Runtime.ProviderIngressExecutor`
-- `Cadence.Data.Runtime.IngressPersistenceProjector`
-- `Cadence.Data.IngressArchive.FileSystem.Writer`
-- `Cadence.Data.Protocol.RecordArchive.FileSystem.Writer`
+- `Cadence.MissionRuntime.Engine.ProviderIngressExecutor`
+- `Cadence.MissionRuntime.Engine.IngressPersistenceProjector`
+- `Cadence.MissionRuntime.IngressArchive.FileSystem.Writer`
+- `Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.Writer`
 - `Cadence.Platform.Jobs.Dispatcher`
 - `Cadence.Control.Commanding.LaneDispatcher`
 
@@ -114,10 +114,10 @@ Use this when a process retries after downstream failure or missed signal.
 
 Current examples:
 
-- `Cadence.Data.Runtime.IngressPersistenceProjector` uses
+- `Cadence.MissionRuntime.Engine.IngressPersistenceProjector` uses
   `Process.send_after(self(), :process_queue, state.retry_delay_ms)` after
   persistence failure.
-- `Cadence.Data.Runtime.ProviderIngressExecutor` uses short retry timers when the
+- `Cadence.MissionRuntime.Engine.ProviderIngressExecutor` uses short retry timers when the
   persistence projector is backpressured or when persistence batch enqueue
   fails.
 - command dispatch, verifier scheduling, contact scheduling, and jobs now use

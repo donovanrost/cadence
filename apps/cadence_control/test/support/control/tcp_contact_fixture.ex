@@ -13,13 +13,13 @@ defmodule Cadence.TestSupport.TCPContactFixture do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Repo
   alias Cadence.Telemetry.PacketDefinition
   alias CCSDS.Core.SDUOctets
@@ -100,7 +100,7 @@ defmodule Cadence.TestSupport.TCPContactFixture do
       )
 
     {:ok, snapshot} =
-      Runtime.path_runtime_snapshot(
+      Engine.path_runtime_snapshot(
         mission_id,
         contact.realized_contact_id,
         "bp-downlink-" <> id

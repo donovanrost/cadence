@@ -10,13 +10,13 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   alias Cadence.Control.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Control.Missions.{Reconciler, RuntimeStatus}
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.Data.MissionGenerations
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.MissionGenerations
   alias Cadence.Platform.{ContentHash, ScopedReadUpdates}
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.RegisteredRegistry
@@ -118,7 +118,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   test "a missing runtime is rebuilt even when the durable generation is unchanged" do
     %{mission: mission, reconciler: reconciler} = fixture()
     assert {:ok, before} = Reconciler.reconcile(mission)
-    assert :ok = Runtime.stop_mission(mission)
+    assert :ok = Engine.stop_mission(mission)
     observe_queries(reconciler)
     assert {:ok, recovered} = Reconciler.reconcile(mission)
     assert recovered.activation_id == before.activation_id
@@ -179,7 +179,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
     %{mission: mission} = fixture()
     assert {:ok, _} = Reconciler.reconcile(mission)
     assert {:ok, spec} = MissionGenerations.applied_spec(mission)
-    assert :ok = Runtime.stop_mission(mission)
+    assert :ok = Engine.stop_mission(mission)
     assert {:ok, _} = MissionGenerations.apply(%{spec | runtime_basis_sha256: "different"})
     assert {:error, {:generation_conflict, 1}} = Reconciler.reconcile(mission)
   end

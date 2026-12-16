@@ -7,16 +7,16 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Schedule.Runtime, as: ContactsRuntime
-  alias Cadence.Data.Ingress.Profiler
-  alias Cadence.Data.MissionGenerations
-  alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Ingress.Profiler
+  alias Cadence.MissionRuntime.MissionGenerations
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
@@ -591,7 +591,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   end
 
   defp path_snapshot(ids) do
-    Runtime.path_runtime_snapshot(
+    Engine.path_runtime_snapshot(
       ids.mission_id,
       ids.realized_contact_id,
       ids.path_id

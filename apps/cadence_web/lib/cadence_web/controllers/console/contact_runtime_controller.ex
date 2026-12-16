@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.ContactRuntimeController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Data.Runtime
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{ContactRuntimeJSON, Problem}
 
@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.ContactRuntimeController do
     mission_id = conn.assigns.current_mission.mission_id
 
     with :ok <- authorize(conn, mission_id),
-         {:ok, snapshot} <- Runtime.realized_contact_snapshot(mission_id, contact_id) do
+         {:ok, snapshot} <- Engine.realized_contact_snapshot(mission_id, contact_id) do
       json(conn, %{data: ContactRuntimeJSON.realized_contact_runtime_snapshot(snapshot)})
     else
       {:error, reason} -> failure(conn, reason)
@@ -22,7 +22,7 @@ defmodule CadenceWeb.Console.ContactRuntimeController do
     mission_id = conn.assigns.current_mission.mission_id
 
     with :ok <- authorize(conn, mission_id),
-         {:ok, snapshot} <- Runtime.path_runtime_snapshot(mission_id, contact_id, path_id) do
+         {:ok, snapshot} <- Engine.path_runtime_snapshot(mission_id, contact_id, path_id) do
       json(conn, %{data: ContactRuntimeJSON.path_runtime_snapshot(snapshot)})
     else
       {:error, reason} -> failure(conn, reason)

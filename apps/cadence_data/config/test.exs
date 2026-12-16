@@ -9,7 +9,7 @@ config :cadence_data, :relay_handoff,
   cooldown_ms: 1_000
 
 # No disksup under test: the host's own disk would raise the journal-disk item and start early
-# reclaims in every suite. Tests give the reading themselves (Cadence.Data.IngressJournal.Volume).
+# reclaims in every suite. Tests give the reading themselves (Cadence.MissionRuntime.IngressJournal.Volume).
 config :os_mon, start_disksup: false
 
 # The journal is on by default (DECISIONS #95, config.exs). CADENCE_TEST_INGRESS_JOURNAL=off runs the
@@ -28,10 +28,10 @@ config :cadence_data,
     consumers: [:processing, :archive]
   ]
 
-config :cadence_data, ingress_archive: [module: Cadence.Data.IngressArchive.Postgres]
+config :cadence_data, ingress_archive: [module: Cadence.MissionRuntime.IngressArchive.Postgres]
 
 config :cadence_data,
-  protocol_record_archive: [module: Cadence.Data.Protocol.RecordArchive.Postgres]
+  protocol_record_archive: [module: Cadence.MissionRuntime.Protocol.RecordArchive.Postgres]
 
 config :cadence_data,
   telemetry_current_value_store: [module: Cadence.Data.Telemetry.CurrentValueStore.Postgres]
@@ -66,10 +66,10 @@ config :cadence_platform, :extension_ports, Cadence.Platform.TestPorts
 # Data's own operational event vocabularies (Cadence.Platform.OperationalEvents.Contracts.Vocabulary).
 config :cadence_platform,
   operational_event_vocabularies: [
-    Cadence.Data.Runtime.Contracts.OperationalEvents,
-    Cadence.Data.Runtime.Contracts.ManagedOperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
     Cadence.Data.SourceState.Contracts.SourceStateEvents,
-    Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ]

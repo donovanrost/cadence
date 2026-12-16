@@ -105,7 +105,7 @@ config :cadence_reads, :operational_observable_kinds, [
   Cadence.Reads.CommandObservables.CommandQueueDepth,
   Cadence.Reads.TelemetryObservables.IngressProcessingLatency,
   Cadence.Reads.GroundNetworkObservables.TransportExecutionState,
-  Cadence.Reads.RuntimeObservables.RuntimeActivity
+  Cadence.MissionRuntime.RuntimeObservables.RuntimeActivity
 ]
 
 # The module that answers the runtime activity dashboard's command outcome columns

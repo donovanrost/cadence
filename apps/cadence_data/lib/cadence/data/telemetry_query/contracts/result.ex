@@ -2,7 +2,7 @@ defmodule Cadence.Data.TelemetryQuery.Contracts.Result do
   @moduledoc """
   What a query read, per point, in the order of `Query.point_ids`.
 
-  Each point carries the store's own `Cadence.Data.Runtime.Contracts.Sample` structs
+  Each point carries the store's own `Cadence.MissionRuntime.Engine.Contracts.Sample` structs
   (not copies) or envelope buckets, and the store's diagnostics. For `:latest`
   and `:history` the result also carries the observation identity states of
   every identity found on the samples, read in one batch, and each point's
@@ -14,7 +14,7 @@ defmodule Cadence.Data.TelemetryQuery.Contracts.Result do
   warning.
   """
 
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @type point :: %{
           required(:point_id) => binary(),

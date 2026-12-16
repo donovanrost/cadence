@@ -9,9 +9,9 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
-  alias Cadence.Data.Runtime
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
@@ -94,7 +94,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       )
 
     assert {:ok, path_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                @mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha"
@@ -119,7 +119,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     assert_eventually(fn ->
       match?(
         {:ok, %{provider_runtimes: [%{connected?: true}]}},
-        Runtime.path_runtime_snapshot(
+        Engine.path_runtime_snapshot(
           @mission_id,
           realized_contact.realized_contact_id,
           "uplink-path-alpha"

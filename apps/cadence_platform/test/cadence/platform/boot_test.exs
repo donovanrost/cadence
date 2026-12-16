@@ -27,7 +27,7 @@ defmodule Cadence.Platform.BootTest do
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
 
     NotRunning.assert_not_running([
-      "Cadence.Data.Runtime.Supervisor",
+      "Cadence.MissionRuntime.Engine.Supervisor",
       "Cadence.Control.Supervisor",
       "Cadence.Reads.Supervisor",
       "Cadence.Reads.Dashboards.Supervisor"

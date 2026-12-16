@@ -4,7 +4,7 @@ defmodule Cadence.RootComposition do
   apps declare.
 
   Each area owns its own composition value and its supervisor takes only that value:
-  `platform` (`Cadence.Platform.Composition`), `mission_runtime` (`Cadence.Data.Composition`),
+  `platform` (`Cadence.Platform.Composition`), `mission_runtime` (`Cadence.MissionRuntime.Composition`),
   `fleet`, `data_connections`, `ground_network`, `contacts` and `commanding` (each
   `Cadence.Control.<Area>Supervisor.Composition`) and `workspace` (`Cadence.Reads.Composition`).
   This module builds them in dependency order and passes what an area needs from the ones below:
@@ -30,8 +30,8 @@ defmodule Cadence.RootComposition do
   alias Cadence.Control.GroundNetworkSupervisor
   alias Cadence.Control.GroundNetworkSupervisor.Composition, as: GroundNetworkComposition
   alias Cadence.Control.Missions.Recovery
-  alias Cadence.Data.Composition, as: MissionRuntimeComposition
   alias Cadence.Data.Telemetry, as: DataTelemetry
+  alias Cadence.MissionRuntime.Composition, as: MissionRuntimeComposition
   alias Cadence.Platform.Composition, as: PlatformComposition
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Reads.Composition, as: WorkspaceComposition
@@ -99,7 +99,7 @@ defmodule Cadence.RootComposition do
   What drain stops, in order: `{supervisor, child id}` pairs for `Supervisor.terminate_child/2`.
   Mission recovery stops first (it only starts missions), then each area's supervisor in reverse
   start order: Commanding, Contacts, Ground network, Data connections, Fleet. Reads and Platform
-  are not drained, and the mission runtime drains after them (`Cadence.Data.Runtime.drain/1`).
+  are not drained, and the mission runtime drains after them (`Cadence.MissionRuntime.Engine.drain/1`).
   """
   @spec drain_order(t()) :: [{Supervisor.supervisor(), term()}]
   def drain_order(%__MODULE__{fleet: %FleetComposition{} = fleet}) do

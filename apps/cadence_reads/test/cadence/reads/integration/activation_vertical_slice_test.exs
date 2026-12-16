@@ -8,8 +8,6 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Missions.Reconciler
-  alias Cadence.Data.MissionGenerations, as: RuntimeMissions
-  alias Cadence.Data.Runtime
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance
@@ -17,6 +15,8 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.MissionGenerations, as: RuntimeMissions
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -91,7 +91,7 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
     assert same_execution.activation_execution_id == execution.activation_execution_id
     assert Enum.count(ActivationGenerations.list_activations(organization_id, mission_id)) == 1
 
-    assert :ok = Runtime.stop_mission(mission_id)
+    assert :ok = Engine.stop_mission(mission_id)
 
     assert %{state: :approved} =
              ManagementActivations.latest_request(organization_id, mission_id)
@@ -142,7 +142,7 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
     assert activation.metadata["source"] == "policy-test"
     assert activation.metadata["mission_model"]["revision_id"] == revision.revision_id
 
-    assert :ok = Runtime.stop_mission(mission_id)
+    assert :ok = Engine.stop_mission(mission_id)
   end
 
   test "the requester cannot approve their own activation request" do

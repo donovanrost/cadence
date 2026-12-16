@@ -1,11 +1,11 @@
 defmodule Cadence.Data.Commanding.Runtime.UplinkGateway.FOPIntegrationTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.ActionRequests.{CancelTimer, ScheduleTimer}
-  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
-  alias Cadence.Data.Capabilities.ExecutionContext
   alias Cadence.Data.Commanding.Runtime.UplinkGateway
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.MissionRuntime.ActionRequests.{CancelTimer, ScheduleTimer}
+  alias Cadence.MissionRuntime.ActionRequests.Contracts.UplinkRequest
+  alias Cadence.MissionRuntime.Capabilities.ExecutionContext
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
   alias CCSDS.Transport.COP1.CLCW
 
   test "initializes a full sliding window and uses one VC-scoped T1 timer" do

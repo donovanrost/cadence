@@ -22,9 +22,9 @@ defmodule Cadence.Data.Telemetry.Storage do
     WriteContext
   }
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.{Facts, ObservationsCommitted}
   alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @default_realm :flight
   @default_data_source_id "managed_questdb_primary"

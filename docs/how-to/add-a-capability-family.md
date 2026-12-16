@@ -51,7 +51,7 @@ Use the current examples as references:
 
 Every capability family implements:
 
-- [`Cadence.Data.Capabilities.Family`](../../apps/cadence/lib/cadence/data/capabilities/family.ex)
+- [`Cadence.MissionRuntime.Capabilities.Family`](../../apps/cadence/lib/cadence/data/capabilities/family.ex)
 
 That means providing:
 
@@ -92,7 +92,7 @@ activation.
 ### `build_instance/2`
 
 This is called with a
-[`Cadence.Data.Runtime.ActivationContext`](../../apps/cadence/lib/cadence/data/runtime/activation_context.ex).
+[`Cadence.MissionRuntime.Engine.ActivationContext`](../../apps/cadence/lib/cadence/data/runtime/activation_context.ex).
 
 Use it to normalize the configuration that the runtime will actually own for
 that instance.
@@ -106,7 +106,7 @@ your capability kind.
 
 Implement:
 
-- [`Cadence.Data.Capabilities.ManagedApplication`](../../apps/cadence/lib/cadence/data/capabilities/managed_application.ex)
+- [`Cadence.MissionRuntime.Capabilities.ManagedApplication`](../../apps/cadence/lib/cadence/data/capabilities/managed_application.ex)
 
 Callbacks:
 
@@ -121,7 +121,7 @@ These callbacks run inside partition-owned ordered execution.
 
 Implement:
 
-- [`Cadence.Data.Capabilities.TransportExtension`](../../apps/cadence/lib/cadence/data/capabilities/transport_extension.ex)
+- [`Cadence.MissionRuntime.Capabilities.TransportExtension`](../../apps/cadence/lib/cadence/data/capabilities/transport_extension.ex)
 
 Callbacks:
 
@@ -137,7 +137,7 @@ These callbacks run inside a transport runtime.
 
 Runtime callbacks receive:
 
-- [`Cadence.Data.Capabilities.ExecutionContext`](../../apps/cadence/lib/cadence/data/capabilities/execution_context.ex)
+- [`Cadence.MissionRuntime.Capabilities.ExecutionContext`](../../apps/cadence/lib/cadence/data/capabilities/execution_context.ex)
 
 That context carries:
 
@@ -163,7 +163,7 @@ That is important for:
 
 Capability callbacks should return:
 
-- [`Cadence.Data.Capabilities.ExecutionResult`](../../apps/cadence/lib/cadence/data/capabilities/execution_result.ex)
+- [`Cadence.MissionRuntime.Capabilities.ExecutionResult`](../../apps/cadence/lib/cadence/data/capabilities/execution_result.ex)
 
 That result contains:
 
@@ -191,7 +191,7 @@ Instead:
 
 Add the new family to:
 
-- [`Cadence.Data.Capabilities.Registry`](../../apps/cadence/lib/cadence/data/capabilities/registry.ex)
+- [`Cadence.MissionRuntime.Capabilities.Registry`](../../apps/cadence/lib/cadence/data/capabilities/registry.ex)
 
 If you skip this step, governance validation and runtime lookup will both fail
 with an unknown capability family error.
@@ -252,10 +252,10 @@ If it is a transport extension, inspect path and transport runtime snapshots.
 ## Checklist
 
 - correct kind chosen
-- `Cadence.Data.Capabilities.Family` implemented
+- `Cadence.MissionRuntime.Capabilities.Family` implemented
 - managed application or transport extension callbacks implemented
 - descriptor fields are honest
 - configuration validation is explicit
 - callback results use `ExecutionResult`
-- family added to `Cadence.Data.Capabilities.Registry`
+- family added to `Cadence.MissionRuntime.Capabilities.Registry`
 - tests cover config, callbacks, and snapshots

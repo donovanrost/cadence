@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Commanding.Runtime.UplinkGateway.Checkpoint do
   @moduledoc "Version 1 COP-1 state encoding. Restoration has no emission or timer effects."
-  alias Cadence.Data.Capabilities.ExecutionResult
-  alias Cadence.Data.Runtime.ProtocolCheckpoint.Data
+  alias Cadence.MissionRuntime.Capabilities.ExecutionResult
+  alias Cadence.MissionRuntime.Engine.ProtocolCheckpoint.Data
   alias CCSDS.TC.TransferFrame
   alias CCSDS.Transport.COP1.FOP
 

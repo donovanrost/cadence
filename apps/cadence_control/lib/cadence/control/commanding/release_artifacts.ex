@@ -4,7 +4,7 @@ defmodule Cadence.Control.Commanding.ReleaseArtifacts do
   """
 
   alias Cadence.Catalog.Command.Compiler.{RuntimeDefinition, VerifierPlan}
-  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
+  alias Cadence.MissionRuntime.ActionRequests.Contracts.UplinkRequest
 
   alias Cadence.Control.Commanding.{CommandVerifierInstance, VerifierArguments}
   alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}

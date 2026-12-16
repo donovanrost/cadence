@@ -43,11 +43,11 @@ config :cadence_platform, :extension_ports, Cadence.ExtensionCatalog
 # The order is the order the retention sweeper walks the classes.
 config :cadence_platform,
   operational_event_vocabularies: [
-    Cadence.Data.Runtime.Contracts.OperationalEvents,
-    Cadence.Data.Runtime.Contracts.ManagedOperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
     Cadence.Data.SourceState.Contracts.SourceStateEvents,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
-    Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Management.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,

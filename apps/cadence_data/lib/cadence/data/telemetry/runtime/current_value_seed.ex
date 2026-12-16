@@ -22,8 +22,8 @@ defmodule Cadence.Data.Telemetry.Runtime.CurrentValueSeed do
 
   require Logger
 
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
 
   @default_spread_ms 2_000
 

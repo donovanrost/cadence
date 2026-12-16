@@ -24,13 +24,13 @@ Postgres indexes. Tests use Postgres compatibility backends.
 
 Cadence currently has two archive behaviors:
 
-- [`Cadence.Data.IngressArchive`](../../apps/cadence_data/lib/cadence/data/ingress_archive.ex)
-- [`Cadence.Data.Protocol.RecordArchive`](../../apps/cadence_data/lib/cadence/data/protocol/record_archive.ex)
+- [`Cadence.MissionRuntime.IngressArchive`](../../apps/cadence_data/lib/cadence/data/ingress_archive.ex)
+- [`Cadence.MissionRuntime.Protocol.RecordArchive`](../../apps/cadence_data/lib/cadence/data/protocol/record_archive.ex)
 
-Use `Cadence.Data.IngressArchive` when the unit of retention is raw ingress
+Use `Cadence.MissionRuntime.IngressArchive` when the unit of retention is raw ingress
 evidence.
 
-Use `Cadence.Data.Protocol.RecordArchive` when the unit of retention is decoded
+Use `Cadence.MissionRuntime.Protocol.RecordArchive` when the unit of retention is decoded
 packet or transfer-frame record data.
 
 Do not create a new archive abstraction unless the existing ones are a poor fit
@@ -45,9 +45,9 @@ Cadence currently has two backend styles:
 
 Examples:
 
-- [`Cadence.Data.IngressArchive.FileSystem`](../../apps/cadence_data/lib/cadence/data/ingress_archive/file_system.ex)
-- [`Cadence.Data.IngressArchive.Postgres`](../../apps/cadence_data/lib/cadence/data/ingress_archive/postgres.ex)
-- [`Cadence.Data.Protocol.RecordArchive.FileSystem`](../../apps/cadence_data/lib/cadence/data/protocol/record_archive/file_system.ex)
+- [`Cadence.MissionRuntime.IngressArchive.FileSystem`](../../apps/cadence_data/lib/cadence/data/ingress_archive/file_system.ex)
+- [`Cadence.MissionRuntime.IngressArchive.Postgres`](../../apps/cadence_data/lib/cadence/data/ingress_archive/postgres.ex)
+- [`Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem`](../../apps/cadence_data/lib/cadence/data/protocol/record_archive/file_system.ex)
 
 Both filesystem archives keep their segment objects in the shared store,
 `Cadence.Platform.SegmentArchive` (`Segment` for object I/O and the
@@ -187,8 +187,8 @@ config :cadence_data,
 
 `Cadence.Application` starts archive children through the behavior modules:
 
-- `Cadence.Data.IngressArchive.child_spec()`
-- `Cadence.Data.Protocol.RecordArchive.child_spec()`
+- `Cadence.MissionRuntime.IngressArchive.child_spec()`
+- `Cadence.MissionRuntime.Protocol.RecordArchive.child_spec()`
 
 If your backend needs a worker process, return a real child spec.
 

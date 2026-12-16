@@ -1,8 +1,8 @@
 defmodule Cadence.Data.Telemetry.HistoryStoreETSTest do
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.HistoryStore.ETS
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   setup do
     start_supervised!({ETS, max_samples_per_point: :infinity})

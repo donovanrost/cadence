@@ -10,7 +10,7 @@ defmodule Cadence.Data.Telemetry.Runtime.Plugin do
   that is not Postgres.
   """
 
-  @behaviour Cadence.Data.Runtime.Contracts.Plugin
+  @behaviour Cadence.MissionRuntime.Engine.Contracts.Plugin
 
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandler
@@ -119,12 +119,12 @@ defmodule Cadence.Data.Telemetry.Runtime.Plugin do
          %{backend: Cadence.Data.Telemetry.CurrentValueStore.Postgres},
          %{backend: backend}
        )
-       when backend != Cadence.Data.Protocol.RecordArchive.Postgres do
+       when backend != Cadence.MissionRuntime.Protocol.RecordArchive.Postgres do
     raise ArgumentError,
           "the Postgres telemetry current value store needs the Postgres protocol record " <>
             "archive (got #{inspect(backend)}): latest values reference protocol_packet_records. " <>
             "Use the ETS current value store, or set protocol_record_archive to " <>
-            "Cadence.Data.Protocol.RecordArchive.Postgres."
+            "Cadence.MissionRuntime.Protocol.RecordArchive.Postgres."
   end
 
   defp ensure_current_values_have_packet_records!(_current_values, _record_archive), do: :ok

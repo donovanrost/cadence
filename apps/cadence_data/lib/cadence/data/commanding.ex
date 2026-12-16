@@ -8,15 +8,26 @@ defmodule Cadence.Data.Commanding do
   session admission it obtained from `admit/4`; data reads no management or control state.
   """
 
-  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
   alias Cadence.Data.Commanding.Encoder
+  alias Cadence.MissionRuntime.ActionRequests.Contracts.UplinkRequest
 
-  alias Cadence.Data.ProcessNamespace
+  alias Cadence.MissionRuntime.ProcessNamespace
 
   alias Cadence.Data.Commanding.Contracts.TransmitCommand
-  alias Cadence.Data.Runtime.Contracts.{TransportActionRequest, TransportCapabilityRecord}
-  alias Cadence.Data.Runtime.{MissionRuntime, PathCoordinator, TransportRuntime, UplinkAdmission}
-  alias Cadence.Data.Runtime.TransportRecords
+
+  alias Cadence.MissionRuntime.Engine.Contracts.{
+    TransportActionRequest,
+    TransportCapabilityRecord
+  }
+
+  alias Cadence.MissionRuntime.Engine.{
+    MissionRuntime,
+    PathCoordinator,
+    TransportRuntime,
+    UplinkAdmission
+  }
+
+  alias Cadence.MissionRuntime.Engine.TransportRecords
   alias Cadence.Platform.Repo
 
   @spec encode(term(), map()) :: {:ok, map()} | {:error, term()}

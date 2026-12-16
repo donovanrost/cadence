@@ -187,7 +187,7 @@ The scopes matter because they determine where code and state belong.
 - Semantic root of the runtime
 - Owns active basis, selectors, source endpoints, spacecraft associations, and
   mission-scoped operational meaning
-- Root runtime workers live under `Cadence.Data.Runtime`
+- Root runtime workers live under `Cadence.MissionRuntime.Engine`
 
 ### Realized contact and path
 
@@ -235,7 +235,7 @@ Data-plane provider adapters do **not** own:
 - durable persistence strategy
 
 The current TCP data-plane provider implementation is
-`Cadence.Data.ProviderAdapters.TCPSocket`.
+`Cadence.MissionRuntime.ProviderAdapters.TCPSocket`.
 
 When adding a new provider data adapter, the correct question is:
 
@@ -260,7 +260,7 @@ Current flow:
 2. The provider turns those bytes into fixed-size message units or transport
    events.
 3. The provider enqueues those units into a path-local
-   `Cadence.Data.Runtime.ProviderIngressExecutor`.
+   `Cadence.MissionRuntime.Engine.ProviderIngressExecutor`.
 4. The executor performs the mission-facing live work:
    - source resolution
    - runtime processing
@@ -273,7 +273,7 @@ This ordered lane is the place where latency matters most.
 ### 4.2 Async sink lanes
 
 The current implementation routes several durable side effects through
-`Cadence.Data.Runtime.IngressPersistenceProjector`. ADR-019 accepts a more explicit
+`Cadence.MissionRuntime.Engine.IngressPersistenceProjector`. ADR-019 accepts a more explicit
 target: raw archive replication, protocol archive, telemetry history, and sparse
 operational-event projection have separate sink contracts, acknowledgements,
 retry state, and observability.
@@ -319,8 +319,8 @@ Cadence now uses multiple storage tiers.
 | --- | --- | --- | --- |
 | Current telemetry values | `Cadence.Data.Telemetry.CurrentValueStore.ETS` | Yes | Runtime state, latest-per-point reads |
 | Telemetry sample history | `Cadence.Data.Telemetry.HistoryStore.Noop` | No | Pluggable; Postgres compatibility exists for tests |
-| Raw ingress evidence | `Cadence.Data.IngressArchive.FileSystem` | Async projector | Filesystem archive plus lightweight index rows |
-| Packet and frame records | `Cadence.Data.Protocol.RecordArchive.FileSystem` | Async projector | Archive-oriented, not default OLTP rows |
+| Raw ingress evidence | `Cadence.MissionRuntime.IngressArchive.FileSystem` | Async projector | Filesystem archive plus lightweight index rows |
+| Packet and frame records | `Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem` | Async projector | Archive-oriented, not default OLTP rows |
 | Protocol anomalies | Postgres | Async projector | Low-rate operational facts worth querying live |
 | Numerical ingress/runtime metrics | OpenTelemetry metrics backend | No | Histograms, counters, and gauges; never one operational-event row per observation |
 | Management/control records | Postgres | N/A | Missions, governed configuration, approvals, activations, reservations, queues, and lifecycle state |
@@ -349,8 +349,8 @@ path by default.
 High-rate append-only artifacts are archived through explicit archive
 boundaries:
 
-- `Cadence.Data.IngressArchive`
-- `Cadence.Data.Protocol.RecordArchive`
+- `Cadence.MissionRuntime.IngressArchive`
+- `Cadence.MissionRuntime.Protocol.RecordArchive`
 
 Those default to filesystem segment writers in runtime and use Postgres-backed
 compatibility implementations in tests.
@@ -385,7 +385,7 @@ The intended replay basis is:
 2. governed mission configuration and active/runtime materializations
 3. explicit replay scope selection
 
-The replay path in `Cadence.Data.Replay` already reads through archive abstractions
+The replay path in `Cadence.MissionRuntime.Replay` already reads through archive abstractions
 instead of assuming raw evidence is always stored as Postgres rows.
 
 When designing a new historical feature, prefer:
@@ -552,7 +552,7 @@ When adding new code, these are the first places to look. Paths are under the la
 - `control/<feature>`: execution, scheduling, reconciliation, spec building;
   `control/supervisor.ex` is Control's root.
 - `data/<feature>`: live execution; `data/runtime` is mission runtime supervision (workers under
-  `Cadence.Data.Runtime`), `data/provider_adapters` the path-local delivery adapters.
+  `Cadence.MissionRuntime.Engine`), `data/provider_adapters` the path-local delivery adapters.
 - `platform/<feature>`: tenancy, identity and infrastructure (`platform/persistence`, `platform/repo`,
   `platform/event_bus`, `platform/operational_events`).
 - `reads/<feature>`: queries and projections; `reads/dashboards` is the dashboard engine.
@@ -561,7 +561,7 @@ When adding new code, these are the first places to look. Paths are under the la
 
 ### Runtime and supervision
 
-- Each layer app starts its own tree (`Cadence.Platform.Supervisor`, `Cadence.Data.Supervisor`,
+- Each layer app starts its own tree (`Cadence.Platform.Supervisor`, `Cadence.MissionRuntime.Supervisor`,
   `Cadence.Control.ApplicationSupervisor`, `Cadence.Reads.ApplicationSupervisor`; Management starts
   nothing), in OTP dependency order. `apps/cadence`'s `application.ex` then starts the job supervisor,
   the post-start steps and the drain hook.

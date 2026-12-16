@@ -9,8 +9,8 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.MonitoringPlanCache
+  alias Cadence.MissionRuntime.Engine.MonitoringPlanCache
+  alias Cadence.MissionRuntime.ProcessNamespace
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics

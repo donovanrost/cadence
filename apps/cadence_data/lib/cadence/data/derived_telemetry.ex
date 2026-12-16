@@ -17,8 +17,8 @@ defmodule Cadence.Data.DerivedTelemetry do
   alias Cadence.Semantics.Derived.{Definition, ExpressionEvaluator}
 
   alias Cadence.Data.DerivedTelemetry.Store
-  alias Cadence.Data.Runtime.Contracts.Sample, as: TelemetrySample
   alias Cadence.Data.Telemetry.SampleRecords
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample, as: TelemetrySample
   alias Cadence.Platform.Repo
 
   @mission_scope_key "__mission__"

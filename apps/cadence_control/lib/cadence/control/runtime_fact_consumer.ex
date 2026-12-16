@@ -12,7 +12,7 @@ defmodule Cadence.Control.RuntimeFactConsumer do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.ProcessNamespace
 
-  alias Cadence.Data.Runtime.Contracts.{
+  alias Cadence.MissionRuntime.Engine.Contracts.{
     Facts,
     ProcessingResultsPersisted,
     TransportRecordsPersisted

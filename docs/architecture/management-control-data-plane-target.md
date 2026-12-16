@@ -137,7 +137,7 @@ response without a human per transition, keeping the causation chain.
 
 ### Data
 
-Does live execution: runtime supervision (`Cadence.Data.Runtime`), ingress, the archive and journal,
+Does live execution: runtime supervision (`Cadence.MissionRuntime.Engine`), ingress, the archive and journal,
 protocol and CFDP, telemetry, limits, alarms, derived telemetry, semantic execution, action requests
 and provider delivery adapters, command encoding and transmission, packet routing, and replay over
 evidence. Entry points accept only typed specs, action requests, ingress units, protocol events or
@@ -249,7 +249,7 @@ Cadence.Supervisor
 |
 +-- Cadence.Platform.Supervisor        Repo, event bus, jobs, observability, shared registries
 +-- Cadence.Management.Supervisor      management workers
-+-- Cadence.Data.Runtime.Supervisor    capability registry, mission data-plane dynamic supervisor
++-- Cadence.MissionRuntime.Engine.Supervisor    capability registry, mission data-plane dynamic supervisor
 |       partition runtimes, realized contact runtimes, path runtimes,
 |       provider delivery adapters, transport runtimes, ingress executor and projector
 +-- Cadence.Control.Supervisor         mission control owners, reconcilers (missions, SCID routes,

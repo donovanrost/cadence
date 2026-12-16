@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.IngressBackpressureAttention do
   @moduledoc """
   The `ingress_backpressure` source of the mission attention read (DECISIONS #83, ux U47), one
-  item per downlink transport of a running contact, from `Cadence.Data.Runtime.IngressBackpressureMonitor`
-  (read through `Cadence.Data.Ingress`):
+  item per downlink transport of a running contact, from `Cadence.MissionRuntime.Engine.IngressBackpressureMonitor`
+  (read through `Cadence.MissionRuntime.Ingress`):
 
   - `journal_near_full`: the contact's ingest buffer (its journal) is at least 80% full. P1 at
     95% or while it is still rising during the pass; otherwise P2. It clears itself (resolved
@@ -31,7 +31,7 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Settlement
-  alias Cadence.Data.Ingress, as: RuntimeIngress
+  alias Cadence.MissionRuntime.Ingress, as: RuntimeIngress
   alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
@@ -127,7 +127,7 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
 
   @doc """
   The item of lost telemetry an operator acknowledged (the console wrote it through
-  `Cadence.Data.Ingress.acknowledge_dropped_frames/3`; `drop` is what it returned).
+  `Cadence.MissionRuntime.Ingress.acknowledge_dropped_frames/3`; `drop` is what it returned).
   """
   @spec acknowledged_item(binary(), binary(), map()) :: map()
   def acknowledged_item(org, mission, drop),

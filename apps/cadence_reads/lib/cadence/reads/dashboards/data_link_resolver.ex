@@ -9,10 +9,10 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
   alias Cadence.Contribution.Dashboards.DataLink
-  alias Cadence.Data.IngressArchive
   alias Cadence.Data.Limits
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.LifecycleEvent
+  alias Cadence.MissionRuntime.IngressArchive
   alias Cadence.Reads.Dashboards.DataLinkInspector
   alias Cadence.Reads.Dashboards.DataLinkResolver.CommandTargets
   alias Cadence.Reads.Dashboards.DataLinkResolver.EventTargets

@@ -30,7 +30,7 @@ defmodule Cadence.Control.Settlement.JournalReclaim do
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Schedule.Runtime
-  alias Cadence.Data.IngressJournal
+  alias Cadence.MissionRuntime.IngressJournal
 
   @default_retention_ms 72 * 60 * 60 * 1000
   @pressure_key {__MODULE__, :volume_pressure}

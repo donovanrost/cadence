@@ -1,14 +1,14 @@
-defmodule Cadence.Data.ReplayTest do
-  alias Cadence.Data.Runtime
+defmodule Cadence.MissionRuntime.ReplayTest do
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.OperationalEvents
   alias Cadence.TestSupport.LayerJobRunner
 
   alias Cadence.Control.Replay, as: ControlReplay
-  alias Cadence.Data.Replay
-  alias Cadence.Data.Replay.Store, as: ReplayStore
+  alias Cadence.MissionRuntime.Replay
+  alias Cadence.MissionRuntime.Replay.Store, as: ReplayStore
   alias Cadence.Platform.Jobs
   alias Cadence.ReplayDiff
   use Cadence.DataCase, async: false
@@ -20,20 +20,20 @@ defmodule Cadence.Data.ReplayTest do
     CapabilityInstance
   }
 
-  alias Cadence.Data.Replay.Contracts.{Run, Scope}
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Replay.Contracts.{Run, Scope}
 
-  alias Cadence.Data.Runtime.ManagedRecords.{
+  alias Cadence.MissionRuntime.Engine.ManagedRecords.{
     ManagedActionRequestRow,
     ManagedCapabilityRecordRow,
     ManagedTimerEventRow
   }
 
-  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
 
-  alias Cadence.Data.Replay.Store.{
+  alias Cadence.MissionRuntime.Replay.Store.{
     ReplayDispatchDecisionRow,
     ReplayDispatchWorkItemRow,
     ReplayManagedActionRequestRow,
@@ -48,8 +48,8 @@ defmodule Cadence.Data.ReplayTest do
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
-    Runtime.stop_mission("mission-alpha")
-    on_exit(fn -> Runtime.stop_mission("mission-alpha") end)
+    Engine.stop_mission("mission-alpha")
+    on_exit(fn -> Engine.stop_mission("mission-alpha") end)
     :ok
   end
 

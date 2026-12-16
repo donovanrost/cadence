@@ -1,24 +1,31 @@
 defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Data.Telemetry.Storage
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine.Persistence, as: RuntimePersistence
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.IngressArchive
-  alias Cadence.Data.IngressArchive.FileSystem, as: IngressArchiveFileSystem
-  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.RecordArchive
-  alias Cadence.Data.Protocol.RecordArchive.FileSystem, as: ProtocolRecordArchiveFileSystem
-  alias Cadence.Data.Protocol.RecordArchive.Postgres.{PacketRecordRow, TransferFrameRecordRow}
-  alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.IngressArchive
+  alias Cadence.MissionRuntime.IngressArchive.FileSystem, as: IngressArchiveFileSystem
+  alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.MissionRuntime.Protocol.RecordArchive
+
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem,
+    as: ProtocolRecordArchiveFileSystem
+
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.{
+    PacketRecordRow,
+    TransferFrameRecordRow
+  }
+
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Telemetry.PacketDefinition
@@ -125,7 +132,10 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
 
     # Even an empty output batch must durably archive its protocol records
     # before the processing cursor may advance.
-    assert Repo.aggregate(Cadence.Data.Protocol.RecordArchive.FileSystem.SegmentRow, :count) > 0
+    assert Repo.aggregate(
+             Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.SegmentRow,
+             :count
+           ) > 0
 
     assert {:ok, second_result} =
              Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence_two)

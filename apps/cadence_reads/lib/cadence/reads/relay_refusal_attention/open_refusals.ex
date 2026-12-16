@@ -17,8 +17,8 @@ defmodule Cadence.Reads.RelayRefusalAttention.OpenRefusals do
 
   import Ecto.Query
 
+  alias Cadence.MissionRuntime.ProtocolAnomalies.Names
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.ProtocolAnomalies.Names
   alias Cadence.Reads.TelemetryReceipts
 
   @default_window_s 900

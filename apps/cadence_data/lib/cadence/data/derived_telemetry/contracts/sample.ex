@@ -3,7 +3,7 @@ defmodule Cadence.Data.DerivedTelemetry.Contracts.Sample do
   Canonical derived telemetry sample emitted from the canonical telemetry log.
   """
 
-  alias Cadence.Data.Runtime.Contracts.Sample, as: TelemetrySample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample, as: TelemetrySample
 
   @type quality_state :: TelemetrySample.quality_state()
 

@@ -8,7 +8,7 @@ defmodule Cadence.Control.Commanding.VerifierEvaluation do
 
   alias Cadence.Catalog.Command.MatchCriteria
   alias Cadence.Control.Commanding.CommandVerifierInstance
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @spec evaluate_samples(CommandVerifierInstance.t(), [Sample.t()]) ::
           CommandVerifierInstance.t() | nil

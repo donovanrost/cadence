@@ -28,12 +28,12 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
   # Telemetry's #686 list: singletons and per-mission processes on the ingest path.
   @default_modules [
     # The archive writers, one per mission since #733 (FileSystem.Writer is only the front).
-    Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.Mission,
+    Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.Writer.Mission,
     Cadence.Platform.EventBus,
     Cadence.Reads.Dashboards.RuntimeFactConsumer,
     Cadence.Reads.Dashboards.RuntimeCache,
-    Cadence.Data.Runtime.CapabilityRegistry,
-    Cadence.Data.Runtime.MissionCoordinator
+    Cadence.MissionRuntime.Engine.CapabilityRegistry,
+    Cadence.MissionRuntime.Engine.MissionCoordinator
   ]
 
   @doc "The mailbox modules watched by default (telemetry's #686 list)."

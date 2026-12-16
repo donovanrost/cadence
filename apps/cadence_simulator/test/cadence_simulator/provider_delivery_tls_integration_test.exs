@@ -12,14 +12,14 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.Control.Providers.Clients.SimulatorHTTP
   alias Cadence.Control.Providers.Scheduling
   alias Cadence.Control.Schedule
-  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.IngressJournal.FileSystem, as: Journal
-  alias Cadence.Data.ProviderAdapters.TCPSocket
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Dev.Seed.DeliveryTLS, as: SeedEnrollment
   alias Cadence.Management.Comms.Transports
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
+  alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.MissionRuntime.IngressJournal.FileSystem, as: Journal
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
   alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias CadenceSimulator.Provider
 
@@ -301,7 +301,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
     :ok = Orchestrator.reconcile(ends_after)
 
     assert :ok =
-             Runtime.stop_realized_contact_sync(
+             Engine.stop_realized_contact_sync(
                pass.setup.mission_id,
                pass.scheduled_id <> "_run"
              )

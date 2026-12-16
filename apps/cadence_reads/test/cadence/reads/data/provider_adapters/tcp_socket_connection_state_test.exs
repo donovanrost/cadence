@@ -1,4 +1,4 @@
-defmodule Cadence.Data.ProviderAdapters.TCPSocketConnectionStateTest do
+defmodule Cadence.MissionRuntime.ProviderAdapters.TCPSocketConnectionStateTest do
   use Cadence.DataCase, async: false
 
   alias Ecto.Adapters.SQL.Sandbox
@@ -7,7 +7,7 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocketConnectionStateTest do
   alias Cadence.Platform.ObservableIntervals
   alias Cadence.Platform.OperationalEvents
 
-  alias Cadence.Data.ProviderAdapters.TCPSocket.{
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket.{
     ConnectionState,
     ConnectionStateSupervisor,
     ConnectionStateWriter

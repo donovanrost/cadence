@@ -3,7 +3,7 @@ defmodule CadenceSimulator.DataCase do
 
   use ExUnit.CaseTemplate
 
-  alias Cadence.Data.Runtime
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Ecto.Adapters.SQL.Sandbox
@@ -30,7 +30,7 @@ defmodule CadenceSimulator.DataCase do
 
     on_exit(fn ->
       unless tags[:async] do
-        Runtime.stop_all_missions()
+        Engine.stop_all_missions()
       end
 
       if telemetry_current_value_store_module() == ETS do

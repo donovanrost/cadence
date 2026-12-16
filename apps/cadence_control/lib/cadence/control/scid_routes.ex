@@ -1,6 +1,6 @@
 defmodule Cadence.Control.ScidRoutes do
   @moduledoc """
-  Builds the `Cadence.Data.Protocol.Contracts.ScidRoutes` of a mission's source endpoints: what each
+  Builds the `Cadence.MissionRuntime.Protocol.Contracts.ScidRoutes` of a mission's source endpoints: what each
   partition may accept by frame SCID. `Cadence.Control.ScidRoutes.Reconciler` pushes the result to
   the data plane as a `ScidRoutesBasis`, so the data plane reads no management table itself.
 
@@ -17,9 +17,9 @@ defmodule Cadence.Control.ScidRoutes do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.Protocol.Contracts.ScidRoutes
 
   @batch 1_000
 

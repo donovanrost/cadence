@@ -5,8 +5,8 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Schedule.Scheduler
-  alias Cadence.Data.Runtime
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
+  alias Cadence.MissionRuntime.Engine
 
   @scheduler_event_prefix [:cadence, :contacts, :scheduler]
   @scheduler_events [
@@ -85,7 +85,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert realized_contact.lifecycle_state == :active
     assert realized_contact.clock_mode == :live
 
-    assert {:ok, snapshot} = Runtime.realized_contact_snapshot(mission_id, "due-contact_run")
+    assert {:ok, snapshot} = Engine.realized_contact_snapshot(mission_id, "due-contact_run")
     assert snapshot.clock_mode == :live
     assert DateTime.compare(snapshot.initial_time, reference_time) == :eq
   end
@@ -111,7 +111,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert {:ok, _persisted_realized_contact} =
              Schedule.persist_realized_contact(realized_contact)
 
-    refute Runtime.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
+    refute Engine.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
 
     scheduler_name = :"contact-scheduler-#{System.unique_integer([:positive])}"
 
@@ -128,7 +128,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert summary.restarted_realized_contact_ids == ["restart-contact"]
     assert summary.errors == []
 
-    assert Runtime.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
+    assert Engine.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
 
     assert {:ok, restarted_contact} =
              Schedule.fetch_realized_contact(
@@ -178,7 +178,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
              Schedule.fetch_realized_contact(mission_id, "notified-due-contact_run")
 
     assert realized_contact.lifecycle_state == :active
-    assert Runtime.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
+    assert Engine.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
     assert {:ok, _summary} = Scheduler.reconcile_now(scheduler_name, reference_time)
   end
 
@@ -482,7 +482,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
                realized_at: start_time
              )
 
-    assert Runtime.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
+    assert Engine.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
 
     assert {:ok, summary} = Execution.reconcile(mission_id, reconcile_time)
 
@@ -495,7 +495,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
 
     # DECISIONS #71: completing hands the runtime to a settler and doesn't wait for it.
     assert_settled(mission_id, realized_contact.realized_contact_id)
-    refute Runtime.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
+    refute Engine.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
   end
 
   defp assert_settled(mission_id, realized_contact_id, attempts \\ 100)

@@ -37,7 +37,7 @@ but this review treats the code as the source of truth for current adoption.
 Cadence currently has several different database access patterns:
 
 - contact lifecycle scheduling uses mission-owned `Cadence.Control.Schedule.Scheduler`
-  processes under `Cadence.Data.Runtime.MissionRuntime`; the global reconciler path
+  processes under `Cadence.MissionRuntime.Engine.MissionRuntime`; the global reconciler path
   remains explicit/manual or opt-in safety machinery
 - jobs use a durable Postgres queue plus `Cadence.Platform.Jobs.Dispatcher`; enqueue
   signals and worker-exit monitors drive normal dispatch, while a slow safety
@@ -114,7 +114,7 @@ interfaces when the operational need is clearer.
 Mission control planes are an accepted specialization of this pattern. A
 mission-scoped control-plane owner reconciles durable mission intent into the
 mission data plane. In the current implementation this role is closest to
-`Cadence.Data.Runtime.MissionCoordinator` under `Cadence.Data.Runtime.MissionRuntime`.
+`Cadence.MissionRuntime.Engine.MissionCoordinator` under `Cadence.MissionRuntime.Engine.MissionRuntime`.
 
 Tenant reconcilers are not accepted as a default requirement yet. A
 tenant-level reconciler is appropriate when Cadence needs organization-level
@@ -168,7 +168,7 @@ The runtime executor owns ordering and may synchronously update hot-path-safe
 projections. Durable or archival persistence should happen through explicit
 projectors or batch writers unless correctness requires blocking the hot path.
 
-`Cadence.Data.Runtime.ProviderIngressExecutor` follows this shape for provider
+`Cadence.MissionRuntime.Engine.ProviderIngressExecutor` follows this shape for provider
 ingress. It extracts telemetry samples, records current values only when the
 configured store reports `hot_path_safe?/0`, and enqueues persistence batches
 separately. TCP receivers use passive socket reads and executor capacity
@@ -278,9 +278,9 @@ from one node to many nodes:
 
 ### Strong Data-Plane Fit Today
 
-- `Cadence.Data.Runtime.MissionCoordinator` and `Cadence.Data.Runtime.PartitionOwner`
+- `Cadence.MissionRuntime.Engine.MissionCoordinator` and `Cadence.MissionRuntime.Engine.PartitionOwner`
   reconcile mission activation into supervised runtime owners.
-- `Cadence.Data.Runtime.ContactCoordinator`, `PathRuntime`, `TransportRuntime`, and
+- `Cadence.MissionRuntime.Engine.ContactCoordinator`, `PathRuntime`, `TransportRuntime`, and
   `ProviderIngressExecutor` keep ordered runtime work in OTP processes.
 - `Cadence.Data.Telemetry.CurrentValueStore.ETS` provides a hot-path-safe runtime
   projection for latest values.
@@ -297,7 +297,7 @@ from one node to many nodes:
   lanes directly. `Cadence.Control.Commanding.LaneDispatcher` uses immediate dispatch
   requests and exact `not_before` timers, with slow safety retries for blocked
   or transient-error cases.
-- Mission runtime startup is currently lazy through `Cadence.Data.Runtime` and the
+- Mission runtime startup is currently lazy through `Cadence.MissionRuntime.Engine` and the
   mission dynamic supervisor. This is enough for now; a tenant reconciler
   should wait for concrete tenant-level lifecycle requirements.
 - `Cadence.Control.Schedule.Scheduler` is now started under each mission runtime when

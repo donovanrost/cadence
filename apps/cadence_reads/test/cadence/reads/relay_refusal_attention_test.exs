@@ -6,11 +6,11 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.Contracts.PacketRecord
-  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.MissionRuntime.Protocol.Contracts.PacketRecord
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Platform.Attention
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AttentionIssue

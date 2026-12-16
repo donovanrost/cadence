@@ -6,7 +6,7 @@ defmodule Cadence.Data.Telemetry.Storage.IdentityStateRetentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,

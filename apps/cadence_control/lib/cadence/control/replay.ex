@@ -9,14 +9,14 @@ defmodule Cadence.Control.Replay do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ScidRoutes
-  alias Cadence.Data.MissionGenerations
-  alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
-  alias Cadence.Data.Replay
-  alias Cadence.Data.Replay.Contracts.ReplaySpec
-  alias Cadence.Data.Replay.Contracts.Run
-  alias Cadence.Data.Replay.Contracts.Scope
-  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Management.Governance
+  alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
+  alias Cadence.MissionRuntime.MissionGenerations
+  alias Cadence.MissionRuntime.Protocol.Contracts.ScidRoutesBasis
+  alias Cadence.MissionRuntime.Replay
+  alias Cadence.MissionRuntime.Replay.Contracts.ReplaySpec
+  alias Cadence.MissionRuntime.Replay.Contracts.Run
+  alias Cadence.MissionRuntime.Replay.Contracts.Scope
 
   @doc "Replays the named raw evidence under one binding-set version, synchronously."
   @spec replay_telemetry_evidence(binary(), binary() | [binary()], binary(), pos_integer()) ::

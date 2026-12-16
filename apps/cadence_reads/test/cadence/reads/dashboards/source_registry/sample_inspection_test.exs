@@ -16,11 +16,11 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspectionTest do
 
   alias Cadence.Contribution.Dashboards.{DataContext, TimeContext}
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.Data.Telemetry.HistoryStore.Noop
   alias Cadence.Management.DataSourceCredentials
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Telemetry
   alias Cadence.TestSupport.PhysicalSampleFixtures
 

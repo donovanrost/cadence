@@ -7,8 +7,8 @@ defmodule Cadence.Data.Telemetry.HistoryStore.ETS do
 
   @behaviour Cadence.Data.Telemetry.HistoryStore
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.{PhysicalSampleQuery, SelectionPolicy, SourceFilters}
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @mission_scope_key "__mission__"
   @table_name :cadence_telemetry_history

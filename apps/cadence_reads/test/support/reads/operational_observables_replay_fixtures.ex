@@ -10,9 +10,9 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayFixtures 
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
-  alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
-  alias Cadence.Data.Runtime.Contracts.TransportCapabilityRecord
+  alias Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents
+  alias Cadence.MissionRuntime.Engine.Contracts.OperationalEvents, as: TransportEvents
+  alias Cadence.MissionRuntime.Engine.Contracts.TransportCapabilityRecord
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
 

@@ -17,7 +17,7 @@ defmodule Cadence.Control.ExecutionTest do
 
   alias Cadence.Management.Contacts, as: ManagementContacts
 
-  alias Cadence.Data.Runtime
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.OperationalEvents
 
   setup do
@@ -149,7 +149,7 @@ defmodule Cadence.Control.ExecutionTest do
     assert listed_realized_contact.realized_contact_id == realized_contact.realized_contact_id
 
     assert {:ok, snapshot} =
-             Runtime.realized_contact_snapshot(
+             Engine.realized_contact_snapshot(
                mission_id,
                realized_contact.realized_contact_id
              )
@@ -320,7 +320,7 @@ defmodule Cadence.Control.ExecutionTest do
            ]
 
     assert {:ok, path_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-alpha"

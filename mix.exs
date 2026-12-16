@@ -8,14 +8,15 @@ defmodule CadenceWorkspace.MixProject do
   # all come from this list.
   @area_apps [
     platform: [],
-    data: [
-      "plane_test/data",
-      "test/cadence/data/runtime/ingress_persistence_projector_test.exs",
-      "test/cadence/data/runtime/processed_ingress_batch_test.exs",
-      "test/cadence/data/runtime/provider_ingress_executor_test.exs",
-      "test/cadence/data/runtime/timer_service_test.exs",
-      "test/cadence/data/runtime/transport_runtime_test.exs"
+    mission_runtime: [
+      "plane_test/mission_runtime",
+      "test/cadence/mission_runtime/engine/ingress_persistence_projector_test.exs",
+      "test/cadence/mission_runtime/engine/processed_ingress_batch_test.exs",
+      "test/cadence/mission_runtime/engine/provider_ingress_executor_test.exs",
+      "test/cadence/mission_runtime/engine/timer_service_test.exs",
+      "test/cadence/mission_runtime/engine/transport_runtime_test.exs"
     ],
+    data: ["plane_test/data"],
     management: ["plane_test/management"],
     control: ["plane_test/control"],
     reads: ["plane_test/reads"]

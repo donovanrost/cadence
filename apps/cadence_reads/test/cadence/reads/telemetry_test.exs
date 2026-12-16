@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.TelemetryTest do
-  alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
   alias Cadence.Management.Governance
+  alias Cadence.MissionRuntime.Engine.Persistence, as: RuntimePersistence
 
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport

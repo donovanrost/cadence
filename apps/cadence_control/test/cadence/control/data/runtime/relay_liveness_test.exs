@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.RelayLivenessTest do
+defmodule Cadence.MissionRuntime.Engine.RelayLivenessTest do
   @moduledoc """
   #1190: a relay's hand-off to an origin craft's partition that can't take it costs the relay's
   stream a bounded delay, not an outage. Each attempt has a timeout and a deadline that travels with
@@ -15,13 +15,13 @@ defmodule Cadence.Data.Runtime.RelayLivenessTest do
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.RelayMissionFixture, as: Mission
 
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Runtime.{MissionCoordinator, PartitionOwner, Persistence}
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
+  alias Cadence.MissionRuntime.Engine.{MissionCoordinator, PartitionOwner, Persistence}
+  alias Cadence.MissionRuntime.ProcessNamespace
 
   alias Cadence.Data.Alarms.EpisodeRow
-  alias Cadence.Data.Runtime.RelayHandoff
-  alias Cadence.Data.Runtime.RelayHandoff.Breaker
+  alias Cadence.MissionRuntime.Engine.RelayHandoff
+  alias Cadence.MissionRuntime.Engine.RelayHandoff.Breaker
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

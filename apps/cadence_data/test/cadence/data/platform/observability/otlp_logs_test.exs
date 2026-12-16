@@ -18,9 +18,9 @@ defmodule Cadence.Platform.Observability.OtlpLogsTest do
             time: 1_700_000_000_000_000,
             cadence_event: "cadence.telemetry.ingress.failed",
             error_class: "timeout",
-            file: ~c"lib/cadence/data/runtime/provider_ingress_executor.ex",
+            file: ~c"lib/cadence/mission_runtime/engine/provider_ingress_executor.ex",
             mission_id: "mission-test",
-            mfa: {Cadence.Data.Runtime.ProviderIngressExecutor, :handle_info, 2},
+            mfa: {Cadence.MissionRuntime.Engine.ProviderIngressExecutor, :handle_info, 2},
             otel_span_id: span_id,
             otel_trace_flags: "01",
             otel_trace_id: trace_id
@@ -49,12 +49,12 @@ defmodule Cadence.Platform.Observability.OtlpLogsTest do
     assert attributes["cadence.mission.id"] == {:string_value, "mission-test"}
 
     assert attributes["code.namespace"] ==
-             {:string_value, "Cadence.Data.Runtime.ProviderIngressExecutor"}
+             {:string_value, "Cadence.MissionRuntime.Engine.ProviderIngressExecutor"}
 
     assert attributes["code.function.name"] == {:string_value, "handle_info/2"}
 
     assert attributes["code.file.path"] ==
-             {:string_value, "lib/cadence/data/runtime/provider_ingress_executor.ex"}
+             {:string_value, "lib/cadence/mission_runtime/engine/provider_ingress_executor.ex"}
 
     resource_attributes = attributes_map(resource_logs.resource.attributes)
     assert {:string_value, _service_name} = resource_attributes["service.name"]

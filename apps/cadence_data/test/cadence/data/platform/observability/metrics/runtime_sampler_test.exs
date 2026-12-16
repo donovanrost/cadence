@@ -1,8 +1,8 @@
 defmodule Cadence.Platform.Observability.Metrics.RuntimeSamplerTest do
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
-  alias Cadence.Data.Runtime.MissionRuntime
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
+  alias Cadence.MissionRuntime.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Platform.Observability.Metrics.RuntimeSampler
 
   test "samples interval BEAM saturation measurements" do
@@ -73,7 +73,7 @@ defmodule Cadence.Platform.Observability.Metrics.RuntimeSamplerTest do
     archive_consumer =
       spawn(fn ->
         Registry.register(
-          Cadence.Data.Runtime.Registry,
+          Cadence.MissionRuntime.Engine.Registry,
           {:provider_ingress_archive_consumer, "mission-sampler", "contact-sampler",
            "path-sampler", "provider-sampler"},
           nil

@@ -3,7 +3,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
 
   import Cadence.OperationalEventsFixtures
 
-  alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents
   alias Cadence.Platform.ObservableIntervals
   alias Cadence.Platform.ObservableMetricSamples
   alias Cadence.Platform.OperationalEvents

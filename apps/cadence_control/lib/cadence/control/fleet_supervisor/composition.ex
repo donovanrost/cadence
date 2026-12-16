@@ -9,7 +9,7 @@ defmodule Cadence.Control.FleetSupervisor.Composition do
   """
 
   alias Cadence.Control.FleetSupervisor.ProcessNamespace
-  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
 
   @enforce_keys [:process_namespace, :runtime_process_namespace]
   defstruct @enforce_keys

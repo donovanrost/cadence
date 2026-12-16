@@ -2,11 +2,11 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
   @moduledoc "The ingress_backpressure attention source (DECISIONS #83, ux U47)."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Ingress.ReceiveBackpressure
-  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: BackpressureMonitor
   alias Cadence.Management.Applications.TelemetryDecomFixtures
+  alias Cadence.MissionRuntime.Engine.IngressBackpressureMonitor, as: BackpressureMonitor
+  alias Cadence.MissionRuntime.Ingress.ReceiveBackpressure
+  alias Cadence.MissionRuntime.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.MissionRuntime.ProcessNamespace
   alias Cadence.Platform.Attention
   alias Cadence.Reads.AttentionObject
   alias Cadence.Reads.IngressBackpressureAttention, as: BackpressureAttention
@@ -125,7 +125,9 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
     on_exit(fn -> Enum.each(partitions, &resume/1) end)
 
     stop_supervised!(:journal)
-    assert [_still_listed] = Registry.lookup(Cadence.Data.Runtime.Registry, journal_key(ctx))
+
+    assert [_still_listed] =
+             Registry.lookup(Cadence.MissionRuntime.Engine.Registry, journal_key(ctx))
 
     :ok = BackpressureMonitor.sample_now()
     Enum.each(partitions, &resume/1)
@@ -265,7 +267,7 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
 
   defp registry_partitions do
     for {_id, pid, _type, [Registry.Partition]} <-
-          Supervisor.which_children(Cadence.Data.Runtime.Registry),
+          Supervisor.which_children(Cadence.MissionRuntime.Engine.Registry),
         is_pid(pid),
         do: pid
   end

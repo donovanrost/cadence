@@ -1,13 +1,13 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Schedule
-  alias Cadence.Data.Runtime
   alias Cadence.Management.Dashboards.DocumentCodec
   alias Cadence.Management.Dashboards.Documents
   alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
@@ -23,16 +23,16 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Data.Ingress.Profiler
   alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Data.SourceHealth
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.Management.DataSources
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Ingress.Profiler
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Missions.Contracts.Mission
@@ -897,7 +897,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   end
 
   defp fetch_downlink_path(ids, realized_contact) do
-    Runtime.path_runtime_snapshot(
+    Engine.path_runtime_snapshot(
       ids.mission_id,
       realized_contact.realized_contact_id,
       ids.downlink_path_id
@@ -1057,13 +1057,13 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     Application.put_env(
       :cadence_data,
       :ingress_archive,
-      module: Cadence.Data.IngressArchive.Postgres
+      module: Cadence.MissionRuntime.IngressArchive.Postgres
     )
 
     Application.put_env(
       :cadence_data,
       :protocol_record_archive,
-      module: Cadence.Data.Protocol.RecordArchive.Postgres
+      module: Cadence.MissionRuntime.Protocol.RecordArchive.Postgres
     )
 
     Application.put_env(

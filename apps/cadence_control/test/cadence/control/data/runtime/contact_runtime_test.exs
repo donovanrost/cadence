@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.ContactRuntimeTest do
+defmodule Cadence.MissionRuntime.Engine.ContactRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   @moduletag :ingest_journal_matrix
@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule.Contracts.RealizedContact
 
-  alias Cadence.Data.Runtime.Contracts.{
+  alias Cadence.MissionRuntime.Engine.Contracts.{
     CombinedDownlinkRecord,
     DownlinkDiagnostic,
     DownlinkObservation
@@ -18,15 +18,15 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
 
   alias Cadence.Platform.OperationalEvents
 
-  alias Cadence.Data.Runtime.DownlinkRecords.{
+  alias Cadence.MissionRuntime.Engine.DownlinkRecords.{
     CombinedDownlinkRecordRow,
     DownlinkDiagnosticRow,
     DownlinkObservationRow
   }
 
-  alias Cadence.Data.Runtime
+  alias Cadence.MissionRuntime.Engine
 
-  alias Cadence.Data.Runtime.TransportRecords.{
+  alias Cadence.MissionRuntime.Engine.TransportRecords.{
     TransportActionRequestRow,
     TransportCapabilityRecordRow,
     TransportTimerEventRow
@@ -37,11 +37,11 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
       "mission-contact-runtime-" <> Integer.to_string(System.unique_integer([:positive]))
 
     on_exit(fn ->
-      Runtime.stop_realized_contact(mission_id, "contact-alpha")
-      Runtime.stop_realized_contact(mission_id, "contact-downlink-only")
-      Runtime.stop_realized_contact(mission_id, "contact-uplink-only")
-      Runtime.stop_realized_contact(mission_id, "contact-invalid")
-      Runtime.stop_mission(mission_id)
+      Engine.stop_realized_contact(mission_id, "contact-alpha")
+      Engine.stop_realized_contact(mission_id, "contact-downlink-only")
+      Engine.stop_realized_contact(mission_id, "contact-uplink-only")
+      Engine.stop_realized_contact(mission_id, "contact-invalid")
+      Engine.stop_mission(mission_id)
     end)
 
     %{mission_id: mission_id}
@@ -94,7 +94,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
              Execution.start_realized_contact(realized_contact)
 
     assert {:ok, contact_snapshot} =
-             Runtime.realized_contact_snapshot(mission_id, realized_contact.realized_contact_id)
+             Engine.realized_contact_snapshot(mission_id, realized_contact.realized_contact_id)
 
     assert contact_snapshot.path_count == 2
     assert contact_snapshot.clock_mode == :replay
@@ -103,14 +103,14 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
     assert contact_snapshot.downlink_combiner.active_observation_key_count == 0
 
     assert {:ok, uplink_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha"
              )
 
     assert {:ok, downlink_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-alpha"
@@ -133,21 +133,21 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
     assert downlink_transport.timer_count == 1
 
     assert :ok =
-             Runtime.advance_realized_contact_time(
+             Engine.advance_realized_contact_time(
                mission_id,
                realized_contact.realized_contact_id,
                DateTime.add(start_time, 60, :millisecond)
              )
 
     assert {:ok, advanced_uplink_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha"
              )
 
     assert {:ok, advanced_downlink_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-alpha"
@@ -160,7 +160,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
     assert advanced_downlink_transport.state.heartbeat_count == 2
 
     assert {:ok, []} =
-             Runtime.handle_path_control_input(
+             Engine.handle_path_control_input(
                mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha",
@@ -170,21 +170,21 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
              )
 
     assert :ok =
-             Runtime.advance_realized_contact_time(
+             Engine.advance_realized_contact_time(
                mission_id,
                realized_contact.realized_contact_id,
                DateTime.add(start_time, 120, :millisecond)
              )
 
     assert {:ok, paused_uplink_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha"
              )
 
     assert {:ok, continued_downlink_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-alpha"
@@ -203,7 +203,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
     assert continued_downlink_transport.timer_count == 1
 
     assert {:ok, []} =
-             Runtime.handle_path_transport_event(
+             Engine.handle_path_transport_event(
                mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-alpha",
@@ -213,7 +213,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
              )
 
     assert {:ok, event_downlink_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-alpha"
@@ -229,7 +229,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
            ) == :eq
 
     assert {:ok, []} =
-             Runtime.handle_path_control_input(
+             Engine.handle_path_control_input(
                mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha",
@@ -239,14 +239,14 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
              )
 
     assert :ok =
-             Runtime.advance_realized_contact_time(
+             Engine.advance_realized_contact_time(
                mission_id,
                realized_contact.realized_contact_id,
                DateTime.add(start_time, 160, :millisecond)
              )
 
     assert {:ok, resumed_uplink_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha"
@@ -407,7 +407,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
              Execution.start_realized_contact(realized_contact)
 
     assert {:ok, first_outputs} =
-             Runtime.handle_path_transport_event(
+             Engine.handle_path_transport_event(
                mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-beta",
@@ -431,7 +431,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
            )
 
     assert {:ok, second_outputs} =
-             Runtime.handle_path_transport_event(
+             Engine.handle_path_transport_event(
                mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-alpha",
@@ -455,7 +455,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
            )
 
     assert {:ok, contact_snapshot} =
-             Runtime.realized_contact_snapshot(mission_id, realized_contact.realized_contact_id)
+             Engine.realized_contact_snapshot(mission_id, realized_contact.realized_contact_id)
 
     assert contact_snapshot.downlink_combiner.selected_downlink_path_id == "downlink-path-alpha"
     assert contact_snapshot.downlink_combiner.observation_count == 2
@@ -517,7 +517,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
              Execution.start_realized_contact(realized_contact)
 
     assert {:ok, contact_snapshot} =
-             Runtime.realized_contact_snapshot(mission_id, realized_contact.realized_contact_id)
+             Engine.realized_contact_snapshot(mission_id, realized_contact.realized_contact_id)
 
     assert contact_snapshot.contact_intents == ["telemetry_downlink"]
     assert contact_snapshot.path_count == 1

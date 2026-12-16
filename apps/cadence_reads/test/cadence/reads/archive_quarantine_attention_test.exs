@@ -8,13 +8,13 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Protocol
-  alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
-  alias Cadence.Data.Protocol.RecordArchive
-  alias Cadence.Data.Protocol.RecordArchive.FileSystem
-  alias Cadence.Data.Protocol.RecordArchive.FileSystem.IdentityRow
-  alias Cadence.Data.Protocol.RecordArchive.Quarantine
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Protocol
+  alias Cadence.MissionRuntime.Protocol.Contracts.TransferFrameRecord
+  alias Cadence.MissionRuntime.Protocol.RecordArchive
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.IdentityRow
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.ArchiveQuarantineAttention, as: Attention
 

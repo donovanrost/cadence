@@ -11,9 +11,9 @@ defmodule Cadence.Data.Telemetry.PointLatest do
   - Other backends: `{:error, :unsupported}`, and callers keep live data only.
   """
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.{HistoryStore, SampleRecords}
   alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, RestClient, SQL}
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @spec for_spacecraft(binary(), binary(), binary(), [binary()], keyword()) ::
           {:ok, [Sample.t()]} | {:error, term()}

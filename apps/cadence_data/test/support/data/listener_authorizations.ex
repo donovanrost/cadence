@@ -4,7 +4,7 @@ defmodule Cadence.DataFixtures.ListenerAuthorizations do
   connect to it, without any management row: data tests state what control would have handed down.
   """
 
-  alias Cadence.Data.ProviderAdapters.Contracts.{
+  alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{
     ListenerAuthorization,
     ListenerLeaf,
     UpdateListenerAuthorization

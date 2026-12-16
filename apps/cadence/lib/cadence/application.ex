@@ -7,9 +7,9 @@ defmodule Cadence.Application do
 
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
-  alias Cadence.Data.Retention, as: DataRetention
-  alias Cadence.Data.Runtime
   alias Cadence.Management.DataSources
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Retention, as: DataRetention
   alias Cadence.Platform.Accounts.EnvironmentAdminPolicy
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Drain
@@ -62,7 +62,7 @@ defmodule Cadence.Application do
     # Stop reconcilers, schedulers and provider-control callbacks before closing
     # data-plane admission. Database and archive resources stay alive to drain.
     with :ok <- terminate_areas(RootComposition.drain_order(composition)) do
-      Runtime.drain(composition.mission_runtime.runtime_process_namespace)
+      Engine.drain(composition.mission_runtime.runtime_process_namespace)
     end
   end
 
@@ -94,7 +94,7 @@ defmodule Cadence.Application do
   end
 
   # Retention for Platform's own tables (#694): one chunked sweeper per rule. Data's rules start
-  # with Data (`Cadence.Data.Supervisor`); what Data decides and Platform follows is passed in.
+  # with Data (`Cadence.MissionRuntime.Supervisor`); what Data decides and Platform follows is passed in.
   defp retention_children do
     Retention.children(
       [

@@ -1,8 +1,8 @@
-defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.RetentionTest do
+defmodule Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine.RetentionTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Protocol.RecordArchive.Quarantine
-  alias Cadence.Data.Protocol.RecordArchive.Quarantine.Retention, as: Rule
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine.Retention, as: Rule
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention.Sweeper
   alias Cadence.TestSupport.RetentionLock
