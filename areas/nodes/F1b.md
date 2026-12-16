@@ -18,7 +18,7 @@ Before: 19 cross-area edges, 1 role edge, 1 cycle, 0 unmapped. After: 8, 1, 1, 0
 Moved bodies are verbatim. Kind order is unchanged (derived kind sits between fleet's and telemetry's others); `participants_order_test` changed only the module name. Query counts unchanged; the new hops are registry calls. No API shape changes.
 
 ## Gate
-See final message (backend gate run on the final commit).
+`GATE_BASE=areas/integration scripts/gate backend`: GREEN (HEAD f2bfe7245; the first run was red on format and credo alias order, fixed).
 
 ## Targeted tests
 management 583 (whole app); control 320 + 26; reads 288; web 94 + 27; root config/extensions/integration 5 + 21; new `transport_schema_test` (3), registry tests for review contribution and revision uses, telemetry participant review test. `root_config_environments_test` pins the new registration in dev and prod.
