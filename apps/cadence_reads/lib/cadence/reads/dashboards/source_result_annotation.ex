@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.SourceResultAnnotation do
   them into consumer-facing runtime evidence before caching or materialization.
   """
 
-  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Contribution.Dashboards.{FreshnessPolicy, PlannedSourceRequest}
 
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
@@ -116,7 +116,7 @@ defmodule Cadence.Reads.Dashboards.SourceResultAnnotation do
         %PlannedSourceRequest{} = source_request,
         opts
       ) do
-    SourceFreshness.resolve_policy(
+    FreshnessPolicy.resolve(
       [
         source_freshness_policy(source_request.logical_source, opts),
         dashboard_freshness_policy(resolve_request),

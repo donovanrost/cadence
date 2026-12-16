@@ -3,7 +3,7 @@ defmodule Cadence.Contribution.Dashboards.LimitContext do
   Dashboard runtime limit semantics context.
   """
 
-  import Cadence.Platform.Params, only: [maybe_put: 3]
+  import Cadence.Contribution.Maps, only: [maybe_put: 3]
 
   @type t :: %__MODULE__{
           semantics_mode: atom() | binary() | nil,

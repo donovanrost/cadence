@@ -7,8 +7,6 @@ defmodule Cadence.Contribution.Dashboards.Frame do
 
   alias Cadence.Boundary.ContractNormalization
   alias Cadence.Contribution.Dashboards.Field
-  alias Cadence.Flight.DataSources.AdapterRegistry
-  alias Cadence.Platform.ExtensionPorts
 
   @type source :: atom()
   @type shape :: :scalar | :wide | :long | :events | :intervals | :matrix
@@ -38,25 +36,23 @@ defmodule Cadence.Contribution.Dashboards.Frame do
   @shapes [:scalar, :wide, :long, :events, :intervals, :matrix]
   @time_axes [:generation_time, :receipt_time, :occurred_at]
 
-  @spec sources(keyword()) :: [source()]
-  def sources(opts \\ []), do: opts |> adapter_policy() |> AdapterRegistry.logical_sources()
-
   @spec shapes() :: [shape()]
   def shapes, do: @shapes
 
   @spec time_axes() :: [:generation_time | :receipt_time | :occurred_at]
   def time_axes, do: @time_axes
 
-  @spec new(map() | t(), keyword()) :: t()
-  def new(attrs, opts \\ []), do: normalize(attrs, opts)
+  @doc "`logical_sources` are the logical sources the deployment knows; any other source normalizes to `nil`."
+  @spec new(map() | t(), [atom()]) :: t()
+  def new(attrs, logical_sources), do: normalize(attrs, logical_sources)
 
-  @spec normalize(map() | t(), keyword()) :: t() | nil
-  def normalize(frame, opts \\ [])
+  @spec normalize(map() | t(), [atom()]) :: t() | nil
+  def normalize(frame, logical_sources)
 
-  def normalize(%__MODULE__{} = frame, opts) do
+  def normalize(%__MODULE__{} = frame, logical_sources) do
     %__MODULE__{
       frame
-      | source: ContractNormalization.known_atom(frame.source, sources(opts)),
+      | source: ContractNormalization.known_atom(frame.source, logical_sources),
         shape: ContractNormalization.known_atom(frame.shape, @shapes),
         time_axis: ContractNormalization.known_atom(frame.time_axis, @time_axes),
         scope: ContractNormalization.map_or_default(frame.scope),
@@ -66,13 +62,13 @@ defmodule Cadence.Contribution.Dashboards.Frame do
     }
   end
 
-  def normalize(frame, opts) when is_map(frame) do
+  def normalize(frame, logical_sources) when is_map(frame) do
     %__MODULE__{
       frame_id: ContractNormalization.attr(frame, :frame_id),
       source:
         frame
         |> ContractNormalization.attr(:source)
-        |> ContractNormalization.known_atom(sources(opts)),
+        |> ContractNormalization.known_atom(logical_sources),
       shape:
         frame
         |> ContractNormalization.attr(:shape)
@@ -100,11 +96,7 @@ defmodule Cadence.Contribution.Dashboards.Frame do
     }
   end
 
-  def normalize(_other, _opts), do: nil
-
-  defp adapter_policy(opts) do
-    Keyword.get_lazy(opts, :data_source_adapter_policy, &ExtensionPorts.adapter_policy/0)
-  end
+  def normalize(_other, _logical_sources), do: nil
 
   defp normalize_fields(fields) when is_list(fields),
     do: Enum.map(fields, &(Field.normalize(&1) || &1))

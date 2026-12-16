@@ -7,9 +7,9 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   presentation, and the revision projection for the transport execution family.
   """
 
+  alias Cadence.Boundary.Fingerprint
   alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
   alias Cadence.Contribution.Dashboards.ScopeContext
-  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Platform.OperationalEvents.Intervals.Transport
 
@@ -140,7 +140,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   @spec revision([term()]) :: binary()
   def revision(intervals) do
     "transport_execution_state:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         intervals:
           intervals
           |> Enum.map(&revision_entry/1)

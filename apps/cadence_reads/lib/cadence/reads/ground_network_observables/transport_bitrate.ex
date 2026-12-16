@@ -3,8 +3,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   Resolves latest and historical operational transport-bitrate products.
   """
 
+  alias Cadence.Boundary.Fingerprint
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
-  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Contribution.Dashboards.{LatestFreshness, OperationalMetricFrames}
 
@@ -101,6 +101,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
         request,
         &1,
         :transport_bitrate_history,
+        :transport_bitrate,
         source_context
       )
     )
@@ -109,7 +110,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   @spec default_revision(binary(), binary(), keyword()) :: binary()
   def default_revision(organization_id, mission_id, opts) do
     "transport_bitrate:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         transports:
           organization_id
           |> default_transports(mission_id, opts)

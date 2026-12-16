@@ -8,9 +8,9 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   for the two runtime activity products.
   """
 
+  alias Cadence.Boundary.Fingerprint
   alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
   alias Cadence.Contribution.Dashboards.ScopeContext
-  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Control.Commanding
   alias Cadence.Platform.JsonDocument
@@ -382,7 +382,7 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   @spec managed_revision([term()]) :: binary()
   def managed_revision(events) do
     "managed_runtime_activity:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         events:
           events
           |> Enum.map(&event_revision_entry/1)
@@ -393,7 +393,7 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   @spec transport_revision([term()], [term()]) :: binary()
   def transport_revision(events, command_verifier_instances) do
     "transport_runtime_activity:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         events:
           events
           |> Enum.map(&event_revision_entry/1)

@@ -5,6 +5,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.Provenance do
 
   import Cadence.Platform.Params, only: [maybe_put: 3]
 
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Contribution.Dashboards.{DataLink, DataLinks, Field, Frame, PlannedSourceRequest}
 
   alias Cadence.Reads.Dashboards.{
@@ -161,7 +162,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.Provenance do
 
     fields = Enum.map(frame.fields, &put_field_link_provenance(&1, link_context))
 
-    Frame.new(%{frame | meta: meta, fields: fields})
+    Frame.new(%{frame | meta: meta, fields: fields}, AdapterSelection.logical_sources())
   end
 
   defp put_frame_provenance(frame, _provenance, _link_context, _evidence), do: frame

@@ -6,7 +6,6 @@ defmodule Cadence.Contribution.Dashboards.PlannedSourceRequest do
   alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   @type consumer :: %{
           required(:placement_id) => binary(),
@@ -58,22 +57,20 @@ defmodule Cadence.Contribution.Dashboards.PlannedSourceRequest do
     metadata: %{}
   ]
 
-  @spec logical_sources(keyword()) :: [atom()]
-  def logical_sources(opts \\ []), do: AdapterSelection.logical_sources(opts)
+  @doc """
+  A request from `attrs`. `logical_sources` are the logical sources the deployment knows (the
+  adapter registry's, which the caller resolves); anything else normalizes to `nil`.
+  """
+  @spec new(map() | t(), [atom()]) :: t()
+  def new(attrs, logical_sources), do: normalize(attrs, logical_sources)
 
-  @spec logical_source?(term(), keyword()) :: boolean()
-  def logical_source?(logical_source, opts \\ []), do: logical_source in logical_sources(opts)
+  @spec normalize(map() | t(), [atom()]) :: t()
+  def normalize(request, logical_sources)
 
-  @spec new(map() | t(), keyword()) :: t()
-  def new(attrs, opts \\ []), do: normalize(attrs, opts)
-
-  @spec normalize(map() | t(), keyword()) :: t()
-  def normalize(request, opts \\ [])
-
-  def normalize(%__MODULE__{} = request, opts) do
+  def normalize(%__MODULE__{} = request, logical_sources) do
     %__MODULE__{
       request
-      | logical_source: normalize_logical_source(request.logical_source, opts),
+      | logical_source: normalize_logical_source(request.logical_source, logical_sources),
         observables: ContractNormalization.binary_list(request.observables),
         scope_context:
           ContractNormalization.normalize_context(request.scope_context, ScopeContext),
@@ -82,14 +79,15 @@ defmodule Cadence.Contribution.Dashboards.PlannedSourceRequest do
         limit_context:
           ContractNormalization.normalize_context(request.limit_context, LimitContext),
         overlays: ContractNormalization.atom_list(request.overlays),
-        source_dependencies: normalize_source_dependencies(request.source_dependencies, opts),
+        source_dependencies:
+          normalize_source_dependencies(request.source_dependencies, logical_sources),
         consumers: normalize_consumers(request.consumers),
         sampling: ContractNormalization.map_or_default(request.sampling),
         metadata: ContractNormalization.map_or_default(request.metadata)
     }
   end
 
-  def normalize(request, opts) when is_map(request) do
+  def normalize(request, logical_sources) when is_map(request) do
     %__MODULE__{
       request_id: ContractNormalization.attr(request, :request_id),
       organization_id: ContractNormalization.attr(request, :organization_id),
@@ -97,7 +95,7 @@ defmodule Cadence.Contribution.Dashboards.PlannedSourceRequest do
       logical_source:
         request
         |> ContractNormalization.attr(:logical_source)
-        |> normalize_logical_source(opts),
+        |> normalize_logical_source(logical_sources),
       observables:
         request
         |> ContractNormalization.attr(:observables, [])
@@ -133,7 +131,7 @@ defmodule Cadence.Contribution.Dashboards.PlannedSourceRequest do
       source_dependencies:
         request
         |> ContractNormalization.attr(:source_dependencies, [])
-        |> normalize_source_dependencies(opts),
+        |> normalize_source_dependencies(logical_sources),
       consumers:
         request
         |> ContractNormalization.attr(:consumers, [])
@@ -145,7 +143,7 @@ defmodule Cadence.Contribution.Dashboards.PlannedSourceRequest do
     }
   end
 
-  defp normalize_source_dependencies(dependencies, opts) when is_list(dependencies) do
+  defp normalize_source_dependencies(dependencies, logical_sources) when is_list(dependencies) do
     Enum.map(dependencies, fn
       dependency when is_map(dependency) ->
         dependency
@@ -155,7 +153,7 @@ defmodule Cadence.Contribution.Dashboards.PlannedSourceRequest do
           |> Map.update(
             :logical_source,
             nil,
-            &normalize_logical_source(&1, opts)
+            &normalize_logical_source(&1, logical_sources)
           )
           |> Map.update(:reason, nil, &ContractNormalization.existing_atom/1)
           |> Map.update(:products, [], &ContractNormalization.atom_list/1)
@@ -167,11 +165,11 @@ defmodule Cadence.Contribution.Dashboards.PlannedSourceRequest do
     end)
   end
 
-  defp normalize_source_dependencies(nil, _opts), do: []
-  defp normalize_source_dependencies(dependencies, _opts), do: dependencies
+  defp normalize_source_dependencies(nil, _logical_sources), do: []
+  defp normalize_source_dependencies(dependencies, _logical_sources), do: dependencies
 
-  defp normalize_logical_source(logical_source, opts) do
-    ContractNormalization.known_atom(logical_source, logical_sources(opts))
+  defp normalize_logical_source(logical_source, logical_sources) do
+    ContractNormalization.known_atom(logical_source, logical_sources)
   end
 
   defp normalize_dependency_key(key) when is_atom(key), do: key

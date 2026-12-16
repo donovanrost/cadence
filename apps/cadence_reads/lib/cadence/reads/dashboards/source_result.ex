@@ -7,6 +7,7 @@ defmodule Cadence.Reads.Dashboards.SourceResult do
   metadata that callers can surface without coupling widgets to backend details.
   """
 
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Boundary.ContractNormalization
   alias Cadence.Contribution.Dashboards.Frame
   alias Cadence.Reads.Dashboards.{Annotation, ResolvedSourceBinding, ResolveWarning}
@@ -81,7 +82,7 @@ defmodule Cadence.Reads.Dashboards.SourceResult do
   def normalize(_other), do: nil
 
   defp normalize_frames(frames) when is_list(frames),
-    do: Enum.map(frames, &(Frame.normalize(&1) || &1))
+    do: Enum.map(frames, &(Frame.normalize(&1, AdapterSelection.logical_sources()) || &1))
 
   defp normalize_frames(frames), do: frames
 

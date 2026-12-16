@@ -7,7 +7,7 @@ defmodule Cadence.Contribution.Dashboards.DataLinks do
   conventions.
   """
 
-  import Cadence.Platform.Params, only: [maybe_put: 3]
+  import Cadence.Contribution.Maps, only: [maybe_put: 3]
   alias Cadence.Contribution.Dashboards.DataContext
   alias Cadence.Contribution.Dashboards.{DataLink, EvidenceRef, PlannedSourceRequest}
   alias Cadence.Contribution.Dashboards.DataLinks.EvidenceRefs

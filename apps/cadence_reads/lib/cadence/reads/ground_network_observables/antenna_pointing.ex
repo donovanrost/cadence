@@ -3,8 +3,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   Resolves latest and historical ground-station antenna-pointing products.
   """
 
+  alias Cadence.Boundary.Fingerprint
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
-  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Reads.GroundNetworkObservables.{AntennaPointingFrames, AntennaPointingRows}
@@ -114,7 +114,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   @spec default_revision(binary(), binary(), keyword()) :: binary()
   def default_revision(organization_id, mission_id, opts) do
     "ground_station_antenna_pointing_state:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         source_endpoints:
           organization_id
           |> default_source_endpoints(mission_id, opts)

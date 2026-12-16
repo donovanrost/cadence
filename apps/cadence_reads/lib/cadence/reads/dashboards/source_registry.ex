@@ -898,7 +898,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
       |> maybe_mark_source_health_degraded()
       |> Provenance.merge_evidence(evidence)
 
-    Frame.new(%{frame | meta: meta})
+    Frame.new(%{frame | meta: meta}, AdapterSelection.logical_sources())
   end
 
   defp put_frame_source_health_meta(frame, _source_health_meta, _evidence), do: frame

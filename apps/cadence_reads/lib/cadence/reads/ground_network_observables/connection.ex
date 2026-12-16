@@ -6,9 +6,9 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   reads, row materialization, freshness, frame production, and revisions.
   """
 
+  alias Cadence.Boundary.Fingerprint
   alias Cadence.Contribution.Dashboards.Frame
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
-  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Reads.GroundNetworkObservables.{ConnectionFrames, ConnectionRows}
@@ -124,7 +124,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   @spec default_revision(binary(), binary(), keyword()) :: binary()
   def default_revision(organization_id, mission_id, opts) do
     "connection_state:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         transports:
           organization_id
           |> default_transports(mission_id, opts)

@@ -3,7 +3,7 @@ defmodule Cadence.Contribution.Dashboards.DataContext do
   Dashboard runtime data-realm and source-selection context.
   """
 
-  import Cadence.Platform.Params, only: [maybe_put: 3]
+  import Cadence.Contribution.Maps, only: [maybe_put: 3]
 
   @type t :: %__MODULE__{
           realm: atom() | binary() | nil,

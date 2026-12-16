@@ -11,8 +11,8 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   reader through `:durable_ingress_processing_latency_snapshots_fun`.
   """
 
+  alias Cadence.Boundary.Fingerprint
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
-  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Contribution.Dashboards.{LatestFreshness, OperationalMetricFrames}
 
@@ -136,6 +136,7 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
         request,
         &1,
         :ingress_processing_latency_history,
+        :runtime_ingress,
         source_context
       )
     )
@@ -144,7 +145,7 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   @spec default_revision(binary(), binary(), keyword()) :: binary()
   def default_revision(organization_id, mission_id, opts) do
     "ingress_processing_latency:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         snapshots:
           organization_id
           |> default_snapshots(mission_id, opts)

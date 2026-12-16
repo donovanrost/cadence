@@ -3,8 +3,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   Resolves RF lock, frame-synchronization, and numeric RF metric products.
   """
 
+  alias Cadence.Boundary.Fingerprint
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
-  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Contribution.Dashboards.{LatestFreshness, OperationalMetricFrames}
 
@@ -317,6 +317,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         request,
         &1,
         :link_rf_metric_history,
+        :link_rf,
         source_context
       )
     )
@@ -349,7 +350,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   @spec default_metric_revision(binary(), binary(), keyword()) :: binary()
   def default_metric_revision(organization_id, mission_id, opts) do
     "link_rf_metric:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         transports: revision_transports(organization_id, mission_id, opts),
         snapshots:
           organization_id
@@ -393,7 +394,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   defp revision(prefix, organization_id, mission_id, opts, snapshots_fun, entry_fun) do
     prefix <>
       ":" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         transports: revision_transports(organization_id, mission_id, opts),
         snapshots:
           organization_id

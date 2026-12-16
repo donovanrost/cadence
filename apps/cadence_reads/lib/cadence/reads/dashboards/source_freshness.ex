@@ -7,20 +7,12 @@ defmodule Cadence.Reads.Dashboards.SourceFreshness do
   semantics in console screens or individual widgets.
   """
 
-  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Contribution.Dashboards.{FreshnessPolicy, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{ResolveWarning, SourceActions}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   @type state :: :fresh | :stale | :unknown | :retention_gap
-
-  @spec resolve_policy([map() | nil]) :: map()
-  def resolve_policy(policies) when is_list(policies) do
-    policies
-    |> Enum.map(&normalize_policy/1)
-    |> Enum.reject(&(&1 == %{}))
-    |> Enum.reduce(%{}, &merge_policy/2)
-  end
 
   @spec annotate(SourceWatermark.t(), PlannedSourceRequest.t(), map(), DateTime.t()) ::
           SourceWatermark.t()
@@ -30,7 +22,7 @@ defmodule Cadence.Reads.Dashboards.SourceFreshness do
         policy,
         %DateTime{} = now
       ) do
-    policy = normalize_policy(policy)
+    policy = FreshnessPolicy.normalize(policy)
 
     %SourceWatermark{
       watermark
@@ -201,48 +193,6 @@ defmodule Cadence.Reads.Dashboards.SourceFreshness do
 
   defp drop_nil_values(map) do
     Map.reject(map, fn {_key, value} -> is_nil(value) end)
-  end
-
-  defp normalize_policy(nil), do: %{}
-
-  defp normalize_policy(policy) when is_map(policy) do
-    policy
-    |> Enum.reduce(%{}, fn {key, value}, acc ->
-      case normalize_policy_key(key) do
-        nil -> acc
-        normalized_key -> Map.put(acc, normalized_key, value)
-      end
-    end)
-    |> normalize_stale_after()
-  end
-
-  defp normalize_policy(_policy), do: %{}
-
-  defp normalize_policy_key(key) when key in [:stale_after_ms, :stale_after], do: :stale_after_ms
-  defp normalize_policy_key("stale_after_ms"), do: :stale_after_ms
-  defp normalize_policy_key("stale_after"), do: :stale_after_ms
-  defp normalize_policy_key(_key), do: nil
-
-  defp normalize_stale_after(%{stale_after_ms: value} = policy) when is_binary(value) do
-    case Integer.parse(value) do
-      {integer, ""} -> %{policy | stale_after_ms: integer}
-      _error -> Map.delete(policy, :stale_after_ms)
-    end
-  end
-
-  defp normalize_stale_after(%{stale_after_ms: value} = policy) when is_integer(value),
-    do: policy
-
-  defp normalize_stale_after(%{stale_after_ms: _value} = policy),
-    do: Map.delete(policy, :stale_after_ms)
-
-  defp normalize_stale_after(policy), do: policy
-
-  defp merge_policy(policy, acc) do
-    Map.merge(acc, policy, fn
-      :stale_after_ms, left, right when is_integer(left) and is_integer(right) -> min(left, right)
-      _key, _left, right -> right
-    end)
   end
 
   defp get_attr(%_{} = attrs, key) when is_atom(key) do

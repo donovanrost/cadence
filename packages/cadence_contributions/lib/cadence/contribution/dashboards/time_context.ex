@@ -6,7 +6,7 @@ defmodule Cadence.Contribution.Dashboards.TimeContext do
   before planning source requests.
   """
 
-  import Cadence.Platform.Params, only: [maybe_put: 3]
+  import Cadence.Contribution.Maps, only: [maybe_put: 3]
 
   @type t :: %__MODULE__{
           mode: atom() | binary() | nil,

@@ -3,8 +3,7 @@ defmodule Cadence.Contribution.Dashboards.LatestFreshness do
   Annotates latest operational-observable rows with shared freshness state.
   """
 
-  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
-  alias Cadence.Reads.Dashboards.SourceFreshness
+  alias Cadence.Contribution.Dashboards.{FreshnessPolicy, PlannedSourceRequest}
 
   @spec annotate([map()], PlannedSourceRequest.t(), keyword()) :: [map()]
   def annotate(rows, %PlannedSourceRequest{} = request, opts) do
@@ -32,7 +31,7 @@ defmodule Cadence.Contribution.Dashboards.LatestFreshness do
 
   defp freshness(observed_at, request, opts) do
     policy =
-      SourceFreshness.resolve_policy([
+      FreshnessPolicy.resolve([
         Keyword.get(opts, :freshness_policy),
         attr(request.sampling, :freshness_policy),
         attr(request.data_context, :freshness_policy)

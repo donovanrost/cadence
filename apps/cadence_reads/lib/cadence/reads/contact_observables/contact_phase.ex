@@ -7,9 +7,9 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
   This module owns the contact-phase product contract.
   """
 
+  alias Cadence.Boundary.Fingerprint
   alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
   alias Cadence.Contribution.Dashboards.ScopeContext
-  alias Cadence.Reads.Dashboards.RuntimeCacheKey
 
   alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Control.Contacts, as: ControlContacts
@@ -243,7 +243,7 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
   @spec revision([term()], [term()]) :: binary()
   def revision(scheduled_contacts, realized_contacts) do
     "contacts_phase:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         scheduled_contacts:
           scheduled_contacts
           |> Enum.map(&scheduled_revision_entry/1)

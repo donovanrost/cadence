@@ -8,7 +8,6 @@ defmodule Cadence.Contribution.Dashboards.OperationalMetricFrames do
   """
 
   alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.ProductPolicy
 
   @spec link_rf_latest(PlannedSourceRequest.t(), [map()], map()) :: Frame.t()
   def link_rf_latest(%PlannedSourceRequest{} = request, rows, source_context) do
@@ -94,13 +93,13 @@ defmodule Cadence.Contribution.Dashboards.OperationalMetricFrames do
     }
   end
 
-  @spec history(PlannedSourceRequest.t(), [map()], atom(), map()) :: [Frame.t()]
-  def history(%PlannedSourceRequest{} = request, rows, capability, source_context) do
+  @spec history(PlannedSourceRequest.t(), [map()], atom(), atom(), map()) :: [Frame.t()]
+  def history(%PlannedSourceRequest{} = request, rows, capability, product_family, source_context) do
     rows
     |> Enum.group_by(&history_series_key/1)
     |> Enum.sort_by(fn {series_key, _rows} -> series_key end)
     |> Enum.map(fn {_series_key, series_rows} ->
-      history_frame(request, series_rows, capability, source_context)
+      history_frame(request, series_rows, capability, product_family, source_context)
     end)
     |> mark_partial_history_frames()
   end
@@ -146,7 +145,7 @@ defmodule Cadence.Contribution.Dashboards.OperationalMetricFrames do
     ]
   end
 
-  defp history_frame(request, rows, capability, source_context) do
+  defp history_frame(request, rows, capability, product_family, source_context) do
     [%{observable_id: observable_id} = first_row | _rest] = rows
     data_rows = Enum.reject(rows, &Map.get(&1, :empty_series?, false))
     resource_links = DataLinks.operational_resource_links(request, [first_row], source: :frame)
@@ -196,7 +195,7 @@ defmodule Cadence.Contribution.Dashboards.OperationalMetricFrames do
           logical_source: :operational_observables,
           sampling: :raw_series,
           supported_capability: capability,
-          product_family: ProductPolicy.metric_history_product_family(observable_id),
+          product_family: product_family,
           observable_ids: [observable_id],
           observable_id: observable_id,
           resource_id: first_row.resource_id,

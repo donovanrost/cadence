@@ -3,7 +3,7 @@ defmodule Cadence.Contribution.Dashboards.ScopeContext do
   Dashboard runtime operational scope context.
   """
 
-  import Cadence.Platform.Params, only: [maybe_put: 3]
+  import Cadence.Contribution.Maps, only: [maybe_put: 3]
 
   @type scope_selector :: %{
           optional(:kind) => atom() | binary(),
