@@ -10,5 +10,5 @@ config :cadence_platform,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
-    Cadence.Management.ProviderAudit.Contracts.OperationalEvents
+    Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents
   ]

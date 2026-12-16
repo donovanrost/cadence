@@ -19,7 +19,7 @@ defmodule Cadence.Reads.Ephemeris.FindingsTest do
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Reads.Ephemeris.Findings
 
-  alias Cadence.Management.Providers.ProviderRow, as: MissionProviderRow
+  alias Cadence.GroundNetwork.ProviderSetup.ProviderRow, as: MissionProviderRow
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.ProviderEphemerisAttention

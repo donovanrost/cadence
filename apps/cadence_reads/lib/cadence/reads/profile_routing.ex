@@ -16,8 +16,8 @@ defmodule Cadence.Reads.ProfileRouting do
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema
-  alias Cadence.Management.Comms
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.GroundStations
 
   @samples 3
 

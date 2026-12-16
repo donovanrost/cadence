@@ -1385,7 +1385,7 @@ Responses carry `cache-control: no-store`.
 ## Comms reads (G1, T1, T2)
 
 Stations (G1) also carry `suggested_code` (U25): a stem of the name, de-duplicated against the
-mission's set codes (`Cadence.Management.GroundStations.StationCode.suggest/2`). It's present only when `code` is
+mission's set codes (`Cadence.GroundNetwork.GroundStations.StationCode.suggest/2`). It's present only when `code` is
 `null`, and the server never stores it; show it as a suggestion the operator confirms.
 
 ### `GET /missions/:mission_id/data-sources` (D1)

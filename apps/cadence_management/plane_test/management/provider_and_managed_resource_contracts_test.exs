@@ -3,8 +3,8 @@ defmodule Cadence.Management.ProviderAndManagedResourceContractsTest do
 
   alias Cadence.DataConnections.ManagedResources.Contracts.ManagedResourceRequest
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Management.Providers.Contracts.ProviderConfiguration
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.ProviderConfiguration
 
   test "provider configuration hash ignores operational observations" do
     provider =

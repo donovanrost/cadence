@@ -5,11 +5,11 @@ defmodule Cadence.ContactScheduleFixtures do
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.Comms.RoutingRuleStore
-  alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.Providers
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.GroundNetwork.Comms.RoutingRuleStore
+  alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.ProviderSetup
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -89,7 +89,7 @@ defmodule Cadence.ContactScheduleFixtures do
       })
 
     {:ok, provider} =
-      Providers.persist_provider(organization_id, provider)
+      ProviderSetup.persist_provider(organization_id, provider)
 
     provider
   end

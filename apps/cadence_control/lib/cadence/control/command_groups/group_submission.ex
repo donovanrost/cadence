@@ -22,9 +22,9 @@ defmodule Cadence.Control.CommandGroups.GroupSubmission do
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.WithdrawnAtGo
+  alias Cadence.GroundNetwork.Comms
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.Commanding.Contracts.ApprovedCommand
-  alias Cadence.Management.Comms
   alias Cadence.Platform.ScopedReadUpdates
 
   @spec submit(Scope.t(), binary(), map(), keyword()) ::

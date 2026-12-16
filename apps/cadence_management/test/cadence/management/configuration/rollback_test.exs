@@ -9,7 +9,7 @@ defmodule Cadence.Fleet.ChangeSets.RollbackTest do
   alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.Configuration.Rollback
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.GroundStations.GroundStationStore
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission()

@@ -25,7 +25,7 @@ defmodule Cadence.Reads.ProviderEphemerisAttention do
 
   alias Cadence.Attention.Issues
   alias Cadence.Attention.Issues.Contracts.Query
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.Ephemeris.Findings
 
@@ -56,7 +56,7 @@ defmodule Cadence.Reads.ProviderEphemerisAttention do
       ReadMemo.fetch({__MODULE__, :providers, org, mission}, fn ->
         {:ok,
          org
-         |> Providers.list_providers(mission)
+         |> ProviderSetup.list_providers(mission)
          |> Map.new(&{&1.provider_id, %{id: &1.provider_id, name: &1.display_name}})}
       end)
 

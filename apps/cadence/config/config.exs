@@ -100,7 +100,7 @@ config :cadence_platform,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,
     Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
-    Cadence.Management.ProviderAudit.Contracts.OperationalEvents,
+    Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ]
@@ -174,7 +174,7 @@ config :cadence_reads,
 # own default.
 config :cadence_fleet,
   activation_participants: [
-    Cadence.Management.Comms.ActivationParticipant,
+    Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant,
     Cadence.Control.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,

@@ -2,7 +2,7 @@ defmodule Cadence.Control.ProviderCursorsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.ProviderCursors
-  alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.{ProviderAccounts, ProviderCredentials}
 
   setup do
     suffix = System.unique_integer([:positive])

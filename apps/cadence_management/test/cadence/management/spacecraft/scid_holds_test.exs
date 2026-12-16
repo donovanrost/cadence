@@ -8,14 +8,14 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ScidHoldsTest do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity
 
-  alias Cadence.Management.{
+  alias Cadence.GroundNetwork.{
     ProviderAccountGrants,
     ProviderAccounts,
     ProviderCredentials,
-    Providers
+    ProviderSetup
   }
 
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.ConfigKinds.ScidHolds
@@ -307,7 +307,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ScidHoldsTest do
     {:ok, _account, version} = ProviderAccounts.fetch_for_system(org, account_id)
 
     {:ok, _provider} =
-      Providers.persist_provider(
+      ProviderSetup.persist_provider(
         org,
         MissionProvider.new(%{
           provider_id: unique("provider"),

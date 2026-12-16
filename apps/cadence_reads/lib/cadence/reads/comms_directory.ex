@@ -8,19 +8,19 @@ defmodule Cadence.Reads.CommsDirectory do
   and a transport's `station` are `nil` (unknown) rather than invented.
   """
 
-  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
 
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.ProviderSetup
 
   alias Cadence.Fleet.ChangeSets
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
+  alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts}
 
-  alias Cadence.Management.Comms
+  alias Cadence.GroundNetwork.Comms
   alias Cadence.Reads.Comms.ProviderHealth
   alias Cadence.Reads.Ephemeris.Pairs
 
@@ -86,7 +86,7 @@ defmodule Cadence.Reads.CommsDirectory do
     ephemeris = Pairs.buckets(organization_id, mission_id)
 
     organization_id
-    |> Providers.list_providers(mission_id)
+    |> ProviderSetup.list_providers(mission_id)
     |> Enum.map(&provider_row(scope, &1, station_counts, grants, ephemeris))
   end
 

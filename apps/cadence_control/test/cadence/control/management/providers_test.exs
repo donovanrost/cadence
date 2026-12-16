@@ -1,12 +1,12 @@
-defmodule Cadence.Management.ProvidersTest do
+defmodule Cadence.GroundNetwork.ProviderSetupTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.GroundStationStore
-  alias Cadence.Management.Providers
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.ProviderSetup
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do
@@ -24,7 +24,7 @@ defmodule Cadence.Management.ProvidersTest do
       provider = provider_fixture(mission.mission_id)
 
       assert {:ok, persisted} =
-               Providers.persist_provider(
+               ProviderSetup.persist_provider(
                  organization.organization_id,
                  provider
                )
@@ -35,7 +35,7 @@ defmodule Cadence.Management.ProvidersTest do
       refute inspect(persisted) =~ "super-secret-token"
 
       assert [listed] =
-               Providers.list_providers(
+               ProviderSetup.list_providers(
                  organization.organization_id,
                  mission.mission_id
                )
@@ -43,14 +43,14 @@ defmodule Cadence.Management.ProvidersTest do
       assert listed.provider_id == provider.provider_id
 
       assert {:error, :mission_provider_not_found} =
-               Providers.fetch_provider(
+               ProviderSetup.fetch_provider(
                  "another-org",
                  mission.mission_id,
                  provider.provider_id
                )
 
       assert {:ok, version_two} =
-               Providers.version_provider(
+               ProviderSetup.version_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -66,7 +66,7 @@ defmodule Cadence.Management.ProvidersTest do
       assert version_two.inventory_sync_document == %{}
 
       assert {:ok, version_one} =
-               Providers.fetch_provider_version(
+               ProviderSetup.fetch_provider_version(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -76,13 +76,13 @@ defmodule Cadence.Management.ProvidersTest do
       assert version_one.display_name == "Ground Network Simulator"
 
       assert [^version_two] =
-               Providers.list_providers(
+               ProviderSetup.list_providers(
                  organization.organization_id,
                  mission.mission_id
                )
 
       assert {:ok, archived} =
-               Providers.archive_provider(
+               ProviderSetup.archive_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
@@ -91,13 +91,13 @@ defmodule Cadence.Management.ProvidersTest do
       assert archived.version == 3
       assert archived.lifecycle_state == :archived
 
-      assert Providers.list_providers(
+      assert ProviderSetup.list_providers(
                organization.organization_id,
                mission.mission_id
              ) == []
 
       assert {:error, :mission_provider_not_found} =
-               Providers.fetch_provider(
+               ProviderSetup.fetch_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
@@ -111,7 +111,7 @@ defmodule Cadence.Management.ProvidersTest do
       invalid_url = provider_fixture(mission.mission_id, base_url: "tcp://127.0.0.1:4101")
 
       assert {:error, :invalid_provider_base_url} =
-               Providers.persist_provider(
+               ProviderSetup.persist_provider(
                  organization.organization_id,
                  invalid_url
                )
@@ -119,13 +119,13 @@ defmodule Cadence.Management.ProvidersTest do
       provider = provider_fixture(mission.mission_id)
 
       assert {:ok, persisted} =
-               Providers.persist_provider(
+               ProviderSetup.persist_provider(
                  organization.organization_id,
                  provider
                )
 
       assert {:error, {:invalid_mission_provider, message}} =
-               Providers.version_provider(
+               ProviderSetup.version_provider(
                  organization.organization_id,
                  mission.mission_id,
                  persisted.provider_id,
@@ -239,7 +239,7 @@ defmodule Cadence.Management.ProvidersTest do
              ) == []
 
       assert [_single_version] =
-               Providers.list_provider_versions(
+               ProviderSetup.list_provider_versions(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
@@ -279,7 +279,7 @@ defmodule Cadence.Management.ProvidersTest do
                )
 
       assert {:ok, failed} =
-               Providers.fetch_provider(
+               ProviderSetup.fetch_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
@@ -315,7 +315,7 @@ defmodule Cadence.Management.ProvidersTest do
     provider = provider_fixture(mission_id)
 
     {:ok, persisted} =
-      Providers.persist_provider(organization_id, provider)
+      ProviderSetup.persist_provider(organization_id, provider)
 
     persisted
   end

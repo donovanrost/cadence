@@ -20,9 +20,9 @@ defmodule Cadence.Control.Settlement.PassResults do
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Control.Schedule
   alias Cadence.Control.Settlement.PassResults.{Outcome, Row}
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Management.PassReviewSettings
-  alias Cadence.Management.Providers
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -119,13 +119,13 @@ defmodule Cadence.Control.Settlement.PassResults do
   defp provider_result(reservation, opts) do
     with ref when is_binary(ref) <- reservation.provider_contact_ref,
          :ok <-
-           Providers.check_not_archived(
+           ProviderSetup.check_not_archived(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id
            ),
          {:ok, provider} <-
-           Providers.fetch_provider_version(
+           ProviderSetup.fetch_provider_version(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id,

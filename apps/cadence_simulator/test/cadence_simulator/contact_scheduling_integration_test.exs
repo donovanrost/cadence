@@ -9,8 +9,8 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.GroundNetwork.Comms.TransportStore
   alias Cadence.Management.ApprovedPlans
-  alias Cadence.Management.Comms.TransportStore
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Repo
@@ -42,7 +42,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Control.Providers.ProviderContact
-  alias Cadence.Management.{ProviderAudit, ProviderCredentials}
+  alias Cadence.GroundNetwork.{ProviderAudit, ProviderCredentials}
 
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Opportunity

@@ -8,7 +8,7 @@ defmodule Cadence.Integration.Configuration.ProfileRoutingTest do
   alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.Configuration.Rollback
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
-  alias Cadence.Management.Comms.RoutingRuleStore
+  alias Cadence.GroundNetwork.Comms.RoutingRuleStore
   alias Cadence.Reads.ProfileRouting
 
   setup do

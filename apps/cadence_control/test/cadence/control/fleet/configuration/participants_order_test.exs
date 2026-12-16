@@ -8,7 +8,7 @@ defmodule Cadence.Fleet.Configuration.ParticipantsOrderTest do
 
   alias Cadence.Fleet.ChangeSets.Kinds
   alias Cadence.Fleet.Spacecraft.ConfigKinds, as: Spacecraft
-  alias Cadence.Management.Comms.ConfigKinds, as: Comms
+  alias Cadence.GroundNetwork.Comms.ConfigKinds, as: Comms
 
   test "finalize runs the source endpoints kind, then the derived routes" do
     assert for(kind <- Kinds.all(), function_exported?(kind, :finalize, 3), do: kind) == [

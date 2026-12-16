@@ -13,8 +13,8 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
-  alias Cadence.Management.Comms.Contracts.RoutingRule
-  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
+  alias Cadence.GroundNetwork.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
   alias Cadence.MissionRuntime.MissionGenerations
   alias Cadence.Platform.Missions

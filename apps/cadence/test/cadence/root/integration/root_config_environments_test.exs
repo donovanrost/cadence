@@ -50,7 +50,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      Cadence.Reads.ProviderDeliveryGenerations},
     {{:cadence_fleet, :activation_participants},
      [
-       Cadence.Management.Comms.ActivationParticipant,
+       Cadence.GroundNetwork.Comms.ActivationParticipant,
        Cadence.Fleet.ChangeSets.FleetParticipant,
        Cadence.Control.Execution.ActivationParticipant,
        Cadence.Control.Commanding.ActivationParticipant,
@@ -58,7 +58,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      ]},
     {{:cadence_fleet, :approval_tightening}, Cadence.Management.PlanningPolicies.GrantSuspension},
     {{:cadence_fleet, :spacecraft_archive_listeners},
-     [Cadence.Management.PassPredictionJobs.SpacecraftArchiveListener]},
+     [Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener]},
     {{:cadence_fleet, :application_definitions}, [Cadence.Management.TelemetryDecom]},
     {{:cadence_fleet, :application_input_sources}, [Cadence.Management.PacketBindingInputs]},
     {{:cadence_reads, :pass_contributions},

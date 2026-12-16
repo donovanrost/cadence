@@ -9,7 +9,7 @@ defmodule Cadence.Reads.OrganizationAudit.ProviderAccountEvents do
 
   @behaviour Cadence.Contribution.Audit.Source
 
-  alias Cadence.Management.{ProviderAccounts, ProviderAudit}
+  alias Cadence.GroundNetwork.{ProviderAccounts, ProviderAudit}
 
   @actions ~w(
     provider_account.created provider_account.versioned provider_account.renamed

@@ -18,9 +18,9 @@ defmodule Cadence.Reads.SpacecraftDetail do
   alias Cadence.Fleet.SpacecraftMetadata
   alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.Comms
-  alias Cadence.Management.Comms.Contracts.RoutingRule
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
+  alias Cadence.GroundNetwork.GroundStations
   alias Cadence.Reads.TelemetryReceipts
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_not_found}

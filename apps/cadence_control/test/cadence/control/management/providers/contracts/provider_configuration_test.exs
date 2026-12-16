@@ -1,9 +1,9 @@
-defmodule Cadence.Management.Providers.Contracts.ProviderConfigurationTest do
+defmodule Cadence.GroundNetwork.ProviderSetup.Contracts.ProviderConfigurationTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Management.Providers
-  alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Management.Providers.Contracts.ProviderConfiguration
+  alias Cadence.GroundNetwork.ProviderSetup
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.ProviderConfiguration
 
   setup do
     persist_mission_scope("org-management-provider", "mission-management-provider")
@@ -25,13 +25,13 @@ defmodule Cadence.Management.Providers.Contracts.ProviderConfigurationTest do
       })
 
     assert {:ok, persisted} =
-             Providers.persist_provider(
+             ProviderSetup.persist_provider(
                organization.organization_id,
                provider
              )
 
     assert {:ok, %ProviderConfiguration{} = configuration} =
-             Providers.operational_configuration(
+             ProviderSetup.operational_configuration(
                organization.organization_id,
                mission.mission_id,
                persisted.provider_id

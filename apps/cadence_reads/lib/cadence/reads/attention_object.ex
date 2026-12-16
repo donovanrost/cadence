@@ -11,9 +11,9 @@ defmodule Cadence.Reads.AttentionObject do
 
   alias Cadence.Attention.Issues
   alias Cadence.Attention.Issues.Contracts.Resolution
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AttentionObject.SourceKeys
   alias Cadence.Reads.ContactStartAttention.StartFields
@@ -56,7 +56,7 @@ defmodule Cadence.Reads.AttentionObject do
            station: &StationRefs.resolve(&1, stations),
            providers:
              org
-             |> Providers.list_providers(mission_id)
+             |> ProviderSetup.list_providers(mission_id)
              |> Map.new(&{&1.provider_id, %{id: &1.provider_id, name: &1.display_name}})
          }}
       end)

@@ -1,8 +1,8 @@
-defmodule Cadence.Management.ProviderCredentialsTest do
+defmodule Cadence.GroundNetwork.ProviderCredentialsTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.Providers.CredentialResolver
-  alias Cadence.Management.{ProviderAudit, ProviderCredentials}
+  alias Cadence.GroundNetwork.{ProviderAudit, ProviderCredentials}
 
   @organization_id "org-provider-credentials"
   @account_id "provider-account-one"

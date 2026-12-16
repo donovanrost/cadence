@@ -17,9 +17,9 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.Contacts
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.LinkProfiles
   alias Cadence.MissionModelApproval
   alias Cadence.Models.MissionModels
   alias Cadence.Models.MissionModels.Compositions
@@ -300,7 +300,7 @@ defmodule Cadence.CommandGroupFixtures do
       )
 
     {:ok, profile} =
-      Contacts.fetch_provider_profile(
+      LinkProfiles.fetch_provider_profile(
         org,
         mission,
         transport.materialized_provider_profile_id
@@ -354,7 +354,7 @@ defmodule Cadence.CommandGroupFixtures do
       %{
         title: "Load shed",
         # The operator's explicit endpoint (an audited override); route-based resolution is
-        # covered by Cadence.Management.Comms.UplinkResolutionTest.
+        # covered by Cadence.GroundNetwork.Comms.UplinkResolutionTest.
         targets:
           Enum.map(
             spacecraft_ids,

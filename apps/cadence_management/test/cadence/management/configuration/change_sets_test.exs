@@ -8,8 +8,8 @@ defmodule Cadence.Fleet.ChangeSets.ChangeSetsTest do
   alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger, Submission}
   alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.ConfigurationAccess
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore}
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.{GroundStationRow, GroundStationStore}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity

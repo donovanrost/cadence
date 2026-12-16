@@ -12,9 +12,9 @@ defmodule Cadence.Fleet.ChangeSets.ConfigKindsTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.{Bulk, Overrides}
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
-  alias Cadence.Management.Comms.ConfigKinds.Transport, as: TransportConfigKind
-  alias Cadence.Management.Comms.{ListenClaims, TransportStore}
-  alias Cadence.Management.Comms.Transports
+  alias Cadence.GroundNetwork.Comms.ConfigKinds.Transport, as: TransportConfigKind
+  alias Cadence.GroundNetwork.Comms.{ListenClaims, TransportStore}
+  alias Cadence.GroundNetwork.Comms.Transports
 
   setup do
     on_exit(with_approval_required(false))

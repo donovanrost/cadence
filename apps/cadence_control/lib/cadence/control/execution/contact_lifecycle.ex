@@ -19,7 +19,7 @@ defmodule Cadence.Control.Execution.ContactLifecycle do
   alias Cadence.Control.Settlement.ContactSettlement
   alias Cadence.Control.Settlement.ContactSettler
   alias Cadence.Control.Settlement.JournalReclaim
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Platform.Repo
 
   # Who starts a scheduled pass on time (api U46 "started_by").
@@ -576,7 +576,7 @@ defmodule Cadence.Control.Execution.ContactLifecycle do
          start
        )
        when is_binary(provider_id) and is_binary(id),
-       do: Providers.with_runtime_start(org, mission, provider_id, start)
+       do: ProviderSetup.with_runtime_start(org, mission, provider_id, start)
 
   defp with_runtime_start(_contact, start), do: start.()
 
@@ -590,9 +590,9 @@ defmodule Cadence.Control.Execution.ContactLifecycle do
        )
        when is_binary(provider_id) and is_binary(id) do
     Repo.transact(fn ->
-      :ok = Providers.lock_archive(org, mission, provider_id, :shared)
+      :ok = ProviderSetup.lock_archive(org, mission, provider_id, :shared)
 
-      with :ok <- Providers.check_not_archived(org, mission, provider_id) do
+      with :ok <- ProviderSetup.check_not_archived(org, mission, provider_id) do
         start.()
       end
     end)

@@ -9,13 +9,13 @@ defmodule Cadence.Reads.ProviderDeliveryGenerations do
 
   The statement joins the tables of four management features, so it lives in Reads (which may
   read any table) and keeps the cost of a check to one round trip. Management reaches it through
-  the documented port `Cadence.Management.ProviderDeliveryCredentials.Contracts.Generations`
+  the documented port `Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.Generations`
   (config `:provider_delivery_generations`).
   """
 
-  @behaviour Cadence.Management.ProviderDeliveryCredentials.Contracts.Generations
+  @behaviour Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.Generations
 
-  alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.CredentialGeneration
   alias Cadence.Platform.Repo
 
   @timeout 5_000

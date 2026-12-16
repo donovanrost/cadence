@@ -13,8 +13,8 @@ defmodule Cadence.Control.DeliveryListeners do
   """
 
   alias Cadence.Control.DeliveryListeners.{Eligibility, Reconciler}
-  alias Cadence.Management.Comms
-  alias Cadence.Management.ProviderDeliveryCredentials
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials
   alias Cadence.MissionRuntime.ProviderAdapters
   alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{ListenerAuthorization, ListenerBinding}
 

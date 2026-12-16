@@ -7,7 +7,7 @@ defmodule Cadence.Reads.SpacecraftRouteDocument do
   Callers authorize first.
   """
 
-  alias Cadence.Management.Comms
+  alias Cadence.GroundNetwork.Comms
 
   @spec load(binary(), binary(), binary(), binary()) ::
           {:ok, %{id: binary(), document: map()}} | {:error, :spacecraft_route_not_found}

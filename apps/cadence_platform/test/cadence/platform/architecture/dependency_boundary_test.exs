@@ -166,8 +166,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
     modules = %{
       "lib/c.ex" => "Cadence.Control.Ephemeris",
-      "lib/m.ex" => "Cadence.Management.Providers",
-      "lib/row.ex" => "Cadence.Management.Providers.ProviderRow"
+      "lib/m.ex" => "Cadence.GroundNetwork.ProviderSetup",
+      "lib/row.ex" => "Cadence.GroundNetwork.ProviderSetup.ProviderRow"
     }
 
     files = %{
@@ -180,8 +180,10 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
       analyze(graph, modules,
         read_source: sources(files),
         table_owners:
-          {%{"mission_providers" => {"Cadence.Management.Providers.ProviderRow", "management"}},
-           []}
+          {%{
+             "mission_providers" =>
+               {"Cadence.GroundNetwork.ProviderSetup.ProviderRow", "management"}
+           }, []}
       )
 
     assert [%{kind: :sql_table, source_module: "Cadence.Control.Ephemeris"}] = result.findings

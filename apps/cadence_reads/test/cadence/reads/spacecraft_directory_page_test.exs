@@ -11,8 +11,8 @@ defmodule Cadence.Reads.SpacecraftDirectoryPageTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
-  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.GroundNetwork.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Platform.Repo
   alias Cadence.Reads.SpacecraftDirectory
 

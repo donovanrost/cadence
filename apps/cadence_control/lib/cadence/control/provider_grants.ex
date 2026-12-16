@@ -12,8 +12,8 @@ defmodule Cadence.Control.ProviderGrants do
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ProviderGrants.Operations
-  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
-  alias Cadence.Management.ProviderAccountGrants.Contracts.ProviderAccountGrant
+  alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.ProviderAccountGrants.Contracts.ProviderAccountGrant
 
   @widens %{
     "allowed_services" => "Pick only services the account allows.",

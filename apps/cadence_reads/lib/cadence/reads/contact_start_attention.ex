@@ -36,7 +36,7 @@ defmodule Cadence.Reads.ContactStartAttention do
     ScheduledContact
   }
 
-  alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactStartAttention.{Passes, Unrealized}
 

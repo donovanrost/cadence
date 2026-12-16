@@ -15,11 +15,11 @@ defmodule Cadence.Management.SkippedPasses do
   """
 
   alias Cadence.Fleet.Directory
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   @max_items 5_000
 

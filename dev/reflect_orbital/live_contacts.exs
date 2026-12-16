@@ -4,7 +4,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.MissionRuntime
   alias Cadence.MissionRuntime.SemanticRuntime.Terms

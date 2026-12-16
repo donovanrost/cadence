@@ -30,7 +30,7 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
   alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Settlement
-  alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
   alias Cadence.Platform.Repo
   alias Cadence.Reads.AttentionIssue
 

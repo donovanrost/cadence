@@ -6,9 +6,9 @@ defmodule Cadence.Reads.SourceTelemetry.Scope do
   """
 
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Management.Comms
-  alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
 
   @spec verify(binary(), binary(), binary(), binary()) :: :ok | {:error, :source_not_found}
   def verify(organization_id, mission_id, kind, source_id) do

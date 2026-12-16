@@ -5,10 +5,10 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomationTest do
 
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Comms.TransportStore
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.Comms.TransportStore
+  alias Cadence.GroundNetwork.ProviderSetup
 
-  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth
@@ -24,8 +24,8 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomationTest do
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Fleet.Spacecraft
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.Management.ContactPlanning.Store.ContactPlanApprovalRow
-  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
 
@@ -49,7 +49,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomationTest do
              )
 
     assert {:ok, _provider} =
-             Providers.persist_provider(
+             ProviderSetup.persist_provider(
                @organization_id,
                MissionProvider.new(%{
                  provider_id: "provider-fleet-automation",

@@ -13,8 +13,8 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.Fleet.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.SpacecraftTypes
-  alias Cadence.Management.Comms
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.GroundStations
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ExtensionPorts

@@ -3,8 +3,8 @@ defmodule CadenceWeb.Console.PredictedPassAPITest do
   use CadenceWeb.ConnCase, async: true
 
   alias Cadence.Control.{ElementSets, PassPrediction}
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.GroundStationStore
   alias Cadence.Platform.Organizations
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 

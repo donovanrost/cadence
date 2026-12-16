@@ -10,9 +10,9 @@ defmodule Cadence.Control.PassPrediction do
   | `"kind"` | Payload | Enqueued by |
   | --- | --- | --- |
   | `"spacecraft"` | `"spacecraft_ids"` | `ElementSets.submit/4`, when a stored set becomes a spacecraft's current one; `SpacecraftStore.archive_spacecraft/4` |
-  | `"station"` | `"ground_station_ids"` | `Cadence.Management.GroundStations.StationGeometry`, when a station's location, mask or lifecycle changes |
+  | `"station"` | `"ground_station_ids"` | `Cadence.GroundNetwork.GroundStations.StationGeometry`, when a station's location, mask or lifecycle changes |
 
-  Other contexts stage these through `Cadence.Management.PassPredictionJobs`.
+  Other contexts stage these through `Cadence.GroundNetwork.PassPredictionJobs`.
   | `"full"` | | `enqueue_full/2` (seeds, admins) |
   | `"extend"`, `"prune"` | | `daily/1` (the maintenance process) |
 
@@ -21,7 +21,7 @@ defmodule Cadence.Control.PassPrediction do
   """
 
   alias Cadence.Control.PassPrediction.{Match, Read, Recompute, Settings, Store}
-  alias Cadence.Management.PassPredictionJobs
+  alias Cadence.GroundNetwork.PassPredictionJobs
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Repo

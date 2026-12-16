@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures do
 
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
 
   alias Cadence.Contribution.Dashboards.{Field, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.ResolvedSourceBinding

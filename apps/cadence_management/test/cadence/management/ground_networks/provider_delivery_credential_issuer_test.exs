@@ -2,7 +2,7 @@ defmodule Cadence.Management.GroundNetworks.ProviderDeliveryCredentialIssuerTest
   use ExUnit.Case, async: true
 
   alias Cadence.DeliveryCredentialFixtures, as: Fixtures
-  alias Cadence.Management.ProviderDeliveryCredentials.Issuer
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Issuer
 
   test "issues a bounded client-only certificate from the CSR public key and the server identity" do
     issuer_id = :crypto.strong_rand_bytes(20)

@@ -10,12 +10,12 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.DeliveryCredentialFixtures
-  alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.Comms.TransportStore
-  alias Cadence.Management.Contacts
-  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
-  alias Cadence.Management.ProviderAudit
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.Comms.TransportStore
+  alias Cadence.GroundNetwork.LinkProfiles
+  alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.ProviderAudit
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity
@@ -715,7 +715,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     {:ok, transport} = TransportStore.fetch_transport(org, mission, transport_id)
 
     {:ok, profile} =
-      Contacts.fetch_provider_profile(
+      LinkProfiles.fetch_provider_profile(
         org,
         mission,
         transport.materialized_provider_profile_id

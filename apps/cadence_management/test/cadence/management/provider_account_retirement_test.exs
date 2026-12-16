@@ -5,14 +5,14 @@ defmodule Cadence.Management.ProviderAccountRetirementTest do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.{
+  alias Cadence.GroundNetwork.{
     ProviderAccountGrants,
     ProviderAccounts,
     ProviderCredentials,
-    Providers
+    ProviderSetup
   }
 
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   @org "org-provider-retire"
   @mission "mission-provider-retire"
@@ -65,7 +65,7 @@ defmodule Cadence.Management.ProviderAccountRetirementTest do
       )
 
     {:ok, provider} =
-      Providers.persist_provider(
+      ProviderSetup.persist_provider(
         @org,
         MissionProvider.new(%{
           provider_id: "mission-provider-retire",
@@ -86,7 +86,7 @@ defmodule Cadence.Management.ProviderAccountRetirementTest do
     assert {:error, {:in_use, [%{mission_id: @mission, provider_id: "mission-provider-retire"}]}} =
              ProviderAccounts.retire(ctx.scope, @account, "Contract ended")
 
-    {:ok, _} = Providers.archive_provider(@org, @mission, provider.provider_id)
+    {:ok, _} = ProviderSetup.archive_provider(@org, @mission, provider.provider_id)
 
     assert {:ok,
             %{

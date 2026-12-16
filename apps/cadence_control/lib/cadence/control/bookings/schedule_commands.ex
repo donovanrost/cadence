@@ -14,7 +14,7 @@ defmodule Cadence.Control.Bookings.ScheduleCommands do
 
   alias Cadence.Control.Providers.Scheduling
 
-  alias Cadence.Management.Comms
+  alias Cadence.GroundNetwork.Comms
   alias Cadence.Platform.JSONBoundary
   alias Cadence.Platform.Missions
 

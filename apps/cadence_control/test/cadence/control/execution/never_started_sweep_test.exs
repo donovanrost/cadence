@@ -13,7 +13,7 @@ defmodule Cadence.Control.Execution.NeverStartedSweepTest do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
 
-  alias Cadence.Management.Contacts.Contracts.Path
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.Path
 
   @org "org-never-started"
   @mission "mission-never-started"

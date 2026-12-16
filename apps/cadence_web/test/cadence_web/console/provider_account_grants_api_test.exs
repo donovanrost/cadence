@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.ProviderAccountGrantsAPITest do
 
   @moduletag :capture_log
 
-  alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.{ProviderAccounts, ProviderCredentials}
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

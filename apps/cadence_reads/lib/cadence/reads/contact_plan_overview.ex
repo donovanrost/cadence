@@ -12,9 +12,9 @@ defmodule Cadence.Reads.ContactPlanOverview do
   import Ecto.Query
 
   alias Cadence.Control.ContactPlanning
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Management.ContactPlanning, as: PlanRecords
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,
@@ -23,8 +23,8 @@ defmodule Cadence.Reads.ContactPlanOverview do
   }
 
   alias Cadence.Control.ContactPlanning.Store.FleetPlanningRunRow
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Management.{PlanSupersession, StationConflicts}
-  alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Repo
@@ -152,7 +152,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
         do: %{},
         else:
           organization_id
-          |> Providers.list_providers(mission_id)
+          |> ProviderSetup.list_providers(mission_id)
           |> Map.new(&{&1.provider_id, &1.display_name})
 
     PlanMeasures.provider_freeze(unsent, names)

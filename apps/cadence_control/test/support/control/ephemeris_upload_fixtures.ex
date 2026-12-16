@@ -15,9 +15,9 @@ defmodule Cadence.EphemerisUploadFixtures do
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Comms.Contracts.RoutingRule
-  alias Cadence.Management.Comms.RoutingRuleStore
-  alias Cadence.Management.Providers.ProviderRow, as: MissionProviderRow
+  alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
+  alias Cadence.GroundNetwork.Comms.RoutingRuleStore
+  alias Cadence.GroundNetwork.ProviderSetup.ProviderRow, as: MissionProviderRow
   alias Cadence.Platform.Repo
   alias Cadence.SourceEndpointFixtures
 

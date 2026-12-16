@@ -10,7 +10,7 @@ defmodule Cadence.Control.UplinkQualification.Booking do
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.ProviderSetup
 
   @type t :: %{
           organization_id: binary(),
@@ -47,7 +47,7 @@ defmodule Cadence.Control.UplinkQualification.Booking do
            ),
          ref when is_binary(ref) <- reservation.provider_contact_ref,
          {:ok, provider} <-
-           Providers.fetch_provider_version(
+           ProviderSetup.fetch_provider_version(
              realized.organization_id,
              mission_id,
              reservation.provider_id,

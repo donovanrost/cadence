@@ -9,13 +9,13 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Schedule
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Contacts
+  alias Cadence.GroundNetwork.LinkProfiles
 
   alias Cadence.Control.Schedule.ContactRuntimeConfig
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Reads.Contacts.ListenerOverlap
 
-  alias Cadence.Management.Contacts.Contracts.{
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{
     LinkAssignment,
     Path,
     PathTemplate,
@@ -24,7 +24,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
     TransportProfile
   }
 
-  alias Cadence.Management.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
+  alias Cadence.GroundNetwork.LinkProfiles.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
 
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
@@ -60,7 +60,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
       )
 
     {:ok, profile} =
-      Contacts.persist_provider_profile(
+      LinkProfiles.persist_provider_profile(
         org,
         ProviderProfile.new(%{
           provider_profile_id: "listen-" <> suffix,
@@ -77,7 +77,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
       )
 
     {:ok, template} =
-      Contacts.persist_path_template(
+      LinkProfiles.persist_path_template(
         org,
         PathTemplate.new(%{
           path_template_id: "tpl-" <> suffix,
@@ -241,7 +241,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
     persist_mission_scope(other_org, other_mission)
 
     assert {:error, {:listen_endpoint_claimed, %{port: @port}}} =
-             Contacts.persist_provider_profile(
+             LinkProfiles.persist_provider_profile(
                other_org,
                ProviderProfile.new(%{
                  provider_profile_id: "intruder",

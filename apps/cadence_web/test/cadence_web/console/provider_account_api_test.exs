@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.ProviderAccountAPITest do
   @moduledoc "PA1 provider accounts (read and test)."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.{ProviderAccounts, ProviderCredentials}
   alias Cadence.Platform.Secrets.{EnvBackend, ResolverConfiguration}
   alias CadenceWeb.TestFixtures
 

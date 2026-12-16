@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.StationWindowActors do
   @moduledoc """
   Names who reported a station availability window (#468, #146 rule C1), for the console's
-  reads over `Cadence.Management.GroundStations.StationAvailability`. A stored operator actor (`reported_by`,
+  reads over `Cadence.GroundNetwork.GroundStations.StationAvailability`. A stored operator actor (`reported_by`,
   `created_by`) is named at read time through `Cadence.Platform.Accounts.Contracts.ActorRef`: an active member of the
   organization by their display name (or `nil`), anyone else with id and name `nil`. Its stored
   name, and any email an older window still holds, is never shown. A provider's or the

@@ -19,7 +19,7 @@ defmodule Cadence.Control.Bookings.SingleBookings do
   alias Cadence.Control.Bookings.{ProviderReservations, ScheduleCommands, ScheduleOperations}
   alias Cadence.Control.Bookings.SingleBookings.{Routes, Search}
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
@@ -97,7 +97,7 @@ defmodule Cadence.Control.Bookings.SingleBookings do
 
     with {:ok, row} <- reservation(org, mission, reservation_id),
          :ok <- cancel_allowed(scope, mission, row),
-         :ok <- Providers.check_not_archived(org, mission, row.provider_id),
+         :ok <- ProviderSetup.check_not_archived(org, mission, row.provider_id),
          :ok <- same_revision(row, provider_revision),
          :ok <- cancellable(row),
          id = operation_id(["cancel", scope.user.user_id, reservation_id, provider_revision]),

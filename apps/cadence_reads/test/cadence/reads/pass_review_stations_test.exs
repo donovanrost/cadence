@@ -4,8 +4,8 @@ defmodule Cadence.Reads.PassReviewStationsTest do
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.Control.Settlement.PassResults.Row
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.GroundStationStore
   alias Cadence.Reads.PassReview
 
   setup do

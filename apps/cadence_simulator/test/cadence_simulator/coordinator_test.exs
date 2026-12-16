@@ -12,7 +12,7 @@ defmodule CadenceSimulator.CoordinatorTest do
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceSimulator.Coordinator

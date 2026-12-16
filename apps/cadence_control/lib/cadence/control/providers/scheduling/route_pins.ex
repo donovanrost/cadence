@@ -11,10 +11,10 @@ defmodule Cadence.Control.Providers.Scheduling.RoutePins do
   rule as `Cadence.Control.Ephemeris`' bound pairs.
   """
 
-  alias Cadence.Management.Comms
-  alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Management.{ProviderAccountGrants, Providers}
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
+  alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderSetup}
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   @doc "Loads the pins for `rules` (one batch per store, one archived-provider query)."
   @spec load(binary(), binary(), [struct()]) :: map()
@@ -44,8 +44,8 @@ defmodule Cadence.Control.Providers.Scheduling.RoutePins do
 
     managed = transports |> Map.values() |> Enum.filter(&(&1.origin == :provider_managed))
     keys = Enum.map(managed, &{&1.mission_provider_id, &1.mission_provider_version})
-    providers = Providers.fetch_provider_versions(organization_id, mission_id, keys)
-    archived = Providers.archived_since(organization_id, mission_id, keys)
+    providers = ProviderSetup.fetch_provider_versions(organization_id, mission_id, keys)
+    archived = ProviderSetup.archived_since(organization_id, mission_id, keys)
 
     profiles =
       ManagementContacts.fetch_provider_profiles(

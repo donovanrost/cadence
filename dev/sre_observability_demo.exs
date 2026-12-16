@@ -29,8 +29,8 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Fleet.MissionControl, as: ControlMissions
   alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.Fleet.Spacecraft
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Ingress.Profiler

@@ -11,7 +11,7 @@ defmodule Cadence.Integration.Configuration.StationCodeTest do
 
   alias Cadence.Fleet.ConfigKindSchema
   alias Cadence.Fleet.Configuration
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.GroundStations.GroundStationStore
 
   setup do
     on_exit(with_approval_required(false))

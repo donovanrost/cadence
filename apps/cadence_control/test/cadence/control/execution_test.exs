@@ -7,7 +7,7 @@ defmodule Cadence.Control.ExecutionTest do
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
 
-  alias Cadence.Management.Contacts.Contracts.{
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{
     Path,
     PathTemplate,
     ProviderProfile,
@@ -15,7 +15,7 @@ defmodule Cadence.Control.ExecutionTest do
     TransportProfile
   }
 
-  alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
 
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.OperationalEvents

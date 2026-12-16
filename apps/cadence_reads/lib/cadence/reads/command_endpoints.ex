@@ -6,7 +6,7 @@ defmodule Cadence.Reads.CommandEndpoints do
   """
 
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Management.Comms
+  alias Cadence.GroundNetwork.Comms
 
   @spec for_spacecraft(binary(), binary(), [binary()]) :: [map()]
   def for_spacecraft(organization_id, mission_id, spacecraft_ids) do

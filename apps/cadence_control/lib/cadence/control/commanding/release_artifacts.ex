@@ -12,7 +12,7 @@ defmodule Cadence.Control.Commanding.ReleaseArtifacts do
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
 
   @type release_context :: %{
           organization_id: binary(),

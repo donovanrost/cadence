@@ -45,7 +45,7 @@ defmodule Cadence.Control.Commanding.Release do
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.ModelPromotion
-  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.JsonDocument
 

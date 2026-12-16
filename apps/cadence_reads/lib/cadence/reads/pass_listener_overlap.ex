@@ -20,7 +20,7 @@ defmodule Cadence.Reads.PassListenerOverlap do
   """
 
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Reads.Contacts.{ListenerOverlap, OverlappingContacts, PassWindows}
   alias Cadence.Reads.EventContacts
 

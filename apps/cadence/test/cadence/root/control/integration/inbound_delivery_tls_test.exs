@@ -14,14 +14,14 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Control.DeliveryListeners.Reconciler
   alias Cadence.DeliveryCredentialFixtures
-  alias Cadence.Management.Comms
-  alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.Contacts.ProfileStore
-  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}
-  alias Cadence.Management.ProviderCredentials
-  alias Cadence.Management.ProviderDeliveryCredentials
-  alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.LinkProfiles.ProfileStore
+  alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderSetup}
+  alias Cadence.GroundNetwork.ProviderCredentials
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.CredentialGeneration
   alias Cadence.MissionRuntime.Engine, as: DataRuntime
   alias Cadence.MissionRuntime.Engine.MissionRuntime
   alias Cadence.MissionRuntime.Engine.{ProfileAcceptor, ProviderIngressExecutor}
@@ -566,7 +566,7 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
       end)
 
     {:ok, provider} =
-      Providers.update_operational_state(provider, %{inventory_sync_document: inventory})
+      ProviderSetup.update_operational_state(provider, %{inventory_sync_document: inventory})
 
     {:ok, transport} =
       Transports.persist_transport(
@@ -673,7 +673,7 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
       end)
 
     {:ok, provider} =
-      Providers.update_operational_state(ctx.provider, %{
+      ProviderSetup.update_operational_state(ctx.provider, %{
         inventory_sync_document: inventory,
         capabilities_document: %{"delivery" => %{"delivery_auth" => "mtls"}}
       })

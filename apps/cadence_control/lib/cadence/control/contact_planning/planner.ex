@@ -2,9 +2,9 @@ defmodule Cadence.Control.ContactPlanning.Planner do
   @moduledoc "Durable bounded multi-provider planning for one exact Contact Requirement version."
 
   alias Cadence.Boundary.Ids
+  alias Cadence.GroundNetwork.GroundStations
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
-  alias Cadence.Management.GroundStations
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 

@@ -21,7 +21,7 @@ defmodule Cadence.Control.PassPrediction.Basis do
   no unbracketed search result.
   """
 
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
 
   @type t :: map()
 

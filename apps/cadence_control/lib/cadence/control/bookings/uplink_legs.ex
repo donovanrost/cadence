@@ -14,13 +14,13 @@ defmodule Cadence.Control.Bookings.UplinkLegs do
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.Store.{ProviderReservationChangeRow, ProviderReservationRow}
-  alias Cadence.Management.Comms
-  alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Management.Contacts.Contracts.LinkAssignment
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.LinkAssignment
 
-  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo

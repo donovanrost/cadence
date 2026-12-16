@@ -15,8 +15,8 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
 
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Settlement.{ContactSettlement, ListenerRefusals}
-  alias Cadence.Management.Contacts.Contracts.ProviderProfile
-  alias Cadence.Management.Contacts.ProfileStore
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.ProviderProfile
+  alias Cadence.GroundNetwork.LinkProfiles.ProfileStore
   alias Cadence.Reads.ListenerRefusalAttention
 
   alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket

@@ -4,7 +4,7 @@ defmodule Cadence.Control.ProviderEvents.PollerTest do
   alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderEvents
   alias Cadence.Control.ProviderEvents.Poller
-  alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.{ProviderAccounts, ProviderCredentials}
 
   alias Cadence.TestSupport.FakeProviderClient
 

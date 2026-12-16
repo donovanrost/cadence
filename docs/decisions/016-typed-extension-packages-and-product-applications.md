@@ -99,7 +99,7 @@ The current implementation contains several independent extension mechanisms:
 - `Cadence.MissionRuntime.Capabilities.Registry` publishes runtime capability families;
 - `Cadence.Management.Dashboards.Contracts.WidgetRegistry` publishes versioned renderer and data
   contracts;
-- `Cadence.Management.Comms.TransportKind` publishes transport-specific validation and
+- `Cadence.GroundNetwork.Comms.TransportKind` publishes transport-specific validation and
   partial form metadata;
 - `Cadence.MissionRuntime.ProviderAdapters.Registry` publishes runtime provider adapters; and
 - `Cadence.Catalog.Registry` publishes catalog importers.

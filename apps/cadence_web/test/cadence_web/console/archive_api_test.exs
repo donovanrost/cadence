@@ -7,13 +7,13 @@ defmodule CadenceWeb.Console.ArchiveAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.Comms.Contracts.RoutingRule
-  alias Cadence.Management.Comms.RoutingRuleStore
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
+  alias Cadence.GroundNetwork.Comms.RoutingRuleStore
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.GroundStationStore
 
-  alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.TransportStore
   alias CadenceWeb.TestFixtures
 
   setup do

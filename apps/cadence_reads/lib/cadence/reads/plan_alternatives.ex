@@ -17,14 +17,14 @@ defmodule Cadence.Reads.PlanAlternatives do
   (`Cadence.Reads.PassGeometry.opportunities/4`, #892).
   """
 
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.ContactRequirements
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
   alias Cadence.Management.ContactPlanning.Contracts.RequirementEvaluator
 
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.GroundStations
   alias Cadence.Reads.{PassGeometry, PlanMeasures}
 
   @spec load(binary(), binary(), binary(), binary()) :: {:ok, map()} | {:error, :plan_not_found}

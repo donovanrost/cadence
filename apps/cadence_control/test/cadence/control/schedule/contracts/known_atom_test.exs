@@ -3,7 +3,7 @@ defmodule Cadence.Control.Schedule.Contracts.KnownAtomTest do
 
   alias Cadence.Control.Schedule.Contracts.{ContactAction, RealizedContact, ScheduledContact}
 
-  alias Cadence.Management.Contacts.Contracts.{
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{
     Path,
     PathTemplate,
     ProviderBinding,

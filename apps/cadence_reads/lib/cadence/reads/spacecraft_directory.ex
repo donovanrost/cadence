@@ -15,7 +15,7 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   alias Cadence.Fleet.SpacecraftMetadata
   alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.Comms
+  alias Cadence.GroundNetwork.Comms
   alias Cadence.Reads.TelemetryReceipts
 
   @default_limit 200

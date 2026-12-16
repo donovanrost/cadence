@@ -14,7 +14,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
     LinkRfStateRows
   }
 
-  alias Cadence.Management.Comms
+  alias Cadence.GroundNetwork.Comms
   alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
   @behaviour Cadence.Contribution.Dashboards.ObservableKind

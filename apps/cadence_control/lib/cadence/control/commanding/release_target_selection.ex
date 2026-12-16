@@ -6,8 +6,8 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
   alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
 
   @doc "The contact, if it may carry a release at `at` (`Execution.command_window/4`: in its pass, uplink kept)."
   @spec fetch_realized_contact(binary(), binary(), binary(), DateTime.t()) ::

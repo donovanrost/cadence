@@ -10,9 +10,9 @@ defmodule Cadence.Control.ProviderEvents.Poller do
   alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderEvents
   alias Cadence.Control.Providers.{CredentialResolver, ProviderContext}
-  alias Cadence.Management.{ProviderAccounts, ProviderAudit}
-  alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccountVersion
-  alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
+  alias Cadence.GroundNetwork.{ProviderAccounts, ProviderAudit}
+  alias Cadence.GroundNetwork.ProviderAccounts.Contracts.ProviderAccountVersion
+  alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
 
   alias Cadence.Platform.JsonDocument
 

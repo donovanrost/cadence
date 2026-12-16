@@ -8,9 +8,9 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
 
   alias Cadence.Control.Bookings
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ContactPlanning, as: ManagementPlanning
-  alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 
@@ -273,7 +273,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
         %{}
       else
         org
-        |> Providers.list_providers(mission)
+        |> ProviderSetup.list_providers(mission)
         |> Map.new(&{&1.provider_id, &1.display_name})
       end
 

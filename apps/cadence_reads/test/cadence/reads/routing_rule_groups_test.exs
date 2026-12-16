@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.RoutingRuleGroupsTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
   alias Cadence.Reads.{CommsDirectory, OrganizationMissions}
 
   defp rule(id, spacecraft, transport, opts \\ []) do

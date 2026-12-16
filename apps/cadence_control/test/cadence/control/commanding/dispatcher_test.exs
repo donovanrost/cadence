@@ -18,8 +18,8 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.MissionRuntime.Engine.TransportRecords.TransportActionRequestRow
   alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.Platform.EventBus

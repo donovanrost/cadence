@@ -14,12 +14,14 @@ config :cadence_fleet,
   # list the mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
   # The root's config adds the other layers' participants.
   activation_participants: [
-    Cadence.Management.Comms.ActivationParticipant,
+    Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant
   ],
   # Spacecraft archive listeners (Cadence.Fleet.Spacecraft.Contracts.ArchiveListener): ground network
   # recomputes the predicted passes of archived spacecraft.
-  spacecraft_archive_listeners: [Cadence.Management.PassPredictionJobs.SpacecraftArchiveListener],
+  spacecraft_archive_listeners: [
+    Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener
+  ],
   # Application definitions (Cadence.Fleet.Applications.Contracts.DefinitionSource): the telemetry
   # decommutation application is Telemetry's.
   application_definitions: [Cadence.Management.TelemetryDecom],

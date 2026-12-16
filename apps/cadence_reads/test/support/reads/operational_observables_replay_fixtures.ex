@@ -3,7 +3,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayFixtures 
 
   import ExUnit.Assertions
 
-  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
 
   alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.ResolvedSourceBinding

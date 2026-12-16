@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Providers.DeliveryPolicyEvaluator do
   @moduledoc "Pure classification of authoritative provider Contact changes."
 
-  alias Cadence.Management.Providers.Contracts.DeliveryPolicy
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.DeliveryPolicy
 
   @configuration_fields ~w(
     provider_contact_ref client_reference opportunity_ref spacecraft_ref

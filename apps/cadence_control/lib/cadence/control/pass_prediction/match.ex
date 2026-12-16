@@ -19,7 +19,7 @@ defmodule Cadence.Control.PassPrediction.Match do
 
   alias Cadence.Control.ElementSets
   alias Cadence.Control.PassPrediction.{Basis, Store}
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.GroundStations
   alias Cadence.Platform.Repo
 
   @type window :: %{

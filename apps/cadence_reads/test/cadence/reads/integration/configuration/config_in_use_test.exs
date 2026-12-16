@@ -12,13 +12,13 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
 
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Comms.Contracts.RoutingRule
-  alias Cadence.Management.Comms.{ListenClaims, RoutingRuleStore, TransportStore}
+  alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
+  alias Cadence.GroundNetwork.Comms.{ListenClaims, RoutingRuleStore, TransportStore}
 
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Management.Contacts.Contracts.PathTemplate
-  alias Cadence.Management.Contacts.{PathTemplateStore, ProfileStore}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
+  alias Cadence.GroundNetwork.LinkProfiles.{PathTemplateStore, ProfileStore}
   alias Cadence.Reads.ContactStartAttention
 
   alias Cadence.Fleet.ActivationParticipants

@@ -5,8 +5,8 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   alias Cadence.Platform.Architecture.SqlTables
 
   @owners %{
-    "mission_providers" => {"Cadence.Management.Providers.ProviderRow", "management"},
-    "comms_transports" => {"Cadence.Management.Comms.TransportRow", "management"},
+    "mission_providers" => {"Cadence.GroundNetwork.ProviderSetup.ProviderRow", "management"},
+    "comms_transports" => {"Cadence.GroundNetwork.Comms.TransportRow", "management"},
     "contacts" => {"Cadence.Control.Contacts.ContactRow", "control"}
   }
 
@@ -23,8 +23,8 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
 
   defp owner_files do
     [
-      file("Cadence.Management.Providers.ProviderRow", :management),
-      file("Cadence.Management.Comms.TransportRow", :management),
+      file("Cadence.GroundNetwork.ProviderSetup.ProviderRow", :management),
+      file("Cadence.GroundNetwork.Comms.TransportRow", :management),
       file("Cadence.Control.Contacts.ContactRow", :control)
     ]
   end
@@ -36,7 +36,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   end
 
   test "another feature's table in a SQL string fails" do
-    assert [%{kind: :sql_table, sink_module: "Cadence.Management.Providers.ProviderRow"}] =
+    assert [%{kind: :sql_table, sink_module: "Cadence.GroundNetwork.ProviderSetup.ProviderRow"}] =
              run("Cadence.Control.Ephemeris", :control, ~S|
                def q, do: Repo.query!("SELECT 1 FROM management.mission_providers p WHERE p.x = $1", [1])
              |)
@@ -62,7 +62,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
              |)
 
     assert [] ==
-             run("Cadence.Management.Providers", :management, ~S|
+             run("Cadence.GroundNetwork.ProviderSetup", :management, ~S|
                def q, do: from(p in "mission_providers", prefix: "management", select: p.id)
              |)
   end
@@ -236,12 +236,15 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   test "a schema module's prefix must be its layer's schema" do
     files = [
       file("Cadence.Control.Ephemeris.StateRow", :control),
-      file("Cadence.Management.Providers.ProviderRow", :management)
+      file("Cadence.GroundNetwork.ProviderSetup.ProviderRow", :management)
     ]
 
     assert [] ==
              SqlTables.prefix_findings(
-               ["Cadence.Control.Ephemeris.StateRow", "Cadence.Management.Providers.ProviderRow"],
+               [
+                 "Cadence.Control.Ephemeris.StateRow",
+                 "Cadence.GroundNetwork.ProviderSetup.ProviderRow"
+               ],
                files
              )
 

@@ -9,13 +9,13 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Comms.RoutingRuleStore
-  alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.Comms.RoutingRuleStore
+  alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Platform.Repo
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -31,12 +31,12 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.Providers.Clients.SimulatorHTTP
-  alias Cadence.Management.Comms.Transports
+  alias Cadence.GroundNetwork.Comms.Transports
 
   alias Cadence.Control.ProviderEvents
   alias Cadence.Control.ProviderEvents.{Poller, Processor}
-  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
@@ -183,7 +183,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
       })
 
     assert {:ok, provider} =
-             Providers.persist_provider(organization_id, provider)
+             ProviderSetup.persist_provider(organization_id, provider)
 
     assert {:ok, validated_provider} =
              Cadence.Control.Providers.validate_provider(

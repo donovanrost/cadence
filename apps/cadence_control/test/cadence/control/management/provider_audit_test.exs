@@ -1,13 +1,13 @@
-defmodule Cadence.Management.ProviderAuditTest do
+defmodule Cadence.GroundNetwork.ProviderAuditTest do
   use Cadence.DataCase, async: false
 
   alias Ecto.Multi
 
   alias Cadence.Control.ProviderEvents.Evidence
   alias Cadence.Control.ProviderEvents.EvidenceRow, as: ProviderEvidenceRow
-  alias Cadence.Management.ProviderAudit
-  alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
-  alias Cadence.Management.ProviderAudit.EntryRow, as: ProviderAuditEntryRow
+  alias Cadence.GroundNetwork.ProviderAudit
+  alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
+  alias Cadence.GroundNetwork.ProviderAudit.EntryRow, as: ProviderAuditEntryRow
   alias Cadence.Platform.OperationalEvents
 
   @recorded_at ~U[2026-07-15 13:00:00.000000Z]

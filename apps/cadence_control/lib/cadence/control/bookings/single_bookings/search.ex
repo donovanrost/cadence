@@ -12,8 +12,8 @@ defmodule Cadence.Control.Bookings.SingleBookings.Search do
   alias Cadence.Control.Providers.Scheduling
 
   alias Cadence.Fleet.Directory
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
 
   @max_window_s 7 * 86_400
   # A16b (user ruling): how far ahead a search may reach, server-set.

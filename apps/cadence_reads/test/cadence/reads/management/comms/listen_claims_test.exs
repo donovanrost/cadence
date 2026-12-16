@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Comms.ListenClaimsTest do
+defmodule Cadence.GroundNetwork.Comms.ListenClaimsTest do
   @moduledoc """
   SAFETY (multi-tenant isolation): a listen host:port is ONE mission's. Another mission's listen
   profile or transport on it is refused at save and at contact start (fail closed); the same
@@ -10,14 +10,14 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
   alias Cadence.Control.Schedule.Runtime
   alias Ecto.Adapters.SQL.Sandbox
 
-  alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Comms.{ListenClaims, TransportStore}
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.{ListenClaims, TransportStore}
 
   alias Cadence.Control.Schedule.Contracts.{ContactStartFailure, RealizedContact}
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, ProviderProfile}
-  alias Cadence.Management.Contacts.ProfileStore
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding, ProviderProfile}
+  alias Cadence.GroundNetwork.LinkProfiles.ProfileStore
 
-  alias Cadence.Management.Comms.ConfigKinds.Transport, as: TransportKind
+  alias Cadence.GroundNetwork.Comms.ConfigKinds.Transport, as: TransportKind
   alias Cadence.Reads.ContactStartAttention.StartFields
 
   setup do
