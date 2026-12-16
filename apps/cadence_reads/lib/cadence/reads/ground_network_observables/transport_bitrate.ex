@@ -13,7 +13,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   alias Cadence.Reads.GroundNetworkObservables.TransportBitrateRows
 
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Management.Comms
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),
@@ -89,7 +89,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   end
 
   defp default_transports(organization_id, mission_id, _opts) do
-    OperationalState.list_transports(organization_id, mission_id)
+    Comms.list_transports(organization_id, mission_id)
   end
 
   defp transport_revision_entry(transport) do

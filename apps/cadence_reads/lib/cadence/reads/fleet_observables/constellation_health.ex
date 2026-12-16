@@ -10,7 +10,7 @@ defmodule Cadence.Reads.FleetObservables.ConstellationHealth do
   alias Cadence.Data.Semantics
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Dashboards.{Field, Frame, PlannedSourceRequest}
-  alias Cadence.Reads.{MonitoredParameters, OperationalState}
+  alias Cadence.Reads.MonitoredParameters
 
   @state_severity %{red: 3, yellow: 2, blue: 1, green: 0}
 
@@ -139,6 +139,6 @@ defmodule Cadence.Reads.FleetObservables.ConstellationHealth do
   end
 
   defp default_spacecraft(organization_id, mission_id, _opts) do
-    OperationalState.list_spacecraft(organization_id, mission_id)
+    Spacecraft.list_spacecraft(organization_id, mission_id)
   end
 end

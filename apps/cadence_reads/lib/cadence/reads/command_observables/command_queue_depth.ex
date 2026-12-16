@@ -12,7 +12,7 @@ defmodule Cadence.Reads.CommandObservables.CommandQueueDepth do
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Control.Commanding
 
   @observable_id "commanding.queue_depth"
 
@@ -134,7 +134,7 @@ defmodule Cadence.Reads.CommandObservables.CommandQueueDepth do
   end
 
   defp default_entries(organization_id, mission_id, _opts) do
-    OperationalState.list_pending_command_queue_entries(organization_id, mission_id)
+    Commanding.list_command_queue_entries(organization_id, mission_id, lifecycle_state: :pending)
   end
 
   defp depth_scope(request, mission_id) do

@@ -21,7 +21,7 @@ defmodule Cadence.Reads.RuntimeObservables.IngressProcessingLatency do
   alias Cadence.Reads.RuntimeObservables.IngressProcessingLatencyRows
 
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Data.Telemetry, as: DataTelemetry
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),
@@ -164,7 +164,9 @@ defmodule Cadence.Reads.RuntimeObservables.IngressProcessingLatency do
   end
 
   defp default_runtime_snapshots(_organization_id, _mission_id, _opts) do
-    OperationalState.ingress_processing_latency_snapshots()
+    DataTelemetry.runtime_health_snapshot()
+    |> Map.get(:metrics, %{})
+    |> Map.get(:ingress_processing_latency_ms, [])
   end
 
   defp overlay(durable_snapshots, runtime_snapshots) do

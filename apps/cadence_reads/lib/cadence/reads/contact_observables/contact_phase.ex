@@ -11,7 +11,8 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Control.Contacts, as: ControlContacts
 
   @observable_id "contacts.phase"
 
@@ -241,15 +242,15 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
   end
 
   defp default_scheduled_contacts(organization_id, mission_id, _opts) do
-    OperationalState.list_scheduled_contacts(organization_id, mission_id)
+    ControlContacts.list_scheduled_contacts(organization_id, mission_id)
   end
 
   defp default_realized_contacts(organization_id, mission_id, _opts) do
-    OperationalState.list_realized_contacts(organization_id, mission_id)
+    ControlContacts.list_realized_contacts(organization_id, mission_id)
   end
 
   defp default_source_endpoints(organization_id, mission_id, _opts) do
-    OperationalState.list_source_endpoints(organization_id, mission_id)
+    SourceEndpoints.list_source_endpoints(organization_id, mission_id)
   end
 
   defp contact_rows(scheduled_contacts, realized_contacts, scope) do

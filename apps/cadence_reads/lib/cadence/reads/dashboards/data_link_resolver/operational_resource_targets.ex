@@ -17,7 +17,11 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   alias Cadence.Reads.Dashboards.{DashboardAction, DataLink, DataLinkInspector}
 
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Management.Comms
+  alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.SourceEndpoints
 
   @spec resolve(DataLink.t(), binary(), binary()) ::
           {:ok, DataLinkInspector.t()} | {:error, DataLinkInspector.t()}
@@ -49,7 +53,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   end
 
   def resolve(%DataLink{target: :transport} = link, organization_id, mission_id) do
-    case OperationalState.fetch_transport(organization_id, mission_id, link.target_id) do
+    case Comms.fetch_transport(organization_id, mission_id, link.target_id) do
       {:ok, %Transport{} = transport} ->
         {:ok,
          inspector(
@@ -75,7 +79,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   end
 
   def resolve(%DataLink{target: :link} = link, organization_id, mission_id) do
-    case OperationalState.fetch_link_assignment(organization_id, mission_id, link.target_id) do
+    case ManagementContacts.fetch_link_assignment(organization_id, mission_id, link.target_id) do
       {:ok, %LinkAssignment{} = assignment} ->
         routing_rule = routing_rule_for_link_assignment(organization_id, mission_id, assignment)
         resource = link_assignment_resource(assignment, routing_rule)
@@ -104,7 +108,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   end
 
   def resolve(%DataLink{target: :source_endpoint} = link, organization_id, mission_id) do
-    case OperationalState.fetch_source_endpoint(organization_id, mission_id, link.target_id) do
+    case SourceEndpoints.fetch_source_endpoint(organization_id, mission_id, link.target_id) do
       {:ok, %SourceEndpoint{} = source_endpoint} ->
         {:ok,
          inspector(
@@ -130,7 +134,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   end
 
   def resolve(%DataLink{target: :ground_station} = link, organization_id, mission_id) do
-    case OperationalState.fetch_ground_station(organization_id, mission_id, link.target_id) do
+    case GroundStations.fetch_ground_station(organization_id, mission_id, link.target_id) do
       {:ok, %GroundStation{} = ground_station} ->
         {:ok,
          inspector(
@@ -156,12 +160,12 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   end
 
   defp fetch_contact(contact_id, organization_id, mission_id) do
-    case OperationalState.fetch_scheduled_contact(organization_id, mission_id, contact_id) do
+    case ControlContacts.fetch_scheduled_contact(organization_id, mission_id, contact_id) do
       {:ok, %ScheduledContact{} = contact} ->
         {:scheduled, contact}
 
       {:error, _reason} ->
-        case OperationalState.fetch_realized_contact(organization_id, mission_id, contact_id) do
+        case ControlContacts.fetch_realized_contact(organization_id, mission_id, contact_id) do
           {:ok, %RealizedContact{} = contact} -> {:realized, contact}
           {:error, _reason} -> nil
         end
@@ -517,7 +521,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
          mission_id,
          %LinkAssignment{} = assignment
        ) do
-    OperationalState.list_routing_rules(organization_id, mission_id)
+    Comms.list_routing_rules(organization_id, mission_id)
     |> Enum.find(&routing_rule_materialized_link?(&1, assignment.link_assignment_id))
   end
 

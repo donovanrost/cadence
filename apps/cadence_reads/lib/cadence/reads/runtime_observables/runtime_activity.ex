@@ -11,8 +11,9 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
+  alias Cadence.Control.Commanding
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Platform.OperationalEvents
 
   @managed_observable_id "runtime.managed_activity"
   @transport_observable_id "runtime.transport_activity"
@@ -377,7 +378,7 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   end
 
   defp default_managed_events(organization_id, mission_id, opts) do
-    OperationalState.list_operational_events(
+    OperationalEvents.list_events(
       organization_id,
       mission_id,
       managed_event_opts(opts)
@@ -399,7 +400,7 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   end
 
   defp default_transport_events(organization_id, mission_id, opts) do
-    OperationalState.list_operational_events(
+    OperationalEvents.list_events(
       organization_id,
       mission_id,
       transport_event_opts(opts)
@@ -427,10 +428,10 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
 
       command_release_attempt_ids when is_list(command_release_attempt_ids) ->
         Enum.flat_map(command_release_attempt_ids, fn command_release_attempt_id ->
-          OperationalState.list_command_verifier_instances(
+          Commanding.list_command_verifier_instances(
             organization_id,
             mission_id,
-            command_release_attempt_id
+            command_release_attempt_id: command_release_attempt_id
           )
         end)
     end

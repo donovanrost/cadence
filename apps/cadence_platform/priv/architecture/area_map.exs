@@ -273,7 +273,6 @@
   "Reads.OffPlanBookingEvents" => {:contacts, :read},
   "Reads.OperationalEvidence" => {:workspace, :read},
   "Reads.OperationalIntervals" => {:workspace, :read},
-  "Reads.OperationalState" => {:workspace, :read},
   "Reads.OpsCounts" => {:workspace, :read},
   "Reads.OrganizationAudit" => {:workspace, :read},
   "Reads.OrganizationMissions" => {:workspace, :read},

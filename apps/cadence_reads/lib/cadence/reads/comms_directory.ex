@@ -23,7 +23,6 @@ defmodule Cadence.Reads.CommsDirectory do
   alias Cadence.Management.Comms
   alias Cadence.Reads.Comms.ProviderHealth
   alias Cadence.Reads.Ephemeris.Pairs
-  alias Cadence.Reads.OperationalState
 
   @default_limit 100
   @max_limit 500
@@ -178,7 +177,7 @@ defmodule Cadence.Reads.CommsDirectory do
   def transports(organization_id, mission_id, opts \\ []) do
     rule_counts =
       organization_id
-      |> OperationalState.list_routing_rules(mission_id)
+      |> Comms.list_routing_rules(mission_id)
       |> Enum.filter(&(&1.lifecycle_state == :active))
       |> Enum.frequencies_by(& &1.transport_id)
 
@@ -256,7 +255,7 @@ defmodule Cadence.Reads.CommsDirectory do
 
       rules =
         organization_id
-        |> OperationalState.list_routing_rules(mission_id)
+        |> Comms.list_routing_rules(mission_id)
         |> Enum.filter(&matches?(&1, params))
         |> Enum.sort_by(
           &{names[&1.spacecraft_id] || "", &1.display_name || "", &1.routing_rule_id}
@@ -287,7 +286,7 @@ defmodule Cadence.Reads.CommsDirectory do
       |> Map.new(&{&1.transport_id, &1.display_name})
 
     organization_id
-    |> OperationalState.list_routing_rules(mission_id)
+    |> Comms.list_routing_rules(mission_id)
     |> group_rules(transports)
   end
 

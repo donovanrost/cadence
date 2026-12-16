@@ -9,7 +9,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   alias Cadence.Reads.GroundNetworkObservables.{AntennaPointingFrames, AntennaPointingRows}
 
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Management.SourceEndpoints
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),
@@ -94,7 +94,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   end
 
   defp default_source_endpoints(organization_id, mission_id, _opts) do
-    OperationalState.list_source_endpoints(organization_id, mission_id)
+    SourceEndpoints.list_source_endpoints(organization_id, mission_id)
   end
 
   defp source_endpoint_revision_entry(source_endpoint) do

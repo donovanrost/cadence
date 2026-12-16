@@ -10,7 +10,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Reads.OperationalIntervals.Transport
 
   @observable_id "comms.transport.execution_state"
   @states [:initialized, :transport_event_handled, :control_input_handled, :timer_handled]
@@ -122,7 +122,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   end
 
   defp default_intervals(organization_id, mission_id, opts) do
-    OperationalState.transport_execution_intervals(
+    Transport.transport_execution_intervals(
       organization_id,
       mission_id,
       interval_opts(opts)

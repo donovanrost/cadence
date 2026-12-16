@@ -17,7 +17,8 @@ defmodule Cadence.Reads.ConsoleSample do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot}
-  alias Cadence.Reads.{DataSourceDirectory, OperationalState, PointInfo, SampleOrigin}
+  alias Cadence.Reads.{DataSourceDirectory, PointInfo, SampleOrigin}
+  alias Cadence.Management.SourceEndpoints
 
   @type selection :: %{
           sample_id: binary(),
@@ -138,7 +139,7 @@ defmodule Cadence.Reads.ConsoleSample do
   defp endpoint_label(_org, _mission, nil), do: nil
 
   defp endpoint_label(org, mission, endpoint_id) do
-    case OperationalState.fetch_source_endpoint(org, mission, endpoint_id) do
+    case SourceEndpoints.fetch_source_endpoint(org, mission, endpoint_id) do
       {:ok, endpoint} -> text(endpoint.display_name)
       _missing -> nil
     end

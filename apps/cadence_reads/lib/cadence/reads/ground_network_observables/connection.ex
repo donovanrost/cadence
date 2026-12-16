@@ -13,7 +13,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   alias Cadence.Reads.GroundNetworkObservables.{ConnectionFrames, ConnectionRows}
 
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Management.Comms
+  alias Cadence.Management.SourceEndpoints
 
   @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
 
@@ -103,11 +104,11 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   end
 
   defp default_transports(organization_id, mission_id, _opts) do
-    OperationalState.list_transports(organization_id, mission_id)
+    Comms.list_transports(organization_id, mission_id)
   end
 
   defp default_source_endpoints(organization_id, mission_id, _opts) do
-    OperationalState.list_source_endpoints(organization_id, mission_id)
+    SourceEndpoints.list_source_endpoints(organization_id, mission_id)
   end
 
   defp transport_revision_entry(transport) do

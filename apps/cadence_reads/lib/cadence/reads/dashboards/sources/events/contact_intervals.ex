@@ -8,7 +8,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Events.ContactIntervals do
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.{ContactStations, OperationalState}
+  alias Cadence.Reads.ContactStations
+  alias Cadence.Management.SourceEndpoints
 
   def contact_interval_frame(
         %PlannedSourceRequest{} = request,
@@ -447,7 +448,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Events.ContactIntervals do
   end
 
   defp default_source_endpoints(org, mission),
-    do: OperationalState.list_source_endpoints(org, mission)
+    do: SourceEndpoints.list_source_endpoints(org, mission)
 
   defp interval_matches_scope?(_interval, :all), do: true
 
