@@ -392,3 +392,9 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-X1-4: the move tool rekeys the area map by feature, and re-sorts the entries
 - Choice: after a non-dry run, an entry whose feature (`Layer.Feature`) moved whole to one new feature takes the new key and loses its string target; `:split` entries are an error; a feature moved in part or into several features is a note. The entry block is re-sorted by key (two pre-existing out-of-order keys moved: `Management.FleetDirectory` and `Reads.TelemetryLatest`).
+
+## DEC-ORCH-14: D1 design review
+- Approved: the package `Cadence.Contribution.*` with `ObservableKind` and `Settings.Section*`; a
+  required `logical_sources` argument on `Frame` and `PlannedSourceRequest`; no mission-event Producer
+  behaviour yet; the `runtime_activity_outcomes` registration in Reads' `layer.exs` until E1 and E10;
+  `RuntimeCacheKey` stays in Workspace; the move tool resolves `@ <package>`.
