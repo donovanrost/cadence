@@ -1,4 +1,4 @@
-# planes:home management
+# planes:home fleet
 defmodule Cadence.ActivationGovernanceFixtures do
   @moduledoc """
   Test control of the deployment's activation governance, a Management setting

@@ -1,6 +1,5 @@
 defmodule Cadence.Fleet.ActivationPolicy do
   @moduledoc "Organization approval requirements, mission overrides, and exact policy evidence."
-  alias Cadence.Fleet.Governance.ApprovalTightening
   alias Cadence.Platform.Missions
   alias Cadence.Platform.{Policy, SettingsAccess}
   alias Cadence.Platform.ScopedSettings
@@ -108,12 +107,20 @@ defmodule Cadence.Fleet.ActivationPolicy do
     if before == "direct" and after_value == "independent", do: [mission_id], else: []
   end
 
+  @doc """
+  The registered approval-tightening hook (`Governance.Contracts.ApprovalTightening`), or nil. A
+  tightening save with nil is refused (`:approval_tightening_unavailable`, fail closed); config
+  registers `GrantSuspension`.
+  """
+  @spec approval_tightening() :: module() | nil
+  def approval_tightening, do: Application.get_env(:cadence_fleet, :approval_tightening)
+
   defp preview(_org, [], _acknowledged, _opts), do: :ok
 
   # ca-security: with nothing registered a tightening is refused, never let through unchecked
   # (fail closed: a missing config line must not switch the control off).
   defp preview(org, mission_ids, acknowledged, opts) do
-    case ApprovalTightening.implementation() do
+    case approval_tightening() do
       nil -> {:error, :approval_tightening_unavailable}
       tightening -> tightening.preview(org, mission_ids, acknowledged, opts)
     end
@@ -124,7 +131,7 @@ defmodule Cadence.Fleet.ActivationPolicy do
   defp suspend(scope, mission_ids, revision, mission_id, opts) do
     level = if mission_id, do: "mission", else: "organization"
 
-    case ApprovalTightening.implementation() do
+    case approval_tightening() do
       nil ->
         {:error, :approval_tightening_unavailable}
 

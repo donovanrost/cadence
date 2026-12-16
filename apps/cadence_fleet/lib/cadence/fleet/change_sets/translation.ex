@@ -6,7 +6,7 @@ defmodule Cadence.Fleet.ChangeSets.Translation do
   what's reviewed and applied).
   """
 
-  alias Cadence.Fleet.ChangeSets.Document
+  alias Cadence.Fleet.ChangeSets.Contracts.Document
 
   @doc "A create's document, translated."
   @spec document(module(), String.t(), String.t(), map()) :: {:ok, map()} | {:error, [map()]}

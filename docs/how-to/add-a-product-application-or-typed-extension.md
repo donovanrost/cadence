@@ -54,7 +54,7 @@ For a product application, add or reuse:
 
 - domain services for reads and writes;
 - an `ApplicationDefinition` in
-  [`Cadence.Fleet.Applications.Registry`](../../apps/cadence_management/lib/cadence/management/applications/registry.ex);
+  [`Cadence.Fleet.Applications.Registry`](../../apps/cadence_fleet/lib/cadence/fleet/applications/registry.ex);
 - a status provider registered in `Cadence.Reads.Applications` when the
   definition declares a `status_query_id`; and
 - resource claims when the application owns scarce runtime resources.

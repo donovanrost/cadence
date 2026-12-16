@@ -10,7 +10,8 @@ defmodule Cadence.Fleet.ChangeSets.Ledger do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Fleet.ChangeSets.{Document, HeadRow, RevisionEntryRow, RevisionRow}
+  alias Cadence.Fleet.ChangeSets.Contracts.Document
+  alias Cadence.Fleet.ChangeSets.{HeadRow, RevisionEntryRow, RevisionRow}
   alias Cadence.Platform.Repo
 
   @baseline_summary "Configuration as of the start of the revision ledger"

@@ -22,7 +22,6 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
   }
 
   alias Cadence.Fleet.ActivationPolicy
-  alias Cadence.Fleet.Governance.ApprovalTightening
   alias Cadence.Management.PlanningPolicies.Store.AutomationGrantRow
   alias Cadence.Platform.ScopedSettings
   alias Ecto.Adapters.SQL.Sandbox
@@ -174,7 +173,7 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
 
   # api-ops: a missing registration would suspend nothing (fail open), so it's pinned.
   test "the approval setting's tightening hook is GrantSuspension" do
-    assert ApprovalTightening.implementation() == GrantSuspension
+    assert ActivationPolicy.approval_tightening() == GrantSuspension
   end
 
   # ca-security: with nothing registered, a tightening is refused (fail closed), not let through.
@@ -347,7 +346,7 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
 
   defmodule FailingTightening do
     @moduledoc false
-    @behaviour Cadence.Fleet.Governance.ApprovalTightening
+    @behaviour Cadence.Fleet.Governance.Contracts.ApprovalTightening
 
     alias Cadence.Management.PlanningPolicies.GrantSuspension
 

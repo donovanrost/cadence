@@ -14,7 +14,8 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
 
   alias Cadence.Boundary.Ids
 
-  alias Cadence.Fleet.ChangeSets.{ChangeRow, ChangeSetStore, Document, Kinds, OpRow, Translation}
+  alias Cadence.Fleet.ChangeSets.{ChangeRow, ChangeSetStore, Kinds, OpRow, Translation}
+  alias Cadence.Fleet.ChangeSets.Contracts.Document
 
   alias Cadence.Platform.Repo
 

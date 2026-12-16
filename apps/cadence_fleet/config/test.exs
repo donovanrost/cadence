@@ -14,3 +14,7 @@ config :cadence_fleet,
 # Ports a layer reads but a higher layer implements (DEC-SP-4): this app's tests name test doubles.
 # The root's config names the real catalog and the full vocabulary list after this one.
 config :cadence_platform, :extension_ports, Cadence.Platform.TestPorts
+
+# The hook a tightening of the approval setting runs: Contact planning suspends automation grants
+# (registered where that feature is), so this app's tests name a double that suspends nothing.
+config :cadence_fleet, :approval_tightening, Cadence.TestSupport.ApprovalTighteningDouble

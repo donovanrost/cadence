@@ -1,8 +1,8 @@
-defmodule Cadence.Fleet.Governance.DecisionRecordTest do
+defmodule Cadence.Fleet.Governance.Contracts.DecisionRecordTest do
   @moduledoc "The four-eyes decision record contract (P3 step 1)."
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Fleet.Governance.DecisionRecord
+  alias Cadence.Fleet.Governance.Contracts.DecisionRecord
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.Applications.MissionBindingContribution do
+defmodule Cadence.Fleet.Applications.Contracts.MissionBindingContribution do
   @moduledoc "Typed runtime contribution from installed application packet bindings."
 
   alias Cadence.Capability.Dispatch.{BindingRule, CapabilityInstance}

@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.Governance.DecisionRecord do
+defmodule Cadence.Fleet.Governance.Contracts.DecisionRecord do
   @moduledoc """
   The four-eyes decision record contract (BACKLOG P3, director 11-17; design:
   var/four-eyes-record-design.md §1 and §4). Every path that records a human decision on a change

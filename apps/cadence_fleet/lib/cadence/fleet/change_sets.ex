@@ -25,6 +25,19 @@ defmodule Cadence.Fleet.ChangeSets do
 
   # Change sets
 
+  @doc """
+  The spacecraft among `ids` whose runtime framing a profile-framed apply would change, as the
+  registered generation builder decides (`Contracts.GenerationBuilder`); none when no builder is
+  registered. Ground network's framing hold asks it.
+  """
+  @spec changed_spacecraft(String.t(), String.t(), [String.t()]) :: [String.t()]
+  def changed_spacecraft(organization_id, mission_id, ids) do
+    case Application.get_env(:cadence_fleet, :configuration_generation) do
+      nil -> []
+      builder -> builder.changed_spacecraft(organization_id, mission_id, ids)
+    end
+  end
+
   @doc "The mission's open change set in a lane, or nil."
   def active_change_set(mission_id, lane \\ "configuration"),
     do: ChangeSetStore.active(mission_id, lane)

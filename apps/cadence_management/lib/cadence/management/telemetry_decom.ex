@@ -28,7 +28,7 @@ defmodule Cadence.Management.TelemetryDecom do
   alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Fleet.Applications.MissionBindingContribution
+  alias Cadence.Fleet.Applications.Contracts.MissionBindingContribution
 
   alias Cadence.Fleet.Applications.Contracts.ApplicationDefinition
 

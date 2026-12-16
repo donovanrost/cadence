@@ -10,7 +10,7 @@ defmodule Cadence.Fleet.Governance.DecisionRecordRetentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Fleet.Governance.DecisionRecord
+  alias Cadence.Fleet.Governance.Contracts.DecisionRecord
   alias Cadence.TestSupport.DecisionRecordPurge
 
   @root Path.expand("../../../../../../..", __DIR__)

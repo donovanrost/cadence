@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ActivationActorDocumentsTest do
+defmodule Cadence.Fleet.ActivationActorDocumentsTest do
   @moduledoc """
   #466 (#462): an activation request's requester and an activation decision's actor are stored
   as kind, id and display name only. No email key is written, so no later read can leak it.

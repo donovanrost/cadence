@@ -54,7 +54,7 @@ config :cadence_control, :generation_observers, [Cadence.Control.Alarms.Generati
 config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 # The delivery listener's generations check: one statement over four management features' tables,
 # owned by Reads (ProviderDeliveryCredentials.Contracts.Generations).
-config :cadence_fleet,
+config :cadence_management,
        :provider_delivery_generations,
        Cadence.Reads.ProviderDeliveryGenerations
 

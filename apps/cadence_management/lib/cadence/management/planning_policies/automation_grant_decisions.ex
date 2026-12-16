@@ -5,11 +5,11 @@ defmodule Cadence.Management.PlanningPolicies.AutomationGrantDecisions do
   Each is written in the same transaction as the change it records; refusals write nothing.
   """
 
-  @behaviour Cadence.Fleet.Governance.DecisionRecord
+  @behaviour Cadence.Fleet.Governance.Contracts.DecisionRecord
 
   import Ecto.Query
 
-  alias Cadence.Fleet.Governance.DecisionRecord
+  alias Cadence.Fleet.Governance.Contracts.DecisionRecord
   alias Cadence.Management.PlanningPolicies.Contracts.AutomationGrant
   alias Cadence.Management.PlanningPolicies.Store.AutomationGrantDecisionRow
   alias Cadence.Platform.Auth.Contracts.Scope

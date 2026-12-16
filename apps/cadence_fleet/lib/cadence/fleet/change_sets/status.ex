@@ -5,7 +5,8 @@ defmodule Cadence.Fleet.ChangeSets.Status do
   revision numbers integers, actors `%{kind, id, name}`.
   """
 
-  alias Cadence.Fleet.ChangeSets.{ActorNames, ChangeSetStore, Document, Ledger}
+  alias Cadence.Fleet.ChangeSets.{ActorNames, ChangeSetStore, Ledger}
+  alias Cadence.Fleet.ChangeSets.Contracts.Document
 
   @in_review_limit 20
 

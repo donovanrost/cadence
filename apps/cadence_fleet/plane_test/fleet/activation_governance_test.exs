@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ActivationGovernanceTest do
+defmodule Cadence.Fleet.ActivationGovernanceTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Capability.Dispatch.BindingSet

@@ -14,7 +14,7 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspension do
   grant past a tightening.
   """
 
-  @behaviour Cadence.Fleet.Governance.ApprovalTightening
+  @behaviour Cadence.Fleet.Governance.Contracts.ApprovalTightening
 
   import Ecto.Query
 

@@ -3,6 +3,8 @@ defmodule Cadence.Fleet.Applications.Contracts.InputSource do
   An application's desired inputs for a spacecraft's configuration draft, registered in
   `config :cadence_fleet, :application_input_sources, [Module, ...]` and folded by
   `Cadence.Fleet.ApplicationInputs`.
+
+  Inversion (DEC-SP-4): config :cadence_fleet, :application_input_sources
   """
 
   alias Cadence.Platform.Auth.Contracts.Scope

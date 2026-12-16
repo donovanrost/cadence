@@ -25,7 +25,7 @@ defmodule Cadence.Fleet.ModelRevisionDecisions do
   alias Cadence.Boundary.Ids
   alias Cadence.Catalog.MissionModel.Revision
   alias Cadence.Fleet.ActivationPolicy
-  alias Cadence.Fleet.Governance.DecisionRecord
+  alias Cadence.Fleet.Governance.Contracts.DecisionRecord
   alias Cadence.Platform.Accountability
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy

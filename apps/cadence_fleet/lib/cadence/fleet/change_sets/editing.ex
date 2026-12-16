@@ -14,7 +14,8 @@ defmodule Cadence.Fleet.ChangeSets.Editing do
 
   import Ecto.Query
 
-  alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Document, Kinds, OpRow}
+  alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Kinds, OpRow}
+  alias Cadence.Fleet.ChangeSets.Contracts.Document
   alias Cadence.Platform.Repo
 
   @spec withdraw(String.t(), String.t(), map(), boolean()) :: {:ok, map()} | {:error, term()}

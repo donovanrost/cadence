@@ -11,7 +11,8 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
   Must run inside a transaction.
   """
 
-  alias Cadence.Fleet.ChangeSets.{ActorNames, Document, Kinds, Ledger}
+  alias Cadence.Fleet.ChangeSets.{ActorNames, Kinds, Ledger}
+  alias Cadence.Fleet.ChangeSets.Contracts.Document
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
 
   @type op :: %{

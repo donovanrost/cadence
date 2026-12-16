@@ -17,12 +17,13 @@ defmodule Cadence.Fleet.ChangeSets.ReviewRecord do
   cursor (domain: step 3's paging).
   """
 
-  @behaviour Cadence.Fleet.Governance.DecisionRecord
+  @behaviour Cadence.Fleet.Governance.Contracts.DecisionRecord
 
   import Ecto.Query
 
-  alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Document, ReviewRow}
-  alias Cadence.Fleet.Governance.DecisionRecord
+  alias Cadence.Fleet.ChangeSets.{ChangeSetStore, ReviewRow}
+  alias Cadence.Fleet.ChangeSets.Contracts.Document
+  alias Cadence.Fleet.Governance.Contracts.DecisionRecord
   alias Cadence.Platform.Repo
 
   # The term's version (#108: a golden test pins it). 2: D3's selections joined the term (#544).

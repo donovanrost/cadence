@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.ChangeSets.Document do
+defmodule Cadence.Fleet.ChangeSets.Contracts.Document do
   @moduledoc """
   Canonical configuration documents: JSON-safe maps with string keys, addressed by dotted paths
   (`"frame_parameters.frame_size"`). Lists and scalars are leaves; only maps nest.

@@ -1,3 +1,5 @@
+# planes:home management
+# The application definitions and change-set kinds this test reads are registered in Management's config.
 defmodule Cadence.Fleet.Applications.RegistryTest do
   use ExUnit.Case, async: true
 

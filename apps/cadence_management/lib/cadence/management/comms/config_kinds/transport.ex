@@ -27,7 +27,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.Transport do
   alias Cadence.Management.Comms.{ListenClaims, RoutingRuleStore, TransportKind, TransportStore}
   alias Cadence.Management.GroundStations.GroundStationStore
 
-  alias Cadence.Fleet.ChangeSets.Document
+  alias Cadence.Fleet.ChangeSets.Contracts.Document
   alias Cadence.Management.Comms.Transports
   alias Cadence.Platform.ConfigFields, as: F
 

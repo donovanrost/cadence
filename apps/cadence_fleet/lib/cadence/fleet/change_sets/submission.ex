@@ -20,13 +20,14 @@ defmodule Cadence.Fleet.ChangeSets.Submission do
   alias Cadence.Fleet.ChangeSets.{
     ChangeSetRow,
     ChangeSetStore,
-    Document,
     Ledger,
     Pipeline,
     Preview,
     ReviewRecord,
     ReviewRow
   }
+
+  alias Cadence.Fleet.ChangeSets.Contracts.Document
 
   alias Cadence.Boundary.Ids
   alias Cadence.Fleet.{ActivationLocks, ActivationPolicy}

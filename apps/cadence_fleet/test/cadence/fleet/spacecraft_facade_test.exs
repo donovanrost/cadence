@@ -1,4 +1,4 @@
-defmodule Cadence.Management.SpacecraftFacadeTest do
+defmodule Cadence.Fleet.SpacecraftFacadeTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Fleet.Spacecraft

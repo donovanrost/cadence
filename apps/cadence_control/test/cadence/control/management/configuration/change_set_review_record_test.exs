@@ -18,7 +18,7 @@ defmodule Cadence.Fleet.ChangeSets.ChangeSetReviewRecordTest do
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.ChangeSets.{ChangeSetStore, ReviewRecord, ReviewRow, RevisionRow}
-  alias Cadence.Fleet.Governance.DecisionRecord
+  alias Cadence.Fleet.Governance.Contracts.DecisionRecord
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions

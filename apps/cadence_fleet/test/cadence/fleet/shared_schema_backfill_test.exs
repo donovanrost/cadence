@@ -1,4 +1,4 @@
-defmodule Cadence.Management.SharedSchemaBackfillTest do
+defmodule Cadence.Fleet.SharedSchemaBackfillTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
