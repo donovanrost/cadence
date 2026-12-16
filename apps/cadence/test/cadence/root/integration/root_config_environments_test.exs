@@ -15,6 +15,11 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
   @registrations [
     {{:cadence_control, :booking_outcome_listeners},
      [Cadence.Control.ContactPlanning.BookingOutcomeListener]},
+    {{:cadence_control, :mission_processes},
+     [
+       Cadence.Control.DeliveryListeners.MissionProcess,
+       Cadence.Control.Contacts.MissionProcess
+     ]},
     {{:cadence_data, :uplink_session_policy}, Cadence.Control.UplinkQualification.Session},
     {{:cadence_control, :ephemeris_pairs}, Cadence.Reads.Ephemeris.Pairs},
     {{:cadence_management, :provider_delivery_generations},

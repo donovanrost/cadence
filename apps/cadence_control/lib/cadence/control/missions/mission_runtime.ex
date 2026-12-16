@@ -1,9 +1,13 @@
 defmodule Cadence.Control.Missions.MissionRuntime do
-  @moduledoc false
+  @moduledoc """
+  One mission's control tree: the `ScidRoutes` and mission reconcilers Fleet owns, then the
+  registered mission processes (`Cadence.Control.Missions.MissionProcesses`) in registration order.
+  """
 
   use Supervisor
 
   alias Cadence.Control.FleetSupervisor.ProcessNamespace
+  alias Cadence.Control.Missions.MissionProcesses
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
 
   def start_link(mission_id) when is_binary(mission_id) do
@@ -11,7 +15,6 @@ defmodule Cadence.Control.Missions.MissionRuntime do
   end
 
   def start_link(runtime_opts, mission_id) when is_list(runtime_opts) and is_binary(mission_id) do
-    runtime_opts = normalize_contact_scheduler_options(runtime_opts)
     process_namespace = process_namespace(runtime_opts)
 
     Supervisor.start_link(__MODULE__, {mission_id, runtime_opts},
@@ -21,7 +24,6 @@ defmodule Cadence.Control.Missions.MissionRuntime do
 
   @impl true
   def init({mission_id, runtime_opts}) do
-    runtime_opts = normalize_contact_scheduler_options(runtime_opts)
     process_namespace = process_namespace(runtime_opts)
     runtime_process_namespace = runtime_process_namespace(runtime_opts)
 
@@ -41,18 +43,13 @@ defmodule Cadence.Control.Missions.MissionRuntime do
            mission_id: mission_id,
            process_namespace: process_namespace,
            runtime_process_namespace: runtime_process_namespace
-         )},
-        {Cadence.Control.DeliveryListeners,
-         runtime_opts
-         |> Keyword.get(:delivery_listener_opts, [])
-         |> Keyword.merge(
-           mission_id: mission_id,
-           process_namespace: process_namespace,
-           runtime_process_namespace: runtime_process_namespace
-         )},
-        contact_scheduler_child(runtime_opts, process_namespace, mission_id)
-      ]
-      |> Enum.reject(&is_nil/1)
+         )}
+      ] ++
+        MissionProcesses.children(mission_id, %{
+          process_namespace: process_namespace,
+          runtime_process_namespace: runtime_process_namespace,
+          runtime_opts: runtime_opts
+        })
 
     Supervisor.init(children, strategy: :one_for_one)
   end
@@ -86,37 +83,6 @@ defmodule Cadence.Control.Missions.MissionRuntime do
   @spec reconciler_name(ProcessNamespace.t(), binary()) :: {:via, Registry, {atom(), term()}}
   def reconciler_name(%ProcessNamespace{} = process_namespace, mission_id) do
     ProcessNamespace.via(process_namespace, {:mission_runtime_reconciler, mission_id})
-  end
-
-  defp contact_scheduler_child(runtime_opts, process_namespace, mission_id) do
-    if Keyword.fetch!(runtime_opts, :start_contact_scheduler?) do
-      {Cadence.Control.Contacts.Scheduler,
-       runtime_opts
-       |> Keyword.fetch!(:contact_scheduler_opts)
-       |> Keyword.put(:mission_id, mission_id)
-       |> Keyword.put(:process_namespace, process_namespace)
-       |> Keyword.put(:name, contact_scheduler_name(process_namespace, mission_id))}
-    end
-  end
-
-  defp normalize_contact_scheduler_options(runtime_opts) do
-    case {
-      Keyword.fetch(runtime_opts, :start_contact_scheduler?),
-      Keyword.fetch(runtime_opts, :contact_scheduler_opts)
-    } do
-      {{:ok, _enabled?}, {:ok, _scheduler_opts}} ->
-        runtime_opts
-
-      _incomplete ->
-        config = Application.get_env(:cadence_control, :contact_scheduler, [])
-
-        runtime_opts
-        |> Keyword.put_new(:start_contact_scheduler?, Keyword.get(config, :enabled, true))
-        |> Keyword.put(
-          :contact_scheduler_opts,
-          Keyword.merge(config, Keyword.get(runtime_opts, :contact_scheduler_opts, []))
-        )
-    end
   end
 
   defp reconciler_opts(runtime_opts, required_opts) do

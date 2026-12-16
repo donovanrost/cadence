@@ -1,42 +1,27 @@
 defmodule Cadence.Control.FleetSupervisor.ProcessNamespace do
   @moduledoc """
-  Explicit process addresses owned by one Control supervision root.
+  Explicit process addresses owned by one Fleet mission-control tree.
 
-  Callers provide existing atoms so constructing a namespace never creates
-  atoms dynamically. The default value preserves Cadence's production process
-  names.
+  `registry` is the one registry every per-mission process of every area registers in (the
+  mission control tree, the contact scheduler, the delivery listeners, the settlers); the
+  `mission_supervisor` starts the per-mission trees and `mission_recovery` is the process that
+  restarts the missions with an active generation. `root_supervisor` names the Control root that
+  starts the area supervisors (until the area apps own their roots).
+
+  Callers provide existing atoms so constructing a namespace never creates atoms dynamically. The
+  default value preserves Cadence's production process names.
   """
 
   alias Cadence.Platform.ProcessNamespace, as: PlatformProcessNamespace
 
-  @enforce_keys [
-    :root_supervisor,
-    :registry,
-    :mission_supervisor,
-    :mission_recovery,
-    :contact_fact_consumer,
-    :runtime_fact_consumer
-  ]
-  defstruct [
-    :root_supervisor,
-    :registry,
-    :mission_supervisor,
-    :mission_recovery,
-    :contact_fact_consumer,
-    :runtime_fact_consumer,
-    # Optional: a root that names it runs the pass-results close-out (S9). Roots built with
-    # `new!/1` (tests) don't unless they name one, so two roots never claim the same name.
-    pass_results_close_out: nil
-  ]
+  @enforce_keys [:root_supervisor, :registry, :mission_supervisor, :mission_recovery]
+  defstruct @enforce_keys
 
   @type t :: %__MODULE__{
           root_supervisor: atom(),
           registry: atom(),
           mission_supervisor: atom(),
-          mission_recovery: atom(),
-          contact_fact_consumer: atom(),
-          runtime_fact_consumer: atom(),
-          pass_results_close_out: atom() | nil
+          mission_recovery: atom()
         }
 
   @spec default() :: t()
@@ -45,10 +30,7 @@ defmodule Cadence.Control.FleetSupervisor.ProcessNamespace do
       root_supervisor: Cadence.Control.Supervisor,
       registry: Cadence.Control.Registry,
       mission_supervisor: Cadence.Control.MissionSupervisor,
-      mission_recovery: Cadence.Control.Missions.Recovery,
-      contact_fact_consumer: Cadence.Control.Commanding.ContactFactConsumer,
-      runtime_fact_consumer: Cadence.Control.RuntimeFactConsumer,
-      pass_results_close_out: Cadence.Control.PassResultsCloseOut
+      mission_recovery: Cadence.Control.Missions.Recovery
     }
   end
 

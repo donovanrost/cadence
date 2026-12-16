@@ -1,9 +1,16 @@
 defmodule Cadence.Control.Missions do
   @moduledoc "Public Control-plane lifecycle boundary for mission control owners."
 
-  alias Cadence.Control.Contacts
   alias Cadence.Control.FleetSupervisor.ProcessNamespace
-  alias Cadence.Control.Missions.{MissionRuntime, Reconciler, RuntimeGauges, RuntimeStatus}
+
+  alias Cadence.Control.Missions.{
+    MissionProcesses,
+    MissionRuntime,
+    Reconciler,
+    RuntimeGauges,
+    RuntimeStatus
+  }
+
   alias Cadence.Platform.Drain
 
   @spec ensure_started(binary()) :: {:ok, pid()} | {:error, term()}
@@ -68,14 +75,10 @@ defmodule Cadence.Control.Missions do
     with {:ok, _mission_control_runtime} <- lookup(process_namespace, mission_id),
          {:ok, reconciler} <-
            Reconciler.await_settled(process_namespace, mission_id),
-         {:ok, contact_scheduler} <- await_contact_scheduler(process_namespace, mission_id) do
+         {:ok, settled} <-
+           MissionProcesses.await_settled(%{process_namespace: process_namespace}, mission_id) do
       {:ok,
-       %{
-         status: :settled,
-         mission_id: mission_id,
-         reconciler: reconciler,
-         contact_scheduler: contact_scheduler
-       }}
+       Map.merge(settled, %{status: :settled, mission_id: mission_id, reconciler: reconciler})}
     end
   end
 
@@ -108,12 +111,6 @@ defmodule Cadence.Control.Missions do
       [{pid, _value}] -> {:ok, pid}
       [] -> {:error, :mission_control_not_running}
     end
-  end
-
-  defp await_contact_scheduler(process_namespace, mission_id) do
-    server = MissionRuntime.contact_scheduler_name(process_namespace, mission_id)
-
-    Contacts.await_scheduler_settled(server)
   end
 
   @doc "One gauge per active mission: its desired and applied generation (`RuntimeGauges.read/0`)."

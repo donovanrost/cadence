@@ -392,3 +392,25 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-X1-4: the move tool rekeys the area map by feature, and re-sorts the entries
 - Choice: after a non-dry run, an entry whose feature (`Layer.Feature`) moved whole to one new feature takes the new key and loses its string target; `:split` entries are an error; a feature moved in part or into several features is a note. The entry block is re-sorted by key (two pre-existing out-of-order keys moved: `Management.FleetDirectory` and `Reads.TelemetryLatest`).
+
+## DEC-W1-1: `:mission_processes` is set in Control's `layer.exs`, not the root block, until the areas are apps
+- Context: X0 section 6 puts `config :cadence_fleet, :mission_processes` in the root block. Fleet is not an app yet, and every project that starts missions (reads, data, web tests) reaches Control through `cadence_control/config/layer.exs`, not through the root's `config.exs`; `generation_observers` is set there for the same reason.
+- Choice: `config :cadence_control, :mission_processes, [DeliveryListeners.MissionProcess, Contacts.MissionProcess]` in `apps/cadence_control/config/layer.exs`; `Cadence.Control.Missions.MissionProcesses` reads it. Both implementations are Control modules, so the `:config_inversion` count stays 0.
+- Consequence: E-node for Fleet renames the key to `:cadence_fleet` and moves the line to the root block, with the implementations then in other apps. `MissionProcess` lives at `Cadence.Control.Missions.Contracts.MissionProcess` (target `Fleet.MissionControl.Contracts.MissionProcess`).
+
+## DEC-W1-2: area supervisors are unnamed; the Control root keeps its name and Fleet's namespace holds it
+- Context: the design gives Fleet a namespace of "registry, mission supervisor, recovery name" and names no supervisor. Two roots must coexist in one node (`root_lifecycle_test`), so a fixed name per area supervisor would collide.
+- Choice: `FleetSupervisor`, `ContactsSupervisor`, `GroundNetworkSupervisor`, `DataConnectionsSupervisor` and `CommandingSupervisor` are started unnamed; their child id under `Cadence.Control.Supervisor` is the module. `Cadence.Control.Supervisor` keeps its name `Cadence.Control.Supervisor`, taken from `FleetSupervisor.ProcessNamespace.root_supervisor` (the field is kept, documented as the root that starts the area supervisors). `RootComposition.drain_order/1` returns `{root_name, child_id}` pairs.
+- Consequence: every process that had a name keeps it; no new names. When an area app owns its root (E node), the area adds a `Supervisor.name/0` and `drain_order/1` lists that.
+
+## DEC-W1-3: `Control.Application` and `Control.Supervisor` stay `:wiring` until E12; `Composition` and `ProcessNamespace` are gone
+- Choice: the two modules that remain are roots that name every area's supervisor, so they keep the `{:wiring, :orchestration, :dissolve}` entries (the pseudo-area exists until AZ removes it). The old `Control.Composition` and `Control.ProcessNamespace` are replaced by the per-area ones. New map entries: `Control.FleetSupervisor`, `ContactsSupervisor`, `GroundNetworkSupervisor`, `DataConnectionsSupervisor`, `CommandingSupervisor`, each `{<area>, :orchestration, "<Area>.Supervisor"}`. The per-area `Composition` and `ProcessNamespace` modules are submodules of those features and take `<Area>.Composition` / `<Area>.ProcessNamespace` in their E node's manifest.
+- Consequence: area findings 52 -> 50; wiring features pending 4 -> 2.
+
+## DEC-W1-4: mission recovery starts last under the Control root and drains first
+- Choice: `Missions.Recovery` is the last child of `Cadence.Control.Supervisor` (its child spec comes from `FleetSupervisor.recovery_children/2`), so it starts after every area's processes (design section 4, D-6) and `drain_order/1` stops it first, then Commanding, Contacts, Ground network, Data connections, Fleet. When the root moves to `Cadence.Application` (E12), recovery moves with it.
+- Consequence: start order is Fleet (registry, mission supervisor), Data connections, Ground network, Contacts (settlers first), Commanding (consumers, dispatcher, verifier), recovery. Today's order differed in the places the design lists; the relative order inside each area is unchanged.
+
+## DEC-W1-5: composition option keys stay flat and area-prefixed where they would collide
+- Choice: `RootComposition.new!/1` still takes one flat keyword list. Option names are unchanged except the two namespaces that shared a prefix: `:control_process_namespace` is now `:fleet_process_namespace` (Fleet), Contacts reads `:contacts_process_namespace`, Commanding keeps `:command_process_namespace`. The Commanding composition fields keep their names (`control_contact_fact_consumer_opts`, ...). The two fact consumers' names moved from the Control namespace into `Commanding.ProcessNamespace` (`contact_fact_consumer`, `runtime_fact_consumer`), the pass-results close-out name into `ContactsSupervisor.ProcessNamespace`.
+- Consequence: `RootComposition` fields: `platform`, `mission_runtime` (was `data`), `fleet`, `data_connections`, `ground_network`, `contacts`, `commanding`, `workspace` (was `reads`).

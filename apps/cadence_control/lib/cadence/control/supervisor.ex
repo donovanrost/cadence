@@ -1,265 +1,106 @@
 defmodule Cadence.Control.Supervisor do
-  @moduledoc false
+  @moduledoc """
+  Control's root until the area apps own their roots: it starts the five area supervisors in
+  dependency order, then Fleet's mission recovery, which comes after every area's processes.
+
+  Start order: `FleetSupervisor` (the registry and mission supervisor), `DataConnectionsSupervisor`,
+  `GroundNetworkSupervisor`, `ContactsSupervisor`, `CommandingSupervisor`, then
+  `Cadence.Control.Missions.Recovery`. The drain stops them in the reverse order
+  (`Cadence.RootComposition.drain_order/1`).
+
+  Each area takes its own composition (`:fleet`, `:data_connections`, `:ground_network`,
+  `:contacts`, `:commanding`); one that is not given is captured from application config, from the
+  values the other areas already agree on. The root's name is Fleet's `root_supervisor`.
+
+  Options: `:mission_runtime_opts` (what mission trees start with; the contact scheduler's come
+  from the Contacts composition), `:start_mission_recovery?`, `:start_fact_consumers?` and
+  `:start_shared_resources?` (each defaults to true).
+  """
 
   use Supervisor
 
-  alias Cadence.Control.Composition
-  alias Cadence.Control.Contacts.ContactSettler
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace
-  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.Control.CommandingSupervisor
+  alias Cadence.Control.CommandingSupervisor.Composition, as: CommandingComposition
+  alias Cadence.Control.ContactsSupervisor
+  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
+  alias Cadence.Control.DataConnectionsSupervisor
+  alias Cadence.Control.DataConnectionsSupervisor.Composition, as: DataConnectionsComposition
+  alias Cadence.Control.FleetSupervisor
+  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
+  alias Cadence.Control.GroundNetworkSupervisor
+  alias Cadence.Control.GroundNetworkSupervisor.Composition, as: GroundNetworkComposition
 
   def child_spec(opts) do
-    composition = composition(opts)
-    process_namespace = process_namespace(opts, composition)
-
     %{
-      id: process_namespace.root_supervisor,
-      start: {__MODULE__, :start_link, [Keyword.put(opts, :composition, composition)]},
+      id: fleet(opts).process_namespace.root_supervisor,
+      start: {__MODULE__, :start_link, [opts]},
       type: :supervisor
     }
   end
 
   def start_link(opts \\ []) do
-    composition = composition(opts)
-    opts = Keyword.put(opts, :composition, composition)
-    process_namespace = process_namespace(opts, composition)
-    Supervisor.start_link(__MODULE__, opts, name: process_namespace.root_supervisor)
+    Supervisor.start_link(__MODULE__, opts, name: fleet(opts).process_namespace.root_supervisor)
+  end
+
+  @doc "The child ids of the supervisors `init/1` starts, in start order."
+  @spec area_supervisors() :: [module()]
+  def area_supervisors do
+    [
+      FleetSupervisor,
+      DataConnectionsSupervisor,
+      GroundNetworkSupervisor,
+      ContactsSupervisor,
+      CommandingSupervisor
+    ]
   end
 
   @impl true
   def init(opts) do
-    composition = composition(opts)
-    process_namespace = process_namespace(opts, composition)
-    runtime_process_namespace = runtime_process_namespace(opts, composition)
+    fleet = fleet(opts)
+    contacts = contacts(opts, fleet)
+    shared = Keyword.take(opts, [:start_shared_resources?])
+
+    mission_runtime_opts =
+      opts
+      |> Keyword.get(:mission_runtime_opts, [])
+      |> Keyword.merge(ContactsComposition.mission_process_opts(contacts))
 
     children =
       [
-        {Registry, keys: :unique, name: process_namespace.registry},
-        # DECISIONS #71: ended contacts settle here, never in the contact scheduler.
-        {DynamicSupervisor,
-         strategy: :one_for_one, name: ContactSettler.supervisor_name(process_namespace)},
-        {DynamicSupervisor,
-         strategy: :one_for_one,
-         name: process_namespace.mission_supervisor,
-         extra_arguments: [
-           mission_runtime_opts(
-             opts,
-             process_namespace,
-             runtime_process_namespace,
-             composition
-           )
-         ]}
-      ] ++
-        mission_recovery_children(opts, process_namespace) ++
-        fact_consumer_children(opts, process_namespace, composition) ++
-        shared_resource_children(opts, composition)
+        {FleetSupervisor, composition: fleet, mission_runtime_opts: mission_runtime_opts},
+        {DataConnectionsSupervisor,
+         [composition: composition(opts, :data_connections, DataConnectionsComposition)] ++
+           shared},
+        {GroundNetworkSupervisor,
+         [composition: composition(opts, :ground_network, GroundNetworkComposition)] ++ shared},
+        {ContactsSupervisor, [composition: contacts] ++ shared},
+        {CommandingSupervisor,
+         [composition: composition(opts, :commanding, CommandingComposition)] ++
+           Keyword.take(opts, [:start_fact_consumers?]) ++ shared}
+      ] ++ FleetSupervisor.recovery_children(fleet, opts)
 
     Supervisor.init(children, strategy: :one_for_one)
   end
 
-  defp mission_recovery_children(opts, process_namespace) do
-    if Keyword.get(opts, :start_mission_recovery?, true) do
-      [
-        {Cadence.Control.Missions.Recovery,
-         name: process_namespace.mission_recovery, process_namespace: process_namespace}
-      ]
-    else
-      []
-    end
-  end
+  defp fleet(opts), do: composition(opts, :fleet, FleetComposition)
 
-  defp fact_consumer_children(opts, process_namespace, composition) do
-    if Keyword.get(opts, :start_fact_consumers?, true) do
-      [
-        {Cadence.Control.Commanding.ContactFactConsumer,
-         composition.control_contact_fact_consumer_opts
-         |> Keyword.put(:name, process_namespace.contact_fact_consumer)
-         |> Keyword.put(:event_bus, composition.event_bus)},
-        {Cadence.Control.RuntimeFactConsumer,
-         composition.control_runtime_fact_consumer_opts
-         |> Keyword.put(:name, process_namespace.runtime_fact_consumer)
-         |> Keyword.put(:event_bus, composition.event_bus)}
-      ]
-    else
-      []
-    end
-  end
-
-  defp shared_resource_children(opts, composition) do
-    if Keyword.get(opts, :start_shared_resources?, true) do
-      command_dispatcher_children(composition) ++
-        command_verifier_scheduler_children(composition) ++
-        contact_scheduler_global_safety_children(composition) ++
-        provider_reservation_reconciler_children(composition) ++
-        provider_event_ingestion_children(composition) ++
-        data_source_probe_scheduler_children(composition) ++
-        uplink_qualification_children(composition) ++
-        pass_results_close_out_children(composition.control_process_namespace)
-    else
-      []
-    end
-  end
-
-  defp data_source_probe_scheduler_children(%Composition{} = composition) do
-    config = composition.data_source_probe_scheduler_config
-
-    if Keyword.get(config, :enabled?, false) do
-      [{Cadence.Control.DataSources.ProbeScheduler, config}]
-    else
-      []
-    end
-  end
-
-  defp pass_results_close_out_children(%{pass_results_close_out: name}) when not is_nil(name),
-    do: [{Cadence.Control.PassResultsCloseOut, name: name}]
-
-  defp pass_results_close_out_children(_namespace), do: []
-
-  # Provider-attested uplink qualification runs only when that policy is configured (#44 D2).
-  defp uplink_qualification_children(
-         %Composition{uplink_session_policy: Cadence.Control.UplinkQualification.Session} =
-           composition
-       ) do
-    [
-      {Cadence.Control.UplinkQualification,
-       name: Cadence.Control.UplinkQualification,
-       process_namespace: composition.runtime_process_namespace}
-    ]
-  end
-
-  defp uplink_qualification_children(_composition), do: []
-
-  defp mission_runtime_opts(
-         opts,
-         process_namespace,
-         runtime_process_namespace,
-         %Composition{} = composition
-       ) do
-    mission_runtime_opts = Keyword.get(opts, :mission_runtime_opts, [])
-
-    contact_scheduler_opts = Keyword.delete(composition.contact_scheduler_config, :enabled)
-
-    mission_runtime_opts
-    |> Keyword.put(
-      :start_contact_scheduler?,
-      Keyword.get(composition.contact_scheduler_config, :enabled, true) == true
-    )
-    |> Keyword.put(:contact_scheduler_opts, contact_scheduler_opts)
-    |> Keyword.put(:process_namespace, process_namespace)
-    |> Keyword.put(:runtime_process_namespace, runtime_process_namespace)
-  end
-
-  defp process_namespace(_opts, %Composition{} = composition),
-    do: composition.control_process_namespace
-
-  defp runtime_process_namespace(_opts, %Composition{} = composition),
-    do: composition.runtime_process_namespace
-
-  defp contact_scheduler_global_safety_children(%Composition{} = composition) do
-    config = composition.contact_scheduler_global_safety_config
-
-    if Keyword.get(config, :enabled, false) do
-      [{Cadence.Control.Contacts.Scheduler, config}]
-    else
-      []
-    end
-  end
-
-  defp provider_reservation_reconciler_children(%Composition{} = composition) do
-    config = composition.provider_reservation_reconciler_config
-
-    if Keyword.get(config, :enabled, true) do
-      [{Cadence.Control.Contacts.ProviderReservationReconciler, Keyword.delete(config, :enabled)}]
-    else
-      []
-    end
-  end
-
-  defp provider_event_ingestion_children(%Composition{} = composition) do
-    config = composition.provider_event_ingestion_config
-
-    if Keyword.get(config, :enabled, true) do
-      [
-        {Cadence.Control.ProviderEvents.IngestionSupervisor, Keyword.delete(config, :enabled)}
-      ]
-    else
-      []
-    end
-  end
-
-  defp command_dispatcher_children(%Composition{} = composition) do
-    if composition.command_dispatch_supervisor_enabled? do
-      [
-        {Cadence.Control.Commanding.DispatchSupervisor,
-         composition.command_dispatch_supervisor_child_opts}
-      ]
-    else
-      []
-    end
-  end
-
-  defp command_verifier_scheduler_children(%Composition{} = composition) do
-    if composition.command_verifier_scheduler_enabled? do
-      [
-        {Cadence.Control.Commanding.VerifierScheduler,
-         composition.command_verifier_scheduler_child_opts}
-      ]
-    else
-      []
-    end
-  end
-
-  defp composition(opts) do
-    case Keyword.fetch(opts, :composition) do
-      {:ok, %Composition{} = composition} ->
-        composition
+  defp contacts(opts, fleet) do
+    case Keyword.fetch(opts, :contacts) do
+      {:ok, %ContactsComposition{} = contacts} ->
+        contacts
 
       :error ->
-        mission_runtime_opts = Keyword.get(opts, :mission_runtime_opts, [])
-
-        compatibility_opts =
-          []
-          |> Keyword.put(
-            :control_process_namespace,
-            Keyword.get_lazy(opts, :process_namespace, &ProcessNamespace.default/0)
-          )
-          |> Keyword.put(
-            :runtime_process_namespace,
-            Keyword.get_lazy(
-              opts,
-              :runtime_process_namespace,
-              &RuntimeProcessNamespace.default/0
-            )
-          )
-          |> copy_option(
-            opts,
-            :contact_fact_consumer_opts,
-            :control_contact_fact_consumer_opts
-          )
-          |> copy_option(
-            opts,
-            :runtime_fact_consumer_opts,
-            :control_runtime_fact_consumer_opts
-          )
-          |> copy_option(
-            mission_runtime_opts,
-            :start_contact_scheduler?,
-            :contact_scheduler_enabled?
-          )
-          |> copy_option(
-            mission_runtime_opts,
-            :contact_scheduler_opts,
-            :contact_scheduler_opts
-          )
-
-        Composition.from_application(compatibility_opts)
+        ContactsComposition.from_application(
+          mission_process_namespace: fleet.process_namespace,
+          runtime_process_namespace: fleet.runtime_process_namespace
+        )
     end
   end
 
-  defp copy_option(target, source, source_key, target_key) do
-    case Keyword.fetch(source, source_key) do
-      {:ok, value} -> Keyword.put(target, target_key, value)
-      :error -> target
+  defp composition(opts, key, module) do
+    case Keyword.fetch(opts, key) do
+      {:ok, %{__struct__: ^module} = composition} -> composition
+      :error -> module.from_application()
     end
   end
 end

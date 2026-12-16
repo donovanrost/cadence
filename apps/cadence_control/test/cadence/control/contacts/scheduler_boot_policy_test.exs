@@ -6,11 +6,11 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Control.Contacts.Scheduler
+  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
   alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.MissionRuntime
   alias Cadence.Control.Supervisor, as: ControlSupervisor
-  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
 
@@ -45,8 +45,7 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
 
     start_supervised!(
       {ControlSupervisor,
-       process_namespace: process_namespace,
-       runtime_process_namespace: RuntimeProcessNamespace.default(),
+       fleet: FleetComposition.new!(fleet_process_namespace: process_namespace),
        start_mission_recovery?: false,
        start_fact_consumers?: false,
        start_shared_resources?: false,
@@ -103,9 +102,7 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
       root_supervisor: __MODULE__.LegacyControlSupervisor,
       registry: __MODULE__.LegacyControlRegistry,
       mission_supervisor: __MODULE__.LegacyControlMissionSupervisor,
-      mission_recovery: __MODULE__.LegacyMissionRecovery,
-      contact_fact_consumer: __MODULE__.LegacyContactFactConsumer,
-      runtime_fact_consumer: __MODULE__.LegacyRuntimeFactConsumer
+      mission_recovery: __MODULE__.LegacyMissionRecovery
     )
   end
 

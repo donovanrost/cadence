@@ -142,7 +142,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
       runtime:
         start_supervised!(
           {Cadence.Data.Runtime.Supervisor,
-           composition: composition.data,
+           composition: composition.mission_runtime,
            process_namespace: RuntimeProcessNamespace.default(),
            persistence_policy: %{event_bus: Cadence.Platform.EventBus},
            mission_runtime_opts: [
@@ -154,9 +154,11 @@ defmodule Cadence.Platform.RootLifecycleTest do
       control:
         start_supervised!(
           {Cadence.Control.Supervisor,
-           composition: composition.control,
-           process_namespace: ControlProcessNamespace.default(),
-           runtime_process_namespace: RuntimeProcessNamespace.default(),
+           fleet: composition.fleet,
+           data_connections: composition.data_connections,
+           ground_network: composition.ground_network,
+           contacts: composition.contacts,
+           commanding: composition.commanding,
            start_mission_recovery?: false,
            mission_runtime_opts: [
              start_contact_scheduler?: false,
@@ -166,12 +168,14 @@ defmodule Cadence.Platform.RootLifecycleTest do
       projections:
         start_supervised!(
           {Cadence.Reads.Supervisor,
-           composition: composition.reads,
+           composition: composition.workspace,
            dashboard_runtime_composition: RuntimeComposition.new!(),
            runtime_fact_consumer_opts: [event_bus: Cadence.Platform.EventBus]}
         ),
       dashboards:
-        start_supervised!({Cadence.Reads.Dashboards.Supervisor, composition: composition.reads})
+        start_supervised!(
+          {Cadence.Reads.Dashboards.Supervisor, composition: composition.workspace}
+        )
     }
   end
 
@@ -205,7 +209,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert stored.raw_value == raw_value
 
-    profiler = composition.data.profiler_child_opts[:name]
+    profiler = composition.mission_runtime.profiler_child_opts[:name]
     count = if instance.owner == :alpha, do: 1, else: 2
     assert :ok = Profiler.record_projected_persistence(profiler, mission_id, count, count * 100)
     assert Profiler.snapshot(profiler, mission_id).stages.persistence.count == count
@@ -222,23 +226,23 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert RuntimeHealth.snapshot(runtime_health).total_events == 1
 
-    cache = composition.reads.dashboard_runtime_composition.runtime_cache
+    cache = composition.workspace.dashboard_runtime_composition.runtime_cache
     key = cache_key(mission_id)
     result = %DashboardResolveResult{dashboard_id: Atom.to_string(instance.owner)}
     assert :ok = RuntimeCache.put_plan(key, result, cache)
     assert {:ok, ^result} = RuntimeCache.get_plan(key, cache)
 
-    breaker = composition.reads.dashboard_runtime_composition.source_circuit_breaker
+    breaker = composition.workspace.dashboard_runtime_composition.source_circuit_breaker
     source_key = {organization_id, mission_id, :telemetry, "shared-source", :flight, "shared"}
     assert %{state: :open} = SourceCircuitBreaker.record_failure(breaker, source_key, :failed, [])
 
     assert is_pid(Process.whereis(instance.addresses.ingress_writer))
     assert is_pid(Process.whereis(instance.addresses.record_writer))
 
-    assert IngressArchive.stats(composition.data.ingress_archive_policy, mission_id).queue_depth ==
+    assert IngressArchive.stats(composition.mission_runtime.ingress_archive_policy, mission_id).queue_depth ==
              0
 
-    assert RecordArchive.stats(composition.data.record_archive_policy, mission_id).queue_depth ==
+    assert RecordArchive.stats(composition.mission_runtime.record_archive_policy, mission_id).queue_depth ==
              0
   end
 
@@ -296,8 +300,8 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp start_same_identity_missions(instance, mission_id) do
-    runtime_namespace = instance.composition.data.runtime_process_namespace
-    control_namespace = instance.composition.control.control_process_namespace
+    runtime_namespace = instance.composition.mission_runtime.runtime_process_namespace
+    control_namespace = instance.composition.fleet.process_namespace
 
     assert {:ok, runtime} = Runtime.ensure_mission_started(runtime_namespace, mission_id)
     assert {:ok, control} = ControlMissions.ensure_started(control_namespace, mission_id)
@@ -316,7 +320,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp assert_command_owner(instance, organization_id, mission_id) do
-    namespace = instance.composition.control.command_process_namespace
+    namespace = instance.composition.commanding.command_process_namespace
     assert {:ok, %{pending_lane_count: 1}} = Dispatcher.reconcile_now(namespace)
     assert_receive {:root_pending_lanes, owner} when owner == instance.owner
 
@@ -335,7 +339,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp start_and_append_path(instance, mission_id, payload) do
-    namespace = instance.composition.data.runtime_process_namespace
+    namespace = instance.composition.mission_runtime.runtime_process_namespace
     assert {:ok, spec} = realized_contact_spec(mission_id)
     assert {:ok, _contact} = Runtime.start_realized_contact(namespace, spec)
 
@@ -356,7 +360,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp assert_archived(instance, mission_id, entry, expected_payload) do
-    namespace = instance.composition.data.runtime_process_namespace
+    namespace = instance.composition.mission_runtime.runtime_process_namespace
 
     consumer =
       MissionRuntime.provider_ingress_archive_consumer_name(
@@ -372,7 +376,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert {:ok, evidence} =
              IngressArchive.fetch_raw_evidence(
-               instance.composition.data.ingress_archive_policy,
+               instance.composition.mission_runtime.ingress_archive_policy,
                mission_id,
                Identity.evidence_id(entry)
              )
@@ -387,12 +391,12 @@ defmodule Cadence.Platform.RootLifecycleTest do
           composition.platform.event_bus,
           instance.addresses.current_store,
           instance.addresses.history_store,
-          composition.data.profiler_child_opts[:name],
+          composition.mission_runtime.profiler_child_opts[:name],
           telemetry(composition).runtime_health_child_opts[:name],
-          RuntimeCache.server(composition.reads.dashboard_runtime_composition.runtime_cache),
-          composition.reads.dashboard_runtime_composition.source_circuit_breaker,
-          composition.control.command_process_namespace.dispatcher,
-          composition.control.command_process_namespace.verifier_scheduler
+          RuntimeCache.server(composition.workspace.dashboard_runtime_composition.runtime_cache),
+          composition.workspace.dashboard_runtime_composition.source_circuit_breaker,
+          composition.commanding.command_process_namespace.dispatcher,
+          composition.commanding.command_process_namespace.verifier_scheduler
         ] do
       assert Process.whereis(name) == nil
     end
@@ -411,20 +415,20 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert {:ok, ^runtime} =
              Runtime.ensure_mission_started(
-               composition.data.runtime_process_namespace,
+               composition.mission_runtime.runtime_process_namespace,
                mission_id
              )
 
     assert {:ok, ^control} =
              ControlMissions.ensure_started(
-               composition.control.control_process_namespace,
+               composition.fleet.process_namespace,
                mission_id
              )
 
     assert ^scheduler =
              GenServer.whereis(
                ControlMissionRuntime.contact_scheduler_name(
-                 composition.control.control_process_namespace,
+                 composition.fleet.process_namespace,
                  mission_id
                )
              )
@@ -446,13 +450,13 @@ defmodule Cadence.Platform.RootLifecycleTest do
              []
            ).raw_value == 30
 
-    cache = composition.reads.dashboard_runtime_composition.runtime_cache
+    cache = composition.workspace.dashboard_runtime_composition.runtime_cache
 
     assert {:ok, %DashboardResolveResult{dashboard_id: "bravo"}} =
              RuntimeCache.get_plan(cache_key(mission_id), cache)
 
     assert %{projected_verifier_count: 0} =
-             VerifierScheduler.snapshot(composition.control.command_process_namespace)
+             VerifierScheduler.snapshot(composition.commanding.command_process_namespace)
   end
 
   defp instance(owner, test_root, organization_id, mission_id, test_pid) do
@@ -485,7 +489,8 @@ defmodule Cadence.Platform.RootLifecycleTest do
         event_bus: addresses.event_bus,
         event_bus_child_opts: [delivery: :sync, before_notify: nil],
         runtime_process_namespace: runtime_namespace(owner),
-        control_process_namespace: control_namespace(owner),
+        fleet_process_namespace: control_namespace(owner),
+        contacts_process_namespace: Cadence.Control.ContactsSupervisor.ProcessNamespace.new!([]),
         command_process_namespace: command_namespace(owner),
         projections_supervisor_name: addresses.projections_supervisor,
         dashboards_supervisor_name: addresses.dashboards_supervisor,
@@ -697,7 +702,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   defp assert_contact_command_routing(instance, organization_id, mission_id) do
     owner = instance.owner
-    namespace = instance.composition.control.command_process_namespace
+    namespace = instance.composition.commanding.command_process_namespace
 
     contact =
       RealizedContact.new(%{
@@ -788,10 +793,15 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp stop_root_set(composition) do
-    assert :ok = stop_supervised(composition.control.control_process_namespace.root_supervisor)
-    assert :ok = stop_supervised(composition.reads.dashboards_supervisor_name)
-    assert :ok = stop_supervised(composition.reads.projections_supervisor_name)
-    assert :ok = stop_supervised(composition.data.runtime_process_namespace.root_supervisor)
+    assert :ok = stop_supervised(composition.fleet.process_namespace.root_supervisor)
+    assert :ok = stop_supervised(composition.workspace.dashboards_supervisor_name)
+    assert :ok = stop_supervised(composition.workspace.projections_supervisor_name)
+
+    assert :ok =
+             stop_supervised(
+               composition.mission_runtime.runtime_process_namespace.root_supervisor
+             )
+
     assert :ok = stop_supervised(composition.platform.platform_supervisor_name)
   end
 
@@ -846,9 +856,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
       root_supervisor: __MODULE__.AlphaControlSupervisor,
       registry: __MODULE__.AlphaControlRegistry,
       mission_supervisor: __MODULE__.AlphaControlMissionSupervisor,
-      mission_recovery: __MODULE__.AlphaMissionRecovery,
-      contact_fact_consumer: __MODULE__.AlphaContactFactConsumer,
-      runtime_fact_consumer: __MODULE__.AlphaControlRuntimeFactConsumer
+      mission_recovery: __MODULE__.AlphaMissionRecovery
     )
   end
 
@@ -857,9 +865,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
       root_supervisor: __MODULE__.BravoControlSupervisor,
       registry: __MODULE__.BravoControlRegistry,
       mission_supervisor: __MODULE__.BravoControlMissionSupervisor,
-      mission_recovery: __MODULE__.BravoMissionRecovery,
-      contact_fact_consumer: __MODULE__.BravoContactFactConsumer,
-      runtime_fact_consumer: __MODULE__.BravoControlRuntimeFactConsumer
+      mission_recovery: __MODULE__.BravoMissionRecovery
     )
   end
 
@@ -869,7 +875,9 @@ defmodule Cadence.Platform.RootLifecycleTest do
       registry: __MODULE__.AlphaCommandRegistry,
       lane_supervisor: __MODULE__.AlphaCommandLaneSupervisor,
       dispatcher: __MODULE__.AlphaCommandDispatcher,
-      verifier_scheduler: __MODULE__.AlphaCommandVerifierScheduler
+      verifier_scheduler: __MODULE__.AlphaCommandVerifierScheduler,
+      contact_fact_consumer: __MODULE__.AlphaContactFactConsumer,
+      runtime_fact_consumer: __MODULE__.AlphaControlRuntimeFactConsumer
     )
   end
 
@@ -879,7 +887,9 @@ defmodule Cadence.Platform.RootLifecycleTest do
       registry: __MODULE__.BravoCommandRegistry,
       lane_supervisor: __MODULE__.BravoCommandLaneSupervisor,
       dispatcher: __MODULE__.BravoCommandDispatcher,
-      verifier_scheduler: __MODULE__.BravoCommandVerifierScheduler
+      verifier_scheduler: __MODULE__.BravoCommandVerifierScheduler,
+      contact_fact_consumer: __MODULE__.BravoContactFactConsumer,
+      runtime_fact_consumer: __MODULE__.BravoControlRuntimeFactConsumer
     )
   end
 
@@ -938,5 +948,5 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp telemetry(composition),
-    do: DataComposition.plugin_policy(composition.data, TelemetryPlugin)
+    do: DataComposition.plugin_policy(composition.mission_runtime, TelemetryPlugin)
 end

@@ -1,6 +1,7 @@
 defmodule Cadence.Control.Commanding.ProcessNamespace do
   @moduledoc """
-  Explicit process addresses owned by one Commanding supervision root.
+  Explicit process addresses owned by one Commanding supervision root: the dispatch tree, the
+  verifier scheduler and the two fact consumers that feed command verification.
 
   Callers provide existing atoms or registered server names so constructing a
   namespace never creates atoms dynamically. The default value preserves
@@ -14,15 +15,11 @@ defmodule Cadence.Control.Commanding.ProcessNamespace do
     :registry,
     :lane_supervisor,
     :dispatcher,
-    :verifier_scheduler
+    :verifier_scheduler,
+    :contact_fact_consumer,
+    :runtime_fact_consumer
   ]
-  defstruct [
-    :root_supervisor,
-    :registry,
-    :lane_supervisor,
-    :dispatcher,
-    :verifier_scheduler
-  ]
+  defstruct @enforce_keys
 
   @type registered_name :: PlatformProcessNamespace.registered_name()
   @type t :: %__MODULE__{
@@ -30,7 +27,9 @@ defmodule Cadence.Control.Commanding.ProcessNamespace do
           registry: atom(),
           lane_supervisor: registered_name(),
           dispatcher: registered_name(),
-          verifier_scheduler: registered_name()
+          verifier_scheduler: registered_name(),
+          contact_fact_consumer: registered_name(),
+          runtime_fact_consumer: registered_name()
         }
 
   @spec default() :: t()
@@ -40,7 +39,9 @@ defmodule Cadence.Control.Commanding.ProcessNamespace do
       registry: Cadence.Control.Commanding.DispatchRegistry,
       lane_supervisor: Cadence.Control.Commanding.LaneDispatcherSupervisor,
       dispatcher: Cadence.Control.Commanding.Dispatcher,
-      verifier_scheduler: Cadence.Control.Commanding.VerifierScheduler
+      verifier_scheduler: Cadence.Control.Commanding.VerifierScheduler,
+      contact_fact_consumer: Cadence.Control.Commanding.ContactFactConsumer,
+      runtime_fact_consumer: Cadence.Control.RuntimeFactConsumer
     }
   end
 

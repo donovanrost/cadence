@@ -23,33 +23,38 @@ defmodule Cadence.Integration.RootCompositionTest do
              Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
   end
 
-  test "the root builds one composition per layer and passes the lower layers' values up" do
+  test "the root builds one composition per area and passes the lower areas' values up" do
     composition = composition(:alpha)
 
     assert %Cadence.Platform.Composition{} = composition.platform
-    assert %Cadence.Data.Composition{} = composition.data
-    assert %Cadence.Control.Composition{} = composition.control
-    assert %Cadence.Reads.Composition{} = composition.reads
+    assert %Cadence.Data.Composition{} = composition.mission_runtime
+    assert %Cadence.Control.FleetSupervisor.Composition{} = composition.fleet
+    assert %Cadence.Control.DataConnectionsSupervisor.Composition{} = composition.data_connections
+    assert %Cadence.Control.GroundNetworkSupervisor.Composition{} = composition.ground_network
+    assert %Cadence.Control.ContactsSupervisor.Composition{} = composition.contacts
+    assert %Cadence.Control.CommandingSupervisor.Composition{} = composition.commanding
+    assert %Cadence.Reads.Composition{} = composition.workspace
 
-    assert composition.control.runtime_process_namespace ==
-             composition.data.runtime_process_namespace
+    assert composition.fleet.runtime_process_namespace ==
+             composition.mission_runtime.runtime_process_namespace
 
-    assert composition.control.uplink_session_policy == composition.data.uplink_session_policy
-    assert composition.reads.event_bus == composition.platform.event_bus
+    assert composition.contacts.runtime_process_namespace ==
+             composition.mission_runtime.runtime_process_namespace
 
-    assert composition.reads.dashboard_runtime_composition.telemetry_storage_policy ==
+    assert composition.contacts.mission_process_namespace == composition.fleet.process_namespace
+
+    assert composition.contacts.uplink_session_policy ==
+             composition.mission_runtime.uplink_session_policy
+
+    assert composition.workspace.event_bus == composition.platform.event_bus
+
+    assert composition.workspace.dashboard_runtime_composition.telemetry_storage_policy ==
              telemetry(composition).telemetry_storage_policy
   end
 
   test "each layer declares its job handlers under its own key and the root merges them" do
-    layers = [
-      {:cadence_management, :job_handlers},
-      {:cadence_data, :job_handlers},
-      {:cadence_control, :job_handlers},
-      {:cadence_reads, :job_handlers}
-    ]
-
-    declared = Enum.map(layers, fn {app, key} -> Application.fetch_env!(app, key) end)
+    declared =
+      Enum.map(RootComposition.job_handler_apps(), &Application.fetch_env!(&1, :job_handlers))
 
     assert Enum.all?(declared, &(map_size(&1) > 0))
     assert RootComposition.job_handlers() == Enum.reduce(declared, %{}, &Map.merge(&2, &1))
@@ -69,19 +74,19 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert bravo.platform.event_bus == __MODULE__.BravoEventBus
     assert alpha.platform.event_bus_child_opts[:name] == alpha.platform.event_bus
     assert bravo.platform.event_bus_child_opts[:name] == bravo.platform.event_bus
-    assert alpha.data.profiler == __MODULE__.AlphaProfiler
-    assert bravo.data.profiler == __MODULE__.BravoProfiler
+    assert alpha.mission_runtime.profiler == __MODULE__.AlphaProfiler
+    assert bravo.mission_runtime.profiler == __MODULE__.BravoProfiler
 
-    assert alpha.data.ingress_archive_policy.backend_opts[:base_path] ==
+    assert alpha.mission_runtime.ingress_archive_policy.backend_opts[:base_path] ==
              "/tmp/cadence-root-composition-alpha/ingress"
 
-    assert bravo.data.ingress_archive_policy.backend_opts[:base_path] ==
+    assert bravo.mission_runtime.ingress_archive_policy.backend_opts[:base_path] ==
              "/tmp/cadence-root-composition-bravo/ingress"
 
-    assert alpha.data.record_archive_policy.backend_opts[:base_path] ==
+    assert alpha.mission_runtime.record_archive_policy.backend_opts[:base_path] ==
              "/tmp/cadence-root-composition-alpha/records"
 
-    assert bravo.data.record_archive_policy.backend_opts[:base_path] ==
+    assert bravo.mission_runtime.record_archive_policy.backend_opts[:base_path] ==
              "/tmp/cadence-root-composition-bravo/records"
 
     assert telemetry(alpha).current_value_store_policy.backend_opts[:table_name] ==
@@ -96,17 +101,17 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert telemetry(bravo).history_store_policy.backend_opts[:table_name] ==
              :cadence_root_composition_bravo_history
 
-    assert alpha.data.runtime_persistence_policy.event_bus == alpha.platform.event_bus
-    assert bravo.data.runtime_persistence_policy.event_bus == bravo.platform.event_bus
+    assert alpha.mission_runtime.runtime_persistence_policy.event_bus == alpha.platform.event_bus
+    assert bravo.mission_runtime.runtime_persistence_policy.event_bus == bravo.platform.event_bus
 
-    assert alpha.data.runtime_persistence_policy.ingress_archive ==
-             alpha.data.ingress_archive_policy
+    assert alpha.mission_runtime.runtime_persistence_policy.ingress_archive ==
+             alpha.mission_runtime.ingress_archive_policy
 
-    assert bravo.data.runtime_persistence_policy.record_archive ==
-             bravo.data.record_archive_policy
+    assert bravo.mission_runtime.runtime_persistence_policy.record_archive ==
+             bravo.mission_runtime.record_archive_policy
 
-    assert alpha.data.ingress_archive_consumer_policy.archive_policy ==
-             alpha.data.ingress_archive_policy
+    assert alpha.mission_runtime.ingress_archive_consumer_policy.archive_policy ==
+             alpha.mission_runtime.ingress_archive_policy
 
     assert telemetry(alpha).telemetry_storage_policy.current_value_store_policy ==
              telemetry(alpha).current_value_store_policy
@@ -114,52 +119,52 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert telemetry(bravo).telemetry_storage_policy.current_value_store_policy ==
              telemetry(bravo).current_value_store_policy
 
-    assert RuntimeCache.server(alpha.reads.dashboard_runtime_composition.runtime_cache) ==
+    assert RuntimeCache.server(alpha.workspace.dashboard_runtime_composition.runtime_cache) ==
              __MODULE__.AlphaDashboardCache
 
-    assert RuntimeCache.server(bravo.reads.dashboard_runtime_composition.runtime_cache) ==
+    assert RuntimeCache.server(bravo.workspace.dashboard_runtime_composition.runtime_cache) ==
              __MODULE__.BravoDashboardCache
 
-    assert alpha.control.control_contact_fact_consumer_opts[:event_bus] ==
+    assert alpha.commanding.control_contact_fact_consumer_opts[:event_bus] ==
              alpha.platform.event_bus
 
-    assert bravo.reads.projections_runtime_fact_consumer_opts[:event_bus] ==
+    assert bravo.workspace.projections_runtime_fact_consumer_opts[:event_bus] ==
              bravo.platform.event_bus
 
-    assert alpha.control.control_contact_fact_consumer_opts[:name] ==
-             alpha.control.control_process_namespace.contact_fact_consumer
+    assert alpha.commanding.control_contact_fact_consumer_opts[:name] ==
+             alpha.commanding.command_process_namespace.contact_fact_consumer
 
-    assert alpha.control.control_contact_fact_consumer_opts[:process_namespace] ==
-             alpha.control.command_process_namespace
+    assert alpha.commanding.control_contact_fact_consumer_opts[:process_namespace] ==
+             alpha.commanding.command_process_namespace
 
-    assert bravo.control.control_contact_fact_consumer_opts[:process_namespace] ==
-             bravo.control.command_process_namespace
+    assert bravo.commanding.control_contact_fact_consumer_opts[:process_namespace] ==
+             bravo.commanding.command_process_namespace
 
-    assert alpha.control.control_runtime_fact_consumer_opts[:process_namespace] ==
-             alpha.control.command_process_namespace
+    assert alpha.commanding.control_runtime_fact_consumer_opts[:process_namespace] ==
+             alpha.commanding.command_process_namespace
 
-    assert bravo.control.control_runtime_fact_consumer_opts[:process_namespace] ==
-             bravo.control.command_process_namespace
+    assert bravo.commanding.control_runtime_fact_consumer_opts[:process_namespace] ==
+             bravo.commanding.command_process_namespace
 
-    assert bravo.control.control_runtime_fact_consumer_opts[:name] ==
-             bravo.control.control_process_namespace.runtime_fact_consumer
+    assert bravo.commanding.control_runtime_fact_consumer_opts[:name] ==
+             bravo.commanding.command_process_namespace.runtime_fact_consumer
 
-    assert alpha.control.command_dispatch_supervisor_child_opts[:process_namespace] ==
-             alpha.control.command_process_namespace
+    assert alpha.commanding.command_dispatch_supervisor_child_opts[:process_namespace] ==
+             alpha.commanding.command_process_namespace
 
-    assert bravo.control.command_verifier_scheduler_child_opts[:process_namespace] ==
-             bravo.control.command_process_namespace
+    assert bravo.commanding.command_verifier_scheduler_child_opts[:process_namespace] ==
+             bravo.commanding.command_process_namespace
 
-    assert alpha.control.command_verifier_scheduler_child_opts[:name] ==
-             alpha.control.command_process_namespace.verifier_scheduler
+    assert alpha.commanding.command_verifier_scheduler_child_opts[:name] ==
+             alpha.commanding.command_process_namespace.verifier_scheduler
 
-    assert bravo.control.command_verifier_scheduler_child_opts[:name] ==
-             bravo.control.command_process_namespace.verifier_scheduler
+    assert bravo.commanding.command_verifier_scheduler_child_opts[:name] ==
+             bravo.commanding.command_process_namespace.verifier_scheduler
 
-    assert alpha.data.ingress_journal_policy.file_system_opts[:base_path] ==
+    assert alpha.mission_runtime.ingress_journal_policy.file_system_opts[:base_path] ==
              "/tmp/cadence-root-composition-alpha/journal"
 
-    assert bravo.data.ingress_journal_policy.file_system_opts[:base_path] ==
+    assert bravo.mission_runtime.ingress_journal_policy.file_system_opts[:base_path] ==
              "/tmp/cadence-root-composition-bravo/journal"
 
     incompatible_dashboard =
@@ -203,7 +208,7 @@ defmodule Cadence.Integration.RootCompositionTest do
         before_notify: nil
       ],
       runtime_process_namespace: runtime_process_namespace(owner),
-      control_process_namespace: control_process_namespace(owner),
+      fleet_process_namespace: fleet_process_namespace(owner),
       command_process_namespace: command_process_namespace(owner),
       projections_supervisor_name: addresses.projections_supervisor,
       ingress_archive_config: [
@@ -290,25 +295,21 @@ defmodule Cadence.Integration.RootCompositionTest do
     )
   end
 
-  defp control_process_namespace(:alpha) do
+  defp fleet_process_namespace(:alpha) do
     ControlProcessNamespace.new!(
       root_supervisor: __MODULE__.AlphaControlSupervisor,
       registry: __MODULE__.AlphaControlRegistry,
       mission_supervisor: __MODULE__.AlphaControlMissionSupervisor,
-      mission_recovery: __MODULE__.AlphaMissionRecovery,
-      contact_fact_consumer: __MODULE__.AlphaContactFactConsumer,
-      runtime_fact_consumer: __MODULE__.AlphaControlRuntimeFactConsumer
+      mission_recovery: __MODULE__.AlphaMissionRecovery
     )
   end
 
-  defp control_process_namespace(:bravo) do
+  defp fleet_process_namespace(:bravo) do
     ControlProcessNamespace.new!(
       root_supervisor: __MODULE__.BravoControlSupervisor,
       registry: __MODULE__.BravoControlRegistry,
       mission_supervisor: __MODULE__.BravoControlMissionSupervisor,
-      mission_recovery: __MODULE__.BravoMissionRecovery,
-      contact_fact_consumer: __MODULE__.BravoContactFactConsumer,
-      runtime_fact_consumer: __MODULE__.BravoControlRuntimeFactConsumer
+      mission_recovery: __MODULE__.BravoMissionRecovery
     )
   end
 
@@ -318,7 +319,9 @@ defmodule Cadence.Integration.RootCompositionTest do
       registry: __MODULE__.AlphaCommandRegistry,
       lane_supervisor: __MODULE__.AlphaCommandLaneSupervisor,
       dispatcher: __MODULE__.AlphaCommandDispatcher,
-      verifier_scheduler: __MODULE__.AlphaCommandVerifierScheduler
+      verifier_scheduler: __MODULE__.AlphaCommandVerifierScheduler,
+      contact_fact_consumer: __MODULE__.AlphaContactFactConsumer,
+      runtime_fact_consumer: __MODULE__.AlphaControlRuntimeFactConsumer
     )
   end
 
@@ -328,7 +331,9 @@ defmodule Cadence.Integration.RootCompositionTest do
       registry: __MODULE__.BravoCommandRegistry,
       lane_supervisor: __MODULE__.BravoCommandLaneSupervisor,
       dispatcher: __MODULE__.BravoCommandDispatcher,
-      verifier_scheduler: __MODULE__.BravoCommandVerifierScheduler
+      verifier_scheduler: __MODULE__.BravoCommandVerifierScheduler,
+      contact_fact_consumer: __MODULE__.BravoContactFactConsumer,
+      runtime_fact_consumer: __MODULE__.BravoControlRuntimeFactConsumer
     )
   end
 
@@ -401,5 +406,5 @@ defmodule Cadence.Integration.RootCompositionTest do
   end
 
   defp telemetry(composition),
-    do: DataComposition.plugin_policy(composition.data, TelemetryPlugin)
+    do: DataComposition.plugin_policy(composition.mission_runtime, TelemetryPlugin)
 end
