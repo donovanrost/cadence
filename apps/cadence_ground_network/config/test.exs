@@ -15,6 +15,15 @@ config :cadence_platform,
 
 config :cadence_ground_network, provider_event_ingestion: [enabled: false]
 
+# Contacts owns the reservations booked through a provider and implements the three listeners the
+# area calls (grant revocation, provider events, archive); this app cannot see it, so its tests
+# name a double for a mission with nothing booked. The root's config names the real modules, and
+# Control's `test.exs` after this one.
+config :cadence_ground_network,
+  grant_revocation_listener: Cadence.GroundNetwork.TestListeners,
+  reservation_listener: Cadence.GroundNetwork.TestListeners,
+  archive_listener: Cadence.GroundNetwork.TestListeners
+
 # Provider HTTP calls refuse private and reserved networks (OutboundGuard, api-ops 11-15); this
 # environment allows loopback only, for the local simulator. Production allows nothing extra.
 config :cadence_ground_network, :provider_outbound,
@@ -33,4 +42,11 @@ config :cadence_fleet,
   activation_participants: [
     Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant
+  ]
+
+# Fleet tells these when a spacecraft is archived (Cadence.Fleet.Spacecraft.Contracts.ArchiveListener):
+# the area's pass prediction stages its removal of the spacecraft's predicted passes.
+config :cadence_fleet,
+  spacecraft_archive_listeners: [
+    Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener
   ]
