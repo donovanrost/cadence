@@ -10,7 +10,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   alias Cadence.Reads.GroundNetworkObservables.{AntennaPointingFrames, AntennaPointingRows}
 
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
   @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
@@ -122,7 +122,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
           |> Enum.sort_by(&(&1.source_endpoint_id || "")),
         snapshots:
           organization_id
-          |> OperationalEventSnapshots.antenna_pointing(mission_id, opts)
+          |> Snapshots.antenna_pointing(mission_id, opts)
           |> Enum.map(&snapshot_revision_entry/1)
           |> Enum.sort_by(&{&1.resource_id || "", &1.observed_at || ""})
       })
@@ -135,7 +135,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
       Keyword.get(
         opts,
         :antenna_pointing_snapshots_fun,
-        &OperationalEventSnapshots.antenna_pointing/3
+        &Snapshots.antenna_pointing/3
       )
 
     {

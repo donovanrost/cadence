@@ -11,7 +11,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   alias Cadence.Reads.GroundNetworkObservables.TransportBitrateRows
 
   alias Cadence.Management.Comms
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
   @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
@@ -118,7 +118,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
           |> Enum.sort_by(&(&1.transport_id || "")),
         snapshots:
           organization_id
-          |> OperationalEventSnapshots.transport_bitrate(mission_id, opts)
+          |> Snapshots.transport_bitrate(mission_id, opts)
           |> Enum.map(&snapshot_revision_entry/1)
           |> Enum.sort_by(&{&1.transport_id || &1.resource_id || "", &1.observed_at || ""})
       })
@@ -131,7 +131,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
       Keyword.get(
         opts,
         :transport_metric_snapshots_fun,
-        &OperationalEventSnapshots.transport_bitrate/3
+        &Snapshots.transport_bitrate/3
       )
 
     {

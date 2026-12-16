@@ -15,7 +15,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
 
   alias Cadence.Management.Comms
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
   @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
 
@@ -137,7 +137,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
           |> Enum.sort_by(&(&1.source_endpoint_id || "")),
         snapshots:
           organization_id
-          |> OperationalEventSnapshots.connection(mission_id, opts)
+          |> Snapshots.connection(mission_id, opts)
           |> Enum.map(&snapshot_revision_entry/1)
           |> Enum.sort_by(&{&1.resource_id || "", &1.observed_at || ""})
       })
@@ -148,7 +148,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
     source_endpoints_fun = Keyword.get(opts, :source_endpoints_fun, &default_source_endpoints/3)
 
     snapshots_fun =
-      Keyword.get(opts, :connection_snapshots_fun, &OperationalEventSnapshots.connection/3)
+      Keyword.get(opts, :connection_snapshots_fun, &Snapshots.connection/3)
 
     {
       transports_fun.(organization_id, mission_id, adapter_opts),

@@ -15,7 +15,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   }
 
   alias Cadence.Management.Comms
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
   @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
@@ -165,7 +165,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         adapter_opts,
         opts,
         :link_rf_lock_snapshots_fun,
-        &OperationalEventSnapshots.link_rf_lock/3
+        &Snapshots.link_rf_lock/3
       )
 
     transports
@@ -197,7 +197,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         adapter_opts,
         opts,
         :link_rf_lock_snapshots_fun,
-        &OperationalEventSnapshots.link_rf_lock/3
+        &Snapshots.link_rf_lock/3
       )
 
     transports
@@ -228,7 +228,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         adapter_opts,
         opts,
         :link_rf_frame_sync_snapshots_fun,
-        &OperationalEventSnapshots.link_rf_frame_sync/3
+        &Snapshots.link_rf_frame_sync/3
       )
 
     transports
@@ -260,7 +260,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         adapter_opts,
         opts,
         :link_rf_frame_sync_snapshots_fun,
-        &OperationalEventSnapshots.link_rf_frame_sync/3
+        &Snapshots.link_rf_frame_sync/3
       )
 
     transports
@@ -330,7 +330,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
       organization_id,
       mission_id,
       opts,
-      &OperationalEventSnapshots.link_rf_lock/3,
+      &Snapshots.link_rf_lock/3,
       &lock_revision_entry/1
     )
   end
@@ -342,7 +342,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
       organization_id,
       mission_id,
       opts,
-      &OperationalEventSnapshots.link_rf_frame_sync/3,
+      &Snapshots.link_rf_frame_sync/3,
       &frame_sync_revision_entry/1
     )
   end
@@ -354,7 +354,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         transports: revision_transports(organization_id, mission_id, opts),
         snapshots:
           organization_id
-          |> OperationalEventSnapshots.link_rf_metric(mission_id, opts)
+          |> Snapshots.link_rf_metric(mission_id, opts)
           |> Enum.map(&metric_revision_entry/1)
           |> Enum.sort_by(
             &{&1.observable_id || "", &1.transport_id || &1.resource_id || "",
@@ -387,7 +387,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
       adapter_opts,
       opts,
       :link_rf_metric_snapshots_fun,
-      &OperationalEventSnapshots.link_rf_metric/3
+      &Snapshots.link_rf_metric/3
     )
   end
 
