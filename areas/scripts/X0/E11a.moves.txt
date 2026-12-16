@@ -1,0 +1,11 @@
+# DRAFT move manifest for node E11a (E11a), generated from areas/nodes/X0-targets.tsv by X0.
+# One prefix rule per feature; tests follow by the tool's <Old>Test rule; support modules and off-convention tests
+# are moved by hand (areas/nodes/X0-design.md appendix C and scripts/refactor/tests_of.exs).
+# The ` @ <app>` suffix is the target-app extension of the move tool (X1, section 12 of the design): the file
+# lands in apps/<app>/lib/... and the area map key is rekeyed. Regenerate with scripts/refactor/area_moves.exs
+# (X0i) after the pre-extraction nodes: C1 and W1 introduce the in-place names of the split and wiring features.
+Cadence.Management.Dashboards.* -> Cadence.Workspace.DashboardDefinitions.* @ cadence_workspace
+Cadence.Reads.Dashboards.* -> Cadence.Workspace.Dashboards.* @ cadence_workspace
+Cadence.Reads.OperationalEvidence.* -> Cadence.Workspace.OperationalEvidence.* @ cadence_workspace
+Cadence.Reads.OperationalIntervals.* -> Cadence.Workspace.OperationalIntervals.* @ cadence_workspace
+Cadence.Reads.SourceTelemetry.* -> Cadence.Workspace.SourceTelemetry.* @ cadence_workspace

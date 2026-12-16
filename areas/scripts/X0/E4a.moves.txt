@@ -1,0 +1,28 @@
+# DRAFT move manifest for node E4a (E4a), generated from areas/nodes/X0-targets.tsv by X0.
+# One prefix rule per feature; tests follow by the tool's <Old>Test rule; support modules and off-convention tests
+# are moved by hand (areas/nodes/X0-design.md appendix C and scripts/refactor/tests_of.exs).
+# The ` @ <app>` suffix is the target-app extension of the move tool (X1, section 12 of the design): the file
+# lands in apps/<app>/lib/... and the area map key is rekeyed. Regenerate with scripts/refactor/area_moves.exs
+# (X0i) after the pre-extraction nodes: C1 and W1 introduce the in-place names of the split and wiring features.
+Cadence.Management.ActivationLocks.* -> Cadence.Fleet.ActivationLocks.* @ cadence_fleet
+Cadence.Management.ActivationParticipants.* -> Cadence.Fleet.ActivationParticipants.* @ cadence_fleet
+Cadence.Management.ActivationPolicy.* -> Cadence.Fleet.ActivationPolicy.* @ cadence_fleet
+Cadence.Management.Activations.* -> Cadence.Fleet.Activations.* @ cadence_fleet
+Cadence.Management.ApplicationInputs.* -> Cadence.Fleet.ApplicationInputs.* @ cadence_fleet
+Cadence.Management.Applications.* -> Cadence.Fleet.Applications.* @ cadence_fleet
+Cadence.Management.CatalogAuthority.* -> Cadence.Fleet.CatalogAuthority.* @ cadence_fleet
+Cadence.Management.ChangeSetSpacecraft.* -> Cadence.Fleet.ChangeSetSpacecraft.* @ cadence_fleet
+Cadence.Management.Configuration.* -> Cadence.Fleet.ChangeSets.* @ cadence_fleet
+Cadence.Management.ConfigurationAccess.* -> Cadence.Fleet.ConfigurationAccess.* @ cadence_fleet
+Cadence.Management.ConfigurationLock.* -> Cadence.Fleet.ConfigurationLock.* @ cadence_fleet
+Cadence.Management.ConfigurationReviews.* -> Cadence.Fleet.ConfigurationReviews.* @ cadence_fleet
+Cadence.Management.ConfigurationSettings.* -> Cadence.Fleet.ConfigurationSettings.* @ cadence_fleet
+Cadence.Management.FleetDirectory.* -> Cadence.Fleet.Directory.* @ cadence_fleet
+Cadence.Management.FleetSnapshot.* -> Cadence.Fleet.Snapshot.* @ cadence_fleet
+Cadence.Management.Governance.* -> Cadence.Fleet.Governance.* @ cadence_fleet
+Cadence.Management.RequestSpacecraft.* -> Cadence.Fleet.RequestSpacecraft.* @ cadence_fleet
+Cadence.Management.SourceEndpoints.* -> Cadence.Fleet.SourceEndpoints.* @ cadence_fleet
+Cadence.Management.Spacecraft.* -> Cadence.Fleet.Spacecraft.* @ cadence_fleet
+Cadence.Management.SpacecraftAssignments.* -> Cadence.Fleet.SpacecraftAssignments.* @ cadence_fleet
+Cadence.Management.SpacecraftDrafts.* -> Cadence.Fleet.SpacecraftDrafts.* @ cadence_fleet
+Cadence.Management.SpacecraftTypes.* -> Cadence.Fleet.SpacecraftTypes.* @ cadence_fleet

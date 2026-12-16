@@ -17,3 +17,17 @@ Bugs found while executing [DAG.md](DAG.md) (format in [AGENT_GUIDE.md](AGENT_GU
 - Files: `apps/cadence_platform/lib/cadence/platform/attention.ex`, the `Reads.*Attention` sources and the
   `Reads.*.QueueSource` modules
 - Status: open
+
+## BUG-X0-1: a settled or lost booking never reaches its plan in dev or prod (no `booking_outcome_listeners` outside the test config)
+- Node / area: X0 (found while reading S2's registrations) / contacts, contact planning
+- Symptom: `Cadence.Control.Contacts.BookingOutcomes` dispatches `booking_settled/1` and `booking_lost/1` to the modules in
+  `config :cadence_control, :booking_outcome_listeners`. The only line that sets the key is
+  `apps/cadence_control/config/test.exs:40` (`[Cadence.Control.ContactPlanning.BookingOutcomeListener]`). `apps/cadence/config/config.exs`,
+  `dev.exs`, `prod.exs`, `runtime.exs` and Control's `layer.exs` do not set it (S2's report says the root config does; a grep over
+  `apps/*/config` and `config/` finds one match). In a running node the listener list is `[]`, so the plan items of a confirmed or lost
+  booking are not updated. `root_composition_test` reads the value only in the test environment, which is why it passes.
+- Suspected cause: the registration was added to the test config and the root-config line of DEC-S2-1 was lost or never written.
+- Files: `apps/cadence_control/lib/cadence/control/contacts/booking_outcomes.ex`, `apps/cadence/config/config.exs`,
+  `apps/cadence_control/config/test.exs`, `apps/cadence/test/cadence/root/integration/root_composition_test.exs`
+- Fix: node X1 (root block line plus a root test that evaluates the root config in a prod-like environment).
+- Status: open

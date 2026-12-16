@@ -1,0 +1,26 @@
+# DRAFT move manifest for node E6b (E6b), generated from areas/nodes/X0-targets.tsv by X0.
+# One prefix rule per feature; tests follow by the tool's <Old>Test rule; support modules and off-convention tests
+# are moved by hand (areas/nodes/X0-design.md appendix C and scripts/refactor/tests_of.exs).
+# The ` @ <app>` suffix is the target-app extension of the move tool (X1, section 12 of the design): the file
+# lands in apps/<app>/lib/... and the area map key is rekeyed. Regenerate with scripts/refactor/area_moves.exs
+# (X0i) after the pre-extraction nodes: C1 and W1 introduce the in-place names of the split and wiring features.
+Cadence.Control.DeliveryListeners.* -> Cadence.GroundNetwork.DeliveryListeners.* @ cadence_ground_network
+Cadence.Control.ElementSets.* -> Cadence.GroundNetwork.ElementSets.* @ cadence_ground_network
+Cadence.Control.Ephemeris.* -> Cadence.GroundNetwork.Ephemeris.* @ cadence_ground_network
+Cadence.Control.EphemerisUploadJobs.* -> Cadence.GroundNetwork.EphemerisUploadJobs.* @ cadence_ground_network
+Cadence.Control.MissionProviders.* -> Cadence.GroundNetwork.MissionProviders.* @ cadence_ground_network
+Cadence.Control.PassPrediction.* -> Cadence.GroundNetwork.PassPrediction.* @ cadence_ground_network
+Cadence.Control.ProviderCursors.* -> Cadence.GroundNetwork.ProviderCursors.* @ cadence_ground_network
+Cadence.Control.ProviderEvents.* -> Cadence.GroundNetwork.ProviderEvents.* @ cadence_ground_network
+Cadence.Control.ProviderGrants.* -> Cadence.GroundNetwork.ProviderGrants.* @ cadence_ground_network
+Cadence.Control.Providers.* -> Cadence.GroundNetwork.Providers.* @ cadence_ground_network
+Cadence.Reads.Comms.* -> Cadence.GroundNetwork.CommsViews.* @ cadence_ground_network
+Cadence.Reads.CommsDirectory.* -> Cadence.GroundNetwork.CommsDirectory.* @ cadence_ground_network
+Cadence.Reads.Ephemeris.* -> Cadence.GroundNetwork.EphemerisViews.* @ cadence_ground_network
+Cadence.Reads.GroundNetworkObservables.* -> Cadence.GroundNetwork.GroundNetworkObservables.* @ cadence_ground_network
+Cadence.Reads.PassGeometry.* -> Cadence.GroundNetwork.PassGeometry.* @ cadence_ground_network
+Cadence.Reads.ProviderDeliveryGenerations.* -> Cadence.GroundNetwork.ProviderDeliveryGenerations.* @ cadence_ground_network
+Cadence.Reads.ProviderEphemerisAttention.* -> Cadence.GroundNetwork.ProviderEphemerisAttention.* @ cadence_ground_network
+Cadence.Reads.SpacecraftRouteDocument.* -> Cadence.GroundNetwork.SpacecraftRouteDocument.* @ cadence_ground_network
+Cadence.Reads.StationWindowActors.* -> Cadence.GroundNetwork.StationWindowActors.* @ cadence_ground_network
+Cadence.Reads.TransportProviderOptions.* -> Cadence.GroundNetwork.TransportProviderOptions.* @ cadence_ground_network

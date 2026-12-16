@@ -1,0 +1,51 @@
+# DRAFT move manifest for node E7 (E7), generated from areas/nodes/X0-targets.tsv by X0.
+# One prefix rule per feature; tests follow by the tool's <Old>Test rule; support modules and off-convention tests
+# are moved by hand (areas/nodes/X0-design.md appendix C and scripts/refactor/tests_of.exs).
+# The ` @ <app>` suffix is the target-app extension of the move tool (X1, section 12 of the design): the file
+# lands in apps/<app>/lib/... and the area map key is rekeyed. Regenerate with scripts/refactor/area_moves.exs
+# (X0i) after the pre-extraction nodes: C1 and W1 introduce the in-place names of the split and wiring features.
+# Control.Contacts -> Contacts.{Bookings,Schedule,Execution,Settlement}: split in place by C1; its rules come from C1.
+Cadence.Control.PassResultsCloseOut.* -> Cadence.Contacts.PassResultsCloseOut.* @ cadence_contacts
+Cadence.Control.UplinkQualification.* -> Cadence.Contacts.UplinkQualification.* @ cadence_contacts
+Cadence.Control.UplinkReadiness.* -> Cadence.Contacts.UplinkReadiness.* @ cadence_contacts
+Cadence.Management.PassReviewSettings.* -> Cadence.Contacts.PassReviewSettings.* @ cadence_contacts
+Cadence.Reads.ArchiveQuarantineAttention.* -> Cadence.Contacts.ArchiveQuarantineAttention.* @ cadence_contacts
+Cadence.Reads.AttentionIssue.* -> Cadence.Contacts.AttentionIssue.* @ cadence_contacts
+Cadence.Reads.AttentionObject.* -> Cadence.Contacts.AttentionObject.* @ cadence_contacts
+Cadence.Reads.ContactEndingEvents.* -> Cadence.Contacts.ContactEndingEvents.* @ cadence_contacts
+Cadence.Reads.ContactFindings.* -> Cadence.Contacts.ContactFindings.* @ cadence_contacts
+Cadence.Reads.ContactObservables.* -> Cadence.Contacts.ContactObservables.* @ cadence_contacts
+Cadence.Reads.ContactSettlementAttention.* -> Cadence.Contacts.ContactSettlementAttention.* @ cadence_contacts
+Cadence.Reads.ContactStart.* -> Cadence.Contacts.ContactStart.* @ cadence_contacts
+Cadence.Reads.ContactStartAttention.* -> Cadence.Contacts.ContactStartAttention.* @ cadence_contacts
+Cadence.Reads.ContactStations.* -> Cadence.Contacts.ContactStations.* @ cadence_contacts
+Cadence.Reads.Contacts.* -> Cadence.Contacts.ContactViews.* @ cadence_contacts
+Cadence.Reads.EventContacts.* -> Cadence.Contacts.EventContacts.* @ cadence_contacts
+Cadence.Reads.HandStartedPasses.* -> Cadence.Contacts.HandStartedPasses.* @ cadence_contacts
+Cadence.Reads.IngressBackpressureAttention.* -> Cadence.Contacts.IngressBackpressureAttention.* @ cadence_contacts
+Cadence.Reads.JobOutcomeUnknownAttention.* -> Cadence.Contacts.JobOutcomeUnknownAttention.* @ cadence_contacts
+Cadence.Reads.JobOutcomeWords.* -> Cadence.Contacts.JobOutcomeWords.* @ cadence_contacts
+Cadence.Reads.ListenerRefusalAttention.* -> Cadence.Contacts.ListenerRefusalAttention.* @ cadence_contacts
+Cadence.Reads.MissionRuntimeAttention.* -> Cadence.Contacts.MissionRuntimeAttention.* @ cadence_contacts
+Cadence.Reads.OffPlanBookingEvents.* -> Cadence.Contacts.OffPlanBookingEvents.* @ cadence_contacts
+Cadence.Reads.PassContactFields.* -> Cadence.Contacts.PassContactFields.* @ cadence_contacts
+Cadence.Reads.PassContactRecord.* -> Cadence.Contacts.PassContactRecord.* @ cadence_contacts
+Cadence.Reads.PassEnders.* -> Cadence.Contacts.PassEnders.* @ cadence_contacts
+Cadence.Reads.PassIncompleteAtEnd.* -> Cadence.Contacts.PassIncompleteAtEnd.* @ cadence_contacts
+Cadence.Reads.PassListenerOverlap.* -> Cadence.Contacts.PassListenerOverlap.* @ cadence_contacts
+Cadence.Reads.PassReleaseAttention.* -> Cadence.Contacts.PassReleaseAttention.* @ cadence_contacts
+Cadence.Reads.PassReservation.* -> Cadence.Contacts.PassReservation.* @ cadence_contacts
+Cadence.Reads.PassResolutionAttention.* -> Cadence.Contacts.PassResolutionAttention.* @ cadence_contacts
+Cadence.Reads.PassReview.* -> Cadence.Contacts.PassReview.* @ cadence_contacts
+Cadence.Reads.PassRow.* -> Cadence.Contacts.PassRow.* @ cadence_contacts
+Cadence.Reads.PassScidMismatch.* -> Cadence.Contacts.PassScidMismatch.* @ cadence_contacts
+Cadence.Reads.PassTelemetryStored.* -> Cadence.Contacts.PassTelemetryStored.* @ cadence_contacts
+Cadence.Reads.Passes.* -> Cadence.Contacts.Passes.* @ cadence_contacts
+Cadence.Reads.ProviderArchiveAttention.* -> Cadence.Contacts.ProviderArchiveAttention.* @ cadence_contacts
+Cadence.Reads.ProviderChangeAttention.* -> Cadence.Contacts.ProviderChangeAttention.* @ cadence_contacts
+Cadence.Reads.ScidMismatchAttention.* -> Cadence.Contacts.ScidMismatchAttention.* @ cadence_contacts
+Cadence.Reads.ScidMismatchEvents.* -> Cadence.Contacts.ScidMismatchEvents.* @ cadence_contacts
+Cadence.Reads.StationImpact.* -> Cadence.Contacts.StationImpact.* @ cadence_contacts
+Cadence.Reads.WatermarkEvents.* -> Cadence.Contacts.WatermarkEvents.* @ cadence_contacts
+Cadence.Reads.WindowCursor.* -> Cadence.Contacts.WindowCursor.* @ cadence_contacts
+Cadence.Reads.WindowMoveEvents.* -> Cadence.Contacts.WindowMoveEvents.* @ cadence_contacts
