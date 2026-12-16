@@ -282,6 +282,7 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   features of one area (264 legal cycles), cannot express roles or the plug-in exemption or the Reads schema carve-out,
   turns cross-app sealing silently off when more than one app runs the compiler, and adds 18% CPU on a forced compile
   and 1.2 to 3 s to every compile, no-op included.
+- Accepted 12-15. AZ: strict areas, the surface rule applies across areas (another area may reference only a feature's top module and Contracts), and same-area sibling-internal references are an informational count, not blocking.
 - Consequence: AZ turns `--areas-strict` on. No Boundary dependency enters `areas/integration`. A later sealing-only
   adoption (one boundary per area app, generated exports, compiler gated to one app) is possible after DB if
   same-feature sealing becomes a need. Finding for X0 or AZ: the checker's surface rule is cross-layer only; 48 Fleet and
