@@ -70,7 +70,7 @@ Status: DONE
 The queue request is unchanged: the same reads, now under one memo. It is still above the 50-query budget (BUG-S4-1 updated).
 
 ## Gate
-`GATE_BASE=areas/integration scripts/gate all`: see the final run recorded below. A first run was red on `format` (one file) and
+`GATE_BASE=areas/integration scripts/gate all`: GREEN (final run, exit 0). A first run was red on `format` (one file) and
 `credo` (four alias orders), both fixed; every other step (compile with warnings as errors, workspace and extensions checks,
 architecture check 0 new, test files compile in every project, frontend lint, fmt, typecheck, test:structure, lint:structure,
 test:tools, console tests) was green.
