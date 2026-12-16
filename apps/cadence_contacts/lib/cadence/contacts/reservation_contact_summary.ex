@@ -1,4 +1,4 @@
-defmodule Cadence.Contacts.ContactViews.ProviderReservations do
+defmodule Cadence.Contacts.ReservationContactSummary do
   @moduledoc """
   What a mission's provider reservations say about contact now: which spacecraft are in contact,
   the next AOS and the last LOS of each (fleet status and the ops counts).

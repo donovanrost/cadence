@@ -3,12 +3,12 @@ defmodule Cadence.Platform.Architecture.ReadsWritesTest do
 
   alias Cadence.Platform.Architecture.ReadsWrites
 
-  @row "Cadence.Control.Contacts.ContactRow"
+  @row "Cadence.Contacts.Passes.ContactRow"
 
   test "a write naming a foreign schema in one clause is flagged" do
     source = """
-    defmodule Cadence.Reads.Thing do
-      alias Cadence.Control.Contacts.ContactRow
+    defmodule Cadence.Contacts.PassViews.Thing do
+      alias Cadence.Contacts.Passes.ContactRow
       alias Cadence.Platform.Repo
 
       def touch(id), do: Repo.update_all(from(c in ContactRow, where: c.id == ^id), set: [x: 1])
@@ -20,10 +20,10 @@ defmodule Cadence.Platform.Architecture.ReadsWritesTest do
 
   test "reading a foreign schema, or writing elsewhere, is not flagged" do
     source = """
-    defmodule Cadence.Reads.Thing do
-      alias Cadence.Control.Contacts.ContactRow
+    defmodule Cadence.Contacts.PassViews.Thing do
+      alias Cadence.Contacts.Passes.ContactRow
       alias Cadence.Platform.Repo
-      alias Cadence.Reads.Own
+      alias Cadence.Contacts.PassViews.Own
 
       def list, do: Repo.all(ContactRow)
       def save(attrs), do: Repo.insert(Own.changeset(attrs))
@@ -35,8 +35,8 @@ defmodule Cadence.Platform.Architecture.ReadsWritesTest do
 
   test "Ecto.Multi counts as a write and grouped aliases resolve" do
     source = """
-    defmodule Cadence.Reads.Thing do
-      alias Cadence.Control.Contacts.{ContactRow, Other}
+    defmodule Cadence.Contacts.PassViews.Thing do
+      alias Cadence.Contacts.Passes.{ContactRow, Other}
       alias Ecto.Multi
 
       def run(row), do: Multi.new() |> Multi.update(:a, ContactRow.changeset(row, %{}))
@@ -51,20 +51,24 @@ defmodule Cadence.Platform.Architecture.ReadsWritesTest do
   end
 
   describe "written_calls/3" do
-    @contacts "Cadence.Control.Contacts"
+    @contacts "Cadence.Contacts.Passes"
 
-    test "a write-verb function of a plane module is flagged, a read is not" do
+    test "a write-verb function of a feature's module is flagged, a read is not" do
       source = """
-      defmodule Cadence.Reads.Thing do
-        alias Cadence.Control.Contacts
+      defmodule Cadence.Contacts.PassViews.Thing do
+        alias Cadence.Contacts.Passes
 
-        def act(scope), do: Contacts.acknowledge_booking_conflict(scope, "m", "id")
-        def look(id), do: Contacts.fetch_realized_contact("o", "m", id)
-        def paths(c), do: Contacts.resolve_contact_paths_many(c)
+        def act(scope), do: Passes.acknowledge_booking_conflict(scope, "m", "id")
+        def look(id), do: Passes.fetch_realized_contact("o", "m", id)
+        def paths(c), do: Passes.resolve_contact_paths_many(c)
       end
       """
 
-      assert ReadsWrites.written_calls("Cadence.Reads.Thing", source, MapSet.new([@contacts])) ==
+      assert ReadsWrites.written_calls(
+               "Cadence.Contacts.PassViews.Thing",
+               source,
+               MapSet.new([@contacts])
+             ) ==
                [{@contacts, :acknowledge_booking_conflict}]
     end
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Telemetry.Storage.RuntimeHealth do
+defmodule Cadence.Telemetry.Storage.Runtime.Health do
   @moduledoc """
   In-memory health view for BEAM-owned runtime schedulers and dispatchers.
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.AppStatus.Status do
+defmodule Cadence.Fleet.AppStatus.Contracts.Status do
   @moduledoc "Standard application status projection used by inventories and shells."
 
   @type tone :: :ready | :attention | :blocked | :info

@@ -14,7 +14,7 @@ defmodule Cadence.Commanding.Queue.EncodingPreview do
   alias Cadence.Commanding.Queue.Groups.GroupStore
   alias Cadence.Commanding.Queue.RequestBasis
   alias Cadence.Commanding.Requests, as: ManagementCommanding
-  alias Cadence.Commanding.Uplink, as: DataCommanding
+  alias Cadence.Commanding.Uplink
   alias Cadence.Platform.Auth.Contracts.Scope
 
   # todo(authz): Cedar should decide who may see encoded command bytes (today: anyone who may
@@ -110,7 +110,7 @@ defmodule Cadence.Commanding.Queue.EncodingPreview do
   defp basis(nil), do: {:error, {:encode_unavailable, :basis_unavailable, nil}}
 
   defp encode(basis, request) do
-    case DataCommanding.encode(
+    case Uplink.encode(
            basis.runtime_definition,
            request.resolved_argument_values || %{}
          ) do

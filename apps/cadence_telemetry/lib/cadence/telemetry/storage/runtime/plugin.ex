@@ -13,7 +13,7 @@ defmodule Cadence.Telemetry.Storage.Runtime.Plugin do
   @behaviour Cadence.MissionRuntime.Engine.Contracts.Plugin
 
   alias Cadence.Telemetry.Storage.{CurrentValueStore, HistoryStore, Storage}
-  alias Cadence.Telemetry.Storage.Handlers.DefinitionBoundTelemetryHandler
+  alias Cadence.Telemetry.Storage.Runtime.Handlers.DefinitionBoundTelemetryHandler
   alias Cadence.Telemetry.Storage.Runtime.OutputSink
 
   @impl true
@@ -86,7 +86,7 @@ defmodule Cadence.Telemetry.Storage.Runtime.Plugin do
       runtime_health_child_opts:
         opts
         |> Keyword.get(:runtime_health_child_opts, [])
-        |> Keyword.put_new(:name, Cadence.Telemetry.Storage.RuntimeHealth)
+        |> Keyword.put_new(:name, Cadence.Telemetry.Storage.Runtime.Health)
         |> Keyword.put_new(:event_route, :default),
       telemetry_fact_consumer_opts:
         opts
@@ -102,7 +102,7 @@ defmodule Cadence.Telemetry.Storage.Runtime.Plugin do
   @impl true
   def children(:observers, policy) do
     [
-      {Cadence.Telemetry.Storage.RuntimeHealth, policy.runtime_health_child_opts},
+      {Cadence.Telemetry.Storage.Runtime.Health, policy.runtime_health_child_opts},
       {Cadence.Telemetry.Storage.FactConsumer, policy.telemetry_fact_consumer_opts}
     ]
   end

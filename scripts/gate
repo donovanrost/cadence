@@ -81,12 +81,14 @@ architecture_check() {
   mx workspace.run -t cadence.architecture.check -p cadence --order postorder --early-stop \
     --env-var MIX_ENV=test -- --summary 2>&1 | tee "$log"
   code=${PIPESTATUS[0]}
-  local line
+  local line areas
   line=$(grep 'dependency boundaries:' "$log")
-  if [ "$code" -eq 0 ] && [ -z "$line" ]; then
+  areas=$(grep 'Architecture areas:' "$log")
+  if [ "$code" -eq 0 ] && { [ -z "$line" ] || [ -z "$areas" ]; }; then
     echo '[gate] architecture summary line not found'
     code=1
-  elif [ "$code" -eq 0 ] && printf '%s' "${line#*boundaries:}" | grep -Eq '(^|[ ,])[1-9][0-9]* '; then
+  elif [ "$code" -eq 0 ] && printf '%s %s' "${line#*boundaries:}" "${areas#*areas:}" |
+    grep -Eq '(^|[ ,])[1-9][0-9]* '; then
     echo '[gate] architecture check reports non-zero edges'
     code=1
   fi

@@ -50,8 +50,9 @@ defmodule Cadence.Commanding.Queue.Release do
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.JsonDocument
 
-  alias Cadence.Commanding.Uplink, as: DataCommanding
+  alias Cadence.Commanding.Uplink
   alias Cadence.Commanding.Uplink.Contracts.TransmitCommand
+  alias Cadence.Commanding.Uplink.Runtime.Transmission
 
   alias Cadence.MissionRuntime.Engine.Contracts.{
     TransportActionRequest,
@@ -577,7 +578,7 @@ defmodule Cadence.Commanding.Queue.Release do
              request_basis.constraint_plans
            ),
          {:ok, encoded_command} <-
-           DataCommanding.encode(
+           Uplink.encode(
              request_basis.runtime_definition,
              JsonDocument.unwrap_value(request_row.resolved_argument_values_document)
            ) do
@@ -900,7 +901,7 @@ defmodule Cadence.Commanding.Queue.Release do
 
   defp transmit_release_attempt(context, attempt) do
     with {:ok, %TransmitCommand{} = request} <- transmit_command(context, attempt) do
-      DataCommanding.transmit(request)
+      Transmission.transmit(request)
     end
   rescue
     error -> {:error, {:transport_exception, Exception.message(error)}}
@@ -910,7 +911,7 @@ defmodule Cadence.Commanding.Queue.Release do
 
   # The session and path the release was admitted on, before a durable claim exists.
   defp admit_release(context) do
-    DataCommanding.admit(
+    Transmission.admit(
       context.mission_id,
       context.realized_contact.realized_contact_id,
       context.path.path_id,
@@ -1159,7 +1160,7 @@ defmodule Cadence.Commanding.Queue.Release do
        when is_binary(organization_id) and is_binary(mission_id) and
               is_binary(command_release_attempt_id) do
     {transport_capability_records, transport_action_requests} =
-      DataCommanding.transport_records_for_release_attempt(
+      Transmission.transport_records_for_release_attempt(
         repo,
         organization_id,
         mission_id,

@@ -8,7 +8,6 @@ defmodule Cadence.Telemetry.Storage.Storage do
 
   alias Cadence.Boundary.Modules
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.MissionRuntime.Engine.{Plugins, Sinks}
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OrganizationScope
 
@@ -25,7 +24,7 @@ defmodule Cadence.Telemetry.Storage.Storage do
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Telemetry.Storage.Contracts.{Facts, ObservationsCommitted}
   alias Cadence.Telemetry.Storage.CurrentValueStore
-  alias Cadence.Telemetry.Storage.Runtime.OutputSink
+  alias Cadence.Telemetry.Storage.Runtime.PluginSinks
 
   @default_realm :flight
   @default_data_source_id "managed_questdb_primary"
@@ -117,7 +116,7 @@ defmodule Cadence.Telemetry.Storage.Storage do
     opts = with_event_bus(opts, policy.event_bus)
 
     with {:ok, persisted} <- write_prepared_results(policy, prepared_results, opts) do
-      finish_writes(policy, persisted, opts)
+      PluginSinks.finish(policy, persisted, opts)
     end
   end
 
@@ -145,15 +144,6 @@ defmodule Cadence.Telemetry.Storage.Storage do
   def publish_written(%{} = policy, %{observation_envelopes: groups}, opts) when is_list(opts) do
     opts = with_event_bus(opts, policy.event_bus)
     Enum.each(groups, &publish_observation_facts(policy, &1, opts))
-  end
-
-  # The whole write path for a caller with no runtime: the telemetry sink has written, so the sinks
-  # after it (the source-watermark merge, the semantic observations) run over what it returned and
-  # every sink then announces, in the order the engine runs them (`Engine.Sinks.persist_after/4`).
-  # The sinks are the configured plug-ins' over this storage policy, as the engine composes them.
-  defp finish_writes(policy, persisted, opts) do
-    plugins = Enum.map(Plugins.all(), &{&1, %{telemetry_storage_policy: policy}})
-    Sinks.persist_after(Sinks.init_all(plugins), OutputSink, persisted, opts)
   end
 
   defp write_envelope_groups(policy, envelopes, opts) do
@@ -319,7 +309,7 @@ defmodule Cadence.Telemetry.Storage.Storage do
     with {:ok, context} <- write_context(policy, List.first(samples), opts),
          {:ok, envelopes} <- ObservationEnvelope.batch_from_samples(context, samples, opts),
          {:ok, persisted} <- write_envelope_groups(policy, envelopes, opts) do
-      finish_writes(policy, persisted, opts)
+      PluginSinks.finish(policy, persisted, opts)
     end
   end
 

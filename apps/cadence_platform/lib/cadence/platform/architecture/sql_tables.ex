@@ -29,9 +29,10 @@ defmodule Cadence.Platform.Architecture.SqlTables do
       keyword joins of a `from`);
     * `Repo.insert_all("table", ...)`.
 
-  Rule: a table owned by another feature is a finding, except that a feature the area map gives the
-  `read` role may *read* a table of its own area (a write verb on a table of a non-read feature is a
-  finding), and that any feature may read the fleet directory's views (ADR-026 section 4).
+  Rule within one area (ADR-026 section 7): a statement of any role may *read* (and so join) the
+  tables of all the area's features. A write verb on a table of another feature is a finding,
+  except that a feature the area map gives the `read` role may write the tables of other `read`
+  features. Any feature may read the fleet directory's views (ADR-026 section 4).
 
   Known gaps (text, not data flow): a table name built by interpolation, a comma-joined `FROM a, b`
   list past its first table, and SQL assembled across several literals.
@@ -272,16 +273,22 @@ defmodule Cadence.Platform.Architecture.SqlTables do
 
   defp foreign?(file, owner, access) do
     cond do
-      file.feature == owner.feature and file.layer == owner.layer -> false
+      file.feature == owner.feature -> false
       access == :read and directory?(owner) -> false
+      access == :read and same_area?(file, owner) -> false
       reader?(file) -> access == :write and not reader?(owner)
       true -> true
     end
   end
 
-  # A feature the area map gives the `read` role (or the Reads layer, in unit tests): it may read
-  # the other features' tables of its own area.
-  defp reader?(file), do: file.layer == :reads or Map.get(file, :read?, false)
+  # Both features are in one area (the schema name): a statement may join all of the area's tables.
+  defp same_area?(file, owner) do
+    area = Map.get(file, :area)
+    area != nil and area == Map.get(owner, :area)
+  end
+
+  # A feature the area map gives the `read` role: it may write the other read features' tables.
+  defp reader?(file), do: Map.get(file, :read?, false)
 
   defp directory?(owner), do: AreaMap.directory_feature?(owner.feature)
 

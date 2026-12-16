@@ -13,7 +13,7 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials do
   alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderSetup}
   alias Cadence.GroundNetwork.ProviderAudit
   alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
-  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.{CredentialGeneration, Facts}
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.Facts
   alias Cadence.GroundNetwork.ProviderDeliveryCredentials.{CredentialRow, GenerationRow, Issuer}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
@@ -47,23 +47,6 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials do
         nil -> unissued(scope.organization_id, mission, provider, binding)
       end
     end
-  end
-
-  @doc """
-  The generations a listener may judge for a binding's credential, in one statement; see
-  `Cadence.GroundNetwork.ProviderDeliveryGenerations`. A binding that is retired, unknown or whose
-  provider, grant or account is no longer active is `{:error, :delivery_binding_unavailable}`.
-  """
-  @spec generations(binary(), binary(), binary(), binary(), binary()) ::
-          {:ok, [CredentialGeneration.t()]} | {:error, :delivery_binding_unavailable}
-  def generations(org, mission, provider, binding, ref) do
-    Application.fetch_env!(:cadence_ground_network, :provider_delivery_generations).generations(
-      org,
-      mission,
-      provider,
-      binding,
-      ref
-    )
   end
 
   @doc "The credential writes the scope may make: `[\"delivery_credentials.manage\"]` or `[]`."

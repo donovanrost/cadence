@@ -14,17 +14,20 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     * `--xref-json` - verify a prepared JSON graph against current domain and web compiler references
     * `--skip-dependencies` - run only the advisory source-size diagnostic
     * `--summary` - print counts without listing every finding
-    * `--areas-strict` - fail on the informational areas findings too (cross-area edges, role
-      edges, area cycles); unmapped features always fail
+    * `--siblings` - also list the informational sibling-internal rows (one per feature pair);
+      the `Architecture sibling-internal references` count line is always printed
     * `--strict` - fail when any source-size finding is present
 
-  Every dependency finding fails; there is no baseline and no exempt feature. The dependency check also runs `Cadence.Platform.Architecture.LibraryPurity` over
+  Every dependency and area finding fails; there is no baseline and no exempt feature. The dependency check also runs `Cadence.Platform.Architecture.LibraryPurity` over
   `packages/*/lib`.
 
   The areas section (`Cadence.Platform.Architecture.Areas`, ADR-026) reads the area map,
   `apps/cadence_platform/priv/architecture/area_map.exs`. A feature missing from the map, or a map
-  entry for a feature that is gone, fails. Cross-area edges, role edges and area cycles are printed
-  as `info:` and counted on the `Architecture areas:` line until `--areas-strict` makes them fail.
+  entry for a feature that is gone, fails, and so do cross-area edges, role edges and area cycles
+  (counted on the `Architecture areas:` line). References between features of one area into a
+  sibling's internals are counted on the
+  `Architecture sibling-internal references` line (listed as `info:` rows with `--siblings`); they do
+  not fail.
   """
 
   use Mix.Task
@@ -50,8 +53,8 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     xref_json: :string,
     skip_dependencies: :boolean,
     summary: :boolean,
-    strict: :boolean,
-    areas_strict: :boolean
+    siblings: :boolean,
+    strict: :boolean
   ]
 
   @impl true
@@ -124,7 +127,6 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
         table_owners: SqlTables.owners(Map.values(modules)),
         schema_map: SqlTables.schema_map(repo_root),
         read_features: role_features(repo_root, :read),
-        runtime_features: role_features(repo_root, :runtime),
         feature_areas: feature_areas(repo_root),
         config_allowed: config_allowed(repo_root),
         config_values: ConfigInversion.config_values(config_sources(repo_root))
@@ -140,7 +142,7 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     report.failures ++ areas(repo_root, graph, modules, opts) ++ library_purity(repo_root, opts)
   end
 
-  # Features the area map gives a role: `read` (Reads, and screen queries moved into areas) or `runtime`.
+  # Features the area map gives a role (`read`: the screen queries of the areas).
   defp role_features(repo_root, role) do
     for {key, entry} <- AreaMap.load!(repo_root),
         elem(entry, 1) == role,
@@ -157,7 +159,7 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
   end
 
   # A config value naming a module of a downstream area needs a behaviour in the reader's area or
-  # upstream (X0 design section 11.2); between plane layers the layer table decides, as before.
+  # upstream (X0 design section 11.2); between other layers the layer table decides.
   defp config_allowed(repo_root) do
     map = AreaMap.load!(repo_root)
 
@@ -167,7 +169,6 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
            %{} = reader <- map_entry(map, file),
            %{} = target <- map_entry(map, impl) do
         reader.area == target.area or target.area == :platform or
-          reader.area == :wiring or target.area == :wiring or
           target.area in AreaMap.allowed(reader.area)
       else
         _ -> ConfigInversion.layer_allowed?(file, impl)
@@ -185,27 +186,20 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
   defp map_entry(_map, _file), do: nil
 
   defp areas(repo_root, graph, modules, opts) do
-    map = AreaMap.load!(repo_root)
-    result = Areas.analyze(graph, modules, map)
+    result = Areas.analyze(graph, modules, AreaMap.load!(repo_root))
+    blocking = Areas.blocking(result)
 
-    blocking =
-      Areas.blocking(
-        result,
-        Keyword.get(opts, :areas_strict, false),
-        AreaMap.strict_areas(repo_root)
-      )
-
-    unless Keyword.get(opts, :summary, false), do: print_areas(result, blocking)
+    unless Keyword.get(opts, :summary, false),
+      do: print_areas(result, blocking, Keyword.get(opts, :siblings, false))
 
     Mix.shell().info(Areas.summary(result))
-    Mix.shell().info(Areas.pending_summary(map))
+    Mix.shell().info(Areas.sibling_summary(result))
     Enum.map(blocking, & &1.message)
   end
 
-  defp print_areas(result, blocking) do
+  defp print_areas(result, blocking, siblings?) do
     result
-    |> Map.values()
-    |> List.flatten()
+    |> Areas.listed(siblings?)
     |> Enum.sort_by(&{&1.kind, &1.message})
     |> Enum.each(fn finding ->
       level = if finding in blocking, do: "error: ", else: "info: "

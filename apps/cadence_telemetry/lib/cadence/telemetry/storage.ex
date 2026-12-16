@@ -11,7 +11,8 @@ defmodule Cadence.Telemetry.Storage do
 
   alias Cadence.MissionRuntime.Composition
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
-  alias Cadence.Telemetry.Storage.{CurrentValueStore, HistoryStore, RuntimeHealth, Storage}
+  alias Cadence.Telemetry.Storage.{CurrentValueStore, HistoryStore, Storage}
+  alias Cadence.Telemetry.Storage.Runtime.Health
   alias Cadence.Telemetry.Storage.Runtime.Plugin
   alias Cadence.Telemetry.Storage.Storage.QuestDB.{RestClient, SchemaMigrator}
 
@@ -48,7 +49,7 @@ defmodule Cadence.Telemetry.Storage do
   end
 
   @doc "The telemetry runtime health snapshot."
-  def runtime_health_snapshot, do: RuntimeHealth.snapshot()
+  def runtime_health_snapshot, do: Health.snapshot()
 
   @doc "The current-value store policy of a configuration."
   @spec current_value_store_policy(keyword() | map()) :: current_value_store_policy()

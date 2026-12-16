@@ -23,7 +23,7 @@ defmodule Cadence.Workspace.FleetStatus do
   read from spacecraft metadata until they become first-class fields.
   """
 
-  alias Cadence.Contacts.ContactViews.ProviderReservations
+  alias Cadence.Contacts.ReservationContactSummary
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.SpacecraftMetadata
   alias Cadence.Fleet.SpacecraftTypes
@@ -67,7 +67,7 @@ defmodule Cadence.Workspace.FleetStatus do
     {limits, received, telemetry} = TelemetryReceipts.live(organization_id, mission_id)
 
     assemble(%{
-      contacts: ProviderReservations.contact_summary(organization_id, mission_id, now),
+      contacts: ReservationContactSummary.contact_summary(organization_id, mission_id, now),
       spacecraft: Spacecraft.list_spacecraft(organization_id, mission_id),
       profiles: SpacecraftTypes.list_spacecraft_types(organization_id, mission_id),
       limits: limits,

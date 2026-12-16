@@ -23,7 +23,7 @@ defmodule Cadence.Fleet.ChangeSets.ProfileRolloutPreviewTest do
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
-  alias Cadence.Telemetry.TelemetryDecomViews.Configs
+  alias Cadence.Telemetry.TelemetryDecomConfigs
 
   @fleet String.to_integer(System.get_env("ROLLOUT_FLEET", "500"))
 
@@ -223,7 +223,7 @@ defmodule Cadence.Fleet.ChangeSets.ProfileRolloutPreviewTest do
     {activation, applied_at} = Receipts.latest(c.org, c.mission.mission_id)
 
     {configs, _ms, queries, _by_query, _receipt_writes} =
-      measure(fn -> Configs.list(c.org, c.mission.mission_id) end)
+      measure(fn -> TelemetryDecomConfigs.list(c.org, c.mission.mission_id) end)
 
     assert length(configs) == size
 

@@ -14,8 +14,8 @@ defmodule Cadence.Platform.Architecture.LibraryPurity do
     * PubSub (`Phoenix.PubSub`) or the platform `EventBus`;
     * any module defined under `apps/` (a library depends on nothing above it).
 
-  It may not define a module whose name starts with a layer segment (`Cadence.Management`,
-  `.Control`, `.Data`, `.Platform`, `.Reads`): library names never collide with a layer prefix rule.
+  It may not define a module in the `Cadence.Platform` namespace: library names never collide
+  with the Platform layer's prefix rule.
 
   There is no baseline. The one allowance is the boot nonce in `Cadence.Boundary.Ids`, which
   keeps a per-boot random prefix in `:persistent_term` (`get/2` and `put/2`, nothing else):
@@ -27,7 +27,7 @@ defmodule Cadence.Platform.Architecture.LibraryPurity do
   followed by `Registry.get/1` is not mistaken for `Elixir.Registry`.
   """
 
-  @layer_segments ~w(Management Control Data Platform Reads)
+  @layer_segments ~w(Platform)
   @process_roots ~w(GenServer Agent Task Supervisor DynamicSupervisor Registry Process PartitionSupervisor)
   @process_erlang ~w(erlang gen_server gen_statem gen_event proc_lib global supervisor)a
   @process_calls ~w(spawn spawn_link spawn_monitor spawn_opt send)a

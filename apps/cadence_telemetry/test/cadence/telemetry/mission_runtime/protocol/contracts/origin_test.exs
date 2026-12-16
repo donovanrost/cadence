@@ -18,7 +18,7 @@ defmodule Cadence.MissionRuntime.Protocol.Contracts.OriginTest do
   alias Cadence.Platform.ContentHash
   alias Cadence.Semantics.Update
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
-  alias Cadence.Telemetry.Storage.Handlers.DefinitionBoundTelemetryHandler, as: Handler
+  alias Cadence.Telemetry.Storage.Runtime.Handlers.DefinitionBoundTelemetryHandler, as: Handler
   alias Cadence.Telemetry.Storage.Storage.{ObservationEnvelope, WriteContext}
   alias Cadence.Telemetry.Storage.Storage.QuestDB.ObservationRow
   alias CCSDS.Core.SDUOctets

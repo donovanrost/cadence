@@ -999,3 +999,26 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - DEC-CI-1 and -2 are accepted: `test.planes` keeps its name (planes remain roles), and selective CI
   per area is deferred. The test-home check runs in CI and the gate. DOC updates CLAUDE.md and
   `docs/ci/plan.md` for the area aliases.
+
+## DEC-AZ-1: strict areas are the only mode; the ratchet and `--areas-strict` are gone
+- Context: DEC-BS-1 kept the checker; every area was on the strict ratchet by E11b.
+- Choice: cross-area edges, role edges, area cycles and unmapped features always fail (`Areas.blocking/1`). The `--areas-strict` switch, `area_policy.exs`, `AreaMap.strict_areas/1` and the pending-targets line are deleted. `scripts/gate` also requires every count on the `Architecture areas:` line to be zero. The only informational output is the `Architecture sibling-internal references` line and its `info:` rows (DEC-AZ-4).
+- Consequence: a new feature needs its `{area, role}` map entry in the same commit, as before; there is no way to defer a finding.
+
+## DEC-AZ-2: the surface rule applies between areas; plug-ins are the only exemption
+- Context: the rule was cross-layer only, so two areas reaching each other's internals were invisible once the layers became areas.
+- Choice: an edge into a feature of another area (or Platform, or from the console) must end at the feature's top module or `Contracts`. The console keeps its access to read-role features' modules (the screen queries); an area does not. The Mission runtime's internals are open to `Cadence.<Area>.<Feature>.Runtime.*` only: DEC-E1-3's runtime-role exemption is removed. DEC-ORCH-3's `Cadence.<Area>.Runtime.*` pattern was not adopted: the plug-ins the code has (E1-E10) are all `<Feature>.Runtime.*`, and the checker already matched it.
+- Findings (20) fixed with the move tool and three small splits, no wrapper: `Commanding.Uplink`'s runtime half is `Uplink.Runtime.Transmission` (admit, transmit, prepared sends; `Uplink` keeps `encode/2`); `Telemetry.Storage.Storage`'s no-runtime finishing is `Storage.Runtime.PluginSinks`; `Storage.Handlers.*` is `Storage.Runtime.Handlers.*` and `Storage.RuntimeHealth` is `Storage.Runtime.Health`; the helpers other areas read became one-module features or Contracts: `Models.CatalogRequesters`, `Models.CatalogRevisionBase`, `Fleet.ActiveModelBasis` (was `.ActiveBasis`), `Fleet.AppStatus.Contracts.Status`, `Fleet.ApplicationViews.Contracts.StatusProvider`, `Contacts.ReservationContactSummary`, `Telemetry.TelemetryDecomConfigs`, `MissionRuntime.ProtocolAnomalyNames` (`areas/scripts/AZ/moves.txt`).
+- Consequence: the config key of `StatusProvider` and the config values are unchanged; only the behaviour's module name moved.
+
+## DEC-AZ-3: inside one area a statement of any role reads all the area's tables
+- Choice: `SqlTables`: a file may read (and join) the tables of every feature of its own area; a write verb on another feature's table is still a finding unless both are read-role. The `read_referenced` role rule applies only across areas. Cross-schema reads stay findings (DB).
+- Deleted (DEC-E6b-2, DEC-E9-4), each replaced by a direct call, with its `layer.exs` line, its root-config pin and its `Contracts` behaviour: `GroundNetwork.Ephemeris.Contracts.Pairs` (`Ephemeris.buckets/pending/bound_pairs` wrappers go; `EphemerisUploads` and the tests call `EphemerisViews.Pairs`), `ProviderDeliveryCredentials.Contracts.Generations` (`ProviderDeliveryCredentials.generations/5` goes; `DeliveryListeners` and `Comms` call `ProviderDeliveryGenerations`), `Telemetry.DerivedPointIds` (the two kinds call the new `PointCatalog.point_ids/2`). The other in-area-looking config keys (`withdrawn_decisions`, `approval_tightening`, `application_*`, `questdb_schema`, ...) have their implementation in another area and stay.
+- Consequence: same statements, same round trips; only the indirection through config is gone.
+
+## DEC-AZ-4: sibling-internal references are counted, not blocking
+- Choice: `Areas` finding kind `:sibling_internal`: a reference from one feature to a module of another feature of the same area that is neither its top module nor under `Contracts`, one row per (source feature, sink feature), printed as `info:` and summed on `Architecture sibling-internal references (informational): N file edges in M feature pairs.` At the end of AZ: 482 and 200.
+- Consequence: a later pass can lower it by promoting what siblings share to a top module or `Contracts`; nothing fails on it.
+
+## DEC-AZ-5: the plane vocabulary is out of the checker
+- Choice: `Layer` knows `:platform`, `:area`, `:web`, `:library` and `:composition` (the `Cadence.Management|Control|Data|Reads` prefixes classify nothing; such a module is unclassified); `AreaMap` entries are `{area, role}` only (no target, no `:wiring`, no `:dissolve`); `read?` comes from the area map alone; `runtime_features` is no checker option. The unit tests use real area namespaces. `LibraryPurity` forbids library modules in the `Cadence.Platform` namespace only. The move tool still understands three-element entries (it is a script, not the checker).

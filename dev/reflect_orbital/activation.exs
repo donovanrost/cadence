@@ -16,7 +16,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
-  alias Cadence.Telemetry.TelemetryDecomViews.Configs
+  alias Cadence.Telemetry.TelemetryDecomConfigs
 
   alias Cadence.MissionRuntime.Engine.Contracts.{MissionRuntimeSpec, SourceRuntimeBases}
   alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
@@ -177,7 +177,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
             source = SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
 
             {:ok, config} =
-              Configs.fetch(
+              TelemetryDecomConfigs.fetch(
                 F.organization_id(),
                 F.mission_id(),
                 craft.spacecraft_id

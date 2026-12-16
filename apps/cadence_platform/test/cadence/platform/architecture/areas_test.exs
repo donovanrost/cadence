@@ -15,20 +15,21 @@ defmodule Cadence.Platform.Architecture.AreasTest do
     Areas.analyze(graph, modules, map)
   end
 
+  # Four features of Contacts, one per role.
   @files [
-    a: "Cadence.Control.Alpha",
-    b: "Cadence.Management.Beta",
-    c: "Cadence.Data.Gamma",
-    d: "Cadence.Reads.Delta"
+    a: "Cadence.Contacts.Alpha",
+    b: "Cadence.Contacts.Beta",
+    c: "Cadence.Contacts.Gamma",
+    d: "Cadence.Contacts.Delta"
   ]
 
   defp full_map(overrides \\ %{}) do
     Map.merge(
       %{
-        "Control.Alpha" => {:contacts, :orchestration},
-        "Management.Beta" => {:contacts, :authoring},
-        "Data.Gamma" => {:contacts, :runtime},
-        "Reads.Delta" => {:contacts, :read}
+        "Contacts.Alpha" => {:contacts, :orchestration},
+        "Contacts.Beta" => {:contacts, :authoring},
+        "Contacts.Gamma" => {:contacts, :runtime},
+        "Contacts.Delta" => {:contacts, :read}
       },
       overrides
     )
@@ -44,22 +45,22 @@ defmodule Cadence.Platform.Architecture.AreasTest do
   test "a feature missing from the map is unmapped, a stale entry too, both blocking" do
     map =
       full_map()
-      |> Map.delete("Reads.Delta")
-      |> Map.put("Control.Gone", {:fleet, :orchestration})
+      |> Map.delete("Contacts.Delta")
+      |> Map.put("Contacts.Gone", {:contacts, :orchestration})
 
     result = run(map, [])
 
     assert [
-             %{message: "area map entry Control.Gone" <> _},
-             %{message: "unmapped feature Reads.Delta" <> _}
+             %{message: "area map entry Contacts.Gone" <> _},
+             %{message: "unmapped feature Contacts.Delta" <> _}
            ] = result.unmapped
 
-    assert length(Areas.blocking(result, false)) == 2
+    assert length(Areas.blocking(result)) == 2
   end
 
   test "an invalid entry is unmapped" do
-    result = run(full_map(%{"Control.Alpha" => {:nowhere, :orchestration}}), [])
-    assert [%{message: "area map entry \"Control.Alpha\"" <> _}] = result.unmapped
+    result = run(full_map(%{"Contacts.Alpha" => {:nowhere, :orchestration}}), [])
+    assert [%{message: "area map entry \"Contacts.Alpha\"" <> _}] = result.unmapped
   end
 
   test "a reference inside one area is no area edge" do
@@ -68,23 +69,25 @@ defmodule Cadence.Platform.Architecture.AreasTest do
   end
 
   test "an edge the matrix does not allow is one finding per feature pair, weighted" do
-    files = @files ++ [e: "Cadence.Control.Epsilon"]
+    files = @files ++ [e: "Cadence.Contacts.Epsilon"]
 
     map =
       full_map(%{
-        "Control.Epsilon" => {:contacts, :orchestration},
-        "Management.Beta" => {:commanding, :authoring}
+        "Contacts.Epsilon" => {:contacts, :orchestration},
+        "Commanding.Beta" => {:commanding, :authoring}
       })
 
-    # contacts may not depend on commanding; two files of Control.Alpha / Epsilon reference Beta
-    result = run(map, [a: :b, e: :b], files)
+    files = files ++ [f: "Cadence.Commanding.Beta"]
+
+    # contacts may not depend on commanding; two files of Alpha / Epsilon reference Commanding.Beta
+    result = run(map, [a: :f, e: :f], files)
 
     assert [
-             %{source: "Control.Alpha", sink: "Management.Beta", weight: 1, message: m1},
-             %{source: "Control.Epsilon", sink: "Management.Beta", weight: 1}
+             %{source: "Contacts.Alpha", sink: "Commanding.Beta", weight: 1, message: m1},
+             %{source: "Contacts.Epsilon", sink: "Commanding.Beta", weight: 1}
            ] = Enum.sort_by(result.area_edge, & &1.source)
 
-    assert m1 =~ "area edge: Control.Alpha (contacts) -> Management.Beta (commanding)"
+    assert m1 =~ "area edge: Contacts.Alpha (contacts) -> Commanding.Beta (commanding)"
 
     assert m1 =~
              "contacts may depend on platform, fleet, ground_network, data_connections, mission_runtime"
@@ -93,47 +96,48 @@ defmodule Cadence.Platform.Architecture.AreasTest do
   end
 
   test "an allowed edge and any edge into platform are not findings" do
-    map =
-      full_map(%{
-        "Management.Beta" => {:fleet, :authoring},
-        "Data.Gamma" => {:platform, :runtime}
-      })
+    files = @files ++ [p: "Cadence.Platform.Thing", f: "Cadence.Fleet.Thing"]
 
-    assert run(map, a: :b, a: :c).area_edge == []
+    map =
+      full_map(%{"Platform.Thing" => {:platform, :platform}, "Fleet.Thing" => {:fleet, :read}})
+
+    assert run(map, [a: :p, a: :f], files).area_edge == []
   end
 
   test "platform may depend on nothing" do
-    map = full_map(%{"Control.Alpha" => {:platform, :platform}})
-    assert [%{source: "Control.Alpha"}] = run(map, a: :b).area_edge
+    files = [p: "Cadence.Platform.Thing", f: "Cadence.Fleet.Thing"]
+    map = %{"Platform.Thing" => {:platform, :platform}, "Fleet.Thing" => {:fleet, :read}}
+    assert [%{source: "Platform.Thing"}] = run(map, [p: :f], files).area_edge
   end
 
   test "attention is reachable through its top module and Contracts only" do
     files = [
-      a: "Cadence.Control.Alpha",
-      t: "Cadence.Reads.Triage",
-      i: "Cadence.Reads.Triage.Internal",
-      k: "Cadence.Reads.Triage.Contracts.Source"
+      a: "Cadence.Fleet.Alpha",
+      t: "Cadence.Attention.Triage",
+      i: "Cadence.Attention.Triage.Internal",
+      k: "Cadence.Attention.Triage.Contracts.Source"
     ]
 
-    map = %{"Control.Alpha" => {:fleet, :orchestration}, "Reads.Triage" => {:attention, :read}}
+    map = %{"Fleet.Alpha" => {:fleet, :orchestration}, "Attention.Triage" => {:attention, :read}}
     assert run(map, [a: :t, a: :k], files).area_edge == []
-    assert [%{sink: "Reads.Triage"}] = run(map, [a: :i], files).area_edge
+    assert [%{sink: "Attention.Triage"}] = run(map, [a: :i], files).area_edge
   end
 
   test "a runtime plug-in may reference mission_runtime, nothing else may" do
     files = [
-      p: "Cadence.Data.Limits.Runtime.Sink",
-      q: "Cadence.Data.Limits",
+      p: "Cadence.Telemetry.Limits.Runtime.Sink",
+      q: "Cadence.Telemetry.Limits",
       m: "Cadence.MissionRuntime.Engine"
     ]
 
     map = %{
-      "Data.Limits" => {:attention, :runtime},
+      "Telemetry.Limits" => {:attention, :runtime},
       "MissionRuntime.Engine" => {:mission_runtime, :runtime}
     }
 
+    # `attention` may not depend on mission_runtime by the matrix; the plug-in may
     assert run(map, [p: :m], files).area_edge == []
-    assert [%{source: "Data.Limits"}] = run(map, [q: :m], files).area_edge
+    assert [%{source: "Telemetry.Limits"}] = run(map, [q: :m], files).area_edge
   end
 
   test "role rules: authoring must not reference runtime" do
@@ -143,16 +147,16 @@ defmodule Cadence.Platform.Architecture.AreasTest do
 
   test "role rules: runtime reaches only mission_runtime, platform, Contracts and its own runtime" do
     files = [
-      c: "Cadence.Data.Gamma",
-      b: "Cadence.Management.Beta",
-      k: "Cadence.Management.Beta.Contracts.Order",
-      r: "Cadence.Data.Other"
+      c: "Cadence.Contacts.Gamma",
+      b: "Cadence.Contacts.Beta",
+      k: "Cadence.Contacts.Beta.Contracts.Order",
+      r: "Cadence.Contacts.Other"
     ]
 
     map = %{
-      "Data.Gamma" => {:contacts, :runtime},
-      "Management.Beta" => {:contacts, :authoring},
-      "Data.Other" => {:contacts, :runtime}
+      "Contacts.Gamma" => {:contacts, :runtime},
+      "Contacts.Beta" => {:contacts, :authoring},
+      "Contacts.Other" => {:contacts, :runtime}
     }
 
     assert [%{message: "role edge: runtime may reference only" <> _}] =
@@ -162,142 +166,141 @@ defmodule Cadence.Platform.Architecture.AreasTest do
     assert run(map, [c: :r], files).role_edge == []
   end
 
-  test "role rules: a read feature is referenced only by read features" do
-    assert [%{message: "role edge: a read feature must not be referenced" <> _}] =
-             run(full_map(), a: :d).role_edge
-
+  test "role rules: a read feature is called by any role of its own area, not of another" do
+    # inside one area any role may call a read feature (a statement joins the area's tables)
+    assert run(full_map(), a: :d).role_edge == []
     assert run(full_map(), d: :a).role_edge == []
+
+    files = [a: "Cadence.Commanding.Alpha", d: "Cadence.Contacts.Delta"]
+
+    map = %{
+      "Commanding.Alpha" => {:commanding, :orchestration},
+      "Contacts.Delta" => {:contacts, :read}
+    }
+
+    assert [%{message: "role edge: a read feature must not be referenced" <> _}] =
+             run(map, [a: :d], files).role_edge
+
+    assert run(map, [d: :a], files).role_edge == []
   end
 
   test "an area cycle is a strongly connected component of more than one area" do
-    map =
-      full_map(%{"Management.Beta" => {:fleet, :authoring}, "Data.Gamma" => {:models, :runtime}})
+    files = [
+      a: "Cadence.Contacts.Alpha",
+      b: "Cadence.Fleet.Beta",
+      c: "Cadence.Models.Gamma"
+    ]
 
-    assert run(map, a: :b).area_cycle == []
+    map = %{
+      "Contacts.Alpha" => {:contacts, :orchestration},
+      "Fleet.Beta" => {:fleet, :authoring},
+      "Models.Gamma" => {:models, :runtime}
+    }
+
+    assert run(map, [a: :b], files).area_cycle == []
 
     # contacts -> fleet -> contacts
-    cyclic = run(map, a: :b, b: :a)
+    cyclic = run(map, [a: :b, b: :a], files)
     assert [%{message: "area cycle: contacts, fleet" <> _}] = cyclic.area_cycle
 
-    three = run(map, a: :b, b: :c, c: :a)
+    three = run(map, [a: :b, b: :c, c: :a], files)
     assert [%{message: "area cycle: contacts, fleet, models" <> _}] = three.area_cycle
   end
 
   test "the fleet directory is the sanctioned cross-area read: no area edge, no cycle" do
     files = [
-      a: "Cadence.Control.Alpha",
+      a: "Cadence.Models.Alpha",
       b: "Cadence.Fleet.Directory",
       c: "Cadence.Fleet.Directory.Contracts.SpacecraftRef",
-      d: "Cadence.Management.Delta"
+      d: "Cadence.Fleet.Delta"
     ]
 
     map = %{
-      "Control.Alpha" => {:models, :orchestration},
-      "Management.FleetDirectory" => {:fleet, :authoring},
-      "Management.Delta" => {:fleet, :authoring}
+      "Models.Alpha" => {:models, :orchestration},
+      "Fleet.Directory" => {:fleet, :read},
+      "Fleet.Delta" => {:fleet, :authoring}
     }
 
     # models may not depend on fleet, but the directory is open to every area
     assert run(map, [a: :b, a: :c], files).area_edge == []
 
-    # fleet -> models is allowed and models -> directory does not close a cycle; models -> delta does
-    assert run(Map.put(map, "Management.Delta", {:models, :authoring}), [a: :b, b: :a], files).area_cycle ==
-             []
+    # fleet -> models is allowed and models -> directory does not close a cycle
+    assert run(map, [b: :a], files).area_cycle == []
 
-    assert [%{message: "area edge: Control.Alpha (models) -> Management.Delta" <> _}] =
+    assert [%{message: "area edge: Models.Alpha (models) -> Fleet.Delta" <> _}] =
              run(map, [a: :d], files).area_edge
   end
 
-  test "the summary line carries the counts and strict makes the informational kinds block" do
-    result = run(full_map(), b: :c)
-    assert Areas.summary(result) =~ "0 cross-area edges, 1 role edges, 0 cycles, 0 unmapped"
-    assert Areas.blocking(result, false) == []
-    assert [%{kind: :role_edge}] = Areas.blocking(result, true)
+  test "the amended matrix: commanding may depend on telemetry, contacts on data_connections" do
+    files = [a: "Cadence.Commanding.Alpha", b: "Cadence.Telemetry.Beta"]
+
+    map = %{
+      "Commanding.Alpha" => {:commanding, :orchestration},
+      "Telemetry.Beta" => {:telemetry, :authoring}
+    }
+
+    assert run(map, [a: :b], files).area_edge == []
+    assert [%{source: "Telemetry.Beta"}] = run(map, [b: :a], files).area_edge
+
+    files = [a: "Cadence.Contacts.Alpha", b: "Cadence.DataConnections.Beta"]
+
+    map = %{
+      "Contacts.Alpha" => {:contacts, :orchestration},
+      "DataConnections.Beta" => {:data_connections, :authoring}
+    }
+
+    assert run(map, [a: :b], files).area_edge == []
+    assert [%{source: "DataConnections.Beta"}] = run(map, [b: :a], files).area_edge
   end
 
-  describe "X0 transition" do
-    test "a target on an entry does not change its area or role" do
-      map = full_map(%{"Control.Alpha" => {:contacts, :orchestration, "Contacts.Alpha"}})
-      assert run(map, a: :b).area_edge == []
-      assert run(map, []).unmapped == []
+  test "every kind but the sibling count blocks, and the summary lines carry the counts" do
+    result = run(full_map(), b: :c)
+    assert Areas.summary(result) =~ "0 cross-area edges, 1 role edges, 0 cycles, 0 unmapped"
+    assert [%{kind: :role_edge}] = Areas.blocking(result)
+  end
+
+  describe "sibling-internal references" do
+    @sibling_files [
+      a: "Cadence.Fleet.Alpha",
+      t: "Cadence.Fleet.Beta",
+      i: "Cadence.Fleet.Beta.Store",
+      k: "Cadence.Fleet.Beta.Contracts.Ref",
+      o: "Cadence.Models.Other.Internal",
+      m: "Cadence.Models.Other"
+    ]
+
+    @sibling_map %{
+      "Fleet.Alpha" => {:fleet, :orchestration},
+      "Fleet.Beta" => {:fleet, :authoring},
+      "Models.Other" => {:models, :authoring}
+    }
+
+    test "a sibling's top module and Contracts are the surface; its internals are counted" do
+      assert run(@sibling_map, [a: :t, a: :k], @sibling_files).sibling_internal == []
+
+      result = run(@sibling_map, [a: :i], @sibling_files)
+
+      assert [%{source: "Fleet.Alpha", sink: "Fleet.Beta", weight: 1, message: message}] =
+               result.sibling_internal
+
+      assert message =~ "sibling internal: Fleet.Alpha -> Fleet.Beta (fleet), 1 file(s)"
+      assert message =~ "fix:"
     end
 
-    test "the amended matrix: commanding may depend on telemetry, contacts on data_connections" do
-      map =
-        full_map(%{
-          "Control.Alpha" => {:commanding, :orchestration},
-          "Management.Beta" => {:telemetry, :authoring}
-        })
-
-      assert run(map, a: :b).area_edge == []
-      assert [%{source: "Management.Beta"}] = run(map, b: :a).area_edge
-
-      map =
-        full_map(%{
-          "Control.Alpha" => {:contacts, :orchestration},
-          "Management.Beta" => {:data_connections, :authoring}
-        })
-
-      assert run(map, a: :b).area_edge == []
-      assert [%{source: "Management.Beta"}] = run(map, b: :a).area_edge
+    test "they are listed only on request" do
+      result = run(@sibling_map, [a: :i], @sibling_files)
+      assert Areas.listed(result, false) == []
+      assert [%{kind: :sibling_internal}] = Areas.listed(result, true)
     end
 
-    test "the wiring pseudo-area depends on everything and is depended on by everything, in no cycle" do
-      map =
-        full_map(%{
-          "Control.Alpha" => {:wiring, :orchestration, :dissolve},
-          "Management.Beta" => {:fleet, :authoring},
-          "Data.Gamma" => {:models, :runtime}
-        })
+    test "they never block, and other areas' internals are not counted here" do
+      result = run(@sibling_map, [a: :i, a: :o], @sibling_files)
 
-      result = run(map, a: :b, a: :c, b: :a, c: :a)
-      assert result.area_edge == []
-      assert result.area_cycle == []
-      assert result.role_edge == []
-    end
+      assert Areas.blocking(result) == []
+      assert [%{sink: "Fleet.Beta"}] = result.sibling_internal
 
-    test "the directory is also `Cadence.Fleet.Directory`" do
-      files = [a: "Cadence.Control.Alpha", d: "Cadence.Fleet.Directory"]
-      map = %{"Control.Alpha" => {:models, :orchestration}, "Fleet.Directory" => {:fleet, :read}}
-      assert run(map, [a: :d], files).area_edge == []
-    end
-
-    test "the ratchet makes the findings of a strict source area blocking, others stay information" do
-      result = run(full_map(), b: :c, a: :d)
-      assert [_, _] = result.role_edge
-
-      assert Areas.blocking(result, false) == []
-      assert [%{kind: :role_edge}] = Areas.blocking(result, false, [:contacts]) |> Enum.take(1)
-      assert length(Areas.blocking(result, false, [:contacts])) == 2
-      assert Areas.blocking(result, false, [:fleet]) == []
-    end
-
-    test "the ratchet covers area edges by their source area and cycles by any member area" do
-      map =
-        full_map(%{
-          "Management.Beta" => {:fleet, :authoring},
-          "Data.Gamma" => {:models, :runtime}
-        })
-
-      cyclic = run(map, a: :b, b: :a)
-      assert [%{kind: :area_edge, source_area: :fleet}] = cyclic.area_edge
-
-      assert Areas.blocking(cyclic, false, [:fleet]) |> Enum.map(& &1.kind) |> Enum.sort() ==
-               [:area_cycle, :area_edge]
-
-      assert [%{kind: :area_cycle}] = Areas.blocking(cyclic, false, [:contacts])
-      assert Areas.blocking(cyclic, false, [:telemetry]) == []
-    end
-
-    test "the pending line counts targets and wiring features" do
-      map = %{
-        "Control.A" => {:fleet, :orchestration, "Fleet.A"},
-        "Fleet.B" => {:fleet, :authoring},
-        "Control.Supervisor" => {:wiring, :orchestration, :dissolve}
-      }
-
-      assert Areas.pending_summary(map) ==
-               "Architecture area targets: 2 features pending their target, 1 wiring features pending W1."
+      assert Areas.sibling_summary(result) ==
+               "Architecture sibling-internal references (informational): 1 file edges in 1 feature pairs."
     end
   end
 end

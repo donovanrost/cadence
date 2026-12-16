@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.ActiveModelBasis.ActiveBasis do
+defmodule Cadence.Fleet.ActiveModelBasis do
   @moduledoc """
   Read-only adaptation of the active Control generation into model evidence for screens: the
   active generation, the applied fleet and the active revision. The command authoring basis is

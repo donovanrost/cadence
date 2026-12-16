@@ -9,9 +9,9 @@ defmodule Cadence.Fleet.ApplicationViews do
     ConsoleContext
   }
 
-  alias Cadence.Fleet.AppStatus.Status
+  alias Cadence.Fleet.AppStatus.Contracts.Status
 
-  alias Cadence.Fleet.ApplicationViews.StatusProvider
+  alias Cadence.Fleet.ApplicationViews.Contracts.StatusProvider
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 

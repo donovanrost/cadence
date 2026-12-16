@@ -24,7 +24,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.DataConnections.DataSources
   alias Cadence.DataConnections.SourceHealth
-  alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
+  alias Cadence.Fleet.ActiveModelBasis
   alias Cadence.Fleet.MissionControl, as: ControlMissions
   alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.Fleet.Spacecraft
@@ -692,7 +692,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
 
   defp persist_command_context(ids, observed_at) do
     revision_id =
-      ActiveBasis.active_revision_id(ids.organization_id, ids.mission_id) ||
+      ActiveModelBasis.active_revision_id(ids.organization_id, ids.mission_id) ||
         raise "SRE demo command needs an active mission model revision; see #902"
 
     request =

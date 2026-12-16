@@ -20,7 +20,7 @@ defmodule Cadence.Fleet.MissionModelApprovals do
 
   alias Cadence.Fleet.MissionModelApprovals.CompositionKeys
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Models.CatalogViews.RevisionBase
+  alias Cadence.Models.CatalogRevisionBase
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -400,7 +400,7 @@ defmodule Cadence.Fleet.MissionModelApprovals do
         database_id: revision.catalog_database_id,
         import_run_id: revision.import_run_id
       },
-      RevisionBase.breaking(org, mission_id, revision)
+      CatalogRevisionBase.breaking(org, mission_id, revision)
     )
   end
 

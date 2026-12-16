@@ -45,7 +45,7 @@ defmodule Cadence.Telemetry.BootTest do
 
   test "the area's plug-in processes run under the Mission runtime, and no higher supervisor runs" do
     for name <- [
-          Cadence.Telemetry.Storage.RuntimeHealth,
+          Cadence.Telemetry.Storage.Runtime.Health,
           Cadence.Telemetry.Storage.FactConsumer
         ] do
       assert is_pid(Process.whereis(name)), "#{inspect(name)} is not running"

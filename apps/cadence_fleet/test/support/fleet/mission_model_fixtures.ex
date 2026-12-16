@@ -4,7 +4,7 @@ defmodule Cadence.MissionModelFixtures do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Activations, as: ManagementActivations
-  alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
+  alias Cadence.Fleet.ActiveModelBasis
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.MissionControl, as: ControlMissions
   alias Cadence.Fleet.MissionControl.Reconciler
@@ -18,7 +18,7 @@ defmodule Cadence.MissionModelFixtures do
   active or the candidate is the active one.
   """
   def active_baseline(organization_id, mission_id, candidate_revision_id) do
-    case ActiveBasis.active_revision_id(organization_id, mission_id) do
+    case ActiveModelBasis.active_revision_id(organization_id, mission_id) do
       ^candidate_revision_id -> nil
       id -> id
     end

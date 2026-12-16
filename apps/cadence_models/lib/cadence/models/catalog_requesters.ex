@@ -1,4 +1,4 @@
-defmodule Cadence.Models.CatalogViews.Requesters do
+defmodule Cadence.Models.CatalogRequesters do
   @moduledoc """
   `requested_by` on catalog import runs (#146, ux U103; mms-security 11-19): who started each run,
   as `null | %{kind: "user" | "service" | "system", name: binary() | nil, run_by}`. `run_by` (#513)

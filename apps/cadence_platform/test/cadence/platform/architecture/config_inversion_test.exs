@@ -4,7 +4,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
   alias Cadence.Platform.Architecture.ConfigInversion
 
   @reader "Cadence.Fleet.ChangeSets.Preview"
-  @impl_module "Cadence.Fleet.Configuration.Generation"
+  @impl_module "Cadence.Commanding.Configuration.Generation"
   @behaviour_module "Cadence.Fleet.ChangeSets.Contracts.GenerationBuilder"
 
   defp file(module, layer),
@@ -12,9 +12,9 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
 
   defp files do
     [
-      file(@reader, :management),
-      file(@impl_module, :control),
-      file(@behaviour_module, :management),
+      file(@reader, :area),
+      file(@impl_module, :area),
+      file(@behaviour_module, :area),
       file("Cadence.Platform.Shared.Port", :platform)
     ]
   end
@@ -28,8 +28,17 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
       do: "def m, do: Application.get_env(:cadence, :configuration_generation)"
   end
 
+  # The areas' direction (the area matrix in the Mix task): Fleet may not name a Commanding module.
+  defp allowed?(_file, impl), do: impl.module != @impl_module
+
   defp run(config, described) do
-    ConfigInversion.findings(files(), values(config), &read_source/1, &Map.get(described, &1))
+    ConfigInversion.findings(
+      files(),
+      values(config),
+      &read_source/1,
+      &Map.get(described, &1),
+      &allowed?/2
+    )
   end
 
   defp documented(layer_module, key) when is_atom(key),
@@ -43,7 +52,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
       }
     }
 
-  @config "config :cadence, :configuration_generation, Cadence.Fleet.Configuration.Generation"
+  @config "config :cadence, :configuration_generation, Cadence.Commanding.Configuration.Generation"
 
   test "config values come from both config forms" do
     result =
@@ -57,12 +66,12 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
     assert Enum.sort(result[{:cadence, :b}]) == ["P.Q", "R.S"]
   end
 
-  test "a lower layer naming a higher layer's module without a documented behaviour fails" do
+  test "an area naming a downstream area's module without a documented behaviour fails" do
     assert [%{kind: :config_inversion, sink_module: @impl_module} = finding] = run(@config, %{})
     assert finding.label =~ "Inversion (DEC-SP-4): config :cadence, :configuration_generation"
   end
 
-  test "a behaviour in the reader's layer with the moduledoc line passes" do
+  test "a behaviour in the reader's area with the moduledoc line passes" do
     assert [] == run(@config, documented(@behaviour_module, :configuration_generation))
   end
 

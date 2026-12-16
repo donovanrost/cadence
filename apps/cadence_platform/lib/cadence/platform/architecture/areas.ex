@@ -4,10 +4,10 @@ defmodule Cadence.Platform.Architecture.Areas do
   graph the surface rule uses.
 
   Every production file belongs to a feature (`Layer.feature_key/1`) and the area map gives each
-  feature `{area, role}`. Findings, by kind:
+  feature `{area, role}`. Findings, by kind; every kind but `:sibling_internal` fails the check:
 
     * `:unmapped`: a feature of the graph with no map entry, a map entry whose feature no longer
-      exists, or an invalid entry. Always blocking.
+      exists, or an invalid entry.
     * `:area_edge`: a reference from one feature to a feature of another area that the allowed
       matrix (`AreaMap.allowed/1`) does not permit. Two additions to the matrix, both per edge:
       any area may reference `attention`'s top module and `Contracts` (to implement its source
@@ -16,25 +16,25 @@ defmodule Cadence.Platform.Architecture.Areas do
       weighted by the number of referencing files.
     * `:role_edge`: a reference that breaks a role rule: `authoring` referencing `runtime`; a
       `runtime` feature referencing anything but `mission_runtime`, `platform`, a `Contracts` module
-      or a runtime feature of its own area; a `read` feature referenced by a non-`read` feature.
+      or a runtime feature of its own area; a `read` feature referenced by a non-`read` feature of
+      another area (inside one area any role may call a read feature).
     * `:area_cycle`: a strongly connected component of more than one area in the graph of all
       cross-area references.
+    * `:sibling_internal` (informational): a reference from one feature to a module of another
+      feature of the same area that is neither that feature's top module nor under its
+      `Contracts`. The surface rule seals features against other areas; inside an area it is a
+      count to burn down, one finding per (source feature, sink feature).
 
   The fleet directory (`AreaMap.directory_module?/1`: `Cadence.Fleet.Directory`
   and its `Contracts`, ADR-026 section 4) is the one identity read any
   area may make: references to it are neither area edges nor part of a cycle.
-
-  The pseudo-area `:wiring` (the Control wiring features until W1 splits them) may reference every
-  area and be referenced by every area; its edges are neither area edges nor part of a cycle.
-
-  Everything but `:unmapped` is informational unless `--areas-strict` is given, or the finding's
-  source area is on the strict ratchet (`AreaMap.strict_areas/1`, X0 design section 10.4).
   """
 
   alias Cadence.Platform.Architecture.{AreaMap, Layer}
 
   @type finding :: %{
-          required(:kind) => :unmapped | :area_edge | :role_edge | :area_cycle,
+          required(:kind) =>
+            :unmapped | :area_edge | :role_edge | :area_cycle | :sibling_internal,
           required(:source) => String.t(),
           required(:sink) => String.t(),
           required(:weight) => non_neg_integer(),
@@ -53,50 +53,34 @@ defmodule Cadence.Platform.Architecture.Areas do
           unmapped: [finding()],
           area_edge: [finding()],
           role_edge: [finding()],
-          area_cycle: [finding()]
+          area_cycle: [finding()],
+          sibling_internal: [finding()]
         }
   def analyze(graph, modules, raw_map) do
     features = features(modules)
-    map = Map.new(raw_map, fn {key, entry} -> {key, normalize(entry)} end)
-    edges = feature_edges(graph, modules, features, map)
+    edges = feature_edges(graph, modules, features, raw_map)
 
     %{
       unmapped: unmapped(features, raw_map),
       area_edge: area_edges(edges),
       role_edge: role_edges(edges),
-      area_cycle: cycles(edges)
+      area_cycle: cycles(edges),
+      sibling_internal: sibling_internal(edges)
     }
   end
 
-  @doc """
-  The findings that fail the check: `:unmapped`; all the others with `strict`; and, on the strict
-  ratchet, the cross-area, role and cycle findings whose source area is in `strict_areas`.
-  """
-  @spec blocking(map(), boolean(), [atom()]) :: [finding()]
-  def blocking(result, strict, strict_areas \\ []) do
-    kinds = if strict, do: [:unmapped, :area_edge, :role_edge, :area_cycle], else: [:unmapped]
-
-    ratchet =
-      for kind <- [:area_edge, :role_edge, :area_cycle],
-          kind not in kinds,
-          finding <- Map.fetch!(result, kind),
-          on_ratchet?(finding, strict_areas),
-          do: finding
-
-    Enum.flat_map(kinds, &Map.fetch!(result, &1)) ++ ratchet
+  @doc "The findings that fail the check: everything but the informational sibling references."
+  @spec blocking(map()) :: [finding()]
+  def blocking(result) do
+    Enum.flat_map([:unmapped, :area_edge, :role_edge, :area_cycle], &Map.fetch!(result, &1))
   end
 
-  defp on_ratchet?(%{source_area: areas}, strict_areas) when is_list(areas),
-    do: Enum.any?(areas, &(&1 in strict_areas))
-
-  defp on_ratchet?(%{source_area: area}, strict_areas), do: area in strict_areas
-  defp on_ratchet?(_finding, _strict_areas), do: false
-
-  @doc "The pending-targets line: entries with a third element and features still in `:wiring`."
-  @spec pending_summary(AreaMap.t()) :: String.t()
-  def pending_summary(map) do
-    "Architecture area targets: #{length(AreaMap.pending(map))} features pending their target, " <>
-      "#{length(AreaMap.wiring_features(map))} wiring features pending W1."
+  @doc "The findings to list: all of them, the informational sibling rows only with `siblings?`."
+  @spec listed(map(), boolean()) :: [finding()]
+  def listed(result, siblings?) do
+    kinds = [:unmapped, :area_edge, :role_edge, :area_cycle]
+    kinds = if siblings?, do: kinds ++ [:sibling_internal], else: kinds
+    Enum.flat_map(kinds, &Map.fetch!(result, &1))
   end
 
   @doc "The summary line: counts after the existing boundary counts."
@@ -107,9 +91,13 @@ defmodule Cadence.Platform.Architecture.Areas do
       "#{length(result.unmapped)} unmapped features."
   end
 
-  defp normalize({_area, _role} = entry), do: entry
-  defp normalize({area, role, _target}), do: {area, role}
-  defp normalize(other), do: other
+  @doc "The informational line: references between features of one area into a sibling's internals."
+  @spec sibling_summary(map()) :: String.t()
+  def sibling_summary(result) do
+    "Architecture sibling-internal references (informational): " <>
+      "#{Enum.sum(Enum.map(result.sibling_internal, & &1.weight))} file edges in " <>
+      "#{length(result.sibling_internal)} feature pairs."
+  end
 
   defp features(modules) do
     modules
@@ -203,8 +191,6 @@ defmodule Cadence.Platform.Architecture.Areas do
     end
   end
 
-  defp area_allowed?(%{sink_area: :wiring}), do: true
-  defp area_allowed?(%{source_area: :wiring}), do: true
   defp area_allowed?(%{sink_area: :platform}), do: true
   defp area_allowed?(%{source_area: :platform}), do: false
 
@@ -225,7 +211,6 @@ defmodule Cadence.Platform.Architecture.Areas do
   defp role_edges(edges) do
     for(
       edge <- edges,
-      :wiring not in [edge.source_area, edge.sink_area],
       rule <- role_rules(edge),
       do: {rule, edge}
     )
@@ -252,7 +237,9 @@ defmodule Cadence.Platform.Architecture.Areas do
     do: edge.source_role == :authoring and edge.sink_role == :runtime
 
   defp violates?(:read_referenced, edge),
-    do: edge.sink_role == :read and edge.source_role != :read
+    do:
+      edge.sink_role == :read and edge.source_role != :read and
+        edge.source_area != edge.sink_area
 
   defp violates?(:runtime_reach, %{source_role: :runtime} = edge) do
     not (edge.sink_area in [:mission_runtime, :platform] or Layer.contracts?(edge.sink_module) or
@@ -267,14 +254,34 @@ defmodule Cadence.Platform.Architecture.Areas do
     do:
       "runtime may reference only mission_runtime, platform, Contracts or its own area's runtime"
 
-  defp rule_text(:read_referenced), do: "a read feature must not be referenced by a non-read one"
+  defp rule_text(:read_referenced),
+    do: "a read feature must not be referenced by a non-read one of another area"
+
+  defp sibling_internal(edges) do
+    edges
+    |> Enum.filter(
+      &(&1.source_area == &1.sink_area and not Layer.public_surface?(&1.sink_module))
+    )
+    |> Enum.group_by(&{&1.source, &1.sink})
+    |> Enum.map(fn {{source, sink}, [edge | _] = group} ->
+      finding(
+        :sibling_internal,
+        source,
+        sink,
+        length(group),
+        "sibling internal: #{source} -> #{sink} (#{edge.source_area}), #{length(group)} file(s) " <>
+          "reference a module that is not the feature's top module or Contracts; fix: call the " <>
+          "feature's top module, or expose a Contracts type"
+      )
+    end)
+    |> Enum.sort_by(& &1.message)
+  end
 
   defp cycles(edges) do
     graph =
       edges
       |> Enum.filter(
-        &(&1.source_area != &1.sink_area and not AreaMap.directory_module?(&1.sink_module) and
-            :wiring not in [&1.source_area, &1.sink_area])
+        &(&1.source_area != &1.sink_area and not AreaMap.directory_module?(&1.sink_module))
       )
       |> Enum.reduce(%{}, fn edge, acc ->
         acc
