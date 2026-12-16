@@ -9,7 +9,7 @@ Status: DONE
 - Area map: `Management.ModelBindings`, `ModelRevisionDecisions` (Fleet), `PacketDefinitions` (Models).
 - `RevisionDecisionsTest` (off-convention path) moved by hand with `git mv` to `apps/cadence_reads/test/cadence/reads/management/model_revision_decisions_test.exs`, module `Cadence.Management.ModelRevisionDecisionsTest`; `packet_definition_versions_test.exs` moved by the tool to `packet_definitions_test.exs`.
 - Merged `areas/integration` (G1a, G1b) cleanly.
-- `git diff --shortstat areas/integration...HEAD`: see end of the run (about 60 files).
+- `git diff --shortstat areas/integration...HEAD`: 38 files changed, 789 insertions(+), 588 deletions(-) (before the report).
 
 ## Area findings
 Before 29 cross-area edges, 1 role edge, 1 cycle; after 25, 1, 1 (Models no longer has an edge to Fleet).
@@ -21,7 +21,7 @@ Removed: `Catalog -> Spacecraft`, `MissionModels -> ActivationPolicy`, `MissionM
 - Telemetry event `[:cadence, :governance, :packet_definitions, :resolved]` keeps its name.
 
 ## Gate
-`GATE_BASE=areas/integration scripts/gate backend`: see below.
+`GATE_BASE=areas/integration scripts/gate backend`: GREEN (every step exit 0).
 
 ## Targeted tests
 - cadence_management: packet_definitions, packet_bindings, fleet_snapshot, governance: 42 passed.
