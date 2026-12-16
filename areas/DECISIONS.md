@@ -556,3 +556,10 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-C1b-1: pass contributions are registered in the root block and Reads' test config
 - Choice: `config :cadence_reads, :pass_contributions` is `[PassUplink.Contribution, PassBooking]` in `apps/cadence/config/config.exs` and `apps/cadence_reads/config/test.exs`, pinned in `root_config_environments_test` and `root_composition_test`. `PassContactFields.detail` loses its `now` argument (only the queued block used it): `detail/3`. The detail call passes no `attention` in its request (no detail contribution reads it).
+
+## DEC-ORCH-20: checkpoint before E1
+- After every pre-node, all full suites pass at 13b4627e6:
+  - control 1101, data 785, management 586, platform 364, Reads 1966, simulator 217, web 905,
+    root 150;
+  - all packages.
+- Area findings: 4 cross-area edges (the attention edges, E2's), 1 role edge, 1 cycle.
