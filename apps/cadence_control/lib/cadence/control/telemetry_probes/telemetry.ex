@@ -1,7 +1,7 @@
-defmodule Cadence.Control.DataSources.Probes.Telemetry do
+defmodule Cadence.Control.TelemetryProbes.Telemetry do
   @moduledoc false
 
-  alias Cadence.Control.DataSources.Probes.QuestDB
+  alias Cadence.Control.TelemetryProbes.QuestDB
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources.Contracts.SourceProbe
 

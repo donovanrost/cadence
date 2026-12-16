@@ -9,7 +9,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioning do
   lifecycle event payload.
   """
 
-  alias Cadence.Data.Telemetry, as: DataTelemetry
+  alias Cadence.Control.DataSources.Contracts.QuestDBSchema
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources
 
@@ -34,7 +34,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioning do
 
   @type provision_result :: %{
           required(:data_source) => DataSource.t(),
-          required(:applied_migrations) => [DataTelemetry.questdb_migration()],
+          required(:applied_migrations) => [QuestDBSchema.migration()],
           required(:isolation_profile) => DataSource.isolation_profile(),
           required(:provisioning) => map()
         }
@@ -192,8 +192,11 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioning do
 
   defp migrations_path(attrs, opts) do
     get_attr(attrs, :migrations_path) ||
-      Keyword.get(opts, :migrations_path, DataTelemetry.questdb_migrations_path())
+      Keyword.get(opts, :migrations_path, schema().migrations_path())
   end
+
+  # The registered QuestDB schema (`config :cadence_control, :questdb_schema`): Telemetry's.
+  defp schema, do: Application.fetch_env!(:cadence_control, :questdb_schema)
 
   defp hostname(attrs, opts) do
     get_attr(attrs, :hostname) || get_attr(attrs, :host) || Keyword.get(opts, :hostname)
@@ -210,7 +213,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioning do
   end
 
   defp apply_schema_migrations(migration_config, opts) do
-    migrator = Keyword.get(opts, :migrator, &DataTelemetry.questdb_apply_migrations/1)
+    migrator = Keyword.get(opts, :migrator, &schema().apply_migrations(&1))
     migrator.(migration_config)
   end
 

@@ -19,7 +19,7 @@ config :cadence_reads,
       label: "Telemetry",
       description: "Latest and historical spacecraft telemetry.",
       module: Cadence.Reads.Dashboards.Sources.Telemetry,
-      probe_module: Cadence.Control.DataSources.Probes.Telemetry,
+      probe_module: Cadence.Control.TelemetryProbes.Telemetry,
       default_data_source_capabilities: %{
         latest?: true,
         range_scan?: true,

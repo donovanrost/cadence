@@ -20,6 +20,8 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.Control.DeliveryListeners.MissionProcess,
        Cadence.Control.Contacts.MissionProcess
      ]},
+    {{:cadence_control, :questdb_schema}, Cadence.Control.TelemetryProbes.QuestDBSchema},
+    {{:cadence_control, :switch_guard}, Cadence.Control.PlatformBindings},
     {{:cadence_data, :uplink_session_policy}, Cadence.Control.UplinkQualification.Session},
     {{:cadence_control, :ephemeris_pairs}, Cadence.Reads.Ephemeris.Pairs},
     {{:cadence_management, :provider_delivery_generations},

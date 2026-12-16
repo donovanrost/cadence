@@ -3,8 +3,12 @@ defmodule Cadence.Control.PlatformBindings do
   Platform-wide data-source bindings (DECISIONS #90, ux U53): a binding with no organization is
   the default every mission reads for its logical source and realm unless it has its own. A switch
   repoints all of those missions, so the server counts the blast radius, requires an audited
-  reason, and refuses when the radius changed while the operator was confirming.
+  reason, and refuses when the radius changed while the operator was confirming. It is the
+  registered `Cadence.Control.DataSourceWrites.Contracts.SwitchGuard`: the data-source write asks
+  it for the blast radius and names no implementation.
   """
+
+  @behaviour Cadence.Control.DataSourceWrites.Contracts.SwitchGuard
 
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
@@ -20,6 +24,7 @@ defmodule Cadence.Control.PlatformBindings do
   @max_reason 500
 
   @doc "A binding shared by the platform (no organization)."
+  @impl Cadence.Control.DataSourceWrites.Contracts.SwitchGuard
   @spec shared?(DataBinding.t()) :: boolean()
   def shared?(%DataBinding{organization_id: nil}), do: true
   def shared?(%DataBinding{}), do: false
@@ -188,6 +193,7 @@ defmodule Cadence.Control.PlatformBindings do
   end
 
   @doc "A source as `{id, display_name}`, for the from/to of a switch."
+  @impl Cadence.Control.DataSourceWrites.Contracts.SwitchGuard
   @spec source_ref(DataSource.t() | binary() | nil) :: map() | nil
   def source_ref(%DataSource{} = source),
     do: %{"id" => source.data_source_id, "display_name" => display_name(source)}
@@ -210,6 +216,7 @@ defmodule Cadence.Control.PlatformBindings do
   the counts the sheet showed. Answers the reason and the counts recorded now, or
   `{:error, {:invalid, field, sentence}}` / `{:error, {:blast_radius_changed, fresh}}`.
   """
+  @impl Cadence.Control.DataSourceWrites.Contracts.SwitchGuard
   @spec check_switch(DataBinding.t(), map()) :: {:ok, map()} | {:error, term()}
   def check_switch(%DataBinding{} = binding, params) do
     with {:ok, reason} <- reason(params["reason"]),
@@ -223,6 +230,7 @@ defmodule Cadence.Control.PlatformBindings do
   end
 
   @doc "The binding event payload and the platform audit entry for a recorded switch."
+  @impl Cadence.Control.DataSourceWrites.Contracts.SwitchGuard
   @spec audit(DataBinding.t(), map(), map(), map(), binary()) :: :ok
   def audit(%DataBinding{} = binding, from, to, %{reason: reason, radius: radius}, actor_id) do
     PlatformAudit.record_event(actor_id, "platform_binding_switched", %{
@@ -231,6 +239,7 @@ defmodule Cadence.Control.PlatformBindings do
     })
   end
 
+  @impl Cadence.Control.DataSourceWrites.Contracts.SwitchGuard
   @spec payload(map(), map(), binary(), map()) :: map()
   def payload(from, to, reason, radius) do
     %{

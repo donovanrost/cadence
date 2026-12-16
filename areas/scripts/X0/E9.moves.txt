@@ -8,6 +8,7 @@ Cadence.Control.Alarms.* -> Cadence.Telemetry.AlarmActions.* @ cadence_telemetry
 Cadence.Control.DerivedTelemetry.* -> Cadence.Telemetry.DerivedTelemetryHandoff.* @ cadence_telemetry
 Cadence.Control.Monitoring.* -> Cadence.Telemetry.Monitoring.* @ cadence_telemetry
 Cadence.Control.Replay.* -> Cadence.Telemetry.ReplayRuns.* @ cadence_telemetry
+Cadence.Control.TelemetryProbes.* -> Cadence.Telemetry.Probes.* @ cadence_telemetry
 Cadence.Data.Alarms.* -> Cadence.Telemetry.Alarms.* @ cadence_telemetry
 Cadence.Data.DerivedTelemetry.* -> Cadence.Telemetry.DerivedTelemetry.* @ cadence_telemetry
 Cadence.Data.Limits.* -> Cadence.Telemetry.Limits.* @ cadence_telemetry
