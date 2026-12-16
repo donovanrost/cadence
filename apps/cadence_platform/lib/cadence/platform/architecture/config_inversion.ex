@@ -83,9 +83,10 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
           [map()],
           %{{atom(), atom()} => [String.t()]},
           (String.t() -> String.t() | nil),
-          (String.t() -> described() | nil)
+          (String.t() -> described() | nil),
+          (map(), map() -> boolean())
         ) :: [Finding.t()]
-  def findings(files, values, read_source, describe) do
+  def findings(files, values, read_source, describe, allowed? \\ &layer_allowed?/2) do
     by_module = Map.new(files, &{&1.module, &1})
 
     reads =
@@ -99,13 +100,17 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
       for {file, key} <- reads,
           impl <- values[key] |> Enum.uniq() |> Enum.map(&by_module[&1]) |> Enum.reject(&is_nil/1),
           impl.layer not in [nil, :composition],
-          not Layer.allowed?(file.layer, impl.layer),
+          not allowed?.(file, impl),
           do: {file, key, impl}
 
     Enum.flat_map(violations, fn {file, key, impl} ->
       problem(file, key, impl, files, describe)
     end)
   end
+
+  @doc "The layer rule: the reader's layer may depend on the implementation's (`Layer.allowed?/2`)."
+  @spec layer_allowed?(map(), map()) :: boolean()
+  def layer_allowed?(file, impl), do: Layer.allowed?(file.layer, impl.layer)
 
   defp problem(file, key, impl, files, describe) do
     if find_behaviour(file.layer, key, files, describe) do

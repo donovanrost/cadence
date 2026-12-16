@@ -17,15 +17,25 @@ defmodule Cadence.Platform.Architecture.Layer do
     "Reads" => :reads
   }
 
-  @planes [:management, :control, :data]
-  @surface_sinks [:management, :control, :data, :platform]
+  # ADR-026 section 7: the area namespaces. A module `Cadence.<Area>.<Feature>` of an area app has
+  # layer `:area`; which area, and which role, comes from the area map, never from the name.
+  # `Platform` is both a legacy layer and an area. Library modules under these names (the catalog
+  # package's `Cadence.Telemetry.PacketDefinition`) are not in the app graph the checker reads.
+  @area_namespaces ~w(MissionRuntime Models Fleet DataConnections GroundNetwork Contacts
+                      ContactPlanning Commanding Telemetry Attention Workspace)
 
+  @planes [:management, :control, :data]
+  @surface_sinks [:management, :control, :data, :platform, :area]
+
+  # Area apps sit below the plane apps while those still hold modules, and an area app never
+  # depends on a plane app; the direction between areas is the matrix of `AreaMap`.
   @allowed %{
-    web: [:web, :reads, :management, :control, :data, :platform, :library],
-    reads: [:reads, :management, :control, :data, :platform, :library],
-    control: [:control, :management, :data, :platform, :library],
-    management: [:management, :platform, :library],
-    data: [:data, :platform, :library],
+    web: [:web, :reads, :management, :control, :data, :area, :platform, :library],
+    reads: [:reads, :management, :control, :data, :area, :platform, :library],
+    control: [:control, :management, :data, :area, :platform, :library],
+    management: [:management, :area, :platform, :library],
+    data: [:data, :area, :platform, :library],
+    area: [:area, :platform, :library],
     platform: [:platform, :library],
     library: [:library]
   }
@@ -36,6 +46,7 @@ defmodule Cadence.Platform.Architecture.Layer do
           | :data
           | :platform
           | :reads
+          | :area
           | :library
           | :web
           | :composition
@@ -46,9 +57,23 @@ defmodule Cadence.Platform.Architecture.Layer do
     cond do
       composition?(module) -> :composition
       web?(module) -> :web
+      contribution?(module) -> :library
       true -> prefix_layer(module)
     end
   end
+
+  @doc "The contribution package's modules (`Cadence.Contribution.*`, D1) are a library."
+  @spec contribution?(String.t()) :: boolean()
+  def contribution?(module),
+    do: module == "Cadence.Contribution" or String.starts_with?(module, "Cadence.Contribution.")
+
+  @doc "The area namespaces (everything but `Platform`)."
+  @spec area_namespaces() :: [String.t()]
+  def area_namespaces, do: @area_namespaces
+
+  @doc "Whether `namespace` (the segment after `Cadence`) names an area app's namespace."
+  @spec area_namespace?(String.t()) :: boolean()
+  def area_namespace?(namespace), do: namespace in @area_namespaces
 
   @doc "The fixed composition list: the only modules outside the layers."
   @spec composition?(String.t()) :: boolean()
@@ -78,7 +103,7 @@ defmodule Cadence.Platform.Architecture.Layer do
   @spec feature_key(String.t()) :: String.t() | nil
   def feature_key(module) do
     case String.split(module, ".") do
-      ["Cadence", layer, feature | _] when is_map_key(@prefixes, layer) -> layer <> "." <> feature
+      ["Cadence", layer, feature | _] -> if known?(layer), do: layer <> "." <> feature
       _ -> nil
     end
   end
@@ -101,8 +126,8 @@ defmodule Cadence.Platform.Architecture.Layer do
   @spec public_surface?(String.t()) :: boolean()
   def public_surface?(module) do
     case String.split(module, ".") do
-      ["Cadence", layer, _feature] when is_map_key(@prefixes, layer) -> true
-      ["Cadence", layer, _feature, "Contracts" | _] when is_map_key(@prefixes, layer) -> true
+      ["Cadence", layer, _feature] -> known?(layer)
+      ["Cadence", layer, _feature, "Contracts" | _] -> known?(layer)
       _ -> false
     end
   end
@@ -111,7 +136,7 @@ defmodule Cadence.Platform.Architecture.Layer do
   @spec contracts?(String.t()) :: boolean()
   def contracts?(module) do
     case String.split(module, ".") do
-      ["Cadence", layer, _feature, "Contracts" | _] when is_map_key(@prefixes, layer) -> true
+      ["Cadence", layer, _feature, "Contracts" | _] -> known?(layer)
       _ -> false
     end
   end
@@ -128,14 +153,24 @@ defmodule Cadence.Platform.Architecture.Layer do
 
   defp split(module) do
     case String.split(module, ".") do
-      ["Cadence", layer] when is_map_key(@prefixes, layer) ->
-        {Map.fetch!(@prefixes, layer), nil}
+      ["Cadence", layer] ->
+        {layer_of(layer), nil}
 
-      ["Cadence", layer, feature | _] when is_map_key(@prefixes, layer) ->
-        {Map.fetch!(@prefixes, layer), feature}
+      ["Cadence", layer, feature | _] ->
+        {layer_of(layer), feature}
 
       _ ->
         {nil, nil}
+    end
+  end
+
+  defp known?(namespace), do: layer_of(namespace) != nil
+
+  defp layer_of(namespace) do
+    cond do
+      is_map_key(@prefixes, namespace) -> Map.fetch!(@prefixes, namespace)
+      namespace in @area_namespaces -> :area
+      true -> nil
     end
   end
 end
