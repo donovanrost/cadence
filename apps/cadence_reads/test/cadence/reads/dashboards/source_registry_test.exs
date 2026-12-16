@@ -14,10 +14,10 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryTest do
 
   alias Cadence.Platform.Repo
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
   alias Cadence.Reads.Dashboards.SourceRegistry.ExecutionMonitoring
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.DataSource
 

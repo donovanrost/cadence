@@ -4,9 +4,9 @@ defmodule Cadence.Support.DashboardSourceTestAdapter do
   alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Management.DataSources.Contracts.SourceProbe
+  alias Cadence.DataConnections.DataSources.Contracts.SourceProbe
 
   def capabilities do
     %SourceCapabilities{

@@ -21,9 +21,9 @@ defmodule Cadence.OperationalEventsFixtures do
     TransportTimerEvent
   }
 
-  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
-  alias Cadence.Data.SourceState.Contracts.SourceStateEvents
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
+  alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.DataConnections.SourceState.Contracts.SourceStateEvents
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermarkEvent
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore

@@ -23,7 +23,8 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
-  alias Cadence.Data.SourceHealth
+  alias Cadence.DataConnections.DataSources
+  alias Cadence.DataConnections.SourceHealth
   alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
   alias Cadence.Fleet.MissionControl, as: ControlMissions
   alias Cadence.Fleet.MissionControl.Reconciler
@@ -31,7 +32,6 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
-  alias Cadence.Management.DataSources
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Ingress.Profiler
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership

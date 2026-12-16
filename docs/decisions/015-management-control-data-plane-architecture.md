@@ -227,7 +227,7 @@ Cadence.MissionRuntime.Engine.Telemetry
 ```
 
 Read-side projections live under `Cadence.Projections` and `Cadence.Reads`, named for what they
-project (for example `Cadence.Data.SourceHealth`).
+project (for example `Cadence.DataConnections.SourceHealth`).
 
 An existing context that is cohesive and belongs to one plane may retain its
 domain-first namespace while the architecture is migrated. A context or facade

@@ -11,19 +11,20 @@ config :cadence_control, :job_handlers, %{
     {Cadence.Control.Bookings.ScheduleOperations, :execute_enqueued_run},
   replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run},
   managed_questdb_provisioning:
-    {Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs, :execute_enqueued_run},
+    {Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningJobs,
+     :execute_enqueued_run},
   tsdb_backend_lifecycle:
-    {Cadence.Control.DataSources.TSDBBackendLifecycleJobs, :execute_enqueued_run},
+    {Cadence.DataConnections.DataSourceOperations.TSDBBackendLifecycleJobs, :execute_enqueued_run},
   pass_prediction: {Cadence.Control.PassPrediction, :execute_enqueued_run},
   ephemeris_upload: {Cadence.Control.Providers.EphemerisUploads, :execute_enqueued_run}
 }
 
 # Who guards a switch of a platform-wide data binding
-# (Cadence.Control.DataSourceWrites.Contracts.SwitchGuard): the Workspace's blast-radius check.
+# (Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard): the Workspace's blast-radius check.
 config :cadence_control, :switch_guard, Cadence.Control.PlatformBindings
 
 # The QuestDB schema a managed QuestDB source is provisioned with
-# (Cadence.Control.DataSources.Contracts.QuestDBSchema): the telemetry store's.
+# (Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema): the telemetry store's.
 config :cadence_control, :questdb_schema, Cadence.Control.TelemetryProbes.QuestDBSchema
 
 config :cadence_control,

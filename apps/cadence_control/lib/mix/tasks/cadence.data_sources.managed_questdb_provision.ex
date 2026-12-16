@@ -30,7 +30,7 @@ defmodule Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision do
 
   use Mix.Task
 
-  alias Cadence.Control.DataSources.ManagedQuestDBProvisioning
+  alias Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioning
 
   @shortdoc "Plan or apply managed QuestDB source provisioning"
 

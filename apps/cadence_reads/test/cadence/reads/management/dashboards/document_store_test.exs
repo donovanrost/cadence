@@ -12,7 +12,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
   alias Cadence.Management.Dashboards.Contracts.{Document, LifecycleEvent, Version}
   alias Cadence.Reads.Dashboards.{Engine, RuntimeCache}
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

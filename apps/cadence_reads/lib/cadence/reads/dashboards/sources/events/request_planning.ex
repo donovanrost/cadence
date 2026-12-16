@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Events.RequestPlanning do
   alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.ResolveWarning
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
   @supported_products [
     :contact_intervals,

@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Events do
   alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
   import Cadence.Reads.Dashboards.Sources.Events.RequestPlanning, except: [capabilities: 0]
   import Cadence.Reads.Dashboards.Sources.Events.Reads

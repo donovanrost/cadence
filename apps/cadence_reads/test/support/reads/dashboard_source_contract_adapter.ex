@@ -4,10 +4,10 @@ defmodule Cadence.Support.DashboardSourceContractAdapter do
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Reads.Dashboards.{Annotation, AnnotationSpan, SourceFacts, SourceResult}
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
-  alias Cadence.Management.DataSources.Contracts.SourceProbe
+  alias Cadence.DataConnections.DataSources.Contracts.SourceProbe
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   def capabilities do
     SourceCapabilities.new(%{

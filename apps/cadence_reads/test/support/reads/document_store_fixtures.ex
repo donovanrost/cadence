@@ -17,7 +17,7 @@ defmodule Cadence.Reads.Dashboards.DocumentStoreFixtures do
   alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
   alias Cadence.Management.Dashboards.DocumentStore
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

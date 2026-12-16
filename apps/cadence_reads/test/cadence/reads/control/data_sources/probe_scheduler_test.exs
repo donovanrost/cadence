@@ -1,4 +1,4 @@
-defmodule Cadence.Control.DataSources.ProbeSchedulerTest do
+defmodule Cadence.DataConnections.DataSourceOperations.ProbeSchedulerTest do
   use Cadence.DataCase, async: true
   use GenServer
 
@@ -6,20 +6,20 @@ defmodule Cadence.Control.DataSources.ProbeSchedulerTest do
 
   alias Ecto.Adapters.SQL.Sandbox
 
-  alias Cadence.Control.DataSources, as: DataSourceControl
-  alias Cadence.Control.DataSources.ProbeScheduler
-  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
-  alias Cadence.Data.SourceState.Contracts.Facts, as: StateFacts
-  alias Cadence.Management.DataSources.Contracts.Facts
+  alias Cadence.DataConnections.DataSourceOperations, as: DataSourceControl
+  alias Cadence.DataConnections.DataSourceOperations.ProbeScheduler
+  alias Cadence.DataConnections.DataSources.Contracts.Facts
+  alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.DataConnections.SourceState.Contracts.Facts, as: StateFacts
   alias Cadence.Platform.EventBus
 
-  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.DataConnections.SourceHealth, as: SourceHealth
 
   alias Cadence.Platform.Repo
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
-  alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
+  alias Cadence.DataConnections.DataSourceCredentials, as: SourceCredentials
 
   alias Cadence.Flight.DataSources.DataSource
 

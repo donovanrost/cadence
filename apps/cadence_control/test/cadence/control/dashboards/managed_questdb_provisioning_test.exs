@@ -1,13 +1,13 @@
-defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningTest do
+defmodule Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningTest do
   use Cadence.DataCase, async: true
   use GenServer
 
-  alias Cadence.Control.DataSources.ManagedQuestDBProvisioning
+  alias Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioning
 
-  alias Cadence.Control.DataSources.DeploymentStatus
-  alias Cadence.Management.DataSources.Contracts.{DataSourceEvent, Facts}
+  alias Cadence.DataConnections.DataSourceOperations.DeploymentStatus
+  alias Cadence.DataConnections.DataSources.Contracts.{DataSourceEvent, Facts}
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Platform.EventBus

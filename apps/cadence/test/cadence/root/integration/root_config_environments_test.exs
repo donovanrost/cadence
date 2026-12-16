@@ -38,7 +38,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      [
        Cadence.MissionRuntime.Capabilities.BuiltIns,
        Cadence.Data.Telemetry.Runtime.Plugin,
-       Cadence.Data.SourceWatermarks.Runtime.Plugin,
+       Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
        Cadence.Data.Semantics.Runtime.Plugin,
        Cadence.Data.Commanding.Runtime.Plugin
      ]},

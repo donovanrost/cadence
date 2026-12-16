@@ -17,7 +17,7 @@ defmodule Cadence.Reads.Dashboards.PublishReadiness do
 
   alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
 
-  alias Cadence.Reads.DataSources
+  alias Cadence.DataConnections.DataSourceViews
 
   # Facts about the source itself block a save (lead 11-14): it isn't bound, configured, enabled
   # or capable, or its connection test failed.
@@ -118,14 +118,14 @@ defmodule Cadence.Reads.Dashboards.PublishReadiness do
       Keyword.get_lazy(
         opts,
         :data_sources,
-        fn -> DataSources.list_data_sources(organization_id, mission_id) end
+        fn -> DataSourceViews.list_data_sources(organization_id, mission_id) end
       )
 
     data_bindings =
       Keyword.get_lazy(
         opts,
         :data_bindings,
-        fn -> DataSources.list_data_bindings(organization_id, mission_id) end
+        fn -> DataSourceViews.list_data_bindings(organization_id, mission_id) end
       )
 
     cond do

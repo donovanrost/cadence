@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.DataSourceAPITest do
   @moduledoc "D1 data sources."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
   alias CadenceWeb.TestFixtures
 
   test "lists the mission's data sources with health, last data and credentials" do

@@ -9,6 +9,6 @@ config :cadence_platform,
   operational_event_vocabularies: [
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
-    Cadence.Management.DataSources.Contracts.OperationalEvents,
+    Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
     Cadence.Management.ProviderAudit.Contracts.OperationalEvents
   ]

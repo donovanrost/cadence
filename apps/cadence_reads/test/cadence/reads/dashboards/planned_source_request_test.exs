@@ -2,7 +2,7 @@ defmodule Cadence.Reads.Dashboards.PlannedSourceRequestTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
   alias Cadence.Management.Dashboards.Contracts.WidgetDef
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection

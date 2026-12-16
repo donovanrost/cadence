@@ -195,8 +195,8 @@ Optional production settings:
 
 `CADENCE_DATA_SOURCE_CREDENTIAL_ENV_PROFILES` enables the default BYO Data
 Source secret-backend path. Runtime config wires
-`Cadence.Management.DataSourceCredentials.SecretMaterialResolver` to
-`Cadence.Management.DataSourceCredentials.EnvSecretBackend`; the older
+`Cadence.DataConnections.DataSourceCredentials.SecretMaterialResolver` to
+`Cadence.DataConnections.DataSourceCredentials.EnvSecretBackend`; the older
 `EnvMaterialResolver` remains a compatibility entry point. The value is a JSON
 object keyed by non-secret credential material profile name. Each profile maps
 material fields to environment variable names, not to secret values:

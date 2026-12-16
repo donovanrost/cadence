@@ -26,7 +26,7 @@ import_config "../../cadence_reads/config/layer.exs"
 config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.MissionRuntime.Capabilities.BuiltIns,
   Cadence.Data.Telemetry.Runtime.Plugin,
-  Cadence.Data.SourceWatermarks.Runtime.Plugin,
+  Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
   Cadence.Data.Semantics.Runtime.Plugin,
   Cadence.Data.Commanding.Runtime.Plugin
 ]
@@ -92,13 +92,13 @@ config :cadence_platform,
   operational_event_vocabularies: [
     Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
-    Cadence.Data.SourceState.Contracts.SourceStateEvents,
+    Cadence.DataConnections.SourceState.Contracts.SourceStateEvents,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,
-    Cadence.Management.DataSources.Contracts.OperationalEvents,
+    Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
     Cadence.Management.ProviderAudit.Contracts.OperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,
     Cadence.Data.Telemetry.Contracts.OperationalEvents

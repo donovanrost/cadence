@@ -1,9 +1,9 @@
 defmodule Cadence.Reads.Dashboards.DataSourcesTest do
   use Cadence.DataCase, async: true
 
+  alias Cadence.DataConnections.DataSources
+  alias Cadence.DataConnections.DataSources.Contracts.DataSourceEvent
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Management.DataSources
-  alias Cadence.Management.DataSources.Contracts.DataSourceEvent
 
   @organization_id "org-dash-source-lifecycle"
   @mission_id "mission-dash-source-lifecycle"

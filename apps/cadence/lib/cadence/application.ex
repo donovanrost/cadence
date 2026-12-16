@@ -5,10 +5,10 @@ defmodule Cadence.Application do
 
   use Application
 
-  alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
-  alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
+  alias Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningJobs
+  alias Cadence.DataConnections.DataSourceOperations.TSDBBackendLifecycleJobs
+  alias Cadence.DataConnections.DataSources
   alias Cadence.Fleet.Supervisor, as: Fleet
-  alias Cadence.Management.DataSources
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Retention, as: DataRetention
   alias Cadence.Platform.Accounts.EnvironmentAdminPolicy

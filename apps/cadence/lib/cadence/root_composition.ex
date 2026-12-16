@@ -23,11 +23,11 @@ defmodule Cadence.RootComposition do
   alias Cadence.Control.CommandingSupervisor.Composition, as: CommandingComposition
   alias Cadence.Control.ContactsSupervisor
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
-  alias Cadence.Control.DataConnectionsSupervisor
-  alias Cadence.Control.DataConnectionsSupervisor.Composition, as: DataConnectionsComposition
   alias Cadence.Control.GroundNetworkSupervisor
   alias Cadence.Control.GroundNetworkSupervisor.Composition, as: GroundNetworkComposition
   alias Cadence.Data.Telemetry, as: DataTelemetry
+  alias Cadence.DataConnections.Supervisor
+  alias Cadence.DataConnections.Supervisor.Composition, as: DataConnectionsComposition
   alias Cadence.Fleet.Composition, as: FleetComposition
   alias Cadence.Fleet.MissionControl.Recovery
   alias Cadence.Fleet.Supervisor, as: FleetSupervisor
@@ -114,7 +114,7 @@ defmodule Cadence.RootComposition do
       {root, CommandingSupervisor},
       {root, ContactsSupervisor},
       {root, GroundNetworkSupervisor},
-      {root, DataConnectionsSupervisor},
+      {root, Supervisor},
       {FleetSupervisor.name(), FleetSupervisor.mission_supervisor_id()}
     ]
   end

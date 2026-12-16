@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.RequestPolicy do
   alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.ResolveWarning
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.Reads.Dashboards.Sources.Limits.RecomputedAnalysis

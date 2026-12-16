@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.HealthMerge do
   import Cadence.Platform.Params, only: [maybe_put: 3]
   alias Cadence.Reads.Dashboards.SourceFacts
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
 
   @spec merge_facts(SourceFacts.t(), map(), EffectiveInterval.t() | nil) :: SourceFacts.t()

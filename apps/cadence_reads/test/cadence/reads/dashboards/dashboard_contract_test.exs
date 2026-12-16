@@ -32,9 +32,9 @@ defmodule Cadence.Reads.Dashboards.DashboardContractTest do
 
   alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.MissionRuntime.Engine.Contracts.Sample

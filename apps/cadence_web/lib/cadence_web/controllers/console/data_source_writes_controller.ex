@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.DataSourceWritesController do
   L11 data-source writes and the reads their screens need (owner: api-ops), under
   `/api/v1/missions/:mission_id`. Contract: docs/apogee/api/setup.md §Data sources (L11).
 
-  Writes go through `Cadence.Control.DataSourceWrites`: its validation and authorization
+  Writes go through `Cadence.DataConnections.DataSourceWrites`: its validation and authorization
   (`operate_mission` and `read_organization`), and only the organization's own sources and
   bindings (platform-shared ones need a platform admin in admin mode: `403 platform_source`).
   Each write answers with the source's D1 row.
@@ -13,10 +13,10 @@ defmodule CadenceWeb.Console.DataSourceWritesController do
 
   require Logger
 
-  alias Cadence.Control.DataSourceWrites
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSourceDirectory
+  alias Cadence.DataConnections.DataSources
+  alias Cadence.DataConnections.DataSourceWrites
   alias Cadence.Platform.Jobs
-  alias Cadence.Reads.DataSourceDirectory
   alias CadenceWeb.Console.{ConfigJSON, Problem}
   alias CadenceWeb.Console.DataSourceRunError, as: RunError
 

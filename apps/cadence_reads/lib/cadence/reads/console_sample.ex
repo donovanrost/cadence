@@ -14,11 +14,12 @@ defmodule Cadence.Reads.ConsoleSample do
 
   import Ecto.Query
 
+  alias Cadence.DataConnections.DataSourceDirectory
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot}
-  alias Cadence.Reads.{DataSourceDirectory, PointInfo, SampleOrigin}
+  alias Cadence.Reads.{PointInfo, SampleOrigin}
 
   @type selection :: %{
           sample_id: binary(),

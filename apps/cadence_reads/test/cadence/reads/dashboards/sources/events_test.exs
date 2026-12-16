@@ -19,8 +19,8 @@ defmodule Cadence.Reads.Dashboards.Sources.EventsTest do
     SourceResult
   }
 
-  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
+  alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermarkEvent
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

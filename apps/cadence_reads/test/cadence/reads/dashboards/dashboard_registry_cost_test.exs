@@ -13,9 +13,9 @@ defmodule Cadence.Reads.Dashboards.DashboardRegistryCostTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
-  alias Cadence.Data.SourceHealth
-  alias Cadence.Data.SourceWatermarks
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
+  alias Cadence.DataConnections.SourceHealth
+  alias Cadence.DataConnections.SourceWatermarks
   alias Cadence.Reads.Dashboards.DataSourceRegistry
 
   @org "org-registry-cost"

@@ -22,9 +22,9 @@ defmodule Cadence.Reads.Dashboards.ResultContractsTest do
 
   alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   test "fields normalize serialized keys and kind vocabularies" do
     assert %Field{

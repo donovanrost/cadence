@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.DataSourceBindingsController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.PlatformBindings
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
   alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

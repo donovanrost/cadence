@@ -3,7 +3,7 @@ defmodule Cadence.Reads.Dashboards.DataSourcesDefaultCacheCompatibilityTest do
 
   import Cadence.DataSourcesFixtures
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
   alias Cadence.Reads.Dashboards.{DataSourceRegistry, RuntimeCache}
 
   alias Cadence.Flight.DataSources.DataBinding

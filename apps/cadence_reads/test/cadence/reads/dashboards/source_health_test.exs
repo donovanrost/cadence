@@ -17,11 +17,11 @@ defmodule Cadence.Reads.Dashboards.SourceHealthTest do
 
   alias Cadence.Platform.OperationalEvents
 
-  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.DataConnections.SourceHealth, as: SourceHealth
 
-  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthEvent
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

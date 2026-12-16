@@ -21,11 +21,11 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
     SourceResult
   }
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.DataConnections.SourceHealth, as: SourceHealth
 
-  alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
+  alias Cadence.DataConnections.SourceWatermarks, as: SourceWatermarks
 
   alias Cadence.Reads.Dashboards.SourceRegistry.{
     AdapterOptions,
@@ -43,7 +43,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
     WatermarkMerge
   }
 
-  alias Cadence.Reads.DataSources
+  alias Cadence.DataConnections.DataSourceViews
 
   @type adapter :: module()
   @type adapter_map :: %{optional(atom()) => adapter()}
@@ -291,19 +291,19 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
 
   defp default_data_sources_for_fingerprint do
     [
-      DataSources.default_managed_data_source(),
-      DataSources.default_limits_data_source(),
-      DataSources.default_operational_observables_data_source(),
-      DataSources.default_events_data_source()
+      DataSourceViews.default_managed_data_source(),
+      DataSourceViews.default_limits_data_source(),
+      DataSourceViews.default_operational_observables_data_source(),
+      DataSourceViews.default_events_data_source()
     ]
   end
 
   defp default_data_bindings_for_fingerprint do
     [
-      DataSources.default_flight_telemetry_binding(),
-      DataSources.default_flight_limits_binding(),
-      DataSources.default_flight_operational_observables_binding(),
-      DataSources.default_flight_events_binding()
+      DataSourceViews.default_flight_telemetry_binding(),
+      DataSourceViews.default_flight_limits_binding(),
+      DataSourceViews.default_flight_operational_observables_binding(),
+      DataSourceViews.default_flight_events_binding()
     ]
   end
 
@@ -529,7 +529,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
          opts
        ) do
     if SourceWatermarks.enabled?(opts) do
-      case DataSources.fetch_source_watermark_for_identity(
+      case DataSourceViews.fetch_source_watermark_for_identity(
              SourceIdentity.from(request, resolved_binding)
            ) do
         {:ok, status} ->
@@ -830,7 +830,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
          opts
        ) do
     if SourceWatermarks.enabled?(opts) do
-      case DataSources.fetch_source_watermark_for_identity(
+      case DataSourceViews.fetch_source_watermark_for_identity(
              SourceIdentity.from(request, resolved_binding)
            ) do
         {:ok, status} ->

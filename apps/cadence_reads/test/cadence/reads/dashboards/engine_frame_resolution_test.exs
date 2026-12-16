@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Dashboards.EngineFrameResolutionTest do
   alias Cadence.Management.Dashboards.Contracts.Document
   alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine}
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

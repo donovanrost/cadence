@@ -2,7 +2,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.CapabilityPostureTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
   alias Cadence.Reads.Dashboards.SourceRegistry.CapabilityPosture
 
   test "reports telemetry receipt-time fallback without marking the request unsupported" do

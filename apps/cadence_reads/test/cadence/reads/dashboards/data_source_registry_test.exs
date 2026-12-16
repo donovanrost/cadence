@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistryTest do
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Reads.Dashboards.{DashboardAction, DataSourceRegistry, ResolvedSourceBinding}
 
-  alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
+  alias Cadence.DataConnections.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

@@ -19,7 +19,7 @@ defmodule Cadence.Reads.Dashboards.SourceExecutionSemanticsTest do
 
   alias Cadence.Management.Dashboards.Contracts.Document
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

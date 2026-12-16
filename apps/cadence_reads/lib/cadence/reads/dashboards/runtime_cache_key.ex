@@ -12,7 +12,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeCacheKey do
   alias Cadence.Management.Dashboards.Contracts.Document
   alias Cadence.Reads.Dashboards.DashboardResolveRequest
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

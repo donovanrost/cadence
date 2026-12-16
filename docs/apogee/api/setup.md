@@ -1421,7 +1421,7 @@ sources come first, then by name.
 
 ### Data sources (L11): writes, and the reads behind them
 
-All under `/missions/:mission_id`. They go through `Cadence.Control.DataSourceWrites`, which
+All under `/missions/:mission_id`. They go through `Cadence.DataConnections.DataSourceWrites`, which
 validates and authorizes every write. Only the organization's own sources and
 bindings can be written. A platform-shared one needs a platform admin in admin mode, otherwise
 `403 platform_source`. Each write answers with the source's D1 row as `source`.

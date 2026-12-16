@@ -7,9 +7,9 @@ defmodule Cadence.Reads.Dashboards.SourceWatermarksTest do
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.Dashboards.{SourceFacts, SourceRegistry, SourceResult}
 
-  alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
+  alias Cadence.DataConnections.SourceWatermarks, as: SourceWatermarks
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

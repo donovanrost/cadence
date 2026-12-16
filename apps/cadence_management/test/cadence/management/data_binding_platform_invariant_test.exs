@@ -7,8 +7,8 @@ defmodule Cadence.Management.DataBindingPlatformInvariantTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.DataConnections.DataSources
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
-  alias Cadence.Management.DataSources
 
   setup do
     suffix = System.unique_integer([:positive])

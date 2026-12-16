@@ -48,14 +48,14 @@ defmodule Cadence.Data.BootTest do
       |> Enum.reverse()
 
     assert Enum.take(ids, 4) == [
-             Cadence.Data.SourceWatermarks.WatermarkCoalescer,
+             Cadence.DataConnections.SourceWatermarks.WatermarkCoalescer,
              Cadence.MissionRuntime.Engine.SemanticSnapshotNotifier,
              Cadence.MissionRuntime.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
              Cadence.MissionRuntime.Engine.Supervisor
            ]
 
     for name <- [
-          Cadence.Data.SourceWatermarks.WatermarkCoalescer,
+          Cadence.DataConnections.SourceWatermarks.WatermarkCoalescer,
           Cadence.MissionRuntime.Engine.CapabilityRegistry,
           Cadence.MissionRuntime.Engine.Registry,
           Cadence.MissionRuntime.Engine.MissionSupervisor,

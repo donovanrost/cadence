@@ -1,18 +1,18 @@
-defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
+defmodule Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningJobsTest do
   use Cadence.DataCase, async: true
   use GenServer
 
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
-  alias Cadence.Control.DataSources.ManagedQuestDBProvisioningRuns
-  alias Cadence.Control.ManagedResources
+  alias Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningJobs
+  alias Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningRuns
+  alias Cadence.DataConnections.ManagedResourceOperations
 
-  alias Cadence.Control.DataSources.DeploymentStatus
-  alias Cadence.Management.DataSources.Contracts.{DataSourceEvent, Facts}
+  alias Cadence.DataConnections.DataSourceOperations.DeploymentStatus
+  alias Cadence.DataConnections.DataSources.Contracts.{DataSourceEvent, Facts}
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
   alias Cadence.Platform.EventBus
 
   @organization_id "org-managed-questdb-provisioning-jobs"
@@ -249,7 +249,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
     assert failed_job.status == :failed
 
     assert {:ok, retried_run} =
-             ManagedResources.retry_deployment_run(job.job_id)
+             ManagedResourceOperations.retry_deployment_run(job.job_id)
 
     assert retried_run.job_id == job.job_id
     assert retried_run.run_id == @run_id
@@ -265,7 +265,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
              Jobs.enqueue(:catalog_import_run, @mission_id, "catalog-import-run", %{})
 
     assert {:error, {:unsupported_deployment_job, :catalog_import_run}} =
-             ManagedResources.retry_deployment_run(job.job_id)
+             ManagedResourceOperations.retry_deployment_run(job.job_id)
   end
 
   test "requeues running managed QuestDB provisioning runs through the control boundary" do
@@ -280,7 +280,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
     assert claimed_job.status == :running
 
     assert {:ok, requeued_run} =
-             ManagedResources.requeue_deployment_run(job.job_id)
+             ManagedResourceOperations.requeue_deployment_run(job.job_id)
 
     assert requeued_run.job_id == job.job_id
     assert requeued_run.run_id == @run_id
@@ -299,7 +299,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
              )
 
     assert {:error, {:job_not_running, :queued}} =
-             ManagedResources.requeue_deployment_run(job.job_id)
+             ManagedResourceOperations.requeue_deployment_run(job.job_id)
   end
 
   test "requires mission scope before a provisioning request can be queued" do

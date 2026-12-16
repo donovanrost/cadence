@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.EngineCacheExecutionTest do
   alias Cadence.Management.Dashboards.Contracts.Document
   alias Cadence.Reads.Dashboards.{Engine, RuntimeCache, SourceCircuitBreaker}
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

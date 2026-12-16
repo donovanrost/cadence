@@ -7,8 +7,8 @@ defmodule CadenceWeb.Console.DataSourceRunsAPITest do
 
   @moduletag :capture_log
 
-  alias Cadence.Management.DataSourceCredentials
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSourceCredentials
+  alias Cadence.DataConnections.DataSources
   alias Cadence.Platform.Jobs
   alias CadenceWeb.TestFixtures
 

@@ -2,17 +2,17 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
   use Cadence.DataCase, async: true
   use GenServer
 
-  alias Cadence.Data.SourceHealth, as: SourceHealth
-  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
+  alias Cadence.DataConnections.DataSources, as: DataSourceStore
+  alias Cadence.DataConnections.DataSources.Contracts.DataSourceEvent
+  alias Cadence.DataConnections.SourceHealth, as: SourceHealth
+  alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermarkEvent
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Management.DataSources, as: DataSourceStore
-  alias Cadence.Management.DataSources.Contracts.DataSourceEvent
   alias Cadence.MissionRuntime.Engine.Contracts.ManagedRecordsPersisted
   alias Cadence.MissionRuntime.Engine.Persistence
   alias Cadence.Platform.EventBus
 
-  alias Cadence.Data.SourceWatermarks.WatermarkCoalescer
+  alias Cadence.DataConnections.SourceWatermarks.WatermarkCoalescer
 
   alias Cadence.Data.Telemetry.Contracts.ObservationsCommitted
   alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
@@ -28,13 +28,13 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     bus_b = start_bus()
 
     start_fact_forwarder(:bus_a, bus_a, [
-      Cadence.Management.DataSources.Contracts.Facts,
-      Cadence.Data.SourceState.Contracts.Facts
+      Cadence.DataConnections.DataSources.Contracts.Facts,
+      Cadence.DataConnections.SourceState.Contracts.Facts
     ])
 
     start_fact_forwarder(:bus_b, bus_b, [
-      Cadence.Management.DataSources.Contracts.Facts,
-      Cadence.Data.SourceState.Contracts.Facts
+      Cadence.DataConnections.DataSources.Contracts.Facts,
+      Cadence.DataConnections.SourceState.Contracts.Facts
     ])
 
     data_source = %DataSource{
@@ -110,8 +110,8 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
     fact_facades = [
       Cadence.Data.Telemetry.Contracts.Facts,
-      Cadence.Management.DataSources.Contracts.Facts,
-      Cadence.Data.SourceState.Contracts.Facts,
+      Cadence.DataConnections.DataSources.Contracts.Facts,
+      Cadence.DataConnections.SourceState.Contracts.Facts,
       Cadence.MissionRuntime.Engine.Contracts.Facts
     ]
 

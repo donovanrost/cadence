@@ -8,7 +8,7 @@ defmodule Cadence.Reads.OrganizationAudit.DataSourceEvents do
   @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Contribution.Audit.Event
-  alias Cadence.Reads.DataSources.Inventory
+  alias Cadence.DataConnections.DataSourceViews.Inventory
 
   @impl true
   def entries_since(organization_id, {:mission, mission_id}, since) do

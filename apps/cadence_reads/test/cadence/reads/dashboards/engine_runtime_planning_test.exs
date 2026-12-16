@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Dashboards.EngineRuntimePlanningTest do
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement}
   alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine, ResolveWarning}
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.DataBinding
 

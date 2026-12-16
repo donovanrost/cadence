@@ -1,11 +1,11 @@
 defmodule Cadence.Control.TelemetryProbes.QuestDBSchema do
   @moduledoc """
   The telemetry store's QuestDB schema, as Data connections' managed QuestDB provisioning asks
-  for it (`Cadence.Control.DataSources.Contracts.QuestDBSchema`): the migrations the telemetry
+  for it (`Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema`): the migrations the telemetry
   history store owns, applied to the source being provisioned.
   """
 
-  @behaviour Cadence.Control.DataSources.Contracts.QuestDBSchema
+  @behaviour Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema
 
   alias Cadence.Data.Telemetry, as: DataTelemetry
 

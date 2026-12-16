@@ -1,9 +1,9 @@
 defmodule Cadence.Reads.Dashboards.SourceCredentialsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
+  alias Cadence.DataConnections.DataSourceCredentials, as: SourceCredentials
 
-  alias Cadence.Management.DataSourceCredentials.SourceCredentialEvent
+  alias Cadence.DataConnections.DataSourceCredentials.SourceCredentialEvent
 
   alias Cadence.Flight.DataSources.{
     DataSource,

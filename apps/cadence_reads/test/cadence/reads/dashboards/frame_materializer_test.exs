@@ -12,7 +12,7 @@ defmodule Cadence.Reads.Dashboards.FrameMaterializerTest do
     SourceResult
   }
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   test "materializes source frames for a placement consumer" do
     request = source_request()

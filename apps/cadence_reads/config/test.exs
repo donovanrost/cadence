@@ -24,7 +24,7 @@ config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.MissionRuntime.Capabilities.BuiltIns,
   Cadence.Data.Telemetry.Runtime.Plugin,
-  Cadence.Data.SourceWatermarks.Runtime.Plugin,
+  Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
   Cadence.Data.Semantics.Runtime.Plugin,
   Cadence.Data.Commanding.Runtime.Plugin
 ]
