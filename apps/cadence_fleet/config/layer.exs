@@ -8,8 +8,7 @@ config :cadence_fleet,
   # The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant)
   # list the mission change-set kinds (Cadence.Platform.ConfigKind), see
   # docs/apogee/domain/change-sets.md. This is the area's own; the other areas' participants are
-  # added in the root's composition block (and, until their features leave the plane apps, in
-  # Management's `layer.exs`).
+  # added in the root's composition block.
   activation_participants: [Cadence.Fleet.ChangeSets.FleetParticipant]
 
 # No prod.exs: production values are runtime config (the web project's runtime.exs).

@@ -6,7 +6,7 @@ import Config
 
 # #499: a tightening of a mission's approval setting suspends grants approved by one person. Fleet
 # reads the port (`config :cadence_fleet`), Contact planning implements it, so the registration is
-# set where the planes import this file and in the root's composition block.
+# set in the root's composition block.
 config :cadence_fleet,
   approval_tightening: Cadence.ContactPlanning.PlanningPolicies.GrantSuspension
 

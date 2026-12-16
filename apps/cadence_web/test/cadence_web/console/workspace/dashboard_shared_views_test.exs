@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.Workspace.DashboardSharedViewsTest do
   @moduledoc """
-  `Reads.Dashboards.SharedViews`. L8b removed the legacy shared-view page's host test and the
+  `Workspace.Dashboards.SharedViews`. L8b removed the legacy shared-view page's host test and the
   sharing feature's producer check; the console's D20 reads it (`console/dashboard_sharing_api_test`).
   """
   use CadenceWeb.ConnCase, async: false

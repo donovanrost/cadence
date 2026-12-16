@@ -117,7 +117,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.CatalogCompatibility do
     end)
   end
 
-  # #92 (a): a generation can't introduce a mission model nobody approved (Control.ModelApprovalGate).
+  # #92 (a): a generation can't introduce a mission model nobody approved (Fleet.MissionModelApprovals).
   defp unapproved_items(targets, labels) do
     for target <- targets do
       label = Map.get(labels, target.catalog_revision_id, rev(target.catalog_revision_number))

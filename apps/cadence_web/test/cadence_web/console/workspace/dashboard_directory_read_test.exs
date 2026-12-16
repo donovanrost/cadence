@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.Workspace.DashboardDirectoryReadTest do
   @moduledoc """
-  The dashboards directory read model (`Reads.Dashboards.Directory`), which the console's directory
+  The dashboards directory read model (`Workspace.Dashboards.Directory`), which the console's directory
   API serves. The legacy page and its frontend contract check went with L8a; the cross-organization
   and revoked-session checks are in `Console.DashboardDirectoryAPITest`.
   """

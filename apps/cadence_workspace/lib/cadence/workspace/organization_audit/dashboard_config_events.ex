@@ -1,6 +1,6 @@
 defmodule Cadence.Workspace.OrganizationAudit.DashboardConfigEvents do
   @moduledoc """
-  A mission's dashboard configuration audit lines (`Management.Dashboards.list_config_audit/2`),
+  A mission's dashboard configuration audit lines (`Workspace.DashboardDefinitions.list_config_audit/2`),
   already audit events. Owned by Workspace (dashboards).
   """
 

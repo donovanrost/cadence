@@ -272,7 +272,7 @@ defmodule Cadence.Fleet.SpacecraftViews.Configuration do
   end
 
   # `{revision_id, decision: {kind, by, at, reason}}` from the same read as commanding's HOLD and
-  # the attention item (`Control.WithdrawnPins.for_spacecraft/3`), so the three always agree.
+  # the attention item (`Fleet.ModelPromotion.WithdrawnPins.for_spacecraft/3`), so the three always agree.
   defp approval_withdrawn(mission, spacecraft_id) do
     case ModelPromotion.withdrawn_pins(mission.organization_id, mission.mission_id, [
            spacecraft_id

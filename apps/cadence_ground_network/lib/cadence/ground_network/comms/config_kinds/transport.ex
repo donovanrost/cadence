@@ -147,7 +147,7 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.Transport do
   end
 
   # Provider-managed: the provider, its version and the two profile refs are checked, and the
-  # configuration derived, exactly as an apply will (Management.Transports.derive/3).
+  # configuration derived, exactly as an apply will (GroundNetwork.Comms.Transports.derive/3).
   def validate(
         organization_id,
         mission_id,

@@ -10,8 +10,8 @@ defmodule Cadence.ContactPlanning.Plans do
   This module is the feature's surface for other layers: the plan store, plan approvals and the
   planning results a plan is built from. The requirements and policies a planner reads come
   through `planning_basis/3`. Five helpers that own no rows are features of their own:
-  `Management.ApprovedPlans` (the handoff), `Management.PlanUpdates` (read invalidation),
-  `Management.PlanSupersession`, `Management.SkippedPasses` and `Management.StationConflicts`.
+  `ContactPlanning.ApprovedPlans` (the handoff), `ContactPlanning.PlanUpdates` (read invalidation),
+  `ContactPlanning.PlanSupersession`, `ContactPlanning.SkippedPasses` and `ContactPlanning.StationConflicts`.
   Who may approve or reject a plan is decided inside the feature and is not changed here.
   """
 

@@ -69,7 +69,7 @@ defmodule Cadence.Platform.Accounts.MemberNames do
   end
 
   @doc """
-  The organization's own Audit only (`Reads.OrganizationAudit`; setup.md C1's exception, #470,
+  The organization's own Audit only (`Workspace.OrganizationAudit`; setup.md C1's exception, #470,
   OK'd by ca-security, ux and lead): `%{user_id => {display_name | nil, :active | :former,
   membership_id}}` for every id that has a membership row in `organization_id`, in any state,
   so the Audit can say who its admins removed and name a former member's own past acts. Display

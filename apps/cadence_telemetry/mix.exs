@@ -45,7 +45,7 @@ defmodule CadenceTelemetry.MixProject do
   end
 
   # Platform, Attention, Models, Fleet, Data connections and the Mission runtime areas, and the
-  # libraries (the Telemetry row of X0 design 2.3). Nothing from a plane app.
+  # libraries (the Telemetry row of X0 design 2.3).
   defp deps do
     [
       {:cadence_attention, path: "../cadence_attention", env: Mix.env()},

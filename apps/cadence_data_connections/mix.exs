@@ -43,7 +43,6 @@ defmodule CadenceDataConnections.MixProject do
   end
 
   # Platform, the Mission runtime and the libraries (the Data connections row of X0 design 2.3).
-  # Nothing from a plane app.
   defp deps do
     [
       {:cadence_boundary, path: "../../packages/cadence_boundary"},

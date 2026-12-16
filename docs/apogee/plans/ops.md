@@ -84,8 +84,8 @@ B3 recommended procedure, B4 same-signature sisters in the plane, technical deta
 | Spacecraft identity + profile name | `GET …/spacecraft/:id` (+ profile via spacecraft types) | profile display name in one call would help (fold into **M1**) |
 | Active alarms for this spacecraft | `Cadence.Reads.LimitAlarmConditions.load/3` (filters `spacecraft_id`, `state=active`), LiveView only | **M9** JSON alarm list (`?spacecraft_id=&state=`) |
 | Point history | `GET …/telemetry/points/:point_id/history?spacecraft_id=&from_receipt_time=&to_receipt_time=&limit=` returns raw samples only. Decimation exists only in QuestDB inside dashboards (`reads/telemetry.ex:142-180`) | **M10** decimated history (1 h / 6 orbits / 24 h) |
-| Limit bands over time | `Reads.Limits.definition_intervals/…` (`reads/limits.ex:164-173`) — perfect for bands, not on JSON | **M11** limit intervals for a point |
-| First-crossed time, rate | `Reads.Limits.event_history` gives transitions; rate is derivable client-side from history | include first-crossed in **M9** |
+| Limit bands over time | `Telemetry.LimitViews.definition_intervals/…` (`reads/limits.ex:164-173`) — perfect for bands, not on JSON | **M11** limit intervals for a point |
+| First-crossed time, rate | `Telemetry.LimitViews.event_history` gives transitions; rate is derivable client-side from history | include first-crossed in **M9** |
 | Event log | console `GET …/events?spacecraft_id=&from=&to=&limit=` (the old `mission_events` REST read is gone, #780) | minor: expose from/to |
 | Last LOS / next AOS | none per spacecraft (see **M4/M7**) | **M7** |
 | Umbra / next eclipse | none | **M12** (propagation; see decision D1) |

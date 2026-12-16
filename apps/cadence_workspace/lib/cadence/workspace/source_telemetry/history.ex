@@ -3,7 +3,7 @@ defmodule Cadence.Workspace.SourceTelemetry.History do
   One operational observable of one non-spacecraft source over a window (#698): a metric as
   `samples` (`{t, value}`), a state as `intervals` (`{state, from, to}`), oldest first.
 
-  The window is read in SQL, scoped to the organization, mission and source (`Reads.SourceTelemetry`),
+  The window is read in SQL, scoped to the organization, mission and source (`Workspace.SourceTelemetry`),
   and bounded: at most `limit` events (1 to #{5_000}, default #{1_000}); when the window held more,
   the **newest** are kept and `truncated` says so. A state interval ends when the next state begins;
   the last one is open (`to: nil`). The state in force when the window opens (the latest change

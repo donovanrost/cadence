@@ -36,7 +36,7 @@ config :cadence_mission_runtime, :runtime_plugins, [
 
 # Uplink sessions are qualified only by signed provider attestations (#44 D2); without
 # provider evidence a session stays blocked (fencing_unproven). The Mission runtime reads it,
-# Control owns it.
+# Fleet owns it.
 config :cadence_mission_runtime,
        :uplink_session_policy,
        Cadence.Contacts.UplinkQualification.Session
@@ -91,11 +91,11 @@ config :cadence_fleet,
 
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
 config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
-# The extension catalog (the root) the planes and Reads ask for algorithms, adapter policy and
+# The extension catalog (the root) the areas ask for algorithms, adapter policy and
 # installed applications, through Cadence.Platform.ExtensionPorts.
 config :cadence_platform, :extension_ports, Cadence.ExtensionCatalog
 
-# The planes' operational event vocabularies (Cadence.Platform.OperationalEvents.Contracts.Vocabulary):
+# The areas' operational event vocabularies (Cadence.Platform.OperationalEvents.Contracts.Vocabulary):
 # every module that registers event kinds with the store. The store names none of them; this list
 # is the composition, set only here. A root test fails when a vocabulary module is missing.
 # The order is the order the retention sweeper walks the classes.

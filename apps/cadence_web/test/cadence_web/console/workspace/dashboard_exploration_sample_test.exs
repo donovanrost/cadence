@@ -289,7 +289,7 @@ defmodule CadenceWeb.Console.Workspace.DashboardExplorationSampleTest do
 
   def fetch_sample(query, opts), do: Keyword.fetch!(opts, :read).(query, opts)
 
-  # The browser-safe projection of the selected sample (what `Reads.ConsoleSample` serves).
+  # The browser-safe projection of the selected sample (what `Workspace.ConsoleSample` serves).
   defp inspection(read),
     do: ExplorationSampleSnapshot.build(read.selected_sample, read.query, read.request)
 

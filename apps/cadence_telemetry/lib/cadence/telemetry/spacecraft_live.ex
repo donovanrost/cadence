@@ -6,7 +6,7 @@ defmodule Cadence.Telemetry.SpacecraftLive do
     * `type` is `numeric | enum | text`: from the catalog type's `base_type` when the active
       revision declares one (`enumerated` and boolean are `enum`), else from the decoded field's
       `data_type`.
-    * `limit_state` is the point's alarm level on this spacecraft (`Reads.PointLimitState`):
+    * `limit_state` is the point's alarm level on this spacecraft (`Telemetry.PointLimitState`):
       `critical`, `caution`, or `nominal`, and `nil` when nothing monitors the point there.
   """
 

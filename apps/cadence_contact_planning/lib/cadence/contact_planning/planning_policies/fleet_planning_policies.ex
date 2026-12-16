@@ -339,7 +339,8 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies do
     do: {:error, :invalid_fleet_planning_policy_decision}
 
   # Whoever wrote a version doesn't decide it (approve or reject). It was only in the control
-  # wrapper (Control.PlanningPolicy); here every caller gets it (approval sweep, director 11-15).
+  # wrapper (ContactPlanning.PlanningPolicies.PlanningPolicy); here every caller gets it (approval
+  # sweep, director 11-15).
   defp not_author(%{created_by: author}, %{"user_id" => author}),
     do: {:error, :reviewer_is_author}
 

@@ -99,7 +99,7 @@ and **nothing is being booked** for them.
 
 **What counts:**
 
-- **D's needs and first window:** `Reads.ContactPlanDays` (the K1 strip's read, so the strip and Now
+- **D's needs and first window:** `ContactPlanning.ContactPlanDays` (the K1 strip's read, so the strip and Now
   agree). `requirements_count` is the day's contacts needed (requirements and template occurrences).
   `first_window_at` is the earliest window that **starts** in D. A requirement carried over from the
   day before doesn't start D's countdown, so a day with only carried-over needs has no item.

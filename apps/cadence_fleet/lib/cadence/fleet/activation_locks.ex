@@ -26,7 +26,7 @@ defmodule Cadence.Fleet.ActivationLocks do
   Who takes what:
     * execute (`Activations.persist_activation`): policy (approval admission), generation,
       configuration (configuration admission), spacecraft rows;
-    * approve (`Control.Activations.approve/4`): policy, configuration (taken explicitly, then
+    * approve (`Fleet.Activations.approve/4`): policy, configuration (taken explicitly, then
       re-entered by the preflight's admission), then rows: the request's model revisions FOR
       SHARE, the reviewed spacecraft, the request row;
     * a spacecraft review (`Review.request_many`), a configuration save: configuration, then

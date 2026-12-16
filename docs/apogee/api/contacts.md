@@ -641,7 +641,7 @@ doesn't read the whole action queue. Members of the mission.
 
 ### Uplink readiness (U33, DECISIONS #58/#59)
 
-Readiness comes from domain's live view of uplink sessions (`Control.UplinkReadiness`). The
+Readiness comes from domain's live view of uplink sessions (`Contacts.UplinkReadiness`). The
 driver ticks every 15 s, so it can be up to 15 s stale. Every transition publishes `contacts`
 and `attention`.
 

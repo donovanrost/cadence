@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.Workspace.DashboardDiagnostics do
   @moduledoc """
   D18 diagnostics grouped by widget (fe-setup, docs/apogee/plans/dashboards-settings.md; ux U20:
   "so you can see which widget is slow or failing"), built from
-  `Reads.Dashboards.ExecutionDiagnostics`' evidence collections and the published document's
+  `Workspace.Dashboards.ExecutionDiagnostics`' evidence collections and the published document's
   outline. Pure.
 
   A widget's sources are the planned source requests that feed it, each with its execution

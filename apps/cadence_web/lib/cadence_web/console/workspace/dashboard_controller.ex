@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.Workspace.DashboardController do
   Dashboards for the console (owner: api-ops). Contract: docs/apogee/api/dashboards.md.
 
   D5 `show`: one dashboard's current version resolved for the viewer, through
-  `Reads.Dashboards.DashboardPage.load/4` with the runtime admitted by `OpsWorkspaceURL`
+  `Workspace.Dashboards.DashboardPage.load/4` with the runtime admitted by `OpsWorkspaceURL`
   (`from`/`to`, `spacecraft_id`). The snapshot is `WorkspaceSnapshot`'s map, unchanged.
   """
 

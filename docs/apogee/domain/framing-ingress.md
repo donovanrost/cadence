@@ -46,7 +46,7 @@ ingest path and activation admission). `L` = `apps/cadence/lib/cadence`.
      `Governance.persist_binding_set`.
   3. Create the activation request **pre-approved with the change set's own review evidence**,
      and persist the activation, all in the same transaction. That adds
-     `Management.Activations.request_reviewed/…`: it records the change-set review instead of a
+     `Fleet.Activations.request_reviewed/…`: it records the change-set review instead of a
      second decision row, and keeps `ApprovalAdmission` re-validation. The revision gets
      `activation_id` and `generation`.
   4. After commit, run the existing tail (ensure_started → `apply_generation` →

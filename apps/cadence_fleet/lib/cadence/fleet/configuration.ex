@@ -136,7 +136,7 @@ defmodule Cadence.Fleet.Configuration do
   Dry run of the staged set (`change_set_id`) or of unstaged ops (`{:ops, ops}`, e.g. the
   Profile P4 aside). Nothing is written.
 
-  `opts`: `outcome:` a module with `reader/3` and `shape/1` (`Reads.ChangeSetOutcome`, passed by
+  `opts`: `outcome:` a module with `reader/3` and `shape/1` (`Workspace.ChangeSetOutcome`, passed by
   the console's preview endpoints, #522) adds K3's `outcome`. Submit and review never pass one.
   """
   @spec preview(Scope.t(), String.t(), String.t() | {:ops, [map()]}, keyword()) ::

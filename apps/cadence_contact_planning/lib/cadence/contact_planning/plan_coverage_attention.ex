@@ -5,7 +5,7 @@ defmodule Cadence.ContactPlanning.PlanCoverageAttention do
   contact window nears while **nothing is being booked** for it. One item per day, id
   `YYYY-MM-DD`.
 
-  The day and its plan come from `Reads.ContactPlanDays` (the K1 strip's own rule, so the strip
+  The day and its plan come from `ContactPlanning.ContactPlanDays` (the K1 strip's own rule, so the strip
   and Now agree). The plan's state is the derived one (`Planner.plan_state/5`). A day
   is **covered**, so no item, when that state is `executing`, `unconfirmed`, `partially_reserved`,
   `reserved`, `windows_closed` or `failed` (unbooked passes have their own items), or `approved` within

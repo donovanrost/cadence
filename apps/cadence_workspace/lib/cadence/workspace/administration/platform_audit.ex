@@ -7,7 +7,7 @@ defmodule Cadence.Workspace.Administration.PlatformAudit do
   - `list/2` is for platform administrators in admin mode only (`Access`, checked first). It names
     the platform admin who acted, by display name only, never the email (`Administration.platform_display_names/2`).
   - `for_organization/2` feeds a customer organization's own Audit. Its actors carry only their
-    id, never a name; `Reads.OrganizationAudit` names them by that organization's rule, so a
+    id, never a name; `Workspace.OrganizationAudit` names them by that organization's rule, so a
     platform admin who isn't one of its members reads `{kind: "user", id: nil, name: nil}`. Every
     platform event is a platform admin's act, which is how the console words those rows (ux,
     ca-ux #523: "the team that runs Cadence").
@@ -39,7 +39,7 @@ defmodule Cadence.Workspace.Administration.PlatformAudit do
 
   @doc """
   One organization's platform events, for its Audit (kind platform). Actors are unnamed here:
-  `Reads.OrganizationAudit` names them under the organization's rule.
+  `Workspace.OrganizationAudit` names them under the organization's rule.
   """
   @spec for_organization(binary(), pos_integer()) :: [map()]
   def for_organization(organization_id, limit \\ 200) do

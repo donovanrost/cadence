@@ -368,8 +368,8 @@ defmodule Cadence.ExtensionCatalog do
     do: {:error, :unknown_widget_type_contribution}
 
   @doc """
-  The provider-adapter keys a contact profile or binding may name. Management validates a key
-  against this list and never reads the data plane's registry itself.
+  The provider-adapter keys a contact profile or binding may name. Fleet and Ground network validate a key
+  against this list and never read the Mission runtime's registry themselves.
   """
   @spec provider_adapter_keys() :: [atom()]
   def provider_adapter_keys, do: ProviderAdapters.adapter_keys()

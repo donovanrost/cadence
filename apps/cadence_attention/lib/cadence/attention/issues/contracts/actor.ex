@@ -1,7 +1,7 @@
 defmodule Cadence.Attention.Issues.Contracts.Actor do
   @moduledoc """
-  The act side of an attention source: the write behind an operator action, in the plane feature
-  that owns the data (Reads writes nothing).
+  The act side of an attention source: the write behind an operator action, in the area feature
+  that owns the data (Attention writes nothing).
 
   The composition root lists the module under `config :cadence_attention, :attention_actors`. One
   module may serve several sources (`sources/0`). `act/7` writes, audits and publishes

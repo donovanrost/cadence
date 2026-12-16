@@ -7,7 +7,7 @@ defmodule Cadence.Commanding.CommandGroupViews.Search do
       stacked command's id or name.
     * `target`: groups with that spacecraft among their targets.
     * `withdrawn_revision` (E2, #546): groups with a target that runs that mission-model revision,
-      resolved here through `Control.WithdrawnPins.affected/2` for the mission (a revision of
+      resolved here through `Fleet.ModelPromotion.WithdrawnPins.affected/2` for the mission (a revision of
       another mission, or one no craft runs, resolves to no craft and an empty page).
     * `states`, `mine`, `awaiting_me`: in SQL, so a page is exact.
     * `stages`: groups where ANY target is at one of `release_failed | verify_failed |

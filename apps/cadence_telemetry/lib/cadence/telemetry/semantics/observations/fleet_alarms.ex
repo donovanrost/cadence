@@ -2,7 +2,7 @@ defmodule Cadence.Telemetry.Semantics.Observations.FleetAlarms do
   @moduledoc """
   The live monitoring side of the fleet's condition (#871): per spacecraft, its ACTIVE catalog
   monitoring alarms from `semantic_latest_alarm_states`, which the runtime writes on every
-  transition. Ground limits (`Limits.Store.FleetSummary`) are the batch side; `Reads.FleetStatus`
+  transition. Ground limits (`Limits.Store.FleetSummary`) are the batch side; `Workspace.FleetStatus`
   takes the worst of the two.
 
   Severity is the mapping the alarm episodes use (`Alarms.Sources`): `watch` and `warning` are
@@ -39,7 +39,7 @@ defmodule Cadence.Telemetry.Semantics.Observations.FleetAlarms do
         }
 
   # The severity rank of a live state: critical 2, caution 1.
-  # The level table is `Data.Semantics.AlarmLevel`'s; the SQL lists are built from it.
+  # The level table is `Telemetry.Semantics.AlarmLevel`'s; the SQL lists are built from it.
   @rank "(CASE WHEN effective_state IN (#{AlarmLevel.sql_in([:critical])}) THEN 2 ELSE 1 END)"
   @active "effective_state IN (#{AlarmLevel.sql_in([:caution, :critical])})"
 

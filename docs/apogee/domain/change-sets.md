@@ -21,7 +21,7 @@ Facade contract: `docs/apogee/api/domain.md`.
    set. `activation_requests` can't carry a change set, because its `binding_set_*` columns are
    NOT NULL. P1 kinds produce no binding set. When P2 kinds change the runtime generation, the
    apply will create the activation request **pre-approved with the change set's review
-   evidence**. That needs a small `Management.Activations` extension, and it keeps one
+   evidence**. That needs a small `Fleet.Activations` extension, and it keeps one
    decision per change.
 2. **`config.stage` = `operate_mission`** (active members), not `manage_mission`. That matches
    who can save configuration today. `config.discard_any` = `manage_mission` (org admins).
@@ -262,7 +262,7 @@ fe-setup's P4 aside calls `preview` with *unstaged* ops (the same function, no c
 2. **Compose:** compute the post-state, build the fleet's spacecraft configuration entries from the
    effective profile + overrides (`profile-routing.md` §4), and compose the next binding set
    (reuse `SpacecraftConfiguration.Review.binding_set/3`).
-3. **Request:** `Management.Activations.request(change_class: max(kinds), metadata:
+3. **Request:** `Fleet.Activations.request(change_class: max(kinds), metadata:
    %{"change_set" => %{id, content_sha256, base_revision}, "spacecraft_configurations" => …})`.
    The policy decides between:
    - `approved` (direct): continue at step 4;
@@ -280,7 +280,7 @@ fe-setup's P4 aside calls `preview` with *unstaged* ops (the same function, no c
       lock, generation, admission, active row and OperationalEvent). Store `activation_id`
       and `generation` on the revision.
    5. Mark the set `applied`.
-5. **After commit**, the existing tail: `Control.Missions.ensure_started` →
+5. **After commit**, the existing tail: `Fleet.MissionControl.ensure_started` →
    `MissionRuntimeReconciler.apply_generation` → `TelemetryDecom.activation_applied` → execution
    completion. If routes/transports changed: `Contacts.Scheduler.notify_contact_changed`. Then
    publish `read-updates:config_applied`, and a timeline event `Config r6 applied · 2 changes ·
@@ -338,7 +338,7 @@ Withdrawn and discarded changes stay queryable on the set for audit (the who/whe
    2026-11-xx", no entries) and `mission_config_heads` for every mission.
 2. **Legacy writers keep working while the SPA ships.** They bypass staging but still produce
    revisions (historical; the `legacy_activation` kind was removed 2026-12-09):
-   - The legacy activation path (`Control.SpacecraftConfiguration.submit`) writes a revision
+   - The legacy activation path (`Fleet.SpacecraftConfiguration.submit`) writes a revision
      `kind: legacy_activation` with entries derived from the snapshot diff, inside
      `persist_activation`.
    - Direct writers (profile creation, transport/rule forms) go through

@@ -8,7 +8,7 @@ defmodule Cadence.Telemetry.PointSearch do
   that spacecraft: live from
   the current-value store, or (`source: :history`) the newest stored sample when
   the live store has none since a restart. The limit state comes from the runtime's alarm states and
-  the compiled plan either way (`Reads.PointLimitState`; `no_data` when nothing monitors the point
+  the compiled plan either way (`Telemetry.PointLimitState`; `no_data` when nothing monitors the point
   on that spacecraft).
   Callers authorize first.
   """

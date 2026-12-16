@@ -249,7 +249,7 @@ defmodule Cadence.Telemetry.Limits.LatestStatesTest do
   end
 
   # The ground projection these jobs write (the runtime's alarm states are read through
-  # `Reads.AlarmEvents`, #451 T3e).
+  # `Telemetry.AlarmEvents`, #451 T3e).
   defp ground_state(point_id),
     do: "mission-alpha" |> Store.list_latest_states(point_id: point_id) |> List.first()
 end

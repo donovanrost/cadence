@@ -12,9 +12,10 @@ Read `docs/TEAM.md` first: it is the charter (ground rules, who owns what, how w
   (`cd apps/cadence_fleet && mix test <files>`; the apps are `cadence_platform`, `cadence_mission_runtime`,
   `cadence_attention`, `cadence_models`, `cadence_fleet`, `cadence_data_connections`, `cadence_ground_network`, `cadence_contacts`, `cadence_contact_planning`, `cadence_telemetry`, `cadence_commanding`, `cadence_workspace`, the root `cadence`, `cadence_web` and
   `cadence_simulator`). A test lives in the lowest app that can compile it. Full suites run in CI.
-  To run one app from the repo root, use `mix test.platform|mission_runtime|attention|models|fleet|data_connections|ground_network|contacts|contact_planning|telemetry|commanding|workspace` (or
-  `mix test.planes` for the no-start suites). Tests that drive several areas are in
-  `apps/cadence/test/cadence/root/integration/`.
+  To run one app from the repo root, use `mix test.<area>` (`platform`, `mission_runtime`, `attention`,
+  `models`, `fleet`, `data_connections`, `ground_network`, `contacts`, `contact_planning`, `telemetry`,
+  `commanding`, `workspace`), `mix test.root` for the root, and `mix test.planes` for every area's boot and
+  no-start suites. Tests that drive several areas are in `apps/cadence/test/cadence/root/integration/`.
 - `mix cadence.architecture.check` (`MIX_ENV=test`, from `apps/cadence_web`) must report 0 on every
   count; `scripts/gate backend` runs it.
 - Frontend: from `frontend/`, lint, format check, workspace typecheck, the structure checks and the
@@ -60,55 +61,87 @@ How the console is built: `frontend/apps/console/ARCHITECTURE.md`.
 
 ## Architecture quick reference
 
-**Areas (ADR-026).** Each product area is its own OTP application under `apps/`, and every module in it is
-`Cadence.<Area>.<Feature>...`; the namespace is the classification
-(`docs/architecture/context-dependency-policy.md`). Inside an area, the planes are roles (authoring,
-orchestration, runtime, read), recorded per feature in the area map
-(`apps/cadence_platform/priv/architecture/area_map.exs`). The root `apps/cadence` is only the composition
+**Areas (ADR-026, built).** The code is organised by product area. Each area is its own OTP application under
+`apps/`, and every module in it is `Cadence.<Area>.<Feature>...`; the namespace is the classification
+(`docs/architecture/context-dependency-policy.md`). The root `apps/cadence` is only the composition
 (`Cadence.Application`, `RootComposition`, `ExtensionCatalog`, smoke checks, root Mix tasks, integration
-tests); `apps/cadence_web` is the console edge and `apps/cadence_simulator` the provider simulator.
+tests); `apps/cadence_web` is the console edge and `apps/cadence_simulator` the provider simulator. Every
+area app has a `README.md` (what it owns, its features, contracts, registrations, schema, dependencies).
 
 | Area (app) | Owns |
 | --- | --- |
-| `Cadence.MissionRuntime` (`cadence_mission_runtime`) | the mission runtime area (ADR-026): the engine, ingress, protocol, provider adapters, replay; plug-ins register through `config :cadence_mission_runtime, :runtime_plugins` |
-| `Cadence.Attention` (`cadence_attention`) | the attention area (ADR-026): what needs an operator, as issues from registered sources and actors; no processes; registrations through `config :cadence_attention, :attention_sources`, `:attention_actors`, `:attention_directory` |
-| `Cadence.Models` (`cadence_models`) | the models area (ADR-026): the catalog and the mission models authored over it, packet definitions, the revision-plan cache; `Models.Application` starts the cache; registrations through `config :cadence_models, :job_handlers` |
-| `Cadence.Fleet` (`cadence_fleet`) | the fleet area (ADR-026), first half: spacecraft, types, configuration change sets, activation, governance, the fleet directory; the orchestration and read halves join at E4b; registrations through `config :cadence_fleet` |
-| `Cadence.DataConnections` (`cadence_data_connections`) | the data connections area (ADR-026): data sources, credentials, managed resources and their operations and writes, source health, state and watermarks, the probe scheduler; `DataConnections.Application` starts its supervisor; registrations through `config :cadence_data_connections` |
-| `Cadence.GroundNetwork` (`cadence_ground_network`) | the ground network area (ADR-026), ground stations, providers and their accounts, credentials, grants and audit, comms and link profiles, provider events and cursors, ephemeris and pass prediction, delivery listeners; `GroundNetwork.Application` checks the outbound allowlist and starts its supervisor; registrations through `config :cadence_ground_network` |
-| `Cadence.Contacts` (`cadence_contacts`) | the contacts area (ADR-026), the contact ledger and its scheduler (`Schedule`), provider bookings (`Bookings`), what is recorded after a contact ends (`Settlement`), the realized-contact engine (`Execution`), uplink qualification and readiness, pass screens and their attention sources; `Contacts.Application` starts its supervisor; registrations through `config :cadence_contacts` |
-| `Cadence.ContactPlanning` (`cadence_contact_planning`) | the contact planning area (ADR-026), contact requirements, planning policies, contact plans, their approval, supersession and updates, the planner with its automation, repairs and plan execution (`Planner`), the planning screens and attention sources; it runs no processes; registrations through `config :cadence_contact_planning` |
-| `Cadence.Telemetry` (`cadence_telemetry`) | the telemetry area (ADR-026): telemetry storage, history stores and latest values, semantics, limits, alarms, derived telemetry, the telemetry query, packet bindings and decommutation, monitoring and replay orchestration, the telemetry screens, audit and attention sources; its runtime plug-ins start under the Mission runtime supervisor; registrations through `config :cadence_telemetry` |
-| `Cadence.Commanding` (`cadence_commanding`) | the commanding area (ADR-026): command requests and their approval (`Requests`), the command queue with release, dispatch and verification (`Queue`), command groups, the uplink gateway and its runtime plug-in (`Uplink`), the command screens, audit and attention sources; `Commanding.Application` starts its supervisor; registrations through `config :cadence_commanding` |
-| `Cadence.Workspace` (`cadence_workspace`) | the workspace area (ADR-026): dashboards (their definitions in `DashboardDefinitions`, the engine in `Dashboards`), the composed screens (fleet status, spacecraft and mission screens, readiness), settings, the organization audit and event log, the mission events and the attention directory; `Workspace.Application` starts its supervisors; registrations through `config :cadence_workspace` |
-| `Cadence.Platform` (`cadence_platform`) | tenancy, identity (`Scope`, `Accounts`, `Auth`), infrastructure; no flight logic |
+| `Cadence.Platform` (`cadence_platform`) | tenancy, identity (`Scope`, `Accounts`, `Auth`), policy, jobs, secrets, observability, event bus, operational events, scoped settings storage, the architecture checker; no flight logic |
+| `Cadence.MissionRuntime` (`cadence_mission_runtime`) | the shared live-execution engine: partitions, protocol, provider adapters, ingress journal and archive, transport and uplink sessions, capability registry. Names no other area; areas plug in |
+| `Cadence.Attention` (`cadence_attention`) | what needs an operator: the issue contract, ranking and grouping by cause, acknowledge/resolve/retry. Areas register sources and actors |
+| `Cadence.Models` (`cadence_models`) | what a spacecraft is and speaks: command and telemetry catalog, mission models, declarations, plans, submitted revisions |
+| `Cadence.Fleet` (`cadence_fleet`) | which spacecraft we fly and how they are configured: spacecraft, types, assignments, source endpoints, change sets, governance, activation, model promotion, the application framework, the per-mission process tree, the fleet directory |
+| `Cadence.DataConnections` (`cadence_data_connections`) | where a mission's data lives: data-source definitions and bindings, credentials, health probes, watermarks, managed stores |
+| `Cadence.GroundNetwork` (`cadence_ground_network`) | stations, providers and accounts, comms (transports, routing, link profiles), element sets, ephemeris, pass prediction, provider clients and events, delivery listeners |
+| `Cadence.Contacts` (`cadence_contacts`) | a pass from booking to settlement: `Bookings`, `Schedule`, `Execution`, `Settlement` |
+| `Cadence.ContactPlanning` (`cadence_contact_planning`) | requirements, planning policies, plans and their approval, the planner, repairs, plan execution |
+| `Cadence.Telemetry` (`cadence_telemetry`) | telemetry storage and query, observations, limits, alarms, derived telemetry, packet bindings and decom, monitoring config |
+| `Cadence.Commanding` (`cadence_commanding`) | command requests, approval, the queue, release, dispatch, verification, groups, the COP-1 uplink gateway (a runtime plug-in) |
+| `Cadence.Workspace` (`cadence_workspace`) | dashboards and their engine, composed screens, event log, timeline, organization audit, settings, search |
 | `packages/*` | pure libraries: `ccsds`, `xtce`, `sgp4`, `cadence_catalog`, `cadence_boundary`, `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types`, `cadence_contributions` |
 
-Direction (ADR-026 section 2; `.workspace.exs` is the one source, Mix enforces it): an area may depend on
-Platform, the libraries, `attention`'s top module and the areas below it: the Mission runtime, Models and
-Data connections depend on no other area; Fleet on Models; Ground network on Fleet; Contacts on Fleet,
-Ground network and Data connections; Contact planning on those and Contacts; Telemetry on Models, Fleet
-and Data connections; Commanding on Models, Fleet, Ground network, Contacts and Telemetry; Workspace on
-every area; web on all of them. Platform depends on nothing in `apps/`. Nothing in an area depends on web.
-The checker enforces the rest (cross-area edges, role edges, cycles).
+**Direction (ADR-026 section 2 with the two X0 amendments; each app's `mix.exs` is the source and Mix
+enforces it).** An area may depend on the areas listed, on Platform and on the libraries:
 
-**Per area:** its Postgres schema (`@schema_prefix` on every schema module), its baseline
-(`apps/cadence_<area>/priv/repo/<area>/`; `mix cadence.db.migrate` runs the baselines of the apps on the
-code path, and `scripts/db/verify_baselines.sh` proves them), test database
-(`cadence_test_<app>_<partition>`, holding the area's schema and the schemas of the areas it depends on;
-`full` for the root, web and the simulator) and config namespace (`config :cadence_<area>`, in the
-app's `config/layer.exs`; only the root's composition block names a higher area's module). A test goes in the
-lowest app that can compile it.
+| From | May depend on |
+| --- | --- |
+| web | every area |
+| `workspace` | every other area |
+| `commanding` | models, fleet, ground network, contacts, **telemetry**, mission runtime, attention |
+| `contact_planning` | fleet, ground network, contacts, attention |
+| `telemetry` | models, fleet, data connections, mission runtime, attention |
+| `contacts` | fleet, ground network, **data connections**, mission runtime, attention |
+| `ground_network` | models, fleet, mission runtime, attention |
+| `fleet` | models, mission runtime, attention |
+| `data_connections` | mission runtime |
+| `mission_runtime`, `models`, `attention` | Platform and libraries only |
+| Platform | libraries only; nothing in `apps/` |
+
+The two bold edges are the amendments (commanding reads telemetry for verifiers; contacts reads the source
+watermark). Nothing in an area depends on web or the root. An upstream area never names a downstream one:
+it defines a behaviour (a `Contracts.*` module with `@callback`s) and the downstream area is registered
+in a `config :cadence_<upstream>, :<key>` list that only the root's composition block names. Mission
+runtime and Attention know no area; their lists (`:runtime_plugins`, `:attention_sources`,
+`:attention_actors`, `:attention_directory`) are the composition.
+
+**Roles inside an area.** The planes survive as roles, recorded per feature in the area map
+(`apps/cadence_platform/priv/architecture/area_map.exs`, `{area, role}`): `authoring` (what is allowed
+and wanted), `orchestration` (what happens now or next), `runtime` (live execution), `read` (screen
+queries and projections). Authoring never calls runtime code; runtime is reached only through the exact
+specs orchestration pushes into the Mission runtime; runtime plug-ins are
+`Cadence.<Area>.<Feature>.Runtime.*` and may use only the Mission runtime, Platform, packages and
+`Contracts`. A new feature needs its area-map entry in the same commit.
+
+**Per area:** its Postgres schema (`@schema_prefix` on every schema module; Attention has no tables), its
+baseline (`apps/cadence_<area>/priv/repo/<area>/`; `mix cadence.db.migrate` runs the baselines of the apps
+on the code path in baseline order, and `scripts/db/verify_baselines.sh` proves them), test database
+(`cadence_test_<app>_<partition>`: a stack of the area's schema and the schemas of the areas it depends on;
+`full` for the root, web and the simulator) and config namespace (`config :cadence_<area>`, in the app's
+`config/layer.exs`; only the root's composition block names a higher area's module).
 
 **Where things go.**
 - Reach another area only through a feature's top module (`Cadence.Commanding.Queue`) or its
-  `Contracts.*` types. Schemas are private to their feature; only Reads reads another feature's tables.
-- A screen query spanning features is one statement in the screen's area, never Elixir-side merging.
+  `Contracts.*` types (a port another area implements lives under the owning feature's `Contracts`).
+  Schemas are private to their feature.
+- A screen query is one statement in the screen's own area, and may join any of that area's tables in any
+  role. Never merge another area's results in Elixir to satisfy a rule.
+- The only cross-schema read is the **fleet directory**: views `fleet.fleet_spacecraft_directory` and
+  `fleet.fleet_source_endpoint_directory` (Name + SCID identity), plus the `Fleet.Contracts` refs. Other
+  areas join identity through the views; live nodes get identity by push.
+- Cross-area screens (several areas on one screen) are composed in Workspace through registered
+  contributions (dashboard observable kinds, organization audit sources, settings sections, attention
+  sources), never by Workspace reading another area's tables.
 - A feature has one name, in its area (`Cadence.Commanding.Queue`). No delegate facades, aliases or root
   `Cadence` facade; call the owning module.
-- Pure code several layers need goes in a package (no Repo, processes, ETS or schemas).
-- Fix a wrong-way dependency by moving the decision, adding a `Contracts.*` type, or having the
-  orchestrating area pass the value down. There is no baseline: `mix cadence.architecture.check` must report nothing.
+- Pure code several areas need goes in a package (no Repo, processes, ETS or schemas).
+- Fix a wrong-way dependency by moving the decision, adding a `Contracts.*` type, having the orchestrating
+  area pass the value down, or registering a behaviour the downstream area implements. There is no
+  baseline: `mix cadence.architecture.check` must report nothing (`--siblings` lists the informational
+  sibling-internal references inside one area).
 
 **Console API:** `/api/v1` (session-cookie authenticated, CSRF header on writes, JSON 401),
 the console socket at `/socket`. The server checks org/mission scope and authorization on

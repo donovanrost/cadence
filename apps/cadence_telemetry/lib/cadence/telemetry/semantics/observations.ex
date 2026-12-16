@@ -351,7 +351,7 @@ defmodule Cadence.Telemetry.Semantics.Observations do
   @doc """
   The alarm level of each parameter of one spacecraft that has a state: `%{parameter_id =>
   :critical | :caution | :nominal}`, the worst over the parameter's policies. A parameter that
-  never changed state has none (see `Reads.PointLimitState`), and a state that raises or clears
+  never changed state has none (see `Telemetry.PointLimitState`), and a state that raises or clears
   nothing (`disabled`, `unknown`) is left out.
   """
   @spec levels_for_spacecraft(binary(), binary(), binary()) :: %{
@@ -478,7 +478,7 @@ defmodule Cadence.Telemetry.Semantics.Observations do
     end)
   end
 
-  # Flight events: `prepared.alarm_rules` (`Data.Semantics.AlarmRules`, built by the partition
+  # Flight events: `prepared.alarm_rules` (`Telemetry.Semantics.AlarmRules`, built by the partition
   # owner) says which rule opened or escalated each alarm transition. Missing (an older prepared
   # result, a recovered commit of another generation): the episode classifies by value instead.
 

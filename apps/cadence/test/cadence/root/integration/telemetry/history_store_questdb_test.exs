@@ -10,7 +10,7 @@ defmodule Cadence.Telemetry.TelemetryViews.HistoryStoreQuestDBTest do
 
   The samples arrive the production way, a TCP downlink through the journal into
   `Writers.QuestDB` (QuestDBCase), and are read through the same facades the console uses:
-  `Reads.Telemetry` and `Reads.PointHistory` (the console's point plot).
+  `Telemetry.TelemetryViews` and `Telemetry.PointHistory` (the console's point plot).
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 

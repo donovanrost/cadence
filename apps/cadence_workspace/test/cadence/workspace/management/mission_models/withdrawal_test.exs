@@ -367,7 +367,7 @@ defmodule Cadence.Models.MissionModels.WithdrawalTest do
         acknowledged_holds: true
       })
 
-  describe "Reads.WithdrawnPins.for_spacecraft/3 (commanding's HOLD, the state line, the attention item)" do
+  describe "Fleet.ModelPromotion.WithdrawnPins.for_spacecraft/3 (commanding's HOLD, the state line, the attention item)" do
     test "names the craft whose active generation runs the withdrawn revision", c do
       configure!(c)
       id = c.craft.spacecraft_id

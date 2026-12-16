@@ -1,4 +1,4 @@
-> Layer names in the topology and module names below predate ADR-025; the current layout is `Cadence.Management`, `Control`, `Data`, `Platform` and `Reads` (see the [layer policy](architecture/context-dependency-policy.md)).
+> Layer names in the topology and module names below predate ADR-025 and ADR-026. The code is now organised by product area (`Cadence.Fleet`, `Cadence.Contacts`, `Cadence.MissionRuntime`, ...; see the [area policy](architecture/context-dependency-policy.md)); `Control.MissionRecovery` is `Cadence.Fleet.MissionControl.Recovery`, started by the root.
 
 # OTP-native multi-node runtime and supervision plan
 
@@ -193,7 +193,7 @@ Cadence.Supervisor                         existing plane boundaries retained
     ClusterSupport.Supervisor             libcluster, fixed pg scope, membership
     EventBus / cluster wakeup bridge
   Management.Supervisor
-  Control.Supervisor
+  (dissolved by W1)
     MissionControlSupervisor              local DynamicSupervisor
       Control.MissionRuntime(mission)     one named control unit per mission
         MissionRuntimeReconciler          governed generation -> runtime requests
@@ -680,7 +680,7 @@ and bypass modes require separate qualification and remain blocked by default.
 #### Audited prepared-send reconciliation (implemented audit boundary; qualified application pending)
 
 Scoped review and reconciliation APIs are implemented through
-`Control.Commanding` and `Runtime.TransportRecords`, using an audit column on the
+`Commanding.Queue` and `Runtime.TransportRecords`, using an audit column on the
 existing prepared-send action rows. Mission administrators and scoped services
 can submit bounded, idempotent exact-frame interpretations with evidence hashes,
 references, session provenance and observation times. Existing provider evidence

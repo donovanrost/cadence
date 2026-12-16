@@ -2,13 +2,20 @@
 title: Management, Control, and Data Plane Target Architecture
 tags:
   [developer, architecture, management-plane, control-plane, data-plane, target]
-status: active
+status: superseded
 created: 2026-07-21
 updated: 2026-12-13
 owner: Cadence core architecture
 ---
 
 # Management, Control, and Data Plane Target Architecture
+
+> **Superseded by [ADR-026](../decisions/026-product-areas.md) (built 2026-12-17).** The code is now
+> organised by product area, and the plane layer apps and `Cadence.Reads` no longer exist. The
+> authority model below (authoring, orchestration and runtime, with Control translating between
+> them) survives as the *roles* inside each area. Module names and paths in this document are the
+> plane-era names; the current ones are in the
+> [dependency policy](context-dependency-policy.md) and the area READMEs under `apps/`.
 
 ## Purpose
 
@@ -29,7 +36,7 @@ and per-layer database schemas) are both built.
 
 Management and Data never depend on each other. Control translates between them. Reads may read any
 plane and has no authority. The full direction table and the checker are in the
-[layer and context dependency policy](context-dependency-policy.md).
+[area and context dependency policy](context-dependency-policy.md).
 
 ## Design Principles
 
@@ -358,6 +365,6 @@ executes and reconciles, data runs.
 
 - [ADR-015: Management Plane, Control Plane, and Data Plane Architecture](../decisions/015-management-control-data-plane-architecture.md)
 - [ADR-025: Three Planes, a Platform, Libraries, and the Read Edge](../decisions/025-three-planes-platform-and-libraries.md)
-- [Layer and Context Dependency Policy](context-dependency-policy.md)
+- [Area and Context Dependency Policy](context-dependency-policy.md)
 - [Developer Architecture Guide](../developer-architecture-guide.md)
 - [Understand the Runtime Substrate and Capabilities](../how-to/understand-the-runtime-substrate-and-capabilities.md)

@@ -4,7 +4,7 @@ defmodule Cadence.Workspace.Administration.ConsoleOrganizations do
   only (`Access`). The list is 50 per page by slug, searchable by name or slug, with member and
   mission counts, when it was created and (once recorded) by whom. One organization adds its
   members, pending invitations and missions (up to 500 each). Queries:
-  `Reads.PlatformDirectory`. People are named by display name only, never the email
+  `Platform.PlatformDirectory`. People are named by display name only, never the email
   (`Administration.platform_display_names/2`, #470).
   """
 

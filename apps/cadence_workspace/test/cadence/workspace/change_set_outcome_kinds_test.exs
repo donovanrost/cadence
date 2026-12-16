@@ -19,7 +19,7 @@ defmodule Cadence.Workspace.ChangeSetOutcomeKindsTest do
     unclassified = MapSet.difference(registered, MapSet.union(read, not_read))
 
     assert MapSet.size(unclassified) == 0,
-           "classify #{inspect(MapSet.to_list(unclassified))} in Reads.ChangeSetOutcome"
+           "classify #{inspect(MapSet.to_list(unclassified))} in Workspace.ChangeSetOutcome"
 
     # And neither list names a kind that isn't registered any more.
     assert MapSet.subset?(MapSet.union(read, not_read), registered)

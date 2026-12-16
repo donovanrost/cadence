@@ -7,7 +7,7 @@ defmodule Cadence.Platform.OperationalEvents do
   validates the envelope and persists, fetches and lists it, ages rows out by retention class, and
   names no plane. Each plane registers the kinds it writes (`Contracts.Vocabulary`, listed under
   `config :cadence_platform, :operational_event_vocabularies`) and builds its own events from its own records
-  (its `Contracts.OperationalEvents` module). Readers (`Cadence.Reads`) interpret the payloads.
+  (its `Contracts.OperationalEvents` module). Readers (the Workspace read features) interpret the payloads.
   """
 
   alias Cadence.Platform.OperationalEvents.Contracts.Event

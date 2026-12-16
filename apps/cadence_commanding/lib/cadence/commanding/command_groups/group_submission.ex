@@ -50,7 +50,7 @@ defmodule Cadence.Commanding.CommandGroups.GroupSubmission do
   end
 
   # The draft with its resolved routes and its validation: reused from the preflight the caller
-  # ran for this same request (`:request_validation`, from `Reads.CommandPreflight.run/5`), else
+  # ran for this same request (`:request_validation`, from `Commanding.CommandPreflight.run/5`), else
   # computed. The basis is still checked against the locked activation before anything is written.
   defp validation(org, mission, actor, draft, opts) do
     case Keyword.get(opts, :request_validation) do

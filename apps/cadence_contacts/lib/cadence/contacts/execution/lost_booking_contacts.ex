@@ -6,8 +6,7 @@ defmodule Cadence.Contacts.Execution.LostBookingContacts do
   its scheduled contact before Contact planning fails the plan item. Bookings sits below Execution
   and cannot cancel the contact itself.
 
-  Registered in `config :cadence_contacts, :booking_outcome_listeners` (root block and Control's
-  `test.exs`), ahead of Contact planning's listener: the order is the order of effects.
+  Registered in `config :cadence_contacts, :booking_outcome_listeners` (root block and the test config), ahead of Contact planning's listener: the order is the order of effects.
   """
 
   @behaviour Cadence.Contacts.Bookings.Contracts.BookingOutcomeListener

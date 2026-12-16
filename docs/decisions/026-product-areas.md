@@ -2,7 +2,7 @@
 title: "ADR-026: Product Areas"
 aliases: [product areas, area split, vertical areas]
 tags: [adr, architecture, product-areas, ownership]
-status: proposed
+status: accepted
 created: 2026-12-15
 ---
 
@@ -10,15 +10,16 @@ created: 2026-12-15
 
 ## Status
 
-Proposed 2026-12-15. It amends [ADR-025](025-three-planes-platform-and-libraries.md). Under ADR-025 the
-plane (Management, Control, Data) is the primary way the code is organised. Under this ADR the
-**product area** is primary, and the planes become **roles inside an area**. The authority model of
+Accepted (built 2026-12-17). Proposed 2026-12-15. It amends [ADR-025](025-three-planes-platform-and-libraries.md). Under ADR-025 the
+plane (Management, Control, Data) was the primary way the code is organised. Under this ADR the
+**product area** is primary, and the planes are **roles inside an area**. The authority model of
 ADR-015 and ADR-025 is unchanged:
 - authoring never reaches live execution directly;
 - Control builds exact specs and pushes them;
 - Data runs only from what it was handed.
 
-Nothing has moved yet. [Sequence](#sequence) says what happens in what order.
+[As built](#as-built) says what differs from the proposal. [Sequence](#sequence) is the plan as it was
+written.
 
 ## Context
 
@@ -340,6 +341,66 @@ process as ADR-025.
   Every open branch rebases again at phases 2 and 3.
 - Reads' role as "the only layer that may read every schema" ends. The fleet directory views are the
   only sanctioned cross-schema read.
+
+## As built
+
+Built 2026-12-17 on `areas/integration` (DAG nodes in `areas/`; the decision log moves to
+`docs/architecture/area-split-decisions.md`). The eleven area apps plus Platform exist, the plane apps
+(`cadence_management`, `cadence_control`, `cadence_data`) and `cadence_reads` are gone, and
+`mix cadence.architecture.check` reports 0 with no baseline. What differs from the proposal above:
+
+- **Namespaces, apps, names.** The apps are `cadence_<area>` with the area in snake case, so the Mission
+  runtime is `cadence_mission_runtime` (not `cadence_runtime`); config is `config :cadence_<area>`;
+  test databases are `cadence_test_<app>_<partition>`. A feature keeps its name unless it collided inside
+  its area (DEC-X0-1). Contribution contracts needed by several areas are a library package,
+  `packages/cadence_contributions` (DEC-X0-7).
+- **Pre-extraction nodes.** The seams S1-S7 were not enough on their own. Ten extra nodes landed before
+  any area was extracted: `X0i`, `X1`, `W1` (the Control wiring features split per area), `D1`
+  (contribution contracts), `T1`, `F1a`, `G1a`, `G1b`, `F1b` and `C1` (`Control.Contacts` split in
+  place into Bookings, Schedule, Execution and Settlement) (DEC-X0-10, DEC-X0-8). Extraction moved
+  module and file in one step, upstream area first, one node per area (DEC-ORCH-1), so there was no
+  separate namespace phase.
+- **Two matrix amendments** (DEC-X0-2): Commanding may depend on Telemetry (verifier evaluation reads
+  telemetry points) and Contacts on Data connections (settlement reads the source watermark). Both are
+  acyclic; section 2 above is patched.
+- **Re-homes.** 26 features moved to a different area than the proposal's table implied (DEC-X0-3), for
+  example the per-mission process tree, model promotion's apply side, and the screens that compose
+  several areas (to Workspace). Fleet owns the per-mission process tree and the registered
+  `MissionProcess` plug-ins (DEC-X0-6).
+- **Boundary was not adopted** (DEC-BS-1). The spike found the same area edges as the checker, but it
+  needed about 30,000 generated dependency entries, could not express roles or the plug-in exemption,
+  silently disabled cross-app sealing when several apps ran the compiler, and added 18% CPU to a forced
+  compile. The checker keeps direction and sealing; strict areas are the only mode (DEC-AZ-1) and the
+  surface rule applies between areas (DEC-AZ-2).
+- **The in-area-join rule** (DEC-AZ-3). Inside one area a statement of any role may read and join all the
+  area's tables. Cross-schema reads are findings except the fleet directory views, which live in Fleet's
+  schema. Three in-area ports that existed only to dodge the old rule were deleted.
+- **Sibling references** inside one area are counted, not blocking (DEC-AZ-4); 482 file edges in 200
+  feature pairs at the end of AZ.
+- **Attention and the pass contribution.** The attention contract began in Platform (DEC-S4-1) and moved into
+  the Attention area (`Cadence.Attention.Issues`), which reads the sources, actors and directory
+  registered in `config :cadence_attention` (DEC-E2-1, DEC-E2-3); the queue kinds are attention sources, so `Attention.load` is the action queue
+  (DEC-S4b-1). Pass contributions are Contacts' port, registered by the areas that contribute to a pass
+  row (DEC-C1-4, DEC-E7-2). Dashboard observable kinds, organization-audit sources and settings sections
+  are registered per area and read by Workspace (DEC-S5a-1, DEC-S5b-1, DEC-S7b-4).
+- **Roles stayed as a checker feature.** The planes survive only as roles in the area map; the checker's
+  plane vocabulary is gone (DEC-AZ-5). Runtime plug-ins are `Cadence.<Area>.<Feature>.Runtime.*`, not
+  `Cadence.<Area>.Runtime.*` (DEC-X0-4).
+- **Databases.** One Postgres schema and one baseline per area that owns tables (eleven; Attention has
+  none), `20261217003801..11`. A test database is the area's stack: its schema plus the schemas of the
+  areas it depends on (DEC-DB-1). The fleet directory views are in `fleet`.
+- **Residual coupling.** Five foreign keys point from an earlier area to a later one
+  (`contacts.provider_reservations` to contact planning, three keys; `models.mission_model_authored_versions`
+  to fleet, two keys). The later area's baseline adds them (DEC-DB-2). Removing them is a design change
+  for a future node.
+- **`test.planes` kept its name** (DEC-CI-1): it runs every area's boot test and its no-start
+  (`plane_test/<area>/`) suites, because the roles are still the planes. CI keeps two partitioned core
+  jobs; selective CI by area is deferred. `mix test.<area>`, `mix test.root` and the test-home check are
+  as proposed.
+- **Console.** Controllers are grouped by area, `CadenceWeb.Console.<Area>.*` (DEC-WB-1). Routes and JSON
+  shapes are unchanged except where a seam said otherwise (DEC-S4-3, DEC-E2-2).
+- **Open follow-ups.** The ownership questions in [Follow-ups](#follow-ups) remain open; the
+  config-inversion check should also require the behaviour in the reader's area or upstream (DEC-ORCH-37).
 
 ## Follow-ups
 

@@ -605,7 +605,7 @@ defmodule Cadence.Fleet.ChangeSets.Submission do
   defp record_direct(set, applier, ops, {:direct, admin_mode}),
     do: ReviewRecord.not_required(set, applier, ops, admin_mode, review_id())
 
-  # From the caller's scope (Control.Configuration), never from a request body.
+  # From the caller's scope (Fleet.Configuration), never from a request body.
   defp admin_mode(params), do: Map.get(params, :admin_mode) == true
 
   defp approval(%ReviewRow{} = review) do

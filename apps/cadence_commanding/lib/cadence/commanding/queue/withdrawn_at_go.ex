@@ -6,7 +6,7 @@ defmodule Cadence.Commanding.Queue.WithdrawnAtGo do
   `model_approval_withdrawn` HOLD (#1012). This is the check and the record of it, run in the
   arming's own transaction:
 
-  - `seen/4` reads the withdrawals now (`Control.WithdrawnPins`) over the group's craft and checks
+  - `seen/4` reads the withdrawals now (`Fleet.ModelPromotion.WithdrawnPins`) over the group's craft and checks
     that the acknowledgement the GO carries is for exactly them (the HOLD's own `basis`). A
     withdrawal that came in since the preflight the person saw isn't covered: refused, so the
     record below never blesses a decision nobody acknowledged.

@@ -41,7 +41,7 @@ defmodule CadenceContactPlanning.MixProject do
   end
 
   # Platform, Attention, Fleet, Ground network and Contacts areas (the Mission runtime and Models come through them) and
-  # the libraries (the Contact planning row of X0 design 2.3). Nothing from a plane app.
+  # the libraries (the Contact planning row of X0 design 2.3).
   defp deps do
     [
       {:cadence_attention, path: "../cadence_attention", env: Mix.env()},

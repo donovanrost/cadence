@@ -5,7 +5,7 @@ defmodule Cadence.Models.Catalog.ModelRevisionNaming do
   one that no catalog revision names. The model approval's importer separation is recorded
   against catalog revisions, so such a revision can be neither approved
   (`MissionModels.RevisionDecisions`) nor applied for activation
-  (`Control.MissionModelPromotion`). Rejecting it stays
+  (`Fleet.ModelPromotion`). Rejecting it stays
   allowed, so it can be cleared from the approval queue.
   """
 

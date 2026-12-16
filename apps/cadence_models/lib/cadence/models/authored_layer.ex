@@ -27,7 +27,7 @@ defmodule Cadence.Models.AuthoredLayer do
   a limit on a point only one catalog has is authored for that composition alone.
 
   `next/5` persists the layer (insert-or-get) and returns it; recording it as a version is the
-  apply's (`Control.AuthoredVersions.record/5`).
+  apply's (`Fleet.Configuration.AuthoredVersions.record/5`).
   """
 
   alias Cadence.Catalog.MissionModel.{Canonical, Declaration, Layer, Mount}

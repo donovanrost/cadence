@@ -43,7 +43,7 @@ defmodule CadenceWorkspace.MixProject do
   end
 
   # Every area below Workspace, Platform and the libraries (the Workspace row of X0 design 2.3).
-  # Nothing from a plane app.
+  #
   defp deps do
     [
       {:cadence_attention, path: "../cadence_attention", env: Mix.env()},

@@ -8,7 +8,7 @@ defmodule Cadence.Contacts.MissionRuntimeAttention.NextPass do
   ends_at, in_progress, started}`: `started` is true only when the pass's contact actually
   started (its realized contact got past `:defined`); in progress but not started is a pass
   that couldn't start (U45 `no_runtime_spec`). Station and spacecraft come from the event log's
-  contact facts (`Reads.EventContacts`), so every surface names them the same way.
+  contact facts (`Contacts.EventContacts`), so every surface names them the same way.
   """
 
   alias Cadence.Contacts.ContactViews.OverlappingContacts

@@ -3,7 +3,7 @@
 fe-setup, 2026-11-13. BACKLOG §11 L12, L13. ux: `screens/SettingsAuditProviders.md` (Provider accounts), U4 (Ground
 stations › Providers tab). Replaces the LiveView writes in `Applications.Comms.ActionProvider` (mission providers)
 and `Applications.OrganizationAdminAction` → `GroundNetworks.ProviderAccountOperations` (account grants, credential
-revoke). Reads to extend: `GET /missions/:id/providers` (`Reads.CommsDirectory.providers/2`) and the org
+revoke). Reads to extend: `GET /missions/:id/providers` (`GroundNetwork.CommsDirectory.providers/2`) and the org
 `provider-accounts` endpoints (`ProviderAccountController`).
 
 ## What exists (read, 2026-11-13)
@@ -13,7 +13,7 @@ revoke). Reads to extend: `GET /missions/:id/providers` (`Reads.CommsDirectory.p
   type, URL, credential and environment come from the granted account version, not input.
   `policy_mode: approval_required | bounded_automatic`; `bounded_automatic` adds station substitutions and
   shift/retention seconds.
-- **Validate / sync** (`Control.Providers.validate_current/4`, `sync_current/4`) call the provider **inline**
+- **Validate / sync** (`GroundNetwork.Providers.validate_current/4`, `sync_current/4`) call the provider **inline**
   (no queue); a failure writes `status: "failed"` and returns the error. Sync rewrites station availability.
 - **Archive** inserts an archived version; reservations keep their pinned version; the grant isn't touched.
 - **Account grant** (`ProviderAccountGrants`): `active | revoked`, versioned; restrictions `allowed_services`,

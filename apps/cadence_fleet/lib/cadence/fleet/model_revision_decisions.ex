@@ -2,7 +2,7 @@ defmodule Cadence.Fleet.ModelRevisionDecisions do
   @moduledoc """
   Approving or rejecting a mission-model revision (`ModelRevisionDecisions.approve/5`,
   `reject_revision/5`): the human gate a revision passes before a generation may introduce it
-  (DECISIONS #92 (a), director 11-15; `Control.ModelApprovalGate`).
+  (DECISIONS #92 (a), director 11-15; `Fleet.MissionModelApprovals`).
 
   - Only an organization administrator decides (`:approve_mission_model`), never a service.
   - Approval names the comparison report the approver saw. It must be this revision's and must
@@ -189,7 +189,7 @@ defmodule Cadence.Fleet.ModelRevisionDecisions do
   - The same authority as approving (`:approve_mission_model`), a person, never a service. No
     four-eyes (commanding, #546): withdrawing narrows what can run and stops nothing.
   - A reason is required. Takes the revision row FOR UPDATE; the caller holds the locks before it
-    in `ActivationLocks`' order (`Control.ModelWithdrawal`: the stable policy, then the mission's
+    in `ActivationLocks`' order (`Fleet.ModelRevisionDecisions`: the stable policy, then the mission's
     configuration lock), so an apply's or approval's FOR SHARE sees the withdrawal or finishes first.
   - The status change and the decision row commit together.
   - On a withdrawn revision the same `operation_id` by the same person replays

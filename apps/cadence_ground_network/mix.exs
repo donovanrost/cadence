@@ -40,7 +40,7 @@ defmodule CadenceGroundNetwork.MixProject do
   end
 
   # Platform, the Mission runtime, Attention, Models and Fleet areas and the libraries (the Ground
-  # network row of X0 design 2.3). Nothing from a plane app.
+  # network row of X0 design 2.3).
   defp deps do
     [
       {:cadence_attention, path: "../cadence_attention", env: Mix.env()},

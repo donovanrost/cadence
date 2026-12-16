@@ -48,8 +48,7 @@ config :cadence_attention,
   ]
 
 # Contacts announces a settled or lost booking to the listeners registered here. Contact planning's
-# listener is registered where that feature is (the root's config, and Control's `test.exs` until
-# it is an app), so this app's tests name Execution's alone, and Execution is the scheduler's
+# listener is registered where that feature is (the root's config), so this app's tests name Execution's alone, and Execution is the scheduler's
 # reconciler.
 config :cadence_contacts,
   booking_outcome_listeners: [Cadence.Contacts.Execution.LostBookingContacts],

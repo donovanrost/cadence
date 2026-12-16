@@ -86,7 +86,7 @@ defmodule Cadence.MissionModelFixtures do
   @doc """
   Requests a mission-scope model activation of an approved revision: its manifest and a passed
   comparison against the binding set go in the request's metadata, the shape
-  `Control.MissionModelPromotion` validates on approve and apply.
+  `Fleet.ModelPromotion` validates on approve and apply.
   """
   def request_model_activation(
         scope,

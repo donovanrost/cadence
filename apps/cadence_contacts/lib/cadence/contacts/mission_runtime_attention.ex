@@ -7,7 +7,7 @@ defmodule Cadence.Contacts.MissionRuntimeAttention do
   acknowledge; it resolves (`resolved_by` kind `system`, action `applied`) when the runtime
   applies a generation again. One item per mission, id = the mission id. U91 adds
   `reason_detail` (what a spec mismatch failed to verify) and `next_pass` (the pass in progress,
-  else the next within 2 h; `Reads.MissionRuntimeAttention.NextPass`).
+  else the next within 2 h; `Contacts.MissionRuntimeAttention.NextPass`).
   """
 
   @behaviour Cadence.Attention.Issues.Contracts.Source

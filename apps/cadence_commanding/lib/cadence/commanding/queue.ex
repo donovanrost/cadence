@@ -3,7 +3,7 @@ defmodule Cadence.Commanding.Queue do
   Control's command queueing, release and verification: the public surface other features, the
   console and Reads call.
 
-  Control queues what management approved (`Management.Commanding.Contracts.ApprovedCommand`),
+  The queue holds what `Commanding.Requests` approved (`Commanding.Requests.Contracts.ApprovedCommand`),
   releases it onto a contact through the data plane (`Cadence.Commanding.Uplink`), and follows each
   release to a verified outcome. The release, the lanes, the verifiers and the group workflows
   live in this feature's modules; this module holds the entry points other features use and the
