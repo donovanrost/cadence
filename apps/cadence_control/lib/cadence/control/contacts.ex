@@ -10,6 +10,7 @@ defmodule Cadence.Control.Contacts do
   alias Cadence.Control.Contacts.{
     AttentionActions,
     BookingResolutions,
+    CommandWindow,
     ContactLifecycle,
     ContactRuntimeConfig,
     ContactStore,
@@ -67,6 +68,24 @@ defmodule Cadence.Control.Contacts do
       ProviderReservations.resolve_attempt(scope.organization_id, mission, id, evidence)
     end
   end
+
+  @doc """
+  Whether a command may release over `contact` at `at`: inside its booked pass, with the uplink leg
+  the booking was made with. `{:error, {:command_window_closed, contact_id, why}}` says why not. A
+  contact started by hand has no booked window and is open.
+  """
+  @spec command_window(binary(), binary(), RealizedContact.t(), DateTime.t()) ::
+          :ok | {:error, CommandWindow.reason()}
+  def command_window(organization_id, mission_id, %RealizedContact{} = contact, %DateTime{} = at),
+    do: CommandWindow.check(organization_id, mission_id, contact, at)
+
+  @doc """
+  The mission's realized contacts a command may release over at `at`: `defined` or `active`, booked,
+  with an open `command_window/4`. One batch of reads, the same set as asking about each contact.
+  """
+  @spec release_candidates(binary(), binary(), DateTime.t()) :: [RealizedContact.t()]
+  def release_candidates(organization_id, mission_id, %DateTime{} = at),
+    do: CommandWindow.candidates(organization_id, mission_id, at)
 
   @doc "Waits for in-flight contact scheduling before mission shutdown or reconfiguration."
   @spec await_scheduler_settled(GenServer.server()) :: {:ok, term()} | {:error, :noproc}

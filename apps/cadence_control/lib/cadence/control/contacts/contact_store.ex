@@ -20,6 +20,7 @@ defmodule Cadence.Control.Contacts.ContactStore do
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.Contacts.SchedulerReadModel
   alias Cadence.Control.Contacts.Validation
+  alias Cadence.Platform.BulkLookup
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
@@ -232,6 +233,40 @@ defmodule Cadence.Control.Contacts.ContactStore do
       |> Repo.all()
     end)
     |> Map.new(&{&1.realized_contact_id, RealizedContactRow.to_domain(&1)})
+  end
+
+  @doc """
+  The mission's realized contacts that could carry a release: booked (they have a scheduled
+  contact) and `defined` or `active`, in one query.
+  """
+  @spec list_release_candidates(binary(), binary()) :: [RealizedContact.t()]
+  def list_release_candidates(organization_id, mission_id)
+      when is_binary(organization_id) and is_binary(mission_id) do
+    RealizedContactRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        row.lifecycle_state in ^~w(defined active) and not is_nil(row.scheduled_contact_id)
+    )
+    |> order_by([row], asc: row.realized_at, asc: row.realized_contact_id)
+    |> Repo.all()
+    |> Enum.map(&RealizedContactRow.to_domain/1)
+  end
+
+  @doc "Scheduled contacts of a mission by id in bounded batches: `%{scheduled_contact_id => contact}`."
+  @spec fetch_scheduled_many(binary(), binary(), [binary()]) :: %{
+          binary() => ScheduledContact.t()
+        }
+  def fetch_scheduled_many(_organization_id, _mission_id, []), do: %{}
+
+  def fetch_scheduled_many(organization_id, mission_id, ids) when is_list(ids) do
+    ScheduledContactRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id
+    )
+    |> BulkLookup.by_id(:scheduled_contact_id, ids)
+    |> Map.new(&{&1.scheduled_contact_id, ScheduledContactRow.to_domain(&1)})
   end
 
   @spec list_realized(binary()) :: [RealizedContact.t()]

@@ -465,6 +465,16 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
     |> Enum.map(&ProviderReservationRow.to_domain/1)
   end
 
+  @doc "Reservations of one mission by id in bounded batches: `%{provider_reservation_id => reservation}`."
+  @spec fetch_many(binary(), binary(), [binary()]) :: %{binary() => ProviderReservation.t()}
+  def fetch_many(organization_id, mission_id, ids)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(ids) do
+    ProviderReservationRow
+    |> where([row], row.organization_id == ^organization_id and row.mission_id == ^mission_id)
+    |> BulkLookup.by_id(:provider_reservation_id, ids)
+    |> Map.new(&{&1.provider_reservation_id, ProviderReservationRow.to_domain(&1)})
+  end
+
   @doc "Provider and timing for a set of reservations on one mission, in bounded batches."
   def booking_display_fields(org, mission, ids) do
     ProviderReservationRow
