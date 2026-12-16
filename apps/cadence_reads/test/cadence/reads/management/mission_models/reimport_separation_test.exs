@@ -16,8 +16,8 @@ defmodule Cadence.Management.MissionModels.ReimportSeparationTest do
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{Actor, ImportRunRow}
   alias Cadence.Management.CatalogReimport
-  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Management.MissionModels.Comparison
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User

@@ -10,8 +10,8 @@ defmodule Cadence.Management.MissionModels.CompositionApprovalTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.Actor
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Management.MissionModels.{Comparison, Compositions, RevisionRow}
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User

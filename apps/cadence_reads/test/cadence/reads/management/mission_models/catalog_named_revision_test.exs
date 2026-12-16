@@ -17,8 +17,8 @@ defmodule Cadence.Management.MissionModels.CatalogNamedRevisionTest do
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{ModelRevisions, RevisionRow}
   alias Cadence.Management.Governance
-  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Management.MissionModels.Comparison
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
