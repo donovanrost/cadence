@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
+defmodule Cadence.Management.ModelRevisionDecisionsTest do
   @moduledoc """
   The approval a mission-model revision needs before a generation may introduce it (DECISIONS #92
   (a), director 11-15): an organization administrator, the comparison report they saw, and under
@@ -10,6 +10,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
@@ -29,7 +30,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     report = compare!(c, revision)
 
     assert {:ok, %{status: :approved}} =
-             MissionModels.approve_revision(
+             ModelRevisionDecisions.approve(
                c.admin,
                c.mid,
                revision,
@@ -72,12 +73,12 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     assert id == report["comparison_report_id"]
 
     assert {:error, :mission_model_self_approval_forbidden} =
-             MissionModels.approve_revision(c.admin, c.mid, revision, id)
+             ModelRevisionDecisions.approve(c.admin, c.mid, revision, id)
 
     other = scope(c.organization, "admin-b", :organization_admin)
 
     assert {:ok, %{status: :approved}} =
-             MissionModels.approve_revision(other, c.mid, revision, id)
+             ModelRevisionDecisions.approve(other, c.mid, revision, id)
   end
 
   test "members and services can't decide", c do
@@ -87,7 +88,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     service = %{c.admin | actor_kind: :service}
 
     assert {:error, _forbidden} =
-             MissionModels.approve_revision(
+             ModelRevisionDecisions.approve(
                member,
                c.mid,
                revision,
@@ -95,14 +96,14 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
              )
 
     assert {:error, :human_mission_model_approver_required} =
-             MissionModels.approve_revision(
+             ModelRevisionDecisions.approve(
                service,
                c.mid,
                revision,
                report["comparison_report_id"]
              )
 
-    assert {:error, _forbidden} = MissionModels.reject_revision(member, c.mid, revision, "No")
+    assert {:error, _forbidden} = ModelRevisionDecisions.reject(member, c.mid, revision, "No")
   end
 
   test "another revision's comparison report doesn't count", c do
@@ -111,7 +112,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     report = compare!(c, other)
 
     assert {:error, :mission_model_comparison_mismatch} =
-             MissionModels.approve_revision(
+             ModelRevisionDecisions.approve(
                c.admin,
                c.mid,
                revision,
@@ -124,7 +125,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     report = compare!(c, revision)
 
     assert {:error, :mission_model_self_approval_forbidden} =
-             MissionModels.approve_revision(
+             ModelRevisionDecisions.approve(
                c.admin,
                c.mid,
                revision,
@@ -134,7 +135,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     other = scope(c.organization, "admin-b", :organization_admin)
 
     assert {:ok, %{status: :approved}} =
-             MissionModels.approve_revision(
+             ModelRevisionDecisions.approve(
                other,
                c.mid,
                revision,
@@ -148,7 +149,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     other = scope(c.organization, "admin-b", :organization_admin)
 
     assert {:ok, %{status: :approved}} =
-             MissionModels.approve_revision(
+             ModelRevisionDecisions.approve(
                other,
                c.mid,
                revision,
@@ -176,7 +177,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     second = import!(c, revision_label: "Rev 2", yaml: other_yaml())
 
     assert {:ok, %{status: :rejected}} =
-             MissionModels.reject_revision(c.admin, c.mid, second, "No")
+             ModelRevisionDecisions.reject(c.admin, c.mid, second, "No")
 
     rejected_by = RevisionRow |> Repo.get!(second) |> Map.get(:rejected_by)
 
@@ -199,7 +200,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     report = compare!(c, revision)
 
     assert {:ok, %{status: :approved}} =
-             MissionModels.approve_revision(
+             ModelRevisionDecisions.approve(
                c.admin,
                c.mid,
                revision,
@@ -211,10 +212,10 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     revision = import!(c)
 
     assert {:error, :mission_model_decision_reason_required} =
-             MissionModels.reject_revision(c.admin, c.mid, revision, "  ")
+             ModelRevisionDecisions.reject(c.admin, c.mid, revision, "  ")
 
     assert {:ok, %{status: :rejected}} =
-             MissionModels.reject_revision(c.admin, c.mid, revision, "Wrong APIDs")
+             ModelRevisionDecisions.reject(c.admin, c.mid, revision, "Wrong APIDs")
 
     rejected_by = RevisionRow |> Repo.get!(revision) |> Map.get(:rejected_by)
 
@@ -222,16 +223,16 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
              JsonDocument.unwrap_value(rejected_by)
 
     assert {:error, :mission_model_revision_not_approvable} =
-             MissionModels.reject_revision(c.admin, c.mid, revision, "Again")
+             ModelRevisionDecisions.reject(c.admin, c.mid, revision, "Again")
 
     approved = import!(c, revision_label: "Rev 2", yaml: other_yaml())
     report = compare!(c, approved)
 
     {:ok, _} =
-      MissionModels.approve_revision(c.admin, c.mid, approved, report["comparison_report_id"])
+      ModelRevisionDecisions.approve(c.admin, c.mid, approved, report["comparison_report_id"])
 
     assert {:error, :mission_model_revision_not_approvable} =
-             MissionModels.reject_revision(c.admin, c.mid, approved, "Changed my mind")
+             ModelRevisionDecisions.reject(c.admin, c.mid, approved, "Changed my mind")
   end
 
   test "an approval and a rejection at once: exactly one decides", c do
@@ -244,7 +245,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
       |> Task.async_stream(
         fn
           :approve ->
-            MissionModels.approve_revision(
+            ModelRevisionDecisions.approve(
               c.admin,
               c.mid,
               revision,
@@ -252,7 +253,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
             )
 
           :reject ->
-            MissionModels.reject_revision(other, c.mid, revision, "Not this one")
+            ModelRevisionDecisions.reject(other, c.mid, revision, "Not this one")
         end,
         ordered: false,
         timeout: :infinity
@@ -270,12 +271,12 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     other = scope(c.organization, "admin-b", :organization_admin)
 
     {:ok, _} =
-      MissionModels.approve_revision(c.admin, c.mid, revision, report["comparison_report_id"])
+      ModelRevisionDecisions.approve(c.admin, c.mid, revision, report["comparison_report_id"])
 
     # #260: was {:ok, _} with nothing recorded; now it says so.
     assert {:error,
             {:mission_model_revision_already_approved, %{approved_by: %{"id" => "admin-a"}}}} =
-             MissionModels.approve_revision(
+             ModelRevisionDecisions.approve(
                other,
                c.mid,
                revision,
@@ -288,7 +289,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     candidate = import!(c, revision_label: "Rev 2", yaml: other_yaml())
 
     assert {:error, :mission_model_decision_reason_too_long} =
-             MissionModels.reject_revision(
+             ModelRevisionDecisions.reject(
                c.admin,
                c.mid,
                candidate,
@@ -301,7 +302,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     report = compare!(c, revision)
 
     {:ok, _} =
-      MissionModels.approve_revision(c.admin, c.mid, revision, report["comparison_report_id"])
+      ModelRevisionDecisions.approve(c.admin, c.mid, revision, report["comparison_report_id"])
 
     fixture = import!(c, revision_label: "Rev 2", yaml: other_yaml())
     Cadence.MissionModelApproval.approve!(c.org, c.mid, fixture)
@@ -325,7 +326,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
     report = compare!(c, revision)
 
     {:ok, _} =
-      MissionModels.approve_revision(c.admin, c.mid, revision, report["comparison_report_id"],
+      ModelRevisionDecisions.approve(c.admin, c.mid, revision, report["comparison_report_id"],
         retroactive: true
       )
 

@@ -1,8 +1,8 @@
-defmodule Cadence.Management.Governance.PacketDefinitionContent do
+defmodule Cadence.Management.PacketDefinitions.Content do
   @moduledoc """
   What a governed packet definition IS, for #534's rule that it never changes under
   `(mission, packet_definition_id, version)`: the one function both version resolution
-  (`Governance.resolve_packet_definition_versions/4`) and persist's check use (api-ops' condition 1).
+  (`PacketDefinitions.resolve_versions/4`) and persist's check use (api-ops' condition 1).
 
   The content columns are derived from the two row schemas, minus an explicit exclusion list: keys,
   row ids, timestamps, and DECISIONS #73's field identity (`parameter_id`, `qualified_name`), which
@@ -14,7 +14,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionContent do
   `field_id`.
   """
 
-  alias Cadence.Management.Governance.{GovernedPacketDefinitionRow, PacketDefinitionFieldRow}
+  alias Cadence.Management.PacketDefinitions.{DefinitionRow, FieldRow}
   alias Cadence.Telemetry.PacketDefinition
 
   @excluded %{
@@ -36,22 +36,22 @@ defmodule Cadence.Management.Governance.PacketDefinitionContent do
   @doc "The content columns: every schema column not excluded."
   @spec columns(:definition | :field) :: [atom()]
   def columns(:definition),
-    do: GovernedPacketDefinitionRow.__schema__(:fields) -- excluded(:definition)
+    do: DefinitionRow.__schema__(:fields) -- excluded(:definition)
 
-  def columns(:field), do: PacketDefinitionFieldRow.__schema__(:fields) -- excluded(:field)
+  def columns(:field), do: FieldRow.__schema__(:fields) -- excluded(:field)
 
   @doc "A definition's content, from the in-memory struct or its stored row (fields preloaded)."
-  @spec of(PacketDefinition.t() | GovernedPacketDefinitionRow.t()) :: term()
+  @spec of(PacketDefinition.t() | DefinitionRow.t()) :: term()
   def of(%PacketDefinition{} = definition) do
     fields =
       Enum.map(definition.fields, fn field ->
-        0 |> PacketDefinitionFieldRow.changeset(field) |> Ecto.Changeset.apply_changes()
+        0 |> FieldRow.changeset(field) |> Ecto.Changeset.apply_changes()
       end)
 
     build(Map.from_struct(definition), fields)
   end
 
-  def of(%GovernedPacketDefinitionRow{field_rows: fields} = row) when is_list(fields),
+  def of(%DefinitionRow{field_rows: fields} = row) when is_list(fields),
     do: build(Map.from_struct(row), fields)
 
   defp build(definition, fields) do

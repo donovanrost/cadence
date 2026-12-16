@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Governance.PacketDefinitionFieldRow do
+defmodule Cadence.Management.PacketDefinitions.FieldRow do
   @moduledoc false
 
   use Ecto.Schema

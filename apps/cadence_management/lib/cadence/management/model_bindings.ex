@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Catalog.SpacecraftModelBindings do
+defmodule Cadence.Management.ModelBindings do
   @moduledoc "Finite immutable per-spacecraft model evidence; contains no persistence or activation operations."
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
 

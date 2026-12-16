@@ -17,8 +17,8 @@ defmodule Cadence.Management.MissionModels.CatalogNamedRevisionTest do
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{ModelRevisions, RevisionRow}
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Comparison
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
@@ -108,7 +108,7 @@ defmodule Cadence.Management.MissionModels.CatalogNamedRevisionTest do
         baseline_revision_id: MissionModelFixtures.active_baseline(c.org, c.mid, model)
       )
 
-    MissionModels.approve_revision(scope, c.mid, model, report["comparison_report_id"])
+    ModelRevisionDecisions.approve(scope, c.mid, model, report["comparison_report_id"])
   end
 
   defp persist_binding_set!(c) do

@@ -2,7 +2,7 @@ defmodule Cadence.Control.ModelPromotion.Withdrawal do
   @moduledoc """
   Withdrawing a mission-model approval (E2, #546; design §5) in `ActivationLocks`' order
   (commanding, #546): the activation policy lock (shared), then the mission's configuration lock,
-  then the revision row FOR UPDATE (`MissionModels.withdraw_revision/5`). It's the only way in: the
+  then the revision row FOR UPDATE (`ModelRevisionDecisions.withdraw/5`). It's the only way in: the
   mission-models facade doesn't expose withdraw, so no caller can skip the locks (commanding).
 
   An apply (`ConfigurationSelections.check/5`) or an activation approval takes the same revision
@@ -11,11 +11,11 @@ defmodule Cadence.Control.ModelPromotion.Withdrawal do
 
   alias Cadence.Management.ActivationLocks
   alias Cadence.Management.ConfigurationLock
-  alias Cadence.Management.MissionModels
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
-  @doc "See `Cadence.Management.MissionModels.withdraw_revision/5`."
+  @doc "See `Cadence.Management.ModelRevisionDecisions.withdraw/5`."
   @spec withdraw(Scope.t(), binary(), binary(), term(), keyword()) ::
           {:ok, term()} | {:error, term()}
   def withdraw(%Scope{} = scope, mission_id, revision_id, reason, opts \\ []) do
@@ -26,7 +26,7 @@ defmodule Cadence.Control.ModelPromotion.Withdrawal do
 
       organization_id
       |> ConfigurationLock.run(mission_id, fn ->
-        MissionModels.withdraw_revision(scope, mission_id, revision_id, reason, opts)
+        ModelRevisionDecisions.withdraw(scope, mission_id, revision_id, reason, opts)
       end)
       |> case do
         {:ok, revision} -> revision

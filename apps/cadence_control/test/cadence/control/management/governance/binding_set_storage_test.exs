@@ -17,6 +17,7 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
   alias Cadence.Management.Governance
   alias Cadence.Management.Governance.{BindingSetRow, CapabilityInstanceRow}
   alias Cadence.Management.Governance.Persistence, as: GovernancePersistence
+  alias Cadence.Management.PacketDefinitions
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.TestSupport.{BindingFleet, BindingSetEquivalence}
 
@@ -748,7 +749,7 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
 
     {:ok, :ok} =
       Repo.transaction(fn ->
-        {:ok, _} = GovernancePersistence.persist_packet_definitions(Repo, packets)
+        {:ok, _} = PacketDefinitions.persist_all(Repo, packets)
         {:ok, row} = GovernancePersistence.persist_binding_set(Repo, binding_set)
 
         {:ok, _} =

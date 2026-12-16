@@ -11,8 +11,8 @@ defmodule Cadence.Management.MissionModels.ServiceImporterSeparationTest do
 
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
@@ -107,7 +107,7 @@ defmodule Cadence.Management.MissionModels.ServiceImporterSeparationTest do
   end
 
   defp approve(scope, c, report),
-    do: MissionModels.approve_revision(scope, c.mid, c.model, report["comparison_report_id"])
+    do: ModelRevisionDecisions.approve(scope, c.mid, c.model, report["comparison_report_id"])
 
   defp compare!(c) do
     {:ok, report} =

@@ -10,81 +10,9 @@ defmodule Cadence.Management.Governance.Persistence do
     CapabilityInstance
   }
 
-  alias Cadence.Management.Governance.{
-    BindingRuleRow,
-    BindingSetRow,
-    CapabilityInstanceRow,
-    GovernedPacketDefinitionRow,
-    PacketDefinitionContent,
-    PacketDefinitionFieldRow
-  }
+  alias Cadence.Management.Governance.{BindingRuleRow, BindingSetRow, CapabilityInstanceRow}
 
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
-
-  def persist_packet_definitions(repo, packet_definitions) do
-    Enum.reduce_while(packet_definitions, {:ok, %{}}, fn %PacketDefinition{} = packet_definition,
-                                                         {:ok, acc} ->
-      case persist_packet_definition(repo, packet_definition) do
-        {:ok, %GovernedPacketDefinitionRow{} = row} ->
-          {:cont, {:ok, Map.put(acc, packet_definition_key(packet_definition), row)}}
-
-        {:error, reason} ->
-          {:halt, {:error, reason}}
-      end
-    end)
-  end
-
-  @doc """
-  Writes a packet definition under `(mission, packet_definition_id, version)`, which it never
-  changes afterwards (#534): a new key is written whole; the same key with the same content
-  (`PacketDefinitionContent`) is a no-op apart from DECISIONS #73's identity fill; the same key
-  with another content is `{:error, {:packet_definition_content_changed, id, version}}`, and the
-  caller's transaction writes nothing. Fields are never added to an existing version (they used to
-  be merged in, so an earlier binding set re-read to fields it never had). The version is the
-  caller's, resolved by content before the binding set was built
-  (`Governance.resolve_packet_definition_versions/4`); a refusal here is a race with another
-  generation that resolved the same next version, and a retry re-resolves.
-  """
-  def persist_packet_definition(repo, %PacketDefinition{} = packet_definition) do
-    changeset = GovernedPacketDefinitionRow.changeset(packet_definition)
-
-    case repo.insert(changeset,
-           on_conflict: :nothing,
-           conflict_target: [:mission_id, :packet_definition_id, :version]
-         ) do
-      {:ok, %GovernedPacketDefinitionRow{id: id} = row} when is_integer(id) ->
-        with {:ok, _fields} <- insert_fields(repo, row, packet_definition), do: {:ok, row}
-
-      {:ok, _existing} ->
-        repo
-        |> stored(packet_definition)
-        |> same_content(repo, packet_definition)
-
-      {:error, %Changeset{} = changeset} ->
-        {:error, changeset}
-    end
-  end
-
-  defp stored(repo, %PacketDefinition{} = packet_definition) do
-    GovernedPacketDefinitionRow
-    |> repo.get_by!(
-      mission_id: packet_definition.mission_id,
-      packet_definition_id: packet_definition.packet_definition_id,
-      version: packet_definition.version
-    )
-    |> repo.preload(:field_rows)
-  end
-
-  defp same_content(%GovernedPacketDefinitionRow{} = row, repo, packet_definition) do
-    if PacketDefinitionContent.of(row) == PacketDefinitionContent.of(packet_definition) do
-      fill_field_identity(repo, row, packet_definition)
-    else
-      {:error,
-       {:packet_definition_content_changed, packet_definition.packet_definition_id,
-        packet_definition.version}}
-    end
-  end
 
   def persist_binding_set(repo, %BindingSet{} = binding_set, storage \\ %{}) do
     changeset = BindingSetRow.changeset(binding_set, storage)
@@ -213,46 +141,6 @@ defmodule Cadence.Management.Governance.Persistence do
     end)
   end
 
-  defp insert_fields(repo, %GovernedPacketDefinitionRow{} = row, packet_definition) do
-    Enum.reduce_while(packet_definition.fields, {:ok, []}, fn %FieldDefinition{} = field,
-                                                              {:ok, acc} ->
-      case repo.insert(PacketDefinitionFieldRow.changeset(row.id, field)) do
-        {:ok, %PacketDefinitionFieldRow{} = field_row} -> {:cont, {:ok, [field_row | acc]}}
-        {:error, %Changeset{} = changeset} -> {:halt, {:error, changeset}}
-      end
-    end)
-  end
-
-  # DECISIONS #73: a field row written before its identity was persisted gains it when the same
-  # content is persisted again with it. NULL-only: a stored identity is never replaced, and no
-  # other column moves (the field trigger allows exactly this, ca-security on #534).
-  defp fill_field_identity(repo, %GovernedPacketDefinitionRow{} = row, packet_definition) do
-    incoming = Map.new(packet_definition.fields, &{&1.field_id, &1})
-
-    row.field_rows
-    |> Enum.flat_map(&identity_fill(&1, Map.get(incoming, &1.field_id)))
-    |> Enum.each(fn {field_row, changes} ->
-      field_row |> Changeset.change(changes) |> repo.update!()
-    end)
-
-    {:ok, row}
-  end
-
-  defp identity_fill(%PacketDefinitionFieldRow{} = field_row, %FieldDefinition{} = field) do
-    changes =
-      for {column, value} <- [
-            parameter_id: field.parameter_id,
-            qualified_name: field.qualified_name
-          ],
-          is_nil(Map.fetch!(field_row, column)) and is_binary(value),
-          into: %{},
-          do: {column, value}
-
-    if changes == %{}, do: [], else: [{field_row, changes}]
-  end
-
-  defp identity_fill(_field_row, _field), do: []
-
   defp capability_instance_config_attrs(%CapabilityInstance{} = capability_instance) do
     case {CapabilityInstance.capability_config(capability_instance),
           CapabilityInstance.configuration(capability_instance)} do
@@ -283,10 +171,5 @@ defmodule Cadence.Management.Governance.Persistence do
       :error ->
         {:error, {:unknown_capability_instance, BindingRule.capability_instance_id(rule)}}
     end
-  end
-
-  defp packet_definition_key(%PacketDefinition{} = packet_definition) do
-    {packet_definition.mission_id, packet_definition.packet_definition_id,
-     packet_definition.version}
   end
 end
