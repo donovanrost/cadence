@@ -29,6 +29,7 @@ defmodule Cadence.Control.ContactPlanning do
   alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Control.ContactPlanning.PlanResubmission
   alias Cadence.Control.ContactPlanning.PlanSubmissions
+  alias Cadence.Control.ContactPlanning.UnconfirmedBookings
   alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
@@ -364,6 +365,15 @@ defmodule Cadence.Control.ContactPlanning do
         []
     end
   end
+
+  @doc """
+  Resolves an unconfirmed booking by the operator's word (DECISIONS #53); see
+  `UnconfirmedBookings.resolve/6`.
+  """
+  @spec resolve_booking(Scope.t(), binary(), binary(), :booked | :not_booked, map(), keyword()) ::
+          {:ok, map()} | {:error, term()}
+  def resolve_booking(%Scope{} = scope, mission_id, item_id, action, attrs, opts \\ []),
+    do: UnconfirmedBookings.resolve(scope, mission_id, item_id, action, attrs, opts)
 
   @doc "The approved version and hash of a plan, for (re-)execution."
   @spec approved_version(binary(), binary(), binary()) ::

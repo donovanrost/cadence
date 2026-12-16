@@ -17,8 +17,10 @@ defmodule Cadence.Control.Contacts do
     ListenerRefusals,
     OpenContacts,
     ProviderArchiveReservations,
+    ProviderBooking,
     ProviderChangeApprovals,
     ProviderReservationChanges,
+    ProviderReservationReconciler,
     ProviderReservations,
     Runtime,
     ScheduleCommands,
@@ -31,6 +33,7 @@ defmodule Cadence.Control.Contacts do
   }
 
   alias Cadence.Control.Contacts.Contracts.{
+    BookingResolution,
     ContactAction,
     ProviderReservation,
     RealizedContact,
@@ -411,9 +414,39 @@ defmodule Cadence.Control.Contacts do
   def reserve_single_booking(scope, mission_id, params),
     do: SingleBookings.reserve(scope, mission_id, params)
 
-  @doc "Resolves an unconfirmed booking by the operator's word; see `BookingResolutions.resolve/6`."
-  def resolve_booking(scope, mission_id, item_id, action, attrs, opts \\ []),
-    do: BookingResolutions.resolve(scope, mission_id, item_id, action, attrs, opts)
+  @doc "Records an operator's resolution of an unconfirmed booking; see `BookingResolutions.record/3`."
+  @spec record_booking_resolution(map(), ProviderReservation.t(), map()) ::
+          {:ok, BookingResolution.t()} | {:error, term()}
+  def record_booking_resolution(item, %ProviderReservation{} = reservation, attrs),
+    do: BookingResolutions.record(item, reservation, attrs)
+
+  @doc "The resolution recorded for a plan execution item, if any."
+  @spec booking_resolution_for_item(binary()) :: BookingResolution.t() | nil
+  def booking_resolution_for_item(item_id), do: BookingResolutions.for_item(item_id)
+
+  @doc "Records the provider's answer to the cancel of a booking marked not booked."
+  @spec record_booking_cancel_result(binary(), term()) :: BookingResolution.t()
+  def record_booking_cancel_result(resolution_id, canceled),
+    do: BookingResolutions.record_cancel_result(resolution_id, canceled)
+
+  @doc "Reads the provider's current answer for a reservation; see `ProviderReservationReconciler.reconcile_reservation/2`."
+  def reconcile_provider_reservation(reservation, opts \\ []),
+    do: ProviderReservationReconciler.reconcile_reservation(reservation, opts)
+
+  @doc "Marks a reservation as booked by an operator's word and materializes its contact (#53)."
+  @spec attest_provider_booking(ProviderReservation.t(), map()) :: {:ok, map()} | {:error, term()}
+  def attest_provider_booking(reservation, document),
+    do: ProviderReservations.attest_booking(reservation, document)
+
+  @doc "Marks a reservation with an operator resolution; its lifecycle is unchanged (#53)."
+  @spec put_operator_resolution(ProviderReservation.t(), map()) ::
+          {:ok, ProviderReservation.t()} | {:error, term()}
+  def put_operator_resolution(reservation, document),
+    do: ProviderReservations.put_operator_resolution(reservation, document)
+
+  @doc "Sends the provider cancel for a booking; see `ProviderBooking.cancel/4`."
+  def cancel_provider_booking(organization_id, mission_id, provider_reservation_id, opts \\ []),
+    do: ProviderBooking.cancel(organization_id, mission_id, provider_reservation_id, opts)
 
   @doc "A scheduled contact's recorded revisions, oldest first."
   @spec list_contact_revisions(binary(), binary()) :: [map()]

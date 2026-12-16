@@ -35,6 +35,10 @@ config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualificatio
 config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 config :cadence_management, :configuration_generation, Cadence.Control.Configuration.Generation
 
+# Contacts announces a settled or lost booking to the listeners registered here.
+config :cadence_control,
+  booking_outcome_listeners: [Cadence.Control.ContactPlanning.BookingOutcomeListener]
+
 # The activation participants, in registration order (each lists its change-set kinds).
 config :cadence_management,
   activation_participants: [

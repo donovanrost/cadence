@@ -3,12 +3,18 @@ defmodule Cadence.Control.ContactPlanning.BookingOutcomeListener do
   Provider-side booking outcomes that arrive after a plan's execution finished, applied to the
   plan's execution items and re-projected onto the plan (`ContactPlanExecutions`):
 
-  - `booking_settled/2`: an `uncertain` item (the provider hadn't answered when execution ended)
+  This is Contact planning's listener for the booking outcomes Contacts announces
+  (`Cadence.Control.Contacts.Contracts.BookingOutcomeListener`); it is registered in the
+  composition, so Contacts names no plan.
+
+  - `booking_settled/1`: an `uncertain` item (the provider hadn't answered when execution ended)
     takes its booking's outcome once the provider confirms, rejects or fails it, so the plan
     moves on to `reserved` / `partially_reserved` / `failed` without a re-execute.
-  - `booking_lost/2`: a `reserved` item whose booking is canceled or failed provider-side fails
+  - `booking_lost/1`: a `reserved` item whose booking is canceled or failed provider-side fails
     with code `booking_lost` (qa #22), so repairs can re-plan the lost pass.
   """
+
+  @behaviour Cadence.Control.Contacts.Contracts.BookingOutcomeListener
 
   import Ecto.Query
 
@@ -18,16 +24,16 @@ defmodule Cadence.Control.ContactPlanning.BookingOutcomeListener do
   alias Cadence.Platform.Repo
 
   @doc "Settles the `uncertain` items bound to `reservation` with its current outcome."
-  @spec booking_settled(ProviderReservation.t(), keyword()) :: :ok | {:error, term()}
-  def booking_settled(%ProviderReservation{} = reservation, opts \\ []) do
+  @impl true
+  def booking_settled(%ProviderReservation{} = reservation) do
     reservation
     |> items_in("uncertain")
-    |> each_projected(opts, &ContactPlanExecutions.finish_with_reservation(&1, reservation, opts))
+    |> each_projected(&ContactPlanExecutions.finish_with_reservation(&1, reservation, []))
   end
 
   @doc "Fails the `reserved` items bound to a booking the provider canceled or failed."
-  @spec booking_lost(ProviderReservation.t(), keyword()) :: :ok | {:error, term()}
-  def booking_lost(%ProviderReservation{} = reservation, opts \\ []) do
+  @impl true
+  def booking_lost(%ProviderReservation{} = reservation) do
     error = %{
       "code" => "booking_lost",
       "provider_state" => Atom.to_string(reservation.lifecycle_state),
@@ -37,13 +43,12 @@ defmodule Cadence.Control.ContactPlanning.BookingOutcomeListener do
     reservation
     |> items_in("reserved")
     |> each_projected(
-      opts,
       &ContactPlanExecutions.finish_item(
         &1,
         :failed,
         reservation.provider_reservation_id,
         error,
-        opts
+        []
       )
     )
   end
@@ -61,7 +66,7 @@ defmodule Cadence.Control.ContactPlanning.BookingOutcomeListener do
     |> Enum.map(&ContactPlanExecutionItemRow.to_domain/1)
   end
 
-  defp each_projected(items, opts, finish) do
+  defp each_projected(items, finish) do
     Enum.reduce_while(items, :ok, fn item, :ok ->
       with {:ok, item} <- finish.(item),
            {:ok, _plan, _items} <-
@@ -70,7 +75,7 @@ defmodule Cadence.Control.ContactPlanning.BookingOutcomeListener do
                item.mission_id,
                item.contact_plan_id,
                item.contact_plan_version,
-               opts
+               []
              ) do
         {:cont, :ok}
       else

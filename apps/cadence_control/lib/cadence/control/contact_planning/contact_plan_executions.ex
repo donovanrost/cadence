@@ -98,7 +98,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
            ),
          _processed <- process_items(items, booking_opts),
          # A booking confirmed while its item was being written settles here; one confirmed
-         # later settles through BookingOutcomes.booking_settled/2.
+         # later settles through BookingOutcomeListener.booking_settled/1.
          _settled <-
            settle_uncertain(current_scope.organization_id, mission_id, plan, booking_opts),
          {:ok, projected_plan, projected_items} <-

@@ -15,10 +15,10 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.Control.ContactPlanning.BookingOutcomeListener
   alias Cadence.Management.Comms.Contracts.Transport
 
   alias Cadence.Control.Contacts.{
+    BookingOutcomes,
     BookingResolutions,
     ContactStore,
     ProviderReservationChanges,
@@ -1306,7 +1306,7 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
            reservation.mission_id,
            reservation.provider_reservation_id
          ) do
-      {:ok, _result} -> BookingOutcomeListener.booking_settled(reservation)
+      {:ok, _result} -> BookingOutcomes.settled(reservation)
       {:error, reason} -> {:error, reason}
     end
   end
@@ -1367,11 +1367,11 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
     # A booking the provider rejects once its contact exists is lost like a canceled one (#53).
     if lost?(reservation) do
       with :ok <- cancel_scheduled_contact(reservation, :rejected),
-           :ok <- BookingOutcomeListener.booking_lost(reservation) do
-        BookingOutcomeListener.booking_settled(reservation)
+           :ok <- BookingOutcomes.lost(reservation) do
+        BookingOutcomes.settled(reservation)
       end
     else
-      BookingOutcomeListener.booking_settled(reservation)
+      BookingOutcomes.settled(reservation)
     end
   end
 
@@ -1379,8 +1379,8 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
 
   defp release_contact(reservation, state) do
     with :ok <- cancel_scheduled_contact(reservation, state),
-         :ok <- BookingOutcomeListener.booking_lost(reservation) do
-      BookingOutcomeListener.booking_settled(reservation)
+         :ok <- BookingOutcomes.lost(reservation) do
+      BookingOutcomes.settled(reservation)
     end
   end
 
