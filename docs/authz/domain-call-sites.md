@@ -91,7 +91,7 @@ Legend: `user` = person (Scope actor_kind :user; platform admin only counts whil
 | ops timeline read | user, service | mission | scope pin + `:operate_mission` + mission exists. | reads/ops_workspace/timeline.ex:12-18 | dup-of:mission-pin |
 | ops landing + `can_administer` flag | user, service | mission; flag is organization | `:operate_mission`; `can_administer` = org-admin `:manage_missions`. | reads/ops_workspace/landing.ex:11, :18 | none |
 | alarm conditions read | user | mission | user_id present, scope pin, `:operate_mission`, mission exists. | reads/limit_alarm_conditions.ex:16-23 | dup-of:mission-pin |
-| change-set queue item (`ChangeSetItems.load`) | any (caller authorized) | mission | No check here; relies on the queue caller's `:operate_mission`. | reads/action_queue/change_set_items.ex:19 | todo(authz) :19; missing? caller = Reads.ActionQueue |
+| change-set queue issue (`ChangeSetViewer.QueueSource.issues/1`) | any (caller authorized) | mission | No check here; relies on `Attention.load`'s `:operate_mission`. | reads/change_set_viewer/queue_source.ex | todo(authz); missing? caller = Platform.Attention |
 
 ## 3. Configuration and activations
 

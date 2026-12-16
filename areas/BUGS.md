@@ -11,6 +11,9 @@ Bugs found while executing [DAG.md](DAG.md) (format in [AGENT_GUIDE.md](AGENT_GU
   the 50-per-request budget, so the ADR-026 section 5 trigger for an Attention projection is met.
 - Suspected cause: each of the 19 sources reads on its own (items and resolutions are two passes), plus the queue's
   own six builders (fleet, alarms, commands, readiness, contacts, change sets). No projection is built in S4 by decision.
-- Files: `apps/cadence_platform/lib/cadence/platform/attention.ex`, the `Reads.*Attention` sources,
-  `apps/cadence_reads/lib/cadence/reads/action_queue.ex`
+- S4b: the queue kinds became sources too; `GET /action-queue` stays at 112 queries (before S4b 112, after 112: the
+  same reads, now shared under one memo; `Attention.load` is now the whole queue at 103, +9 for the members the request
+  names). Still above the budget; the fix is the Attention projection, not built.
+- Files: `apps/cadence_platform/lib/cadence/platform/attention.ex`, the `Reads.*Attention` sources and the
+  `Reads.*.QueueSource` modules
 - Status: open

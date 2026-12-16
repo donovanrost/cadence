@@ -64,5 +64,8 @@ defmodule Cadence.Platform.Attention.MergeTest do
     ]
 
     assert Merge.counts(issues) == %{p1: 2, p2: 1, p3: 1, spacecraft_p1: 2}
+
+    # Only the craft the consumer could name count.
+    assert Merge.counts(issues, MapSet.new(["sc-2"])).spacecraft_p1 == 1
   end
 end

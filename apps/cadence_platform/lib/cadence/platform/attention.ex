@@ -19,8 +19,10 @@ defmodule Cadence.Platform.Attention do
   @resolved_window_s 60
 
   @doc """
-  `{:ok, %{issues, resolved, counts}}`: the merged open and acknowledged issues, those resolved in
-  the last 60 s (for the fade-out) and `%{open, acknowledged}` of the issues. Option `:now`.
+  `{:ok, loaded}`: the merged open and acknowledged `issues`, those `resolved` in the last 60 s (for
+  the fade-out), `counts` (`%{open, acknowledged}` of the issues of the sources that count, as `counts/2` has them), `priorities` (`Merge.counts/2`),
+  the sources' `meta` merged, `observed_at` and, with `members: true`, the `members` the directory
+  names for the craft the issues name (`%{id => member}`). Option `:now`.
   """
   @spec load(Scope.t(), binary(), keyword()) :: {:ok, map()} | {:error, term()}
   def load(%Scope{} = scope, mission_id, opts \\ []) do
@@ -33,31 +35,72 @@ defmodule Cadence.Platform.Attention do
       # writes.
       ReadMemo.with_memo(fn ->
         issues = Registry.sources() |> Enum.flat_map(& &1.issues(query)) |> Merge.merge()
+        members = members(query, issues, Keyword.get(opts, :members, false))
 
         {:ok,
          %{
            issues: issues,
            resolved: Enum.flat_map(Registry.sources(), &resolved(&1, query, since)),
-           counts: derived_counts(issues)
+           counts: derived_counts(issues),
+           priorities: Merge.counts(issues, members && MapSet.new(Map.keys(members))),
+           meta: meta(query),
+           observed_at: now,
+           members: members || %{}
          }}
       end)
     end
   end
 
   # The counts of the issues in hand, so a load asks no source again; `counts/2` is the cheap
-  # path for `/counts`.
+  # path for `/counts`. As there, only the sources that count: the queue's own kinds are not
+  # "needs acknowledgement" issues.
   defp derived_counts(issues) do
+    counted =
+      Registry.sources()
+      |> Enum.filter(&Source.implements?(&1, :counts, 2))
+      |> MapSet.new(& &1.source())
+
+    issues = Enum.filter(issues, &MapSet.member?(counted, &1.source))
     acknowledged = Enum.count(issues, & &1.acknowledged?)
     %{open: length(issues) - acknowledged, acknowledged: acknowledged}
   end
 
   defp resolved(source, %Query{} = query, since) do
     rows =
-      if Source.implements?(source, :resolved, 2),
-        do: source.resolved(query, since),
-        else: source.resolved_since(query.organization_id, query.mission_id, since)
+      cond do
+        Source.implements?(source, :resolved, 2) ->
+          source.resolved(query, since)
+
+        Source.implements?(source, :resolved_since, 3) ->
+          source.resolved_since(query.organization_id, query.mission_id, since)
+
+        true ->
+          []
+      end
 
     Enum.map(rows, &Resolution.from_row/1)
+  end
+
+  defp meta(%Query{} = query) do
+    Registry.sources()
+    |> Enum.filter(&Source.implements?(&1, :meta, 1))
+    |> Enum.reduce(%{}, &Map.merge(&2, &1.meta(query)))
+  end
+
+  # The craft the issues name, named once by the directory; `nil` when the caller did not ask.
+  defp members(_query, _issues, false), do: nil
+
+  defp members(%Query{} = query, issues, true) do
+    case {Registry.directory(), Enum.flat_map(issues, & &1.spacecraft_ids)} do
+      {nil, _ids} ->
+        %{}
+
+      {_directory, []} ->
+        %{}
+
+      {directory, ids} ->
+        directory.members(query.organization_id, query.mission_id, Enum.uniq(ids))
+    end
   end
 
   @doc "Open and acknowledged counts across sources; cheap enough for `/counts`."
@@ -65,7 +108,9 @@ defmodule Cadence.Platform.Attention do
   def counts(org, mission_id) do
     by_source =
       ReadMemo.with_memo(fn ->
-        Map.new(Registry.sources(), &{&1.source(), {&1, &1.counts(org, mission_id)}})
+        Registry.sources()
+        |> Enum.filter(&Source.implements?(&1, :counts, 2))
+        |> Map.new(&{&1.source(), {&1, &1.counts(org, mission_id)}})
       end)
 
     by_source

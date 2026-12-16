@@ -11,8 +11,11 @@ defmodule CadenceWeb.Console.AttentionQueryCostTest do
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures
 
-  # Measured at S4a. Before it: load 52, counts 24, GET /counts 50, GET /action-queue 127.
-  @load_ceiling 38
+  # Measured at S4b. Before S4a: load 52, counts 24, GET /counts 50, GET /action-queue 127. After S4a: load 38
+  # (the sources alone), counts 24, GET /counts 50, GET /action-queue 112. S4b makes the queue's own kinds
+  # sources too, so `Attention.load` is now the whole queue (103; +9 for the members the request names);
+  # the request is unchanged at 112.
+  @load_ceiling 103
   @counts_ceiling 24
   @ops_counts_ceiling 50
   @action_queue_ceiling 112

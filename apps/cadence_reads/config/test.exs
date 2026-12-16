@@ -35,14 +35,21 @@ config :cadence_platform,
     Cadence.Reads.WithdrawnApprovalAttention,
     Cadence.Reads.ProviderEphemerisAttention,
     Cadence.Reads.ProviderArchiveAttention,
-    Cadence.Reads.RelayRefusalAttention
+    Cadence.Reads.RelayRefusalAttention,
+    Cadence.Reads.AlarmEpisodes.QueueSource,
+    Cadence.Reads.FleetStatus.QueueSource,
+    Cadence.Reads.MonitoredParameters.QueueSource,
+    Cadence.Reads.Commands.QueueSource,
+    Cadence.Reads.Readiness.QueueSource,
+    Cadence.Reads.ChangeSetViewer.QueueSource,
+    Cadence.Reads.ContactStations.QueueSource
   ],
   attention_actors: [
     Cadence.Control.Contacts.AttentionActions,
     Cadence.Control.Contacts.RuntimeAttentionActions,
     Cadence.Control.CommandGroups.AttentionActions
   ],
-  attention_directory: Cadence.Reads.AttentionDirectory
+  attention_directory: Cadence.Reads.FleetStatus.Members
 
 config :cadence_management,
        :provider_delivery_generations,

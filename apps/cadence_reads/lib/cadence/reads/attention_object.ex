@@ -15,13 +15,15 @@ defmodule Cadence.Reads.AttentionObject do
   alias Cadence.Platform.Attention
   alias Cadence.Platform.Attention.Contracts.Resolution
   alias Cadence.Platform.ReadMemo
-  alias Cadence.Reads.ActionQueue.{ContactStartItem, ScidMismatchItem, SourceKeys}
+  alias Cadence.Reads.AttentionObject.SourceKeys
+  alias Cadence.Reads.ContactStartAttention.StartFields
   alias Cadence.Reads.PassUplink
+  alias Cadence.Reads.ScidMismatchAttention.MismatchFields
 
   @doc "Spacecraft ids an item names: its own and a `contact_start` holder's or the journal disk's holders."
   @spec spacecraft_ids(map()) :: [binary()]
   def spacecraft_ids(%{source: "contact_start"} = attention),
-    do: ContactStartItem.spacecraft_ids(attention)
+    do: StartFields.spacecraft_ids(attention)
 
   # U66: the journal disk's holders are named (fe-ops), though the row has no spacecraft itself.
   def spacecraft_ids(%{conflict: "journal_disk", journal_disk: %{holders: holders}}),
@@ -93,11 +95,11 @@ defmodule Cadence.Reads.AttentionObject do
   end
 
   defp source_fields(%{source: "contact_start"} = attention, names),
-    do: ContactStartItem.fields(attention, names.spacecraft, names.station)
+    do: StartFields.fields(attention, names.spacecraft, names.station)
 
   # ux U81 §2 (#102): the pass's craft and its refused frames, summed over its paths.
   defp source_fields(%{source: "contact_scid_mismatch"} = attention, names),
-    do: ScidMismatchItem.fields(attention, names.spacecraft)
+    do: MismatchFields.fields(attention, names.spacecraft)
 
   # §11 L14: what the provider changed, for the decision block.
   defp source_fields(%{source: "provider_change"} = attention, _names) do

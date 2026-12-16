@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.ActionQueue.ScidMismatchItem do
+defmodule Cadence.Reads.ScidMismatchAttention.MismatchFields do
   @moduledoc """
   The `contact_scid_mismatch` attention item's own fields (ux U81 §2, DECISIONS #102), from
   `Cadence.Reads.ScidMismatchAttention`'s row: the pass's craft, named, and its refused frames

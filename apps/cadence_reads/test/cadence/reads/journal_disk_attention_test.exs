@@ -11,8 +11,8 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: Monitor
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Reads.ActionQueue.Item
   alias Cadence.Reads.AttentionObject
+  alias Cadence.Reads.FleetStatus.Members
   alias Cadence.Reads.IngressBackpressureAttention
 
   defmodule FakeJournal do
@@ -150,7 +150,7 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
       names = %{
         spacecraft: %{
           "sc-8" =>
-            Item.member(%{
+            Members.member(%{
               id: "sc-8",
               name: "EARENDIL-008",
               scid: 8,

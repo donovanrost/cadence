@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.ActionQueue.ListenerRefusalItemTest do
+defmodule Cadence.Reads.ListenerRefusalObjectTest do
   @moduledoc """
   U50: listener_refusal on Now: P1 when domain says so (not connected, or its own connection
   quiet, in the open window), else P2; due at LOS. Resolved entries say whether a booked pass or a

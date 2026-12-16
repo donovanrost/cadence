@@ -1,9 +1,9 @@
-defmodule Cadence.Reads.ActionQueue.ContactStartItemTest do
+defmodule Cadence.Reads.ContactStartAttention.StartFieldsTest do
   @moduledoc "U45 contact_start on Now: P1 not_started / P2 missed, due at LOS, holder named."
   use ExUnit.Case, async: true
 
-  alias Cadence.Reads.ActionQueue.Item
   alias Cadence.Reads.{AttentionIssue, AttentionObject, ContactStartAttention}
+  alias Cadence.Reads.FleetStatus.Members
 
   @now ~U[2026-11-14 01:30:00Z]
 
@@ -11,7 +11,7 @@ defmodule Cadence.Reads.ActionQueue.ContactStartItemTest do
 
   defp names do
     member = fn id, name ->
-      Item.member(%{
+      Members.member(%{
         id: id,
         name: name,
         scid: 1,

@@ -17,7 +17,7 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
   alias Cadence.Management.Contacts.ProfileStore
 
   alias Cadence.Management.Comms.ConfigKinds.Transport, as: TransportKind
-  alias Cadence.Reads.ActionQueue.ContactStartItem
+  alias Cadence.Reads.ContactStartAttention.StartFields
 
   setup do
     suffix = System.unique_integer([:positive])
@@ -319,7 +319,7 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
 
       # On the wire (fe-ops' reader): the Now item's contact_start fields.
       wire =
-        ContactStartItem.fields(
+        StartFields.fields(
           %{
             reason: failure["reason"],
             listen_port: failure["listen_port"],
