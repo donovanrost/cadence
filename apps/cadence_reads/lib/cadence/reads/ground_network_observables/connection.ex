@@ -18,6 +18,57 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
 
   @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
 
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @connection_observable_ids [
+    "comms.transport.connection_state",
+    "ground.station.connection_state"
+  ]
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :connection_state,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :connection_state,
+        observables: @connection_observable_ids,
+        revision_family: :connection_state,
+        resolve: &resolve_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest]
+      },
+      %{
+        product: :connection_state_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :connection_state,
+        observables: @connection_observable_ids,
+        revision_family: :connection_state,
+        resolve: &resolve_history/6,
+        frames: :one,
+        aggregates: [:operational_state_history]
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :connection_state,
+        option: :connection_state_revision_fun,
+        default: &default_revision/3,
+        observables: @connection_observable_ids,
+        aggregates: %{
+          operational_latest: :connection_state,
+          operational_state_history: :connection_state
+        }
+      }
+    ]
+  end
+
   @spec resolve_latest(
           PlannedSourceRequest.t(),
           binary(),

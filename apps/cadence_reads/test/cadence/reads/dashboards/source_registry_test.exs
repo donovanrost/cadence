@@ -87,15 +87,15 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryTest do
              :link_rf_metric_history,
              :transport_bitrate,
              :transport_bitrate_history,
+             :command_queue_depth,
+             :ingress_processing_latency,
+             :ingress_processing_latency_history,
              :transport_execution_state_history,
              :managed_runtime_activity_history,
              :transport_runtime_activity_history,
-             :ingress_processing_latency_history,
              :operational_metric_history,
              :operational_latest,
-             :operational_state_history,
-             :command_queue_depth,
-             :ingress_processing_latency
+             :operational_state_history
            ]
 
     assert capabilities.supported_shapes == [:matrix, :events, :wide]

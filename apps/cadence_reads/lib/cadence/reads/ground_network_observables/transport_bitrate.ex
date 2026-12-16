@@ -15,6 +15,57 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Management.Comms
 
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @observable_ids [
+    "comms.transport.downlink_bitrate",
+    "comms.transport.uplink_bitrate"
+  ]
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :transport_bitrate,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :transport_bitrate,
+        observables: @observable_ids,
+        revision_family: :transport_bitrate,
+        resolve: &resolve_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest]
+      },
+      %{
+        product: :transport_bitrate_history,
+        sampling: :raw_series,
+        shape: :wide,
+        product_family: :transport_bitrate,
+        observables: @observable_ids,
+        revision_family: :transport_bitrate,
+        resolve: &resolve_history/6,
+        frames: :many,
+        aggregates: [:operational_metric_history]
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :transport_bitrate,
+        option: :transport_bitrate_revision_fun,
+        default: &default_revision/3,
+        observables: @observable_ids,
+        aggregates: %{
+          operational_latest: :transport_bitrate,
+          operational_metric_history: :transport_bitrate
+        }
+      }
+    ]
+  end
+
   @spec resolve_latest(
           PlannedSourceRequest.t(),
           binary(),

@@ -1,0 +1,84 @@
+defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds do
+  @moduledoc """
+  The registry of operational observable kinds.
+
+  The deployment lists the kind modules in `config :cadence_reads, :operational_observable_kinds`
+  (the Reads layer's `config/layer.exs`); each implements
+  `Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind` and belongs to the area that owns
+  its data. This module is the only reader of that list: the product policy, revision policy,
+  aggregate products and capability catalog ask it, so the source names no kind.
+
+  Registration order is the order aggregate products emit their frames. The catalog lists follow
+  it too, grouped by sampling mode.
+  """
+
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @aggregates %{
+    operational_latest: %{sampling: :latest, shape: :matrix, product_family: :operational_latest},
+    operational_state_history: %{
+      sampling: :event_history,
+      shape: :events,
+      product_family: :operational_state
+    },
+    operational_metric_history: %{
+      sampling: :raw_series,
+      shape: :wide,
+      product_family: :operational_metric
+    }
+  }
+
+  @doc "The registered kind modules, in registration order."
+  @spec modules() :: [module()]
+  def modules, do: Application.fetch_env!(:cadence_reads, :operational_observable_kinds)
+
+  @doc "Every product of every registered kind, in registration order."
+  @spec products() :: [Kind.product()]
+  def products, do: Enum.flat_map(modules(), & &1.products())
+
+  @doc "The registered product named `product`, or `nil`."
+  @spec product(atom()) :: Kind.product() | nil
+  def product(product) when is_atom(product), do: Enum.find(products(), &(&1.product == product))
+
+  @doc "The products selected by `sampling`, in registration order."
+  @spec products(atom()) :: [Kind.product()]
+  def products(sampling), do: Enum.filter(products(), &(&1.sampling == sampling))
+
+  @doc """
+  The registered product that backs every one of `observables` for `sampling`, if one does.
+  """
+  @spec product_for(atom(), term()) :: Kind.product() | nil
+  def product_for(sampling, observables) when is_list(observables) and observables != [] do
+    Enum.find(products(sampling), fn product ->
+      Enum.all?(observables, &(&1 in product.observables))
+    end)
+  end
+
+  def product_for(_sampling, _observables), do: nil
+
+  @doc "The aggregate products and the sampling, shape and family each advertises."
+  @spec aggregates() :: %{Kind.aggregate() => map()}
+  def aggregates, do: @aggregates
+
+  @doc "The products whose frames `aggregate` folds, in registration order."
+  @spec aggregate_products(Kind.aggregate()) :: [Kind.product()]
+  def aggregate_products(aggregate), do: Enum.filter(products(), &(aggregate in &1.aggregates))
+
+  @doc "The observable ids `aggregate` backs: its member products' ids, in registration order."
+  @spec aggregate_observables(Kind.aggregate()) :: [binary()]
+  def aggregate_observables(aggregate) do
+    aggregate |> aggregate_products() |> Enum.flat_map(& &1.observables) |> Enum.uniq()
+  end
+
+  @doc "Every observable id a registered product backs, in registration order."
+  @spec observables() :: [binary()]
+  def observables, do: products() |> Enum.flat_map(& &1.observables) |> Enum.uniq()
+
+  @doc "Every registered revision family, in registration order."
+  @spec revision_families() :: [Kind.revision_family()]
+  def revision_families, do: Enum.flat_map(modules(), & &1.revision_families())
+
+  @doc "The default revision callbacks, keyed by family."
+  @spec default_revision_funs() :: [{atom(), Kind.revision_fun()}]
+  def default_revision_funs, do: Enum.map(revision_families(), &{&1.family, &1.default})
+end

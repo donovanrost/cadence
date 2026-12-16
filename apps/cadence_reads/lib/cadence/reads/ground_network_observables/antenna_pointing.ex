@@ -11,6 +11,54 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Management.SourceEndpoints
 
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @observable_ids ["ground.station.antenna_pointing_state"]
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :ground_station_antenna_pointing_state,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :ground_station,
+        observables: @observable_ids,
+        revision_family: :ground_station_antenna_pointing_state,
+        resolve: &resolve_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest]
+      },
+      %{
+        product: :ground_station_antenna_pointing_state_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :ground_station,
+        observables: @observable_ids,
+        revision_family: :ground_station_antenna_pointing_state,
+        resolve: &resolve_history/6,
+        frames: :one,
+        aggregates: [:operational_state_history]
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :ground_station_antenna_pointing_state,
+        option: :antenna_pointing_state_revision_fun,
+        default: &default_revision/3,
+        observables: @observable_ids,
+        aggregates: %{
+          operational_latest: :ground_station_antenna_pointing_state,
+          operational_state_history: :ground_station_antenna_pointing_state
+        }
+      }
+    ]
+  end
+
   @spec resolve_latest(
           PlannedSourceRequest.t(),
           binary(),

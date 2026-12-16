@@ -16,6 +16,52 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
 
   @observable_id "contacts.phase"
 
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :contacts_phase,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :contacts,
+        observables: [@observable_id],
+        revision_family: :contacts_phase,
+        resolve: &resolve_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest]
+      },
+      %{
+        product: :contacts_phase_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :contacts,
+        observables: [@observable_id],
+        revision_family: :contacts_phase,
+        resolve: &resolve_history/6,
+        frames: :one,
+        aggregates: [:operational_state_history]
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :contacts_phase,
+        option: :contact_phase_revision_fun,
+        default: &default_revision/3,
+        observables: [@observable_id],
+        aggregates: %{
+          operational_latest: :contacts_phase,
+          operational_state_history: :contacts_phase
+        }
+      }
+    ]
+  end
+
   @spec resolve_latest(
           PlannedSourceRequest.t(),
           binary(),

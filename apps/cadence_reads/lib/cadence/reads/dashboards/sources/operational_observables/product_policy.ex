@@ -4,280 +4,73 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ProductPolicy 
 
   This module validates operational source requests, selects the concrete
   product for a sampling mode, and publishes the backing metadata consumed by
-  capability planning.
+  capability planning. The products and observable ids come from the registered kinds
+  (`Kinds`); it names none of them.
   """
 
   alias Cadence.Management.Dashboards.Contracts.OperationalObservable
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolveWarning}
-
-  @connection_observable_ids [
-    "comms.transport.connection_state",
-    "ground.station.connection_state"
-  ]
-  @antenna_pointing_observable_ids ["ground.station.antenna_pointing_state"]
-  @link_rf_lock_observable_ids ["link.rf_lock_state"]
-  @link_rf_frame_sync_observable_ids ["link.frame_sync_state"]
-  @link_rf_metric_observable_ids [
-    "link.snr_db",
-    "link.eb_n0_db",
-    "link.symbol_rate_sps",
-    "link.doppler_hz"
-  ]
-  @bitrate_observable_ids [
-    "comms.transport.downlink_bitrate",
-    "comms.transport.uplink_bitrate"
-  ]
-  @transport_execution_observable_ids ["comms.transport.execution_state"]
-  @ingress_latency_observable_ids ["ingress.processing_latency_ms"]
-  @command_queue_observable_ids ["commanding.queue_depth"]
-  @managed_runtime_observable_ids ["runtime.managed_activity"]
-  @transport_runtime_observable_ids ["runtime.transport_activity"]
-
-  @latest_observable_ids @bitrate_observable_ids ++
-                           @command_queue_observable_ids ++
-                           @ingress_latency_observable_ids ++
-                           @connection_observable_ids ++
-                           @antenna_pointing_observable_ids ++
-                           @link_rf_lock_observable_ids ++
-                           @link_rf_frame_sync_observable_ids ++
-                           @link_rf_metric_observable_ids ++ ["contacts.phase"]
-
-  @metric_history_contracts [
-    %{
-      observables: @link_rf_metric_observable_ids,
-      product: :link_rf_metric_history,
-      product_family: :link_rf
-    },
-    %{
-      observables: @bitrate_observable_ids,
-      product: :transport_bitrate_history,
-      product_family: :transport_bitrate
-    },
-    %{
-      observables: @ingress_latency_observable_ids,
-      product: :ingress_processing_latency_history,
-      product_family: :runtime_ingress
-    }
-  ]
-
-  @metric_history_observable_ids Enum.flat_map(@metric_history_contracts, & &1.observables)
-
-  @state_history_observable_ids @connection_observable_ids ++
-                                  @link_rf_lock_observable_ids ++
-                                  @link_rf_frame_sync_observable_ids ++
-                                  @antenna_pointing_observable_ids ++
-                                  @transport_execution_observable_ids ++
-                                  @managed_runtime_observable_ids ++
-                                  @transport_runtime_observable_ids ++ ["contacts.phase"]
-
-  @latest_contracts [
-    %{
-      observables: ["contacts.phase"],
-      product: :contacts_phase,
-      product_family: :contacts,
-      sampling: :latest,
-      shape: :matrix
-    },
-    %{
-      observables: @bitrate_observable_ids,
-      product: :transport_bitrate,
-      product_family: :transport_bitrate,
-      sampling: :latest,
-      shape: :matrix
-    },
-    %{
-      observables: @command_queue_observable_ids,
-      product: :command_queue_depth,
-      product_family: :commanding,
-      sampling: :latest,
-      shape: :matrix
-    },
-    %{
-      observables: @ingress_latency_observable_ids,
-      product: :ingress_processing_latency,
-      product_family: :runtime_ingress,
-      sampling: :latest,
-      shape: :matrix
-    },
-    %{
-      observables: @connection_observable_ids,
-      product: :connection_state,
-      product_family: :connection_state,
-      sampling: :latest,
-      shape: :matrix
-    },
-    %{
-      observables: @antenna_pointing_observable_ids,
-      product: :ground_station_antenna_pointing_state,
-      product_family: :ground_station,
-      sampling: :latest,
-      shape: :matrix
-    },
-    %{
-      observables: @link_rf_lock_observable_ids,
-      product: :link_rf_lock_state,
-      product_family: :link_rf,
-      sampling: :latest,
-      shape: :matrix
-    },
-    %{
-      observables: @link_rf_frame_sync_observable_ids,
-      product: :link_rf_frame_sync_state,
-      product_family: :link_rf,
-      sampling: :latest,
-      shape: :matrix
-    },
-    %{
-      observables: @link_rf_metric_observable_ids,
-      product: :link_rf_metric,
-      product_family: :link_rf,
-      sampling: :latest,
-      shape: :matrix
-    },
-    %{
-      observables: @latest_observable_ids,
-      product: :operational_latest,
-      product_family: :operational_latest,
-      sampling: :latest,
-      shape: :matrix
-    }
-  ]
-
-  @state_history_contracts [
-    %{
-      observables: ["contacts.phase"],
-      product: :contacts_phase_history,
-      product_family: :contacts,
-      sampling: :event_history,
-      shape: :events
-    },
-    %{
-      observables: @connection_observable_ids,
-      product: :connection_state_history,
-      product_family: :connection_state,
-      sampling: :event_history,
-      shape: :events
-    },
-    %{
-      observables: @antenna_pointing_observable_ids,
-      product: :ground_station_antenna_pointing_state_history,
-      product_family: :ground_station,
-      sampling: :event_history,
-      shape: :events
-    },
-    %{
-      observables: @link_rf_lock_observable_ids,
-      product: :link_rf_lock_state_history,
-      product_family: :link_rf,
-      sampling: :event_history,
-      shape: :events
-    },
-    %{
-      observables: @link_rf_frame_sync_observable_ids,
-      product: :link_rf_frame_sync_state_history,
-      product_family: :link_rf,
-      sampling: :event_history,
-      shape: :events
-    },
-    %{
-      observables: @transport_execution_observable_ids,
-      product: :transport_execution_state_history,
-      product_family: :comms_transport,
-      sampling: :event_history,
-      shape: :events
-    },
-    %{
-      observables: @managed_runtime_observable_ids,
-      product: :managed_runtime_activity_history,
-      product_family: :runtime_managed,
-      sampling: :event_history,
-      shape: :events
-    },
-    %{
-      observables: @transport_runtime_observable_ids,
-      product: :transport_runtime_activity_history,
-      product_family: :runtime_transport,
-      sampling: :event_history,
-      shape: :events
-    },
-    %{
-      observables: @state_history_observable_ids,
-      product: :operational_state_history,
-      product_family: :operational_state,
-      sampling: :event_history,
-      shape: :events
-    }
-  ]
-
-  @backed_observable_ids @bitrate_observable_ids ++
-                           @transport_execution_observable_ids ++
-                           @command_queue_observable_ids ++
-                           @managed_runtime_observable_ids ++
-                           @transport_runtime_observable_ids ++
-                           @ingress_latency_observable_ids ++
-                           @connection_observable_ids ++
-                           @antenna_pointing_observable_ids ++
-                           @link_rf_lock_observable_ids ++
-                           @link_rf_frame_sync_observable_ids ++
-                           @link_rf_metric_observable_ids ++ ["contacts.phase"]
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds
 
   @spec backed_observable_ids() :: [binary()]
-  def backed_observable_ids, do: @backed_observable_ids
+  def backed_observable_ids, do: Kinds.observables()
 
   @spec backed_observable?(term()) :: boolean()
   def backed_observable?(observable_id) when is_binary(observable_id),
-    do: observable_id in @backed_observable_ids
+    do: observable_id in backed_observable_ids()
 
   def backed_observable?(_observable_id), do: false
 
   @spec source_backing_contracts() :: [map()]
   def source_backing_contracts do
-    raw_series_contracts =
-      Enum.map(@metric_history_contracts, fn contract ->
-        Map.merge(contract, %{sampling: :raw_series, shape: :wide})
-      end) ++
-        [
-          %{
-            observables: @metric_history_observable_ids,
-            product: :operational_metric_history,
-            product_family: :operational_metric,
-            sampling: :raw_series,
-            shape: :wide
-          }
-        ]
-
-    (@latest_contracts ++ @state_history_contracts ++ raw_series_contracts)
-    |> Enum.map(fn contract ->
-      %{
-        observables: contract.observables,
-        product: contract.product,
-        product_family: contract.product_family,
-        sampling: contract.sampling,
-        shape: contract.shape
-      }
+    [:latest, :event_history, :raw_series]
+    |> Enum.flat_map(fn sampling ->
+      Enum.map(Kinds.products(sampling), &contract/1) ++ aggregate_contracts(sampling)
     end)
   end
 
   @spec metric_history_contracts() :: [map()]
   def metric_history_contracts do
-    Enum.map(@metric_history_contracts, fn contract ->
+    Enum.map(Kinds.products(:raw_series), fn product ->
       %{
-        observables: contract.observables,
-        product: contract.product,
-        product_family: contract.product_family
+        observables: product.observables,
+        product: product.product,
+        product_family: product.product_family
       }
     end)
   end
 
   @spec metric_history_product_family(term()) :: atom()
   def metric_history_product_family(observable_id) when is_binary(observable_id) do
-    case metric_history_contract_for_observable(observable_id) do
+    case Enum.find(Kinds.products(:raw_series), &(observable_id in &1.observables)) do
       %{product_family: product_family} -> product_family
       nil -> :operational_metric
     end
   end
 
   def metric_history_product_family(_observable_id), do: :operational_metric
+
+  defp contract(product) do
+    %{
+      observables: product.observables,
+      product: product.product,
+      product_family: product.product_family,
+      sampling: product.sampling,
+      shape: product.shape
+    }
+  end
+
+  defp aggregate_contracts(sampling) do
+    for {aggregate, %{sampling: ^sampling} = spec} <- Kinds.aggregates() do
+      %{
+        observables: Kinds.aggregate_observables(aggregate),
+        product: aggregate,
+        product_family: spec.product_family,
+        sampling: sampling,
+        shape: spec.shape
+      }
+    end
+  end
 
   @spec validate(PlannedSourceRequest.t()) ::
           {:ok, atom()} | {:warning, ResolveWarning.t()}
@@ -339,18 +132,15 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ProductPolicy 
   defp constellation_health_product(%PlannedSourceRequest{} = request),
     do: unsupported_sampling_warning(request, :constellation_health)
 
-  defp latest_product(%PlannedSourceRequest{observables: ["contacts.phase"]}),
-    do: {:ok, :contacts_phase}
-
   defp latest_product(%PlannedSourceRequest{} = request) do
     observables = request.observables
 
-    case latest_backed_product(observables) do
-      {:ok, product} ->
+    case Kinds.product_for(:latest, observables) do
+      %{product: product} ->
         {:ok, product}
 
-      :error ->
-        if latest_observables?(observables) do
+      nil ->
+        if backed_by?(observables, Kinds.aggregate_observables(:operational_latest)) do
           {:ok, :operational_latest}
         else
           unsupported_backing_warning(request, observables)
@@ -358,68 +148,46 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ProductPolicy 
     end
   end
 
-  defp latest_backed_product(observables) do
-    [
-      {&bitrate_observables?/1, :transport_bitrate},
-      {&command_queue_observables?/1, :command_queue_depth},
-      {&ingress_latency_observables?/1, :ingress_processing_latency},
-      {&connection_observables?/1, :connection_state},
-      {&antenna_pointing_observables?/1, :ground_station_antenna_pointing_state},
-      {&link_rf_lock_observables?/1, :link_rf_lock_state},
-      {&link_rf_frame_sync_observables?/1, :link_rf_frame_sync_state},
-      {&link_rf_metric_observables?/1, :link_rf_metric}
-    ]
-    |> Enum.find_value(:error, fn {matches?, product} ->
-      if matches?.(observables), do: {:ok, product}, else: false
-    end)
-  end
-
-  defp event_history_product(%PlannedSourceRequest{observables: ["contacts.phase"]}),
-    do: {:ok, :contacts_phase_history}
-
   defp event_history_product(%PlannedSourceRequest{} = request) do
     observables = request.observables
 
-    event_history_product_for_observables(observables) ||
-      {:warning,
-       warning(
-         request,
-         :unsupported_operational_observable_history,
-         :warning,
-         "Operational observables source can only resolve state-valued event history",
-         %{
-           requested_mode: :event_history,
-           observables: observables,
-           supported_observables: @state_history_observable_ids
-         }
-       )}
-  end
+    case Kinds.product_for(:event_history, observables) do
+      %{product: product} ->
+        {:ok, product}
 
-  defp event_history_product_for_observables(observables) do
-    [
-      {&connection_observables?/1, :connection_state_history},
-      {&antenna_pointing_observables?/1, :ground_station_antenna_pointing_state_history},
-      {&link_rf_lock_observables?/1, :link_rf_lock_state_history},
-      {&link_rf_frame_sync_observables?/1, :link_rf_frame_sync_state_history},
-      {&transport_execution_observables?/1, :transport_execution_state_history},
-      {&managed_runtime_observables?/1, :managed_runtime_activity_history},
-      {&transport_runtime_observables?/1, :transport_runtime_activity_history},
-      {&state_history_observables?/1, :operational_state_history}
-    ]
-    |> Enum.find_value(fn {matches?, product} ->
-      if matches?.(observables), do: {:ok, product}, else: false
-    end)
+      nil ->
+        state_history_observables = Kinds.aggregate_observables(:operational_state_history)
+
+        if backed_by?(observables, state_history_observables) do
+          {:ok, :operational_state_history}
+        else
+          {:warning,
+           warning(
+             request,
+             :unsupported_operational_observable_history,
+             :warning,
+             "Operational observables source can only resolve state-valued event history",
+             %{
+               requested_mode: :event_history,
+               observables: observables,
+               supported_observables: state_history_observables
+             }
+           )}
+        end
+    end
   end
 
   defp metric_history_product(%PlannedSourceRequest{} = request) do
     observables = request.observables
 
-    case metric_history_contract_for_observables(observables) do
+    case Kinds.product_for(:raw_series, observables) do
       %{product: product} ->
         {:ok, product}
 
       nil ->
-        if metric_history_observables?(observables) do
+        metric_history_observables = Kinds.aggregate_observables(:operational_metric_history)
+
+        if backed_by?(observables, metric_history_observables) do
           {:ok, :operational_metric_history}
         else
           {:warning,
@@ -431,24 +199,11 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ProductPolicy 
              %{
                requested_mode: :raw_series,
                observables: observables,
-               supported_observables: @metric_history_observable_ids
+               supported_observables: metric_history_observables
              }
            )}
         end
     end
-  end
-
-  defp metric_history_contract_for_observables(observables)
-       when is_list(observables) and observables != [] do
-    Enum.find(@metric_history_contracts, fn contract ->
-      Enum.all?(observables, &(&1 in contract.observables))
-    end)
-  end
-
-  defp metric_history_contract_for_observables(_observables), do: nil
-
-  defp metric_history_contract_for_observable(observable_id) do
-    Enum.find(@metric_history_contracts, &(observable_id in &1.observables))
   end
 
   defp unsupported_sampling_warning(%PlannedSourceRequest{} = request, mode) do
@@ -464,46 +219,6 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ProductPolicy 
        }
      )}
   end
-
-  defp metric_history_observables?(observables),
-    do: backed_by?(observables, @metric_history_observable_ids)
-
-  defp latest_observables?(observables), do: backed_by?(observables, @latest_observable_ids)
-
-  defp state_history_observables?(observables),
-    do: backed_by?(observables, @state_history_observable_ids)
-
-  defp connection_observables?(observables),
-    do: backed_by?(observables, @connection_observable_ids)
-
-  defp antenna_pointing_observables?(observables),
-    do: backed_by?(observables, @antenna_pointing_observable_ids)
-
-  defp link_rf_lock_observables?(observables),
-    do: backed_by?(observables, @link_rf_lock_observable_ids)
-
-  defp link_rf_frame_sync_observables?(observables),
-    do: backed_by?(observables, @link_rf_frame_sync_observable_ids)
-
-  defp link_rf_metric_observables?(observables),
-    do: backed_by?(observables, @link_rf_metric_observable_ids)
-
-  defp bitrate_observables?(observables), do: backed_by?(observables, @bitrate_observable_ids)
-
-  defp transport_execution_observables?(observables),
-    do: backed_by?(observables, @transport_execution_observable_ids)
-
-  defp managed_runtime_observables?(observables),
-    do: backed_by?(observables, @managed_runtime_observable_ids)
-
-  defp transport_runtime_observables?(observables),
-    do: backed_by?(observables, @transport_runtime_observable_ids)
-
-  defp command_queue_observables?(observables),
-    do: backed_by?(observables, @command_queue_observable_ids)
-
-  defp ingress_latency_observables?(observables),
-    do: backed_by?(observables, @ingress_latency_observable_ids)
 
   defp backed_by?(observables, backed_observables)
        when is_list(observables) and observables != [] do

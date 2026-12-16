@@ -15,6 +15,38 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   @observable_id "comms.transport.execution_state"
   @states [:initialized, :transport_event_handled, :control_input_handled, :timer_handled]
 
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :transport_execution_state_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :comms_transport,
+        observables: [@observable_id],
+        revision_family: :transport_execution_state,
+        resolve: &resolve/6,
+        frames: :one,
+        aggregates: [:operational_state_history]
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :transport_execution_state,
+        option: :transport_execution_state_revision_fun,
+        default: &default_revision/3,
+        observables: [@observable_id],
+        aggregates: %{}
+      }
+    ]
+  end
+
   @spec resolve(
           PlannedSourceRequest.t(),
           binary(),

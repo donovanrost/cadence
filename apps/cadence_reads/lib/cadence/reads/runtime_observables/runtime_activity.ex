@@ -51,6 +51,56 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
     :transport_timer_event
   ]
 
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :managed_runtime_activity_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :runtime_managed,
+        observables: [@managed_observable_id],
+        revision_family: :managed_runtime_activity,
+        resolve: &resolve_managed/6,
+        frames: :one,
+        aggregates: [:operational_state_history]
+      },
+      %{
+        product: :transport_runtime_activity_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :runtime_transport,
+        observables: [@transport_observable_id],
+        revision_family: :transport_runtime_activity,
+        resolve: &resolve_transport/6,
+        frames: :one,
+        aggregates: [:operational_state_history]
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :managed_runtime_activity,
+        option: :managed_runtime_activity_revision_fun,
+        default: &default_managed_revision/3,
+        observables: [@managed_observable_id],
+        aggregates: %{operational_latest: :managed_runtime_activity}
+      },
+      %{
+        family: :transport_runtime_activity,
+        option: :transport_runtime_activity_revision_fun,
+        default: &default_transport_revision/3,
+        observables: [@transport_observable_id],
+        aggregates: %{operational_latest: :transport_runtime_activity}
+      }
+    ]
+  end
+
   @spec resolve_managed(
           PlannedSourceRequest.t(),
           binary(),

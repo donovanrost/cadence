@@ -17,6 +17,28 @@ defmodule Cadence.Reads.FleetObservables.ConstellationHealth do
   @type latest_states_fun :: (binary() | nil, binary(), keyword() -> [Event.t()])
   @type spacecraft_fun :: (binary() | nil, binary(), keyword() -> [Spacecraft.t()])
 
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :constellation_health,
+        sampling: :constellation_health,
+        shape: nil,
+        product_family: nil,
+        observables: [],
+        revision_family: nil,
+        resolve: &resolve/6,
+        frames: :one,
+        aggregates: []
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families, do: []
+
   @spec resolve(
           PlannedSourceRequest.t(),
           binary(),

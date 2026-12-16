@@ -16,6 +16,38 @@ defmodule Cadence.Reads.CommandObservables.CommandQueueDepth do
 
   @observable_id "commanding.queue_depth"
 
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :command_queue_depth,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :commanding,
+        observables: [@observable_id],
+        revision_family: :command_queue_depth,
+        resolve: &resolve/6,
+        frames: :one,
+        aggregates: [:operational_latest]
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :command_queue_depth,
+        option: :command_queue_revision_fun,
+        default: &default_revision/3,
+        observables: [@observable_id],
+        aggregates: %{operational_latest: :command_queue_depth}
+      }
+    ]
+  end
+
   @spec resolve(
           PlannedSourceRequest.t(),
           binary(),
