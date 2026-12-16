@@ -20,7 +20,8 @@ config :cadence_web, :drain_file, System.get_env("CADENCE_DRAIN_FILE")
 
 case System.get_env("CADENCE_STORAGE_PATH") do
   path when is_binary(path) and path != "" ->
-    config :cadence_mission_runtime, :ingress_archive, base_path: Path.join(path, "ingress_archive")
+    config :cadence_mission_runtime, :ingress_archive,
+      base_path: Path.join(path, "ingress_archive")
 
     config :cadence_mission_runtime, :protocol_record_archive,
       base_path: Path.join(path, "protocol_record_archive")

@@ -248,11 +248,13 @@ defmodule Cadence.Platform.Architecture.SqlTables do
     cond do
       file.feature == owner.feature and file.layer == owner.layer -> false
       access == :read and directory?(owner) -> false
-      file.layer == :reads -> access == :write and owner.layer != :reads
-      Map.get(file, :read?, false) -> access == :write and not Map.get(owner, :read?, false)
+      reader?(file) -> access == :write and not reader?(owner)
       true -> true
     end
   end
+
+  # Reads, and a feature the area map gives the `read` role: they may read any table.
+  defp reader?(file), do: file.layer == :reads or Map.get(file, :read?, false)
 
   defp directory?(owner), do: AreaMap.directory_feature?(owner.feature)
 

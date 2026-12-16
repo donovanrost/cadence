@@ -45,7 +45,10 @@ config :cadence_mission_runtime, :runtime_plugins, [
 config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
 
 # The Mission runtime reads the session policy and Management reads five values whose modules Control owns.
-config :cadence_mission_runtime, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
+config :cadence_mission_runtime,
+       :uplink_session_policy,
+       Cadence.Control.UplinkQualification.Session
+
 config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 config :cadence_management, :configuration_generation, Cadence.Control.Configuration.Generation
 

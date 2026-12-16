@@ -9,7 +9,8 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
       exact line `Inversion (DEC-SP-4): config <app>, :<key>`.
 
   A key read by two layers needs a Platform behaviour; each layer's own behaviour covers only its
-  own readers. The behaviour is a documented port: the check does not require every configured
+  own readers. A behaviour of the contribution package (`Cadence.Contribution.*`, a library every
+  area may use) documents a key as well. The behaviour is a documented port: the check does not require every configured
   module to declare `@behaviour` (dispatch is by function name, and a module may serve several keys).
 
   The reader names only the behaviour (the direction and surface rules already fail a file that
@@ -136,7 +137,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
     marker = Regex.compile!("^\\s*" <> Regex.escape(marker(key)) <> "\\b", "m")
 
     Enum.find(files, fn candidate ->
-      candidate.layer in [layer, :platform] and candidate.module != nil and
+      candidate.layer in [layer, :platform, :library] and candidate.module != nil and
         match?(%{doc: doc, callbacks?: true} when is_binary(doc), describe.(candidate.module)) and
         Regex.match?(marker, describe.(candidate.module).doc)
     end)

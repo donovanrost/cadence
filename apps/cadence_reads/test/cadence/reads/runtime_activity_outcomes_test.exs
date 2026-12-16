@@ -21,8 +21,11 @@ defmodule Cadence.Reads.RuntimeActivityOutcomesTest do
 
     on_exit(fn ->
       case original do
-        {:ok, value} -> Application.put_env(:cadence_mission_runtime, :runtime_activity_outcomes, value)
-        :error -> Application.delete_env(:cadence_mission_runtime, :runtime_activity_outcomes)
+        {:ok, value} ->
+          Application.put_env(:cadence_mission_runtime, :runtime_activity_outcomes, value)
+
+        :error ->
+          Application.delete_env(:cadence_mission_runtime, :runtime_activity_outcomes)
       end
     end)
   end

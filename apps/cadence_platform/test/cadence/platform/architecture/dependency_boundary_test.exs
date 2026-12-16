@@ -38,6 +38,26 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     assert [:surface, :surface] = kinds(analyze(graph, modules))
   end
 
+  test "the Mission runtime's internals are open to runtime-role features and runtime plug-ins only" do
+    graph = %{
+      "lib/rt.ex" => %{"lib/internal.ex" => "runtime"},
+      "lib/plug.ex" => %{"lib/internal.ex" => "runtime"},
+      "lib/other.ex" => %{"lib/internal.ex" => "runtime"}
+    }
+
+    modules = %{
+      "lib/rt.ex" => "Cadence.Data.Telemetry.Storage",
+      "lib/plug.ex" => "Cadence.Data.Limits.Runtime.Plugin",
+      "lib/other.ex" => "Cadence.Data.Limits.Rules",
+      "lib/internal.ex" => "Cadence.MissionRuntime.Engine.PathCoordinator"
+    }
+
+    runtime = MapSet.new(["Data.Telemetry"])
+
+    assert [%{kind: :surface, source_module: "Cadence.Data.Limits.Rules"}] =
+             analyze(graph, modules, runtime_features: runtime).findings
+  end
+
   test "composition is exempt and unclassified modules fail" do
     graph = %{
       "lib/a.ex" => %{"lib/b.ex" => "runtime"},

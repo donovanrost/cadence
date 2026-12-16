@@ -82,6 +82,42 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
              |)
   end
 
+  test "a feature the area map gives the read role may read any table, and only a read table it may write" do
+    plain = file("Cadence.MissionRuntime.ProtocolAnomalies", :area)
+    reader = Map.put(plain, :read?, true)
+    only = fn code -> fn path -> if path == plain.path, do: code end end
+    read = only.(~S|def q, do: Repo.query!("SELECT 1 FROM management.mission_providers p")|)
+    write = only.(~S|def q, do: Repo.query!("UPDATE control.contacts SET state = 'x'")|)
+
+    assert [] == SqlTables.findings([reader | owner_files()], @owners, read)
+    assert [%{kind: :sql_table}] = SqlTables.findings([reader | owner_files()], @owners, write)
+    assert [%{kind: :sql_table}] = SqlTables.findings([plain | owner_files()], @owners, read)
+  end
+
+  test "any feature may read the fleet directory's views" do
+    owners = %{
+      "fleet_spacecraft_directory" =>
+        {"Cadence.Management.FleetDirectory.SpacecraftView", "management"}
+    }
+
+    thing = file("Cadence.Control.Thing", :control)
+    files = [thing, file("Cadence.Management.FleetDirectory.SpacecraftView", :management)]
+    only = fn code -> fn path -> if path == thing.path, do: code end end
+
+    read =
+      only.(
+        ~S|def q, do: from(r in "fleet_spacecraft_directory", prefix: "management", select: r.scid)|
+      )
+
+    write =
+      only.(
+        ~S|def q, do: Repo.query!("UPDATE management.fleet_spacecraft_directory SET scid = 1")|
+      )
+
+    assert [] == SqlTables.findings(files, owners, read)
+    assert [%{kind: :sql_table}] = SqlTables.findings(files, owners, write)
+  end
+
   test "Reads writing another layer's table fails, in SQL and in insert_all" do
     assert [%{kind: :sql_table}] =
              run("Cadence.Reads.Screens", :reads, ~S|

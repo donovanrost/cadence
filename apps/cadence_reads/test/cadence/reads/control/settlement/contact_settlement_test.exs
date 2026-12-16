@@ -43,7 +43,10 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     projector = Application.get_env(:cadence_mission_runtime, :ingress_persistence_projector)
     settlement = Application.get_env(:cadence_control, :contact_settlement)
 
-    Application.put_env(:cadence_mission_runtime, :ingress_persistence_projector, retry_max_ms: 200)
+    Application.put_env(:cadence_mission_runtime, :ingress_persistence_projector,
+      retry_max_ms: 200
+    )
+
     OutageTelemetryWriter.outage(false)
 
     on_exit(fn ->

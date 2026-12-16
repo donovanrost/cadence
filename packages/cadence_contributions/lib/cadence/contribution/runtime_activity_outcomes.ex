@@ -4,9 +4,11 @@ defmodule Cadence.Contribution.RuntimeActivityOutcomes do
 
   Mission runtime owns the activity rows; Commanding owns what became of the commands they carry.
   Commanding implements this behaviour and the deployment registers the module in
-  `config :cadence_reads, :runtime_activity_outcomes` (the Reads layer's `config/layer.exs`), so the
-  runtime activity kind names no Commanding module. A deployment without Commanding leaves it
+  `config :cadence_mission_runtime, :runtime_activity_outcomes` (the root's composition block), so
+  the runtime activity kind names no Commanding module. A deployment without Commanding leaves it
   unset and the outcome columns stay empty.
+
+  Inversion (DEC-SP-4): config :cadence_mission_runtime, :runtime_activity_outcomes
   """
 
   @doc """
