@@ -50,7 +50,7 @@ defmodule Cadence.Data.SemanticRuntime.Terms do
 
     Enum.filter(
       modules,
-      &String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.Data.Semantics.")
+      &String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.Data.SemanticRuntime.")
     )
   end
 

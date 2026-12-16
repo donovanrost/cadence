@@ -69,6 +69,7 @@
   "Data.Replay" => {:mission_runtime, :runtime},
   "Data.Retention" => {:mission_runtime, :runtime},
   "Data.Runtime" => {:mission_runtime, :runtime},
+  "Data.SemanticRuntime" => {:mission_runtime, :runtime},
   "Data.Semantics" => {:telemetry, :runtime},
   "Data.SourceHealth" => {:data_connections, :runtime},
   "Data.SourceState" => {:data_connections, :runtime},
