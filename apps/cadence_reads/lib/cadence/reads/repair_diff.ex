@@ -19,8 +19,8 @@ defmodule Cadence.Reads.RepairDiff do
   `provider_reservation_id` ("covered by a single booking") instead of as kept.
   """
 
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   @spec diff(
           [ContactOpportunitySnapshot.t()],

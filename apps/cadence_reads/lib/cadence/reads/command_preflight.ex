@@ -14,7 +14,7 @@ defmodule Cadence.Reads.CommandPreflight do
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding
   alias Cadence.Fleet.ModelPromotion
-  alias Cadence.Management.Comms
+  alias Cadence.GroundNetwork.Comms
   alias Cadence.Models.CompositionActors
   alias Cadence.Reads.{CommandGroups, Passes}
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}

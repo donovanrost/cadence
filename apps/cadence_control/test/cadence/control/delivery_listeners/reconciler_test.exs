@@ -15,7 +15,7 @@ defmodule Cadence.Control.DeliveryListeners.ReconcilerTest do
   }
 
   alias Cadence.DataFixtures.ListenerAuthorizations, as: Fixtures
-  alias Cadence.Management.ProviderDeliveryCredentials.Contracts.Facts
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.Facts
   alias Cadence.Platform.ScopedReadUpdates
 
   defmodule FakeData do

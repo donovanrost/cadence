@@ -8,16 +8,16 @@ defmodule Cadence.Control.Bookings.ProviderChangeApprovalsTest do
   alias Cadence.Control.Bookings.{ProviderChangeApprovals, ProviderReservationChanges}
   alias Cadence.Control.Schedule.ScheduledContactRevisions
 
-  alias Cadence.Management.ProviderAccountGrants.Contracts.ProviderAccountGrant
-  alias Cadence.Management.ProviderAccounts.Contracts.{ProviderAccount, ProviderAccountVersion}
-  alias Cadence.Management.ProviderAudit
+  alias Cadence.GroundNetwork.ProviderAccountGrants.Contracts.ProviderAccountGrant
+  alias Cadence.GroundNetwork.ProviderAccounts.Contracts.{ProviderAccount, ProviderAccountVersion}
+  alias Cadence.GroundNetwork.ProviderAudit
 
-  alias Cadence.Management.ProviderAccountGrants.GrantRow,
+  alias Cadence.GroundNetwork.ProviderAccountGrants.GrantRow,
     as: ProviderAccountGrantRow
 
-  alias Cadence.Management.ProviderAccounts.AccountRow, as: ProviderAccountRow
+  alias Cadence.GroundNetwork.ProviderAccounts.AccountRow, as: ProviderAccountRow
 
-  alias Cadence.Management.ProviderAccounts.AccountVersionRow,
+  alias Cadence.GroundNetwork.ProviderAccounts.AccountVersionRow,
     as: ProviderAccountVersionRow
 
   alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow

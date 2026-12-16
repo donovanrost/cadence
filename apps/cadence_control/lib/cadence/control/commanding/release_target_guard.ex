@@ -18,8 +18,8 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.Directory
-  alias Cadence.Management.Comms
-  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
 
   @type reason ::
           {:release_target_spacecraft_unknown, binary()}

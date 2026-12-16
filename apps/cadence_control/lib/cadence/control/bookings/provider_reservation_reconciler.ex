@@ -19,12 +19,13 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
     ReservationContactRepair
   }
 
+  alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Clients.Registry
 
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Control.Providers.{CredentialResolver, ProviderContact}
-  alias Cadence.Management.Providers
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.ProviderSetup
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Organizations
@@ -140,7 +141,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
           | {:error, term()}
   def reconcile_reservation(reservation, opts \\ []) do
     with :ok <-
-           Providers.check_not_archived(
+           ProviderSetup.check_not_archived(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id
@@ -175,7 +176,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
 
   defp read_and_apply(reservation, opts) do
     with {:ok, provider} <-
-           Providers.fetch_provider_version(
+           ProviderSetup.fetch_provider_version(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id,
@@ -266,7 +267,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
 
   defp provider_context(%MissionProvider{} = provider, opts) do
     with {:ok, context} <-
-           Cadence.Control.Providers.context_from_provider(provider, require_active_grant?: false) do
+           Providers.context_from_provider(provider, require_active_grant?: false) do
       {:ok, context,
        Keyword.put_new(opts, :credential_resolver, CredentialResolver.resolver(opts))}
     end

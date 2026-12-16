@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
   import Cadence.DataCase, only: [persist_mission_scope: 2]
   import ExUnit.Assertions
 
-  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.GroundNetwork.Comms.TransportStore
 
   alias Cadence.Capability.Dispatch.{
     BindingRule,
@@ -19,8 +19,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Contacts.Contracts.Path
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.Path
   alias Cadence.Models.Catalog.Contracts.Revision
 
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow

@@ -1,20 +1,20 @@
-defmodule Cadence.Management.Comms.UplinkGatewayTest do
+defmodule Cadence.GroundNetwork.Comms.UplinkGatewayTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.Comms.RoutingRuleStore
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.GroundNetwork.Comms.RoutingRuleStore
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.GroundStationStore
 
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Comms.Transports
+  alias Cadence.GroundNetwork.Comms.Transports
 
   alias Cadence.Control.Bookings.UplinkLegs
   alias Cadence.Fleet.Spacecraft
+  alias Cadence.GroundNetwork.LinkProfiles.PathTemplateStore
+  alias Cadence.GroundNetwork.ProviderSetup
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
-  alias Cadence.Management.Contacts.PathTemplateStore
-  alias Cadence.Management.Providers
-  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Reads.PlanMeasures
 
   setup do
@@ -22,7 +22,7 @@ defmodule Cadence.Management.Comms.UplinkGatewayTest do
     org = "org-uplink-#{suffix}"
     mission = "mission-uplink-#{suffix}"
     Cadence.DataCase.persist_mission_scope(org, mission)
-    {:ok, provider} = Providers.persist_provider(org, provider(mission, suffix))
+    {:ok, provider} = ProviderSetup.persist_provider(org, provider(mission, suffix))
 
     {:ok, craft} =
       SpacecraftStore.persist_spacecraft(

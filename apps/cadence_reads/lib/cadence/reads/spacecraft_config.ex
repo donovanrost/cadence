@@ -20,9 +20,9 @@ defmodule Cadence.Reads.SpacecraftConfig do
   alias Cadence.Fleet.ConfigLabels
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema
-  alias Cadence.Management.Comms
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Models.Catalog
   alias Cadence.Models.CatalogCompositions
   alias Cadence.Reads.{ProfileRouting, SpacecraftDetail}

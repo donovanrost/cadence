@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ProviderEphemerisAPITest do
 
   import Cadence.EphemerisUploadFixtures
   alias Cadence.Control.Providers.Contracts.ProviderError
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Reads.ProviderEphemerisAttention
   alias CadenceWeb.Console.MissionChannel
   alias CadenceWeb.TestFixtures
@@ -112,7 +112,7 @@ defmodule CadenceWeb.Console.ProviderEphemerisAPITest do
     assert [_item] = ProviderEphemerisAttention.items(c.org, c.mission)
 
     {:ok, _archived} =
-      Providers.archive_provider(
+      ProviderSetup.archive_provider(
         c.org,
         c.mission,
         c.provider.provider_id

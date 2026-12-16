@@ -113,7 +113,7 @@ config :cadence_reads, :organization_audit_sources, [
   Cadence.Reads.OrganizationAudit.DashboardEvents,
   Cadence.Reads.OrganizationAudit.DashboardConfigEvents,
   Cadence.Reads.OrganizationAudit.AccessEvents,
-  Cadence.Reads.OrganizationAudit.ProviderAccountEvents,
+  Cadence.GroundNetwork.AuditSources.ProviderAccountEvents,
   Cadence.Reads.OrganizationAudit.AccountEvents,
   Cadence.Reads.OrganizationAudit.PlatformEvents
 ]

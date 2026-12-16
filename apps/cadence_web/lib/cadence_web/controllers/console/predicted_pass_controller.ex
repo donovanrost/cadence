@@ -17,7 +17,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
 
   alias Cadence.Control.PassPrediction
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.GroundStations
   alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{PredictedPassJSON, Problem}
 

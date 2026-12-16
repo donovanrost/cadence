@@ -5,8 +5,8 @@ defmodule Cadence.Control.MissionProviders.Archive do
   alias Cadence.Platform.Policy
 
   alias Cadence.Control.Ephemeris
-  alias Cadence.Management.{ProviderAudit, Providers}
-  alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
+  alias Cadence.GroundNetwork.{ProviderAudit, ProviderSetup}
+  alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
 
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
@@ -30,14 +30,14 @@ defmodule Cadence.Control.MissionProviders.Archive do
   defp listener, do: Application.fetch_env!(:cadence_control, :archive_listener)
 
   defp archive_locked(org, mission, provider_id, leave_live?, audit) do
-    :ok = Providers.lock_archive(org, mission, provider_id, :exclusive)
+    :ok = ProviderSetup.lock_archive(org, mission, provider_id, :exclusive)
     audit = Map.put(audit, :at, DateTime.utc_now())
 
-    with {:ok, provider} <- Providers.fetch_provider(org, mission, provider_id),
+    with {:ok, provider} <- ProviderSetup.fetch_provider(org, mission, provider_id),
          {:ok, {ids, contacts}} <-
            listener().prepare(provider, leave_live?, audit),
          {:ok, archived} <-
-           Providers.archive_provider(org, mission, provider_id, audit.reason),
+           ProviderSetup.archive_provider(org, mission, provider_id, audit.reason),
          :ok <- audit_abandonment(archived, ids, audit) do
       Ephemeris.delete_for_provider(org, mission, provider_id)
       {:ok, {archived, ids, contacts}}

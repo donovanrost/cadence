@@ -2,7 +2,7 @@ defmodule Cadence.Control.Providers.DeliveryPolicyEvaluatorTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Control.Providers.DeliveryPolicyEvaluator
-  alias Cadence.Management.Providers.Contracts.DeliveryPolicy
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.DeliveryPolicy
 
   test "classifies operational-only updates as observation" do
     result = evaluate(%{}, snapshot(), Map.put(snapshot(), "pass_phase", "pass"))

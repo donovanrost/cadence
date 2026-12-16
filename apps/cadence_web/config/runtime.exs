@@ -9,7 +9,7 @@ if config_env() == :dev do
       secret_backend: backend,
       development_directory: directory
 
-    config :cadence_management, :provider_delivery_issuer,
+    config :cadence_ground_network, :provider_delivery_issuer,
       issuer_reference: "dev-delivery-issuer",
       secret_backend: backend,
       development_directory: directory

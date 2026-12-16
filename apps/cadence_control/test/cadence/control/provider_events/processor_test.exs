@@ -2,11 +2,11 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Comms.Transports
+  alias Cadence.GroundNetwork.Comms.Transports
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -15,17 +15,17 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
   alias Cadence.Control.ProviderEvents
   alias Cadence.Control.ProviderEvents.{Poller, Processor}
 
-  alias Cadence.Management.{
+  alias Cadence.GroundNetwork.{
     ProviderAccountGrants,
     ProviderAccounts,
     ProviderCredentials,
-    Providers
+    ProviderSetup
   }
 
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   alias Cadence.Control.ProviderEvents.InboxRow
-  alias Cadence.Management.ProviderAudit.EntryRow, as: ProviderAuditEntryRow
+  alias Cadence.GroundNetwork.ProviderAudit.EntryRow, as: ProviderAuditEntryRow
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do
@@ -103,7 +103,7 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
     now = ~U[2026-07-15 12:00:00.000000Z]
 
     assert {:ok, _} =
-             Providers.archive_provider(
+             ProviderSetup.archive_provider(
                c.organization_id,
                c.mission_id,
                c.provider.provider_id
@@ -553,7 +553,7 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
       })
 
     assert {:ok, provider} =
-             Providers.persist_provider(organization_id, provider)
+             ProviderSetup.persist_provider(organization_id, provider)
 
     assert {:ok, transport} =
              Transports.persist_transport(

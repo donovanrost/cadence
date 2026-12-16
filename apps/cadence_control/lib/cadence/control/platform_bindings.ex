@@ -14,8 +14,8 @@ defmodule Cadence.Control.PlatformBindings do
   alias Cadence.DataConnections.DataSources
   alias Cadence.Fleet.Directory
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.PlatformAudit

@@ -11,11 +11,11 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
   require Logger
 
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Comms
+  alias Cadence.GroundNetwork.Comms
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
 
   alias Cadence.Control.Bookings.{
     BookingOutcomes,
@@ -31,7 +31,7 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Platform.BulkLookup
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Missions
@@ -338,8 +338,8 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
     mission = reservation.mission_id
     provider = reservation.provider_id
 
-    :ok = Providers.lock_archive(org, mission, provider, :shared)
-    Providers.check_not_archived(org, mission, provider)
+    :ok = ProviderSetup.lock_archive(org, mission, provider, :shared)
+    ProviderSetup.check_not_archived(org, mission, provider)
   end
 
   defp insert_attempt_with_current_pin(organization_id, reservation) do
@@ -539,7 +539,7 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
         (p.ends_at < ^now or p.lifecycle_state in ["canceled", "rejected"]) and
         p.provider_reservation_id not in subquery(closed_ids)
     )
-    |> Providers.exclude_archived(organization_id)
+    |> ProviderSetup.exclude_archived(organization_id)
     |> order_by([p], asc: p.ends_at)
     |> limit(^limit)
     |> Repo.all()
@@ -562,7 +562,7 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
               fragment("?->'value'->>'source'", row.last_error_document) in ^@cadence_side_sources and
               row.ends_at > ^due_before))
     )
-    |> Providers.exclude_archived(organization_id)
+    |> ProviderSetup.exclude_archived(organization_id)
     |> due_by_schedule(now, due_before)
     |> maybe_filter_mission(Keyword.get(opts, :mission_id))
     |> order_by([row], asc_nulls_first: row.next_due_at, asc: row.inserted_at)

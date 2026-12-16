@@ -40,7 +40,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Control.Commanding.Groups.GroupStore
 
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding, TransportBinding}
 
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft

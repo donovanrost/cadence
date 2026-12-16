@@ -9,8 +9,8 @@ defmodule Cadence.Control.DeliveryListeners.EligibilityTest do
     ListenerLeaf
   }
 
-  alias Cadence.Management.Comms.Contracts.ListenerTransport
-  alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration
+  alias Cadence.GroundNetwork.Comms.Contracts.ListenerTransport
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.CredentialGeneration
 
   @now ~U[2026-12-13 12:00:00.000000Z]
   @ref "cred_1"

@@ -5,8 +5,8 @@ defmodule Cadence.Reads.SourceTelemetry.Names do
   """
 
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Management.Comms
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.GroundStations
 
   @type t :: %{optional(binary()) => %{optional(binary()) => binary() | nil}}
 

@@ -3,8 +3,8 @@ defmodule Cadence.Control.MissionProviders.Registration do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}
-  alias Cadence.Management.Providers.Contracts.{DeliveryPolicy, MissionProvider}
+  alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderSetup}
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.{DeliveryPolicy, MissionProvider}
 
   @number_fields ~w(maximum_earlier_start_shift_seconds maximum_later_start_shift_seconds maximum_earlier_end_shift_seconds maximum_later_end_shift_seconds minimum_retained_duration_seconds)
   @fields ~w(display_name provider_account_grant_id provider_account_grant_version provider_account_id provider_account_version policy_mode deadline_behavior permitted_resource_refs approved_station_substitutions) ++
@@ -12,7 +12,7 @@ defmodule Cadence.Control.MissionProviders.Registration do
 
   def create(scope, mission_id, params) do
     with {:ok, provider} <- prepare(scope, mission_id, params),
-         do: Providers.persist_provider(scope, provider)
+         do: ProviderSetup.persist_provider(scope, provider)
   end
 
   defp authorize(%Scope{mission_id: scoped} = scope, mission_id)

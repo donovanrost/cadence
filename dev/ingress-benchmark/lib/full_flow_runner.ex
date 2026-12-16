@@ -10,8 +10,8 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Ingress.Profiler

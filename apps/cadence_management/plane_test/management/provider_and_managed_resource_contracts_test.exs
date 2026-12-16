@@ -1,10 +1,12 @@
+# planes:home management
+# It names a Ground network and a Data connections contract; no area app below Management holds both.
 defmodule Cadence.Management.ProviderAndManagedResourceContractsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.DataConnections.ManagedResources.Contracts.ManagedResourceRequest
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Management.Providers.Contracts.ProviderConfiguration
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.ProviderConfiguration
 
   test "provider configuration hash ignores operational observations" do
     provider =

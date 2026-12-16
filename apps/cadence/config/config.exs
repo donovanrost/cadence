@@ -11,6 +11,7 @@ import_config "../../cadence_data/config/layer.exs"
 import_config "../../cadence_models/config/layer.exs"
 import_config "../../cadence_fleet/config/layer.exs"
 import_config "../../cadence_data_connections/config/layer.exs"
+import_config "../../cadence_ground_network/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -72,7 +73,7 @@ config :cadence_fleet,
 config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 # The delivery listener's generations check: one statement over four management features' tables,
 # owned by Reads (ProviderDeliveryCredentials.Contracts.Generations).
-config :cadence_management,
+config :cadence_ground_network,
        :provider_delivery_generations,
        Cadence.Reads.ProviderDeliveryGenerations
 
@@ -100,7 +101,7 @@ config :cadence_platform,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,
     Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
-    Cadence.Management.ProviderAudit.Contracts.OperationalEvents,
+    Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ]
@@ -174,7 +175,7 @@ config :cadence_reads,
 # own default.
 config :cadence_fleet,
   activation_participants: [
-    Cadence.Management.Comms.ActivationParticipant,
+    Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant,
     Cadence.Control.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,

@@ -1,23 +1,23 @@
-defmodule Cadence.Management.ProviderAccountGrantsTest do
+defmodule Cadence.GroundNetwork.ProviderAccountGrantsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.GroundNetwork.Comms.TransportStore
 
   alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.Providers, as: ControlProviders
-  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.{
+  alias Cadence.GroundNetwork.{
     ProviderAccountGrants,
     ProviderAccounts,
     ProviderCredentials,
-    Providers
+    ProviderSetup
   }
 
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   @organization_id "org-provider-grants"
   @mission_id "mission-provider-grants"
@@ -108,12 +108,12 @@ defmodule Cadence.Management.ProviderAccountGrantsTest do
         permitted_resource_refs: ["station-alpha"]
       })
 
-    assert {:ok, persisted} = Providers.persist_provider(@organization_id, provider)
+    assert {:ok, persisted} = ProviderSetup.persist_provider(@organization_id, provider)
     assert persisted.provider_account_id == @account_id
     assert persisted.provider_account_grant_id == grant.provider_account_grant_id
 
     assert {:ok, context} =
-             Cadence.Control.Providers.context_from_provider(persisted)
+             ControlProviders.context_from_provider(persisted)
 
     assert context.base_url == account_version.base_url
     assert context.credential_ref == @credential_ref
@@ -121,7 +121,7 @@ defmodule Cadence.Management.ProviderAccountGrantsTest do
     mismatched = %{provider | base_url: "https://wrong.example.test"}
 
     assert {:error, :mission_provider_account_configuration_mismatch} =
-             Providers.persist_provider(@organization_id, mismatched)
+             ProviderSetup.persist_provider(@organization_id, mismatched)
   end
 
   test "one organization account can be granted independently to two missions", %{
@@ -220,13 +220,13 @@ defmodule Cadence.Management.ProviderAccountGrantsTest do
     # A revoked grant is the main reason to archive its Provider (L12 defect 1); a new active
     # version still can't bind to it.
     assert {:error, :provider_account_grant_revoked} =
-             Providers.persist_provider(@organization_id, %{
+             ProviderSetup.persist_provider(@organization_id, %{
                provider
                | version: provider.version + 1
              })
 
     assert {:ok, %{lifecycle_state: :archived}} =
-             Providers.archive_provider(
+             ProviderSetup.archive_provider(
                @organization_id,
                @mission_id,
                provider.provider_id
@@ -269,7 +269,7 @@ defmodule Cadence.Management.ProviderAccountGrantsTest do
         environment_ref: account_version.environment_ref
       })
 
-    {:ok, provider} = Providers.persist_provider(@organization_id, provider)
+    {:ok, provider} = ProviderSetup.persist_provider(@organization_id, provider)
 
     {:ok, transport} =
       TransportStore.persist_transport(

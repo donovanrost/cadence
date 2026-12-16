@@ -15,7 +15,7 @@ defmodule Cadence.Reads.EventSentences do
   """
 
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 
   alias Cadence.Fleet.ConfigRevisionEvents

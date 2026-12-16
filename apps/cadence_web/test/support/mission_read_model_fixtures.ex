@@ -15,7 +15,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions

@@ -5,10 +5,10 @@ defmodule Cadence.Control.Schedule.ContactRuntimeConfig do
 
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.Schedule.Validation
-  alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Management.Contacts.Contracts.LinkAssignment
-  alias Cadence.Management.Contacts.Contracts.Path
-  alias Cadence.Management.Contacts.Contracts.PathTemplate
+  alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.LinkAssignment
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.Path
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
 
   @spec prepare(ScheduledContact.t()) :: {:ok, ScheduledContact.t()} | {:error, term()}
   def prepare(%ScheduledContact{} = scheduled_contact) do

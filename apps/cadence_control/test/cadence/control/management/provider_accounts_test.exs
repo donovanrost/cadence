@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ProviderAccountsTest do
+defmodule Cadence.GroundNetwork.ProviderAccountsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
@@ -7,7 +7,7 @@ defmodule Cadence.Management.ProviderAccountsTest do
 
   alias Cadence.Control.ProviderGrants.Operations
 
-  alias Cadence.Management.{
+  alias Cadence.GroundNetwork.{
     ProviderAccountGrants,
     ProviderAccounts,
     ProviderAudit,

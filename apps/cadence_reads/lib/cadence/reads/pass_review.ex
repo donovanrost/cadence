@@ -11,10 +11,10 @@ defmodule Cadence.Reads.PassReview do
 
   alias Cadence.Control.ProviderCursors
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Management.PassReviewSettings
-  alias Cadence.Management.Providers
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Reads.Contacts.PassResultsQueries
@@ -308,7 +308,7 @@ defmodule Cadence.Reads.PassReview do
   defp providers(org, mission_id),
     do:
       org
-      |> Providers.list_providers(mission_id)
+      |> ProviderSetup.list_providers(mission_id)
       |> Map.new(
         &{&1.provider_id,
          %{id: &1.provider_id, name: &1.display_name, account_id: &1.provider_account_id}}

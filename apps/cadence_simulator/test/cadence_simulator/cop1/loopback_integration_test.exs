@@ -18,8 +18,8 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding, TransportBinding}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
   alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.RootComposition
   alias Cadence.SessionTestSupport

@@ -1385,7 +1385,7 @@ Responses carry `cache-control: no-store`.
 ## Comms reads (G1, T1, T2)
 
 Stations (G1) also carry `suggested_code` (U25): a stem of the name, de-duplicated against the
-mission's set codes (`Cadence.Management.GroundStations.StationCode.suggest/2`). It's present only when `code` is
+mission's set codes (`Cadence.GroundNetwork.GroundStations.StationCode.suggest/2`). It's present only when `code` is
 `null`, and the server never stores it; show it as a suggestion the operator confirms.
 
 ### `GET /missions/:mission_id/data-sources` (D1)
@@ -1937,7 +1937,7 @@ P-521 and RSA of at least 3072 bits, with SHA-256 or stronger signatures. The le
 five minutes before issuance to allow for clock skew and expires within 30 days of issuance.
 A routine rotation retains the previous fingerprint for up to 24 hours, bounded by its
 certificate expiry. To enable issuance, set the application configuration
-`:cadence_management, :provider_delivery_issuer` with `issuer_reference` and a `secret_backend` that
+`:cadence_ground_network, :provider_delivery_issuer` with `issuer_reference` and a `secret_backend` that
 resolves purpose `provider_delivery_issuer` to `certificate_pem` and `private_key_pem`.
 Provision a dedicated deployment client CA in that backend.
 

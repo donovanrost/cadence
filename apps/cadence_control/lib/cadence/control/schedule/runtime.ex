@@ -9,9 +9,9 @@ defmodule Cadence.Control.Schedule.Runtime do
 
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Fleet.Directory
-  alias Cadence.Management.Comms
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.MissionRuntime.Engine, as: DataRuntime
   alias Cadence.MissionRuntime.Engine.Contracts.RealizedContactRuntimeSpec
   alias Cadence.MissionRuntime.IngressJournal

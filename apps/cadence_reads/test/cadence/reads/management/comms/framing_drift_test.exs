@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Comms.FramingDriftTest do
+defmodule Cadence.GroundNetwork.Comms.FramingDriftTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
@@ -6,7 +6,7 @@ defmodule Cadence.Management.Comms.FramingDriftTest do
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
   alias Cadence.Fleet.Configuration
-  alias Cadence.Management.Comms.FramingDrift
+  alias Cadence.GroundNetwork.Comms.FramingDrift
   alias Cadence.Reads.Readiness
 
   setup do

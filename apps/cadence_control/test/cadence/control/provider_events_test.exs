@@ -3,7 +3,7 @@ defmodule Cadence.Control.ProviderEventsTest do
 
   alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderEvents
-  alias Cadence.Management.{ProviderAccounts, ProviderAudit, ProviderCredentials}
+  alias Cadence.GroundNetwork.{ProviderAccounts, ProviderAudit, ProviderCredentials}
 
   setup do
     suffix = System.unique_integer([:positive])

@@ -8,11 +8,11 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
 
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
-  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
 
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Management.Contacts.Contracts.LinkAssignment
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.LinkAssignment
 
   alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Reads.Dashboards.{DashboardAction, DataLinkInspector}
@@ -20,9 +20,9 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   alias Cadence.Control.Schedule
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Comms
-  alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
 
   @spec resolve(DataLink.t(), binary(), binary()) ::
           {:ok, DataLinkInspector.t()} | {:error, DataLinkInspector.t()}

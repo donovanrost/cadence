@@ -16,8 +16,8 @@ defmodule Cadence.Control.MissionProviders do
   alias Cadence.Control.MissionProviders.Registration
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.Control.Providers.Contracts.ProviderError
-  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts}
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.ScopedReadUpdates
@@ -142,19 +142,19 @@ defmodule Cadence.Control.MissionProviders do
     }
 
     with {:ok, provider} <-
-           Providers.fetch_provider(
+           ProviderSetup.fetch_provider(
              scope.organization_id,
              mission_id,
              provider_id
            ) do
-      Cadence.Control.Providers.record_provider_failure(provider, observation, timeout)
+      ControlProviders.record_provider_failure(provider, observation, timeout)
       current(scope, mission_id, provider_id, :failed)
     end
   end
 
   defp current(scope, mission_id, provider_id, outcome) do
     with {:ok, provider} <-
-           Providers.fetch_provider(
+           ProviderSetup.fetch_provider(
              scope.organization_id,
              mission_id,
              provider_id

@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
 
   alias Cadence.Control.Ephemeris.Contracts.Reasons
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Reads.Ephemeris.Findings
   alias CadenceWeb.Console.Problem
 
@@ -18,7 +18,7 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
     with {:ok, cause} <- cause(params["cause"]),
          {:ok, limit} <- limit(params["limit"]),
          {:ok, _provider} <-
-           Providers.fetch_provider(org(conn), mission(conn), provider_id),
+           ProviderSetup.fetch_provider(org(conn), mission(conn), provider_id),
          group = %{provider_id: provider_id, cause: cause, reason: blank(params["reason"])},
          {:ok, page} <-
            Findings.members(org(conn), mission(conn), group,

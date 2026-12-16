@@ -22,8 +22,8 @@ defmodule Cadence.Reads.ChangeSetOutcome do
   """
 
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Management.Comms
-  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
   alias Cadence.Reads.Readiness
 
   @readiness_kinds ~w(spacecraft spacecraft_profile spacecraft_override spacecraft_route

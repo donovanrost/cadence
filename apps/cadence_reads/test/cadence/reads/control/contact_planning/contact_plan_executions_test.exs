@@ -4,13 +4,13 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   import Ecto.Query
 
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.LinkProfiles
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Management.ApprovedPlans
-  alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.Contacts
-  alias Cadence.Management.Providers
 
   alias Cadence.ConfigurationFixtures
-  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.UserRow
@@ -32,8 +32,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Management.Contacts.Contracts.PathTemplate
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.TestSupport.FakeProviderClient
 
   @now ~U[2026-07-16 20:00:00.000000Z]
@@ -80,14 +80,14 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
              )
 
     assert {:ok, runtime_profile} =
-             Contacts.fetch_provider_profile(
+             LinkProfiles.fetch_provider_profile(
                organization_id,
                mission_id,
                transport.materialized_provider_profile_id
              )
 
     assert {:ok, path_template} =
-             Contacts.persist_path_template(
+             LinkProfiles.persist_path_template(
                organization_id,
                PathTemplate.new(%{
                  path_template_id: "simulator-downlink-#{suffix}",
@@ -1359,7 +1359,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
       })
 
     {:ok, provider} =
-      Providers.persist_provider(organization_id, provider)
+      ProviderSetup.persist_provider(organization_id, provider)
 
     provider
   end

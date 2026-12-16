@@ -10,12 +10,12 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.DeliveryCredentialFixtures
-  alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.Comms.TransportStore
-  alias Cadence.Management.Contacts
-  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
-  alias Cadence.Management.ProviderAudit
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.Comms.TransportStore
+  alias Cadence.GroundNetwork.LinkProfiles
+  alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.ProviderAudit
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity
@@ -474,19 +474,19 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     do: c.base <> "/#{provider.provider_id}/delivery-credentials/#{binding}"
 
   defp delivery_issuer! do
-    previous = Application.get_env(:cadence_management, :provider_delivery_issuer)
+    previous = Application.get_env(:cadence_ground_network, :provider_delivery_issuer)
 
     Application.put_env(
-      :cadence_management,
+      :cadence_ground_network,
       :provider_delivery_issuer,
       DeliveryCredentialFixtures.issuer_options()
     )
 
     on_exit(fn ->
       if previous do
-        Application.put_env(:cadence_management, :provider_delivery_issuer, previous)
+        Application.put_env(:cadence_ground_network, :provider_delivery_issuer, previous)
       else
-        Application.delete_env(:cadence_management, :provider_delivery_issuer)
+        Application.delete_env(:cadence_ground_network, :provider_delivery_issuer)
       end
     end)
   end
@@ -715,7 +715,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     {:ok, transport} = TransportStore.fetch_transport(org, mission, transport_id)
 
     {:ok, profile} =
-      Contacts.fetch_provider_profile(
+      LinkProfiles.fetch_provider_profile(
         org,
         mission,
         transport.materialized_provider_profile_id

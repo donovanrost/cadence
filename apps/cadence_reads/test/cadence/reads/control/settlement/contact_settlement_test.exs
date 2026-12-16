@@ -22,7 +22,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
   alias Cadence.Reads.ContactSettlementAttention
 
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding, TransportBinding}
 
   alias Cadence.Fleet.ProcessNamespace
 

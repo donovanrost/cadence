@@ -48,6 +48,7 @@ defmodule CadenceSimulator.MixProject do
       {:cadence_fleet, path: "../cadence_fleet", env: Mix.env(), only: :test},
       {:cadence_data_connections,
        path: "../cadence_data_connections", env: Mix.env(), only: :test},
+      {:cadence_ground_network, path: "../cadence_ground_network", env: Mix.env(), only: :test},
       {:cadence_data, path: "../cadence_data", env: Mix.env(), only: :test},
       {:cadence_management, path: "../cadence_management", env: Mix.env(), only: :test},
       {:cadence_reads, path: "../cadence_reads", env: Mix.env(), only: :test},

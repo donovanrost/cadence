@@ -3,7 +3,7 @@ defmodule Cadence.Reads.PassesTest do
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Passes
 

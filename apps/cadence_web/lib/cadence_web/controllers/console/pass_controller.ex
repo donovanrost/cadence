@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.PassController do
   alias Cadence.Control.Bookings
   alias Cadence.Control.ContactPlanning
   alias Cadence.Control.UplinkReadiness
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Policy
@@ -167,7 +167,7 @@ defmodule CadenceWeb.Console.PassController do
          {:ok, expected} <- expected_revision(params["expected_provider_revision"]),
          {:ok, reservation} <- reservation(conn, id),
          :ok <-
-           Providers.check_not_archived(
+           ProviderSetup.check_not_archived(
              org_id(conn),
              mission_id(conn),
              reservation.provider_id

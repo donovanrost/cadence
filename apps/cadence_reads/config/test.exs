@@ -75,7 +75,7 @@ config :cadence_attention,
   ],
   attention_directory: Cadence.Reads.FleetStatus.Members
 
-config :cadence_management,
+config :cadence_ground_network,
        :provider_delivery_generations,
        Cadence.Reads.ProviderDeliveryGenerations
 

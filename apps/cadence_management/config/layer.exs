@@ -3,10 +3,12 @@ import Config
 # The Management layer's own configuration. Platform's is imported by `config.exs` (or the root's):
 # a file is imported once per load (DEC-AM-2), so a layer file never imports the layer below.
 
-# The Fleet area's registrations whose implementation is still a Management-layer module (the
-# area reads them through ports it defines, `config :cadence_fleet`). Each moves to its own area's
-# `layer.exs`, or to the root's composition block, when that feature leaves this app; the root's
-# `root_config_environments_test` pins them for dev and prod (BUG-X0-1).
+# The Fleet area's registrations whose implementation is a module of an area above Fleet or still a
+# Management-layer module (the area reads them through ports it defines, `config :cadence_fleet`).
+# The Ground network's two are the area's own modules now, set here for the projects that run the
+# planes and in the root's composition block for the node; each Management-layer one moves to its
+# own area's `layer.exs`, or to the root's composition block, when that feature leaves this app. The
+# root's `root_config_environments_test` pins them for dev and prod (BUG-X0-1).
 config :cadence_fleet,
   # #499: a tightening of a mission's approval setting suspends grants approved by one person.
   approval_tightening: Cadence.Management.PlanningPolicies.GrantSuspension,
@@ -14,12 +16,14 @@ config :cadence_fleet,
   # list the mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
   # The root's config adds the other layers' participants.
   activation_participants: [
-    Cadence.Management.Comms.ActivationParticipant,
+    Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant
   ],
   # Spacecraft archive listeners (Cadence.Fleet.Spacecraft.Contracts.ArchiveListener): ground network
   # recomputes the predicted passes of archived spacecraft.
-  spacecraft_archive_listeners: [Cadence.Management.PassPredictionJobs.SpacecraftArchiveListener],
+  spacecraft_archive_listeners: [
+    Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener
+  ],
   # Application definitions (Cadence.Fleet.Applications.Contracts.DefinitionSource): the telemetry
   # decommutation application is Telemetry's.
   application_definitions: [Cadence.Management.TelemetryDecom],

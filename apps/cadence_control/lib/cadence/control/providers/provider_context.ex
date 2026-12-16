@@ -2,8 +2,8 @@ defmodule Cadence.Control.Providers.ProviderContext do
   @moduledoc "Provider-neutral control-plane context for one mission provider binding."
 
   alias Cadence.Control.Providers.ProviderCapabilities
-  alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccountVersion
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.ProviderAccounts.Contracts.ProviderAccountVersion
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   @type t :: %__MODULE__{
           provider_ref: binary(),

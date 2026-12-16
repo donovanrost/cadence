@@ -32,7 +32,7 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
 
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Fleet.ProcessNamespace
-  alias Cadence.Management.ProviderDeliveryCredentials.Contracts.Facts
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.Facts
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.MissionRuntime.ProviderAdapters
 

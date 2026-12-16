@@ -12,8 +12,8 @@ defmodule Cadence.Management.GroundNetworks.PredictedPassesScaleTest do
 
   alias Cadence.Control.{ElementSets, PassPrediction}
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.GroundStationStore
 
   @now ~U[2026-11-27 00:00:00.000000Z]
   @actor %{"actor_kind" => "user", "user_id" => "scale"}

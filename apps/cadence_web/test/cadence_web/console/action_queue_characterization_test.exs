@@ -19,9 +19,9 @@ defmodule CadenceWeb.Console.ActionQueueCharacterizationTest do
   alias Cadence.Data.Alarms.{EpisodeRow, Episodes}
   alias Cadence.Fleet.ChangeSets.{ChangeRow, ChangeSetRow}
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.GroundStationStore
   alias Cadence.Platform.Repo
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures

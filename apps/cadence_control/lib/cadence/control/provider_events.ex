@@ -15,8 +15,8 @@ defmodule Cadence.Control.ProviderEvents do
   alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderCursors.Contracts.Cursor
   alias Cadence.Control.ProviderEvents.{Event, EvidenceStore, InboxEntry}
-  alias Cadence.Management.ProviderAudit
-  alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
+  alias Cadence.GroundNetwork.ProviderAudit
+  alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
 
   alias Cadence.Control.ProviderEvents.InboxRow, as: ProviderEventInboxRow
   alias Cadence.Platform.JsonDocument

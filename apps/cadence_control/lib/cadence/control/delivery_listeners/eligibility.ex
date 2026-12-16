@@ -15,8 +15,8 @@ defmodule Cadence.Control.DeliveryListeners.Eligibility do
     ListenerLeaf
   }
 
-  alias Cadence.Management.Comms.Contracts.ListenerTransport
-  alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration
+  alias Cadence.GroundNetwork.Comms.Contracts.ListenerTransport
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.CredentialGeneration
 
   # Control renews every 30 s; the lease is twice that (a lost renewal never drops a peer, two do).
   @lease_ms 60_000

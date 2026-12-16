@@ -21,7 +21,7 @@ defmodule Cadence.Control.Execution.ContactStartTest do
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Reads.Contacts.ListenerOverlap
   alias Cadence.Reads.ContactStartAttention

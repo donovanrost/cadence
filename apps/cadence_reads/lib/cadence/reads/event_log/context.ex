@@ -5,8 +5,8 @@ defmodule Cadence.Reads.EventLog.Context do
   """
 
   alias Cadence.Fleet.Directory
+  alias Cadence.GroundNetwork.GroundStations
   alias Cadence.Management.Dashboards
-  alias Cadence.Management.GroundStations
   alias Cadence.Platform.Accounts
   alias Cadence.Reads.EventSentences
 

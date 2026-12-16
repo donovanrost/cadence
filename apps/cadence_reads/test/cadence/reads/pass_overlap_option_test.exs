@@ -12,9 +12,9 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.Management.Contacts
+  alias Cadence.GroundNetwork.LinkProfiles
 
-  alias Cadence.Management.Contacts.Contracts.{
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{
     Path,
     PathTemplate,
     ProviderBinding,
@@ -46,7 +46,7 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
     suffix = Integer.to_string(System.unique_integer([:positive]))
 
     {:ok, profile} =
-      Contacts.persist_provider_profile(
+      LinkProfiles.persist_provider_profile(
         c.org,
         ProviderProfile.new(%{
           provider_profile_id: "listen-" <> suffix,
@@ -63,7 +63,7 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
       )
 
     {:ok, template} =
-      Contacts.persist_path_template(
+      LinkProfiles.persist_path_template(
         c.org,
         PathTemplate.new(%{
           path_template_id: "tpl-" <> suffix,

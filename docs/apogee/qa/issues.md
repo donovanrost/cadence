@@ -214,7 +214,7 @@ Status: `open` → `fixed` (owner says so) → `verified` (qa re-tested).
 
 ### 20. Outage windows crash station availability
 
-- `Cadence.Management.GroundStations.StationAvailability.view/1` (`station_availability.ex:328`, via `derive/3` :174 and
+- `Cadence.GroundNetwork.GroundStations.StationAvailability.view/1` (`station_availability.ex:328`, via `derive/3` :174 and
   `published/3` :319) calls `:erlang.binary_to_existing_atom("outage")`; `:outage` isn't loaded
   in the dev VM (`:maintenance` / `:degraded` are).
 - Repro (fresh boot): `POST /station-availability/earendil-svalbard/windows` `{kind: outage, …}`

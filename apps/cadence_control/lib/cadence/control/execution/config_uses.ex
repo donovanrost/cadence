@@ -17,9 +17,9 @@ defmodule Cadence.Control.Execution.ConfigUses do
   alias Cadence.Fleet.ActivationParticipants
   alias Cadence.Fleet.Directory
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Management.Comms
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
 
   @spec transport_uses(binary(), binary(), [binary()]) :: %{binary() => map()}
   def transport_uses(org, mission, transport_ids) do

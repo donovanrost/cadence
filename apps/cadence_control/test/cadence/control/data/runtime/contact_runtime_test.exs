@@ -14,7 +14,7 @@ defmodule Cadence.MissionRuntime.Engine.ContactRuntimeTest do
     DownlinkObservation
   }
 
-  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
 
   alias Cadence.Platform.OperationalEvents
 

@@ -8,8 +8,8 @@ defmodule Cadence.Control.Bookings.SingleBookings.Occupancy do
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Fleet.Directory
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 

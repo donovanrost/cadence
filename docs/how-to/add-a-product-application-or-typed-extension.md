@@ -72,7 +72,7 @@ Current owning registries include:
 | Extension | Owning registry |
 | --- | --- |
 | Runtime capability | `Cadence.Capability.DefinitionRegistry` |
-| Transport kind | `Cadence.Management.Comms.TransportKind` |
+| Transport kind | `Cadence.GroundNetwork.Comms.TransportKind` |
 | Provider connector | `Cadence.Control.Providers.Clients.Registry` |
 | Catalog importer | `Cadence.Catalog.Registry` |
 | Dashboard widget | `Cadence.Management.Dashboards.Contracts.WidgetRegistry` |

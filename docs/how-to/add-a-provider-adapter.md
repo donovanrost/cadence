@@ -19,7 +19,7 @@ A provider integration can touch three independent layers:
 | Layer | Responsibility | Main behavior |
 | --- | --- | --- |
 | Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.Control.Providers.Client` |
-| Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.Management.Comms.TransportKind` |
+| Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.GroundNetwork.Comms.TransportKind` |
 | Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.MissionRuntime.ProviderAdapters.Adapter` |
 
 Do not collapse these layers. A REST reservation API does not imply that
@@ -175,7 +175,7 @@ opportunity search.
 ## 7. Add a Transport Kind when the wire contract is new
 
 Transport Kind modules implement
-[`Cadence.Management.Comms.TransportKind`](../../apps/cadence_management/lib/cadence/management/comms/transport_kind.ex)
+[`Cadence.GroundNetwork.Comms.TransportKind`](../../apps/cadence_management/lib/cadence/management/comms/transport_kind.ex)
 and live under `apps/cadence_management/lib/cadence/management/comms/transport_kinds/`.
 
 They own:
@@ -187,14 +187,14 @@ They own:
   engine.
 
 Provider-managed derivation also needs an explicit, validated conversion from a
-synchronized Delivery Profile and dispatch from `Cadence.Management.Comms.TransportStore`.
-The TCP reference is `Cadence.Management.Comms.TransportKinds.TCPSocket.from_delivery_profile/1`.
+synchronized Delivery Profile and dispatch from `Cadence.GroundNetwork.Comms.TransportStore`.
+The TCP reference is `Cadence.GroundNetwork.Comms.TransportKinds.TCPSocket.from_delivery_profile/1`.
 
-Update the explicit registry and type allow lists in `Cadence.Management.Comms.Contracts.Transport`
-and `Cadence.Management.Comms.TransportKind`. Provider-managed fields must render read-only;
+Update the explicit registry and type allow lists in `Cadence.GroundNetwork.Comms.Contracts.Transport`
+and `Cadence.GroundNetwork.Comms.TransportKind`. Provider-managed fields must render read-only;
 direct-origin fields may render as inputs when operators genuinely own them.
 
-The internal `Cadence.Management.Contacts.Contracts.ProviderProfile` is execution evidence only. Do
+The internal `Cadence.GroundNetwork.LinkProfiles.Contracts.ProviderProfile` is execution evidence only. Do
 not add it to the Provider product form or use it as scheduling control-plane
 identity.
 

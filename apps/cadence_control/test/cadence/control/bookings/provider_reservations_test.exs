@@ -1,16 +1,16 @@
 defmodule Cadence.Control.Bookings.ProviderReservationsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.Contacts
-  alias Cadence.Management.Providers
+  alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.LinkProfiles
+  alias Cadence.GroundNetwork.ProviderSetup
 
   alias Cadence.Control.Bookings
   alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Contacts.Contracts.PathTemplate
-  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.GroundNetwork.Comms.Contracts.Transport
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
+  alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity
 
@@ -38,14 +38,14 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
       )
 
     {:ok, runtime_profile} =
-      Contacts.fetch_provider_profile(
+      LinkProfiles.fetch_provider_profile(
         organization_id,
         mission_id,
         transport.materialized_provider_profile_id
       )
 
     {:ok, path_template} =
-      Contacts.persist_path_template(
+      LinkProfiles.persist_path_template(
         organization_id,
         PathTemplate.new(%{
           path_template_id: "path-#{suffix}",
@@ -678,7 +678,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
       })
 
     {:ok, provider} =
-      Providers.persist_provider(organization_id, provider)
+      ProviderSetup.persist_provider(organization_id, provider)
 
     provider
   end

@@ -8,12 +8,12 @@ defmodule Cadence.Control.Providers.Scheduling do
   a later reservation must snapshot before mutating provider state.
   """
 
-  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
 
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Providers.Scheduling.RoutePins
-  alias Cadence.Management.Comms
-  alias Cadence.Management.Contacts.Contracts.LinkAssignment
+  alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.LinkAssignment
 
   alias Cadence.Control.Providers, as: ProviderControl
 

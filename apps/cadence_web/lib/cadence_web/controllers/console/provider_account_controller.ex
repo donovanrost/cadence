@@ -6,9 +6,9 @@ defmodule CadenceWeb.Console.ProviderAccountController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.ProviderAccounts
+  alias Cadence.GroundNetwork.ProviderAccounts
 
-  alias Cadence.Management.{
+  alias Cadence.GroundNetwork.{
     ProviderAccountDirectory,
     ProviderAccountHistory,
     ProviderAccountWrites

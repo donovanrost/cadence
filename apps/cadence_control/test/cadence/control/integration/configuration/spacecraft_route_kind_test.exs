@@ -14,8 +14,8 @@ defmodule Cadence.Integration.Configuration.SpacecraftRouteKindTest do
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Fleet.ConfigKindSchema
   alias Cadence.Fleet.Configuration
-  alias Cadence.Management.Comms.ConfigKinds.SpacecraftRoute
-  alias Cadence.Management.Comms.{RouteMaterializer, RoutingRuleStore}
+  alias Cadence.GroundNetwork.Comms.ConfigKinds.SpacecraftRoute
+  alias Cadence.GroundNetwork.Comms.{RouteMaterializer, RoutingRuleStore}
 
   setup do
     on_exit(with_approval_required(false))

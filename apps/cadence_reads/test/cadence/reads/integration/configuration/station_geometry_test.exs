@@ -14,8 +14,8 @@ defmodule Cadence.Integration.Configuration.StationGeometryTest do
 
   alias Cadence.Fleet.ConfigKindSchema
   alias Cadence.Fleet.Configuration
-  alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.{GroundStationStore, StationLocations}
+  alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
+  alias Cadence.GroundNetwork.GroundStations.{GroundStationStore, StationLocations}
   alias Cadence.Platform.Jobs.BackgroundJobRow
   alias Cadence.Reads.CommsDirectory
 

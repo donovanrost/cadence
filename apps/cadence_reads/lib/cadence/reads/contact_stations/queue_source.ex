@@ -19,7 +19,7 @@ defmodule Cadence.Reads.ContactStations.QueueSource do
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
   alias Cadence.Attention.Issues.Contracts.{Issue, Query}
-  alias Cadence.Management.GroundStations
+  alias Cadence.GroundNetwork.GroundStations
   alias Cadence.Reads.{Passes, PassReview}
 
   @source "contact_stations"

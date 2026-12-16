@@ -14,8 +14,8 @@ defmodule Cadence.Reads.PassScidMismatch do
   """
 
   alias Cadence.Control.Schedule
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
 
   @max_scids 8
 

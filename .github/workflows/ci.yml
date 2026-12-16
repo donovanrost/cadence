@@ -360,6 +360,10 @@ jobs:
       - name: Data connections app, mix test --partitions 2
         working-directory: apps/cadence_data_connections
         run: mix test --partitions 2 --slowest-modules 10
+      # The Ground network app's own suite, on cadence_test_ground_network_<partition>.
+      - name: Ground network app, mix test --partitions 2
+        working-directory: apps/cadence_ground_network
+        run: mix test --partitions 2 --slowest-modules 10
       # The Data app's own suite, on cadence_test_data_<partition>.
       # Its few no-start tests run in the "Plane tests" step (mix test.planes).
       - name: Data app, mix test --partitions 2

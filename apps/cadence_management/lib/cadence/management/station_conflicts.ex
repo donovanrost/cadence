@@ -10,8 +10,8 @@ defmodule Cadence.Management.StationConflicts do
   submitted.
   """
 
-  alias Cadence.Management.GroundStations
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
 
   @type item :: %{
           code: binary(),

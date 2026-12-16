@@ -1,0 +1,14 @@
+Cadence.Management.Comms.* -> Cadence.GroundNetwork.Comms.* @ cadence_ground_network
+Cadence.Management.Contacts.* -> Cadence.GroundNetwork.LinkProfiles.* @ cadence_ground_network
+Cadence.Management.GroundStations.* -> Cadence.GroundNetwork.GroundStations.* @ cadence_ground_network
+Cadence.Management.PassPredictionJobs.* -> Cadence.GroundNetwork.PassPredictionJobs.* @ cadence_ground_network
+Cadence.Management.ProviderAccountDetail.* -> Cadence.GroundNetwork.ProviderAccountDetail.* @ cadence_ground_network
+Cadence.Management.ProviderAccountDirectory.* -> Cadence.GroundNetwork.ProviderAccountDirectory.* @ cadence_ground_network
+Cadence.Management.ProviderAccountGrants.* -> Cadence.GroundNetwork.ProviderAccountGrants.* @ cadence_ground_network
+Cadence.Management.ProviderAccountHistory.* -> Cadence.GroundNetwork.ProviderAccountHistory.* @ cadence_ground_network
+Cadence.Management.ProviderAccountWrites.* -> Cadence.GroundNetwork.ProviderAccountWrites.* @ cadence_ground_network
+Cadence.Management.ProviderAccounts.* -> Cadence.GroundNetwork.ProviderAccounts.* @ cadence_ground_network
+Cadence.Management.ProviderAudit.* -> Cadence.GroundNetwork.ProviderAudit.* @ cadence_ground_network
+Cadence.Management.ProviderCredentials.* -> Cadence.GroundNetwork.ProviderCredentials.* @ cadence_ground_network
+Cadence.Management.ProviderDeliveryCredentials.* -> Cadence.GroundNetwork.ProviderDeliveryCredentials.* @ cadence_ground_network
+Cadence.Management.Providers.* -> Cadence.GroundNetwork.ProviderSetup.* @ cadence_ground_network

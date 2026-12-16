@@ -3,8 +3,8 @@ defmodule Cadence.Control.Schedule.BookedPathSelectionTest do
 
   alias Cadence.Control.Schedule.ContactRuntimeConfig
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.Management.Contacts
-  alias Cadence.Management.Contacts.PathTemplateStore
+  alias Cadence.GroundNetwork.LinkProfiles
+  alias Cadence.GroundNetwork.LinkProfiles.PathTemplateStore
   alias Cadence.ProviderChangeFixtures
 
   setup do
@@ -49,14 +49,14 @@ defmodule Cadence.Control.Schedule.BookedPathSelectionTest do
     [ref] = template.provider_profile_refs
 
     {:ok, profile} =
-      Contacts.fetch_provider_profile(
+      LinkProfiles.fetch_provider_profile(
         c.organization_id,
         c.mission_id,
         ref["provider_profile_id"]
       )
 
     {:ok, uplink_profile} =
-      Contacts.persist_provider_profile(c.organization_id, %{
+      LinkProfiles.persist_provider_profile(c.organization_id, %{
         profile
         | version: profile.version + 1,
           configuration:
