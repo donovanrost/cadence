@@ -1,12 +1,13 @@
 defmodule Cadence.MissionRuntime.Application do
   @moduledoc """
-  The Data layer's OTP application (ADR-025 section 2, S0 design 2.2): it starts
-  `Cadence.MissionRuntime.Supervisor` from the layer's own `Cadence.MissionRuntime.Composition`, after
-  `:cadence_platform` and before any layer above.
+  The Mission runtime's OTP application (ADR-026 section 3, X0 design 5.3): it starts
+  `Cadence.MissionRuntime.Supervisor` from the area's own `Cadence.MissionRuntime.Composition`, after
+  `:cadence_platform` and before any area or layer that builds on it.
 
-  The application knows no layer above it. Control and Reads build their own supervisors from the
-  values the root composition passes them, and the root stops Control and closes Data's admission
-  in its drain callback (`Cadence.Application`).
+  The application knows nothing above it. The runtime plug-ins of other areas run their processes
+  under its supervisor (`config :cadence_mission_runtime, :runtime_plugins`); Control and Reads build
+  their own supervisors from the values the root composition passes them, and the root stops Control
+  and closes the runtime's admission in its drain callback (`Cadence.Application`).
   """
 
   use Application

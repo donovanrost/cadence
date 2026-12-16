@@ -24,8 +24,8 @@ Postgres indexes. Tests use Postgres compatibility backends.
 
 Cadence currently has two archive behaviors:
 
-- [`Cadence.MissionRuntime.IngressArchive`](../../apps/cadence_data/lib/cadence/data/ingress_archive.ex)
-- [`Cadence.MissionRuntime.Protocol.RecordArchive`](../../apps/cadence_data/lib/cadence/data/protocol/record_archive.ex)
+- [`Cadence.MissionRuntime.IngressArchive`](../../apps/cadence_mission_runtime/lib/cadence/mission_runtime/ingress_archive.ex)
+- [`Cadence.MissionRuntime.Protocol.RecordArchive`](../../apps/cadence_mission_runtime/lib/cadence/mission_runtime/protocol/record_archive.ex)
 
 Use `Cadence.MissionRuntime.IngressArchive` when the unit of retention is raw ingress
 evidence.
@@ -45,9 +45,9 @@ Cadence currently has two backend styles:
 
 Examples:
 
-- [`Cadence.MissionRuntime.IngressArchive.FileSystem`](../../apps/cadence_data/lib/cadence/data/ingress_archive/file_system.ex)
-- [`Cadence.MissionRuntime.IngressArchive.Postgres`](../../apps/cadence_data/lib/cadence/data/ingress_archive/postgres.ex)
-- [`Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem`](../../apps/cadence_data/lib/cadence/data/protocol/record_archive/file_system.ex)
+- [`Cadence.MissionRuntime.IngressArchive.FileSystem`](../../apps/cadence_mission_runtime/lib/cadence/mission_runtime/ingress_archive/file_system.ex)
+- [`Cadence.MissionRuntime.IngressArchive.Postgres`](../../apps/cadence_mission_runtime/lib/cadence/mission_runtime/ingress_archive/postgres.ex)
+- [`Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem`](../../apps/cadence_mission_runtime/lib/cadence/mission_runtime/protocol/record_archive/file_system.ex)
 
 Both filesystem archives keep their segment objects in the shared store,
 `Cadence.Platform.SegmentArchive` (`Segment` for object I/O and the
@@ -156,17 +156,19 @@ value. Do not omit the field shape.
 Backends are selected through application config.
 
 Current defaults in
+[`apps/cadence_mission_runtime/config/layer.exs`](../../apps/cadence_mission_runtime/config/layer.exs)
+(`config :cadence_mission_runtime`) and
 [`apps/cadence_data/config/layer.exs`](../../apps/cadence_data/config/layer.exs):
 
 - `:ingress_archive` -> filesystem
 - `:protocol_record_archive` -> filesystem
-- `:telemetry_current_value_store` -> ETS
-- `:telemetry_history_store` -> Noop
+- `:telemetry_current_value_store` -> ETS (`config :cadence_data`)
+- `:telemetry_history_store` -> Noop (`config :cadence_data`)
 
 That means a new backend should be selectable with the same config pattern:
 
 ```elixir
-config :cadence_data,
+config :cadence_mission_runtime,
   ingress_archive: [
     module: MyArchiveBackend,
     ...
@@ -176,7 +178,7 @@ config :cadence_data,
 or:
 
 ```elixir
-config :cadence_data,
+config :cadence_mission_runtime,
   protocol_record_archive: [
     module: MyProtocolArchiveBackend,
     ...
@@ -207,8 +209,8 @@ At minimum, cover:
 
 Reference tests:
 
-- [`ingress archive filesystem tests`](../../apps/cadence_data/test/cadence/data/ingress_archive/file_system_test.exs)
-- [`protocol archive filesystem tests`](../../apps/cadence_data/test/cadence/data/protocol/record_archive/file_system_test.exs)
+- [`ingress archive filesystem tests`](../../apps/cadence_data/test/cadence/data/mission_runtime/ingress_archive/file_system_test.exs)
+- [`protocol archive filesystem tests`](../../apps/cadence_data/test/cadence/data/mission_runtime/protocol/record_archive/file_system_test.exs)
 
 ## 10. Prefer archive + index over large OLTP tables
 

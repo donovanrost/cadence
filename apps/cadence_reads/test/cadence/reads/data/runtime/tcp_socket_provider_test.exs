@@ -671,7 +671,7 @@ defmodule Cadence.MissionRuntime.Engine.TCPSocketProviderTest do
     source =
       __DIR__
       |> Elixir.Path.join(
-        "../../../../../../cadence_data/lib/cadence/data/provider_adapters/tcp_socket.ex"
+        "../../../../../../cadence_mission_runtime/lib/cadence/mission_runtime/provider_adapters/tcp_socket.ex"
       )
       |> Elixir.Path.expand()
       |> File.read!()

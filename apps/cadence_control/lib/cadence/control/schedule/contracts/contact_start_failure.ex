@@ -24,10 +24,11 @@ defmodule Cadence.Control.Schedule.Contracts.ContactStartFailure do
               unknown)
 
   # Matched by name: the runtime's children are the data plane's, not this context's to depend on.
-  @ingress_children ~w(IngressJournal.FileSystem Data.Runtime.IngressJournalConsumer
-                       Data.Runtime.IngressArchiveConsumer Data.Runtime.IngressPersistenceProjector
-                       Data.Runtime.ProviderIngressExecutor)
-  @transport_child "Data.Runtime.TransportRuntime"
+  @ingress_children ~w(IngressJournal.FileSystem MissionRuntime.Engine.IngressJournalConsumer
+                       MissionRuntime.Engine.IngressArchiveConsumer
+                       MissionRuntime.Engine.IngressPersistenceProjector
+                       MissionRuntime.Engine.ProviderIngressExecutor)
+  @transport_child "MissionRuntime.Engine.TransportRuntime"
 
   @message_chars 300
 

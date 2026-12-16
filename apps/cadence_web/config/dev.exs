@@ -66,6 +66,7 @@ config :cadence_web, CadenceWeb.Endpoint,
   code_reloader: not ci_server?,
   reloadable_apps: [
     :cadence_platform,
+    :cadence_mission_runtime,
     :cadence_data,
     :cadence_management,
     :cadence_control,

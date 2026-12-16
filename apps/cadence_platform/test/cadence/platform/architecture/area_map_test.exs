@@ -90,7 +90,7 @@ defmodule Cadence.Platform.Architecture.AreaMapTest do
   end
 
   test "the strict ratchet is read from the policy file" do
-    assert AreaMap.strict_areas(@repo_root) == []
+    assert AreaMap.strict_areas(@repo_root) == [:mission_runtime]
     assert AreaMap.strict_areas("/nonexistent") == []
   end
 end

@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.IngressBackpressureAPITest do
   @moduledoc """
   The ingress_backpressure attention source over HTTP (DECISIONS #83, ux U47): only dropped frames
   (lost telemetry) are acknowledged, as the signed-in operator; a filling buffer clears itself.
-  The console calls `Data.Ingress` for the write (Z1w), so the authorization and the dispatch are
+  The console calls `MissionRuntime.Ingress` for the write (Z1w), so the authorization and the dispatch are
   asserted here.
   """
   use CadenceWeb.ConnCase, async: false

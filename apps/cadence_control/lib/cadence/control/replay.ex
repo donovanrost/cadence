@@ -3,7 +3,7 @@ defmodule Cadence.Control.Replay do
   Starts and runs replays on behalf of the console and the job queue. Control resolves what a
   replay needs from governed configuration (the binding set of the requested version and the hash
   recorded when that version was activated, and the SCID routes of the mission's source endpoints
-  as they are now, built as for the live runtime) into a `Data.Replay.Contracts.ReplaySpec`; the
+  as they are now, built as for the live runtime) into a `MissionRuntime.Replay.Contracts.ReplaySpec`; the
   data plane's `Replay` reads only that.
   """
 

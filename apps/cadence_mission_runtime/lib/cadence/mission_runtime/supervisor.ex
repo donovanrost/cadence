@@ -1,8 +1,8 @@
 defmodule Cadence.MissionRuntime.Supervisor do
   @moduledoc """
-  The Data application's tree: the node-wide processes Data owns, the runtime root
-  (`Cadence.MissionRuntime.Engine.Supervisor`, which keeps its own composition and restart behaviour) and
-  Data's retention rules.
+  The Mission runtime application's tree: the node-wide processes of the runtime and its plug-ins,
+  the runtime root (`Cadence.MissionRuntime.Engine.Supervisor`, which keeps its own composition and
+  restart behaviour) and the retention rules of the runtime and its plug-ins.
 
   Start order is the order the processes had under `Cadence.Supervisor` (DEC-AD-2): the plug-ins'
   node-wide processes first (the watermark coalescer writes pending watermarks when it stops, so
@@ -54,8 +54,8 @@ defmodule Cadence.MissionRuntime.Supervisor do
     Supervisor.init(children, strategy: :one_for_one)
   end
 
-  # Retention for Data's tables and archives (#694). Platform's own rules start in the root's
-  # one call with the same settings; `passed` is what Data decides and Platform follows.
+  # Retention for the runtime's tables and archives (#694). Platform's own rules start in the root's
+  # one call with the same settings; `passed` is what the runtime decides and Platform follows.
   defp retention_children do
     Retention.children(
       @retention_rules ++ Plugins.retention_rules(),

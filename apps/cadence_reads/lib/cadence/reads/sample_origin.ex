@@ -4,7 +4,7 @@ defmodule Cadence.Reads.SampleOrigin do
 
   The observation row carries no origin (it gains nothing in E1a), so it is read back from the
   archived packet the sample came from: one lookup on `packet_id` for the whole page of samples,
-  never one per row (`Data.Protocol.fetch_packet_origins/2`). A derived sample has no packet of its
+  never one per row (`MissionRuntime.Protocol.fetch_packet_origins/2`). A derived sample has no packet of its
   own, but it carries its trigger's packet id, so the same lookup serves it.
 
   Never a guess. Each sample answers `%{origin: map | nil, origin_reason: nil | reason}`:

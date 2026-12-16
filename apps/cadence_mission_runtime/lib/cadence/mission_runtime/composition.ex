@@ -34,7 +34,7 @@ defmodule Cadence.MissionRuntime.Composition do
   @type t :: %__MODULE__{}
 
   @doc """
-  Builds the Data composition from explicit options, reading no configuration.
+  Builds the Mission runtime composition from explicit options, reading no configuration.
 
   Alternate roots should provide existing atoms for every registered process and unique backend
   addresses or storage paths in their explicit policies.
@@ -131,8 +131,9 @@ defmodule Cadence.MissionRuntime.Composition do
   end
 
   @doc """
-  Captures the production Data composition from application config. Explicit options replace
-  captured values and are intended for tests and alternate roots.
+  Captures the production Mission runtime composition from application config and from what the
+  runtime plug-ins capture (`Cadence.MissionRuntime.Engine.Plugins.application_options/0`). Explicit
+  options replace captured values and are intended for tests and alternate roots.
   """
   @spec from_application(keyword()) :: t()
   def from_application(opts \\ []) when is_list(opts) do

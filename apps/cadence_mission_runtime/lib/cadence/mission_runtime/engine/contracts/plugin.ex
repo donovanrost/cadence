@@ -14,11 +14,11 @@ defmodule Cadence.MissionRuntime.Engine.Contracts.Plugin do
     * `output_sinks/0`: the modules implementing
       `Cadence.MissionRuntime.Engine.Contracts.OutputSink` that persist the engine's outputs, in the
       order they run.
-    * `children/2`: processes the plug-in contributes, by `group`: `:node` (the Data tree, first
+    * `children/2`: processes the plug-in contributes, by `group`: `:node` (the runtime tree, first
       and last to stop), `:observers` and `:backends` (the runtime's resource children, before
       and after the archives) and `:maintenance` (after the retention sweepers). Entries that are
       `nil` are dropped.
-    * `retention_rules/0`: the retention rules the Data tree sweeps for the plug-in's tables.
+    * `retention_rules/0`: the retention rules the runtime tree sweeps for the plug-in's tables.
     * `application_options/0`: the composition options the plug-in captures from its own
       application configuration, merged into `Cadence.MissionRuntime.Composition.from_application/1`
       (explicit options replace them). `compose/2` reads them like the options a test passes.

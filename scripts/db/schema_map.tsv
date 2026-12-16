@@ -149,7 +149,7 @@ orbit_element_sets	control	Cadence.Control.ElementSets.ElementSetRow	orbit_eleme
 organization_invitations	platform	Cadence.Platform.Accounts.OrganizationInvitationRow	organization_invitations	move
 organization_memberships	platform	Cadence.Platform.Accounts.OrganizationMembershipRow	organization_memberships	move
 organizations	platform	Cadence.Platform.Organizations.OrganizationRow	organizations	move
-partition_stream_keys	data	raw SQL: Data.Runtime.PartitionStreamKeys	partition_stream_keys	move
+partition_stream_keys	data	raw SQL: MissionRuntime.Engine.PartitionStreamKeys	partition_stream_keys	move
 pass_prediction_states	control	Cadence.Control.PassPrediction.PredictionStateRow	pass_prediction_states	move
 platform_events	platform	Cadence.Platform.PlatformAudit.PlatformEventRow	platform_events	move
 predicted_passes	control	Cadence.Control.PassPrediction.PredictedPassRow	predicted_passes	move
