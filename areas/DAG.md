@@ -54,8 +54,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 29 | E6a ■ Ground network app (Management.*) | E5 | merged |
 | 30 | E6b ■ Ground network app (Control.*, Reads.*) | E6a | merged |
 | 31 | E7 ■ Contacts app | E6b | merged |
-| 32 | E8 ■ Contact planning app | E7 | running |
-| 33 | E9 ■ Telemetry & monitoring app | E8 | todo |
+| 32 | E8 ■ Contact planning app | E7 | merged |
+| 33 | E9 ■ Telemetry & monitoring app | E8 | running |
 | 34 | E10 ■ Commanding app | E9 | todo |
 | 35 | E11a ■ Workspace app (dashboards) | E10 | todo |
 | 36 | E11b ■ Workspace app (rest) | E11a | todo |

@@ -768,3 +768,7 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-E8-3: names, test homes
 - `Control.ContactPlanning` is `ContactPlanning.Planner` and its former child `Planner` is `ContactPlanning.Planner.Planner` (X0 §3). Four unconventionally placed tests that aliased both took `alias ... , as: Planning` for the top module before the move (the tool cannot tell the two uses apart).
 - The checker sent 13 tests and 4 support modules (`FleetStartFixtures`, `AutomationGrantFixtures`, `ContactPlanExecutionFixtures`, `FleetRunFixtures`) to the new app, including tests of Contacts bookings, Ground network stations, Platform service accountability and Reads' planner tests that were not under the moved prefixes. Control keeps `plan_reads_test` (pinned `planes:home control`).
+
+## DEC-ORCH-28: E8 review
+- DEC-E8-1..3 are accepted. Follow-up for DOC or later: `ContactPlanning.Planner.Planner` reads
+  awkwardly and four modules exceed 1000 lines (checker warnings, unchanged by the move).
