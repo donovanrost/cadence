@@ -4,8 +4,8 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatencyRows do
   historical dashboard rows.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
-  alias Cadence.Reads.Dashboards.PlannedSourceRequest
+  alias Cadence.Contribution.Dashboards.{DataContext, ScopeContext}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
 
   @observable_id "ingress.processing_latency_ms"
 

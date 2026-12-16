@@ -1,14 +1,10 @@
 defmodule Cadence.Reads.Dashboards.TelemetryActionsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
+  alias Cadence.Contribution.Dashboards.{DataContext, ScopeContext}
 
-  alias Cadence.Reads.Dashboards.{
-    DashboardAction,
-    DataLink,
-    PlannedSourceRequest,
-    TelemetryActions
-  }
+  alias Cadence.Contribution.Dashboards.{DataLink, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{DashboardAction, TelemetryActions}
 
   test "builds route-free telemetry explore actions from planned source context" do
     request = %PlannedSourceRequest{

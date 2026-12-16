@@ -2,8 +2,8 @@ defmodule Cadence.Reads.ScidMismatchEventsTest do
   @moduledoc "ux U81 §2 (#102): the Timeline row for a pass where most frames carried another SCID."
   use ExUnit.Case, async: true
 
+  alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Reads.{EventSentences, ScidMismatchEvents}
-  alias Cadence.Reads.MissionEvents.Entry
 
   @ctx %{
     spacecraft: %{"sc-312" => {"EARENDIL-312", 1}, "sc-nameless" => {nil, 5}},

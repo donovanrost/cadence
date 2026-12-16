@@ -13,16 +13,17 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalIntervalsTest do
 
   alias Cadence.Management.Governance
 
+  alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Management.Catalog.Contracts.OperationalEvents, as: CatalogEvents
+  alias Cadence.Platform.ObservableIntervals
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Reads.Dashboards.{DataLink, DataLinkResolver}
+  alias Cadence.Platform.TransportIntervals
+  alias Cadence.Reads.Dashboards.DataLinkResolver
   alias Cadence.Reads.OperationalIntervals.BindingSets
   alias Cadence.Reads.OperationalIntervals.CatalogRevisions
-  alias Cadence.Reads.OperationalIntervals.Observables
-  alias Cadence.Reads.OperationalIntervals.Transport
 
   alias Cadence.Platform.Repo
 
@@ -213,7 +214,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalIntervalsTest do
              |> OperationalEvents.persist_event()
 
     [interval] =
-      Transport.transport_execution_intervals(organization_id, mission_id,
+      TransportIntervals.transport_execution_intervals(organization_id, mission_id,
         capability_instance_id: "uplink-heartbeat",
         order: :asc
       )
@@ -521,7 +522,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalIntervalsTest do
              |> OperationalEvents.persist_event()
 
     [replay_interval] =
-      Observables.link_rf_state_intervals(organization_id, mission_id,
+      ObservableIntervals.link_rf_state_intervals(organization_id, mission_id,
         rf_state_family: :frame_sync,
         replay_run_id: replay_run_id
       )

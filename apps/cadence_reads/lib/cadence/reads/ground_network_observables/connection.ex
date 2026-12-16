@@ -6,19 +6,20 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   reads, row materialization, freshness, frame production, and revisions.
   """
 
-  alias Cadence.Reads.Dashboards.Frame
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Boundary.Fingerprint
+  alias Cadence.Contribution.Dashboards.Frame
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
+  alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Reads.GroundNetworkObservables.{ConnectionFrames, ConnectionRows}
 
   alias Cadence.Management.Comms
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
   @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @connection_observable_ids [
     "comms.transport.connection_state",
@@ -123,7 +124,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   @spec default_revision(binary(), binary(), keyword()) :: binary()
   def default_revision(organization_id, mission_id, opts) do
     "connection_state:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         transports:
           organization_id
           |> default_transports(mission_id, opts)
@@ -136,7 +137,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
           |> Enum.sort_by(&(&1.source_endpoint_id || "")),
         snapshots:
           organization_id
-          |> OperationalEventSnapshots.connection(mission_id, opts)
+          |> Snapshots.connection(mission_id, opts)
           |> Enum.map(&snapshot_revision_entry/1)
           |> Enum.sort_by(&{&1.resource_id || "", &1.observed_at || ""})
       })
@@ -147,7 +148,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
     source_endpoints_fun = Keyword.get(opts, :source_endpoints_fun, &default_source_endpoints/3)
 
     snapshots_fun =
-      Keyword.get(opts, :connection_snapshots_fun, &OperationalEventSnapshots.connection/3)
+      Keyword.get(opts, :connection_snapshots_fun, &Snapshots.connection/3)
 
     {
       transports_fun.(organization_id, mission_id, adapter_opts),

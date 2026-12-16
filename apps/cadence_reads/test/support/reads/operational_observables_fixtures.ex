@@ -7,16 +7,17 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures do
   alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Comms.Contracts.Transport
 
-  alias Cadence.Reads.Dashboards.{Field, PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Contribution.Dashboards.{Field, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   def source_request do
     %PlannedSourceRequest{

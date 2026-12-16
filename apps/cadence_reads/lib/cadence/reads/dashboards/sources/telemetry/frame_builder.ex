@@ -1,14 +1,8 @@
 defmodule Cadence.Reads.Dashboards.Sources.Telemetry.FrameBuilder do
   @moduledoc false
 
-  alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    SourceActions,
-    TelemetryActions
-  }
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{SourceActions, TelemetryActions}
 
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext

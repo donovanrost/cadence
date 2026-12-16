@@ -6,7 +6,7 @@ defmodule Cadence.Reads.OrganizationAudit.PolicyEvents do
   "planning_policy", id, label: "Planning policy"}`; actors are users (names filled later).
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
   import Ecto.Query
 

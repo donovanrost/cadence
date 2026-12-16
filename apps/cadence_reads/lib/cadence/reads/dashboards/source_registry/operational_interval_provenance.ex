@@ -3,19 +3,13 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.OperationalIntervalProvenance 
   Selects effective operational intervals and shapes source-result provenance.
   """
 
-  alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    ResolvedSourceBinding,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolvedSourceBinding, SourceResult}
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
+  alias Cadence.Contribution.Dashboards.ScopeContext
 
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.OperationalEvidence
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   @spec build(PlannedSourceRequest.t(), ResolvedSourceBinding.t(), keyword(), SourceResult.t()) ::
           map()

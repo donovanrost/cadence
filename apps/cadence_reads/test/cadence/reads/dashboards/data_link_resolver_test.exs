@@ -21,7 +21,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Reads.Dashboards.{DashboardAction, DataLink, DataLinkInspector, DataLinkResolver}
+  alias Cadence.Contribution.Dashboards.DataLink
+  alias Cadence.Reads.Dashboards.{DashboardAction, DataLinkInspector, DataLinkResolver}
 
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Definition

@@ -7,16 +7,11 @@ defmodule Cadence.Reads.Dashboards.FrameMaterializer do
   cache key is assembled from display context.
   """
 
-  alias Cadence.Reads.Dashboards.{
-    Annotation,
-    Frame,
-    PlannedSourceRequest,
-    ResolveWarning,
-    RuntimeCacheKey,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{Annotation, ResolveWarning, RuntimeCacheKey, SourceResult}
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
-  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
+  alias Cadence.Contribution.Dashboards.{DataContext, ScopeContext}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
@@ -152,7 +147,7 @@ defmodule Cadence.Reads.Dashboards.FrameMaterializer do
   end
 
   defp normalize_frames(frames) when is_list(frames),
-    do: Enum.map(frames, &(Frame.normalize(&1) || &1))
+    do: Enum.map(frames, &(Frame.normalize(&1, AdapterSelection.logical_sources()) || &1))
 
   defp normalize_frames(frames), do: frames
 

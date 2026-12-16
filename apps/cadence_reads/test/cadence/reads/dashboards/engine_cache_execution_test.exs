@@ -7,8 +7,9 @@ defmodule Cadence.Reads.Dashboards.EngineCacheExecutionTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
+  alias Cadence.Contribution.Dashboards.Frame
   alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Reads.Dashboards.{Engine, Frame, RuntimeCache, SourceCircuitBreaker}
+  alias Cadence.Reads.Dashboards.{Engine, RuntimeCache, SourceCircuitBreaker}
 
   alias Cadence.Management.DataSources
 

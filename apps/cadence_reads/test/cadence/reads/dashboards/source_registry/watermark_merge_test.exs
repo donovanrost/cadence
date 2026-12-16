@@ -1,13 +1,8 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.WatermarkMergeTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
-    Frame,
-    PlannedSourceRequest,
-    ResolveWarning,
-    SourceFacts,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkStatus
 

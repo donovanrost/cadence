@@ -7,15 +7,16 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   presentation, and the revision projection for the transport execution family.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Boundary.Fingerprint
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.ScopeContext
 
-  alias Cadence.Reads.OperationalIntervals.Transport
+  alias Cadence.Platform.TransportIntervals
 
   @observable_id "comms.transport.execution_state"
   @states [:initialized, :transport_event_handled, :control_input_handled, :timer_handled]
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @impl true
   def products do
@@ -139,7 +140,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   @spec revision([term()]) :: binary()
   def revision(intervals) do
     "transport_execution_state:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         intervals:
           intervals
           |> Enum.map(&revision_entry/1)
@@ -155,7 +156,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   end
 
   defp default_intervals(organization_id, mission_id, opts) do
-    Transport.transport_execution_intervals(
+    TransportIntervals.transport_execution_intervals(
       organization_id,
       mission_id,
       interval_opts(opts)

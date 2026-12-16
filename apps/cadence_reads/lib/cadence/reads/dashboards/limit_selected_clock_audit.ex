@@ -8,12 +8,8 @@ defmodule Cadence.Reads.Dashboards.LimitSelectedClockAudit do
   update the same canonical operational event instead of appending duplicates.
   """
 
-  alias Cadence.Reads.Dashboards.{
-    DashboardResolveRequest,
-    Frame,
-    PlannedSourceRequest,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{DashboardResolveRequest, SourceResult}
 
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent

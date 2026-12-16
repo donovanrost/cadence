@@ -8,7 +8,8 @@ defmodule Cadence.Reads.Dashboards.SourceExecutionPolicy do
   """
 
   import Cadence.Platform.Params, only: [maybe_put: 3]
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
   @type source_timeout :: non_neg_integer() | :infinity
 

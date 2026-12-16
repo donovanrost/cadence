@@ -6,8 +6,9 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits do
   limit-event history, and effective limit-definition intervals.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.DataContext
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolveWarning, SourceFacts, SourceResult}
+  alias Cadence.Contribution.Dashboards.DataContext
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

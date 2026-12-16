@@ -11,19 +11,17 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   reader through `:durable_ingress_processing_latency_snapshots_fun`.
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Boundary.Fingerprint
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    LatestFreshness,
-    OperationalMetricFrames
-  }
+  alias Cadence.Contribution.Dashboards.{LatestFreshness, OperationalMetricFrames}
 
   alias Cadence.Reads.TelemetryObservables.IngressProcessingLatencyRows
 
   alias Cadence.Data.Telemetry, as: DataTelemetry
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Platform.IntervalSnapshots
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @observable_ids ["ingress.processing_latency_ms"]
 
@@ -138,6 +136,7 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
         request,
         &1,
         :ingress_processing_latency_history,
+        :runtime_ingress,
         source_context
       )
     )
@@ -146,7 +145,7 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   @spec default_revision(binary(), binary(), keyword()) :: binary()
   def default_revision(organization_id, mission_id, opts) do
     "ingress_processing_latency:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         snapshots:
           organization_id
           |> default_snapshots(mission_id, opts)
@@ -210,7 +209,7 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   end
 
   defp legacy_operational_event_snapshots(organization_id, mission_id, opts) do
-    OperationalEventSnapshots.ingress_latency(organization_id, mission_id, opts)
+    IntervalSnapshots.metric(organization_id, mission_id, @observable_ids, opts)
   end
 
   defp default_runtime_snapshots(_organization_id, _mission_id, _opts) do

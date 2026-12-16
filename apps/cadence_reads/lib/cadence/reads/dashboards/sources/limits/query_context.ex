@@ -6,15 +6,10 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.QueryContext do
   the bounded read options consumed by limit and telemetry providers.
   """
 
-  alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    DataSourceRegistry,
-    PlannedSourceRequest,
-    ResolvedSourceBinding,
-    ResolveWarning
-  }
+  alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{DataSourceRegistry, ResolvedSourceBinding, ResolveWarning}
 
-  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
+  alias Cadence.Contribution.Dashboards.{DataContext, ScopeContext}
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

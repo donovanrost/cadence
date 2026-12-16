@@ -26,7 +26,7 @@ config :cadence_management,
   # Application definitions (Cadence.Management.Applications.Contracts.DefinitionSource): the telemetry
   # decommutation application is Telemetry's.
   application_definitions: [Cadence.Management.TelemetryDecom],
-  # The settings sections each area registers (Cadence.Management.Applications.Contracts.SettingsSectionSource), in
+  # The settings sections each area registers (Cadence.Contribution.Settings.SectionSource), in
   # the order Settings lists them: governance, pass review, then the unlisted configuration section.
   settings_sections: [
     Cadence.Management.ActivationPolicy.SettingsSections,

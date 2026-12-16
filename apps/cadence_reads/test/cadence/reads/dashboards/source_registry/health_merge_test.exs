@@ -2,9 +2,9 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.HealthMergeTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.Dashboards.SourceFacts
   alias Cadence.Reads.Dashboards.SourceRegistry.HealthMerge
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   test "applies durable health, diagnostics, and interval evidence to facts and watermarks" do
     status = %{

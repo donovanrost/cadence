@@ -7,8 +7,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.ConnectionRows do
   contract consumed by connection frames.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
-  alias Cadence.Reads.Dashboards.PlannedSourceRequest
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Contribution.Dashboards.ScopeContext
 
   @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
 

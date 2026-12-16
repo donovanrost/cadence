@@ -13,7 +13,7 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   Bounded by the page's `from`/`to` in SQL and capped (`Commanding.Groups.AuditRecords`).
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Contacts

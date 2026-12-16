@@ -1,16 +1,16 @@
 defmodule Cadence.Reads.Dashboards.DataSourceRegistry.HistoricalResolver do
   @moduledoc false
 
+  alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     SourceActions,
     TelemetryActions
   }
 
-  alias Cadence.Management.Dashboards.Contracts.DataContext
+  alias Cadence.Contribution.Dashboards.DataContext
 
   alias Cadence.Flight.DataSources.AdapterRegistry
   alias Cadence.Platform.ExtensionPorts

@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.ResolveWarning do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.Reads.Dashboards.{DataLink, EvidenceRef}
+  alias Cadence.Contribution.Dashboards.{DataLink, EvidenceRef}
 
   @severities [:info, :warning, :error]
   @scopes [:dashboard, :placement, :frame, :field]

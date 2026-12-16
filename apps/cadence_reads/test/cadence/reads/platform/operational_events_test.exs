@@ -3,11 +3,8 @@ defmodule Cadence.Platform.OperationalEventsTest do
 
   import Cadence.OperationalEventsFixtures
 
-  alias Cadence.Reads.Dashboards.{
-    DashboardResolveResult,
-    PlannedSourceRequest,
-    SourceExecutionSemantics
-  }
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.{DashboardResolveResult, SourceExecutionSemantics}
 
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents

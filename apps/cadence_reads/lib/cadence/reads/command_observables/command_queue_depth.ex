@@ -7,16 +7,17 @@ defmodule Cadence.Reads.CommandObservables.CommandQueueDepth do
   durable revision projection for the command queue depth observable.
   """
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
+  alias Cadence.Boundary.Fingerprint
+  alias Cadence.Contribution.Dashboards.LatestFreshness
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.ScopeContext
 
   alias Cadence.Control.Commanding
 
   @observable_id "commanding.queue_depth"
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @impl true
   def products do
@@ -150,7 +151,7 @@ defmodule Cadence.Reads.CommandObservables.CommandQueueDepth do
   @spec revision([term()]) :: binary()
   def revision(entries) do
     "command_queue_depth:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         entries:
           entries
           |> Enum.filter(&pending?/1)

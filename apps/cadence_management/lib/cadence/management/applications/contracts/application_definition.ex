@@ -7,7 +7,8 @@ defmodule Cadence.Management.Applications.Contracts.ApplicationDefinition do
   resources, status, settings and runtime contributions.
   """
 
-  alias Cadence.Management.Applications.Contracts.{ResourceContract, SettingsSectionDefinition}
+  alias Cadence.Contribution.Settings.SectionDefinition
+  alias Cadence.Management.Applications.Contracts.ResourceContract
 
   @type availability :: :available | :roadmap
   @type trust :: :first_party
@@ -31,7 +32,7 @@ defmodule Cadence.Management.Applications.Contracts.ApplicationDefinition do
           configuration_contract: map(),
           resource_contract: ResourceContract.t(),
           status_query_id: binary() | nil,
-          settings_sections: [SettingsSectionDefinition.t()],
+          settings_sections: [SectionDefinition.t()],
           capability_contributions: [map()]
         }
 
@@ -101,7 +102,7 @@ defmodule Cadence.Management.Applications.Contracts.ApplicationDefinition do
   # organization defaults without an organization-level installation.
   defp valid_settings_sections?(sections) when is_list(sections) do
     length(sections) <= 8 and
-      Enum.all?(sections, &(SettingsSectionDefinition.validate(&1) == :ok)) and
+      Enum.all?(sections, &(SectionDefinition.validate(&1) == :ok)) and
       length(Enum.uniq_by(sections, & &1.id)) == length(sections)
   end
 

@@ -6,7 +6,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.RequestPolicy do
   semantics, and the warning policy shared across limits resolution paths.
   """
 
-  alias Cadence.Reads.Dashboards.{DataLinks, PlannedSourceRequest, ResolveWarning}
+  alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.ResolveWarning
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 

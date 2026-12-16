@@ -3,7 +3,8 @@ defmodule Cadence.Reads.Dashboards.Sources.TelemetryRevisionStateTest do
 
   import Cadence.Reads.Dashboards.Sources.TelemetryFixtures
 
-  alias Cadence.Reads.Dashboards.{EvidenceRef, Frame, ResolveWarning}
+  alias Cadence.Contribution.Dashboards.{EvidenceRef, Frame}
+  alias Cadence.Reads.Dashboards.ResolveWarning
   alias Cadence.Reads.Dashboards.Sources.Telemetry
 
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow

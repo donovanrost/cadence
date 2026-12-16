@@ -22,7 +22,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Reads.OperationalIntervals.Observables
+  alias Cadence.Platform.ObservableIntervals
   alias Cadence.Telemetry.PacketDefinition
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
@@ -680,7 +680,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   end
 
   defp connection_intervals(org, mission, transport_id) do
-    Observables.connection_state_intervals(org, mission,
+    ObservableIntervals.connection_state_intervals(org, mission,
       observable_id: "comms.transport.connection_state",
       transport_id: transport_id
     )

@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.SourceSelectionPlanningTest do
   use Cadence.UnitCase, async: true
   import Cadence.Reads.Dashboards.EngineFixtures
-  alias Cadence.Management.Dashboards.Contracts.DataContext
+  alias Cadence.Contribution.Dashboards.DataContext
   alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine}
   alias Cadence.Reads.DataSources
 

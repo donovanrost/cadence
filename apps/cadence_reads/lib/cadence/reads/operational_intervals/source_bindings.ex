@@ -3,11 +3,11 @@ defmodule Cadence.Reads.OperationalIntervals.SourceBindings do
   Effective intervals of source bindings, one per `source_binding_*` event, closed by the next event of the same binding.
   """
 
-  import Cadence.Reads.OperationalIntervals.Filters
+  import Cadence.Platform.OperationalEvents.Contracts.IntervalFilters
 
   alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   @spec source_binding_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def source_binding_intervals(mission_id, opts \\ [])

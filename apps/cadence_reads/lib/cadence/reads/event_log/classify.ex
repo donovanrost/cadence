@@ -7,7 +7,7 @@ defmodule Cadence.Reads.EventLog.Classify do
   classify with these, so the list and the bar agree.
   """
 
-  alias Cadence.Reads.MissionEvents.Entry
+  alias Cadence.Contribution.MissionEvents.Entry
 
   @severity_rank %{critical: 3, caution: 2, nominal: 1, info: 0}
 

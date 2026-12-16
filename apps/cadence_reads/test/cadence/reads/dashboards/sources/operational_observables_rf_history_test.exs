@@ -3,7 +3,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesRFHistoryTest d
 
   import Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures
 
-  alias Cadence.Reads.Dashboards.{Field, Frame, SourceResult}
+  alias Cadence.Contribution.Dashboards.{Field, Frame}
+  alias Cadence.Reads.Dashboards.SourceResult
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
 
   test "resolves RF SNR metric history into link-scoped wide frames" do

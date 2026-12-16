@@ -3,7 +3,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesRuntimeTest do
 
   import Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures
 
-  alias Cadence.Reads.Dashboards.{Frame, SourceResult}
+  alias Cadence.Contribution.Dashboards.Frame
+  alias Cadence.Reads.Dashboards.SourceResult
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
 
   test "resolves replay managed runtime activity with operational event evidence" do

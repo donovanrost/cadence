@@ -3,14 +3,17 @@ defmodule Cadence.Reads.Dashboards.Sources.EventsTest do
 
   alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
 
-  alias Cadence.Reads.Dashboards.{
-    Annotation,
-    AnnotationSpan,
+  alias Cadence.Contribution.Dashboards.{
     DataLink,
     EvidenceRef,
     Field,
     Frame,
-    PlannedSourceRequest,
+    PlannedSourceRequest
+  }
+
+  alias Cadence.Reads.Dashboards.{
+    Annotation,
+    AnnotationSpan,
     ResolvedSourceBinding,
     ResolveWarning,
     SourceResult
@@ -21,11 +24,11 @@ defmodule Cadence.Reads.Dashboards.Sources.EventsTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
+  alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent
   alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Reads.Dashboards.Sources.Events
-  alias Cadence.Reads.MissionEvents.Entry
 
   test "resolves contact intervals and mission timeline annotations" do
     from_time = ~U[2026-06-17 12:00:00Z]

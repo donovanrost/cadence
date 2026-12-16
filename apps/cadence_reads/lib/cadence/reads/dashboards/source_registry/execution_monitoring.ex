@@ -3,8 +3,9 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.ExecutionMonitoring do
   Applies circuit-breaker and source-health monitoring around source execution.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+
   alias Cadence.Reads.Dashboards.{
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     SourceCircuitBreaker,
     SourceExecutionPolicy,

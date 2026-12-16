@@ -6,8 +6,9 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.PhysicalSampleRequest do
   Selection may narrow sample identity but cannot supply tenant/source context.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.{ScopeContext, TimeContext}
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Contribution.Dashboards.{ScopeContext, TimeContext}
+  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext

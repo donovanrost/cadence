@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistryFixtures do
   @moduledoc false
 
-  alias Cadence.Reads.Dashboards.{EvidenceRef, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.{EvidenceRef, PlannedSourceRequest}
 
   alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryFixtures do
 
   alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.Data.Runtime.Contracts.Sample
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
 
   def source_request(overrides \\ []) do
     attrs = %{

@@ -5,10 +5,10 @@ defmodule Cadence.Reads.OrganizationAudit.DataSourceEvents do
   `since`.
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
+  alias Cadence.Contribution.Audit.Event
   alias Cadence.Reads.DataSources.Inventory
-  alias Cadence.Reads.OrganizationAudit.Event
 
   @impl true
   def entries_since(organization_id, {:mission, mission_id}, since) do

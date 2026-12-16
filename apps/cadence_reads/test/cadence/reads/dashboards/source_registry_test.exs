@@ -3,8 +3,9 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryTest do
 
   import Cadence.Reads.Dashboards.SourceRegistryFixtures
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+
   alias Cadence.Reads.Dashboards.{
-    PlannedSourceRequest,
     SourceCircuitBreaker,
     SourceExecutionPolicy,
     SourceFacts,

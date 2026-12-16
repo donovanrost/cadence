@@ -3,23 +3,19 @@ defmodule Cadence.Reads.Dashboards.EngineTest do
 
   import Cadence.Reads.Dashboards.EngineFixtures
 
+  alias Cadence.Contribution.Dashboards.Frame
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     Engine,
-    Frame,
     HydratedResolveRequest,
     ResolveWarning,
     RuntimeCache,
     RuntimeCacheKey
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    Document,
-    LimitContext,
-    Placement,
-    WidgetDef
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext}
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
 
   test "plans a hydrated Tier 0 value tile request without persistence hydration" do
     document = load_fixture!("value_tile_latest.v1.json")
@@ -149,7 +145,7 @@ defmodule Cadence.Reads.Dashboards.EngineTest do
 
     request = request_by_source(result.planned_source_requests, :telemetry)
 
-    assert %Cadence.Management.Dashboards.Contracts.TimeContext{
+    assert %Cadence.Contribution.Dashboards.TimeContext{
              mode: "live",
              axis: "generation_time"
            } =
@@ -157,7 +153,7 @@ defmodule Cadence.Reads.Dashboards.EngineTest do
 
     assert request.time_context.range == %{kind: "relative", duration_ms: 1_800_000}
 
-    assert %Cadence.Management.Dashboards.Contracts.ScopeContext{
+    assert %Cadence.Contribution.Dashboards.ScopeContext{
              primary: %{kind: "spacecraft", mode: "context", ids: []}
            } = request.scope_context
 
@@ -349,22 +345,25 @@ defmodule Cadence.Reads.Dashboards.EngineTest do
            ] = placement_frames.primary
 
     assert [
-             %Cadence.Reads.Dashboards.Field{
+             %Cadence.Contribution.Dashboards.Field{
                name: "observable_id",
                values: ["commanding.queue_depth"]
              },
-             %Cadence.Reads.Dashboards.Field{name: "resource_id", values: ["mission_engine"]},
-             %Cadence.Reads.Dashboards.Field{name: "label", values: ["Pending commands"]},
-             %Cadence.Reads.Dashboards.Field{name: "scope_kind", values: [:mission]},
-             %Cadence.Reads.Dashboards.Field{name: "source_endpoint_id", values: [nil]},
-             %Cadence.Reads.Dashboards.Field{name: "value", values: [0]},
-             %Cadence.Reads.Dashboards.Field{name: "unit", values: ["commands"]},
-             %Cadence.Reads.Dashboards.Field{
+             %Cadence.Contribution.Dashboards.Field{
+               name: "resource_id",
+               values: ["mission_engine"]
+             },
+             %Cadence.Contribution.Dashboards.Field{name: "label", values: ["Pending commands"]},
+             %Cadence.Contribution.Dashboards.Field{name: "scope_kind", values: [:mission]},
+             %Cadence.Contribution.Dashboards.Field{name: "source_endpoint_id", values: [nil]},
+             %Cadence.Contribution.Dashboards.Field{name: "value", values: [0]},
+             %Cadence.Contribution.Dashboards.Field{name: "unit", values: ["commands"]},
+             %Cadence.Contribution.Dashboards.Field{
                name: "observed_at",
                values: [~U[2026-06-17 12:05:00Z]]
              },
-             %Cadence.Reads.Dashboards.Field{name: "freshness_state", values: [:stale]},
-             %Cadence.Reads.Dashboards.Field{name: "age_ms", values: [2_000]}
+             %Cadence.Contribution.Dashboards.Field{name: "freshness_state", values: [:stale]},
+             %Cadence.Contribution.Dashboards.Field{name: "age_ms", values: [2_000]}
            ] = frame.fields
   end
 
@@ -928,11 +927,11 @@ defmodule Cadence.Reads.Dashboards.EngineTest do
            ] = placement_frames.primary
 
     assert [
-             %Cadence.Reads.Dashboards.Field{
+             %Cadence.Contribution.Dashboards.Field{
                name: "time",
                values: [~U[2026-06-17 12:01:00Z], ~U[2026-06-17 12:02:00Z]]
              },
-             %Cadence.Reads.Dashboards.Field{name: "link.snr_db", values: [10.5, 12.75]}
+             %Cadence.Contribution.Dashboards.Field{name: "link.snr_db", values: [10.5, 12.75]}
            ] = frame.fields
   end
 

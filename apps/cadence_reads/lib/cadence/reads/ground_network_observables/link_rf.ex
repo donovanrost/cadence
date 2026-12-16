@@ -3,12 +3,10 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   Resolves RF lock, frame-synchronization, and numeric RF metric products.
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Boundary.Fingerprint
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    LatestFreshness,
-    OperationalMetricFrames
-  }
+  alias Cadence.Contribution.Dashboards.{LatestFreshness, OperationalMetricFrames}
 
   alias Cadence.Reads.GroundNetworkObservables.{
     LinkRfMetricRows,
@@ -17,9 +15,9 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   }
 
   alias Cadence.Management.Comms
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @lock_observable_ids ["link.rf_lock_state"]
   @frame_sync_observable_ids ["link.frame_sync_state"]
@@ -167,7 +165,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         adapter_opts,
         opts,
         :link_rf_lock_snapshots_fun,
-        &OperationalEventSnapshots.link_rf_lock/3
+        &Snapshots.link_rf_lock/3
       )
 
     transports
@@ -199,7 +197,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         adapter_opts,
         opts,
         :link_rf_lock_snapshots_fun,
-        &OperationalEventSnapshots.link_rf_lock/3
+        &Snapshots.link_rf_lock/3
       )
 
     transports
@@ -230,7 +228,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         adapter_opts,
         opts,
         :link_rf_frame_sync_snapshots_fun,
-        &OperationalEventSnapshots.link_rf_frame_sync/3
+        &Snapshots.link_rf_frame_sync/3
       )
 
     transports
@@ -262,7 +260,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         adapter_opts,
         opts,
         :link_rf_frame_sync_snapshots_fun,
-        &OperationalEventSnapshots.link_rf_frame_sync/3
+        &Snapshots.link_rf_frame_sync/3
       )
 
     transports
@@ -319,6 +317,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         request,
         &1,
         :link_rf_metric_history,
+        :link_rf,
         source_context
       )
     )
@@ -331,7 +330,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
       organization_id,
       mission_id,
       opts,
-      &OperationalEventSnapshots.link_rf_lock/3,
+      &Snapshots.link_rf_lock/3,
       &lock_revision_entry/1
     )
   end
@@ -343,7 +342,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
       organization_id,
       mission_id,
       opts,
-      &OperationalEventSnapshots.link_rf_frame_sync/3,
+      &Snapshots.link_rf_frame_sync/3,
       &frame_sync_revision_entry/1
     )
   end
@@ -351,11 +350,11 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   @spec default_metric_revision(binary(), binary(), keyword()) :: binary()
   def default_metric_revision(organization_id, mission_id, opts) do
     "link_rf_metric:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         transports: revision_transports(organization_id, mission_id, opts),
         snapshots:
           organization_id
-          |> OperationalEventSnapshots.link_rf_metric(mission_id, opts)
+          |> Snapshots.link_rf_metric(mission_id, opts)
           |> Enum.map(&metric_revision_entry/1)
           |> Enum.sort_by(
             &{&1.observable_id || "", &1.transport_id || &1.resource_id || "",
@@ -388,14 +387,14 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
       adapter_opts,
       opts,
       :link_rf_metric_snapshots_fun,
-      &OperationalEventSnapshots.link_rf_metric/3
+      &Snapshots.link_rf_metric/3
     )
   end
 
   defp revision(prefix, organization_id, mission_id, opts, snapshots_fun, entry_fun) do
     prefix <>
       ":" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         transports: revision_transports(organization_id, mission_id, opts),
         snapshots:
           organization_id

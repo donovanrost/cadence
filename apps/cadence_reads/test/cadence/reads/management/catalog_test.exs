@@ -12,11 +12,11 @@ defmodule Cadence.Management.CatalogTest do
   alias Cadence.Management.Catalog.Contracts.Facts, as: CatalogFacts
   alias Cadence.Management.Catalog.Database
 
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    Frame,
-    PlannedSourceRequest,
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,

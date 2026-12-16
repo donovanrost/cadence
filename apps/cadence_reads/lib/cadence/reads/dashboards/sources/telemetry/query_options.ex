@@ -1,14 +1,10 @@
 defmodule Cadence.Reads.Dashboards.Sources.Telemetry.QueryOptions do
   @moduledoc false
 
-  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
+  alias Cadence.Contribution.Dashboards.{DataContext, ScopeContext}
 
-  alias Cadence.Reads.Dashboards.{
-    DataLinks,
-    PlannedSourceRequest,
-    ResolveWarning,
-    TelemetryActions
-  }
+  alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, TelemetryActions}
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Target}

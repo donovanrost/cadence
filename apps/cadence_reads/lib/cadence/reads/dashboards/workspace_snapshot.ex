@@ -14,14 +14,8 @@ defmodule Cadence.Reads.Dashboards.WorkspaceSnapshot do
     RenderWidget
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    Document,
-    LimitContext,
-    ScopeContext,
-    TimeContext,
-    WidgetRegistry
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
+  alias Cadence.Management.Dashboards.Contracts.{Document, WidgetRegistry}
 
   alias Cadence.Reads.Dashboards.WorkspaceFrame
 

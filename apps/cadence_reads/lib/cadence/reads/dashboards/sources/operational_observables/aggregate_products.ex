@@ -7,11 +7,12 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AggregateProdu
   kinds' registration order (`Kinds`).
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest}
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{Kind, Kinds}
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.ObservableKind
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds
 
   @spec resolve(
-          Kind.aggregate(),
+          ObservableKind.aggregate(),
           PlannedSourceRequest.t(),
           binary(),
           binary(),

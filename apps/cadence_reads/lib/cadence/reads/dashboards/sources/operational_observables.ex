@@ -9,15 +9,11 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
   source, `ProductPolicy`, `RevisionPolicy` and `AggregateProducts` read it through `Kinds`.
   """
 
-  alias Cadence.Reads.Dashboards.{
-    Frame,
-    PlannedSourceRequest,
-    ResolveWarning,
-    SourceFacts,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
-  alias Cadence.Management.Dashboards.Contracts.{DataContext, OperationalObservable}
+  alias Cadence.Contribution.Dashboards.DataContext
+  alias Cadence.Management.Dashboards.Contracts.OperationalObservable
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 

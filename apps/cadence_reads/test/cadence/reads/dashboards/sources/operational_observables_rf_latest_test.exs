@@ -3,7 +3,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesRFLatestTest do
 
   import Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures
 
-  alias Cadence.Reads.Dashboards.{Field, Frame, ResolveWarning, SourceResult}
+  alias Cadence.Contribution.Dashboards.{Field, Frame}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceResult}
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
 
   test "resolves RF lock state from configured links and runtime snapshots" do

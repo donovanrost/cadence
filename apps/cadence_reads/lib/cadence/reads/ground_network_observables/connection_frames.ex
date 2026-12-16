@@ -7,7 +7,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.ConnectionFrames do
   operational links, and interval evidence metadata.
   """
 
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
 
   @spec latest(PlannedSourceRequest.t(), [map()], map()) :: Frame.t()
   def latest(%PlannedSourceRequest{} = request, connection_rows, source_context) do

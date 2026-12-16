@@ -1,13 +1,12 @@
 defmodule Cadence.Reads.Dashboards.FrameMaterializerTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
     Annotation,
     AnnotationSpan,
-    Field,
-    Frame,
     FrameMaterializer,
-    PlannedSourceRequest,
     ResolveWarning,
     RuntimeCacheKey,
     SourceResult

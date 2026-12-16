@@ -3,10 +3,12 @@ defmodule Cadence.Reads.Dashboards.DashboardResolveResult do
   Dashboard engine planning/resolve result.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     PlacementFrames,
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning
   }
@@ -116,7 +118,8 @@ defmodule Cadence.Reads.Dashboards.DashboardResolveResult do
   defp normalize_watermarks(value), do: value
 
   defp normalize_planned_requests(requests) when is_list(requests),
-    do: Enum.map(requests, &PlannedSourceRequest.normalize/1)
+    do:
+      Enum.map(requests, &PlannedSourceRequest.normalize(&1, AdapterSelection.logical_sources()))
 
   defp normalize_planned_requests(value), do: value
 end

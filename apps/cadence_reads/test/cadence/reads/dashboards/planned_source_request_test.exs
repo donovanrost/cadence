@@ -1,10 +1,11 @@
 defmodule Cadence.Reads.Dashboards.PlannedSourceRequestTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
   alias Cadence.Management.Dashboards.Contracts.WidgetDef
   alias Cadence.Platform.ExtensionPorts
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   test "derives logical sources and normalization from the adapter registry" do
     default_policy = ExtensionPorts.adapter_policy()
@@ -18,23 +19,23 @@ defmodule Cadence.Reads.Dashboards.PlannedSourceRequestTest do
     }
 
     opts = [data_source_adapter_policy: adapter_policy]
+    logical_sources = AdapterSelection.logical_sources(opts)
 
-    assert :synthetic_events in PlannedSourceRequest.logical_sources(opts)
-    assert PlannedSourceRequest.logical_source?(:synthetic_events, opts)
+    assert :synthetic_events in logical_sources
 
     assert %PlannedSourceRequest{logical_source: :synthetic_events} =
-             PlannedSourceRequest.new(%{logical_source: "synthetic_events"}, opts)
+             PlannedSourceRequest.new(%{logical_source: "synthetic_events"}, logical_sources)
 
     assert %PlannedSourceRequest{
              source_dependencies: [%{logical_source: :synthetic_events}]
            } =
              PlannedSourceRequest.new(
                %{source_dependencies: [%{"logical_source" => "synthetic_events"}]},
-               opts
+               logical_sources
              )
 
     assert %Frame{source: :synthetic_events} =
-             Frame.normalize(%{source: "synthetic_events", shape: "events"}, opts)
+             Frame.normalize(%{source: "synthetic_events", shape: "events"}, logical_sources)
 
     assert %WidgetDef{binding: %{source: :synthetic_events}} =
              WidgetDef.from_map(
@@ -60,15 +61,18 @@ defmodule Cadence.Reads.Dashboards.PlannedSourceRequestTest do
                }
              ]
            } =
-             PlannedSourceRequest.new(%{
-               consumers: [
-                 %{
-                   "placement_id" => "placement-1",
-                   "role" => "events",
-                   "widget_type_id" => "cadence.time_series",
-                   "annotation_layer_ids" => ["mission-contacts", "source-status"]
-                 }
-               ]
-             })
+             PlannedSourceRequest.new(
+               %{
+                 consumers: [
+                   %{
+                     "placement_id" => "placement-1",
+                     "role" => "events",
+                     "widget_type_id" => "cadence.time_series",
+                     "annotation_layer_ids" => ["mission-contacts", "source-status"]
+                   }
+                 ]
+               },
+               AdapterSelection.logical_sources()
+             )
   end
 end

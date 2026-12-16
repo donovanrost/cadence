@@ -7,7 +7,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkInspector do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.Reads.Dashboards.{DashboardAction, DataLink}
+  alias Cadence.Contribution.Dashboards.DataLink
+  alias Cadence.Reads.Dashboards.DashboardAction
 
   @statuses [:resolved, :context_only, :missing, :unsupported]
 

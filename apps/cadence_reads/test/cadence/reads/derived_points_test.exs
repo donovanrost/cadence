@@ -9,10 +9,11 @@ defmodule Cadence.Reads.DerivedPointsTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.DerivedPointFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Reads.Dashboards.{DataLink, DataLinkResolver}
+  alias Cadence.Reads.Dashboards.DataLinkResolver
   alias Cadence.Reads.{DerivedPoints, PointInfo, PointSearch, RevisionPlans, SpacecraftLive}
   alias Cadence.Reads.PointCatalog
 

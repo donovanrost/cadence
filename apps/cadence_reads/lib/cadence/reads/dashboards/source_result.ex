@@ -8,7 +8,9 @@ defmodule Cadence.Reads.Dashboards.SourceResult do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.Reads.Dashboards.{Annotation, Frame, ResolvedSourceBinding, ResolveWarning}
+  alias Cadence.Contribution.Dashboards.Frame
+  alias Cadence.Reads.Dashboards.{Annotation, ResolvedSourceBinding, ResolveWarning}
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
@@ -80,7 +82,7 @@ defmodule Cadence.Reads.Dashboards.SourceResult do
   def normalize(_other), do: nil
 
   defp normalize_frames(frames) when is_list(frames),
-    do: Enum.map(frames, &(Frame.normalize(&1) || &1))
+    do: Enum.map(frames, &(Frame.normalize(&1, AdapterSelection.logical_sources()) || &1))
 
   defp normalize_frames(frames), do: frames
 

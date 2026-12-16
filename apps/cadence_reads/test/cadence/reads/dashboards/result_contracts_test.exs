@@ -1,26 +1,26 @@
 defmodule Cadence.Reads.Dashboards.ResultContractsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
-    Annotation,
-    AnnotationSpan,
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
+
+  alias Cadence.Contribution.Dashboards.{
     DataLink,
     EvidenceRef,
     Field,
     Frame,
+    PlannedSourceRequest
+  }
+
+  alias Cadence.Reads.Dashboards.{
+    Annotation,
+    AnnotationSpan,
     PlacementFrames,
-    PlannedSourceRequest,
     ResolveWarning,
     SourceFacts,
     SourceResult
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    LimitContext,
-    ScopeContext,
-    TimeContext
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
@@ -55,19 +55,22 @@ defmodule Cadence.Reads.Dashboards.ResultContractsTest do
              overlays: %{"limits" => ["limit-frame"]},
              meta: %{"source_request_id" => "source-request-1"}
            } =
-             Frame.normalize(%{
-               "frame_id" => "frame-1",
-               "source" => "operational-observables",
-               "shape" => "matrix",
-               "time_axis" => "receipt-time",
-               "scope" => %{"spacecraft_id" => "sc-1"},
-               "fields" => [
-                 %{"name" => "time", "kind" => "time", "values" => []},
-                 "invalid-field"
-               ],
-               "overlays" => %{"limits" => ["limit-frame"]},
-               "meta" => %{"source_request_id" => "source-request-1"}
-             })
+             Frame.normalize(
+               %{
+                 "frame_id" => "frame-1",
+                 "source" => "operational-observables",
+                 "shape" => "matrix",
+                 "time_axis" => "receipt-time",
+                 "scope" => %{"spacecraft_id" => "sc-1"},
+                 "fields" => [
+                   %{"name" => "time", "kind" => "time", "values" => []},
+                   "invalid-field"
+                 ],
+                 "overlays" => %{"limits" => ["limit-frame"]},
+                 "meta" => %{"source_request_id" => "source-request-1"}
+               },
+               AdapterSelection.logical_sources()
+             )
   end
 
   test "annotations normalize provider context into generic time geometry" do
@@ -337,26 +340,29 @@ defmodule Cadence.Reads.Dashboards.ResultContractsTest do
              sampling: %{"mode" => "latest"},
              metadata: %{"source" => "test"}
            } =
-             PlannedSourceRequest.normalize(%{
-               "request_id" => "source-request-1",
-               "logical_source" => "telemetry",
-               "observables" => ["HK.counter"],
-               "scope_context" => %{
-                 "primary" => %{"kind" => "spacecraft", "mode" => "one", "ids" => ["sc_001"]}
+             PlannedSourceRequest.normalize(
+               %{
+                 "request_id" => "source-request-1",
+                 "logical_source" => "telemetry",
+                 "observables" => ["HK.counter"],
+                 "scope_context" => %{
+                   "primary" => %{"kind" => "spacecraft", "mode" => "one", "ids" => ["sc_001"]}
+                 },
+                 "time_context" => %{"mode" => "live"},
+                 "data_context" => %{"realm" => "flight"},
+                 "limit_context" => %{"semantics_mode" => "observed"},
+                 "overlays" => ["limits"],
+                 "consumers" => [
+                   %{
+                     "placement_id" => "placement-1",
+                     "role" => "primary",
+                     "widget_type_id" => "value_tile"
+                   }
+                 ],
+                 "sampling" => %{"mode" => "latest"},
+                 "metadata" => %{"source" => "test"}
                },
-               "time_context" => %{"mode" => "live"},
-               "data_context" => %{"realm" => "flight"},
-               "limit_context" => %{"semantics_mode" => "observed"},
-               "overlays" => ["limits"],
-               "consumers" => [
-                 %{
-                   "placement_id" => "placement-1",
-                   "role" => "primary",
-                   "widget_type_id" => "value_tile"
-                 }
-               ],
-               "sampling" => %{"mode" => "latest"},
-               "metadata" => %{"source" => "test"}
-             })
+               AdapterSelection.logical_sources()
+             )
   end
 end

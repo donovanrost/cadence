@@ -4,9 +4,9 @@ defmodule Cadence.Data.Telemetry.StorageTest do
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
-    Frame,
-    PlannedSourceRequest,
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,

@@ -4,10 +4,10 @@ defmodule Cadence.Reads.OrganizationAudit.AlarmEvents do
   audit (`kind: "alarms"`). Owned by Telemetry (`Data.Alarms`); every action since `since`.
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
+  alias Cadence.Contribution.Audit.Event
   alias Cadence.Data.Alarms
-  alias Cadence.Reads.OrganizationAudit.Event
 
   @epoch ~U[2000-01-01 00:00:00Z]
 

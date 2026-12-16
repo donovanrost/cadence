@@ -31,7 +31,7 @@ Cadence.Notifications.*          -> Cadence.Platform.Notifications.*
 - Both sides are exact or both are prefix.
 - A rule may end with `@ <app>` (`Cadence.Management.Accountability.* -> Cadence.Platform.Accountability.* @ cadence_platform`).
   The lib files, tests and support files of the modules it moves land under `apps/<app>/` instead of
-  the project they came from (the app must exist, or the run reports an error). Tests derived from
+  the project they came from (the app must exist under `apps/`, or `packages/` when there is no such app; otherwise the run reports an error). Tests derived from
   the rule go to the same app. Without it a file stays in its own project.
 - The longest matching rule wins; at equal length an exact rule beats a prefix rule. So a prefix
   rule plus an exact rule for one child splits a namespace.

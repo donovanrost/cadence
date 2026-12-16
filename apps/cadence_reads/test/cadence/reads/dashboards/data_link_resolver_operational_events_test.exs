@@ -3,6 +3,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
 
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
 
+  alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Data.Runtime.Contracts.{ManagedActionRequest, ManagedCapabilityRecord}
@@ -15,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Dashboards.{DataLink, DataLinkResolver}
+  alias Cadence.Reads.Dashboards.DataLinkResolver
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.MissionEvents.Projection
   alias Cadence.Reads.OperationalIntervals.SourceHealth, as: SourceHealthIntervals

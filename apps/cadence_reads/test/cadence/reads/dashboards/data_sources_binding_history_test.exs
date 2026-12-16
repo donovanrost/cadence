@@ -5,13 +5,8 @@ defmodule Cadence.Reads.Dashboards.DataSourcesBindingHistoryTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Reads.Dashboards.{
-    DataSourceRegistry,
-    EvidenceRef,
-    Frame,
-    SourceFacts,
-    SourceRegistry
-  }
+  alias Cadence.Contribution.Dashboards.{EvidenceRef, Frame}
+  alias Cadence.Reads.Dashboards.{DataSourceRegistry, SourceFacts, SourceRegistry}
 
   alias Cadence.Data.SourceHealth, as: SourceHealth
 

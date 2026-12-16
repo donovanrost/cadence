@@ -1443,10 +1443,11 @@ defmodule Planes.Move do
     })
   end
 
-  # Every `@ app` of the manifest names a directory under apps/.
+  # Every `@ app` of the manifest names a directory under apps/ or packages/.
   defp app_issues(rules, root) do
     for app <- rules.rules |> Enum.map(& &1.app) |> Enum.reject(&is_nil/1) |> Enum.uniq(),
-        not File.dir?(Path.join([root, "apps", app])) do
+        not File.dir?(Path.join([root, "apps", app])),
+        not File.dir?(Path.join([root, "packages", app])) do
       {:error, "apps/#{app}", nil, "manifest names a target app that does not exist: #{app}"}
     end
   end
@@ -1487,7 +1488,7 @@ defmodule Planes.Move do
       Enum.reduce(inv, {[], []}, fn f, {moves, notes} ->
         with %{primary: p} when p != nil <- f,
              new when new != nil <- Rules.resolve(rules, p) do
-          case target_path(f, p, new, project_for(f, rules, p)) do
+          case target_path(f, p, new, project_for(f, rules, p, root)) do
             {:ok, target} when target == f.path ->
               {moves, notes}
 
@@ -1558,11 +1559,19 @@ defmodule Planes.Move do
   end
 
   # The project that receives a moved file: the rule's `@ app`, else the file's own project.
-  defp project_for(f, rules, old) do
+  defp project_for(f, rules, old, root) do
     case Rules.app_of(rules, old) do
       nil -> f.proj
-      app -> "apps/#{app}"
+      app -> target_project(app, root)
     end
+  end
+
+  # `@ name` is `apps/name`, or `packages/name` when only that directory exists.
+  defp target_project(app, root) do
+    if not File.dir?(Path.join([root, "apps", app])) and
+         File.dir?(Path.join([root, "packages", app])),
+       do: "packages/#{app}",
+       else: "apps/#{app}"
   end
 
   # {:ok, path} | {:note, msg}

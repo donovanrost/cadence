@@ -3,7 +3,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesMetricsTest do
 
   import Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures
 
-  alias Cadence.Reads.Dashboards.{DataLink, Field, Frame, ResolveWarning, SourceResult}
+  alias Cadence.Contribution.Dashboards.{DataLink, Field, Frame}
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceResult}
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
 
   test "resolves transport bit rate from configured transports and metric snapshots" do

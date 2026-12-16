@@ -431,3 +431,29 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-W1-5: composition option keys stay flat and area-prefixed where they would collide
 - Choice: `RootComposition.new!/1` still takes one flat keyword list. Option names are unchanged except the two namespaces that shared a prefix: `:control_process_namespace` is now `:fleet_process_namespace` (Fleet), Contacts reads `:contacts_process_namespace`, Commanding keeps `:command_process_namespace`. The Commanding composition fields keep their names (`control_contact_fact_consumer_opts`, ...). The two fact consumers' names moved from the Control namespace into `Commanding.ProcessNamespace` (`contact_fact_consumer`, `runtime_fact_consumer`), the pass-results close-out name into `ContactsSupervisor.ProcessNamespace`.
 - Consequence: `RootComposition` fields: `platform`, `mission_runtime` (was `data`), `fleet`, `data_connections`, `ground_network`, `contacts`, `commanding`, `workspace` (was `reads`).
+
+## DEC-D1-1: namespaces inside the contributions package, and two renames
+- Context: design section 11.1. The package holds the contracts areas contribute (dashboards, mission events, audit, settings).
+- Choice: `Cadence.Contribution.Dashboards.*`, `MissionEvents.Entry`, `Audit.{Source,Event}`, `Settings.*`, top-level `RuntimeActivityOutcomes` and `Maps`. `Kind` became `ObservableKind`; `SettingsSection*` became `Settings.Section*`; `SettingsProvider` became `Settings.Provider`.
+- Consequence: downstream nodes alias these names; X0's older short names are gone.
+
+## DEC-D1-2: `Frame.new/2` and `PlannedSourceRequest.new/2` take the logical sources explicitly
+- Context: the opts form resolved the freshness policy inside Reads; the package cannot see Reads.
+- Choice: the list of logical sources is a required argument; about 22 call sites and 12 tests changed shape. `FreshnessPolicy` lives in the package. No Workspace wrapper (it would be a facade).
+- Consequence: any node adding a frame or request passes the sources.
+
+## DEC-D1-3: kinds fingerprint through `Cadence.Boundary.Fingerprint`; `RuntimeCacheKey` stays in Workspace
+- Choice: the observable kinds call the Boundary package for the fingerprint; the cache key module is not moved.
+
+## DEC-D1-4: `RuntimeActivityOutcomes` registers under `:cadence_reads` now
+- Choice: the registration sits in the reads layer config next to the kinds. E1/E10 renames the key to `:cadence_mission_runtime` and moves it to the root block.
+- Consequence: removes `RuntimeObservables -> Control.Commanding`.
+
+## DEC-D1-5: `maybe_put/3` is copied into `Contribution.Maps`
+- Choice: a package cannot depend on `Platform.Params`; the three-line helper is copied. Unify if `Params` ever moves to a package.
+
+## DEC-D1-6: the interval core is not under `Platform.OperationalEvents.Intervals.*`
+- Context: the first implementation put the five moved modules there. The architecture check reported 18 `surface` errors (Platform features are sealed: only the feature's top module or `Contracts.*` is public).
+- Options: delegate through `Platform.OperationalEvents` (a facade, forbidden); make the query modules Contracts (they query, Contracts must be pure).
+- Choice: the pure `EffectiveInterval` and `Filters` became `Platform.OperationalEvents.Contracts.EffectiveInterval` and `Contracts.IntervalFilters`. The four query modules became Platform top modules: `Platform.ObservableIntervals`, `Platform.TransportIntervals`, `Platform.ObservableMetricSamples`, `Platform.IntervalSnapshots`, each with an area-map entry (`{:platform, :platform}`). `areas/scripts/D1/moves.txt` states the final names.
+- Consequence: E11 (Workspace) keeps `Reads.OperationalIntervals` with four modules; the flight-named functions in `ObservableIntervals` remain a Platform charter follow-up.

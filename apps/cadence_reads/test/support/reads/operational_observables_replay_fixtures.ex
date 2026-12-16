@@ -5,7 +5,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayFixtures 
 
   alias Cadence.Management.Comms.Contracts.Transport
 
-  alias Cadence.Reads.Dashboards.{Field, Frame, PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

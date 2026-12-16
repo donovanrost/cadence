@@ -1,12 +1,11 @@
 defmodule Cadence.Reads.Dashboards.ExecutionEvidenceTest do
   use ExUnit.Case, async: true
 
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveResult,
-    Field,
-    Frame,
     PlacementFrames,
-    PlannedSourceRequest,
     ResolveWarning,
     RuntimeCacheKey
   }

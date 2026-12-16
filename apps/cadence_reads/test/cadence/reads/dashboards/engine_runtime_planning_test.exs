@@ -5,7 +5,8 @@ defmodule Cadence.Reads.Dashboards.EngineRuntimePlanningTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Management.Dashboards.Contracts.{DataContext, Document, LimitContext, Placement}
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext}
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement}
   alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine, ResolveWarning}
 
   alias Cadence.Management.DataSources

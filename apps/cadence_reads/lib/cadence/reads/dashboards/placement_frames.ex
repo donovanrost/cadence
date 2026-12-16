@@ -4,7 +4,9 @@ defmodule Cadence.Reads.Dashboards.PlacementFrames do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.Reads.Dashboards.{Annotation, Frame, ResolveWarning}
+  alias Cadence.Contribution.Dashboards.Frame
+  alias Cadence.Reads.Dashboards.{Annotation, ResolveWarning}
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   @type t :: %__MODULE__{
           primary: [Frame.t()],
@@ -60,7 +62,8 @@ defmodule Cadence.Reads.Dashboards.PlacementFrames do
   defp normalize_frames(frames) when is_list(frames), do: Enum.map(frames, &normalize_frame/1)
   defp normalize_frames(frames), do: frames
 
-  defp normalize_frame(frame), do: Frame.normalize(frame) || frame
+  defp normalize_frame(frame),
+    do: Frame.normalize(frame, AdapterSelection.logical_sources()) || frame
 
   defp normalize_overlay_frames(overlays) when is_map(overlays) do
     Map.new(overlays, fn {overlay, frames} ->

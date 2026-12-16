@@ -8,6 +8,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   read against that same endpoint without persisting secret material.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Flight.DataSources.{DataBinding, DataSource, SourceCredentialMaterial}
@@ -19,7 +20,8 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceRegistry}
+  alias Cadence.Reads.Dashboards.SourceRegistry
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
 
   alias Cadence.Data.Telemetry.HistoryStore
 
@@ -447,22 +449,25 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   end
 
   defp source_request(context, sample) do
-    PlannedSourceRequest.new(%{
-      request_id: "byo-questdb-smoke-history",
-      organization_id: context.organization_id,
-      mission_id: context.mission_id,
-      logical_source: :telemetry,
-      observables: [sample.point_id],
-      scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: [sample.spacecraft_id]}},
-      time_context: %{
-        axis: :receipt_time,
-        from: sample.receipt_time,
-        to: sample.receipt_time
+    PlannedSourceRequest.new(
+      %{
+        request_id: "byo-questdb-smoke-history",
+        organization_id: context.organization_id,
+        mission_id: context.mission_id,
+        logical_source: :telemetry,
+        observables: [sample.point_id],
+        scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: [sample.spacecraft_id]}},
+        time_context: %{
+          axis: :receipt_time,
+          from: sample.receipt_time,
+          to: sample.receipt_time
+        },
+        data_context: %{realm: :flight},
+        sampling: %{mode: :raw_series},
+        value_type: :engineering
       },
-      data_context: %{realm: :flight},
-      sampling: %{mode: :raw_series},
-      value_type: :engineering
-    })
+      AdapterSelection.logical_sources()
+    )
   end
 
   defp assert_history_frame(result, sample) do

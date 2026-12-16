@@ -5,10 +5,11 @@ defmodule Cadence.Reads.Dashboards.EngineLiveResolutionTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
+  alias Cadence.Contribution.Dashboards.Frame
+
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     Engine,
-    Frame,
     ResolveWarning,
     RuntimeCacheKey
   }

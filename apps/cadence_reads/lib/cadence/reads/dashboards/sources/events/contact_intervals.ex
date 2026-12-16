@@ -5,8 +5,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Events.ContactIntervals do
   import Cadence.Reads.Dashboards.Sources.Events.Reads
   import Cadence.Reads.Dashboards.Sources.Events.RequestPlanning
 
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.ScopeContext
 
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.ContactStations

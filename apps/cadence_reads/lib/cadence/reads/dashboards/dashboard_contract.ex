@@ -9,18 +9,23 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
   and at future runtime boundaries.
   """
 
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
+
+  alias Cadence.Contribution.Dashboards.{
+    DataLink,
+    EvidenceRef,
+    Field,
+    Frame,
+    PlannedSourceRequest
+  }
+
   alias Cadence.Reads.Dashboards.{
     Annotation,
     AnnotationSpan,
     DashboardAction,
     DashboardResolveRequest,
     DashboardResolveResult,
-    DataLink,
-    EvidenceRef,
-    Field,
-    Frame,
     PlacementFrames,
-    PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     RuntimeCacheKey,
@@ -28,12 +33,7 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
     SourceResult
   }
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    LimitContext,
-    ScopeContext,
-    TimeContext
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
@@ -122,7 +122,7 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
     |> require_in(
       [:logical_source],
       capabilities.logical_source,
-      PlannedSourceRequest.logical_sources()
+      AdapterSelection.logical_sources()
     )
     |> require_atom_list([:supported_sampling], capabilities.supported_sampling)
     |> require_atom_list([:supported_products], capabilities.supported_products)
@@ -195,7 +195,7 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
   @spec validate_planned_source_request(PlannedSourceRequest.t()) ::
           :ok | {:error, [violation()]}
   def validate_planned_source_request(%PlannedSourceRequest{} = request) do
-    request = PlannedSourceRequest.normalize(request)
+    request = PlannedSourceRequest.normalize(request, AdapterSelection.logical_sources())
 
     []
     |> validate_planned_source_request([], request)
@@ -339,7 +339,7 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
     |> Enum.reduce(errors, fn
       {%Frame{} = frame, index}, errors ->
         errors
-        |> require_in(path ++ [index, :source], frame.source, Frame.sources())
+        |> require_in(path ++ [index, :source], frame.source, AdapterSelection.logical_sources())
         |> require_in(path ++ [index, :shape], frame.shape, @frame_shapes)
         |> require_optional_in(path ++ [index, :time_axis], frame.time_axis, @frame_time_axes)
         |> validate_fields(path ++ [index, :fields], frame.fields)
@@ -487,7 +487,7 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
         |> require_in(
           path ++ [index, :source],
           ref.source,
-          PlannedSourceRequest.logical_sources()
+          AdapterSelection.logical_sources()
         )
         |> require_in(path ++ [index, :confidence], ref.confidence, @evidence_confidences)
 
@@ -624,7 +624,7 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
         |> require_in(
           path ++ [index, :logical_source],
           watermark.logical_source,
-          PlannedSourceRequest.logical_sources()
+          AdapterSelection.logical_sources()
         )
         |> require_in(path ++ [index, :confidence], watermark.confidence, @watermark_confidences)
         |> require_optional_in(
@@ -719,7 +719,7 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
     |> require_in(
       path ++ [:logical_source],
       request.logical_source,
-      PlannedSourceRequest.logical_sources()
+      AdapterSelection.logical_sources()
     )
     |> require_binary_list(path ++ [:observables], request.observables)
     |> require_struct(path ++ [:time_context], request.time_context, TimeContext)
@@ -745,7 +745,7 @@ defmodule Cadence.Reads.Dashboards.DashboardContract do
         |> require_in(
           dependency_path ++ [:logical_source],
           Map.get(dependency, :logical_source),
-          PlannedSourceRequest.logical_sources()
+          AdapterSelection.logical_sources()
         )
         |> require_atom(dependency_path ++ [:reason], Map.get(dependency, :reason))
         |> require_atom_list(dependency_path ++ [:products], Map.get(dependency, :products, []))

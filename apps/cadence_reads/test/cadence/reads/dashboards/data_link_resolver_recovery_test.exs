@@ -3,9 +3,10 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverRecoveryTest do
 
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
 
+  alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
-  alias Cadence.Reads.Dashboards.{DataLink, DataLinkInspector, DataLinkResolver}
+  alias Cadence.Reads.Dashboards.{DataLinkInspector, DataLinkResolver}
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
 
   test "does not resolve mission events or contacts outside the requested organization and mission" do

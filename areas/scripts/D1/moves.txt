@@ -1,0 +1,29 @@
+# D1: the contribution contracts go to packages/cadence_contributions; the interval core goes to Platform.
+# Dashboard contract and value types
+Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind -> Cadence.Contribution.Dashboards.ObservableKind @ cadence_contributions
+Cadence.Reads.Dashboards.Frame -> Cadence.Contribution.Dashboards.Frame @ cadence_contributions
+Cadence.Reads.Dashboards.Field -> Cadence.Contribution.Dashboards.Field @ cadence_contributions
+Cadence.Reads.Dashboards.PlannedSourceRequest -> Cadence.Contribution.Dashboards.PlannedSourceRequest @ cadence_contributions
+Cadence.Reads.Dashboards.DataLinks.* -> Cadence.Contribution.Dashboards.DataLinks.* @ cadence_contributions
+Cadence.Reads.Dashboards.DataLink -> Cadence.Contribution.Dashboards.DataLink @ cadence_contributions
+Cadence.Reads.Dashboards.EvidenceRef -> Cadence.Contribution.Dashboards.EvidenceRef @ cadence_contributions
+Cadence.Reads.Dashboards.ExplorationSampleValue -> Cadence.Contribution.Dashboards.ExplorationSampleValue @ cadence_contributions
+Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness -> Cadence.Contribution.Dashboards.LatestFreshness @ cadence_contributions
+Cadence.Reads.Dashboards.Sources.OperationalObservables.OperationalMetricFrames -> Cadence.Contribution.Dashboards.OperationalMetricFrames @ cadence_contributions
+Cadence.Management.Dashboards.Contracts.ScopeContext -> Cadence.Contribution.Dashboards.ScopeContext @ cadence_contributions
+Cadence.Management.Dashboards.Contracts.TimeContext -> Cadence.Contribution.Dashboards.TimeContext @ cadence_contributions
+Cadence.Management.Dashboards.Contracts.DataContext -> Cadence.Contribution.Dashboards.DataContext @ cadence_contributions
+Cadence.Management.Dashboards.Contracts.LimitContext -> Cadence.Contribution.Dashboards.LimitContext @ cadence_contributions
+# Events, audit, settings
+Cadence.Reads.MissionEvents.Entry -> Cadence.Contribution.MissionEvents.Entry @ cadence_contributions
+Cadence.Reads.OrganizationAudit.Contracts.Source -> Cadence.Contribution.Audit.Source @ cadence_contributions
+Cadence.Reads.OrganizationAudit.Event -> Cadence.Contribution.Audit.Event @ cadence_contributions
+Cadence.Management.Applications.Contracts.SettingsSectionSource -> Cadence.Contribution.Settings.SectionSource @ cadence_contributions
+Cadence.Management.Applications.Contracts.SettingsSectionDefinition -> Cadence.Contribution.Settings.SectionDefinition @ cadence_contributions
+Cadence.Management.Applications.SettingsProvider -> Cadence.Contribution.Settings.Provider @ cadence_contributions
+# The interval core
+Cadence.Reads.OperationalIntervals.EffectiveInterval -> Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval @ cadence_platform
+Cadence.Reads.OperationalIntervals.Filters -> Cadence.Platform.OperationalEvents.Contracts.IntervalFilters @ cadence_platform
+Cadence.Reads.OperationalIntervals.Observables -> Cadence.Platform.ObservableIntervals @ cadence_platform
+Cadence.Reads.OperationalIntervals.ObservableMetrics -> Cadence.Platform.ObservableMetricSamples @ cadence_platform
+Cadence.Reads.OperationalIntervals.Transport -> Cadence.Platform.TransportIntervals @ cadence_platform

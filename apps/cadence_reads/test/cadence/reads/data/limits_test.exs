@@ -9,9 +9,9 @@ defmodule Cadence.Data.LimitsTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
 
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
+
   alias Cadence.Reads.Dashboards.{
-    Frame,
-    PlannedSourceRequest,
     RuntimeCache,
     RuntimeCacheKey,
     RuntimeFactConsumer,

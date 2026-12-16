@@ -1,13 +1,8 @@
 defmodule Cadence.Reads.Dashboards.Sources.LimitsAnalysisBucketsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    ResolvedSourceBinding,
-    SourceResult
-  }
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{ResolvedSourceBinding, SourceResult}
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

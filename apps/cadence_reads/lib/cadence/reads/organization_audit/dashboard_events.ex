@@ -5,7 +5,7 @@ defmodule Cadence.Reads.OrganizationAudit.DashboardEvents do
   the dashboard's current name; the actor is whoever made the change.
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.LifecycleEvent

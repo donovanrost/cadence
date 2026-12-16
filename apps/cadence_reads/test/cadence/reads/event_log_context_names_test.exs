@@ -5,7 +5,7 @@ defmodule Cadence.Reads.EventLogContextNamesTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Reads.MissionEvents.Entry
+  alias Cadence.Contribution.MissionEvents.Entry
 
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User

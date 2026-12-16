@@ -3,19 +3,17 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   Resolves latest and historical operational transport-bitrate products.
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Boundary.Fingerprint
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    LatestFreshness,
-    OperationalMetricFrames
-  }
+  alias Cadence.Contribution.Dashboards.{LatestFreshness, OperationalMetricFrames}
 
   alias Cadence.Reads.GroundNetworkObservables.TransportBitrateRows
 
   alias Cadence.Management.Comms
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @observable_ids [
     "comms.transport.downlink_bitrate",
@@ -103,6 +101,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
         request,
         &1,
         :transport_bitrate_history,
+        :transport_bitrate,
         source_context
       )
     )
@@ -111,7 +110,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   @spec default_revision(binary(), binary(), keyword()) :: binary()
   def default_revision(organization_id, mission_id, opts) do
     "transport_bitrate:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         transports:
           organization_id
           |> default_transports(mission_id, opts)
@@ -119,7 +118,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
           |> Enum.sort_by(&(&1.transport_id || "")),
         snapshots:
           organization_id
-          |> OperationalEventSnapshots.transport_bitrate(mission_id, opts)
+          |> Snapshots.transport_bitrate(mission_id, opts)
           |> Enum.map(&snapshot_revision_entry/1)
           |> Enum.sort_by(&{&1.transport_id || &1.resource_id || "", &1.observed_at || ""})
       })
@@ -132,7 +131,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
       Keyword.get(
         opts,
         :transport_metric_snapshots_fun,
-        &OperationalEventSnapshots.transport_bitrate/3
+        &Snapshots.transport_bitrate/3
       )
 
     {

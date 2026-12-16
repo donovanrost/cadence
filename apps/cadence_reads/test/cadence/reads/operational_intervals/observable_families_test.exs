@@ -4,9 +4,9 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
   import Cadence.OperationalEventsFixtures
 
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.Platform.ObservableIntervals
+  alias Cadence.Platform.ObservableMetricSamples
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Reads.OperationalIntervals.ObservableMetrics
-  alias Cadence.Reads.OperationalIntervals.Observables
 
   setup do
     organization_id =
@@ -49,7 +49,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
              |> OperationalEvents.persist_event()
 
     [slewing, tracking] =
-      Observables.operational_observable_state_intervals(
+      ObservableIntervals.operational_observable_state_intervals(
         organization_id,
         mission_id,
         observable_id: "ground.station.antenna_pointing_state",
@@ -119,7 +119,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
              |> OperationalEvents.persist_event()
 
     [live_interval] =
-      Observables.operational_observable_state_intervals(
+      ObservableIntervals.operational_observable_state_intervals(
         organization_id,
         mission_id,
         observable_id: "comms.transport.connection_state",
@@ -138,7 +138,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert live_interval.payload["replay_run_id"] == nil
 
     [replay_first, replay_second] =
-      Observables.operational_observable_state_intervals(
+      ObservableIntervals.operational_observable_state_intervals(
         organization_id,
         mission_id,
         observable_id: "comms.transport.connection_state",
@@ -163,7 +163,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert replay_second.ends_at == nil
 
     [other_replay_interval] =
-      Observables.operational_observable_state_intervals(
+      ObservableIntervals.operational_observable_state_intervals(
         organization_id,
         mission_id,
         observable_id: "comms.transport.connection_state",
@@ -254,7 +254,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
              "operational_event:link_frame_sync_state_snapshot:shared-state-snapshot"
 
     [rf_lock_interval] =
-      Observables.operational_observable_state_intervals(
+      ObservableIntervals.operational_observable_state_intervals(
         organization_id,
         mission_id,
         observable_id: "link.rf_lock_state",
@@ -265,7 +265,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert rf_lock_interval.metadata["source_record_kind"] == :link_rf_lock_state_snapshot
 
     [frame_sync_interval] =
-      Observables.operational_observable_state_intervals(
+      ObservableIntervals.operational_observable_state_intervals(
         organization_id,
         mission_id,
         observable_id: "link.frame_sync_state",
@@ -350,7 +350,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
              |> OperationalEvents.persist_event()
 
     [live_lock] =
-      Observables.link_rf_state_intervals(organization_id, mission_id,
+      ObservableIntervals.link_rf_state_intervals(organization_id, mission_id,
         observable_id: "link.rf_lock_state",
         resource_id: "link-alpha",
         order: :asc
@@ -370,7 +370,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert live_lock.metadata["source_record_kind"] == :link_rf_lock_state_snapshot
 
     [replay_lock_first, replay_frame_sync, replay_lock_second] =
-      Observables.link_rf_state_intervals(organization_id, mission_id,
+      ObservableIntervals.link_rf_state_intervals(organization_id, mission_id,
         resource_id: "link-alpha",
         replay_run_id: "replay-run-1",
         order: :asc
@@ -396,7 +396,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert replay_lock_second.ends_at == nil
 
     [other_replay_lock] =
-      Observables.link_rf_state_intervals(organization_id, mission_id,
+      ObservableIntervals.link_rf_state_intervals(organization_id, mission_id,
         observable_id: "link.rf_lock_state",
         resource_id: "link-alpha",
         replay_run_id: "replay-run-2",
@@ -406,7 +406,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert other_replay_lock.payload["rf_lock_state"] == "unlocked"
 
     [family_filtered] =
-      Observables.link_rf_state_intervals(organization_id, mission_id,
+      ObservableIntervals.link_rf_state_intervals(organization_id, mission_id,
         rf_state_family: :frame_sync,
         replay_run_id: "replay-run-1"
       )
@@ -476,7 +476,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
              |> OperationalEvents.persist_event()
 
     [live_transport] =
-      Observables.connection_state_intervals(organization_id, mission_id,
+      ObservableIntervals.connection_state_intervals(organization_id, mission_id,
         observable_id: "comms.transport.connection_state",
         resource_id: "transport-alpha",
         order: :asc
@@ -496,7 +496,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert live_transport.metadata["source_record_kind"] == :connection_state_snapshot
 
     [replay_transport_first, replay_ground_station, replay_transport_second] =
-      Observables.connection_state_intervals(organization_id, mission_id,
+      ObservableIntervals.connection_state_intervals(organization_id, mission_id,
         replay_run_id: "replay-run-1",
         order: :asc
       )
@@ -526,7 +526,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert replay_transport_second.ends_at == nil
 
     [other_replay_transport] =
-      Observables.connection_state_intervals(organization_id, mission_id,
+      ObservableIntervals.connection_state_intervals(organization_id, mission_id,
         observable_id: "comms.transport.connection_state",
         resource_id: "transport-alpha",
         replay_run_id: "replay-run-2",
@@ -536,7 +536,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert other_replay_transport.payload["connection_state"] == "disconnected"
 
     [family_filtered] =
-      Observables.connection_state_intervals(organization_id, mission_id,
+      ObservableIntervals.connection_state_intervals(organization_id, mission_id,
         connection_state_family: :ground_station,
         replay_run_id: "replay-run-1"
       )
@@ -593,7 +593,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
              |> OperationalEvents.persist_event()
 
     [live_sample] =
-      ObservableMetrics.operational_observable_metric_samples(organization_id, mission_id,
+      ObservableMetricSamples.operational_observable_metric_samples(organization_id, mission_id,
         observable_id: "link.snr_db",
         resource_id: "link-alpha",
         order: :asc
@@ -606,7 +606,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert Map.get(live_sample, :replay_run_id) == nil
 
     [replay_first, replay_second] =
-      ObservableMetrics.operational_observable_metric_samples(organization_id, mission_id,
+      ObservableMetricSamples.operational_observable_metric_samples(organization_id, mission_id,
         observable_id: "link.snr_db",
         resource_id: "link-alpha",
         replay_run_id: "replay-run-1",
@@ -622,7 +622,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert replay_second.observed_at == ~U[2026-06-30 12:03:00Z]
 
     [other_replay_sample] =
-      ObservableMetrics.operational_observable_metric_samples(organization_id, mission_id,
+      ObservableMetricSamples.operational_observable_metric_samples(organization_id, mission_id,
         observable_id: "link.snr_db",
         resource_id: "link-alpha",
         replay_run_id: "replay-run-2",
@@ -658,7 +658,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert {:ok, _event} = OperationalEvents.persist_event(event)
 
     [sample] =
-      ObservableMetrics.operational_observable_metric_samples(organization_id, mission_id,
+      ObservableMetricSamples.operational_observable_metric_samples(organization_id, mission_id,
         observable_id: "comms.transport.uplink_bitrate",
         resource_id: "transport-alpha"
       )
@@ -698,7 +698,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert {:ok, _event} = OperationalEvents.persist_event(event)
 
     [sample] =
-      ObservableMetrics.operational_observable_metric_samples(organization_id, mission_id,
+      ObservableMetricSamples.operational_observable_metric_samples(organization_id, mission_id,
         observable_id: "link.eb_n0_db",
         resource_id: "link-alpha"
       )
@@ -739,7 +739,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert {:ok, _event} = OperationalEvents.persist_event(event)
 
     [sample] =
-      ObservableMetrics.operational_observable_metric_samples(organization_id, mission_id,
+      ObservableMetricSamples.operational_observable_metric_samples(organization_id, mission_id,
         observable_id: "link.symbol_rate_sps",
         resource_id: "link-alpha"
       )
@@ -780,7 +780,7 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
     assert {:ok, _event} = OperationalEvents.persist_event(event)
 
     [sample] =
-      ObservableMetrics.operational_observable_metric_samples(organization_id, mission_id,
+      ObservableMetricSamples.operational_observable_metric_samples(organization_id, mission_id,
         observable_id: "link.doppler_hz",
         resource_id: "link-alpha"
       )

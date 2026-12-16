@@ -2,8 +2,8 @@ defmodule Cadence.Management.Settings do
   @moduledoc "Settings composition; registered domain owners validate and save their values."
   require Logger
   alias Cadence.Boundary.Modules
+  alias Cadence.Contribution.Settings.SectionDefinition
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
-  alias Cadence.Management.Applications.Contracts.SettingsSectionDefinition
   alias Cadence.Management.Settings.{ConsoleSettings, History}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.SettingsAccess
@@ -65,9 +65,9 @@ defmodule Cadence.Management.Settings do
 
   @doc """
   The sections areas register (`:settings_sections`, in that order), listed or not. Each is a
-  `Cadence.Management.Applications.Contracts.SettingsSectionDefinition`.
+  `Cadence.Contribution.Settings.SectionDefinition`.
   """
-  @spec registered_sections() :: [SettingsSectionDefinition.t()]
+  @spec registered_sections() :: [SectionDefinition.t()]
   def registered_sections do
     for source <- Application.get_env(:cadence_management, :settings_sections, []),
         section <- source.settings_sections(),

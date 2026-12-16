@@ -7,8 +7,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.FrameMetadata do
   selected-definition details, and limit-analysis annotations.
   """
 
+  alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
   alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
-  alias Cadence.Reads.Dashboards.{DataLinks, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.Sources.Limits.RecomputedAnalysis
 
   @spec latest(

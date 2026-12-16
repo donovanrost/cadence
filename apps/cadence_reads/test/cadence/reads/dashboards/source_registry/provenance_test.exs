@@ -1,12 +1,15 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.ProvenanceTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Reads.Dashboards.{
+  alias Cadence.Contribution.Dashboards.{
     DataLink,
     EvidenceRef,
     Field,
     Frame,
-    PlannedSourceRequest,
+    PlannedSourceRequest
+  }
+
+  alias Cadence.Reads.Dashboards.{
     ResolvedSourceBinding,
     ResolveWarning,
     SourceFacts,

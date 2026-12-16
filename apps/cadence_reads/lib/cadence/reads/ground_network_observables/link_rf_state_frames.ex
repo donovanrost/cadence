@@ -3,7 +3,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRfStateFrames do
   Builds latest and historical RF lock and frame-synchronization state frames.
   """
 
-  alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
+  alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
 
   @spec lock_latest(PlannedSourceRequest.t(), [map()], map()) :: Frame.t()
   def lock_latest(%PlannedSourceRequest{} = request, rows, source_context) do

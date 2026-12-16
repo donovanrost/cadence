@@ -3,13 +3,13 @@ defmodule Cadence.Reads.Dashboards.ResolvedBindingRetentionTest do
 
   import Cadence.Reads.Dashboards.SourceRegistryFixtures
 
+  alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
+
   alias Cadence.Reads.Dashboards.{
     DashboardContract,
     DashboardResolveResult,
     DataSourceRegistry,
-    Field,
-    Frame,
-    PlannedSourceRequest,
     SourceRegistry,
     SourceResult
   }
@@ -17,7 +17,8 @@ defmodule Cadence.Reads.Dashboards.ResolvedBindingRetentionTest do
   alias Cadence.Reads.Dashboards.Sources.Telemetry
 
   test "registry replaces adapter-supplied receipts with the binding actually executed" do
-    request = source_request() |> PlannedSourceRequest.normalize()
+    request =
+      source_request() |> PlannedSourceRequest.normalize(AdapterSelection.logical_sources())
 
     opts = [
       data_sources: [data_source("source-1", [])],

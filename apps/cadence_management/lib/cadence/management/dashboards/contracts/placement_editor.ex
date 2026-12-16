@@ -18,7 +18,7 @@ defmodule Cadence.Management.Dashboards.Contracts.PlacementEditor do
   }
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Dashboards.Contracts.ScopeContext
+  alias Cadence.Contribution.Dashboards.ScopeContext
 
   @type panel :: :add_widget | {:edit_placement, binary()} | term()
   @type result :: {:ok, Placement.t()} | {:error, {atom(), binary()}}

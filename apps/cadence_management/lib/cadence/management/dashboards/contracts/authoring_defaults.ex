@@ -4,12 +4,7 @@ defmodule Cadence.Management.Dashboards.Contracts.AuthoringDefaults do
   @max_bytes 32_768
   @max_number 9_007_199_254_740_991
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    LimitContext,
-    ScopeContext,
-    TimeContext
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
 
   def validate(defaults) do
     valid? =

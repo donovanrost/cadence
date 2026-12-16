@@ -8,8 +8,9 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ProductPolicy 
   (`Kinds`); it names none of them.
   """
 
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Management.Dashboards.Contracts.OperationalObservable
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolveWarning}
+  alias Cadence.Reads.Dashboards.ResolveWarning
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds
 
   @spec backed_observable_ids() :: [binary()]

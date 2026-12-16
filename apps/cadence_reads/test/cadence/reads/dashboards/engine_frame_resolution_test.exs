@@ -5,8 +5,9 @@ defmodule Cadence.Reads.Dashboards.EngineFrameResolutionTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
+  alias Cadence.Contribution.Dashboards.Frame
   alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine, Frame}
+  alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine}
 
   alias Cadence.Management.DataSources
 

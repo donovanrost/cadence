@@ -8,7 +8,8 @@ defmodule Cadence.Reads.Dashboards.Annotation do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.Reads.Dashboards.{AnnotationSpan, DataLink}
+  alias Cadence.Contribution.Dashboards.DataLink
+  alias Cadence.Reads.Dashboards.AnnotationSpan
 
   @severities [:info, :warning, :error, :critical]
   @primitives [:line, :rail, :region]

@@ -1,7 +1,8 @@
 defmodule Cadence.Reads.Dashboards.Sources.TelemetryFixtures do
   @moduledoc false
 
-  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Contribution.Dashboards.PlannedSourceRequest
+  alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
   alias Cadence.Flight.DataSources.{DataBinding, DataBindingInterval, DataSource}
 

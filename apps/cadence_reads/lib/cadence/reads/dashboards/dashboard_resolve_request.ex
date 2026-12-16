@@ -3,13 +3,8 @@ defmodule Cadence.Reads.Dashboards.DashboardResolveRequest do
   Request passed to the dashboard engine.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.{
-    DataContext,
-    Document,
-    LimitContext,
-    ScopeContext,
-    TimeContext
-  }
+  alias Cadence.Contribution.Dashboards.{DataContext, LimitContext, ScopeContext, TimeContext}
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   @resolve_modes [:initial, :context_change, :live_tick, :stream_append]
   @document_modes [:published, :draft, :draft_preview]

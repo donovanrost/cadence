@@ -254,7 +254,7 @@ Cadence.Management.Dashboards.Contracts.Document
 Cadence.Reads.Dashboards.Engine
 Cadence.Reads.Dashboards.ObservableRegistry
 Cadence.Management.Dashboards.Contracts.WidgetRegistry
-Cadence.Reads.Dashboards.Frame
+Cadence.Contribution.Dashboards.Frame
 Cadence.Reads.Dashboards.Sources.Telemetry
 Cadence.Reads.Dashboards.Sources.Limits
 Cadence.Reads.Dashboards.Sources.Events

@@ -3,15 +3,16 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   Resolves latest and historical ground-station antenna-pointing products.
   """
 
-  alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Boundary.Fingerprint
+  alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
+  alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Reads.GroundNetworkObservables.{AntennaPointingFrames, AntennaPointingRows}
 
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.Snapshots
 
-  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+  @behaviour Cadence.Contribution.Dashboards.ObservableKind
 
   @observable_ids ["ground.station.antenna_pointing_state"]
 
@@ -113,7 +114,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   @spec default_revision(binary(), binary(), keyword()) :: binary()
   def default_revision(organization_id, mission_id, opts) do
     "ground_station_antenna_pointing_state:" <>
-      RuntimeCacheKey.fingerprint(%{
+      Fingerprint.canonical_url_sha256(%{
         source_endpoints:
           organization_id
           |> default_source_endpoints(mission_id, opts)
@@ -121,7 +122,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
           |> Enum.sort_by(&(&1.source_endpoint_id || "")),
         snapshots:
           organization_id
-          |> OperationalEventSnapshots.antenna_pointing(mission_id, opts)
+          |> Snapshots.antenna_pointing(mission_id, opts)
           |> Enum.map(&snapshot_revision_entry/1)
           |> Enum.sort_by(&{&1.resource_id || "", &1.observed_at || ""})
       })
@@ -134,7 +135,7 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
       Keyword.get(
         opts,
         :antenna_pointing_snapshots_fun,
-        &OperationalEventSnapshots.antenna_pointing/3
+        &Snapshots.antenna_pointing/3
       )
 
     {

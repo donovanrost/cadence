@@ -5,7 +5,7 @@ defmodule Cadence.Reads.OrganizationAudit.PlatformEvents do
   so the projection drops the older ones.
   """
 
-  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+  @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Reads.Administration.PlatformAudit
 

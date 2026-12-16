@@ -3,9 +3,10 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesConnectionTest 
 
   import Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures
 
-  alias Cadence.Reads.Dashboards.{Field, Frame, ResolveWarning, SourceResult}
+  alias Cadence.Contribution.Dashboards.{Field, Frame}
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
+  alias Cadence.Reads.Dashboards.{ResolveWarning, SourceResult}
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
-  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   test "resolves connection state observables from configured operational resources and snapshots" do
     transports_fun = fn organization_id, mission_id, opts ->
