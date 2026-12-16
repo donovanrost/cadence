@@ -1,5 +1,3 @@
-# planes:home control
-# Compiles monitoring plans through Fleet's activation generations, which Data cannot see.
 defmodule Cadence.MissionRuntime.Engine.MonitoringPlanCacheScaleTest do
   @moduledoc """
   What the plan cache saves a partition per batch (#451 T1), on a 5,000-parameter plan (0.5 to 1 MB

@@ -48,8 +48,7 @@ defmodule Cadence.RootComposition do
     :cadence_data_connections,
     :cadence_ground_network,
     :cadence_contacts,
-    :cadence_data,
-    :cadence_control,
+    :cadence_telemetry,
     :cadence_reads
   ]
 

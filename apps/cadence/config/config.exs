@@ -14,6 +14,7 @@ import_config "../../cadence_data_connections/config/layer.exs"
 import_config "../../cadence_ground_network/config/layer.exs"
 import_config "../../cadence_contacts/config/layer.exs"
 import_config "../../cadence_contact_planning/config/layer.exs"
+import_config "../../cadence_telemetry/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -67,6 +68,17 @@ config :cadence_fleet, :mission_processes, [
 config :cadence_fleet,
   approval_tightening: Cadence.ContactPlanning.PlanningPolicies.GrantSuspension
 
+# The application definitions (Cadence.Fleet.Applications.Contracts.DefinitionSource) and inputs
+# (Cadence.Fleet.Applications.Contracts.InputSource) Fleet's registry lists: Telemetry's decommutation
+# application and its packet bindings.
+config :cadence_fleet,
+  application_definitions: [Cadence.Telemetry.TelemetryDecom],
+  application_input_sources: [Cadence.Telemetry.PacketBindingInputs]
+
+# The QuestDB schema a managed QuestDB source is provisioned with
+# (Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema): the telemetry store's.
+config :cadence_data_connections, :questdb_schema, Cadence.Telemetry.Probes.QuestDBSchema
+
 # The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
 # `status_query_id` of the application definition that declares them: Telemetry's decommutation
 # status.
@@ -77,9 +89,6 @@ config :cadence_fleet,
 
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
 config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
-# The mission's catalog points for the derived_telemetry kind's checks (#77), so governance has no
-# compile-time edge to projections.
-config :cadence_management, :derived_point_catalog, Cadence.Telemetry.PointCatalog
 # The extension catalog (the root) the planes and Reads ask for algorithms, adapter policy and
 # installed applications, through Cadence.Platform.ExtensionPorts.
 config :cadence_platform, :extension_ports, Cadence.ExtensionCatalog

@@ -5,15 +5,15 @@ defmodule Cadence.Telemetry.DurableReceiptCacheTest do
 
   setup do
     key = {:cache_test, System.unique_integer([:positive])}
-    saved = Application.get_env(:cadence_reads, :durable_receipts_ttl_ms)
-    Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, 60_000)
+    saved = Application.get_env(:cadence_telemetry, :durable_receipts_ttl_ms)
+    Application.put_env(:cadence_telemetry, :durable_receipts_ttl_ms, 60_000)
 
     on_exit(fn ->
       DurableReceiptCache.forget(key)
 
       if saved,
-        do: Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, saved),
-        else: Application.delete_env(:cadence_reads, :durable_receipts_ttl_ms)
+        do: Application.put_env(:cadence_telemetry, :durable_receipts_ttl_ms, saved),
+        else: Application.delete_env(:cadence_telemetry, :durable_receipts_ttl_ms)
     end)
 
     %{key: key}
@@ -94,7 +94,7 @@ defmodule Cadence.Telemetry.DurableReceiptCacheTest do
     parent = self()
 
     # TTL 1 ms: the second read finds the answer expired and refreshes it in the background.
-    Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, 1)
+    Application.put_env(:cadence_telemetry, :durable_receipts_ttl_ms, 1)
     DurableReceiptCache.get(key, fn -> {:ok, %{}} end)
     Process.sleep(5)
 

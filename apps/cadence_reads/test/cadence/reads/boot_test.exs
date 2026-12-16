@@ -51,8 +51,8 @@ defmodule Cadence.Reads.BootTest do
     # The dashboards' cache and breaker are the sibling supervisor's (DEC-ORCH-11).
     assert is_pid(Process.whereis(Cadence.Reads.Dashboards.RuntimeCache))
 
-    # The caches start first, then the two supervisors, in the order the root used to start them
-    # (DEC-AR-1).
+    # The two supervisors, in the order the root used to start them (DEC-AR-1); the caches the
+    # screens read are the Telemetry area's (Cadence.Telemetry.Application) and the Models area's.
     ids =
       Cadence.Reads.ApplicationSupervisor
       |> Supervisor.which_children()
@@ -62,11 +62,9 @@ defmodule Cadence.Reads.BootTest do
     # The per-revision plan cache is the Models area's (Cadence.Models.Application).
     assert is_pid(Process.whereis(Cadence.Models.RevisionPlans))
 
-    assert ids == [
-             Cadence.Telemetry.DurableReceiptCache,
-             Cadence.Telemetry.PointParameters,
-             Cadence.Reads.Supervisor,
-             Cadence.Reads.Dashboards.Supervisor
-           ]
+    assert ids == [Cadence.Reads.Supervisor, Cadence.Reads.Dashboards.Supervisor]
+
+    assert is_pid(Process.whereis(Cadence.Telemetry.DurableReceiptCache))
+    assert is_pid(Process.whereis(Cadence.Telemetry.PointParameters))
   end
 end

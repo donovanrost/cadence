@@ -9,7 +9,7 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.Retention do
   never shorten its own. If a mission ever needs its own, that is a storage-design question
   (per-mission tables, or another partitioning), not a config key.
 
-  Settings (`config :cadence_data, :telemetry_observation_retention`):
+  Settings (`config :cadence_telemetry, :telemetry_observation_retention`):
 
     * `retention_days`: how long observations are kept (30);
     * `max_drops_per_run`: a bound on one run (31).
@@ -102,7 +102,7 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.Retention do
 
   @doc "The settings, with the platform defaults."
   @spec settings() :: keyword()
-  def settings, do: Application.get_env(:cadence_data, :telemetry_observation_retention, [])
+  def settings, do: Application.get_env(:cadence_telemetry, :telemetry_observation_retention, [])
 
   defp max_drops(settings), do: Keyword.get(settings, :max_drops_per_run, @default_max_drops)
 

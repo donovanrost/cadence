@@ -30,16 +30,16 @@ defmodule Cadence.Telemetry.Storage.Runtime.Plugin do
   def application_options do
     [
       current_value_store_config:
-        Application.get_env(:cadence_data, :telemetry_current_value_store, []),
-      telemetry_storage_config: Application.get_env(:cadence_data, :telemetry_storage, []),
-      history_store_config: Application.get_env(:cadence_data, :telemetry_history_store, [])
+        Application.get_env(:cadence_telemetry, :telemetry_current_value_store, []),
+      telemetry_storage_config: Application.get_env(:cadence_telemetry, :telemetry_storage, []),
+      history_store_config: Application.get_env(:cadence_telemetry, :telemetry_history_store, [])
     ]
   end
 
   # The observation store's retention is the one the runtime's archives follow.
   @impl true
   def observation_days do
-    :cadence_data
+    :cadence_telemetry
     |> Application.get_env(:telemetry_observation_retention, [])
     |> Keyword.get(:retention_days)
   end
@@ -118,11 +118,11 @@ defmodule Cadence.Telemetry.Storage.Runtime.Plugin do
   # Retention for the QuestDB observation table (#693): only when that table is the store.
   def children(:maintenance, _policy) do
     enabled? =
-      :cadence_data
+      :cadence_telemetry
       |> Application.get_env(:telemetry_observation_retention, [])
       |> Keyword.get(:enabled?, false)
 
-    writer = :cadence_data |> Application.get_env(:telemetry_storage, []) |> Keyword.get(:writer)
+    writer = :cadence_telemetry |> Application.get_env(:telemetry_storage, []) |> Keyword.get(:writer)
 
     if enabled? and writer == Cadence.Telemetry.Storage.Storage.Writers.QuestDB,
       do: [Cadence.Telemetry.Storage.Storage.QuestDB.RetentionJob],

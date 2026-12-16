@@ -370,7 +370,7 @@ defmodule Cadence.Telemetry.Storage.HistoryStore do
   @spec configured_policy() :: policy()
   def configured_policy do
     policy(
-      Application.get_env(:cadence_data, :telemetry_history_store, []),
+      Application.get_env(:cadence_telemetry, :telemetry_history_store, []),
       storage_policy: Storage.configured_policy()
     )
   end

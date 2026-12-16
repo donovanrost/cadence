@@ -1,3 +1,4 @@
+# planes:home reads
 defmodule Cadence.Telemetry.Storage.LatestValuesTest do
   alias Cadence.Fleet.Governance
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
@@ -333,7 +334,7 @@ defmodule Cadence.Telemetry.Storage.LatestValuesTest do
     assert claimed_job.run_id == rebuild_run.rebuild_run_id
 
     assert {:ok, rebuild_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:data), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:telemetry), claimed_job.job_id)
 
     assert rebuild_job.status == :completed
 

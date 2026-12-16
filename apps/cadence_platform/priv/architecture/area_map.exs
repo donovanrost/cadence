@@ -370,6 +370,8 @@
   "Telemetry.AlarmHistory" => {:telemetry, :read},
   "Telemetry.AlarmList" => {:telemetry, :read},
   "Telemetry.Alarms" => {:telemetry, :runtime},
+  "Telemetry.Application" => {:telemetry, :read},
+  "Telemetry.AuditSources" => {:telemetry, :read},
   "Telemetry.DerivedPointIds" => {:telemetry, :authoring},
   "Telemetry.DerivedPoints" => {:telemetry, :read},
   "Telemetry.DerivedTelemetry" => {:telemetry, :runtime},

@@ -1,3 +1,4 @@
+# planes:home reads
 defmodule Cadence.Telemetry.TelemetryViews.HistoryStoreQuestDBTest do
   @moduledoc """
   P1 (api-ops' share): the history and plot reads against a REAL QuestDB. Production reads

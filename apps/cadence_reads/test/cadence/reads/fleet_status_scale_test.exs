@@ -107,13 +107,13 @@ defmodule Cadence.Reads.FleetStatusScaleTest do
     Repo.query!("ANALYZE data.telemetry_fleet_limit_summaries")
 
     cache = CurrentValueStore.policy(module: ETS)
-    saved = Application.get_env(:cadence_data, :telemetry_current_value_store)
-    Application.put_env(:cadence_data, :telemetry_current_value_store, module: ETS)
+    saved = Application.get_env(:cadence_telemetry, :telemetry_current_value_store)
+    Application.put_env(:cadence_telemetry, :telemetry_current_value_store, module: ETS)
 
     on_exit(fn ->
       if saved,
-        do: Application.put_env(:cadence_data, :telemetry_current_value_store, saved),
-        else: Application.delete_env(:cadence_data, :telemetry_current_value_store)
+        do: Application.put_env(:cadence_telemetry, :telemetry_current_value_store, saved),
+        else: Application.delete_env(:cadence_telemetry, :telemetry_current_value_store)
     end)
 
     start_supervised!(CurrentValueStore.child_spec(cache))

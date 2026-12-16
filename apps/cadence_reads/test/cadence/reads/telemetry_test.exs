@@ -1,3 +1,4 @@
+# planes:home reads
 defmodule Cadence.Telemetry.TelemetryViewsTest do
   alias Cadence.Fleet.Governance
   alias Cadence.MissionRuntime.Engine.Persistence, as: RuntimePersistence

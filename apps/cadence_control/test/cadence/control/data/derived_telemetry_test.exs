@@ -79,7 +79,7 @@ defmodule Cadence.Telemetry.DerivedTelemetryTest do
     assert claimed_job.run_id == run.derived_run_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:data), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:telemetry), claimed_job.job_id)
 
     assert completed_job.status == :completed
     assert completed_job.job_type == :derived_telemetry_evaluation

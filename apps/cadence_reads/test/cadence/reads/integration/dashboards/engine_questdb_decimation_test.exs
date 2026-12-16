@@ -16,10 +16,10 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
                )
 
   setup do
-    previous_config = Application.get_env(:cadence_data, :telemetry_history_store, [])
+    previous_config = Application.get_env(:cadence_telemetry, :telemetry_history_store, [])
 
     on_exit(fn ->
-      Application.put_env(:cadence_data, :telemetry_history_store, previous_config)
+      Application.put_env(:cadence_telemetry, :telemetry_history_store, previous_config)
     end)
 
     :ok
@@ -50,7 +50,7 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
       end
     end
 
-    Application.put_env(:cadence_data, :telemetry_history_store,
+    Application.put_env(:cadence_telemetry, :telemetry_history_store,
       module: QuestDB,
       exec_fun: exec_fun
     )

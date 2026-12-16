@@ -1,5 +1,3 @@
-# planes:home control
-# The derived_telemetry change-set kind is registered in Control's config.
 defmodule Cadence.Fleet.ChangeSets.DerivedTelemetryKindTest do
   @moduledoc """
   Derived telemetry points through change sets (DECISIONS #77, stage 1): create, edit and retire

@@ -25,9 +25,13 @@ defmodule CadenceTelemetry.MixProject do
   # The Telemetry area (ADR-026): telemetry storage and its history stores, semantics, limits, alarms,
   # derived telemetry, the telemetry query and the packet bindings, with the monitoring and replay
   # orchestration and the telemetry screens and attention sources. Its processes are runtime
-  # plug-in children under `Cadence.MissionRuntime.Supervisor`, plus the area's own supervisor.
+  # plug-in children under `Cadence.MissionRuntime.Supervisor`, plus the two read caches the
+  # application starts.
   def application do
-    [extra_applications: [:logger, :ssl, :crypto]]
+    [
+      extra_applications: [:logger, :ssl, :crypto],
+      mod: {Cadence.Telemetry.Application, []}
+    ]
   end
 
   defp elixirc_paths(:test), do: ["lib", "test/support"]

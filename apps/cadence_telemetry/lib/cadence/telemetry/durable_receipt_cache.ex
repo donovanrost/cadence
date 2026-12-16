@@ -213,8 +213,8 @@ defmodule Cadence.Telemetry.DurableReceiptCache do
   defp setting(name, old_name, default),
     do:
       Application.get_env(
-        :cadence_reads,
+        :cadence_telemetry,
         name,
-        Application.get_env(:cadence_reads, old_name, default)
+        Application.get_env(:cadence_telemetry, old_name, default)
       )
 end

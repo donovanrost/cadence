@@ -1,5 +1,3 @@
-# planes:home control
-# Compiles monitoring plans through Fleet's activation generations, which Data cannot see.
 defmodule Cadence.MonitoringPlanFixtures do
   @moduledoc """
   A mission's monitoring plan through the real compiler (ADR-020 P3, #451, `MonitoringLowering`):

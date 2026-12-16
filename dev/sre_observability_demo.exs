@@ -1067,7 +1067,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     )
 
     Application.put_env(
-      :cadence_data,
+      :cadence_telemetry,
       :telemetry_current_value_store,
       module: Cadence.Telemetry.Storage.CurrentValueStore.Postgres
     )

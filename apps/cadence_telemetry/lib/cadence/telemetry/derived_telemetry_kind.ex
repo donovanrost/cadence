@@ -22,6 +22,7 @@ defmodule Cadence.Telemetry.DerivedTelemetryKind do
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.SaveTrail
+  alias Cadence.Telemetry.PointCatalog
   alias Cadence.Semantics.Derived.{Definition, ExpressionParser}
 
   @fields ~w(point_id point_name expression metadata)
@@ -87,7 +88,7 @@ defmodule Cadence.Telemetry.DerivedTelemetryKind do
   def validate(_organization_id, _mission_id, :delete, _id, _previous, nil), do: :ok
 
   def validate(org, mission_id, action, _id, previous, proposed) do
-    catalog = catalog_points(org, mission_id)
+    catalog = PointCatalog.point_ids(org, mission_id)
     live = Governance.list_derived_definitions(org, mission_id)
 
     errors =
@@ -249,16 +250,6 @@ defmodule Cadence.Telemetry.DerivedTelemetryKind do
     case Enum.reject(sources, &(MapSet.member?(catalog, &1) or MapSet.member?(derived, &1))) do
       [] -> []
       [unknown | _] -> [F.error("expression", "Unknown point #{unknown}")]
-    end
-  end
-
-  # The mission's catalog points, through the :derived_point_catalog adapter
-  # (Cadence.Telemetry.PointCatalog), so governance keeps no compile-time edge to projections or to
-  # the telemetry area that owns the port (Cadence.Telemetry.DerivedPointIds, ADR-026 section 2).
-  defp catalog_points(org, mission_id) do
-    case Application.get_env(:cadence_management, :derived_point_catalog) do
-      nil -> MapSet.new()
-      catalog -> org |> catalog.list_points(mission_id) |> MapSet.new(& &1.point_id)
     end
   end
 

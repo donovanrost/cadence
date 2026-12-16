@@ -21,13 +21,13 @@ defmodule Cadence.Telemetry.TelemetryLatest do
   @value_overhead_bytes 110
 
   @doc """
-  The fleet's staleness threshold in seconds (`config :cadence_reads, :fleet_stale_after_s`): how old
+  The fleet's staleness threshold in seconds (`config :cadence_telemetry, :fleet_stale_after_s`): how old
   a spacecraft's newest sample may be before the console shows it stale. Fleet status, point
   conditions and this read judge freshness by it.
   """
   @spec stale_after_s() :: pos_integer()
   def stale_after_s,
-    do: Application.get_env(:cadence_reads, :fleet_stale_after_s, @default_stale_after_s)
+    do: Application.get_env(:cadence_telemetry, :fleet_stale_after_s, @default_stale_after_s)
 
   @spec load(binary(), binary(), term(), term(), DateTime.t()) ::
           {:ok, %{values: [map()]}} | {:error, {:invalid_params, map()}}

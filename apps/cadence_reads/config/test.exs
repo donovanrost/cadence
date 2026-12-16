@@ -1,8 +1,5 @@
 import Config
 
-# The fleet read asks the durable history store every time in tests (the cache is tested on its own).
-config :cadence_reads, durable_receipts_ttl_ms: 0
-
 # The organization audit builds its entries on every read in tests (the bound is tested on its own).
 config :cadence_reads, organization_audit_ttl_ms: 0
 
@@ -14,7 +11,6 @@ config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]
 # Ports and composition values a layer below reads but Reads implements (DEC-SP-4): this app's
 # tests name Reads' own modules. The layers below set their own doubles and values first; the
 # root's config names the real catalog after this one.
-config :cadence_management, :derived_point_catalog, Cadence.Telemetry.PointCatalog
 
 # The runtime plug-ins the Mission runtime runs with (Cadence.MissionRuntime.Engine.Contracts.Plugin), in
 # sink order: this layer's tests run a real runtime, so they name the same list as the root's config.
