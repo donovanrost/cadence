@@ -204,5 +204,6 @@ defmodule Cadence.Workspace.OrganizationAudit.Projection do
     do: Application.get_env(:cadence_workspace, :organization_audit_ttl_ms, @default_ttl_ms)
 
   defp overlap_ms,
-    do: Application.get_env(:cadence_workspace, :organization_audit_overlap_ms, @default_overlap_ms)
+    do:
+      Application.get_env(:cadence_workspace, :organization_audit_overlap_ms, @default_overlap_ms)
 end

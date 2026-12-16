@@ -1,5 +1,6 @@
 # planes:home reads
-# Pinned: it restarts Control's and Workspace's supervisors in one run, so it needs both apps; E12 homes it in the root integration tests.
+# Pinned: it restarts Control's and Workspace's supervisors in one run, so it needs both apps
+# (E12 homes it in the root integration tests).
 defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   use Cadence.UnitCase, async: false
 
