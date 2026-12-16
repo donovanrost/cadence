@@ -6,14 +6,14 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   and metadata must pass through a dedicated projection before serialization.
   Unsupported source/scope semantics are errors, never mission-wide fallbacks.
   """
+  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
   alias Cadence.Reads.Dashboards.{ExplorationQuery, ExplorationRequest, ExplorationSample}
   alias Cadence.Reads.Dashboards.{Resolution, ResolutionContext, RuntimeComposition}
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Control.Contacts, as: ControlContacts
 
   def load(scope, mission_id, params, opts \\ [])
 

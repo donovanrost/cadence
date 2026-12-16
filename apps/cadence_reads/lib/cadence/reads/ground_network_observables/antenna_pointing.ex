@@ -8,8 +8,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
   alias Cadence.Reads.GroundNetworkObservables.{AntennaPointingFrames, AntennaPointingRows}
 
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
   @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
 

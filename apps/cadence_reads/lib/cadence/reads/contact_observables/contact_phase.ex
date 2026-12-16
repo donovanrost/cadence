@@ -10,9 +10,9 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
-  alias Cadence.Management.SourceEndpoints
   alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
 
   @observable_id "contacts.phase"
 

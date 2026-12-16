@@ -20,8 +20,8 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
 
   alias Cadence.Reads.TelemetryObservables.IngressProcessingLatencyRows
 
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Data.Telemetry, as: DataTelemetry
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
   @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
 

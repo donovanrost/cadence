@@ -12,9 +12,9 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
   alias Cadence.Reads.GroundNetworkObservables.{ConnectionFrames, ConnectionRows}
 
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Management.Comms
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
   @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
 

@@ -12,8 +12,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
 
   alias Cadence.Reads.GroundNetworkObservables.TransportBitrateRows
 
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Management.Comms
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
   @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
 

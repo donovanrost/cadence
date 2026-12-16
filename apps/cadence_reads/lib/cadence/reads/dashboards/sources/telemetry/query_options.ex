@@ -10,9 +10,9 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.QueryOptions do
     TelemetryActions
   }
 
+  alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Target}
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext
-  alias Cadence.Control.Contacts, as: ControlContacts
 
   @default_limit 10_000
 

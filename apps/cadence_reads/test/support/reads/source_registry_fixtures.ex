@@ -220,8 +220,8 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryFixtures do
           :transport_execution_state_history,
           :managed_runtime_activity_history,
           :transport_runtime_activity_history,
-          :operational_metric_history,
           :operational_latest,
+          :operational_metric_history,
           :operational_state_history
         ],
         supported_time_axes: [:occurred_at],

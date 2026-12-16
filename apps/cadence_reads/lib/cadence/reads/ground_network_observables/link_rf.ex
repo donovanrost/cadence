@@ -16,8 +16,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
     LinkRfStateRows
   }
 
-  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Management.Comms
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
   @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
 
