@@ -129,6 +129,10 @@ cd <wt> && GATE_BASE=areas/integration scripts/gate backend
 cd <wt> && GATE_BASE=areas/integration scripts/gate all      # if you touched frontend/ or an API the console decodes
 ```
 
+Reading credo: the `todo(authz)` design notes are always listed and never fail the step. If credo exits
+non-zero, some other finding is the cause (often "nested modules could be aliased" in a test you
+wrote). Find it and fix it.
+
 The gate must be green when you finish. If you can't make it green within scope, commit what you
 have, write a BLOCKED report and stop. `areas/BASELINE.md` records the state of the base.
 

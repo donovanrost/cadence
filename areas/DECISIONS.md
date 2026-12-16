@@ -546,3 +546,10 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-C1-5: `Reads.Contacts.UplinkPasses` and `GroupPasses` move to Commanding (C1b)
 - They read `CommandGroups.Waiting` and `UplinkReadiness`; their callers are Commanding and Workspace. `HandStartedPasses` keeps a private copy of `spacecraft_by_endpoint`.
+
+## DEC-ORCH-19: C1a review
+- C1a's correction is accepted: sibling features may not read each other's row schemas (the checker
+  blocks it), so the nine queries moved to their owners, one statement each. The abandoned-provider
+  functions are `Bookings`'.
+- BF-3 fixed six credo alias findings in two of C1a's tests. The agent guide now says how to read
+  credo's output.
