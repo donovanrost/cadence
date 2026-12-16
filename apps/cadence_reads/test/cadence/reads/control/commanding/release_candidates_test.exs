@@ -8,12 +8,12 @@ defmodule Cadence.Control.Contacts.ReleaseCandidatesTest do
   import Ecto.Query
 
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.ProviderChangeApprovals
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ProviderChangeAttention
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.ProviderChangeFixtures
 
   setup do

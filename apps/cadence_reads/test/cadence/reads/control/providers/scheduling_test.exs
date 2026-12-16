@@ -12,10 +12,10 @@ defmodule Cadence.Control.Providers.SchedulingTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Control.Contacts.OpportunityCapability
 
   alias Cadence.Control.Contacts.{
     ContactRuntimeConfig,
+    OpportunityCapability,
     ProviderBooking,
     ProviderReservations,
     ScheduleCommands

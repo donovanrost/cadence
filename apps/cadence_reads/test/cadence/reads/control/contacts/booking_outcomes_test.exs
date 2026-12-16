@@ -15,8 +15,10 @@ defmodule Cadence.Control.Contacts.BookingOutcomesTest do
     @moduledoc false
     @behaviour Cadence.Control.Contacts.Contracts.BookingOutcomeListener
 
+    alias Cadence.Platform.Repo
+
     def booking_settled(_reservation) do
-      send(self(), {:settled, self(), Cadence.Platform.Repo.in_transaction?()})
+      send(self(), {:settled, self(), Repo.in_transaction?()})
       Application.get_env(:cadence_control, :booking_outcome_probe_result, :ok)
     end
 
