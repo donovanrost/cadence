@@ -748,3 +748,9 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-E7-5: test homes
 - The tool moved 53 tests; 42 of them need the Data runtime case (`RuntimeCase`, `ConfigCase`, `ProcessDataCase`), `ControlRuntimeTestSupport` or another Control/Reads fixture, which the Contacts app cannot see, so they went back to the app they came from (`cadence_control/test/cadence/control/contacts/`, `cadence_reads/test/cadence/reads/contacts/`) under their new names and carry a `planes:home` pin: `check_test_homes` does not see `RuntimeCase` (E4b note). 63 test files and `ProviderChangeFixtures`, `SharedListenerFixtures` are in `cadence_contacts`: the area's own, plus Control, Reads and Management tests that need only areas Contacts may use. 25 Control tests that need the Data runtime and Contacts at once (the checker would send them to `cadence_data`, which cannot depend on Contacts) are pinned `planes:home control`; two Reads tests (`BookingResolutionsTest`, `ContactSettlementTest`) moved to Control.
 - Consequence: E9 and E10, which move `RuntimeCase`, can bring the pinned tests into Contacts.
+
+## DEC-ORCH-27: E7 review
+- DEC-E7-1..5 are accepted. `PassContribution` lives in Contacts' Contracts (config inversion needs
+  the behaviour in the reading area). Planning and Commanding depend on Contacts by the matrix.
+- The 42 tests with `planes:home` pins in Control and Reads (they need runtime cases) move once E9
+  and E10 re-home those cases. E12 must leave no test in a dissolved app.
