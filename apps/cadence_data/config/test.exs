@@ -6,7 +6,7 @@ import Config
 config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.MissionRuntime.Capabilities.BuiltIns,
   Cadence.Data.Telemetry.Runtime.Plugin,
-  Cadence.Data.SourceWatermarks.Runtime.Plugin,
+  Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
   Cadence.Data.Semantics.Runtime.Plugin,
   Cadence.Data.Commanding.Runtime.Plugin
 ]
@@ -27,15 +27,8 @@ config :cadence_data,
 config :cadence_data,
   telemetry_history_store: [module: Cadence.Data.Telemetry.HistoryStore.Postgres]
 
-config :cadence_data, data_source_health_events: [enabled?: false]
-config :cadence_data, data_source_watermark_events: [enabled?: false]
-
 # No QuestDB in tests: the retention job is exercised with an injected `exec_fun`.
 config :cadence_data, :telemetry_observation_retention, enabled?: false
-
-# The watermark coalescer's own timer cannot use a test's sandbox connection: tests flush through
-# a watermark read or `WatermarkCoalescer.flush/0`.
-config :cadence_data, :source_watermark_coalescing, interval_ms: :infinity
 
 # Ports a layer reads but a higher layer implements (DEC-SP-4): this app's tests name test doubles.
 # The root's config names the real catalog and the full vocabulary list after this one.
@@ -46,7 +39,7 @@ config :cadence_platform,
   operational_event_vocabularies: [
     Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
-    Cadence.Data.SourceState.Contracts.SourceStateEvents,
+    Cadence.DataConnections.SourceState.Contracts.SourceStateEvents,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,
     Cadence.Data.Telemetry.Contracts.OperationalEvents

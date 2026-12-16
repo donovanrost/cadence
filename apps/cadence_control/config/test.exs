@@ -10,7 +10,6 @@ config :cadence_control, provider_reservation_reconciler: [enabled: false]
 config :cadence_control, provider_event_ingestion: [enabled: false]
 config :cadence_control, command_dispatcher: [enabled: false]
 config :cadence_control, command_verifier_scheduler: [enabled: false]
-config :cadence_control, data_source_probe_scheduler: [enabled?: false]
 
 # Provider HTTP calls refuse private and reserved networks (OutboundGuard, api-ops 11-15); this
 # environment allows loopback only, for the local simulator. Production allows nothing extra.
@@ -33,7 +32,7 @@ config :cadence_platform, :extension_ports, Cadence.MissionRuntime.TestPorts
 config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.MissionRuntime.Capabilities.BuiltIns,
   Cadence.Data.Telemetry.Runtime.Plugin,
-  Cadence.Data.SourceWatermarks.Runtime.Plugin,
+  Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
   Cadence.Data.Semantics.Runtime.Plugin,
   Cadence.Data.Commanding.Runtime.Plugin
 ]
@@ -91,13 +90,13 @@ config :cadence_platform,
   operational_event_vocabularies: [
     Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
-    Cadence.Data.SourceState.Contracts.SourceStateEvents,
+    Cadence.DataConnections.SourceState.Contracts.SourceStateEvents,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,
-    Cadence.Management.DataSources.Contracts.OperationalEvents,
+    Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
     Cadence.Management.ProviderAudit.Contracts.OperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,
     Cadence.Data.Telemetry.Contracts.OperationalEvents

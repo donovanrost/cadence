@@ -6,7 +6,10 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.WatermarkMerge do
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
-  alias Cadence.Data.SourceWatermarks.Contracts.{SourceWatermark, SourceWatermarkStatus}
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.{
+    SourceWatermark,
+    SourceWatermarkStatus
+  }
 
   @spec merge_facts(SourceFacts.t(), SourceWatermarkStatus.t(), PlannedSourceRequest.t()) ::
           SourceFacts.t()

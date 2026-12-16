@@ -6,15 +6,15 @@ defmodule Cadence.Reads.Dashboards.DataSourcesBackendLifecycleTest do
 
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
-  alias Cadence.Control.ManagedResources
+  alias Cadence.DataConnections.DataSourceOperations.TSDBBackendLifecycleJobs
+  alias Cadence.DataConnections.ManagedResourceOperations
 
-  alias Cadence.Control.DataSources.DeploymentStatus
-  alias Cadence.Management.DataSources.Contracts.{DataSourceEvent, Facts}
+  alias Cadence.DataConnections.DataSourceOperations.DeploymentStatus
+  alias Cadence.DataConnections.DataSources.Contracts.{DataSourceEvent, Facts}
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
-  alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
+  alias Cadence.DataConnections.DataSourceCredentials, as: SourceCredentials
 
   alias Cadence.Flight.DataSources.DataSource
 
@@ -314,7 +314,7 @@ defmodule Cadence.Reads.Dashboards.DataSourcesBackendLifecycleTest do
              )
 
     assert {:ok, requested_source, queued_job} =
-             ManagedResources.request_tsdb_backend(
+             ManagedResourceOperations.request_tsdb_backend(
                "worker-provision-byo",
                :provision,
                %{},
@@ -427,7 +427,7 @@ defmodule Cadence.Reads.Dashboards.DataSourcesBackendLifecycleTest do
              )
 
     assert {:ok, requested_source, queued_job} =
-             ManagedResources.request_tsdb_backend(
+             ManagedResourceOperations.request_tsdb_backend(
                "worker-deprovision-byo",
                :deprovision,
                %{},

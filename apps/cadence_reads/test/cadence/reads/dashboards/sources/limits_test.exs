@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.Sources.LimitsTest do
 
   alias Cadence.Reads.Dashboards.{ResolvedSourceBinding, ResolveWarning, SourceResult}
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

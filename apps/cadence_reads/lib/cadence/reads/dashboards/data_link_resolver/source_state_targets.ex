@@ -9,10 +9,10 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.SourceStateTargets do
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
   alias Cadence.Contribution.Dashboards.DataLink
+  alias Cadence.DataConnections.DataSourceViews
   alias Cadence.Flight.DataSources.DataBindingInterval
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.Dashboards.DataLinkInspector
-  alias Cadence.Reads.DataSources
   alias Cadence.Reads.OperationalEvidence
 
   @spec resolve(DataLink.t(), binary(), binary()) ::
@@ -39,7 +39,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.SourceStateTargets do
   end
 
   def resolve(%DataLink{target: :source_health_event} = link, organization_id, mission_id) do
-    case DataSources.fetch_source_health_event(organization_id, mission_id, link.target_id) do
+    case DataSourceViews.fetch_source_health_event(organization_id, mission_id, link.target_id) do
       {:ok, event} ->
         {:ok, inspector(link, :resolved, nil, source_health_event_rows(event))}
 
@@ -50,7 +50,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.SourceStateTargets do
   end
 
   def resolve(%DataLink{target: :source_watermark_event} = link, organization_id, mission_id) do
-    case DataSources.fetch_source_watermark_event(organization_id, mission_id, link.target_id) do
+    case DataSourceViews.fetch_source_watermark_event(organization_id, mission_id, link.target_id) do
       {:ok, event} ->
         {:ok, inspector(link, :resolved, nil, source_watermark_event_rows(event))}
 
@@ -61,7 +61,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.SourceStateTargets do
   end
 
   def resolve(%DataLink{target: :source_binding_event} = link, organization_id, mission_id) do
-    case DataSources.fetch_data_binding_event(organization_id, mission_id, link.target_id) do
+    case DataSourceViews.fetch_data_binding_event(organization_id, mission_id, link.target_id) do
       {:ok, event} ->
         {:ok,
          inspector(
@@ -339,7 +339,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.SourceStateTargets do
   defp effective_intervals(_target, _organization_id, _mission_id, _opts), do: []
 
   defp find_source_binding_data_interval(target_id, organization_id, mission_id) do
-    DataSources.list_data_binding_intervals(organization_id, mission_id)
+    DataSourceViews.list_data_binding_intervals(organization_id, mission_id)
     |> Enum.find(&(source_binding_data_interval_id(&1) == target_id))
   end
 

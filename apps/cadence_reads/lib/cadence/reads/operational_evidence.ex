@@ -7,8 +7,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   """
 
   alias Cadence.Control.Schedule
+  alias Cadence.DataConnections.DataSourceViews
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Reads.DataSources
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.MissionEvents.Projection, as: MissionEventProjection
 
@@ -180,11 +180,11 @@ defmodule Cadence.Reads.OperationalEvidence do
   end
 
   def list_source_health_events(organization_id, mission_id, opts) do
-    DataSources.list_source_health_events(organization_id, mission_id, opts)
+    DataSourceViews.list_source_health_events(organization_id, mission_id, opts)
   end
 
   def list_source_watermark_events(organization_id, mission_id, opts) do
-    DataSources.list_source_watermark_events(organization_id, mission_id, opts)
+    DataSourceViews.list_source_watermark_events(organization_id, mission_id, opts)
   end
 
   def list_source_capability_posture_events(organization_id, mission_id, opts) do

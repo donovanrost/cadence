@@ -13,6 +13,7 @@ defmodule Cadence.Attention.RegistryCompositionTest do
   defp implementations(behaviour) do
     [
       :cadence_fleet,
+      :cadence_data_connections,
       :cadence_management,
       :cadence_data,
       :cadence_control,

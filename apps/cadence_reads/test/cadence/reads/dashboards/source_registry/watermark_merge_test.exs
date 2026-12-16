@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.WatermarkMergeTest do
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkStatus
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermarkStatus
 
   alias Cadence.Reads.Dashboards.SourceRegistry.WatermarkMerge
 

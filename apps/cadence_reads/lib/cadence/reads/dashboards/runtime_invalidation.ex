@@ -172,7 +172,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeInvalidation do
       layers: [:plan, :source_result, :frame],
       default_cache_policy: nil,
       producer_status: :wired,
-      producer: "Cadence.Management.DataSources",
+      producer: "Cadence.DataConnections.DataSources",
       notes: "Data-source and binding upserts invalidate source-bound runtime artifacts."
     },
     %{
@@ -211,7 +211,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeInvalidation do
       layers: [:source_result, :frame],
       default_cache_policy: :live,
       producer_status: :wired,
-      producer: "Cadence.Data.SourceHealth",
+      producer: "Cadence.DataConnections.SourceHealth",
       notes:
         "Dashboard source-health transitions invalidate live source/frame artifacts for affected source identity."
     },

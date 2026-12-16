@@ -267,9 +267,9 @@ case System.get_env("CADENCE_DATA_SOURCE_CREDENTIAL_ENV_PROFILES") ||
         config :cadence_platform,
                :data_source_credentials,
                material_resolver:
-                 {Cadence.Management.DataSourceCredentials.SecretMaterialResolver, :resolve},
+                 {Cadence.DataConnections.DataSourceCredentials.SecretMaterialResolver, :resolve},
                secret_backend:
-                 {Cadence.Management.DataSourceCredentials.EnvSecretBackend, :fetch_material},
+                 {Cadence.DataConnections.DataSourceCredentials.EnvSecretBackend, :fetch_material},
                env_material_profiles: profiles
 
       {:ok, _other} ->

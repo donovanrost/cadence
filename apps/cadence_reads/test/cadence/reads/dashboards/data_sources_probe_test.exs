@@ -4,14 +4,14 @@ defmodule Cadence.Reads.Dashboards.DataSourcesProbeTest do
 
   import Cadence.DataSourcesFixtures
 
-  alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.TelemetryProbes.QuestDB
-  alias Cadence.Data.SourceHealth, as: SourceHealth
-  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
-  alias Cadence.Data.SourceState.Contracts.Facts, as: StateFacts
+  alias Cadence.DataConnections.DataSourceOperations, as: DataSourceControl
+  alias Cadence.DataConnections.DataSources
+  alias Cadence.DataConnections.DataSources.Contracts.{DataSourceEvent, Facts}
+  alias Cadence.DataConnections.SourceHealth, as: SourceHealth
+  alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.DataConnections.SourceState.Contracts.Facts, as: StateFacts
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Management.DataSources
-  alias Cadence.Management.DataSources.Contracts.{DataSourceEvent, Facts}
   alias Cadence.Platform.EventBus
 
   @organization_id "org-dash-source-probe"

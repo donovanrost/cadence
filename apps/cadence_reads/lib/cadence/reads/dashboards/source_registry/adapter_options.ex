@@ -6,9 +6,9 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.AdapterOptions do
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Reads.DataSources, as: DataSourceReads
+  alias Cadence.DataConnections.DataSourceViews, as: DataSourceReads
 
   alias Cadence.Flight.DataSources.{
     DataSource,

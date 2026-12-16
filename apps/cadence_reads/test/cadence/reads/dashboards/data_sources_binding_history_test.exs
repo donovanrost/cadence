@@ -8,9 +8,9 @@ defmodule Cadence.Reads.Dashboards.DataSourcesBindingHistoryTest do
   alias Cadence.Contribution.Dashboards.{EvidenceRef, Frame}
   alias Cadence.Reads.Dashboards.{DataSourceRegistry, SourceFacts, SourceRegistry}
 
-  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.DataConnections.SourceHealth, as: SourceHealth
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataBindingEvent, DataBindingInterval}
 

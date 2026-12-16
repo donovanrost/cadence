@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SegmentResultMergeTest do
   alias Cadence.Contribution.Dashboards.{Field, Frame, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{Annotation, AnnotationSpan, ResolveWarning, SourceResult}
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Reads.Dashboards.SourceRegistry.SegmentResultMerge
 

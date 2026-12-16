@@ -1,9 +1,9 @@
-defmodule Cadence.Control.DataSourceWritesTest do
+defmodule Cadence.DataConnections.DataSourceWritesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.DataSourceWrites
+  alias Cadence.DataConnections.DataSources
+  alias Cadence.DataConnections.DataSourceWrites
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
-  alias Cadence.Management.DataSources
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

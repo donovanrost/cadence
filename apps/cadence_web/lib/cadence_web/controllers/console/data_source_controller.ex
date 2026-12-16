@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.DataSourceController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.DataSourceDirectory
+  alias Cadence.DataConnections.DataSourceDirectory
   alias CadenceWeb.Console.{ConfigJSON, DataSourceWritesController}
 
   def index(conn, _params) do

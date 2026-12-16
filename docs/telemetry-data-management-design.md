@@ -875,7 +875,7 @@ The current enforceable source contract is:
   isolation profile so operators can distinguish shared-filtered reads from
   organization, mission, and customer-owned physical boundaries.
 
-`Cadence.Control.DataSources.ManagedQuestDBProvisioning` is the first concrete operation
+`Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioning` is the first concrete operation
 for managed isolated TSDB sources. It plans an organization- or mission-isolated
 QuestDB data source, applies pending versioned QuestDB SQL migrations through
 `SchemaMigrator`, persists the data-source projection/event, and records
@@ -883,7 +883,7 @@ redacted provisioning evidence such as isolation boundary, endpoint/topology
 refs, and applied migration versions. The operation deliberately keeps raw
 connection credentials and executable migration callbacks out of public plan,
 event, and data-source evidence.
-`Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs` is the durable execution
+`Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningJobs` is the durable execution
 boundary for that operation. It enqueues a `managed_questdb_provisioning`
 background job with a redacted request payload, executes provisioning through
 the shared `Cadence.Platform.Jobs` runner, gets runtime-only migration credentials or

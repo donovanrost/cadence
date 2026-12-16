@@ -3,9 +3,9 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryFixtures do
 
   alias Cadence.Contribution.Dashboards.{EvidenceRef, PlannedSourceRequest}
 
-  alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
+  alias Cadence.DataConnections.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

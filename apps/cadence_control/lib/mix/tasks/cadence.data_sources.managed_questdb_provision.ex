@@ -30,7 +30,7 @@ defmodule Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision do
 
   use Mix.Task
 
-  alias Cadence.Control.DataSources.ManagedQuestDBProvisioning
+  alias Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioning
 
   @shortdoc "Plan or apply managed QuestDB source provisioning"
 
@@ -42,7 +42,7 @@ defmodule Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision do
   @impl true
   def run(args) do
     policy =
-      :cadence_control
+      :cadence_data_connections
       |> Application.get_env(:managed_questdb_provisioning, [])
       |> policy()
 

@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.SourceResultPreflightTest do
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Reads.Dashboards.{RuntimeCacheKey, SourceResult, SourceResultPreflight}
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

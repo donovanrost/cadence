@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.FactsAggregation do
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Reads.Dashboards.SourceFacts
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   @type segment_metadata_fun :: (term() -> map() | nil)
 

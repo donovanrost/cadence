@@ -7,10 +7,10 @@ defmodule Cadence.MissionRuntime.Engine.OutputSinksOrderTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.SourceWatermarks.Runtime.OutputSink, as: WatermarkSink
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.Data.Telemetry.Storage
+  alias Cadence.DataConnections.SourceWatermarks.Runtime.OutputSink, as: WatermarkSink
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.MissionRuntime.Engine.Sinks
@@ -22,7 +22,7 @@ defmodule Cadence.MissionRuntime.Engine.OutputSinksOrderTest do
     @moduledoc false
     @behaviour Cadence.MissionRuntime.Engine.Contracts.OutputSink
 
-    alias Cadence.Data.SourceWatermarks
+    alias Cadence.DataConnections.SourceWatermarks
 
     @impl true
     def init(test), do: test

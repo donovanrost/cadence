@@ -10,9 +10,9 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
 
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.Telemetry.HistoryStore
+  alias Cadence.DataConnections.DataSources
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.DataSources
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.MissionRuntime.Protocol.Contracts.{Origin, PacketRecord}
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow

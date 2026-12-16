@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryEvidenceTest do
   alias Cadence.Contribution.Dashboards.{Field, Frame}
   alias Cadence.Reads.Dashboards.SourceRegistry
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
 

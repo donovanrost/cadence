@@ -2,11 +2,11 @@ defmodule Cadence.Reads.Dashboards.SourceSelectionPlanningTest do
   use Cadence.UnitCase, async: true
   import Cadence.Reads.Dashboards.EngineFixtures
   alias Cadence.Contribution.Dashboards.DataContext
+  alias Cadence.DataConnections.DataSourceViews
   alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine}
-  alias Cadence.Reads.DataSources
 
   test "primary requests retain explicit source identity without imposing it on overlays" do
-    binding = DataSources.default_flight_telemetry_binding()
+    binding = DataSourceViews.default_flight_telemetry_binding()
 
     result =
       Engine.plan(
@@ -30,8 +30,8 @@ defmodule Cadence.Reads.Dashboards.SourceSelectionPlanningTest do
   end
 
   test "explicit per-source overlay selection survives removal of primary selectors" do
-    telemetry = DataSources.default_flight_telemetry_binding()
-    limits = DataSources.default_flight_limits_binding()
+    telemetry = DataSourceViews.default_flight_telemetry_binding()
+    limits = DataSourceViews.default_flight_limits_binding()
 
     result =
       Engine.plan(

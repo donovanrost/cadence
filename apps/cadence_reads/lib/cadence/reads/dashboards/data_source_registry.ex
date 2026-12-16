@@ -3,7 +3,7 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
   Resolves a planned source request to the data-source binding that serves it.
 
   Current-time requests read the persisted sources, bindings and source-health
-  statuses through `Cadence.Reads.DataSources`; historical requests resolve
+  statuses through `Cadence.DataConnections.DataSourceViews`; historical requests resolve
   against the binding intervals through `HistoricalResolver`. Callers may pass
   `:data_sources` and `:data_bindings` opts to override the persisted rows.
   """
@@ -23,14 +23,14 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
   alias Cadence.Flight.DataSources.AdapterRegistry
   alias Cadence.Platform.ExtensionPorts
 
-  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.DataConnections.SourceHealth, as: SourceHealth
 
-  alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
+  alias Cadence.DataConnections.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
+  alias Cadence.DataConnections.DataSourceViews
   alias Cadence.Reads.Dashboards.DataSourceRegistry.HistoricalResolver
-  alias Cadence.Reads.DataSources
 
   @spec resolve(PlannedSourceRequest.t(), keyword()) ::
           {:ok, ResolvedSourceBinding.t()} | {:error, ResolveWarning.t()}
@@ -98,8 +98,8 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
       Keyword.put(opts, :registry_snapshot, %{
         organization_id: organization_id,
         mission_id: mission_id,
-        data_sources: DataSources.list_data_sources(organization_id, mission_id),
-        data_bindings: DataSources.list_data_bindings(organization_id, mission_id),
+        data_sources: DataSourceViews.list_data_sources(organization_id, mission_id),
+        data_bindings: DataSourceViews.list_data_bindings(organization_id, mission_id),
         health_statuses: SourceHealth.list_source_health_statuses(organization_id, mission_id)
       })
     else
@@ -202,8 +202,10 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
   end
 
   defp persisted_registry_data(%PlannedSourceRequest{} = request) do
-    data_sources = DataSources.list_data_sources(request.organization_id, request.mission_id)
-    data_bindings = DataSources.list_data_bindings(request.organization_id, request.mission_id)
+    data_sources = DataSourceViews.list_data_sources(request.organization_id, request.mission_id)
+
+    data_bindings =
+      DataSourceViews.list_data_bindings(request.organization_id, request.mission_id)
 
     if data_sources == [] and data_bindings == [] do
       {:current, default_data_sources(), default_data_bindings(), []}
@@ -248,10 +250,10 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
   end
 
   defp persisted_registry_data_at(%PlannedSourceRequest{} = request, _opts) do
-    data_sources = DataSources.list_data_sources(request.organization_id, request.mission_id)
+    data_sources = DataSourceViews.list_data_sources(request.organization_id, request.mission_id)
 
     intervals =
-      DataSources.list_data_binding_intervals(request.organization_id, request.mission_id,
+      DataSourceViews.list_data_binding_intervals(request.organization_id, request.mission_id,
         logical_source: request.logical_source,
         realm: requested_realm(request)
       )
@@ -265,23 +267,23 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
 
   defp default_data_sources,
     do: [
-      DataSources.default_managed_data_source(),
-      DataSources.default_limits_data_source(),
-      DataSources.default_operational_observables_data_source(),
-      DataSources.default_events_data_source()
+      DataSourceViews.default_managed_data_source(),
+      DataSourceViews.default_limits_data_source(),
+      DataSourceViews.default_operational_observables_data_source(),
+      DataSourceViews.default_events_data_source()
     ]
 
   defp default_data_bindings,
     do: [
-      DataSources.default_flight_telemetry_binding(),
-      DataSources.default_flight_limits_binding(),
-      DataSources.default_flight_operational_observables_binding(),
-      DataSources.default_flight_events_binding()
+      DataSourceViews.default_flight_telemetry_binding(),
+      DataSourceViews.default_flight_limits_binding(),
+      DataSourceViews.default_flight_operational_observables_binding(),
+      DataSourceViews.default_flight_events_binding()
     ]
 
   defp persisted?(opts) do
     Keyword.get_lazy(opts, :persisted?, fn ->
-      :cadence_reads
+      :cadence_data_connections
       |> Application.get_env(:data_sources, [])
       |> Keyword.get(:persisted?, false)
     end)

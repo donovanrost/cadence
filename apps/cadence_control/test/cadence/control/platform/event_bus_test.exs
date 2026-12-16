@@ -11,10 +11,10 @@ defmodule Cadence.Platform.EventBusTest do
     {Cadence.Fleet.ActivationGenerations.Contracts.Facts, {:cadence, :activations, :facts}},
     {Cadence.Models.Catalog.Contracts.Facts, {:cadence, :catalog, :facts}},
     {Cadence.Control.Schedule.Contracts.Facts, {:cadence, :contacts, :facts}},
-    {Cadence.Management.DataSources.Contracts.Facts, {:cadence, :data_sources, :facts}},
+    {Cadence.DataConnections.DataSources.Contracts.Facts, {:cadence, :data_sources, :facts}},
     {Cadence.Data.Limits.Contracts.Facts, {:cadence, :limits, :facts}},
     {Cadence.MissionRuntime.Engine.Contracts.Facts, {:cadence, :runtime, :facts}},
-    {Cadence.Data.SourceState.Contracts.Facts, {:cadence, :source_state, :facts}},
+    {Cadence.DataConnections.SourceState.Contracts.Facts, {:cadence, :source_state, :facts}},
     {Cadence.Data.Telemetry.Contracts.Facts, {:cadence, :telemetry, :facts}}
   ]
 

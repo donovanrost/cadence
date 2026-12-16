@@ -6,11 +6,11 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SourceHealthLookup do
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
   alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
-  alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
+  alias Cadence.DataConnections.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
+  alias Cadence.DataConnections.DataSourceViews
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.Dashboards.SourceRegistry.{OperationalIntervalProvenance, SourceIdentity}
-  alias Cadence.Reads.DataSources
 
   @spec fetch(PlannedSourceRequest.t(), ResolvedSourceBinding.t(), keyword()) ::
           {:ok, SourceHealthStatus.t()} | {:error, :source_health_status_not_found}
@@ -21,7 +21,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SourceHealthLookup do
         {:ok, status}
 
       nil ->
-        DataSources.fetch_source_health_for_identity(
+        DataSourceViews.fetch_source_health_for_identity(
           SourceIdentity.from(request, resolved_binding)
         )
     end

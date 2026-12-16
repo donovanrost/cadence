@@ -309,7 +309,7 @@ defmodule Cadence.Reads.Dashboards.EngineLiveResolutionTest do
     refute result.plan_metadata.degraded?
 
     assert [
-             %Cadence.Data.SourceWatermarks.Contracts.SourceWatermark{
+             %Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark{
                confidence: :unknown,
                logical_source: :telemetry
              }
@@ -398,7 +398,7 @@ defmodule Cadence.Reads.Dashboards.EngineLiveResolutionTest do
       )
 
     assert [
-             %Cadence.Data.SourceWatermarks.Contracts.SourceWatermark{
+             %Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark{
                freshness_state: :stale,
                freshness_policy: %{stale_after_ms: 5_000},
                freshness_checked_at: ~U[2026-06-17 12:00:06Z]
@@ -518,7 +518,7 @@ defmodule Cadence.Reads.Dashboards.EngineLiveResolutionTest do
       )
 
     assert [
-             %Cadence.Data.SourceWatermarks.Contracts.SourceWatermark{
+             %Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark{
                freshness_state: :retention_gap,
                retention_starts_at: ~U[2026-06-17 11:00:00Z]
              }

@@ -1,6 +1,6 @@
 defmodule Cadence.Data.Telemetry.StorageTest do
+  alias Cadence.DataConnections.DataSourceViews
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.DataSources
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
@@ -14,10 +14,10 @@ defmodule Cadence.Data.Telemetry.StorageTest do
     SourceResult
   }
 
-  alias Cadence.Data.SourceWatermarks.EventRow
-  alias Cadence.Data.SourceWatermarks.WatermarkCoalescer
+  alias Cadence.DataConnections.SourceWatermarks.EventRow
+  alias Cadence.DataConnections.SourceWatermarks.WatermarkCoalescer
 
-  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
@@ -180,7 +180,7 @@ defmodule Cadence.Data.Telemetry.StorageTest do
              )
 
     assert [event] =
-             DataSources.list_source_watermark_events(
+             DataSourceViews.list_source_watermark_events(
                "org-storage",
                "mission-batch-watermark"
              )
@@ -217,13 +217,13 @@ defmodule Cadence.Data.Telemetry.StorageTest do
 
     # Nothing is written per batch: the read flushes the pending window.
     assert [] = Repo.all(EventRow)
-    assert [status] = DataSources.list_source_watermark_statuses("org-storage", mission)
+    assert [status] = DataSourceViews.list_source_watermark_statuses("org-storage", mission)
 
     assert status.sample_count == 3
     assert status.latest_receipt_time == ~U[2026-06-17 12:00:09.000000Z]
     assert status.retention_starts_at == ~U[2026-06-17 12:00:03.000000Z]
 
-    assert [event] = DataSources.list_source_watermark_events("org-storage", mission)
+    assert [event] = DataSourceViews.list_source_watermark_events("org-storage", mission)
     assert event.sample_count == 3
     assert event.payload["observation_count"] == 3
     assert event.payload["first_sample_id"] == "coalesce-0"
@@ -245,7 +245,7 @@ defmodule Cadence.Data.Telemetry.StorageTest do
     assert :ok = WatermarkCoalescer.flush()
 
     assert [advanced, _first] =
-             DataSources.list_source_watermark_events("org-storage", mission)
+             DataSourceViews.list_source_watermark_events("org-storage", mission)
 
     assert advanced.event_type == :advanced
     assert advanced.sample_count == 1
@@ -270,7 +270,7 @@ defmodule Cadence.Data.Telemetry.StorageTest do
     assert envelope.replay_run_id == "replay-run-1"
 
     assert [status] =
-             DataSources.list_source_watermark_statuses(
+             DataSourceViews.list_source_watermark_statuses(
                "org-storage",
                "mission-storage-replay",
                realm: :replay,

@@ -5,8 +5,8 @@ defmodule Cadence.Reads.Dashboards.DataSourcesCredentialsTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.TelemetryProbes.QuestDB
+  alias Cadence.DataConnections.DataSourceOperations, as: DataSourceControl
 
   alias Cadence.Reads.Dashboards.{
     DataSourceRegistry,
@@ -15,9 +15,9 @@ defmodule Cadence.Reads.Dashboards.DataSourcesCredentialsTest do
     SourceResult
   }
 
+  alias Cadence.DataConnections.DataSourceCredentials, as: SourceCredentials
+  alias Cadence.DataConnections.DataSources
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
-  alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
-  alias Cadence.Management.DataSources
 
   @organization_id "org-dash-source-credentials"
   @mission_id "mission-dash-source-credentials"

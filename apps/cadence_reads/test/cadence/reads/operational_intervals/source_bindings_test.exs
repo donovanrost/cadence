@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.OperationalIntervals.SourceBindingsTest do
   use Cadence.DataCase, async: true
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

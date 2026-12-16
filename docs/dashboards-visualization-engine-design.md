@@ -488,7 +488,7 @@ v0 implementation split:
 - `DataSourceRegistry` v0 keeps in-memory fallback defaults for local
   bootstrap: shared managed QuestDB-backed flight telemetry and the Postgres
   latest-limit projection. It also has a persisted path through
-  `Cadence.Management.DataSources`, which stores `DataSource` and `DataBinding`
+  `Cadence.DataConnections.DataSources`, which stores `DataSource` and `DataBinding`
   rows and can be enabled for source resolution.
 - Source adapters receive the resolved binding so frames and queries carry
   `binding_id`, `data_source_id`, `realm`, and `dataset` metadata rather than
@@ -894,10 +894,10 @@ Current v0 runtime invalidation coverage:
 | dashboard version changed | `dashboard_version_changed/2` | plan | n/a | wired from `Cadence.Management.Dashboards.DocumentStore` |
 | catalog revision activated/superseded | `catalog_revision_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Models.Catalog` |
 | limit definition activated/superseded/disabled/reverted | `limit_definition_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Fleet.Governance` |
-| data source or binding changed | typed `Cadence.Management.DataSources.Contracts.Facts` | plan, source result, frame | n/a | wired from `Cadence.Management.DataSources`; binding writes record `data_source_binding_events` |
+| data source or binding changed | typed `Cadence.DataConnections.DataSources.Contracts.Facts` | plan, source result, frame | n/a | wired from `Cadence.DataConnections.DataSources`; binding writes record `data_source_binding_events` |
 | source watermark advanced/regressed | `source_watermark_changed/2` | source result, frame | live | wired from `Cadence.Data.Telemetry.Storage` |
 | data correction/backfill accepted | `historical_data_changed/2` | source result, frame | snapshot | wired from `Cadence.Data.Telemetry.Storage` |
-| source health degraded/recovered | typed `Cadence.Data.SourceHealth.Contracts` facts | source result, frame | live | wired from `Cadence.Data.SourceHealth` |
+| source health degraded/recovered | typed `Cadence.DataConnections.SourceHealth.Contracts` facts | source result, frame | live | wired from `Cadence.DataConnections.SourceHealth` |
 
 Runtime invalidation event contract:
 
@@ -1080,7 +1080,7 @@ data-source configuration validation before dispatching an in-memory or
 persisted source to an adapter, so tests and future admin tools cannot bypass
 the persisted changeset by constructing ad hoc source records.
 
-`Cadence.Management.DataSourceCredentials` owns the credential registry.
+`Cadence.DataConnections.DataSourceCredentials` owns the credential registry.
 It stores no secret material. It records a current non-secret reference row with
 scope, owner, provider, status, version, and metadata, plus append-only
 `data_source_credential_events` for registration, rotation, enable, and
@@ -1109,14 +1109,14 @@ The default path currently allows and is marked `todo(authz)` for the future
 RBAC-backed policy engine.
 
 The production-shaped resolver boundary is now
-`Cadence.Management.DataSourceCredentials.SecretMaterialResolver`. It delegates to a
+`Cadence.DataConnections.DataSourceCredentials.SecretMaterialResolver`. It delegates to a
 configured secret backend (a `{module, :fetch_material}` tuple or a function
 taking the resolved credential and options), then applies shared
 material policy before any adapter receives the values. That policy normalizes
 allowed material fields, rejects unsafe HTTP endpoints with userinfo, rejects
 ambiguous bearer/basic auth material, fails closed on empty material, and keeps
 unknown backend fields out of the adapter handoff. The first concrete backend is
-`Cadence.Management.DataSourceCredentials.EnvSecretBackend`, with
+`Cadence.DataConnections.DataSourceCredentials.EnvSecretBackend`, with
 `EnvMaterialResolver` retained only as a compatibility entry point for older
 configuration and local tests. Credential metadata may carry a non-secret
 `material_env_profile` pointer; runtime configuration maps that profile to
@@ -1139,7 +1139,7 @@ actor, and payload. Binding writes invalidate affected runtime plan,
 source-result, and frame caches after the transaction commits.
 
 Dashboard source health is now durable as subsystem state:
-`Cadence.Data.SourceHealth` records append-only
+`Cadence.DataConnections.SourceHealth` records append-only
 `data_source_health_events`, maintains latest
 `data_source_health_statuses`, and publishes typed Data Sources facts
 invalidation on actual health transitions. `SourceRegistry.facts/2` overlays
@@ -2379,13 +2379,13 @@ The broader enforced isolation contract is:
   backend, a mission-isolated backend, or a customer-owned backend.
 
 Managed QuestDB provisioning now has a first operational seam:
-`Cadence.Control.DataSources.ManagedQuestDBProvisioning`. It accepts an organization or
+`Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioning`. It accepts an organization or
 mission isolation intent, applies the versioned Cadence QuestDB schema through
 `QuestDB.SchemaMigrator`, persists the managed telemetry data source, and records
 redacted provisioning evidence in the data-source lifecycle event payload. The
 public plan/result surfaces expose endpoint/topology refs, physical isolation,
 and migration versions, but not raw passwords, executable migration functions,
-or endpoint credentials. `Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs`
+or endpoint credentials. `Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningJobs`
 wraps the same operation in the durable `Cadence.Platform.Jobs` runner: the job payload
 stores only redacted provisioning intent, execution receives runtime-only
 migration material from deployment config, success persists the same
@@ -2458,7 +2458,7 @@ A source binding selects which data source backs a logical source in a realm:
 ```
 
 v0 persistence stores the current projection in `data_source_bindings`.
-`Cadence.Management.DataSources` also records append-only
+`Cadence.DataConnections.DataSources` also records append-only
 `data_source_binding_events` for registration, real changes, enable,
 disable, and supersession. Repeated identical upserts are no-ops, which keeps
 bootstrap/default writes idempotent instead of creating noisy event history.
