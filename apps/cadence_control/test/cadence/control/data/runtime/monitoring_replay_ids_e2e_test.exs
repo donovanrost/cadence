@@ -460,7 +460,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
           binding_set: spec.binding_set,
           persistence_policy: policy,
           register?: false,
-          current_value_seed: [
+          partition_started: [
             history_store_policy: %{
               backend: HistoryStore.QuestDB,
               backend_opts: [exec_fun: exec]

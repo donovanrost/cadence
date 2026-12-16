@@ -8,9 +8,9 @@ defmodule Cadence.Data.Telemetry.Runtime.CurrentValueSeedTest do
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.Data.Runtime.Sinks
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
-  alias Cadence.Data.Telemetry.Runtime.CurrentValueSeed
   alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
 
@@ -74,25 +74,24 @@ defmodule Cadence.Data.Telemetry.Runtime.CurrentValueSeedTest do
     {:ok, %{"columns" => Enum.map(columns, &%{"name" => &1}), "dataset" => dataset}}
   end
 
-  defp state(c) do
+  defp ctx(opts \\ []) do
     %{
       mission_id: @mission,
+      organization_id: @org,
       persist_runtime_records?: true,
       partition_key: PartitionKey.new(%{affinity: :source_endpoint, value: "station-1"}),
-      active_activation: %{organization_id: @org},
-      persistence_policy: %{sinks: [{TelemetrySink, c.storage}]}
+      opts: opts
     }
   end
 
   defp history(exec), do: %{backend: HistoryStore.QuestDB, backend_opts: [exec_fun: exec]}
 
   defp start(c, exec) do
-    CurrentValueSeed.start(state(c),
-      history_store_policy: history(exec),
-      spread_ms: 0,
-      notify: self()
-    )
+    Sinks.partition_started([{TelemetrySink, c.storage}], ctx(seed_opts(exec)))
   end
+
+  defp seed_opts(exec),
+    do: [history_store_policy: history(exec), spread_ms: 0, notify: self()]
 
   defp values(c) do
     Map.new(
@@ -182,37 +181,32 @@ defmodule Cadence.Data.Telemetry.Runtime.CurrentValueSeedTest do
         current_value_store_policy: %{backend: CurrentValueStore.Postgres, backend_opts: []}
       )
 
-    assert :ok =
-             CurrentValueSeed.start(
-               %{state(c) | persistence_policy: %{sinks: [{TelemetrySink, postgres}]}},
-               history_store_policy: history(exec),
-               spread_ms: 0,
-               notify: self()
-             )
+    assert :ok = Sinks.partition_started([{TelemetrySink, postgres}], ctx(seed_opts(exec)))
 
     # A history store that is not QuestDB.
     assert :ok =
-             CurrentValueSeed.start(state(c),
-               history_store_policy: %{backend: HistoryStore.Postgres, backend_opts: []},
-               spread_ms: 0,
-               notify: self()
+             Sinks.partition_started(
+               [{TelemetrySink, c.storage}],
+               ctx(
+                 history_store_policy: %{backend: HistoryStore.Postgres, backend_opts: []},
+                 spread_ms: 0,
+                 notify: self()
+               )
              )
 
     # A partition that does not persist runtime records, and one not keyed by a source endpoint.
     assert :ok =
-             CurrentValueSeed.start(%{state(c) | persist_runtime_records?: false},
-               history_store_policy: history(exec),
-               spread_ms: 0,
-               notify: self()
+             Sinks.partition_started(
+               [{TelemetrySink, c.storage}],
+               %{ctx(seed_opts(exec)) | persist_runtime_records?: false}
              )
 
     mission_root = PartitionKey.new(%{affinity: :mission, value: @mission})
 
     assert :ok =
-             CurrentValueSeed.start(%{state(c) | partition_key: mission_root},
-               history_store_policy: history(exec),
-               spread_ms: 0,
-               notify: self()
+             Sinks.partition_started(
+               [{TelemetrySink, c.storage}],
+               %{ctx(seed_opts(exec)) | partition_key: mission_root}
              )
 
     refute_receive {:current_values_seeded, _}, 100

@@ -15,7 +15,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeed do
 
   `semantic_latest_alarm_states` is a projection, written AFTER the batch is evaluated: the ingress
   persistence projector persists each processed batch (`Runtime.Persistence`, then
-  `Semantics.Observations.persist_many/1`, which writes the transition, the latest state and the
+  the semantics sink's `Observations.persist_many/1`, which writes the transition, the latest state and the
   episode in one transaction). So a seed taken right after a basis change can be one step stale
   (api-ops), and both cases are benign:
   - stale-active (the clear hasn't been projected yet): the first normal sample emits a second
@@ -27,7 +27,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeed do
   require Logger
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Semantics.Observations
+  alias Cadence.Data.Runtime.Sinks
   alias Cadence.Semantics
   alias Cadence.Semantics.{Scope, State}
 
@@ -37,11 +37,11 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeed do
   `{:ok, state}`, seeded for the policies the recovered state has no entry for; unchanged when it
   has one for every policy.
   """
-  def maybe_seed(activation, %PartitionKey{} = key, plan, %State{} = state) do
+  def maybe_seed(activation, %PartitionKey{} = key, plan, %State{} = state, sinks) do
     unseeded = for %{policy_id: id} <- plan.monitoring, not seeded?(state, id), do: id
 
     if unseeded != [] do
-      entries = active(activation.mission_id, unseeded)
+      entries = active(sinks, activation.mission_id, unseeded)
 
       # Visible in the log, so a live check can see each empty start and what it seeded (qa).
       Logger.info(
@@ -56,18 +56,18 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeed do
   end
 
   @doc "The seed: `[{scope, policy_id, effective_state}]`, active states only."
-  def entries(activation, plan),
-    do: active(activation.mission_id, Enum.map(plan.monitoring, & &1.policy_id))
+  def entries(activation, plan, sinks),
+    do: active(sinks, activation.mission_id, Enum.map(plan.monitoring, & &1.policy_id))
 
   # Some spacecraft scope already holds state for the policy: it was carried or evaluated.
   defp seeded?(%State{monitoring_state: monitoring_state}, policy_id),
     do: Enum.any?(monitoring_state, fn {{_scope, id}, _state} -> id == policy_id end)
 
-  defp active(_mission_id, []), do: []
+  defp active(_sinks, _mission_id, []), do: []
 
-  defp active(mission_id, policy_ids) do
-    mission_id
-    |> Observations.latest_states_in(policy_ids, @active)
+  defp active(sinks, mission_id, policy_ids) do
+    sinks
+    |> Sinks.recovered_monitoring_states(mission_id, policy_ids, @active)
     |> Enum.map(fn {mission_id, spacecraft_id, policy_id, effective_state} ->
       {Scope.new(mission_id, spacecraft_id), policy_id, String.to_existing_atom(effective_state)}
     end)

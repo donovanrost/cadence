@@ -24,6 +24,30 @@ defmodule Cadence.Data.Runtime.Sinks do
     end)
   end
 
+  @doc """
+  Tells every sink that implements `partition_started/2` that a partition owner has begun to run.
+  """
+  @spec partition_started(t(), map()) :: :ok
+  def partition_started(sinks, ctx) when is_list(sinks) do
+    Enum.each(sinks, fn {sink, state} ->
+      if function_exported?(sink, :partition_started, 2),
+        do: :ok = sink.partition_started(state, ctx)
+    end)
+  end
+
+  @doc """
+  The active alarm states a recovering partition seeds from: the answer of the first sink that
+  implements `recovered_monitoring_states/4`, `[]` when none does.
+  """
+  @spec recovered_monitoring_states(t(), String.t(), [String.t()], [String.t()]) :: [tuple()]
+  def recovered_monitoring_states(sinks, mission_id, policy_ids, effective_states)
+      when is_list(sinks) do
+    Enum.find_value(sinks, [], fn {sink, state} ->
+      if function_exported?(sink, :recovered_monitoring_states, 4),
+        do: sink.recovered_monitoring_states(state, mission_id, policy_ids, effective_states)
+    end)
+  end
+
   @doc "The state a sink was initialised with, or nil when it is not in the set."
   @spec state(t(), module()) :: OutputSink.state() | nil
   def state(sinks, sink) when is_list(sinks) do
