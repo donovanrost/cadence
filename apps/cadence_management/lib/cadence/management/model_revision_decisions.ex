@@ -141,7 +141,8 @@ defmodule Cadence.Management.ModelRevisionDecisions do
          {:ok, composition} <-
            MissionModels.require_composition(organization_id, mission_id, revision_id),
          :ok <- require_ready_plans(organization_id, mission_id, revision_id),
-         {:ok, comparison} <- MissionModels.fetch_comparison(organization_id, mission_id, comparison_report_id),
+         {:ok, comparison} <-
+           MissionModels.fetch_comparison(organization_id, mission_id, comparison_report_id),
          :ok <- passed_for(comparison, revision_id),
          {:ok, %{policy: policy, recorded: recorded}} <- independent(row, actor) do
       evidence =
