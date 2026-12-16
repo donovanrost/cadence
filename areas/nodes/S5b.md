@@ -42,7 +42,7 @@ After: 112 cross-area edges, 1 role edge, 1 cycle, 0 unmapped (gate). The base a
 - Deliberate differences: sentences that bake in names (command spacecraft, approval-setting missions) are those of the build that wrote them (the 60 s overlap re-words recent ones); a deleted source row, or later cancels of a group, appear only after a full `rebuild/1` (DEC-S5b-1). The sources whose area API has no "since" are read in full on every refresh and filtered by the runner; that cost goes away as each source moves into its area.
 
 ## Gate
-`GATE_BASE=areas/integration scripts/gate backend`: GREEN (final run: see the last commit's message in the final report).
+`GATE_BASE=areas/integration scripts/gate backend`: GREEN (all steps exit 0, run after the last code change).
 
 ## Targeted tests
 cadence_reads: organization_audit (3 source tests, names, projection 10), event_log_context_names, event_density, mission_timeline(+paging), fact_consumer_isolation (47). cadence_web: 13 audit files and event_api_test (102). cadence_platform tests naming `history(` (339), cadence_data tests naming `list_actions` (785).
