@@ -22,3 +22,5 @@ SELECT 'function|' || replace(pg_get_functiondef(p.oid), E'\n', ' ~ ') FROM pg_p
   WHERE n.nspname NOT IN ('pg_catalog', 'information_schema');
 SELECT 'sequence|' || s.sequencename || '|' || s.data_type || '|' || s.start_value || '|' || s.increment_by
   || '|' || s.max_value || '|' || s.min_value || '|' || s.cycle FROM pg_sequences s WHERE true;
+SELECT 'view|' || v.viewname || '|' || replace(v.definition, E'\n', ' ~ ') FROM pg_views v
+  WHERE v.schemaname NOT IN ('pg_catalog', 'information_schema');
