@@ -246,7 +246,7 @@ defmodule Cadence.Telemetry.Storage.Runtime.HealthTest do
     source =
       __DIR__
       |> Path.join(
-        "../../../../../../cadence_telemetry/lib/cadence/telemetry/storage/runtime_health.ex"
+        "../../../../../../cadence_telemetry/lib/cadence/telemetry/storage/runtime/health.ex"
       )
       |> Path.expand()
       |> File.read!()
