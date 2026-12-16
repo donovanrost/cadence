@@ -61,10 +61,10 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 36 | E11b ■ Workspace app (rest) | E11a | merged |
 | 37 | E12 ■ dissolve the plane apps | E11b | merged |
 | 38 | DB ■ per-area schemas + baselines | E12 | merged |
-| 39 | AZ enforcement final | DB | running |
+| 39 | AZ enforcement final | DB | merged |
 | 40 | WB web by area | E12 | merged |
 | 41 | CI per-area suites + CI | DB | merged |
-| 42 | DOC docs | AZ, WB, CI | todo |
+| 42 | DOC docs | AZ, WB, CI | running |
 | 43 | MS2 milestone | DOC | todo |
 | 44 | X2 remove areas/ + land | MS2 | todo |
 

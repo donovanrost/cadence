@@ -1022,3 +1022,10 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-AZ-5: the plane vocabulary is out of the checker
 - Choice: `Layer` knows `:platform`, `:area`, `:web`, `:library` and `:composition` (the `Cadence.Management|Control|Data|Reads` prefixes classify nothing; such a module is unclassified); `AreaMap` entries are `{area, role}` only (no target, no `:wiring`, no `:dissolve`); `read?` comes from the area map alone; `runtime_features` is no checker option. The unit tests use real area namespaces. `LibraryPurity` forbids library modules in the `Cadence.Platform` namespace only. The move tool still understands three-element entries (it is a script, not the checker).
+
+## DEC-ORCH-37: AZ review
+- DEC-AZ-1..5 are accepted. Strict areas are the only mode, the surface rule applies across areas,
+  plug-ins are `<Feature>.Runtime.*`, same-area joins are allowed in any role, the three in-area
+  ports are deleted, the plane vocabulary is gone, and sibling rows print only with `--siblings`.
+- Follow-up: the config-inversion check should require the behaviour in the reader's area or
+  upstream.
