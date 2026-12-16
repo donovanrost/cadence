@@ -157,3 +157,17 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-S4-6: `Directory` stands in for the fleet directory
 - `Reads.AttentionDirectory` names spacecraft (id, name, scid) in one batched read; S6 repoints `:attention_directory` at the fleet directory.
+
+## DEC-S2-1: the booking-outcome callback keeps today's semantics, not a new transaction
+- Context: ADR-026 decision 4 says outcomes reach plans "in the same transaction". The poll path (`apply_provider_status`) is not wrapped in a DB transaction today: the reservation is written, then the plan side runs in the caller's process, each plan write in its own `Repo.transaction` (joining any outer one).
+- Choice: `Contacts.Contracts.BookingOutcomeListener` (`booking_settled/1`, `booking_lost/1`), dispatched by `Contacts.BookingOutcomes` from `config :cadence_control, :booking_outcome_listeners` (root config and Control's test config), implemented by `ContactPlanning.BookingOutcomeListener`. Called synchronously at the old call sites; the first error is returned. Tests prove synchronous-in-caller and joining a rolled-back outer transaction.
+- Consequence: no new atomicity guarantee; E-nodes that move Contacts to its own app keep the same call shape.
+
+## DEC-S2-2: unconfirmed-booking resolution is Contact planning's; the ledger stays in Contacts
+- Choice: `ContactPlanning.UnconfirmedBookings.resolve/6` (public as `ContactPlanning.resolve_booking/6`); `booking_resolutions` table, `Row` and the conflict half stay in `Contacts.BookingResolutions`, which exposes `record/3`, `for_item/1`, `record_cancel_result/2` and returns `Contracts.BookingResolution`.
+
+## DEC-S2-3: OpportunityCapability is `Control.Contacts.OpportunityCapability`; its secret key is `:cadence_control`
+- Consequence: `config :cadence_control, :opportunity_capability_secret` (control `dev.exs`/`test.exs`, web `runtime.exs` for prod). `CADENCE_OPPORTUNITY_CAPABILITY_SECRET` is unchanged. Management's `dev.exs` is gone.
+
+## DEC-S2-4: `release_candidates/3` carries the lifecycle rule
+- Choice: Contacts returns booked `defined|active` contacts with an open window; Commanding's `ensure_realized_contact_releasable/1` keeps the same rule for the by-id path (error shape). E7 folds the duplication.
