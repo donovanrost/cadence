@@ -326,3 +326,11 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-S5b-2: what Workspace's timeline and event log still read outside Workspace, and who takes it
 - Moved to `FleetDirectory` (done): spacecraft names (`EventLog.Context`) and endpoint to spacecraft (`MissionTimeline`).
 - To X0 / E11 (not done): (1) `EventLog.spacecraft_filter` reads `Management.Spacecraft` metadata for `plane` (add `plane` to the directory view, S6's contract); (2) `EventLog.Context` reads `GroundStations.station_ref_index` for `contact_scid_mismatch` titles (carry the station code in the projected entry); (3) `MissionTimeline`, `EventLog.RawKinds`, `EventLog.DensityCounts` and `EventLog.ById` merge `Reads.ConfigRevisionEvents` (Fleet, from `Management.Configuration`) and `Reads.OffPlanBookingEvents` (Contacts) at request time (project both families into `reads.mission_events`, with density, permalinks and `entry_for`); (4) `EventLog.Context` reads `Management.Dashboards.list_summaries` (moves to Workspace with the dashboards). `EventDensity` reads only the `reads` schema.
+
+## DEC-ORCH-12: MS1 result
+- `GATE_ALL_TESTS=1 scripts/gate all` passed (31 steps). The full suites passed after BF-1:
+  - control 1091, data 785, management 595, platform 339, Reads 1983, simulator 217, web 905,
+    root 142;
+  - packages: boundary 6, capabilities 7, catalog 89, semantics 25, ccsds 295, sgp4 20, xtce 11.
+- Area findings at MS1: 112 cross-area edges, 1 role edge, 1 cycle, 0 unmapped. X0 assigns the
+  remaining edges to E nodes.
