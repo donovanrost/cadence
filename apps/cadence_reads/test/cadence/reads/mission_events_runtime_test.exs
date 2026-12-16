@@ -1,3 +1,5 @@
+# planes:home reads
+# Pinned: it needs the Reads fact consumers that project mission events (they move with E11b).
 defmodule Cadence.Reads.MissionEventsRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 

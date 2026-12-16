@@ -27,7 +27,7 @@ defmodule CadenceWeb.DashboardQ6Test do
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_workspace/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 

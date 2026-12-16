@@ -484,7 +484,7 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
   defp dashboard(c) do
     fixture =
       Path.expand(
-        "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+        "../../../cadence_workspace/test/fixtures/dashboards/value_tile_latest.v1.json",
         __DIR__
       )
 

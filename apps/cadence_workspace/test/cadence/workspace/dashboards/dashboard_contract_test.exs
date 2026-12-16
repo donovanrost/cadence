@@ -39,7 +39,7 @@ defmodule Cadence.Workspace.Dashboards.DashboardContractTest do
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Telemetry.Limits.Contracts.Event
 
-  @fixture_dir Path.expand("../../../../../cadence_management/test/fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../../cadence_workspace/test/fixtures/dashboards", __DIR__)
 
   test "validates a dashboard engine request boundary" do
     document = load_fixture!("value_tile_latest.v1.json")

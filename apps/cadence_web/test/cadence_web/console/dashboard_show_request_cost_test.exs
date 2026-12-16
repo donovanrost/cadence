@@ -15,7 +15,7 @@ defmodule CadenceWeb.Console.DashboardShowRequestCostTest do
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../../cadence_management/test/fixtures/dashboards/time_series_with_limits.v1.json",
+             "../../../../cadence_workspace/test/fixtures/dashboards/time_series_with_limits.v1.json",
              __DIR__
            )
   @widgets 8

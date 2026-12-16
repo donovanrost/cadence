@@ -31,7 +31,8 @@ defmodule Cadence.Workspace.TestPorts do
   def source_adapters do
     policy = adapter_policy()
 
-    for {logical_source, config} <- Application.get_env(:cadence_workspace, :data_source_adapters, []),
+    for {logical_source, config} <-
+          Application.get_env(:cadence_workspace, :data_source_adapters, []),
         {:ok, definition} <-
           [AdapterRegistry.fetch_definition(logical_source, config[:version], policy)],
         do: definition

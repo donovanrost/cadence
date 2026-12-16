@@ -12,7 +12,7 @@ defmodule Cadence.Workspace.Dashboards.PublishReadinessTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  @fixture_dir Path.expand("../../../../../cadence_management/test/fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../../cadence_workspace/test/fixtures/dashboards", __DIR__)
 
   test "accepts structurally valid dashboard when default sources can satisfy planned requests" do
     document = load_fixture!("value_tile_latest.v1.json")

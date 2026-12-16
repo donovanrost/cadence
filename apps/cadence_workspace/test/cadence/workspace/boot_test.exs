@@ -29,7 +29,7 @@ defmodule Cadence.Workspace.BootTest do
     end
 
     assert Enum.filter(@higher_apps, &(&1 in declared)) == []
-    assert Application.spec(:cadence_workspace, :mod) == nil
+    assert Application.spec(:cadence_workspace, :mod) in [nil, []]
   end
 
   test "no Workspace process or plane supervisor runs" do
@@ -48,6 +48,10 @@ defmodule Cadence.Workspace.BootTest do
            )
 
     assert [_ | _] = Application.fetch_env!(:cadence_workspace, :operational_observable_kinds)
-    assert Keyword.has_key?(Application.fetch_env!(:cadence_workspace, :data_source_adapters), :events)
+
+    assert Keyword.has_key?(
+             Application.fetch_env!(:cadence_workspace, :data_source_adapters),
+             :events
+           )
   end
 end

@@ -26,7 +26,7 @@ defmodule Cadence.Workspace.Dashboards.DocumentStoreFixtures do
   alias Cadence.Workspace.DashboardDefinitions.DocumentStore.DashboardRow, as: OpsDashboardRow
   alias Cadence.Workspace.DashboardDefinitions.DocumentStore.VersionRow, as: DashboardVersionRow
 
-  @fixture_dir Path.expand("../../../../cadence_management/test/fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../cadence_workspace/test/fixtures/dashboards", __DIR__)
 
   def load_fixture!(name) do
     @fixture_dir

@@ -21,7 +21,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCacheTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  @fixture_dir Path.expand("../../../../../cadence_management/test/fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../../cadence_workspace/test/fixtures/dashboards", __DIR__)
 
   test "stores and resets plan results by runtime cache key" do
     cache = start_supervised!({RuntimeCache, name: nil})

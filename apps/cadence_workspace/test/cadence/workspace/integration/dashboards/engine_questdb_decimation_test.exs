@@ -11,7 +11,7 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
   alias Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader
 
   @fixture_dir Path.expand(
-                 "../../../../../../cadence_management/test/fixtures/dashboards",
+                 "../../../../../../cadence_workspace/test/fixtures/dashboards",
                  __DIR__
                )
 

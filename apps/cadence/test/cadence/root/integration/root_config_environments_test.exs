@@ -112,6 +112,25 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     end
   end
 
+  for env <- [:dev, :prod] do
+    test "#{env}: the Workspace area's job handlers, source adapters and observable kinds are set" do
+      config = read(unquote(env))
+
+      assert %{mission_event_rebuild: _} = get_in(config, [:cadence_workspace, :job_handlers])
+
+      adapters = get_in(config, [:cadence_workspace, :data_source_adapters])
+      assert Keyword.keys(adapters) == [:telemetry, :limits, :operational_observables, :events]
+
+      assert Cadence.Commanding.CommandObservables.CommandQueueDepth in get_in(config, [
+               :cadence_workspace,
+               :operational_observable_kinds
+             ])
+
+      assert [_ | _] = get_in(config, [:cadence_workspace, :dashboard_source_execution])
+      assert [_ | _] = get_in(config, [:cadence_workspace, :dashboard_source_readiness_policy])
+    end
+  end
+
   test "every registration a layer's test config makes for a port is also made outside the test environment" do
     for {{app, key}, _} <- @registrations do
       refute get_in(read(:prod), [app, key]) in [nil, []],

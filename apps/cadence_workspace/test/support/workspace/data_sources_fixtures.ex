@@ -37,7 +37,7 @@ defmodule Cadence.DataSourcesFixtures do
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Telemetry.Storage.Storage.QuestDB.{ObservationReader, ObservationRow}
 
-  @fixture_dir Path.expand("../../../../cadence_management/test/fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../cadence_workspace/test/fixtures/dashboards", __DIR__)
 
   def persist_source(data_source_id, isolation_level) do
     assert {:ok, data_source} =
