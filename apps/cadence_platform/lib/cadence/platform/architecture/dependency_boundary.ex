@@ -135,19 +135,28 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
       else: []
   end
 
-  # A cross-layer edge (in an allowed direction) into a plane or Platform feature's internals.
+  # An edge into another area's (or the web's, or Platform's) feature internals: another area, and
+  # the console, may reference only a feature's top module and its `Contracts` (ADR-026 section 6).
   defp surface_candidate?(source, sink) do
-    source.layer != sink.layer and Layer.surface_sink?(sink.layer) and sink.feature != nil and
-      not Layer.public_surface?(sink.module) and not sink.read? and
+    cross_boundary?(source, sink) and Layer.surface_sink?(sink.layer) and sink.feature != nil and
+      not Layer.public_surface?(sink.module) and not (sink.read? and source.layer != :area) and
       not (source.read? and sink.schema?) and not uses_substrate?(source, sink)
   end
 
-  # The runtime role of any area, and a runtime plug-in, build on the Mission runtime's own parts
-  # (the `runtime_reach` rule of `Cadence.Platform.Architecture.Areas`): they are the mission
-  # runtime's extension points, so its internals are not sealed against them.
+  # The source and the sink are in different layers (the console reaching an area), or in
+  # different areas of the area map.
+  defp cross_boundary?(source, sink) do
+    source.layer != sink.layer or
+      (source.area != nil and sink.area != nil and source.area != sink.area)
+  end
+
+  # A runtime plug-in (`Cadence.<Area>.<Feature>.Runtime.*`) builds on the Mission runtime's own
+  # parts (the `runtime_reach` rule of `Cadence.Platform.Architecture.Areas`): they are the mission
+  # runtime's extension points, so its internals are not sealed against them. No other module is
+  # exempt, whatever its role.
   defp uses_substrate?(source, sink) do
     sink.layer == :area and String.starts_with?(sink.module, "Cadence.MissionRuntime.") and
-      (source.runtime? or Layer.plug_in?(source.module))
+      Layer.plug_in?(source.module)
   end
 
   defp schema_findings(source, sink, label) do
