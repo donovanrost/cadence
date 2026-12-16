@@ -1,4 +1,0 @@
-# Tests that sat in Management and Reads for want of the moved modules; they need only Data connections.
-Cadence.Management.DataBindingPlatformInvariantTest -> Cadence.DataConnections.DataSources.BindingPlatformInvariantTest
-Cadence.Reads.Dashboards.SourceCredentialSecretCompatibilityTest -> Cadence.DataConnections.DataSourceCredentials.SecretCompatibilityTest
-Cadence.Reads.Dashboards.SourceCredentialsTest -> Cadence.DataConnections.DataSourceCredentials.CredentialsTest

@@ -1,7 +1,0 @@
-# Contacts' composition and process namespace are features of their own, like Fleet's and Ground
-# network's: other areas and the root build their values from them through the public surface.
-Cadence.Contacts.Supervisor.Composition -> Cadence.Contacts.Composition
-Cadence.Contacts.Supervisor.ProcessNamespace -> Cadence.Contacts.ProcessNamespace
-# The organization audit's contact events are Contacts' (DEC-ORCH-25): the source lives with the
-# area that owns its records.
-Cadence.Reads.OrganizationAudit.ContactEvents -> Cadence.Contacts.AuditSources.ContactEvents @ cadence_contacts

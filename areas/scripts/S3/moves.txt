@@ -1,4 +1,0 @@
-# S3a: the COP-1 gateway is Commanding's runtime plug-in; Contacts' contracts fold into the runtime.
-Cadence.Data.Capabilities.TransportExtensions.UplinkGateway.* -> Cadence.Data.Commanding.Runtime.UplinkGateway.*
-Cadence.Data.Capabilities.TransportExtensions.UplinkGateway -> Cadence.Data.Commanding.Runtime.UplinkGateway
-Cadence.Data.Contacts.Contracts.* -> Cadence.Data.Runtime.Contracts.*

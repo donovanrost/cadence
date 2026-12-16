@@ -1,8 +1,0 @@
-# F1b: Fleet outbound fixes (design: areas/nodes/F1b-design.md).
-# The derived telemetry kind is Telemetry's; a feature top module, so Control may list it.
-Cadence.Management.Governance.DerivedTelemetryKind -> Cadence.Management.DerivedTelemetryKind
-# Telemetry's reads leave Reads.Applications (Fleet).
-Cadence.Reads.Applications.TelemetryDecomConfigs -> Cadence.Reads.TelemetryDecom.Configs
-Cadence.Reads.Applications.TelemetryDecomStatus -> Cadence.Reads.TelemetryDecom.Status
-# The groups a withdrawn approval touches are read from Commanding's own tables; Commanding answers uses/4.
-Cadence.Reads.CommandGroups.GoUnreleased -> Cadence.Control.Commanding.GoUnreleased @ cadence_control

@@ -1,3 +1,0 @@
-# S1c: the monitoring change-set kinds join telemetry's participant in Control.Monitoring.
-Cadence.Control.Configuration.LimitDefinitionKind -> Cadence.Control.Monitoring.ConfigKinds.LimitDefinition
-Cadence.Control.Configuration.MonitoringPolicyKind -> Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy

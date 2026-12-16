@@ -1,2 +1,0 @@
-# S3c: the current-value seed is the telemetry sink's
-Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed -> Cadence.Data.Telemetry.Runtime.CurrentValueSeed

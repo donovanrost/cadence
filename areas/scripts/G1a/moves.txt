@@ -1,2 +1,0 @@
-# G1a: the telemetry sources' probes (Probes.Telemetry, Probes.QuestDB) become the Telemetry feature Control.TelemetryProbes.
-Cadence.Control.DataSources.Probes.* -> Cadence.Control.TelemetryProbes.*

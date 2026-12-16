@@ -344,8 +344,8 @@ process as ADR-025.
 
 ## As built
 
-Built 2026-12-17 on `areas/integration` (DAG nodes in `areas/`; the decision log moves to
-`docs/architecture/area-split-decisions.md`). The eleven area apps plus Platform exist, the plane apps
+Built 2026-12-17 on `areas/integration` (the DAG scaffolding was removed at landing; the decision
+log is `docs/architecture/area-split-decisions.md`). The eleven area apps plus Platform exist, the plane apps
 (`cadence_management`, `cadence_control`, `cadence_data`) and `cadence_reads` are gone, and
 `mix cadence.architecture.check` reports 0 with no baseline. What differs from the proposal above:
 

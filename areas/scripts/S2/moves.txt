@@ -1,6 +1,0 @@
-Cadence.Control.Contacts.ProviderClient -> Cadence.Control.Providers.Client
-Cadence.Control.Contacts.ProviderClients.* -> Cadence.Control.Providers.Clients.*
-Cadence.Control.Contacts.ProviderScheduling.* -> Cadence.Control.Providers.Scheduling.*
-Cadence.Control.Commanding.CommandWindow -> Cadence.Control.Contacts.CommandWindow
-Cadence.Management.ContactPlanning.Contracts.OpportunityCapability -> Cadence.Control.Contacts.OpportunityCapability
-Cadence.Control.ContactPlanning.BookingOutcomes -> Cadence.Control.ContactPlanning.BookingOutcomeListener

@@ -1,3 +1,0 @@
-# The organization audit's provider account events are Ground network's (X0 design 6, DEC-E5-3): the
-# source lives with the area that owns its records.
-Cadence.Reads.OrganizationAudit.ProviderAccountEvents -> Cadence.GroundNetwork.AuditSources.ProviderAccountEvents @ cadence_ground_network

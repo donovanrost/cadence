@@ -1,8 +1,0 @@
-# X1: the five features that belong to Platform come home from the plane apps (X0 design 2.1, appendix
-# "Platform (52)"). They reference only Platform. The ` @ cadence_platform` suffix puts the files in
-# apps/cadence_platform and rekeys the area map.
-Cadence.Management.Accountability.* -> Cadence.Platform.Accountability.* @ cadence_platform
-Cadence.Management.Extensions.* -> Cadence.Platform.Extensions.* @ cadence_platform
-Cadence.Reads.PendingInvitations.* -> Cadence.Platform.PendingInvitations.* @ cadence_platform
-Cadence.Reads.PlatformDirectory.* -> Cadence.Platform.PlatformDirectory.* @ cadence_platform
-Cadence.Reads.UserMemberships.* -> Cadence.Platform.UserMemberships.* @ cadence_platform

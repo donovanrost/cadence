@@ -1,3 +1,0 @@
-# The runtime activity outcomes port is the Mission runtime's: its reader moved into the area, and the
-# area's own behaviour carries the documented inversion (the checker reads behaviours of the app graph).
-Cadence.Contribution.RuntimeActivityOutcomes -> Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes @ cadence_mission_runtime

@@ -2,8 +2,8 @@ defmodule CadenceWeb.Console.Attention.AttentionQueryCostTest do
   @moduledoc """
   What the attention read costs in database queries, on an empty mission with read models seeded:
   one fixed number per registered source, never per spacecraft (ADR-026 section 5). The ceilings are
-  the measured values; a source that reads more per load fails here. BUG-S4-1 in `areas/BUGS.md`
-  records that the whole action-queue request is above the 50-query budget.
+  the measured values; a source that reads more per load fails here. BUG-S4-1 in
+  `docs/architecture/area-split-decisions.md` records that the whole action-queue request is above the 50-query budget.
   """
   use CadenceWeb.ConnCase, async: false
 

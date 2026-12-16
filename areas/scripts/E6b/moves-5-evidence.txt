@@ -1,2 +1,0 @@
-# The provider evidence store owns its row (a schema is private to its feature).
-Cadence.GroundNetwork.ProviderEvents.EvidenceRow -> Cadence.GroundNetwork.ProviderEvidenceStore.EvidenceRow

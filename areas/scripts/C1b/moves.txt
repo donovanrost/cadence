@@ -1,2 +1,0 @@
-Cadence.Reads.Contacts.UplinkPasses -> Cadence.Reads.UplinkPasses
-Cadence.Reads.Contacts.GroupPasses  -> Cadence.Reads.GroupPasses

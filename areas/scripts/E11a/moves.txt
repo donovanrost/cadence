@@ -1,6 +1,0 @@
-Cadence.Management.Dashboards.* -> Cadence.Workspace.DashboardDefinitions.* @ cadence_workspace
-Cadence.Reads.Dashboards.* -> Cadence.Workspace.Dashboards.* @ cadence_workspace
-Cadence.Reads.MissionEvents.* -> Cadence.Workspace.MissionEvents.* @ cadence_workspace
-Cadence.Reads.OperationalEvidence.* -> Cadence.Workspace.OperationalEvidence.* @ cadence_workspace
-Cadence.Reads.OperationalIntervals.* -> Cadence.Workspace.OperationalIntervals.* @ cadence_workspace
-Cadence.Reads.SourceTelemetry.* -> Cadence.Workspace.SourceTelemetry.* @ cadence_workspace

@@ -1,3 +1,0 @@
-# The organization audit's data source events are Data connections' (X0 design 6, S5b): the source
-# lives with the area that owns its records.
-Cadence.Reads.OrganizationAudit.DataSourceEvents -> Cadence.DataConnections.AuditSources.DataSourceEvents @ cadence_data_connections

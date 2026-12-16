@@ -1,2 +1,0 @@
-# S3b: the ingress stage timer belongs to ingress
-Cadence.Data.Telemetry.Profiler -> Cadence.Data.Ingress.Profiler

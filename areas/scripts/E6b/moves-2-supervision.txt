@@ -1,3 +1,0 @@
-# The Ground network composition is a feature of its own, like Fleet's and Data connections':
-# other areas build their compositions from it, through the public surface.
-Cadence.GroundNetwork.Supervisor.Composition -> Cadence.GroundNetwork.Composition

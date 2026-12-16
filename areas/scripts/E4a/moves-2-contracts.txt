@@ -1,5 +1,0 @@
-# Types other areas implement or construct belong in Contracts (the surface rule).
-Cadence.Fleet.Governance.DecisionRecord -> Cadence.Fleet.Governance.Contracts.DecisionRecord
-Cadence.Fleet.Governance.ApprovalTightening -> Cadence.Fleet.Governance.Contracts.ApprovalTightening
-Cadence.Fleet.Applications.MissionBindingContribution -> Cadence.Fleet.Applications.Contracts.MissionBindingContribution
-Cadence.Fleet.ChangeSets.Document -> Cadence.Fleet.ChangeSets.Contracts.Document

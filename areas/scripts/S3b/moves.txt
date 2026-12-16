@@ -1,4 +1,0 @@
-# S3b: replay as three commits: Sample, Profiler, WatermarkCoalescer
-Cadence.Data.Telemetry.Contracts.Sample -> Cadence.Data.Runtime.Contracts.Sample
-Cadence.Data.Telemetry.Profiler -> Cadence.Data.Ingress.Profiler
-Cadence.Data.Telemetry.Storage.WatermarkCoalescer -> Cadence.Data.SourceWatermarks.WatermarkCoalescer

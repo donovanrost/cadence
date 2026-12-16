@@ -1,4 +1,0 @@
-# Platform.Attention (the contract, the merge and the registry) is the Attention area's top feature.
-Cadence.Platform.Attention.* -> Cadence.Attention.Issues.* @ cadence_attention
-# The top module's own test, with its nested test modules.
-Cadence.Platform.AttentionTest.* -> Cadence.Attention.IssuesTest.* @ cadence_attention
