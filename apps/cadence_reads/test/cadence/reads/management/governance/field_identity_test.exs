@@ -10,7 +10,7 @@ defmodule Cadence.Management.Governance.FieldIdentityTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.PacketDefinitionFieldRow
+  alias Cadence.Management.PacketDefinitions.FieldRow
   alias Cadence.Reads.PointCatalog
   alias Cadence.Telemetry.PacketDefinition
 
@@ -77,7 +77,7 @@ defmodule Cadence.Management.Governance.FieldIdentityTest do
     do: %{parameter_id: parameter_id, qualified_name: qualified_name}
 
   defp identity_rows do
-    from(f in PacketDefinitionFieldRow, where: not is_nil(f.parameter_id))
+    from(f in FieldRow, where: not is_nil(f.parameter_id))
   end
 
   defp fields(%BindingSet{capability_instances: instances}) do

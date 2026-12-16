@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
+defmodule Cadence.Management.PacketDefinitionsTest do
   @moduledoc """
   #534: a governed packet definition is immutable under `(mission, packet_definition_id, version)`.
   Its version is resolved by content before a binding set is built; persist never merges fields
@@ -13,11 +13,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Management.Governance
 
-  alias Cadence.Management.Governance.{
-    GovernedPacketDefinitionRow,
-    PacketDefinitionContent,
-    PacketDefinitionFieldRow
-  }
+  alias Cadence.Management.PacketDefinitions.{Content, DefinitionRow, FieldRow}
 
   alias Cadence.Telemetry.PacketDefinition
 
@@ -32,17 +28,17 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
   describe "content (api-ops' condition 1)" do
     test "every column of both row schemas is content or explicitly excluded" do
       for {schema, kind} <- [
-            {GovernedPacketDefinitionRow, :definition},
-            {PacketDefinitionFieldRow, :field}
+            {DefinitionRow, :definition},
+            {FieldRow, :field}
           ] do
-        counted = PacketDefinitionContent.columns(kind) ++ PacketDefinitionContent.excluded(kind)
+        counted = Content.columns(kind) ++ Content.excluded(kind)
 
         assert Enum.sort(counted) == Enum.sort(schema.__schema__(:fields)),
                "#{inspect(schema)}: a column is neither content nor excluded"
 
         assert MapSet.disjoint?(
-                 MapSet.new(PacketDefinitionContent.columns(kind)),
-                 MapSet.new(PacketDefinitionContent.excluded(kind))
+                 MapSet.new(Content.columns(kind)),
+                 MapSet.new(Content.excluded(kind))
                )
       end
     end
@@ -51,10 +47,10 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
       definition = health(["mode"], identity: true)
       assert {:ok, _} = Governance.persist_binding_set(@org, set("a", 1, definition))
 
-      assert PacketDefinitionContent.of(definition) == PacketDefinitionContent.of(stored_row(1))
+      assert Content.of(definition) == Content.of(stored_row(1))
 
-      assert PacketDefinitionContent.of(definition) ==
-               PacketDefinitionContent.of(health(["mode"]))
+      assert Content.of(definition) ==
+               Content.of(health(["mode"]))
     end
   end
 
@@ -147,12 +143,10 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
       [field] = row.field_rows
 
       for {table, schema, kind, id} <- [
-            {"management.governed_packet_definitions", GovernedPacketDefinitionRow, :definition,
-             row.id},
-            {"management.governed_packet_definition_fields", PacketDefinitionFieldRow, :field,
-             field.id}
+            {"management.governed_packet_definitions", DefinitionRow, :definition, row.id},
+            {"management.governed_packet_definition_fields", FieldRow, :field, field.id}
           ],
-          column <- PacketDefinitionContent.columns(kind) do
+          column <- Content.columns(kind) do
         changed = changed_value(schema.__schema__(:type, column))
 
         assert_raise Postgrex.Error, ~r/immutable/, fn ->
@@ -260,7 +254,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
   end
 
   defp stored_row(version) do
-    GovernedPacketDefinitionRow
+    DefinitionRow
     |> where(mission_id: @mission, packet_definition_id: "health", version: ^version)
     |> Repo.one!()
     |> Repo.preload(:field_rows)

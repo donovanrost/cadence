@@ -28,11 +28,11 @@ defmodule Cadence.Management.Governance do
     BindingSetRow,
     BindingSetStorage,
     CapabilityInstanceRow,
-    DerivedDefinitions,
-    GovernedPacketDefinitionRow,
-    PacketDefinitionFieldRow,
-    PacketDefinitionVersions
+    DerivedDefinitions
   }
+
+  alias Cadence.Management.PacketDefinitions
+  alias Cadence.Management.PacketDefinitions.{DefinitionRow, FieldRow}
 
   alias Cadence.Management.Comms.SourceEndpointReferences
   alias Cadence.Management.Governance.Persistence, as: GovernancePersistence
@@ -94,7 +94,7 @@ defmodule Cadence.Management.Governance do
           {:ok, PacketDefinition.t()} | {:error, term()}
   def persist_packet_definition(%PacketDefinition{} = packet_definition) do
     case GovernancePersistence.persist_packet_definition(Repo, packet_definition) do
-      {:ok, %GovernedPacketDefinitionRow{}} -> {:ok, packet_definition}
+      {:ok, %DefinitionRow{}} -> {:ok, packet_definition}
       {:error, reason} -> {:error, reason}
     end
   end
@@ -129,7 +129,7 @@ defmodule Cadence.Management.Governance do
         ) ::
           {:ok, [PacketDefinition.t()], map()}
   def resolve_packet_definition_versions(organization_id, mission_id, definitions, acc \\ %{}),
-    do: PacketDefinitionVersions.resolve(organization_id, mission_id, definitions, acc)
+    do: PacketDefinitions.resolve(organization_id, mission_id, definitions, acc)
 
   @spec fetch_binding_set(binary(), binary(), pos_integer()) ::
           {:ok, BindingSet.t()} | {:error, term()}
@@ -896,18 +896,18 @@ defmodule Cadence.Management.Governance do
         end)
 
       field_preload_query =
-        from(field_row in PacketDefinitionFieldRow,
+        from(field_row in FieldRow,
           order_by: [asc: field_row.offset_bits, asc: field_row.field_id]
         )
 
       packet_definition_rows =
-        GovernedPacketDefinitionRow
+        DefinitionRow
         |> where(^filter)
         |> preload(field_rows: ^field_preload_query)
         |> Repo.all()
 
       packet_definitions_by_key =
-        Map.new(packet_definition_rows, fn %GovernedPacketDefinitionRow{} = packet_definition_row ->
+        Map.new(packet_definition_rows, fn %DefinitionRow{} = packet_definition_row ->
           packet_definition = to_packet_definition(packet_definition_row)
           {packet_definition_key(packet_definition), packet_definition}
         end)
@@ -1070,9 +1070,9 @@ defmodule Cadence.Management.Governance do
     {:ok, CapabilityConfig.inline_document(capability_config) || %{}}
   end
 
-  defp to_packet_definition(%GovernedPacketDefinitionRow{} = packet_definition_row) do
+  defp to_packet_definition(%DefinitionRow{} = packet_definition_row) do
     fields =
-      Enum.map(packet_definition_row.field_rows, fn %PacketDefinitionFieldRow{} = field_row ->
+      Enum.map(packet_definition_row.field_rows, fn %FieldRow{} = field_row ->
         %FieldDefinition{
           field_id: field_row.field_id,
           name: field_row.name,
@@ -1147,12 +1147,12 @@ defmodule Cadence.Management.Governance do
 
   defp fetch_packet_definition({mission_id, packet_definition_id, version} = ref) do
     field_preload_query =
-      from(field_row in PacketDefinitionFieldRow,
+      from(field_row in FieldRow,
         order_by: [asc: field_row.offset_bits, asc: field_row.field_id]
       )
 
     packet_definition_row =
-      GovernedPacketDefinitionRow
+      DefinitionRow
       |> where(
         [packet_definition_row],
         packet_definition_row.mission_id == ^mission_id and
@@ -1163,7 +1163,7 @@ defmodule Cadence.Management.Governance do
       |> Repo.one()
 
     case packet_definition_row do
-      %GovernedPacketDefinitionRow{} = row -> {:ok, to_packet_definition(row)}
+      %DefinitionRow{} = row -> {:ok, to_packet_definition(row)}
       nil -> {:error, {:packet_definition_not_found, ref}}
     end
   end

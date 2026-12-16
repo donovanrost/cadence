@@ -19,12 +19,13 @@ defmodule Cadence.Management.MissionModels do
     CompositionViews,
     DiagnosticRow,
     LayerRow,
-    RevisionDecisions,
     RevisionLayerRow,
     RevisionRow,
     RuntimePlanRow,
     Selection
   }
+
+  alias Cadence.Management.ModelRevisionDecisions
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
@@ -310,31 +311,31 @@ defmodule Cadence.Management.MissionModels do
     Comparison.register_case(current_scope, mission_id, name, updates, opts)
   end
 
-  @doc "Approves a candidate revision; see `Cadence.Management.MissionModels.RevisionDecisions`."
+  @doc "Approves a candidate revision; see `Cadence.Management.ModelRevisionDecisions`."
   defdelegate approve_revision(scope, mission_id, revision_id, comparison_report_id, opts \\ []),
-    to: RevisionDecisions,
+    to: ModelRevisionDecisions,
     as: :approve
 
-  @doc "Rejects a revision; see `Cadence.Management.MissionModels.RevisionDecisions`."
+  @doc "Rejects a revision; see `Cadence.Management.ModelRevisionDecisions`."
   defdelegate reject_revision(scope, mission_id, revision_id, reason, opts \\ []),
-    to: RevisionDecisions,
+    to: ModelRevisionDecisions,
     as: :reject
 
   @doc "A withdrawn revision's withdrawal record, or nil (E2, #546)."
   defdelegate revision_withdrawal(organization_id, mission_id, revision_id),
-    to: RevisionDecisions,
+    to: ModelRevisionDecisions,
     as: :withdrawal
 
   @doc "People's model decisions in the mission, for the organization audit."
   defdelegate list_model_decisions(organization_id, mission_id),
-    to: RevisionDecisions,
+    to: ModelRevisionDecisions,
     as: :list_decisions
 
   @typedoc "What the console shows of the composition behind a model revision."
   @type composition_view :: CompositionViews.t()
 
   @typedoc "A revision's withdrawal as a value: who withdrew it, when, and why."
-  @type withdrawal :: RevisionDecisions.withdrawal()
+  @type withdrawal :: ModelRevisionDecisions.withdrawal()
 
   @doc "A composition's loaded view per revision id, in a fixed number of queries."
   @spec composition_views(binary(), binary(), [binary() | nil]) :: %{
@@ -453,12 +454,12 @@ defmodule Cadence.Management.MissionModels do
   @spec withdraw_revision(Scope.t(), binary(), binary(), term(), keyword()) ::
           {:ok, Revision.t() | {:replayed, Revision.t()}} | {:error, term()}
   def withdraw_revision(%Scope{} = scope, mission_id, revision_id, reason, opts \\ []),
-    do: RevisionDecisions.withdraw(scope, mission_id, revision_id, reason, opts)
+    do: ModelRevisionDecisions.withdraw(scope, mission_id, revision_id, reason, opts)
 
   @doc "The withdrawal record of each of `revision_ids` that has one."
   @spec revision_withdrawals(binary(), binary(), [binary()]) :: %{binary() => withdrawal()}
   def revision_withdrawals(organization_id, mission_id, revision_ids),
-    do: RevisionDecisions.withdrawals(organization_id, mission_id, revision_ids)
+    do: ModelRevisionDecisions.withdrawals(organization_id, mission_id, revision_ids)
 
   @doc """
   Separation of duties for `person_id` deciding `revision_id`: the policy in force and the
@@ -466,9 +467,9 @@ defmodule Cadence.Management.MissionModels do
   """
   @spec revision_separation(binary(), binary(), binary(), binary() | nil) ::
           {:ok, %{policy: map(), importers: [binary()], recorded: boolean()}}
-          | {:refused, RevisionDecisions.refusal()}
+          | {:refused, ModelRevisionDecisions.refusal()}
   def revision_separation(organization_id, mission_id, revision_id, person_id),
-    do: RevisionDecisions.separation(organization_id, mission_id, revision_id, person_id)
+    do: ModelRevisionDecisions.separation(organization_id, mission_id, revision_id, person_id)
 
   defp persist_compilation(layers, %CompilerResult{} = result) do
     multi =

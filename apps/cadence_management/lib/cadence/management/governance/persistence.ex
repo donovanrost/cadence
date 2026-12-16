@@ -10,14 +10,8 @@ defmodule Cadence.Management.Governance.Persistence do
     CapabilityInstance
   }
 
-  alias Cadence.Management.Governance.{
-    BindingRuleRow,
-    BindingSetRow,
-    CapabilityInstanceRow,
-    GovernedPacketDefinitionRow,
-    PacketDefinitionContent,
-    PacketDefinitionFieldRow
-  }
+  alias Cadence.Management.Governance.{BindingRuleRow, BindingSetRow, CapabilityInstanceRow}
+  alias Cadence.Management.PacketDefinitions.{Content, DefinitionRow, FieldRow}
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
@@ -26,7 +20,7 @@ defmodule Cadence.Management.Governance.Persistence do
     Enum.reduce_while(packet_definitions, {:ok, %{}}, fn %PacketDefinition{} = packet_definition,
                                                          {:ok, acc} ->
       case persist_packet_definition(repo, packet_definition) do
-        {:ok, %GovernedPacketDefinitionRow{} = row} ->
+        {:ok, %DefinitionRow{} = row} ->
           {:cont, {:ok, Map.put(acc, packet_definition_key(packet_definition), row)}}
 
         {:error, reason} ->
@@ -47,13 +41,13 @@ defmodule Cadence.Management.Governance.Persistence do
   generation that resolved the same next version, and a retry re-resolves.
   """
   def persist_packet_definition(repo, %PacketDefinition{} = packet_definition) do
-    changeset = GovernedPacketDefinitionRow.changeset(packet_definition)
+    changeset = DefinitionRow.changeset(packet_definition)
 
     case repo.insert(changeset,
            on_conflict: :nothing,
            conflict_target: [:mission_id, :packet_definition_id, :version]
          ) do
-      {:ok, %GovernedPacketDefinitionRow{id: id} = row} when is_integer(id) ->
+      {:ok, %DefinitionRow{id: id} = row} when is_integer(id) ->
         with {:ok, _fields} <- insert_fields(repo, row, packet_definition), do: {:ok, row}
 
       {:ok, _existing} ->
@@ -67,7 +61,7 @@ defmodule Cadence.Management.Governance.Persistence do
   end
 
   defp stored(repo, %PacketDefinition{} = packet_definition) do
-    GovernedPacketDefinitionRow
+    DefinitionRow
     |> repo.get_by!(
       mission_id: packet_definition.mission_id,
       packet_definition_id: packet_definition.packet_definition_id,
@@ -76,8 +70,8 @@ defmodule Cadence.Management.Governance.Persistence do
     |> repo.preload(:field_rows)
   end
 
-  defp same_content(%GovernedPacketDefinitionRow{} = row, repo, packet_definition) do
-    if PacketDefinitionContent.of(row) == PacketDefinitionContent.of(packet_definition) do
+  defp same_content(%DefinitionRow{} = row, repo, packet_definition) do
+    if Content.of(row) == Content.of(packet_definition) do
       fill_field_identity(repo, row, packet_definition)
     else
       {:error,
@@ -213,11 +207,11 @@ defmodule Cadence.Management.Governance.Persistence do
     end)
   end
 
-  defp insert_fields(repo, %GovernedPacketDefinitionRow{} = row, packet_definition) do
+  defp insert_fields(repo, %DefinitionRow{} = row, packet_definition) do
     Enum.reduce_while(packet_definition.fields, {:ok, []}, fn %FieldDefinition{} = field,
                                                               {:ok, acc} ->
-      case repo.insert(PacketDefinitionFieldRow.changeset(row.id, field)) do
-        {:ok, %PacketDefinitionFieldRow{} = field_row} -> {:cont, {:ok, [field_row | acc]}}
+      case repo.insert(FieldRow.changeset(row.id, field)) do
+        {:ok, %FieldRow{} = field_row} -> {:cont, {:ok, [field_row | acc]}}
         {:error, %Changeset{} = changeset} -> {:halt, {:error, changeset}}
       end
     end)
@@ -226,7 +220,7 @@ defmodule Cadence.Management.Governance.Persistence do
   # DECISIONS #73: a field row written before its identity was persisted gains it when the same
   # content is persisted again with it. NULL-only: a stored identity is never replaced, and no
   # other column moves (the field trigger allows exactly this, ca-security on #534).
-  defp fill_field_identity(repo, %GovernedPacketDefinitionRow{} = row, packet_definition) do
+  defp fill_field_identity(repo, %DefinitionRow{} = row, packet_definition) do
     incoming = Map.new(packet_definition.fields, &{&1.field_id, &1})
 
     row.field_rows
@@ -238,7 +232,7 @@ defmodule Cadence.Management.Governance.Persistence do
     {:ok, row}
   end
 
-  defp identity_fill(%PacketDefinitionFieldRow{} = field_row, %FieldDefinition{} = field) do
+  defp identity_fill(%FieldRow{} = field_row, %FieldDefinition{} = field) do
     changes =
       for {column, value} <- [
             parameter_id: field.parameter_id,

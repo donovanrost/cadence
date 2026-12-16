@@ -10,7 +10,8 @@ defmodule Cadence.Management.MissionModels.SeparationTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.Actor
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{Comparison, RevisionDecisions, RevisionRow}
+  alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
@@ -36,13 +37,13 @@ defmodule Cadence.Management.MissionModels.SeparationTest do
 
   test "independent: the importer is refused by all three; another admin by none", c do
     assert {:refused, %{reason: :self, via_service: nil, service: nil}} =
-             RevisionDecisions.separation(c.org, c.mid, c.model, "importer-a")
+             ModelRevisionDecisions.separation(c.org, c.mid, c.model, "importer-a")
 
     assert read_reason(c.importer, c) == "self_approval"
     assert {:error, :mission_model_self_approval_forbidden} = approve(c.importer, c)
 
     assert {:ok, %{policy: policy, importers: ["importer-a"]}} =
-             RevisionDecisions.separation(c.org, c.mid, c.model, "admin-c")
+             ModelRevisionDecisions.separation(c.org, c.mid, c.model, "admin-c")
 
     refute read_reason(c.other, c) == "self_approval"
     assert {:ok, %{status: :approved}} = approve(c.other, c)
@@ -60,7 +61,7 @@ defmodule Cadence.Management.MissionModels.SeparationTest do
              })
 
     assert {:ok, %{importers: ["importer-a"]}} =
-             RevisionDecisions.separation(c.org, c.mid, c.model, "importer-a")
+             ModelRevisionDecisions.separation(c.org, c.mid, c.model, "importer-a")
 
     refute read_reason(c.importer, c) == "self_approval"
     assert {:ok, %{status: :approved}} = approve(c.importer, c)
@@ -71,7 +72,7 @@ defmodule Cadence.Management.MissionModels.SeparationTest do
   # person (human approver required first), and the read answers not_admin before it.
   test "no person (nil) is refused under independent", c do
     assert {:refused, %{reason: :self, via_service: nil, service: nil}} =
-             RevisionDecisions.separation(c.org, c.mid, c.model, nil)
+             ModelRevisionDecisions.separation(c.org, c.mid, c.model, nil)
   end
 
   # #513 (MM-2): a seed imports under Cadence's system actor and names the person who ran it; that
@@ -87,7 +88,7 @@ defmodule Cadence.Management.MissionModels.SeparationTest do
     runner = scope(c.other.organization, "seed-runner")
 
     assert {:refused, %{reason: :self}} =
-             RevisionDecisions.separation(c.org, c.mid, model, "seed-runner")
+             ModelRevisionDecisions.separation(c.org, c.mid, model, "seed-runner")
 
     {:ok, report} =
       Comparison.run(c.org, c.mid, model, "separation-binding", 1,

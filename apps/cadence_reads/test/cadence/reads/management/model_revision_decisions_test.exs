@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
+defmodule Cadence.Management.ModelRevisionDecisionsTest do
   @moduledoc """
   The approval a mission-model revision needs before a generation may introduce it (DECISIONS #92
   (a), director 11-15): an organization administrator, the comparison report they saw, and under

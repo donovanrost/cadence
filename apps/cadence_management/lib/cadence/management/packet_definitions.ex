@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Governance.PacketDefinitionVersions do
+defmodule Cadence.Management.PacketDefinitions do
   @moduledoc """
   Resolves each plan packet definition's version by content (#534, domain's note §2, amendment 1),
   before a binding set is built: each instance's capability config names the version, and the
@@ -19,7 +19,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersions do
 
   import Ecto.Query
 
-  alias Cadence.Management.Governance.{GovernedPacketDefinitionRow, PacketDefinitionContent}
+  alias Cadence.Management.PacketDefinitions.{Content, DefinitionRow}
   alias Cadence.Platform.Repo
   alias Cadence.Telemetry.PacketDefinition
 
@@ -34,7 +34,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersions do
     {resolved, acc} =
       Enum.map_reduce(definitions, acc, fn %PacketDefinition{} = definition, acc ->
         id = definition.packet_definition_id
-        content = PacketDefinitionContent.of(definition)
+        content = Content.of(definition)
         known = Map.get(stored, id, []) ++ Map.get(acc, id, [])
         version = same(known, content) || next(known)
 
@@ -68,10 +68,10 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersions do
   defp stored(_mission_id, []), do: %{}
 
   defp stored(mission_id, ids) do
-    GovernedPacketDefinitionRow
+    DefinitionRow
     |> where([row], row.mission_id == ^mission_id and row.packet_definition_id in ^ids)
     |> preload(:field_rows)
     |> Repo.all()
-    |> Enum.group_by(& &1.packet_definition_id, &{&1.version, PacketDefinitionContent.of(&1)})
+    |> Enum.group_by(& &1.packet_definition_id, &{&1.version, Content.of(&1)})
   end
 end
