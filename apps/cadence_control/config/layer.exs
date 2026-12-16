@@ -8,7 +8,7 @@ import Config
 # merges every layer's map in dependency order (Cadence.RootComposition.job_handlers/0).
 config :cadence_control, :job_handlers, %{
   contact_schedule_operation:
-    {Cadence.Control.Bookings.ScheduleOperations, :execute_enqueued_run},
+    {Cadence.Contacts.Bookings.ScheduleOperations, :execute_enqueued_run},
   replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run}
 }
 

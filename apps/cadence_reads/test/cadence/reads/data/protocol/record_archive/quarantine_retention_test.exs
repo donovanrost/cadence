@@ -194,7 +194,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine.RetentionTest
   end
 
   test "the attention item carries its expiry, then reads as expired", c do
-    alias Cadence.Reads.ArchiveQuarantineAttention, as: Attention
+    alias Cadence.Contacts.ArchiveQuarantineAttention, as: Attention
     org = "org-#{c.mission}"
     entry(c, "a", @days - 2)
 

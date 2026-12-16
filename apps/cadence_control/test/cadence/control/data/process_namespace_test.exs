@@ -3,7 +3,7 @@ defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
 
   @moduletag :ingest_journal_matrix
 
-  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
+  alias Cadence.Contacts.Supervisor.Composition, as: ContactsComposition
   alias Cadence.Control.Supervisor, as: ControlSupervisor
   alias Cadence.Fleet.Composition, as: FleetComposition
   alias Cadence.Fleet.MissionControl, as: ControlMissions

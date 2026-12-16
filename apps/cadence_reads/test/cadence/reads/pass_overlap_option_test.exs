@@ -9,9 +9,9 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
 
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.GroundNetwork.LinkProfiles
 
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{
@@ -21,8 +21,9 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
     ProviderProfile
   }
 
+  alias Cadence.Contacts.Passes
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Reads.{CommandPreflight, Passes, PassUplink}
+  alias Cadence.Reads.{CommandPreflight, PassUplink}
 
   @tables ~r/contact_(provider_profiles|path_templates|transport_profiles)/
 

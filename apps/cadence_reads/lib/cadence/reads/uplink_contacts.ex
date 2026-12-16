@@ -13,12 +13,12 @@ defmodule Cadence.Reads.UplinkContacts do
   oldest GO first: what a named release sends, in that order.
   """
 
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.ContactStart
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.Reads.CommandGroups.Waiting
-  alias Cadence.Reads.ContactStart
   alias Cadence.Reads.GroupPasses
 
   @spec load(binary(), binary(), [binary()]) :: map()

@@ -10,8 +10,8 @@ defmodule Cadence.Integration.Configuration.SpacecraftRouteKindTest do
 
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
-  alias Cadence.Control.Schedule.ContactRuntimeConfig
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
+  alias Cadence.Contacts.Schedule.ContactRuntimeConfig
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Fleet.ConfigKindSchema
   alias Cadence.Fleet.Configuration
   alias Cadence.GroundNetwork.Comms.ConfigKinds.SpacecraftRoute

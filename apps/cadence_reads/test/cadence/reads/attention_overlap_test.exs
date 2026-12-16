@@ -5,9 +5,9 @@ defmodule Cadence.Reads.AttentionOverlapTest do
   alias Cadence.Attention.Issues
   alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Attention.Issues.Merge
+  alias Cadence.Contacts.{AttentionIssue, MissionRuntimeAttention}
+  alias Cadence.Contacts.PassReleaseAttention
   alias Cadence.Fleet.ActivationApplyAttention
-  alias Cadence.Reads.{AttentionIssue, MissionRuntimeAttention}
-  alias Cadence.Reads.PassReleaseAttention
 
   @now ~U[2026-11-09 18:00:00Z]
   defp names, do: %{spacecraft: %{}, station: &%{ref: &1}, providers: %{}}

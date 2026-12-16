@@ -11,13 +11,13 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
+  alias Cadence.Contacts.MissionRuntimeAttention
+  alias Cadence.Contacts.Schedule.ContactStore
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.MissionControl.Reconciler.AdmissionLog
   alias Cadence.Fleet.MissionControl.{RuntimeGauges, RuntimeStatus}
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Reads.MissionRuntimeAttention
 
   @spec_mismatch {:mission_runtime_spec_mismatch, :binding_set_content_sha256}
 

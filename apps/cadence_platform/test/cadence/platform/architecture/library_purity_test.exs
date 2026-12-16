@@ -82,10 +82,10 @@ defmodule Cadence.Platform.Architecture.LibraryPurityTest do
 
   test "flags app modules and layer-named modules" do
     forbidden =
-      MapSet.new(["Cadence.Contacts", "Cadence.Control.Schedule.Contracts.ScheduledContact"])
+      MapSet.new(["Cadence.Contacts", "Cadence.Contacts.Schedule.Contracts.ScheduledContact"])
 
     assert :app_module in rules(
-             "defmodule A.B do\n  def f, do: Cadence.Control.Schedule.Contracts.ScheduledContact\nend\n",
+             "defmodule A.B do\n  def f, do: Cadence.Contacts.Schedule.Contracts.ScheduledContact\nend\n",
              "p.ex",
              forbidden
            )

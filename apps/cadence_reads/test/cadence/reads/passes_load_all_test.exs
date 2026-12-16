@@ -7,7 +7,7 @@ defmodule Cadence.Reads.PassesLoadAllTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Reads.Passes
+  alias Cadence.Contacts.Passes
 
   setup do
     c = setup!(3)

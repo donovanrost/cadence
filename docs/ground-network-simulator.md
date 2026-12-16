@@ -228,7 +228,7 @@ The older Provider Profile remains an internal runtime compatibility resource.
 It is no longer provider control-plane identity or a product object shown under
 **Comms → Providers**.
 
-`Cadence.Control.Bookings.ProviderBooking` persists a first-class
+`Cadence.Contacts.Bookings.ProviderBooking` persists a first-class
 `ProviderReservation`, including its idempotency key and preallocated Scheduled
 Contact ID, before requesting provider capacity. The provider call occurs
 outside the database transaction. Confirmed capacity materializes the Scheduled

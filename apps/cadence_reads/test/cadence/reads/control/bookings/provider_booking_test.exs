@@ -1,17 +1,17 @@
-defmodule Cadence.Control.Bookings.ProviderBookingTest do
+defmodule Cadence.Contacts.Bookings.ProviderBookingTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Schedule
   alias Cadence.GroundNetwork.Comms.Transports
   alias Cadence.GroundNetwork.LinkProfiles
   alias Cadence.GroundNetwork.ProviderSetup
 
-  alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
+  alias Cadence.Contacts.Bookings.{ProviderBooking, ProviderReservations}
+  alias Cadence.Contacts.PassReleaseAttention
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
-  alias Cadence.Reads.PassReleaseAttention
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do

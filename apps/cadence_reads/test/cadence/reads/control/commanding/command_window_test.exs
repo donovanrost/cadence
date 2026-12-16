@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Execution.CommandWindowTest do
+defmodule Cadence.Contacts.Execution.CommandWindowTest do
   @moduledoc """
   A command releases only inside its pass, and only while the booking still carries its uplink
   leg (director, P9CS night 11-14).
@@ -7,15 +7,15 @@ defmodule Cadence.Control.Execution.CommandWindowTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Bookings.ProviderChangeApprovals
-  alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Control.Bookings.UplinkLegs
-  alias Cadence.Control.Execution.CommandWindow
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Bookings.ProviderChangeApprovals
+  alias Cadence.Contacts.Bookings.Store.ProviderReservationRow
+  alias Cadence.Contacts.Bookings.UplinkLegs
+  alias Cadence.Contacts.Execution.CommandWindow
+  alias Cadence.Contacts.ProviderChangeAttention
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Reads.ProviderChangeAttention
 
   describe "the pass's window" do
     test "a contact releases between its pass's start and end, not before or after" do

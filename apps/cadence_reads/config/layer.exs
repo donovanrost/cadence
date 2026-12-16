@@ -86,7 +86,7 @@ config :cadence_reads,
 # (Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds).
 config :cadence_reads, :operational_observable_kinds, [
   Cadence.Reads.TelemetryObservables.ConstellationHealth,
-  Cadence.Reads.ContactObservables.ContactPhase,
+  Cadence.Contacts.ContactObservables.ContactPhase,
   Cadence.GroundNetwork.GroundNetworkObservables.Connection,
   Cadence.GroundNetwork.GroundNetworkObservables.AntennaPointing,
   Cadence.GroundNetwork.GroundNetworkObservables.LinkRf,

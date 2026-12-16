@@ -23,18 +23,18 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
 
-  alias Cadence.Control.Bookings.{
+  alias Cadence.Contacts.Bookings.{
     ProviderBooking,
     ProviderChangeApprovals,
     ProviderReservationReconciler,
     ProviderReservations
   }
 
-  alias Cadence.Control.Schedule.ScheduledContactRevisions
+  alias Cadence.Contacts.Schedule.ScheduledContactRevisions
 
   alias Cadence.GroundNetwork.ProviderScheduling
 

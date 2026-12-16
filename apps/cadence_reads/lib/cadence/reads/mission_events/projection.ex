@@ -6,11 +6,11 @@ defmodule Cadence.Reads.MissionEvents.Projection do
 
   import Ecto.Query
 
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Schedule
   alias Ecto.Changeset
 
+  alias Cadence.Contacts.Schedule.Contracts.ContactAction
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Control.Schedule.Contracts.ContactAction
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation

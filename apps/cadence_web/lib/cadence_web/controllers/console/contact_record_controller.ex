@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ContactRecordController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.PassContactRecord
+  alias Cadence.Contacts.PassContactRecord
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def show(conn, %{"contact_id" => id} = params) do

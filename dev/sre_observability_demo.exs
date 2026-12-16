@@ -1,5 +1,5 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Schedule
   alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints
@@ -17,10 +17,10 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
-  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.DataConnections.DataSources

@@ -8,8 +8,8 @@ defmodule Cadence.Reads.UplinkBlockedAttention do
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
   alias Cadence.Attention.Issues.Contracts.Query
-  alias Cadence.Control.UplinkReadiness
-  alias Cadence.Reads.AttentionIssue
+  alias Cadence.Contacts.AttentionIssue
+  alias Cadence.Contacts.UplinkReadiness
   alias Cadence.Reads.CommandGroups.Waiting
   alias Cadence.Reads.GroupPasses
 

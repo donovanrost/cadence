@@ -4,8 +4,8 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandAuthoringFixtures
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Control.Bookings.Contracts.ProviderReservation
-  alias Cadence.Control.Bookings.Store.ProviderReservationRow
+  alias Cadence.Contacts.Bookings.Contracts.ProviderReservation
+  alias Cadence.Contacts.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.CommandGroups.Validation
   alias Cadence.ExactCommandAuthoringFixtures
   alias Cadence.Fleet.ActivationGenerations.ActiveBindingSetRow

@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.PassSecondConnectionsAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.ProviderChangeFixtures
   alias CadenceWeb.TestFixtures
 

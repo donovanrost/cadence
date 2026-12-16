@@ -6,19 +6,19 @@ defmodule Cadence.GroundNetwork.Comms.ListenClaimsTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Bookings
-  alias Cadence.Control.Schedule.Runtime
+  alias Cadence.Contacts.Bookings
+  alias Cadence.Contacts.Schedule.Runtime
   alias Ecto.Adapters.SQL.Sandbox
 
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.GroundNetwork.Comms.{ListenClaims, TransportStore}
 
-  alias Cadence.Control.Schedule.Contracts.{ContactStartFailure, RealizedContact}
+  alias Cadence.Contacts.Schedule.Contracts.{ContactStartFailure, RealizedContact}
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding, ProviderProfile}
   alias Cadence.GroundNetwork.LinkProfiles.ProfileStore
 
+  alias Cadence.Contacts.ContactStartAttention.StartFields
   alias Cadence.GroundNetwork.Comms.ConfigKinds.Transport, as: TransportKind
-  alias Cadence.Reads.ContactStartAttention.StartFields
 
   setup do
     suffix = System.unique_integer([:positive])

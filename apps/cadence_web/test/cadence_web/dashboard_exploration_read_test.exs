@@ -1,7 +1,7 @@
 defmodule CadenceWeb.DashboardExplorationReadTest do
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample

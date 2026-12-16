@@ -23,10 +23,10 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
     CommandRequestRow
   }
 
+  alias Cadence.Contacts.Schedule
   alias Cadence.Control.CommandGroups.Admission
   alias Cadence.Control.CommandGroups.GroupRelease
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Schedule
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.CommandGroups.Rows
 

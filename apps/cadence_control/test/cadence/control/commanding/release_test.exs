@@ -9,9 +9,9 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.TestSupport.LayerJobRunner
   alias Cadence.TestSupport.MissionModelBuilders
 
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Models.Catalog
@@ -39,7 +39,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.Groups.GroupStore
 
-  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding, TransportBinding}
 
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint

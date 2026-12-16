@@ -9,7 +9,7 @@ defmodule Cadence.Reads.OrganizationAudit.ContactEvents do
 
   @behaviour Cadence.Contribution.Audit.Source
 
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Schedule
 
   @impl true
   def entries_since(organization_id, {:mission, mission_id}, _since),

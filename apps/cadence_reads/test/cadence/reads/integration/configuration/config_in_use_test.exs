@@ -10,16 +10,16 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
   import ExUnit.CaptureLog
 
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
   alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
   alias Cadence.GroundNetwork.Comms.{ListenClaims, RoutingRuleStore, TransportStore}
 
-  alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Contacts.ContactStartAttention
+  alias Cadence.Contacts.Schedule.ContactStore
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
   alias Cadence.GroundNetwork.LinkProfiles.{PathTemplateStore, ProfileStore}
-  alias Cadence.Reads.ContactStartAttention
 
   alias Cadence.Fleet.ActivationParticipants
   alias Cadence.Fleet.Configuration

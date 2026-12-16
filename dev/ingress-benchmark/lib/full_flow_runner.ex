@@ -4,9 +4,9 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Control.Schedule.Runtime, as: ContactsRuntime
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Schedule.Runtime, as: ContactsRuntime
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore

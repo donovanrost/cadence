@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ContactFindingsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.ContactFindings
+  alias Cadence.Contacts.ContactFindings
   alias CadenceWeb.Console.{ConfigJSON, Problem, WindowPageParams, WindowParams}
 
   @default_span_s 6 * 3600

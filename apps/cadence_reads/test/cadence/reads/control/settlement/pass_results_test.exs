@@ -1,12 +1,12 @@
-defmodule Cadence.Control.Settlement.PassResultsTest do
+defmodule Cadence.Contacts.Settlement.PassResultsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures, only: [member_scope: 3]
 
-  alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Control.Settlement.PassResults
+  alias Cadence.Contacts.Bookings.ProviderReservations
+  alias Cadence.Contacts.PassReview
+  alias Cadence.Contacts.Settlement.PassResults
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Reads.PassReview
 
   defmodule ResultClient do
     @moduledoc false

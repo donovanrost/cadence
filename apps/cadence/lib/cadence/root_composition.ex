@@ -20,10 +20,10 @@ defmodule Cadence.RootComposition do
   addresses or storage paths.
   """
 
+  alias Cadence.Contacts.Supervisor
+  alias Cadence.Contacts.Supervisor.Composition, as: ContactsComposition
   alias Cadence.Control.CommandingSupervisor
   alias Cadence.Control.CommandingSupervisor.Composition, as: CommandingComposition
-  alias Cadence.Control.ContactsSupervisor
-  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.DataConnections.Composition, as: DataConnectionsComposition
   alias Cadence.DataConnections.Supervisor, as: DataConnectionsSupervisor
@@ -121,7 +121,7 @@ defmodule Cadence.RootComposition do
     [
       {@root_supervisor, Recovery},
       {root, CommandingSupervisor},
-      {root, ContactsSupervisor},
+      {root, Supervisor},
       {GroundNetworkSupervisor.name(), GroundNetworkSupervisor.ingestion_supervisor_id()},
       {DataConnectionsSupervisor.name(), DataConnectionsSupervisor.probe_scheduler_id()},
       {FleetSupervisor.name(), FleetSupervisor.mission_supervisor_id()}

@@ -73,7 +73,7 @@ Cadence does not independently validate the receipt or contact the provider.
 ## Resolve a provider reservation
 
 ```elixir
-alias Cadence.Control.Bookings
+alias Cadence.Contacts.Bookings
 
 {:ok, review} =
   Bookings.review_provider_reservation_resolution(scope, mission_id, reservation_id)

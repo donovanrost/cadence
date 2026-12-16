@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Settlement.ContactSettlementTest do
+defmodule Cadence.Contacts.Settlement.ContactSettlementTest do
   @moduledoc "DECISIONS #71: ending a contact never waits on the TSDB, and drops nothing."
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
@@ -9,19 +9,19 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Settlement.AttentionActions
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Settlement.AttentionActions
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
 
-  alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Control.Settlement.{ContactSettlement, ContactSettler}
-  alias Cadence.Reads.ContactSettlementAttention
+  alias Cadence.Contacts.ContactSettlementAttention
+  alias Cadence.Contacts.Schedule.ContactStore
+  alias Cadence.Contacts.Settlement.{ContactSettlement, ContactSettler}
 
-  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding, TransportBinding}
 
   alias Cadence.Fleet.ProcessNamespace

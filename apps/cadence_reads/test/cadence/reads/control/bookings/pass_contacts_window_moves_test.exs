@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Bookings.PassContactsWindowMovesTest do
+defmodule Cadence.Contacts.Bookings.PassContactsWindowMovesTest do
   @moduledoc """
   `window_moves` lists only moves, each with both windows: a provider-change revision that didn't
   record its window (an approved change) takes it from the snapshots, and one that didn't move the
@@ -6,10 +6,10 @@ defmodule Cadence.Control.Bookings.PassContactsWindowMovesTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Schedule.{ScheduledContactRevision, ScheduledContactRevisions}
-  alias Cadence.Reads.Contacts.PassContacts
+  alias Cadence.Contacts.ContactViews.PassContacts
+  alias Cadence.Contacts.Schedule.{ScheduledContactRevision, ScheduledContactRevisions}
 
-  alias Cadence.Control.Schedule.Store.ScheduledContactRevisionRow
+  alias Cadence.Contacts.Schedule.Store.ScheduledContactRevisionRow
   alias Cadence.ProviderChangeFixtures
 
   setup do

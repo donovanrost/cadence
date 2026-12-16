@@ -7,7 +7,7 @@ defmodule Cadence.Reads.ListenerRefusalObjectTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Attention.Issues.Contracts.Resolution
-  alias Cadence.Reads.{AttentionObject, ListenerRefusalAttention}
+  alias Cadence.Contacts.{AttentionObject, ListenerRefusalAttention}
 
   @now ~U[2026-11-14 12:12:00Z]
   defp names,

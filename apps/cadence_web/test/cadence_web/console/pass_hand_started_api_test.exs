@@ -6,13 +6,13 @@ defmodule CadenceWeb.Console.PassHandStartedAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Passes
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.ContactStore
+  alias Cadence.Contacts.Schedule.ContactStore.RealizedContactRow
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Reads.Passes
   alias CadenceWeb.TestFixtures
 
   setup do

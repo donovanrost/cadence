@@ -10,13 +10,14 @@ defmodule Cadence.Reads.CommandPreflight do
   backend can't compute (plan impact, umbra margin) are absent, never `:go`.
   """
 
+  alias Cadence.Contacts.Passes
   alias Cadence.Control.CommandGroups, as: ControlCommandGroups
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding
   alias Cadence.Fleet.ModelPromotion
   alias Cadence.GroundNetwork.Comms
   alias Cadence.Models.CompositionActors
-  alias Cadence.Reads.{CommandGroups, Passes}
+  alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}
 
   @contact_horizon_s 6 * 3_600

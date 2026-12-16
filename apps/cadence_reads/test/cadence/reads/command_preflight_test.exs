@@ -3,8 +3,9 @@ defmodule Cadence.Reads.CommandPreflightTest do
 
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Contacts.Passes
   alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Reads.{CommandPreflight, Passes}
+  alias Cadence.Reads.CommandPreflight
 
   setup do
     setup!(2)

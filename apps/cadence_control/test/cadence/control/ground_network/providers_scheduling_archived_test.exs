@@ -6,8 +6,8 @@ defmodule Cadence.GroundNetwork.Providers.SchedulingArchivedTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Contacts.Bookings.SingleBookings.Search
   alias Cadence.ContactScheduleFixtures
-  alias Cadence.Control.Bookings.SingleBookings.Search
   alias Cadence.GroundNetwork.ProviderScheduling
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.TestSupport.FakeProviderClient

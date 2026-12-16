@@ -6,9 +6,9 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   import CadenceSimulator.ContactSchedulingFixtures
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.Bookings.ProviderBooking
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Bookings.ProviderBooking
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Dev.Seed.DeliveryTLS, as: SeedEnrollment
   alias Cadence.GroundNetwork.Comms.Transports

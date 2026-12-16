@@ -9,8 +9,8 @@ defmodule CadenceWeb.Console.ArchiveQuarantineAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Protocol.Contracts.TransferFrameRecord
   alias Cadence.MissionRuntime.Protocol.RecordArchive

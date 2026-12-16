@@ -15,8 +15,8 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
 
   @behaviour Cadence.Contribution.Audit.Source
 
+  alias Cadence.Contacts.Schedule
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Schedule
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs

@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.RuntimeFactConsumerIsolationTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Models.Catalog.Contracts.Facts
   alias Cadence.Models.Catalog.Contracts.Revision
 
@@ -94,13 +94,13 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumerIsolationTest do
 
     contact = %ScheduledContact{organization_id: @organization_id, mission_id: @mission_id}
 
-    assert :ok = Cadence.Control.Schedule.Contracts.Facts.publish(bus_name(:a), contact)
+    assert :ok = Cadence.Contacts.Schedule.Contracts.Facts.publish(bus_name(:a), contact)
     assert_cache_misses(cache_a, event_entries)
     assert_cache_hits(cache_b, event_entries)
 
     seed_cache(cache_a, event_entries)
 
-    assert :ok = Cadence.Control.Schedule.Contracts.Facts.publish(bus_name(:b), contact)
+    assert :ok = Cadence.Contacts.Schedule.Contracts.Facts.publish(bus_name(:b), contact)
     assert_cache_hits(cache_a, event_entries)
     assert_cache_misses(cache_b, event_entries)
     assert Process.whereis(consumer_name(:b)) == consumer_b

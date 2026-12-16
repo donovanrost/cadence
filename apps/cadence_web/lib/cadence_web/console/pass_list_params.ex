@@ -7,8 +7,8 @@ defmodule CadenceWeb.Console.PassListParams do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Reads.Contacts.PassWindows
-  alias Cadence.Reads.HandStartedPasses
+  alias Cadence.Contacts.ContactViews.PassWindows
+  alias Cadence.Contacts.HandStartedPasses
 
   @booked ~w(requesting pending confirmed active completed unknown rejected canceling canceled failed abandoned_by_archive)
   @states Enum.uniq(@booked ++ HandStartedPasses.states())

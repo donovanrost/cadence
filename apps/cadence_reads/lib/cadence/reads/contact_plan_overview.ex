@@ -22,6 +22,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
     ContactPlanVersion
   }
 
+  alias Cadence.Contacts.PassListenerOverlap
   alias Cadence.Control.ContactPlanning.Store.FleetPlanningRunRow
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Management.{PlanSupersession, StationConflicts}
@@ -29,7 +30,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
-  alias Cadence.Reads.{PassListenerOverlap, PlanApproval, PlanMeasures, PlanRounds}
+  alias Cadence.Reads.{PlanApproval, PlanMeasures, PlanRounds}
 
   @list_cap 100
 

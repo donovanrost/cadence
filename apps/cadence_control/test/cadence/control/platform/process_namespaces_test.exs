@@ -1,8 +1,8 @@
 defmodule Cadence.Platform.ProcessNamespacesTest do
   use ExUnit.Case, async: true
 
+  alias Cadence.Contacts.Supervisor.ProcessNamespace, as: ContactsNamespace
   alias Cadence.Control.Commanding.ProcessNamespace, as: Commanding
-  alias Cadence.Control.ContactsSupervisor.ProcessNamespace, as: ContactsNamespace
   alias Cadence.Fleet.ProcessNamespace, as: Control
   alias Cadence.MissionRuntime.ProcessNamespace, as: Runtime
 
@@ -15,7 +15,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
            }
 
     assert Map.from_struct(ContactsNamespace.default()) == %{
-             pass_results_close_out: Cadence.Control.PassResultsCloseOut
+             pass_results_close_out: Cadence.Contacts.PassResultsCloseOut
            }
 
     assert Map.from_struct(Runtime.default()) == %{

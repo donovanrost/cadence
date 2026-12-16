@@ -34,7 +34,7 @@ config :cadence_fleet, :generation_observers, [Cadence.Control.Alarms.Generation
 # scheduler. Fleet's mission supervisor names neither; the root's config names the same list.
 config :cadence_fleet, :mission_processes, [
   Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
-  Cadence.Control.Schedule.MissionProcess
+  Cadence.Contacts.Schedule.MissionProcess
 ]
 
 # The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
@@ -47,32 +47,32 @@ config :cadence_fleet,
 # The Mission runtime reads the session policy and Management reads five values whose modules Control owns.
 config :cadence_mission_runtime,
        :uplink_session_policy,
-       Cadence.Control.UplinkQualification.Session
+       Cadence.Contacts.UplinkQualification.Session
 
 config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
 
 # Contacts announces a settled or lost booking to the listeners registered here.
 config :cadence_control,
   booking_outcome_listeners: [
-    Cadence.Control.Execution.LostBookingContacts,
+    Cadence.Contacts.Execution.LostBookingContacts,
     Cadence.Control.ContactPlanning.BookingOutcomeListener
   ],
-  contact_reconciler: Cadence.Control.Execution
+  contact_reconciler: Cadence.Contacts.Execution
 
 # Ground network's three listener ports (grant revocation, provider events, mission provider
 # archive) are implemented by Contacts, which owns the reservations they touch; the calls fail
 # loudly when one is missing.
 config :cadence_ground_network,
-  grant_revocation_listener: Cadence.Control.Bookings.ProviderGrants,
-  reservation_listener: Cadence.Control.Bookings.ProviderEvents,
-  archive_listener: Cadence.Control.Execution.ProviderArchiveReservations
+  grant_revocation_listener: Cadence.Contacts.Bookings.ProviderGrants,
+  reservation_listener: Cadence.Contacts.Bookings.ProviderEvents,
+  archive_listener: Cadence.Contacts.Execution.ProviderArchiveReservations
 
 # The activation participants, in registration order (each lists its change-set kinds).
 config :cadence_fleet,
   activation_participants: [
     Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant,
-    Cadence.Control.Execution.ActivationParticipant,
+    Cadence.Contacts.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,
     Cadence.Control.Monitoring.ActivationParticipant
   ]
@@ -88,7 +88,7 @@ config :cadence_platform,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
-    Cadence.Control.Schedule.Contracts.OperationalEvents,
+    Cadence.Contacts.Schedule.Contracts.OperationalEvents,
     Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
     Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,

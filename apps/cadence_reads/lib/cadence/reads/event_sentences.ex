@@ -20,7 +20,7 @@ defmodule Cadence.Reads.EventSentences do
 
   alias Cadence.Fleet.ConfigRevisionEvents
 
-  alias Cadence.Reads.{
+  alias Cadence.Contacts.{
     ContactEndingEvents,
     OffPlanBookingEvents,
     ScidMismatchEvents,

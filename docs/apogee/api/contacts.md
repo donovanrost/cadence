@@ -864,7 +864,7 @@ never count them toward a requirement.
 ## S10: `contacts` invalidation
 
 `invalidate` with `contacts` fires when a scheduled or realized contact or a contact action is
-committed (relayed from `Cadence.Control.Schedule.Contracts.Facts` by `CadenceWeb.Console.ContactChanges`), and on
+committed (relayed from `Cadence.Contacts.Schedule.Contracts.Facts` by `CadenceWeb.Console.ContactChanges`), and on
 the `:contacts_changed` read update, which every `ProviderReservations` writer publishes after
 commit (domain `db8c9953`), so reservation-only transitions (for example `requesting → rejected`)
 invalidate too.
@@ -890,7 +890,7 @@ no need to poll.
 
 ## Station availability (S7)
 
-Over domain's `Cadence.GroundNetwork.GroundStations.StationAvailability` and `Cadence.Reads.StationImpact`
+Over domain's `Cadence.GroundNetwork.GroundStations.StationAvailability` and `Cadence.Contacts.StationImpact`
 (`docs/apogee/domain/station-availability.md`). Station ids are api's
 `GET /ground-stations` ids. Refetch on `invalidate` with `stations` (and `contacts`; every window
 change publishes both).
@@ -935,7 +935,7 @@ Errors: `422 invalid_params` / `invalid_window`, `404 station_not_found` / `wind
 
 ## Pass review (S9, K3 "Close the books")
 
-Over domain's `Cadence.Reads.PassReview` (`docs/apogee/domain/pass-review.md`, "As built";
+Over domain's `Cadence.Contacts.PassReview` (`docs/apogee/domain/pass-review.md`, "As built";
 DECISIONS #47/#48). One result per booked pass, filled by provider results and a once-a-minute
 close-out. Refetch on `invalidate` with `pass_results`.
 

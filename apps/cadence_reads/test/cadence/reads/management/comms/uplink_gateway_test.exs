@@ -9,7 +9,7 @@ defmodule Cadence.GroundNetwork.Comms.UplinkGatewayTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.Comms.Transports
 
-  alias Cadence.Control.Bookings.UplinkLegs
+  alias Cadence.Contacts.Bookings.UplinkLegs
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.PathTemplateStore
   alias Cadence.GroundNetwork.ProviderSetup

@@ -20,7 +20,7 @@ defmodule Cadence.Integration.RootCompositionTest do
 
   test "the composition registers Execution then Contact planning to hear a lost booking, in that order" do
     assert [
-             Cadence.Control.Execution.LostBookingContacts,
+             Cadence.Contacts.Execution.LostBookingContacts,
              Cadence.Control.ContactPlanning.BookingOutcomeListener
            ] ==
              Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
@@ -32,18 +32,18 @@ defmodule Cadence.Integration.RootCompositionTest do
   end
 
   test "the composition registers Execution as the contact scheduler's reconciler" do
-    assert Cadence.Control.Execution ==
+    assert Cadence.Contacts.Execution ==
              Application.fetch_env!(:cadence_control, :contact_reconciler)
   end
 
   test "the composition registers Contacts for Ground network's three ports" do
-    assert Cadence.Control.Bookings.ProviderGrants ==
+    assert Cadence.Contacts.Bookings.ProviderGrants ==
              Application.fetch_env!(:cadence_ground_network, :grant_revocation_listener)
 
-    assert Cadence.Control.Bookings.ProviderEvents ==
+    assert Cadence.Contacts.Bookings.ProviderEvents ==
              Application.fetch_env!(:cadence_ground_network, :reservation_listener)
 
-    assert Cadence.Control.Execution.ProviderArchiveReservations ==
+    assert Cadence.Contacts.Execution.ProviderArchiveReservations ==
              Application.fetch_env!(:cadence_ground_network, :archive_listener)
   end
 
@@ -55,7 +55,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert %Cadence.Fleet.Composition{} = composition.fleet
     assert %Cadence.DataConnections.Composition{} = composition.data_connections
     assert %Cadence.GroundNetwork.Composition{} = composition.ground_network
-    assert %Cadence.Control.ContactsSupervisor.Composition{} = composition.contacts
+    assert %Cadence.Contacts.Supervisor.Composition{} = composition.contacts
     assert %Cadence.Control.CommandingSupervisor.Composition{} = composition.commanding
     assert %Cadence.Reads.Composition{} = composition.workspace
 

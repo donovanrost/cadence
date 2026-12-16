@@ -22,14 +22,15 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
   alias Cadence.Management.ContactRequirements.ContactRequirements
 
+  alias Cadence.Contacts.Passes
+  alias Cadence.Contacts.Schedule
   alias Cadence.Control.ContactPlanning
   alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
-  alias Cadence.Control.Schedule
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
-  alias Cadence.Reads.{Passes, PlanCoverageAttention}
+  alias Cadence.Reads.PlanCoverageAttention
 
-  alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
+  alias Cadence.Contacts.Bookings.{ProviderBooking, ProviderReservations}
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError

@@ -8,9 +8,9 @@ defmodule Cadence.Reads.MissionHealthSampler do
 
   use GenServer
 
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.TelemetryQuery
   alias Cadence.Fleet.MissionControl
   alias Cadence.MissionRuntime.Engine

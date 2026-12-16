@@ -3,13 +3,13 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   @moduletag :ingest_journal_matrix
 
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Supervisor.Composition, as: ContactsComposition
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.{CommandRequestRow, Dispatcher, DispatchSupervisor}
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.Control.Commanding.{ProcessNamespace, VerifierScheduler}
-  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.MissionControl, as: ControlMissions
   alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
@@ -501,7 +501,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         event_bus_child_opts: [delivery: :sync, before_notify: nil],
         runtime_process_namespace: runtime_namespace(owner),
         fleet_process_namespace: control_namespace(owner),
-        contacts_process_namespace: Cadence.Control.ContactsSupervisor.ProcessNamespace.new!([]),
+        contacts_process_namespace: Cadence.Contacts.Supervisor.ProcessNamespace.new!([]),
         command_process_namespace: command_namespace(owner),
         projections_supervisor_name: addresses.projections_supervisor,
         dashboards_supervisor_name: addresses.dashboards_supervisor,
@@ -732,7 +732,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
       })
 
     assert :ok =
-             Cadence.Control.Schedule.Contracts.Facts.publish(
+             Cadence.Contacts.Schedule.Contracts.Facts.publish(
                instance.composition.platform.event_bus,
                contact
              )

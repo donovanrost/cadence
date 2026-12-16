@@ -3,9 +3,9 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
   Selects eligible realized contacts, uplink paths, and transport bindings.
   """
 
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Commanding.ReleaseTargetGuard
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 

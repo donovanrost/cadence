@@ -22,8 +22,9 @@ defmodule Cadence.Reads.EventLog do
   alias Cadence.Reads.EventLog.{ById, Classify, Context, RawKinds}
   alias Cadence.Reads.EventLog.DensityCounts, as: EventDensityCounts
 
+  alias Cadence.Contacts.{EventContacts, OffPlanBookingEvents}
   alias Cadence.Fleet.SpacecraftMetadata
-  alias Cadence.Reads.{EventContacts, EventSentences, MissionTimeline, OffPlanBookingEvents}
+  alias Cadence.Reads.{EventSentences, MissionTimeline}
 
   alias Cadence.Fleet.Spacecraft
 

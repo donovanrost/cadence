@@ -3,10 +3,10 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
 
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
 
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Contribution.Dashboards.DataLink
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.DataConnections.SourceHealth, as: SourceHealth
   alias Cadence.DataConnections.SourceState.Contracts.SourceStateEvents
   alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents

@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.ScidMismatchAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.ProviderChangeFixtures

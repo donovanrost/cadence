@@ -1,15 +1,15 @@
-defmodule Cadence.Control.UplinkReadinessTest do
+defmodule Cadence.Contacts.UplinkReadinessTest do
   @moduledoc "Uplink readiness, the uplink_blocked attention source and Recover uplink (#58)."
   use Cadence.DataCase, async: false
 
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Contacts.Schedule.ContactStore.ScheduledContactRow
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
+  alias Cadence.Contacts.{UplinkQualification, UplinkReadiness}
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.CommandRequestRow
-  alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.Control.{UplinkQualification, UplinkReadiness}
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.GroundNetwork.ProviderAudit
   alias Cadence.MissionRuntime.ProcessNamespace
@@ -389,7 +389,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
     id = reservation.provider_reservation_id
 
     row =
-      Repo.get_by!(Cadence.Control.Bookings.Store.ProviderReservationRow,
+      Repo.get_by!(Cadence.Contacts.Bookings.Store.ProviderReservationRow,
         provider_reservation_id: id
       )
 

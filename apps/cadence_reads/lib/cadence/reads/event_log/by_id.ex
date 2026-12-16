@@ -6,8 +6,9 @@ defmodule Cadence.Reads.EventLog.ById do
   records, whose ids are `mission_event:<mission>:<kind>:<record id>`.
   """
 
+  alias Cadence.Contacts.OffPlanBookingEvents
   alias Cadence.Fleet.ConfigRevisionEvents
-  alias Cadence.Reads.{MissionTimeline, OffPlanBookingEvents}
+  alias Cadence.Reads.MissionTimeline
 
   @spec entry(binary(), binary(), binary()) :: {:ok, map()} | :error
   def entry(organization_id, mission_id, id) do

@@ -1,11 +1,11 @@
 defmodule Cadence.GroundNetwork.ProviderEvents.ProcessorTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Schedule
   alias Cadence.GroundNetwork.Comms.Transports
 
-  alias Cadence.Control.Bookings.Contracts.ProviderReservation
-  alias Cadence.Control.Bookings.ProviderReservations
+  alias Cadence.Contacts.Bookings.Contracts.ProviderReservation
+  alias Cadence.Contacts.Bookings.ProviderReservations
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
@@ -78,7 +78,7 @@ defmodule Cadence.GroundNetwork.ProviderEvents.ProcessorTest do
 
     # The reconciler won't read this booking for another 10 min.
     {1, _} =
-      from(row in Cadence.Control.Bookings.Store.ProviderReservationRow,
+      from(row in Cadence.Contacts.Bookings.Store.ProviderReservationRow,
         where: row.provider_reservation_id == ^context.reservation.provider_reservation_id
       )
       |> Repo.update_all(set: [next_due_at: DateTime.add(now, 600, :second)])

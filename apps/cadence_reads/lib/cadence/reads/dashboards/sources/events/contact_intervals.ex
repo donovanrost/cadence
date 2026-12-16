@@ -8,8 +8,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Events.ContactIntervals do
   alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
   alias Cadence.Contribution.Dashboards.ScopeContext
 
+  alias Cadence.Contacts.ContactStations
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Reads.ContactStations
 
   def contact_interval_frame(
         %PlannedSourceRequest{} = request,

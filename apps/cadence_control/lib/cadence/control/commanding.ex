@@ -17,6 +17,7 @@ defmodule Cadence.Control.Commanding do
 
   alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
 
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Control.CommandGroups.GroupRelease
   alias Cadence.Control.Commanding.EncodingPreview
   alias Cadence.Control.Commanding.ProcessNamespace
@@ -28,7 +29,6 @@ defmodule Cadence.Control.Commanding do
   alias Cadence.Control.Commanding.RequestQueueStore
   alias Cadence.Control.Commanding.RequestStore
   alias Cadence.Control.Commanding.VerifierStore
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Commanding, as: DataCommanding
   alias Cadence.GroundNetwork.ProviderEvidenceStore
   alias Cadence.Management.Commanding.Contracts.CommandRequest

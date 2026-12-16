@@ -8,7 +8,7 @@ defmodule Cadence.MissionRuntime.Engine.ProfileAcceptorRuntimeTest do
 
   import Cadence.SharedListenerFixtures
 
-  alias Cadence.Control.Execution
+  alias Cadence.Contacts.Execution
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.ProfileAcceptor
   alias Cadence.MissionRuntime.ProcessNamespace

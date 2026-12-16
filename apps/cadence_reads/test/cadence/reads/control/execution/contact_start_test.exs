@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Execution.ContactStartTest do
+defmodule Cadence.Contacts.Execution.ContactStartTest do
   @moduledoc """
   ux U45: a pass whose runtime can't start is retried while its window is open and shown on Now,
   never lost silently. P9CS night (11-14): EARENDIL-006's pass on the Santiago listen profile held
@@ -11,11 +11,14 @@ defmodule Cadence.Control.Execution.ContactStartTest do
   @moduletag :ingest_journal_matrix
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.{ContactStore, Scheduler}
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.Control.Settlement.AttentionActions
+  alias Cadence.Contacts.ContactStartAttention
+  alias Cadence.Contacts.ContactViews.ListenerOverlap
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.PassListenerOverlap
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.{ContactStore, Scheduler}
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
+  alias Cadence.Contacts.Settlement.AttentionActions
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
@@ -23,9 +26,6 @@ defmodule Cadence.Control.Execution.ContactStartTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
   alias Cadence.MissionRuntime.Engine
-  alias Cadence.Reads.Contacts.ListenerOverlap
-  alias Cadence.Reads.ContactStartAttention
-  alias Cadence.Reads.PassListenerOverlap
   alias Cadence.Telemetry.PacketDefinition
 
   @frame_size 10

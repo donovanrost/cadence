@@ -9,10 +9,10 @@ defmodule CadenceWeb.Console.ProviderChangeController do
   use CadenceWeb, :controller
 
   alias Cadence.Attention.Issues.Contracts.Query
-  alias Cadence.Control.Bookings
+  alias Cadence.Contacts.AttentionIssue
+  alias Cadence.Contacts.Bookings
+  alias Cadence.Contacts.ProviderChangeAttention
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Reads.AttentionIssue
-  alias Cadence.Reads.ProviderChangeAttention
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @actions %{

@@ -3,9 +3,9 @@ defmodule CadenceWeb.Console.AttentionAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Attention.Issues
-  alias Cadence.Control.Bookings.BookingResolutions.Row
-  alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Contacts.Bookings.BookingResolutions.Row
+  alias Cadence.Contacts.Schedule.ContactStore
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures

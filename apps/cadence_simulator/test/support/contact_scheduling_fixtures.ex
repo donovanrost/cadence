@@ -5,7 +5,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [start_supervised!: 1, stop_supervised: 1]
 
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Schedule
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
@@ -21,7 +21,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.Bookings.{
+  alias Cadence.Contacts.Bookings.{
     ProviderBooking,
     ProviderReservationChanges,
     ProviderReservationReconciler,
@@ -30,7 +30,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
   alias Cadence.GroundNetwork.ProviderScheduling
 
-  alias Cadence.Control.Bookings.Store.ProviderReservationRow
+  alias Cadence.Contacts.Bookings.Store.ProviderReservationRow
   alias Cadence.GroundNetwork.Comms.Transports
   alias Cadence.GroundNetwork.ProviderClients.SimulatorHTTP
 

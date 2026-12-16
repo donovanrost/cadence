@@ -10,7 +10,7 @@ defmodule Cadence.Control.PlatformBindings do
 
   @behaviour Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard
 
-  alias Cadence.Control.Bookings
+  alias Cadence.Contacts.Bookings
   alias Cadence.DataConnections.DataSources
   alias Cadence.Fleet.Directory
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}

@@ -14,16 +14,16 @@ defmodule Cadence.Reads.MemberNamesReadsTest do
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Control.Bookings.ScheduleOperation
-  alias Cadence.Control.Schedule.{ContactStore, ScheduledContactRevision}
-  alias Cadence.Control.Schedule.Contracts.{ContactAction, RealizedContact, ScheduledContact}
+  alias Cadence.Contacts.Bookings.ScheduleOperation
+  alias Cadence.Contacts.Schedule.{ContactStore, ScheduledContactRevision}
+  alias Cadence.Contacts.Schedule.Contracts.{ContactAction, RealizedContact, ScheduledContact}
 
-  alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
-  alias Cadence.Control.Schedule.Store.ScheduledContactRevisionRow
+  alias Cadence.Contacts.{ContactStart, PassContactFields, PassContactRecord, PassEnders}
+  alias Cadence.Contacts.Schedule.ContactStore.ScheduledContactRow
+  alias Cadence.Contacts.Schedule.Store.ScheduledContactRevisionRow
   alias Cadence.GroundNetwork.ProviderAccountDetail
   alias Cadence.GroundNetwork.{ProviderAccountDirectory, ProviderAccountHistory}
   alias Cadence.GroundNetwork.{ProviderAccounts, ProviderCredentials}
-  alias Cadence.Reads.{ContactStart, PassContactFields, PassContactRecord, PassEnders}
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("names")

@@ -8,8 +8,8 @@ defmodule Cadence.Reads.UplinkPasses do
 
   import Ecto.Query
 
-  alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
+  alias Cadence.Contacts.Bookings.Store.ProviderReservationRow
+  alias Cadence.Contacts.Schedule.ContactStore.ScheduledContactRow
   alias Cadence.Platform.Repo
 
   @live ~w(requesting pending confirmed active unknown)

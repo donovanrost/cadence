@@ -185,7 +185,7 @@ prices.
 - **Close-out cadence:** every minute. Cancellations close at once. Other passes past LOS fetch
   the provider result (`fetch_contact_result/3`) and stay `pending_report` with `closed_at: nil`
   until it arrives.
-- **Facade:** `Cadence.Reads.PassReview.rows/5`, `summary/5` and `daily/5`, with filters as a
+- **Facade:** `Cadence.Contacts.PassReview.rows/5`, `summary/5` and `daily/5`, with filters as a
   map: `outcome: [..], station, spacecraft_id, plan, limit, offset`. `next_cursor` is the
-  stringified offset. Settings live in `Cadence.Management.PassReviewSettings`, edited through
+  stringified offset. Settings live in `Cadence.Contacts.PassReviewSettings`, edited through
   `Management.PassReviewSettingsSection`.

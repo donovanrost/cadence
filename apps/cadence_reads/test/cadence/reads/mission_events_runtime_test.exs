@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.MissionEventsRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.Execution
-  alias Cadence.Control.Schedule
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
   alias Cadence.Data.Limits
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
@@ -17,7 +17,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     CapabilityInstance
   }
 
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft

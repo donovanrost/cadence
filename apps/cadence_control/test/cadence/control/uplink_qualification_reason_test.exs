@@ -2,7 +2,7 @@ defmodule Cadence.Control.UplinkQualificationReasonTest do
   @moduledoc "Recorded uplink readiness reasons are keys, normalized where they're recorded (§8 domain 9)."
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.UplinkQualification
+  alias Cadence.Contacts.UplinkQualification
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
 
   test "atoms and strings stay, provider errors and tuples become keys, anything else is unknown" do
