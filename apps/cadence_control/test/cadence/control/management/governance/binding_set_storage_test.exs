@@ -17,8 +17,8 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
   alias Cadence.Management.Governance
   alias Cadence.Management.Governance.{BindingSetRow, CapabilityInstanceRow}
   alias Cadence.Management.Governance.Persistence, as: GovernancePersistence
-  alias Cadence.Management.PacketDefinitions
   alias Cadence.MissionRuntime.Engine.Contracts.{BindingSetIndex, PartitionKey}
+  alias Cadence.Models.PacketDefinitions
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.TestSupport.{BindingFleet, BindingSetEquivalence}
 

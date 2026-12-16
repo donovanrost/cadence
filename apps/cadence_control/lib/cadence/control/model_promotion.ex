@@ -19,7 +19,7 @@ defmodule Cadence.Control.ModelPromotion do
 
   alias Cadence.Catalog.MissionModel.{Revision, RuntimePlan}
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @targets [:telemetry, :algorithm, :monitoring, :command]

@@ -9,9 +9,9 @@ defmodule CadenceWeb.Console.CatalogImportController do
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
   alias Cadence.Catalog.Registry
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Contracts.ImportRun
-  alias Cadence.Management.CatalogUpload
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Contracts.ImportRun
+  alias Cadence.Models.CatalogUpload
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def importers(conn, _params) do

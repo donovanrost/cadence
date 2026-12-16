@@ -15,7 +15,6 @@ defmodule Cadence.Reads.SpacecraftConfig do
   Callers authorize first.
   """
 
-  alias Cadence.Management.Catalog
   alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Management.Comms
   alias Cadence.Management.Configuration
@@ -23,7 +22,9 @@ defmodule Cadence.Reads.SpacecraftConfig do
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
-  alias Cadence.Reads.{CatalogCompositions, ConfigLabels, ProfileRouting, SpacecraftDetail}
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.CatalogCompositions
+  alias Cadence.Reads.{ConfigLabels, ProfileRouting, SpacecraftDetail}
 
   @recent 5
   @entity_kinds ~w(spacecraft spacecraft_override spacecraft_routes)

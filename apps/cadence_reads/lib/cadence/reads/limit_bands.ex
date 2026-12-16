@@ -23,9 +23,9 @@ defmodule Cadence.Reads.LimitBands do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.FleetSnapshot
+  alias Cadence.Models.RevisionPlans
   alias Cadence.Reads.LimitBands.Bands
   alias Cadence.Reads.PointCatalog
-  alias Cadence.Reads.RevisionPlans
   alias Cadence.Semantics.MonitoringPlan
 
   @max_generations 200

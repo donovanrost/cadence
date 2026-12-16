@@ -10,7 +10,7 @@ defmodule Cadence.Management.Governance.FieldIdentityTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Management.Governance
-  alias Cadence.Management.PacketDefinitions.FieldRow
+  alias Cadence.Models.PacketDefinitions.FieldRow
   alias Cadence.Reads.PointCatalog
   alias Cadence.Telemetry.PacketDefinition
 

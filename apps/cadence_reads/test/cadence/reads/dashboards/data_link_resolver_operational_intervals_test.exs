@@ -14,9 +14,9 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalIntervalsTest do
   alias Cadence.Management.Governance
 
   alias Cadence.Contribution.Dashboards.DataLink
-  alias Cadence.Management.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents
   alias Cadence.MissionRuntime.Engine.Contracts.OperationalEvents, as: TransportEvents
+  alias Cadence.Models.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Platform.ObservableIntervals
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event

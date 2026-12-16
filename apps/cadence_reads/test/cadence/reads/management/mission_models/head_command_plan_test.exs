@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.HeadCommandPlanTest do
+defmodule Cadence.Models.MissionModels.HeadCommandPlanTest do
   @moduledoc """
   Option B (#451, agreed with commanding): a revision at an authored head runs its base's command
   plan unchanged. Checked with commanding's exact-authoring model, whose commands have encoding
@@ -12,10 +12,10 @@ defmodule Cadence.Management.MissionModels.HeadCommandPlanTest do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandReviewFixtures
   alias Cadence.ExactCommandAuthoringFixtures
-  alias Cadence.Management.AuthoredHead.VersionRow
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{Compositions, RevisionRow}
+  alias Cadence.Models.AuthoredHead.VersionRow
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.{Compositions, RevisionRow}
 
   @actor %{"actor_kind" => "user", "user_id" => "composer", "name" => "Composer"}
 

@@ -2,18 +2,18 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
   @moduledoc "Atomically admits an exact reviewed spacecraft revision before recording its activation."
 
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
-  alias Cadence.Management.AuthoredHead
   alias Cadence.Management.ChangeSetSpacecraft
   alias Cadence.Management.ConfigurationLock
   alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Models.AuthoredHead
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
 
   # A monitoring generation (ADR-020 P3 M2, #451): the set changed no craft's configuration. Every

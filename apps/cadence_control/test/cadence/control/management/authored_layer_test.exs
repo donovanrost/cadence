@@ -1,4 +1,4 @@
-defmodule Cadence.Management.AuthoredLayerTest do
+defmodule Cadence.Models.AuthoredLayerTest do
   @moduledoc """
   ADR-020 P3 slice M2 (#451): the next authored layer from a monitoring change set's entries, and
   a composition compiled at a head with its scoped declarations.
@@ -7,11 +7,11 @@ defmodule Cadence.Management.AuthoredLayerTest do
 
   alias Cadence.Catalog.MissionModel.{Canonical, Declaration, Layer}
   alias Cadence.Control.ActivationGenerations.SpacecraftAdmission
-  alias Cadence.Management.AuthoredHead.VersionRow
-  alias Cadence.Management.AuthoredLayer
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.Compositions
+  alias Cadence.Models.AuthoredHead.VersionRow
+  alias Cadence.Models.AuthoredLayer
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.Compositions
 
   @org "org-authored-layer"
   @temperature "/parameters/temperature"

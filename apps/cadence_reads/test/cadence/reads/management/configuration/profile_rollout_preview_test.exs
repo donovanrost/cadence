@@ -13,11 +13,11 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog.CompositionPins
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Models.Catalog.CompositionPins
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.Reads.TelemetryDecom.Configs

@@ -1,9 +1,9 @@
 defmodule CadenceWeb.Console.SpacecraftAPITest do
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.Comms.RoutingRuleRow
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
+  alias Cadence.Models.Catalog.Contracts.Revision
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ProfileDetail
   alias CadenceWeb.TestFixtures

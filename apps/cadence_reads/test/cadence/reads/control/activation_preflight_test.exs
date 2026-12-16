@@ -17,12 +17,12 @@ defmodule Cadence.Control.ActivationPreflightTest do
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.RevisionRow
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionRuntime.Engine
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.RevisionRow
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument

@@ -13,10 +13,10 @@ defmodule Cadence.Control.Configuration.Selections do
   """
 
   alias Cadence.Control.ModelPromotion.WithdrawnPins
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.MissionModels
 
   @type answer :: binary()
   @type entry :: %{

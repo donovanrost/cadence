@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.WithdrawalTest do
+defmodule Cadence.Models.MissionModels.WithdrawalTest do
   @moduledoc """
   E2 (#546; design §5, CB-15): withdrawing a composition's approval. With commanding's conditions
   (#546):
@@ -31,10 +31,10 @@ defmodule Cadence.Management.MissionModels.WithdrawalTest do
 
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{Compositions, RevisionRow, Selection}
   alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Management.ModelRevisionDecisions.DecisionRow
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.{Compositions, RevisionRow, Selection}
   alias Cadence.Reads.{SpacecraftDirectory, WithdrawnApprovalAttention}
 
   setup do

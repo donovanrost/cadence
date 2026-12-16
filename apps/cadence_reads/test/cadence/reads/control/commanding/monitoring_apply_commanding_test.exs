@@ -19,11 +19,11 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CommandCatalog
   alias Cadence.Reads.CommandPreflight

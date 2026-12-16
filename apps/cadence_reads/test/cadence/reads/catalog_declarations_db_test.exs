@@ -3,7 +3,7 @@ defmodule Cadence.Reads.CatalogDeclarationsDBTest do
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.MissionModels
   alias Cadence.Reads.CatalogDeclarations
 
   @extra """

@@ -6,9 +6,9 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfileSchema do
   have their own editors. The catalog field offers the mission's catalog revisions.
   """
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema, as: ProfileSchema
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Contracts.Revision
   alias Cadence.Platform.ConfigFields, as: F
 
   # A profile can't be framed without both transfer frames.

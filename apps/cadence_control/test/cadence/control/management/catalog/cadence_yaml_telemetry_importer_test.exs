@@ -1,14 +1,14 @@
-defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
+defmodule Cadence.Models.Catalog.CadenceYamlTelemetryImporterTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Management.Catalog
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.LayerJobRunner
 
-  alias Cadence.Management.Catalog.Contracts.Artifact
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.Catalog.Contracts.Artifact
+  alias Cadence.Models.MissionModels
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.TestSupport.CatalogTestActor
 

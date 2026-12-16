@@ -18,7 +18,7 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
   alias Cadence.Attention.Issues
   alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.Catalog
+  alias Cadence.Models.Catalog
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
   @source "model_approval_withdrawn"

@@ -12,18 +12,18 @@ defmodule Cadence.Reads.MissionModelApprovals do
   alias Cadence.Control.ActivationExecution
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.ModelRevisionDecisions
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.MissionModels
 
   alias Cadence.Reads.MissionModelApprovals.RevisionRows
 
   alias Cadence.Management.Spacecraft
+  alias Cadence.Models.CatalogViews.RevisionBase
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
-  alias Cadence.Reads.Catalog.RevisionBase
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
   @spec list(Scope.t(), binary(), binary()) :: [map()]

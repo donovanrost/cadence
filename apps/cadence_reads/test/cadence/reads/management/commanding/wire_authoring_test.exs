@@ -8,7 +8,7 @@ defmodule Cadence.Management.Commanding.WireAuthoringTest do
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
 
   alias Cadence.{CommandAuthoringFixtures, CommandReviewFixtures, MissionModelFixtures}
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.MissionModels
 
   alias Cadence.Boundary.Ids
 

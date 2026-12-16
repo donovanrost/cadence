@@ -8,10 +8,10 @@ defmodule Cadence.Reads.MonitoredParametersTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Models.RevisionPlans
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Reads.MonitoredParameters
-  alias Cadence.Reads.RevisionPlans
   alias Cadence.Semantics.{MonitoringPlan, PlanDecoder}
 
   @org "org-monitored-parameters"
@@ -153,9 +153,9 @@ defmodule Cadence.Reads.MonitoredParametersCompositionsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.FleetRevisionFixtures
+  alias Cadence.Models.RevisionPlans
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Reads.MonitoredParameters
-  alias Cadence.Reads.RevisionPlans
 
   @org "org-monitored-compositions"
   @received ~U[2026-11-20 12:00:00.000000Z]

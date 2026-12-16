@@ -11,8 +11,8 @@ defmodule Cadence.Management.Commanding.RequestValidation do
   alias Cadence.Management.Commanding.Contracts.AuthoringIdentity
   alias Cadence.Management.Commanding.Contracts.CommandPolicy
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Models.MissionModels
   alias Cadence.Semantics.MissionModelPlanDecoder
 
   @doc """

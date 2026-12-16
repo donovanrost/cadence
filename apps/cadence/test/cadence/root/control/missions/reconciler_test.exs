@@ -13,10 +13,10 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.MissionGenerations
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.{ContentHash, ScopedReadUpdates}
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.RegisteredRegistry

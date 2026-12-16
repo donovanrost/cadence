@@ -36,9 +36,9 @@ defmodule Cadence.Control.Configuration.Generation do
     SpacecraftDrafts
   }
 
-  alias Cadence.Management.Catalog
   alias Cadence.Management.ChangeSetSpacecraft
   alias Cadence.Management.FleetSnapshot
+  alias Cadence.Models.Catalog
 
   alias Cadence.Control.Configuration.{
     Apids,
@@ -52,12 +52,12 @@ defmodule Cadence.Control.Configuration.Generation do
 
   alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.CatalogApids
   alias Cadence.Management.ConfigurationSettings
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
+  alias Cadence.Models.CatalogApids
   alias Cadence.Platform.Missions
 
   @framing_keys ~w(frame_size secondary_header_length ocf_length fecf)

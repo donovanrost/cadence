@@ -14,8 +14,8 @@ defmodule Cadence.Management.Configuration.CompositionPinsTest do
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.OpRow
-  alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Models.MissionModels.Compositions
 
   setup do
     org = "org-pins-#{System.unique_integer([:positive])}"

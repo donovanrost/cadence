@@ -1,4 +1,4 @@
-defmodule Cadence.Management.CatalogTest do
+defmodule Cadence.Models.CatalogTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Platform.Jobs
@@ -7,10 +7,10 @@ defmodule Cadence.Management.CatalogTest do
   alias Cadence.Platform.OperationalEvents
 
   alias Cadence.Catalog.Registry
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Contracts.Artifact
-  alias Cadence.Management.Catalog.Contracts.Facts, as: CatalogFacts
-  alias Cadence.Management.Catalog.Database
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Contracts.Artifact
+  alias Cadence.Models.Catalog.Contracts.Facts, as: CatalogFacts
+  alias Cadence.Models.Catalog.Database
 
   alias Cadence.Contribution.Dashboards.{Frame, PlannedSourceRequest}
 

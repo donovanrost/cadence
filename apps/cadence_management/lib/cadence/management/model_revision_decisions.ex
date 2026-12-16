@@ -30,10 +30,10 @@ defmodule Cadence.Management.ModelRevisionDecisions do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{Comparison, CompositionApproval}
-  alias Cadence.Management.MissionModels.Contracts.LockedRevision
   alias Cadence.Management.ModelRevisionDecisions.DecisionRow
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.{Comparison, CompositionApproval}
+  alias Cadence.Models.MissionModels.Contracts.LockedRevision
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo

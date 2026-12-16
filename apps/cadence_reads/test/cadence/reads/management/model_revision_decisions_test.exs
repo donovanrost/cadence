@@ -8,10 +8,10 @@ defmodule Cadence.Management.ModelRevisionDecisionsTest do
 
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
   alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
+  alias Cadence.Models.MissionModels
+  alias Cadence.Models.MissionModels.{Comparison, RevisionRow}
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

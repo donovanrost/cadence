@@ -8,9 +8,9 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
   """
 
   alias Cadence.Control.ActivationExecution.Description
-  alias Cadence.Management.Catalog
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft
+  alias Cadence.Models.Catalog
 
   @plain ~w(approved_activation_content_mismatch change_set_activation_stale
             mission_model_activation_manifest_required mission_model_comparison_report_required

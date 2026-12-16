@@ -9,12 +9,13 @@ defmodule Cadence.Reads.MonitoredParameters do
 
   **Cost.** A revision's plans never change, so the summary of a revision's monitoring plan (the
   mission's monitored parameters, plus the few parameters a craft's own entry adds or turns off)
-  is built once per node and kept with the revision's other plan views (`Cadence.Reads.RevisionPlans`,
+  is built once per node and kept with the revision's other plan views (`Cadence.Models.RevisionPlans`,
   the newest 16 revisions). A read is the active activation's lookup plus one ETS read, and never
   decodes the plan again, however many spacecraft or reads.
   """
 
-  alias Cadence.Reads.{RevisionPlans, RevisionsInUse}
+  alias Cadence.Models.RevisionPlans
+  alias Cadence.Reads.RevisionsInUse
   alias Cadence.Semantics.MonitoringPlan
 
   @typedoc "`mission`: monitored on every craft; `craft`: per spacecraft, what its own entries add (`on`) or turn off (`off`)."

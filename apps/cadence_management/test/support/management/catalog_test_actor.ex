@@ -5,7 +5,7 @@ defmodule Cadence.TestSupport.CatalogTestActor do
   the model approval gate. A test about importers passes a user's actor instead.
   """
 
-  alias Cadence.Management.Catalog.Actor
+  alias Cadence.Models.Catalog.Actor
 
   @spec system() :: Actor.t()
   # #513: a system actor names the person who ran it; for fixtures, a runner id no test approves as.

@@ -61,7 +61,7 @@ defmodule Cadence.Reads.BootTest do
 
     assert ids == [
              Cadence.Reads.DurableReceiptCache,
-             Cadence.Reads.RevisionPlans,
+             Cadence.Models.RevisionPlans,
              Cadence.Reads.PointParameters,
              Cadence.Reads.Supervisor,
              Cadence.Reads.Dashboards.Supervisor

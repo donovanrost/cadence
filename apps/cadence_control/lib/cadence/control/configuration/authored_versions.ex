@@ -26,8 +26,8 @@ defmodule Cadence.Control.Configuration.AuthoredVersions do
   apply's transaction, under the mission head lock.
   """
 
-  alias Cadence.Management.AuthoredHead
   alias Cadence.Management.Configuration, as: ManagedConfiguration
+  alias Cadence.Models.AuthoredHead
 
   @commit_constraints %{
     "mission_model_authored_versions_applied" => :authored_version_not_applied,

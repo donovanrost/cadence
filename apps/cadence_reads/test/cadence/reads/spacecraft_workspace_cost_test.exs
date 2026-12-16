@@ -9,8 +9,8 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Models.CatalogSystems
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.Configuration
 
   test "the workspace read has the same statement count at 5 and 50 spacecraft" do

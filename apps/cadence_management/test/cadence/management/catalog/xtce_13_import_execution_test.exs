@@ -1,10 +1,10 @@
-defmodule Cadence.Management.Catalog.Xtce13ImportExecutionTest do
+defmodule Cadence.Models.Catalog.Xtce13ImportExecutionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.Importers.Xtce13
   alias Cadence.Catalog.Source
-  alias Cadence.Management.Catalog.ImportExecution
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.Catalog.ImportExecution
+  alias Cadence.Models.MissionModels
 
   test "persists an XTCE declaration layer, resolved revision, and all target plans" do
     organization_id = "org-xtce-execution"

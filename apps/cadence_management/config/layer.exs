@@ -6,7 +6,7 @@ import Config
 # The Management layer's durable job handlers, by job type (Cadence.Platform.Jobs.Handler). The
 # root merges every layer's map in dependency order (Cadence.RootComposition.job_handlers/0).
 config :cadence_management, :job_handlers, %{
-  catalog_import_run: {Cadence.Management.Catalog, :execute_enqueued_run}
+  catalog_import_run: {Cadence.Models.Catalog, :execute_enqueued_run}
 }
 
 config :cadence_management,
@@ -37,11 +37,11 @@ config :cadence_management,
   application_input_sources: [Cadence.Management.PacketBindingInputs],
   # Catalog revision lookup for profile/override catalog changes (#36/#65), configured so the
   # spacecraft kinds have no compile-time edge to the catalog context.
-  catalog_revisions: Cadence.Management.Catalog,
+  catalog_revisions: Cadence.Models.Catalog,
   # A catalog revision's APIDs, for profile/override handled_apids (L22), configured likewise.
-  catalog_apids: Cadence.Management.CatalogApids,
+  catalog_apids: Cadence.Models.CatalogApids,
   # D3's composition pin rules (#544) for the profile and override kinds, configured likewise.
-  composition_pins: Cadence.Management.MissionModels.CompositionPin
+  composition_pins: Cadence.Models.MissionModels.CompositionPin
 
 # No prod.exs: production values are runtime config (the web project's runtime.exs).
 if config_env() == :test, do: import_config("test.exs")

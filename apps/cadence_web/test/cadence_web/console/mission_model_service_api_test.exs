@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
   use CadenceWeb.ConnCase, async: false
   @moduletag :tmp_dir
 
-  alias Cadence.Management.Catalog
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias CadenceWeb.TestFixtures

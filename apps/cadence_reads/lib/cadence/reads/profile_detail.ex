@@ -10,13 +10,14 @@ defmodule Cadence.Reads.ProfileDetail do
   rules not yet lifted onto the profile).
   """
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
-  alias Cadence.Reads.{CatalogCompositions, CatalogRollout, ProfileRouting}
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Contracts.Revision
+  alias Cadence.Models.CatalogCompositions
+  alias Cadence.Reads.{CatalogRollout, ProfileRouting}
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_type_not_found}
   def load(organization_id, mission_id, profile_id) do

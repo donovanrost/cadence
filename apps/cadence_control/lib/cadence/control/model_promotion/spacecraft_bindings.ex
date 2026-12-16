@@ -2,10 +2,10 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   @moduledoc "Admits the exact model assigned to each spacecraft in an activation generation."
 
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.Catalog
   alias Cadence.Management.FleetDirectory
   alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.MissionModels
 
   def validate(organization_id, mission_id, metadata) do
     with {:ok, entries} <- FleetSnapshot.entries(metadata),

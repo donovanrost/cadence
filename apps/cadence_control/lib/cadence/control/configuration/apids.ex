@@ -12,7 +12,7 @@ defmodule Cadence.Control.Configuration.Apids do
   APIDs.
   """
 
-  alias Cadence.Management.CatalogApids
+  alias Cadence.Models.CatalogApids
 
   @doc """
   What each spacecraft would decode after the apply: `%{id => %{from, to, stray}}` for those whose

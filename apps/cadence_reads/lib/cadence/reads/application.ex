@@ -26,7 +26,7 @@ defmodule Cadence.Reads.Application do
       Cadence.Reads.DurableReceiptCache,
       # The reads' one per-revision cache of what the compiled plans yield: the monitoring plan,
       # what it monitors, the derived points (#1228).
-      Cadence.Reads.RevisionPlans,
+      Cadence.Models.RevisionPlans,
       Cadence.Reads.PointParameters,
       {Cadence.Reads.Supervisor, composition: composition},
       {Cadence.Reads.Dashboards.Supervisor, composition: composition}

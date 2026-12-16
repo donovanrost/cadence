@@ -39,13 +39,13 @@ defmodule Cadence.Management.TelemetryDecom do
   alias Cadence.Management.ConfigurationLock
 
   alias Cadence.Capability.Dispatch.TelemetryBinding
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Contracts.Revision
-  alias Cadence.Management.MissionModels.Contracts.SystemSelection
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.TelemetryDecom.APIDSelection
   alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
-  alias Cadence.Management.TelemetryProjection
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Contracts.Revision
+  alias Cadence.Models.MissionModels.Contracts.SystemSelection
+  alias Cadence.Models.TelemetryProjection
   alias Cadence.Platform.Missions
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 

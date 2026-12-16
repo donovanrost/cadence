@@ -1,4 +1,4 @@
-defmodule Cadence.Management.AuthoredHeadTest do
+defmodule Cadence.Models.AuthoredHeadTest do
   @moduledoc """
   ADR-020 P3 slice M1 (#451): the mission's authored layer is versioned; a composition compiles
   at the authored head; and a revision at a head is approved only as its base plus a recorded
@@ -11,10 +11,10 @@ defmodule Cadence.Management.AuthoredHeadTest do
   alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.{ChangeSetRow, ChangeSetStore, Ledger, ReviewRow}
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.MissionModels
 
-  alias Cadence.Management.AuthoredHead
-  alias Cadence.Management.MissionModels.{Compositions, EffectiveRevisionRow, RevisionRow}
+  alias Cadence.Models.AuthoredHead
+  alias Cadence.Models.MissionModels.{Compositions, EffectiveRevisionRow, RevisionRow}
 
   alias Cadence.MissionModelApproval
 

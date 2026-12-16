@@ -15,8 +15,8 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
-  alias Cadence.Reads.CatalogCompositions
-  alias Cadence.Reads.CatalogSystems
+  alias Cadence.Models.CatalogCompositions
+  alias Cadence.Models.CatalogSystems
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
 
   def load(scope, mission, id, section)

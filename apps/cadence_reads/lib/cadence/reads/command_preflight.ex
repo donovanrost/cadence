@@ -15,7 +15,8 @@ defmodule Cadence.Reads.CommandPreflight do
   alias Cadence.Control.Commanding
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Comms
-  alias Cadence.Reads.{CommandGroups, CompositionActors, Passes}
+  alias Cadence.Models.CompositionActors
+  alias Cadence.Reads.{CommandGroups, Passes}
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}
 
   @contact_horizon_s 6 * 3_600

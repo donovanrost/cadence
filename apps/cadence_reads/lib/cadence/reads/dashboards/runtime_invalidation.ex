@@ -154,7 +154,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeInvalidation do
       layers: [:plan, :source_result, :frame],
       default_cache_policy: nil,
       producer_status: :wired,
-      producer: "Cadence.Management.Catalog",
+      producer: "Cadence.Models.Catalog",
       notes: "Catalog revision import invalidates scoped semantic plan/source/frame artifacts."
     },
     %{

@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
   alias Cadence.Control.ActivationRequests
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity

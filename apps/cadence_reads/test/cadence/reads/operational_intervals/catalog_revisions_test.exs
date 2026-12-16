@@ -3,7 +3,7 @@ defmodule Cadence.Reads.OperationalIntervals.CatalogRevisionsTest do
 
   import Cadence.OperationalEventsFixtures
 
-  alias Cadence.Management.Catalog.Contracts.OperationalEvents, as: CatalogEvents
+  alias Cadence.Models.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.OperationalIntervals.CatalogRevisions
 
