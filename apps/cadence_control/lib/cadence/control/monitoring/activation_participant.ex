@@ -17,7 +17,7 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
 
   @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
-  alias Cadence.Management.Applications
+  alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.PacketBindingInputs
 
   @impl true
@@ -50,7 +50,7 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
         applied: applied,
         fetch_active: fetch_active
       }),
-      do: Applications.decom_activation_applied(binding_set, applied, fetch_active)
+      do: TelemetryDecom.activation_applied(binding_set, applied, fetch_active)
 
   def after_activation(_org, _mission, _applied), do: :ok
 end

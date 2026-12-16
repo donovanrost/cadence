@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
   @behaviour Cadence.Reads.Applications.StatusProvider
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.Applications
+  alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.Applications.Contracts.ConsoleContext
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
@@ -75,7 +75,7 @@ defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
 
   defp status(config, active) do
     config
-    |> Applications.decom_status(active)
+    |> TelemetryDecom.status(active)
     |> to_status()
   end
 

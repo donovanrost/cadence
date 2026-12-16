@@ -10,7 +10,6 @@ defmodule Cadence.Management.Applications.Registry do
 
   alias Cadence.Management.Applications.Contracts.ResourceClaimDefinition
   alias Cadence.Management.Applications.Contracts.ResourceContract
-  alias Cadence.Management.TelemetryDecom
 
   @type fetch_error ::
           :unknown_application
@@ -18,7 +17,7 @@ defmodule Cadence.Management.Applications.Registry do
           | :invalid_application_definition
 
   @spec all() :: [ApplicationDefinition.t()]
-  def all, do: [TelemetryDecom.definition(), cfdp()]
+  def all, do: Enum.map(sources(), & &1.definition()) ++ [cfdp()]
 
   @spec available() :: [ApplicationDefinition.t()]
   def available do
@@ -70,6 +69,8 @@ defmodule Cadence.Management.Applications.Registry do
       {:error, reason} -> {:error, reason}
     end
   end
+
+  defp sources, do: Application.get_env(:cadence_management, :application_definitions, [])
 
   defp definitions do
     Map.new(all(), &{&1.application_key, &1})

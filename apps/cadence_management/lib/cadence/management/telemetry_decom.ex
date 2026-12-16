@@ -20,6 +20,8 @@ defmodule Cadence.Management.TelemetryDecom do
   `Cadence.Management.Applications.SpacecraftConfiguration`.
   """
 
+  @behaviour Cadence.Management.Applications.Contracts.DefinitionSource
+
   alias Cadence.Management.PacketBindingInputs,
     as: ConfigurationApplications
 
@@ -55,6 +57,7 @@ defmodule Cadence.Management.TelemetryDecom do
 
   @doc "Returns the authoritative Phoenix-owned application definition."
   @spec definition() :: ApplicationDefinition.t()
+  @impl true
   def definition do
     %ApplicationDefinition{
       application_key: @application_key,

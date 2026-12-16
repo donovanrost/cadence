@@ -19,8 +19,8 @@ defmodule Cadence.Reads.AppStatus do
   alias Cadence.Platform.Accounts
 
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications, as: ManagedApplications
   alias Cadence.Management.Applications.Contracts.{ApplicationDefinition, ConsoleContext}
+  alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.RequestSpacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Applications
@@ -81,7 +81,7 @@ defmodule Cadence.Reads.AppStatus do
   end
 
   # The mission-wide binding set's pending request belongs to telemetry decom today
-  # (Applications.decom_binding_set_id/1); other apps don't request activation. At a spacecraft
+  # (TelemetryDecom.binding_set_id/1); other apps don't request activation. At a spacecraft
   # (L19), only a request that touches it counts: one naming that spacecraft, or naming none
   # (a mission-wide composition).
   defp pending_request(scope, %ApplicationDefinition{application_key: key}, %ConsoleContext{
@@ -89,11 +89,11 @@ defmodule Cadence.Reads.AppStatus do
          spacecraft_id: spacecraft_id
        })
        when is_binary(mission_id) do
-    with true <- key == ManagedApplications.decom_application_key(),
+    with true <- key == TelemetryDecom.application_key(),
          {:ok, requests} <-
            Activations.list(scope, mission_id,
              state: :approval_pending,
-             binding_set_id: ManagedApplications.decom_binding_set_id(mission_id),
+             binding_set_id: TelemetryDecom.binding_set_id(mission_id),
              limit: 50
            ) do
       Enum.find(requests, touches?(scope.organization_id, mission_id, requests, spacecraft_id))
