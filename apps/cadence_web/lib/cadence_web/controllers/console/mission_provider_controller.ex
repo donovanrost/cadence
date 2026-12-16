@@ -12,9 +12,9 @@ defmodule CadenceWeb.Console.MissionProviderController do
 
   require Logger
 
-  alias Cadence.Control.MissionProviders
-  alias Cadence.Reads.Comms.ProviderHealth
-  alias Cadence.Reads.CommsDirectory
+  alias Cadence.GroundNetwork.CommsDirectory
+  alias Cadence.GroundNetwork.CommsViews.ProviderHealth
+  alias Cadence.GroundNetwork.MissionProviders
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def options(conn, _params) do

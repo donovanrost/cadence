@@ -111,7 +111,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
     modules = %{
       "lib/same.ex" => "Cadence.Control.Contacts.Planner",
-      "lib/other.ex" => "Cadence.Control.Providers.Sync",
+      "lib/other.ex" => "Cadence.GroundNetwork.Providers.Sync",
       "lib/reads.ex" => "Cadence.Reads.Screens.Contacts",
       "lib/row.ex" => "Cadence.Control.Contacts.ContactRow"
     }
@@ -122,7 +122,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     assert Enum.any?(
              result.findings,
              &(&1.kind == :schema_internal and
-                 &1.source_module == "Cadence.Control.Providers.Sync")
+                 &1.source_module == "Cadence.GroundNetwork.Providers.Sync")
            )
 
     refute Enum.any?(result.findings, &(&1.source_module == "Cadence.Reads.Screens.Contacts"))
@@ -165,7 +165,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     graph = %{"lib/c.ex" => %{}, "lib/m.ex" => %{}, "lib/row.ex" => %{}}
 
     modules = %{
-      "lib/c.ex" => "Cadence.Control.Ephemeris",
+      "lib/c.ex" => "Cadence.GroundNetwork.Ephemeris",
       "lib/m.ex" => "Cadence.GroundNetwork.ProviderSetup",
       "lib/row.ex" => "Cadence.GroundNetwork.ProviderSetup.ProviderRow"
     }
@@ -186,7 +186,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
            }, []}
       )
 
-    assert [%{kind: :sql_table, source_module: "Cadence.Control.Ephemeris"}] = result.findings
+    assert [%{kind: :sql_table, source_module: "Cadence.GroundNetwork.Ephemeris"}] =
+             result.findings
   end
 
   describe "contracts purity" do

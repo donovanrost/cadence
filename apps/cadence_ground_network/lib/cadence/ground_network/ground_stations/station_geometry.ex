@@ -2,7 +2,7 @@ defmodule Cadence.GroundNetwork.GroundStations.StationGeometry do
   @moduledoc """
   Asks for a predicted-pass recompute when a station's geometry changes (#891): its location,
   its elevation mask, or whether it is active. The work is the `"station"` run of the durable
-  `:pass_prediction` job (`Cadence.Control.PassPrediction`), staged through
+  `:pass_prediction` job (`Cadence.GroundNetwork.PassPrediction`), staged through
   `Cadence.GroundNetwork.PassPredictionJobs`.
   """
 

@@ -10,7 +10,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContactPlanningSearch, RequirementEvaluator}
 
-  alias Cadence.Control.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,
@@ -18,7 +18,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
     ContentHash
   }
 
-  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.RedactedJson
 
@@ -215,7 +215,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
       Keyword.get(
         opts,
         :list_routes,
-        &Scheduling.list_ready_downlink_routes/3
+        &ProviderScheduling.list_ready_downlink_routes/3
       )
 
     case routes_fun.(
@@ -243,7 +243,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
 
   defp search_routes(routes, requirement, opts) do
     search_fun =
-      Keyword.get(opts, :search_opportunities, &Scheduling.search_opportunities/5)
+      Keyword.get(opts, :search_opportunities, &ProviderScheduling.search_opportunities/5)
 
     search_opts = provider_options(opts)
 

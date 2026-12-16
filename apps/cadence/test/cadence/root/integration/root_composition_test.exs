@@ -38,13 +38,13 @@ defmodule Cadence.Integration.RootCompositionTest do
 
   test "the composition registers Contacts for Ground network's three ports" do
     assert Cadence.Control.Bookings.ProviderGrants ==
-             Application.fetch_env!(:cadence_control, :grant_revocation_listener)
+             Application.fetch_env!(:cadence_ground_network, :grant_revocation_listener)
 
     assert Cadence.Control.Bookings.ProviderEvents ==
-             Application.fetch_env!(:cadence_control, :reservation_listener)
+             Application.fetch_env!(:cadence_ground_network, :reservation_listener)
 
     assert Cadence.Control.Execution.ProviderArchiveReservations ==
-             Application.fetch_env!(:cadence_control, :archive_listener)
+             Application.fetch_env!(:cadence_ground_network, :archive_listener)
   end
 
   test "the root builds one composition per area and passes the lower areas' values up" do
@@ -54,7 +54,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert %Cadence.MissionRuntime.Composition{} = composition.mission_runtime
     assert %Cadence.Fleet.Composition{} = composition.fleet
     assert %Cadence.DataConnections.Composition{} = composition.data_connections
-    assert %Cadence.Control.GroundNetworkSupervisor.Composition{} = composition.ground_network
+    assert %Cadence.GroundNetwork.Composition{} = composition.ground_network
     assert %Cadence.Control.ContactsSupervisor.Composition{} = composition.contacts
     assert %Cadence.Control.CommandingSupervisor.Composition{} = composition.commanding
     assert %Cadence.Reads.Composition{} = composition.workspace

@@ -14,9 +14,9 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservationsTest do
   alias Cadence.Control.Schedule
 
   alias Cadence.Attention.Issues
-  alias Cadence.Control.MissionProviders
-  alias Cadence.Control.Providers.Scheduling
+  alias Cadence.GroundNetwork.MissionProviders
   alias Cadence.GroundNetwork.{ProviderAudit, ProviderSetup}
+  alias Cadence.GroundNetwork.ProviderScheduling
   alias Cadence.Reads.ProviderArchiveAttention
   alias Cadence.TestSupport.FakeProviderClient
   alias Ecto.Adapters.SQL.Sandbox
@@ -283,7 +283,7 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservationsTest do
     ends_at = DateTime.add(starts_at, 600)
 
     attrs =
-      Map.merge(Scheduling.route_evidence(route), %{
+      Map.merge(ProviderScheduling.route_evidence(route), %{
         "opportunity_ref" => id,
         "cadence_spacecraft_id" => route.spacecraft_id,
         "ground_station_ref" => "station-alpha",

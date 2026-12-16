@@ -7,9 +7,9 @@ defmodule Cadence.Control.Schedule.Runtime do
 
   alias Cadence.Control.Schedule.Contracts.RealizedContact
 
-  alias Cadence.Control.DeliveryListeners
   alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.Comms
+  alias Cadence.GroundNetwork.DeliveryListeners
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.MissionRuntime.Engine, as: DataRuntime

@@ -2,7 +2,7 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservations do
   @moduledoc "Live reservation checks and local abandonment for mission provider archives.
   Registered as the `MissionProviders.Contracts.ArchiveListener`."
 
-  @behaviour Cadence.Control.MissionProviders.Contracts.ArchiveListener
+  @behaviour Cadence.GroundNetwork.MissionProviders.Contracts.ArchiveListener
 
   alias Cadence.Control.Bookings.ProviderArchives
   alias Cadence.Control.Execution.ContactLifecycle

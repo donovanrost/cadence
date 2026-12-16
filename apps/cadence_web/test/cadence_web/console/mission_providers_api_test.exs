@@ -7,8 +7,6 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   import Cadence.ReadyProviderFixtures
 
   alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Control.Providers, as: ControlProviders
-  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.GroundNetwork.Comms.Transports
@@ -16,6 +14,8 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   alias Cadence.GroundNetwork.LinkProfiles
   alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.GroundNetwork.ProviderAudit
+  alias Cadence.GroundNetwork.Providers, as: ControlProviders
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity

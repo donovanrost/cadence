@@ -1,6 +1,5 @@
 defmodule Cadence.Dev.ReflectOrbital.Activation do
   @moduledoc "Activates and verifies the complete Earendil configuration through the governed APIs."
-  alias Cadence.Control.Providers.Scheduling
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Fleet.ActivationExecution
   alias Cadence.Fleet.ActivationGenerations
@@ -11,6 +10,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Fleet.SpacecraftDrafts
+  alias Cadence.GroundNetwork.ProviderScheduling
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -224,7 +224,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
       source = SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
 
       {:ok, %{routes: routes, findings: []}} =
-        Scheduling.list_ready_downlink_routes(
+        ProviderScheduling.list_ready_downlink_routes(
           F.organization_id(),
           F.mission_id(),
           craft.spacecraft_id

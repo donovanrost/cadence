@@ -1,0 +1,8 @@
+# The off-convention tests `tests_of.exs ground_network` lists, named after the feature they test.
+Cadence.Integration.InboundDeliveryTLSTest -> Cadence.GroundNetwork.Comms.InboundDeliveryTLSTest
+Cadence.Control.GroundNetworks.ProviderContractTypesTest -> Cadence.GroundNetwork.Providers.ProviderContractTypesTest
+Cadence.Management.GroundNetworks.PredictedPassesScaleTest -> Cadence.GroundNetwork.GroundStations.PredictedPassesScaleTest
+Cadence.Reads.ActorDocumentsTest -> Cadence.GroundNetwork.GroundStations.ActorDocumentsTest
+Cadence.Integration.Configuration.StationGeometryTest -> Cadence.GroundNetwork.GroundStations.StationGeometryTest
+Cadence.Reads.PassReviewStationsTest -> Cadence.GroundNetwork.GroundStations.PassReviewStationsTest
+Cadence.Reads.RoutingRuleGroupsTest -> Cadence.GroundNetwork.Comms.RoutingRuleGroupsTest

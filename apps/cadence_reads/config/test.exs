@@ -15,7 +15,6 @@ config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]
 # tests name Reads' own modules. The layers below set their own doubles and values first; the
 # root's config names the real catalog after this one.
 config :cadence_management, :derived_point_catalog, Cadence.Reads.PointCatalog
-config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 
 # The runtime plug-ins the Mission runtime runs with (Cadence.MissionRuntime.Engine.Contracts.Plugin), in
 # sink order: this layer's tests run a real runtime, so they name the same list as the root's config.
@@ -57,7 +56,7 @@ config :cadence_attention,
     Cadence.Reads.PlanCoverageAttention,
     Cadence.Reads.ScidMismatchAttention,
     Cadence.Fleet.WithdrawnApprovalAttention,
-    Cadence.Reads.ProviderEphemerisAttention,
+    Cadence.GroundNetwork.ProviderEphemerisAttention,
     Cadence.Reads.ProviderArchiveAttention,
     Cadence.Reads.RelayRefusalAttention,
     Cadence.Reads.AlarmEpisodes.QueueSource,
@@ -74,10 +73,6 @@ config :cadence_attention,
     Cadence.Control.CommandGroups.AttentionActions
   ],
   attention_directory: Cadence.Reads.FleetStatus.Members
-
-config :cadence_ground_network,
-       :provider_delivery_generations,
-       Cadence.Reads.ProviderDeliveryGenerations
 
 # Reads owns the logical sources, so its tests resolve them from the real adapter policy; Data's
 # registries sit behind the same double.

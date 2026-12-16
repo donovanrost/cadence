@@ -30,9 +30,9 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Reads.{Passes, PlanCoverageAttention}
 
   alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
-  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
   alias Cadence.TestSupport.FakeProviderClient
 

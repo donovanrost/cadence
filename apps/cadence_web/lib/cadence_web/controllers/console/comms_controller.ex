@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.CommsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.MissionProviders
-  alias Cadence.Reads.CommsDirectory
+  alias Cadence.GroundNetwork.CommsDirectory
+  alias Cadence.GroundNetwork.MissionProviders
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   # U82: archived rows only on request (?include_archived=true); the default, which every picker

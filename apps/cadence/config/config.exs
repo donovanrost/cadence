@@ -56,7 +56,7 @@ config :cadence_fleet, :generation_observers, [Cadence.Control.Alarms.Generation
 # then the contact scheduler (Contacts). Fleet's mission supervisor names neither. A root test
 # fails when the line is missing in dev or prod.
 config :cadence_fleet, :mission_processes, [
-  Cadence.Control.DeliveryListeners.MissionProcess,
+  Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
   Cadence.Control.Schedule.MissionProcess
 ]
 
@@ -67,15 +67,6 @@ config :cadence_fleet,
   application_status_providers: %{
     "cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status
   }
-
-# Provider ephemeris pairs: one statement over several features' tables, so Reads owns it
-# (Cadence.Control.Ephemeris.Contracts.Pairs).
-config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
-# The delivery listener's generations check: one statement over four management features' tables,
-# owned by Reads (ProviderDeliveryCredentials.Contracts.Generations).
-config :cadence_ground_network,
-       :provider_delivery_generations,
-       Cadence.Reads.ProviderDeliveryGenerations
 
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
 config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
@@ -128,7 +119,7 @@ config :cadence_attention,
     Cadence.Reads.PlanCoverageAttention,
     Cadence.Reads.ScidMismatchAttention,
     Cadence.Fleet.WithdrawnApprovalAttention,
-    Cadence.Reads.ProviderEphemerisAttention,
+    Cadence.GroundNetwork.ProviderEphemerisAttention,
     Cadence.Reads.ProviderArchiveAttention,
     Cadence.Reads.RelayRefusalAttention,
     Cadence.Reads.AlarmEpisodes.QueueSource,
@@ -150,15 +141,18 @@ config :cadence_attention,
 # in this order: Execution cancels the lost booking's contact, then Contact planning moves the plan
 # item an uncertain or lost booking belongs to. Bookings names no listener; without this line a lost
 # booking leaves its contact open and never reaches its plan. The contact scheduler's reconciler
-# (Cadence.Control.Schedule.Contracts.Reconciler) is Execution; the scheduler fails loudly without it. Ground network's
-# three ports (grant revocation, provider events, mission provider archive) are implemented by
-# Contacts, which owns the reservations they touch; the calls fail loudly when one is missing.
+# (Cadence.Control.Schedule.Contracts.Reconciler) is Execution; the scheduler fails loudly without it.
 config :cadence_control,
   booking_outcome_listeners: [
     Cadence.Control.Execution.LostBookingContacts,
     Cadence.Control.ContactPlanning.BookingOutcomeListener
   ],
-  contact_reconciler: Cadence.Control.Execution,
+  contact_reconciler: Cadence.Control.Execution
+
+# Ground network's three listener ports (grant revocation, provider events, mission provider
+# archive) are implemented by Contacts, which owns the reservations they touch; the calls fail
+# loudly when one is missing.
+config :cadence_ground_network,
   grant_revocation_listener: Cadence.Control.Bookings.ProviderGrants,
   reservation_listener: Cadence.Control.Bookings.ProviderEvents,
   archive_listener: Cadence.Control.Execution.ProviderArchiveReservations

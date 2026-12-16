@@ -14,7 +14,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
 
   alias Cadence.Platform.RedactedJson
 
-  alias Cadence.Control.Providers.DeliveryPolicyEvaluator
+  alias Cadence.GroundNetwork.DeliveryPolicyEvaluator
   alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAudit, ProviderSetup}
   alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.DeliveryPolicy

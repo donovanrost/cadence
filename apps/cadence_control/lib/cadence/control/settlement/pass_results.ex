@@ -16,12 +16,12 @@ defmodule Cadence.Control.Settlement.PassResults do
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Control.Providers
-  alias Cadence.Control.Providers.Clients.Registry
-  alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Control.Schedule
   alias Cadence.Control.Settlement.PassResults.{Outcome, Row}
   alias Cadence.GroundNetwork.GroundStations
+  alias Cadence.GroundNetwork.ProviderClients
+  alias Cadence.GroundNetwork.ProviderCredentialResolver
+  alias Cadence.GroundNetwork.Providers
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Management.PassReviewSettings
   alias Cadence.Platform.Repo
@@ -139,7 +139,7 @@ defmodule Cadence.Control.Settlement.PassResults do
            Code.ensure_loaded?(client) and function_exported?(client, :fetch_contact_result, 3),
          {:ok, %{} = result} <-
            client.fetch_contact_result(context, ref,
-             credential_resolver: CredentialResolver.resolver([])
+             credential_resolver: ProviderCredentialResolver.resolver([])
            ) do
       {result, true}
     else
@@ -159,7 +159,7 @@ defmodule Cadence.Control.Settlement.PassResults do
   defp client(context, opts) do
     case Keyword.fetch(opts, :client) do
       {:ok, client} -> {:ok, client}
-      :error -> Registry.fetch(context)
+      :error -> ProviderClients.fetch(context)
     end
   end
 

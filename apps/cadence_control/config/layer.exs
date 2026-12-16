@@ -9,9 +9,7 @@ import Config
 config :cadence_control, :job_handlers, %{
   contact_schedule_operation:
     {Cadence.Control.Bookings.ScheduleOperations, :execute_enqueued_run},
-  replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run},
-  pass_prediction: {Cadence.Control.PassPrediction, :execute_enqueued_run},
-  ephemeris_upload: {Cadence.Control.Providers.EphemerisUploads, :execute_enqueued_run}
+  replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run}
 }
 
 # Who guards a switch of a platform-wide data binding

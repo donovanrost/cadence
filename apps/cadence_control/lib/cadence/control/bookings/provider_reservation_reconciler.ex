@@ -19,11 +19,11 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
     ReservationContactRepair
   }
 
-  alias Cadence.Control.Providers
-  alias Cadence.Control.Providers.Clients.Registry
+  alias Cadence.GroundNetwork.ProviderClients
+  alias Cadence.GroundNetwork.Providers
 
-  alias Cadence.Control.Providers.Contracts.ProviderError
-  alias Cadence.Control.Providers.{CredentialResolver, ProviderContact}
+  alias Cadence.GroundNetwork.{ProviderContact, ProviderCredentialResolver}
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
@@ -261,7 +261,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
   defp resolve_client(context, opts) do
     case Keyword.fetch(opts, :client) do
       {:ok, client} -> {:ok, client}
-      :error -> Registry.fetch(context)
+      :error -> ProviderClients.fetch(context)
     end
   end
 
@@ -269,7 +269,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
     with {:ok, context} <-
            Providers.context_from_provider(provider, require_active_grant?: false) do
       {:ok, context,
-       Keyword.put_new(opts, :credential_resolver, CredentialResolver.resolver(opts))}
+       Keyword.put_new(opts, :credential_resolver, ProviderCredentialResolver.resolver(opts))}
     end
   end
 

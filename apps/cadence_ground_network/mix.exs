@@ -23,10 +23,10 @@ defmodule CadenceGroundNetwork.MixProject do
   end
 
   # The Ground network area (ADR-026): ground stations, providers and their accounts, credentials
-  # and grants, comms and link profiles. It has no application of its own until its second half
-  # (E6b) brings the provider processes.
+  # and grants, comms and link profiles, provider events, ephemeris and pass prediction. Its
+  # application starts the provider event ingestion and the two maintenance sweepers.
   def application do
-    [extra_applications: [:logger, :ssl, :crypto]]
+    [extra_applications: [:logger, :ssl, :crypto], mod: {Cadence.GroundNetwork.Application, []}]
   end
 
   defp elixirc_paths(:test), do: ["lib", "test/support"]
@@ -63,7 +63,8 @@ defmodule CadenceGroundNetwork.MixProject do
       {:jason, "~> 1.4"},
       {:phoenix_pubsub, "~> 2.2"},
       {:postgrex, ">= 0.0.0"},
-      {:req, "~> 0.5"}
+      {:req, "~> 0.5"},
+      {:sgp4, path: "../../packages/sgp4"}
     ]
   end
 

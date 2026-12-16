@@ -5,13 +5,13 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [start_supervised!: 1, stop_supervised: 1]
 
-  alias Cadence.Control.Providers
   alias Cadence.Control.Schedule
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.Comms.RoutingRuleStore
   alias Cadence.GroundNetwork.LinkProfiles, as: ManagementContacts
+  alias Cadence.GroundNetwork.Providers
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.Platform.Repo
 
@@ -28,15 +28,15 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     ProviderReservations
   }
 
-  alias Cadence.Control.Providers.Scheduling
+  alias Cadence.GroundNetwork.ProviderScheduling
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Control.Providers.Clients.SimulatorHTTP
   alias Cadence.GroundNetwork.Comms.Transports
+  alias Cadence.GroundNetwork.ProviderClients.SimulatorHTTP
 
-  alias Cadence.Control.ProviderEvents
-  alias Cadence.Control.ProviderEvents.{Poller, Processor}
   alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.ProviderEvents
+  alias Cadence.GroundNetwork.ProviderEvents.{Poller, Processor}
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
@@ -73,7 +73,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     starts_at = DateTime.utc_now() |> DateTime.add(30) |> DateTime.truncate(:second)
 
     assert {:ok, %{opportunities: [opportunity | _rest]}} =
-             Scheduling.search_opportunities(
+             ProviderScheduling.search_opportunities(
                setup.organization_id,
                setup.mission_id,
                setup.route.route_key,
@@ -340,7 +340,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              RoutingRuleStore.create_routing_rule(setup.organization_id, rule)
 
     assert {:ok, %{routes: [route], findings: []}} =
-             Scheduling.list_ready_downlink_routes(
+             ProviderScheduling.list_ready_downlink_routes(
                setup.organization_id,
                setup.mission_id,
                spacecraft.spacecraft_id

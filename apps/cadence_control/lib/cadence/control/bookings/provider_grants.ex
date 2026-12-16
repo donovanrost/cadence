@@ -7,7 +7,7 @@ defmodule Cadence.Control.Bookings.ProviderGrants do
   `Providers.Contracts.GrantRevocationListener`.
   """
 
-  @behaviour Cadence.Control.Providers.Contracts.GrantRevocationListener
+  @behaviour Cadence.GroundNetwork.Providers.Contracts.GrantRevocationListener
 
   alias Cadence.Control.Bookings.ProviderReservations
 

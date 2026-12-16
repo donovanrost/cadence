@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Passes do
   accepted, then provider confirmed, then requested). The station is matched to
   a Cadence ground station by id or code when possible. Cost and uplink are `nil`
   unless the provider supplied them; elevation is the provider's, else the matched
-  predicted pass's (`Cadence.Reads.PassGeometry`, #892, one query per page).
+  predicted pass's (`Cadence.GroundNetwork.PassGeometry`, #892, one query per page).
 
   Provider opportunities (windows not yet booked) are not listed here; they
   need a live provider search per spacecraft.
@@ -22,9 +22,10 @@ defmodule Cadence.Reads.Passes do
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
+  alias Cadence.GroundNetwork.PassGeometry
   alias Cadence.Reads.Contacts.PassWindows
   alias Cadence.Reads.{HandStartedPasses, PassEnders, PassListenerOverlap, WindowCursor}
-  alias Cadence.Reads.{PassGeometry, PassRow}
+  alias Cadence.Reads.PassRow
 
   @default_limit 500
   @hand_only_states ~w(defined stopped)

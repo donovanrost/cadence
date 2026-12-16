@@ -7,9 +7,9 @@ defmodule CadenceWeb.Console.ProviderEphemerisAPITest do
   use CadenceWeb.ConnCase, async: false
 
   import Cadence.EphemerisUploadFixtures
-  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.GroundNetwork.ProviderEphemerisAttention
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.GroundNetwork.ProviderSetup
-  alias Cadence.Reads.ProviderEphemerisAttention
   alias CadenceWeb.Console.MissionChannel
   alias CadenceWeb.TestFixtures
 

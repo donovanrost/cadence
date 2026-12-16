@@ -17,8 +17,8 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconcilerTest do
 
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
 
-  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
 
   alias Cadence.TestSupport.FakeProviderClient
