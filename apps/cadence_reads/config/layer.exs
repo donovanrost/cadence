@@ -107,7 +107,7 @@ config :cadence_reads, :organization_audit_sources, [
   Cadence.Reads.OrganizationAudit.AlarmEvents,
   Cadence.Reads.OrganizationAudit.PlanEvents,
   Cadence.Reads.OrganizationAudit.PolicyEvents,
-  Cadence.Reads.OrganizationAudit.ContactEvents,
+  Cadence.Contacts.AuditSources.ContactEvents,
   Cadence.Reads.OrganizationAudit.ModelEvents,
   Cadence.DataConnections.AuditSources.DataSourceEvents,
   Cadence.Reads.OrganizationAudit.DashboardEvents,

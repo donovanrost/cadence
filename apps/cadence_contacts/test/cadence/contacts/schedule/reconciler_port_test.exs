@@ -16,7 +16,7 @@ defmodule Cadence.Contacts.Schedule.ReconcilerPortTest do
     @impl true
     def reconcile(reference_time) do
       send(
-        Application.fetch_env!(:cadence_control, :reconciler_stub_pid),
+        Application.fetch_env!(:cadence_contacts, :reconciler_stub_pid),
         {:reconciled, nil, reference_time}
       )
 
@@ -26,7 +26,7 @@ defmodule Cadence.Contacts.Schedule.ReconcilerPortTest do
     @impl true
     def reconcile(mission_id, reference_time) do
       send(
-        Application.fetch_env!(:cadence_control, :reconciler_stub_pid),
+        Application.fetch_env!(:cadence_contacts, :reconciler_stub_pid),
         {:reconciled, mission_id, reference_time}
       )
 
@@ -46,24 +46,24 @@ defmodule Cadence.Contacts.Schedule.ReconcilerPortTest do
   end
 
   setup do
-    registered = Application.fetch_env!(:cadence_control, :contact_reconciler)
+    registered = Application.fetch_env!(:cadence_contacts, :contact_reconciler)
 
     on_exit(fn ->
-      Application.put_env(:cadence_control, :contact_reconciler, registered)
-      Application.delete_env(:cadence_control, :reconciler_stub_pid)
+      Application.put_env(:cadence_contacts, :contact_reconciler, registered)
+      Application.delete_env(:cadence_contacts, :reconciler_stub_pid)
     end)
 
-    Application.put_env(:cadence_control, :reconciler_stub_pid, self())
+    Application.put_env(:cadence_contacts, :reconciler_stub_pid, self())
     :ok
   end
 
   test "execution is the registered reconciler" do
     assert Cadence.Contacts.Execution ==
-             Application.fetch_env!(:cadence_control, :contact_reconciler)
+             Application.fetch_env!(:cadence_contacts, :contact_reconciler)
   end
 
   test "the scheduler calls the registered module for its mission" do
-    Application.put_env(:cadence_control, :contact_reconciler, Stub)
+    Application.put_env(:cadence_contacts, :contact_reconciler, Stub)
     name = :"reconciler-port-#{System.unique_integer([:positive])}"
     mission_id = "mission-reconciler-port-#{System.unique_integer([:positive])}"
 
@@ -77,10 +77,10 @@ defmodule Cadence.Contacts.Schedule.ReconcilerPortTest do
   end
 
   test "without a registered reconciler the call raises" do
-    Application.delete_env(:cadence_control, :contact_reconciler)
+    Application.delete_env(:cadence_contacts, :contact_reconciler)
 
     assert_raise ArgumentError, ~r/contact_reconciler/, fn ->
-      Application.fetch_env!(:cadence_control, :contact_reconciler)
+      Application.fetch_env!(:cadence_contacts, :contact_reconciler)
     end
   end
 end

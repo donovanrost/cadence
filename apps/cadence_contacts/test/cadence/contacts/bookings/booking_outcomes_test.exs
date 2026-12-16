@@ -20,7 +20,7 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomesTest do
 
     def booking_settled(_reservation) do
       send(self(), {:settled, self(), Repo.in_transaction?()})
-      Application.get_env(:cadence_control, :booking_outcome_probe_result, :ok)
+      Application.get_env(:cadence_contacts, :booking_outcome_probe_result, :ok)
     end
 
     def booking_lost(_reservation), do: :ok
@@ -41,12 +41,12 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomesTest do
 
     assert first.lifecycle_state == :uncertain
 
-    registered = Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
-    Application.put_env(:cadence_control, :booking_outcome_listeners, [Probe | registered])
+    registered = Application.fetch_env!(:cadence_contacts, :booking_outcome_listeners)
+    Application.put_env(:cadence_contacts, :booking_outcome_listeners, [Probe | registered])
 
     on_exit(fn ->
-      Application.put_env(:cadence_control, :booking_outcome_listeners, registered)
-      Application.delete_env(:cadence_control, :booking_outcome_probe_result)
+      Application.put_env(:cadence_contacts, :booking_outcome_listeners, registered)
+      Application.delete_env(:cadence_contacts, :booking_outcome_probe_result)
     end)
 
     Map.put(c, :first, first)
@@ -85,7 +85,7 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomesTest do
 
   test "the planning listener is the one the composition registers" do
     assert BookingOutcomeListener in Application.fetch_env!(
-             :cadence_control,
+             :cadence_contacts,
              :booking_outcome_listeners
            )
   end
@@ -112,7 +112,7 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomesTest do
   end
 
   test "a listener's error is the answer's error, and later listeners do not run", c do
-    Application.put_env(:cadence_control, :booking_outcome_probe_result, {:error, :boom})
+    Application.put_env(:cadence_contacts, :booking_outcome_probe_result, {:error, :boom})
 
     assert {:error, :boom} = confirm(c, c.first)
     assert state(c, c.first) == :uncertain
@@ -124,7 +124,7 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomesTest do
              BookingOutcomeListener
            ] ==
              Enum.filter(
-               Application.fetch_env!(:cadence_control, :booking_outcome_listeners),
+               Application.fetch_env!(:cadence_contacts, :booking_outcome_listeners),
                &(&1 != Probe)
              )
   end
@@ -137,7 +137,7 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomesTest do
 
     def booking_lost(_reservation) do
       send(self(), {:lost, :recorder})
-      Application.get_env(:cadence_control, :recorder_lost_result, :ok)
+      Application.get_env(:cadence_contacts, :recorder_lost_result, :ok)
     end
   end
 
@@ -157,19 +157,19 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomesTest do
     {:ok, reservation} =
       ProviderReservations.fetch(c.organization_id, c.mission_id, c.first.provider_reservation_id)
 
-    registered = Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
-    Application.put_env(:cadence_control, :booking_outcome_listeners, [Recorder, Second])
-    on_exit(fn -> Application.delete_env(:cadence_control, :recorder_lost_result) end)
+    registered = Application.fetch_env!(:cadence_contacts, :booking_outcome_listeners)
+    Application.put_env(:cadence_contacts, :booking_outcome_listeners, [Recorder, Second])
+    on_exit(fn -> Application.delete_env(:cadence_contacts, :recorder_lost_result) end)
 
     assert :ok = BookingOutcomes.lost(reservation)
     assert_received {:lost, :recorder}
     assert_received {:lost, :second}
 
-    Application.put_env(:cadence_control, :recorder_lost_result, {:error, :cancel_failed})
+    Application.put_env(:cadence_contacts, :recorder_lost_result, {:error, :cancel_failed})
     assert {:error, :cancel_failed} = BookingOutcomes.lost(reservation)
     assert_received {:lost, :recorder}
     refute_received {:lost, :second}
 
-    Application.put_env(:cadence_control, :booking_outcome_listeners, registered)
+    Application.put_env(:cadence_contacts, :booking_outcome_listeners, registered)
   end
 end

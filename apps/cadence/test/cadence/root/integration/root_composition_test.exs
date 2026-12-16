@@ -23,17 +23,17 @@ defmodule Cadence.Integration.RootCompositionTest do
              Cadence.Contacts.Execution.LostBookingContacts,
              Cadence.Control.ContactPlanning.BookingOutcomeListener
            ] ==
-             Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
+             Application.fetch_env!(:cadence_contacts, :booking_outcome_listeners)
   end
 
   test "the composition registers Commanding's then Contact planning's pass contributions" do
     assert [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking] ==
-             Application.fetch_env!(:cadence_reads, :pass_contributions)
+             Application.fetch_env!(:cadence_contacts, :pass_contributions)
   end
 
   test "the composition registers Execution as the contact scheduler's reconciler" do
     assert Cadence.Contacts.Execution ==
-             Application.fetch_env!(:cadence_control, :contact_reconciler)
+             Application.fetch_env!(:cadence_contacts, :contact_reconciler)
   end
 
   test "the composition registers Contacts for Ground network's three ports" do
@@ -55,7 +55,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert %Cadence.Fleet.Composition{} = composition.fleet
     assert %Cadence.DataConnections.Composition{} = composition.data_connections
     assert %Cadence.GroundNetwork.Composition{} = composition.ground_network
-    assert %Cadence.Contacts.Supervisor.Composition{} = composition.contacts
+    assert %Cadence.Contacts.Composition{} = composition.contacts
     assert %Cadence.Control.CommandingSupervisor.Composition{} = composition.commanding
     assert %Cadence.Reads.Composition{} = composition.workspace
 

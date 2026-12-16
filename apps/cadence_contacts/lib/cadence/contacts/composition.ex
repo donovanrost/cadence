@@ -1,4 +1,4 @@
-defmodule Cadence.Contacts.Supervisor.Composition do
+defmodule Cadence.Contacts.Composition do
   @moduledoc """
   What `Cadence.Contacts.Supervisor` needs to start: Contacts' process namespace, the
   settings of the contact scheduler (per mission and global safety) and of the provider
@@ -11,7 +11,7 @@ defmodule Cadence.Contacts.Supervisor.Composition do
   captures the production values from it, explicit options replacing captured ones.
   """
 
-  alias Cadence.Contacts.Supervisor.ProcessNamespace
+  alias Cadence.Contacts.ProcessNamespace
   alias Cadence.Fleet.ProcessNamespace, as: FleetProcessNamespace
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
 
@@ -65,11 +65,11 @@ defmodule Cadence.Contacts.Supervisor.Composition do
           :uplink_session_policy,
           Cadence.MissionRuntime.Engine.Contracts.SessionQualification
         ),
-      contact_scheduler_config: Application.get_env(:cadence_control, :contact_scheduler, []),
+      contact_scheduler_config: Application.get_env(:cadence_contacts, :contact_scheduler, []),
       contact_scheduler_global_safety_config:
-        Application.get_env(:cadence_control, :contact_scheduler_global_safety, []),
+        Application.get_env(:cadence_contacts, :contact_scheduler_global_safety, []),
       provider_reservation_reconciler_config:
-        Application.get_env(:cadence_control, :provider_reservation_reconciler, [])
+        Application.get_env(:cadence_contacts, :provider_reservation_reconciler, [])
     ]
     |> Keyword.merge(opts)
     |> new!()

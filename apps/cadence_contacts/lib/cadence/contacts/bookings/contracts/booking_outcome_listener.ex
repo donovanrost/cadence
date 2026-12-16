@@ -10,7 +10,7 @@ defmodule Cadence.Contacts.Bookings.Contracts.BookingOutcomeListener do
   plan-side writes did when Contacts called them directly. The first `{:error, reason}` stops the
   listeners and is returned to the caller.
 
-  Inversion (DEC-SP-4): config :cadence_control, :booking_outcome_listeners
+  Inversion (DEC-SP-4): config :cadence_contacts, :booking_outcome_listeners
   """
 
   alias Cadence.Contacts.Bookings.Contracts.ProviderReservation

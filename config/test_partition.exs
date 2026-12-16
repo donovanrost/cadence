@@ -30,7 +30,8 @@ if app not in [
      :cadence_models,
      :cadence_fleet,
      :cadence_data_connections,
-     :cadence_ground_network
+     :cadence_ground_network,
+     :cadence_contacts
    ] do
   config :cadence_mission_runtime, :ingress_journal,
     base_path:

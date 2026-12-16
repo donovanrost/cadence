@@ -32,8 +32,8 @@ defmodule Cadence.Contacts.Execution.ContactStartTest do
   @apid 42
 
   setup do
-    settlement = Application.get_env(:cadence_control, :contact_settlement)
-    Application.put_env(:cadence_control, :contact_settlement, deadline_ms: 2_000)
+    settlement = Application.get_env(:cadence_contacts, :contact_settlement)
+    Application.put_env(:cadence_contacts, :contact_settlement, deadline_ms: 2_000)
     on_exit(fn -> restore(:contact_settlement, settlement) end)
 
     fixture!()
@@ -408,8 +408,8 @@ defmodule Cadence.Contacts.Execution.ContactStartTest do
     end
   end
 
-  defp restore(key, nil), do: Application.delete_env(:cadence_control, key)
-  defp restore(key, value), do: Application.put_env(:cadence_control, key, value)
+  defp restore(key, nil), do: Application.delete_env(:cadence_contacts, key)
+  defp restore(key, value), do: Application.put_env(:cadence_contacts, key, value)
 
   # The operator's "mark as seen": control writes it, the Reads source builds the item.
   defp acknowledge_start(scope, mission, id) do

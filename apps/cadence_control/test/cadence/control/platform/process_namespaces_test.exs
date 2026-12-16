@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.ProcessNamespacesTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Contacts.Supervisor.ProcessNamespace, as: ContactsNamespace
+  alias Cadence.Contacts.ProcessNamespace, as: ContactsNamespace
   alias Cadence.Control.Commanding.ProcessNamespace, as: Commanding
   alias Cadence.Fleet.ProcessNamespace, as: Control
   alias Cadence.MissionRuntime.ProcessNamespace, as: Runtime

@@ -412,7 +412,7 @@ defmodule Cadence.Contacts.Schedule.Scheduler do
   end
 
   defp scheduler_enabled? do
-    :cadence_control
+    :cadence_contacts
     |> Application.get_env(:contact_scheduler, [])
     |> Keyword.get(:enabled, true)
   end
@@ -618,5 +618,5 @@ defmodule Cadence.Contacts.Schedule.Scheduler do
   defp scheduler_mode(%{mission_id: mission_id}) when is_binary(mission_id), do: :mission
 
   # The engine above Schedule, registered (Contracts.Reconciler); an unregistered port fails loudly.
-  defp reconciler, do: Application.fetch_env!(:cadence_control, :contact_reconciler)
+  defp reconciler, do: Application.fetch_env!(:cadence_contacts, :contact_reconciler)
 end

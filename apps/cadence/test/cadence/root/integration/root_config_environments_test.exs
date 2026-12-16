@@ -13,12 +13,12 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
 
   # {app, key} => the value a dev or prod node must have.
   @registrations [
-    {{:cadence_control, :booking_outcome_listeners},
+    {{:cadence_contacts, :booking_outcome_listeners},
      [
        Cadence.Contacts.Execution.LostBookingContacts,
        Cadence.Control.ContactPlanning.BookingOutcomeListener
      ]},
-    {{:cadence_control, :contact_reconciler}, Cadence.Contacts.Execution},
+    {{:cadence_contacts, :contact_reconciler}, Cadence.Contacts.Execution},
     {{:cadence_ground_network, :grant_revocation_listener},
      Cadence.Contacts.Bookings.ProviderGrants},
     {{:cadence_ground_network, :reservation_listener}, Cadence.Contacts.Bookings.ProviderEvents},
@@ -62,7 +62,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      [Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener]},
     {{:cadence_fleet, :application_definitions}, [Cadence.Management.TelemetryDecom]},
     {{:cadence_fleet, :application_input_sources}, [Cadence.Management.PacketBindingInputs]},
-    {{:cadence_reads, :pass_contributions},
+    {{:cadence_contacts, :pass_contributions},
      [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]},
     {{:cadence_fleet, :application_status_providers},
      %{"cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status}}

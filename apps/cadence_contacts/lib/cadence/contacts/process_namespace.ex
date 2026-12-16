@@ -1,4 +1,4 @@
-defmodule Cadence.Contacts.Supervisor.ProcessNamespace do
+defmodule Cadence.Contacts.ProcessNamespace do
   @moduledoc """
   Explicit process addresses owned by Contacts: the pass-results close-out.
 

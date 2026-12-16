@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.OrganizationAudit.ContactEvents do
+defmodule Cadence.Contacts.AuditSources.ContactEvents do
   @moduledoc """
   A mission's contact cancels and early ends for the organization audit (`kind: "contacts"`,
   U55): "Canceled the 13:04Z contact" / "Ended the 13:04Z contact early", the operator's reason

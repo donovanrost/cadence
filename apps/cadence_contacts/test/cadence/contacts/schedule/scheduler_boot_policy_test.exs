@@ -3,10 +3,10 @@ defmodule Cadence.Contacts.Schedule.SchedulerBootPolicyTest do
 
   @moduletag :runtime
 
+  alias Cadence.Contacts.Composition, as: ContactsComposition
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Contacts.Schedule.Scheduler
-  alias Cadence.Contacts.Supervisor.Composition, as: ContactsComposition
   alias Cadence.Control.Supervisor, as: ControlSupervisor
   alias Cadence.Fleet.Composition, as: FleetComposition
   alias Cadence.Fleet.MissionControl, as: ControlMissions
@@ -26,11 +26,11 @@ defmodule Cadence.Contacts.Schedule.SchedulerBootPolicyTest do
     mission_id: mission_id
   } do
     previous_contact_scheduler_config =
-      Application.fetch_env(:cadence_control, :contact_scheduler)
+      Application.fetch_env(:cadence_contacts, :contact_scheduler)
 
     reference_time = DateTime.utc_now()
 
-    Application.put_env(:cadence_control, :contact_scheduler,
+    Application.put_env(:cadence_contacts, :contact_scheduler,
       enabled: true,
       auto_schedule?: false,
       run_on_boot?: false,
@@ -66,7 +66,7 @@ defmodule Cadence.Contacts.Schedule.SchedulerBootPolicyTest do
        start_shared_resources?: false}
     )
 
-    Application.put_env(:cadence_control, :contact_scheduler, enabled: false)
+    Application.put_env(:cadence_contacts, :contact_scheduler, enabled: false)
 
     assert {:ok, _mission_control} = ControlMissions.ensure_started(process_namespace, mission_id)
 
@@ -119,9 +119,9 @@ defmodule Cadence.Contacts.Schedule.SchedulerBootPolicyTest do
   end
 
   defp restore_application_env(key, {:ok, value}),
-    do: Application.put_env(:cadence_control, key, value)
+    do: Application.put_env(:cadence_contacts, key, value)
 
-  defp restore_application_env(key, :error), do: Application.delete_env(:cadence_control, key)
+  defp restore_application_env(key, :error), do: Application.delete_env(:cadence_contacts, key)
 
   defp contact_paths do
     [

@@ -33,7 +33,7 @@ config :cadence_mission_runtime,
        Cadence.Reads.CommandObservables.RuntimeActivityOutcomes
 
 # What other areas add to a pass, as the root composes it (apps/cadence/config/config.exs).
-config :cadence_reads,
+config :cadence_contacts,
   pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
 
 # The attention sources, their actors and the directory, as the root composes them

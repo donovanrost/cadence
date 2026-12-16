@@ -11,8 +11,8 @@ defmodule Cadence.Contacts.Supervisor do
 
   use Supervisor
 
+  alias Cadence.Contacts.Composition
   alias Cadence.Contacts.Settlement.ContactSettler
-  alias Cadence.Contacts.Supervisor.Composition
 
   @spec start_link(keyword()) :: Supervisor.on_start()
   def start_link(opts), do: Supervisor.start_link(__MODULE__, opts)

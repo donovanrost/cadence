@@ -41,7 +41,7 @@ defmodule Cadence.Contacts.Settlement.ContactSettlementTest do
     # The test env's telemetry writer is OutageTelemetryWriter (config/test.exs): the runtime
     # takes its storage policy at boot.
     projector = Application.get_env(:cadence_mission_runtime, :ingress_persistence_projector)
-    settlement = Application.get_env(:cadence_control, :contact_settlement)
+    settlement = Application.get_env(:cadence_contacts, :contact_settlement)
 
     Application.put_env(:cadence_mission_runtime, :ingress_persistence_projector,
       retry_max_ms: 200
@@ -52,7 +52,7 @@ defmodule Cadence.Contacts.Settlement.ContactSettlementTest do
     on_exit(fn ->
       OutageTelemetryWriter.outage(false)
       restore(:cadence_mission_runtime, :ingress_persistence_projector, projector)
-      restore(:cadence_control, :contact_settlement, settlement)
+      restore(:cadence_contacts, :contact_settlement, settlement)
     end)
 
     fixture!()
@@ -103,7 +103,7 @@ defmodule Cadence.Contacts.Settlement.ContactSettlementTest do
   requires_ingress_journal()
 
   test "past the settling deadline the contact is unsettled, its backlog kept and named", ctx do
-    Application.put_env(:cadence_control, :contact_settlement, deadline_ms: 300)
+    Application.put_env(:cadence_contacts, :contact_settlement, deadline_ms: 300)
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     a = schedule!(ctx, "a", DateTime.add(now, -60), DateTime.add(now, 60), downlink: true)
 
@@ -286,7 +286,7 @@ defmodule Cadence.Contacts.Settlement.ContactSettlementTest do
     requires_ingress_journal()
 
     test "a failing replay backs off, stops after 6 for an operator, who can retry", ctx do
-      Application.put_env(:cadence_control, :contact_settlement,
+      Application.put_env(:cadence_contacts, :contact_settlement,
         deadline_ms: 300,
         replay_deadline_ms: 300
       )
@@ -377,7 +377,7 @@ defmodule Cadence.Contacts.Settlement.ContactSettlementTest do
     requires_ingress_journal()
 
     test "a never-inspected contact whose first replay failed is inspected once it drains", ctx do
-      Application.put_env(:cadence_control, :contact_settlement,
+      Application.put_env(:cadence_contacts, :contact_settlement,
         deadline_ms: 300,
         replay_deadline_ms: 300
       )
@@ -436,15 +436,15 @@ defmodule Cadence.Contacts.Settlement.ContactSettlementTest do
   # The 300 ms replay deadline makes the failing replays fail fast; the replay that must drain
   # needs room: under load a 300 ms drain runs out and settles "unsettled" (BUG-ORCH-1).
   defp allow_replay_to_drain! do
-    Application.put_env(:cadence_control, :contact_settlement,
+    Application.put_env(:cadence_contacts, :contact_settlement,
       deadline_ms: 300,
       replay_deadline_ms: 30_000
     )
   end
 
   defp unsettled_contact!(ctx) do
-    if Application.get_env(:cadence_control, :contact_settlement) == nil,
-      do: Application.put_env(:cadence_control, :contact_settlement, deadline_ms: 300)
+    if Application.get_env(:cadence_contacts, :contact_settlement) == nil,
+      do: Application.put_env(:cadence_contacts, :contact_settlement, deadline_ms: 300)
 
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     a = schedule!(ctx, "a", DateTime.add(now, -60), DateTime.add(now, 60), downlink: true)

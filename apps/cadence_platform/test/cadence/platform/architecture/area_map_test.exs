@@ -96,7 +96,8 @@ defmodule Cadence.Platform.Architecture.AreaMapTest do
              :models,
              :fleet,
              :data_connections,
-             :ground_network
+             :ground_network,
+             :contacts
            ]
 
     assert AreaMap.strict_areas("/nonexistent") == []

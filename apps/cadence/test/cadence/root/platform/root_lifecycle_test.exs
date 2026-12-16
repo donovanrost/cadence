@@ -3,9 +3,9 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   @moduletag :ingest_journal_matrix
 
+  alias Cadence.Contacts.Composition, as: ContactsComposition
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
-  alias Cadence.Contacts.Supervisor.Composition, as: ContactsComposition
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.{CommandRequestRow, Dispatcher, DispatchSupervisor}
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
@@ -501,7 +501,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         event_bus_child_opts: [delivery: :sync, before_notify: nil],
         runtime_process_namespace: runtime_namespace(owner),
         fleet_process_namespace: control_namespace(owner),
-        contacts_process_namespace: Cadence.Contacts.Supervisor.ProcessNamespace.new!([]),
+        contacts_process_namespace: Cadence.Contacts.ProcessNamespace.new!([]),
         command_process_namespace: command_namespace(owner),
         projections_supervisor_name: addresses.projections_supervisor,
         dashboards_supervisor_name: addresses.dashboards_supervisor,

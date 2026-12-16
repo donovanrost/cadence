@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomes do
   Tells the registered listeners
   (`Cadence.Contacts.Bookings.Contracts.BookingOutcomeListener`) that a booking was settled or lost,
   in registration order, synchronously in the caller's process. The first error stops the rest and
-  is returned. Listeners come from `config :cadence_control, :booking_outcome_listeners`.
+  is returned. Listeners come from `config :cadence_contacts, :booking_outcome_listeners`.
   """
 
   alias Cadence.Contacts.Bookings.Contracts.ProviderReservation
@@ -25,5 +25,5 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomes do
     end)
   end
 
-  defp listeners, do: Application.get_env(:cadence_control, :booking_outcome_listeners, [])
+  defp listeners, do: Application.get_env(:cadence_contacts, :booking_outcome_listeners, [])
 end

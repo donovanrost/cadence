@@ -13,10 +13,13 @@
 # commit.
 %{
   "Attention.Issues" => {:attention, :platform},
+  "Contacts.Application" => {:contacts, :orchestration},
   "Contacts.ArchiveQuarantineAttention" => {:contacts, :read},
   "Contacts.AttentionIssue" => {:contacts, :read},
   "Contacts.AttentionObject" => {:contacts, :read},
+  "Contacts.AuditSources" => {:contacts, :read},
   "Contacts.Bookings" => {:contacts, :orchestration},
+  "Contacts.Composition" => {:contacts, :orchestration},
   "Contacts.ContactEndingEvents" => {:contacts, :read},
   "Contacts.ContactFindings" => {:contacts, :read},
   "Contacts.ContactObservables" => {:contacts, :read},
@@ -50,6 +53,7 @@
   "Contacts.PassScidMismatch" => {:contacts, :read},
   "Contacts.PassTelemetryStored" => {:contacts, :read},
   "Contacts.Passes" => {:contacts, :read},
+  "Contacts.ProcessNamespace" => {:contacts, :orchestration},
   "Contacts.ProviderArchiveAttention" => {:contacts, :read},
   "Contacts.ProviderChangeAttention" => {:contacts, :read},
   "Contacts.Schedule" => {:contacts, :orchestration},

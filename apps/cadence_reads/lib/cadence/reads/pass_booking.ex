@@ -9,10 +9,10 @@ defmodule Cadence.Reads.PassBooking do
       the rule in words), `nil` when the requirement can't be read.
 
   Both stay `nil` for a pass booked outside a plan. This is Contact planning's
-  `Cadence.Contribution.PassContribution`: `names/3` for each pass at `:detail`.
+  `Cadence.Contacts.PassContributions.Contracts.PassContribution`: `names/3` for each pass at `:detail`.
   """
 
-  @behaviour Cadence.Contribution.PassContribution
+  @behaviour Cadence.Contacts.PassContributions.Contracts.PassContribution
 
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Reads.RequirementLabels

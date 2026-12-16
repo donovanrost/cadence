@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.PassUplink.Contribution do
   @moduledoc """
-  What Commanding adds to a pass (`Cadence.Contribution.PassContribution`):
+  What Commanding adds to a pass (`Cadence.Contacts.PassContributions.Contracts.PassContribution`):
 
     * `:list`: `uplink_readiness` on every pass, with the group counts of the blocked passes taken
       from the request's `uplink_blocked` attention items;
@@ -9,7 +9,7 @@ defmodule Cadence.Reads.PassUplink.Contribution do
     * on an attention item: `uplink`, the blocked-uplink block of an `uplink_blocked` item, else nil.
   """
 
-  @behaviour Cadence.Contribution.PassContribution
+  @behaviour Cadence.Contacts.PassContributions.Contracts.PassContribution
 
   alias Cadence.Reads.PassUplink
   alias Cadence.Reads.PassUplink.QueuedCommands

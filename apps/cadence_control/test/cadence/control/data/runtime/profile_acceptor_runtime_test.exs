@@ -15,8 +15,8 @@ defmodule Cadence.MissionRuntime.Engine.ProfileAcceptorRuntimeTest do
   alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
 
   setup do
-    settlement = Application.get_env(:cadence_control, :contact_settlement)
-    Application.put_env(:cadence_control, :contact_settlement, deadline_ms: 2_000)
+    settlement = Application.get_env(:cadence_contacts, :contact_settlement)
+    Application.put_env(:cadence_contacts, :contact_settlement, deadline_ms: 2_000)
     on_exit(fn -> restore(:contact_settlement, settlement) end)
 
     ctx = fixture!()

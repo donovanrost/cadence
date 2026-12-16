@@ -12,6 +12,7 @@ import_config "../../cadence_models/config/layer.exs"
 import_config "../../cadence_fleet/config/layer.exs"
 import_config "../../cadence_data_connections/config/layer.exs"
 import_config "../../cadence_ground_network/config/layer.exs"
+import_config "../../cadence_contacts/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -142,7 +143,7 @@ config :cadence_attention,
 # item an uncertain or lost booking belongs to. Bookings names no listener; without this line a lost
 # booking leaves its contact open and never reaches its plan. The contact scheduler's reconciler
 # (Cadence.Contacts.Schedule.Contracts.Reconciler) is Execution; the scheduler fails loudly without it.
-config :cadence_control,
+config :cadence_contacts,
   booking_outcome_listeners: [
     Cadence.Contacts.Execution.LostBookingContacts,
     Cadence.Control.ContactPlanning.BookingOutcomeListener
@@ -157,10 +158,10 @@ config :cadence_ground_network,
   reservation_listener: Cadence.Contacts.Bookings.ProviderEvents,
   archive_listener: Cadence.Contacts.Execution.ProviderArchiveReservations
 
-# What other areas add to a pass (Cadence.Contribution.PassContribution), in order: Commanding's uplink
+# What other areas add to a pass (Cadence.Contacts.PassContributions.Contracts.PassContribution), in order: Commanding's uplink
 # readiness and queued commands, then Contact planning's plan and requirement names. Contacts' pass
 # read names neither; a deployment without one leaves it out and the fields are absent.
-config :cadence_reads,
+config :cadence_contacts,
   pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
 
 # The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant),

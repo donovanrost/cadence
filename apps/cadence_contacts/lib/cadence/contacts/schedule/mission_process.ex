@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.Schedule.MissionProcess do
   The contact scheduler as a mission process: one scheduler per mission, unless the mission
   supervisor was started without it (`:start_contact_scheduler?`). Registered in
   `config :cadence_fleet, :mission_processes`; its options come from `:contact_scheduler_opts`,
-  over `config :cadence_control, :contact_scheduler`.
+  over `config :cadence_contacts, :contact_scheduler`.
   """
 
   @behaviour Cadence.Fleet.MissionControl.Contracts.MissionProcess
@@ -46,7 +46,7 @@ defmodule Cadence.Contacts.Schedule.MissionProcess do
         runtime_opts
 
       _incomplete ->
-        config = Application.get_env(:cadence_control, :contact_scheduler, [])
+        config = Application.get_env(:cadence_contacts, :contact_scheduler, [])
 
         runtime_opts
         |> Keyword.put_new(:start_contact_scheduler?, Keyword.get(config, :enabled, true))

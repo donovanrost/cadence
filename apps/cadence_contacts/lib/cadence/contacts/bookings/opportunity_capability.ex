@@ -1,7 +1,7 @@
 defmodule Cadence.Contacts.Bookings.OpportunityCapability do
   @moduledoc """
   Core-owned, expiring capability for a provider opportunity reservation: a payload signed with
-  the secret configured as `config :cadence_control, :opportunity_capability_secret` (at least 32
+  the secret configured as `config :cadence_contacts, :opportunity_capability_secret` (at least 32
   bytes; production sets it from `CADENCE_OPPORTUNITY_CAPABILITY_SECRET`). A booking search signs
   the opportunity it offers and the reservation verifies it, so only an offered opportunity can be
   booked. It belongs to the booking side (`Cadence.Contacts.Bookings`).
@@ -47,7 +47,7 @@ defmodule Cadence.Contacts.Bookings.OpportunityCapability do
   def verify(_token, _opts), do: {:error, :invalid_opportunity_capability}
 
   defp secret! do
-    case Application.get_env(:cadence_control, :opportunity_capability_secret) do
+    case Application.get_env(:cadence_contacts, :opportunity_capability_secret) do
       secret when is_binary(secret) and byte_size(secret) >= @minimum_secret_bytes -> secret
       _missing_or_short -> raise "Cadence opportunity capability secret is not configured"
     end

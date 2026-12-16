@@ -1,14 +1,14 @@
 defmodule Cadence.Contacts.PassContributions do
   @moduledoc """
-  The registered `Cadence.Contribution.PassContribution` modules
-  (`config :cadence_reads, :pass_contributions`, in the root's composition), asked in list order.
+  The registered `Cadence.Contacts.PassContributions.Contracts.PassContribution` modules
+  (`config :cadence_contacts, :pass_contributions`, in the root's composition), asked in list order.
 
   `decorate/3` merges every module's fields into the pass rows; `attention_fields/1` merges the
   fields they add to an attention item's wire object. A deployment that registers none gets the
   rows and the object as they are.
   """
 
-  alias Cadence.Contribution.PassContribution
+  alias Cadence.Contacts.PassContributions.Contracts.PassContribution
 
   @doc "The passes with each registered contribution's fields merged in, in the order given."
   @spec decorate(PassContribution.request(), [map()], PassContribution.level()) :: [map()]
@@ -30,5 +30,5 @@ defmodule Cadence.Contacts.PassContributions do
     end
   end
 
-  defp modules, do: Application.get_env(:cadence_reads, :pass_contributions, [])
+  defp modules, do: Application.get_env(:cadence_contacts, :pass_contributions, [])
 end

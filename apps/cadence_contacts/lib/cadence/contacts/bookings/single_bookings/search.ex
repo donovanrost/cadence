@@ -28,7 +28,7 @@ defmodule Cadence.Contacts.Bookings.SingleBookings.Search do
         }
   def limits(now \\ DateTime.utc_now()) do
     reach_s =
-      Application.get_env(:cadence_control, :single_booking_max_reach_days, @default_reach_days) *
+      Application.get_env(:cadence_contacts, :single_booking_max_reach_days, @default_reach_days) *
         86_400
 
     %{max_window_s: @max_window_s, max_reach_s: reach_s, reach_until: DateTime.add(now, reach_s)}

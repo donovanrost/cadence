@@ -1,12 +1,5 @@
 import Config
 
-config :cadence_control,
-       :opportunity_capability_secret,
-       "cadence-test-opportunity-capability-secret-2026"
-
-config :cadence_control, contact_scheduler: [enabled: false]
-config :cadence_control, contact_scheduler_global_safety: [enabled: false]
-config :cadence_control, provider_reservation_reconciler: [enabled: false]
 config :cadence_control, command_dispatcher: [enabled: false]
 config :cadence_control, command_verifier_scheduler: [enabled: false]
 
@@ -52,7 +45,7 @@ config :cadence_mission_runtime,
 config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
 
 # Contacts announces a settled or lost booking to the listeners registered here.
-config :cadence_control,
+config :cadence_contacts,
   booking_outcome_listeners: [
     Cadence.Contacts.Execution.LostBookingContacts,
     Cadence.Control.ContactPlanning.BookingOutcomeListener
