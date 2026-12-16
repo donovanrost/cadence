@@ -9,19 +9,19 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.RequestBasis
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions

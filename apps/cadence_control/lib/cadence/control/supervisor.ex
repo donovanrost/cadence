@@ -5,7 +5,7 @@ defmodule Cadence.Control.Supervisor do
 
   Start order: `FleetSupervisor` (the registry and mission supervisor), `DataConnectionsSupervisor`,
   `GroundNetworkSupervisor`, `ContactsSupervisor`, `CommandingSupervisor`, then
-  `Cadence.Control.Missions.Recovery`. The drain stops them in the reverse order
+  `Cadence.Fleet.MissionControl.Recovery`. The drain stops them in the reverse order
   (`Cadence.RootComposition.drain_order/1`).
 
   Each area takes its own composition (`:fleet`, `:data_connections`, `:ground_network`,
@@ -25,10 +25,10 @@ defmodule Cadence.Control.Supervisor do
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Control.DataConnectionsSupervisor
   alias Cadence.Control.DataConnectionsSupervisor.Composition, as: DataConnectionsComposition
-  alias Cadence.Control.FleetSupervisor
-  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
   alias Cadence.Control.GroundNetworkSupervisor
   alias Cadence.Control.GroundNetworkSupervisor.Composition, as: GroundNetworkComposition
+  alias Cadence.Fleet.Supervisor
+  alias Cadence.Fleet.Supervisor.Composition, as: FleetComposition
 
   def child_spec(opts) do
     %{
@@ -46,7 +46,7 @@ defmodule Cadence.Control.Supervisor do
   @spec area_supervisors() :: [module()]
   def area_supervisors do
     [
-      FleetSupervisor,
+      Supervisor,
       DataConnectionsSupervisor,
       GroundNetworkSupervisor,
       ContactsSupervisor,
@@ -67,7 +67,7 @@ defmodule Cadence.Control.Supervisor do
 
     children =
       [
-        {FleetSupervisor, composition: fleet, mission_runtime_opts: mission_runtime_opts},
+        {Supervisor, composition: fleet, mission_runtime_opts: mission_runtime_opts},
         {DataConnectionsSupervisor,
          [composition: composition(opts, :data_connections, DataConnectionsComposition)] ++
            shared},
@@ -77,7 +77,7 @@ defmodule Cadence.Control.Supervisor do
         {CommandingSupervisor,
          [composition: composition(opts, :commanding, CommandingComposition)] ++
            Keyword.take(opts, [:start_fact_consumers?]) ++ shared}
-      ] ++ FleetSupervisor.recovery_children(fleet, opts)
+      ] ++ Supervisor.recovery_children(fleet, opts)
 
     Supervisor.init(children, strategy: :one_for_one)
   end

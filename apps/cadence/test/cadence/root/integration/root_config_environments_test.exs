@@ -29,7 +29,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.Control.Schedule.MissionProcess
      ]},
     {{:cadence_control, :questdb_schema}, Cadence.Control.TelemetryProbes.QuestDBSchema},
-    {{:cadence_models, :withdrawn_decisions}, Cadence.Control.ModelPromotion.WithdrawnPins},
+    {{:cadence_models, :withdrawn_decisions}, Cadence.Fleet.ModelPromotion.WithdrawnPins},
     {{:cadence_attention, :attention_directory}, Cadence.Reads.FleetStatus.Members},
     {{:cadence_control, :switch_guard}, Cadence.Control.PlatformBindings},
     {{:cadence_mission_runtime, :uplink_session_policy},
@@ -48,7 +48,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_control, :ephemeris_pairs}, Cadence.Reads.Ephemeris.Pairs},
     {{:cadence_management, :provider_delivery_generations},
      Cadence.Reads.ProviderDeliveryGenerations},
-    {{:cadence_fleet, :configuration_generation}, Cadence.Control.Configuration.Generation},
+    {{:cadence_fleet, :configuration_generation}, Cadence.Fleet.Configuration.Generation},
     {{:cadence_fleet, :activation_participants},
      [
        Cadence.Management.Comms.ActivationParticipant,

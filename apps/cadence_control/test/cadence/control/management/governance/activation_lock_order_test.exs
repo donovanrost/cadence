@@ -9,14 +9,14 @@ defmodule Cadence.Fleet.Governance.ActivationLockOrderTest do
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.{ActivationLocks, ActivationPolicy}
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.ConfigurationLock
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedSettings

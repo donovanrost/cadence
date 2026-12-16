@@ -6,7 +6,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.Spacecraft do
   "metadata", "commanding_enabled", "telemetry_enabled"}`. The switches (L22) are what a change
   set set: `true`/`false`, or `nil` while the spacecraft's own configuration still decides (the
   configuration read shows that running value). Setting one is a runtime generation (the
-  configuration follows, `Cadence.Control.Configuration.Switches`), with the HOLDs in
+  configuration follows, `Cadence.Fleet.Configuration.Switches`), with the HOLDs in
   `SwitchCompatibility`. Deleting a spacecraft archives it (#49/#50): it leaves the mission's lists, fleet
   and planning but keeps its id, SCID and history. Archiving raises the HOLDs in `ArchiveHolds`
   (waiting command requests block; booked passes and past traffic are acknowledged).

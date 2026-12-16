@@ -24,7 +24,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
 
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace
+  alias Cadence.Fleet.Supervisor.ProcessNamespace
 
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint

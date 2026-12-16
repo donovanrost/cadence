@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.ConfigAPITest do
   # Mutates :activation_governance application env.
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations
   alias CadenceWeb.TestFixtures
 
   setup do

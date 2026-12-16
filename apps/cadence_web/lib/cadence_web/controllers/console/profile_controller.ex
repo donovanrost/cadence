@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.ProfileController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.ProfileDirectory
+  alias Cadence.Fleet.ProfileDirectory
 
   def index(conn, _params) do
     profiles =

@@ -1,9 +1,9 @@
 defmodule Cadence.Fleet.SpacecraftDraftsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.SpacecraftViews.Configuration, as: ConfigurationRead
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
   alias Cadence.Reads.TelemetryDecom.Packets
 
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures

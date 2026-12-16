@@ -11,6 +11,7 @@ defmodule Cadence.Models.MissionModels.ServiceImporterSeparationTest do
 
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.MissionModelApprovals
   alias Cadence.Fleet.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Models.MissionModels.{Comparison, RevisionRow}
@@ -19,7 +20,6 @@ defmodule Cadence.Models.MissionModels.ServiceImporterSeparationTest do
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.{ServiceAccountableRow, ServiceIdentity}
-  alias Cadence.Reads.MissionModelApprovals
 
   setup do
     org = "org-model-service-#{System.unique_integer([:positive])}"

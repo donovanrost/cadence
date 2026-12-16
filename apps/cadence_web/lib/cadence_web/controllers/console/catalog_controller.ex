@@ -10,8 +10,8 @@ defmodule CadenceWeb.Console.CatalogController do
   alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.Models.{CatalogReimport, CatalogUpload}
 
+  alias Cadence.Fleet.{CatalogOverview, CatalogRevisionSpacecraft, CatalogRollout}
   alias Cadence.Models.{CatalogApidViews, CatalogSystems}
-  alias Cadence.Reads.{CatalogOverview, CatalogRevisionSpacecraft, CatalogRollout}
 
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

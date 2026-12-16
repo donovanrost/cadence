@@ -8,14 +8,14 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   metadata until they become first-class fields. Callers authorize first.
   """
 
-  alias Cadence.Control.ModelPromotion
   alias Cadence.Fleet.ChangeSets
+  alias Cadence.Fleet.ModelPromotion
   alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftCursor
+  alias Cadence.Fleet.SpacecraftMetadata
   alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.Comms
-  alias Cadence.Reads.SpacecraftCursor
-  alias Cadence.Reads.SpacecraftMetadata
   alias Cadence.Reads.TelemetryReceipts
 
   @default_limit 200

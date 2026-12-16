@@ -5,12 +5,12 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.Missions.Reconciler
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations, as: ManagementActivations
   alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures

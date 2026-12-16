@@ -7,10 +7,10 @@ defmodule Cadence.Models.AuthoredHeadTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.Configuration.AuthoredVersions
-  alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.ChangeSets.{ChangeSetRow, ChangeSetStore, Ledger, ReviewRow}
+  alias Cadence.Fleet.Configuration.AuthoredVersions
+  alias Cadence.Fleet.ModelPromotion.ApprovalGate
   alias Cadence.Models.MissionModels
 
   alias Cadence.Models.AuthoredHead

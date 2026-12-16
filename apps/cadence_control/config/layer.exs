@@ -19,7 +19,7 @@ config :cadence_control, :job_handlers, %{
 }
 
 # The processes other areas run inside each mission's control tree, in start order
-# (Cadence.Control.Missions.Contracts.MissionProcess): the delivery listeners, then the contact
+# (Cadence.Fleet.MissionControl.Contracts.MissionProcess): the delivery listeners, then the contact
 # scheduler. Fleet's mission supervisor names neither.
 config :cadence_control, :mission_processes, [
   Cadence.Control.DeliveryListeners.MissionProcess,

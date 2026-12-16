@@ -16,26 +16,27 @@ defmodule Cadence.Models.MissionModels.WithdrawalTest do
   import Ecto.Query
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
 
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.Selections
-  alias Cadence.Control.ModelPromotion.{ApprovalGate, Withdrawal, WithdrawnPins}
+  alias Cadence.Fleet.Configuration
+  alias Cadence.Fleet.Configuration.Selections
+  alias Cadence.Fleet.ModelPromotion.{ApprovalGate, Withdrawal, WithdrawnPins}
 
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.ModelRevisionDecisions
   alias Cadence.Fleet.ModelRevisionDecisions.DecisionRow
+  alias Cadence.Fleet.WithdrawnApprovalAttention
   alias Cadence.Models.MissionModels
   alias Cadence.Models.MissionModels.{Compositions, RevisionRow, Selection}
-  alias Cadence.Reads.{SpacecraftDirectory, WithdrawnApprovalAttention}
+  alias Cadence.Reads.SpacecraftDirectory
 
   setup do
     org = "org-withdraw-#{System.unique_integer([:positive])}"

@@ -13,15 +13,15 @@ defmodule Cadence.Fleet.Governance.PacketDefinitionPathsTest do
   import Ecto.Query
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.Rollback
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Configuration
+  alias Cadence.Fleet.Configuration.Rollback
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions
 

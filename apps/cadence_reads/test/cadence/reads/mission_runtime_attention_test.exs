@@ -2,7 +2,7 @@ defmodule Cadence.Reads.MissionRuntimeAttentionTest do
   @moduledoc "2026-11-12: an unapplied active generation is a P1 attention item until applied."
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.Missions.RuntimeStatus
+  alias Cadence.Fleet.MissionControl.RuntimeStatus
   alias Cadence.Reads.MissionRuntimeAttention
 
   test "opens once not_applied, then resolves as applied when the runtime recovers" do

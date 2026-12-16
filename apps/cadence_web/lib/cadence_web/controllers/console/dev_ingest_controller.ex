@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.DevIngestController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.Ingress, as: ControlIngress
+  alias Cadence.Fleet.Ingress, as: ControlIngress
   alias CadenceWeb.API.{RuntimeIngressParams, TelemetryJSON}
   alias CadenceWeb.Console.Problem
 

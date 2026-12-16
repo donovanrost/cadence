@@ -16,7 +16,7 @@ defmodule Cadence.Control.Commanding.WithdrawnAtGo do
     its member's row (`Commanding.release_command_queue_entry/6`, `unattended: true`).
   """
 
-  alias Cadence.Control.ModelPromotion.WithdrawnPins
+  alias Cadence.Fleet.ModelPromotion.WithdrawnPins
 
   @key "model_approval_withdrawn"
 

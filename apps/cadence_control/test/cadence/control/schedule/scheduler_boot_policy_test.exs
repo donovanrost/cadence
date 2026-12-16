@@ -3,14 +3,14 @@ defmodule Cadence.Control.Schedule.SchedulerBootPolicyTest do
 
   @moduletag :runtime
 
-  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
-  alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.Missions.MissionRuntime
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.Schedule.Scheduler
   alias Cadence.Control.Supervisor, as: ControlSupervisor
+  alias Cadence.Fleet.MissionControl, as: ControlMissions
+  alias Cadence.Fleet.MissionControl.MissionRuntime
+  alias Cadence.Fleet.Supervisor.Composition, as: FleetComposition
+  alias Cadence.Fleet.Supervisor.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.MissionRuntime.Engine
 

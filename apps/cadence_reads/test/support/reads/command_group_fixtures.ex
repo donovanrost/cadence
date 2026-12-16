@@ -4,14 +4,14 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandAuthoringFixtures
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Control.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.CommandGroups.Validation
-  alias Cadence.Control.Configuration.AuthoredVersions
-  alias Cadence.Control.ModelPromotion.Withdrawal
   alias Cadence.ExactCommandAuthoringFixtures
+  alias Cadence.Fleet.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger}
+  alias Cadence.Fleet.Configuration.AuthoredVersions
+  alias Cadence.Fleet.ModelPromotion.Withdrawal
   alias Cadence.Fleet.Snapshot
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft

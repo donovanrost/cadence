@@ -13,8 +13,8 @@ defmodule Cadence.Fleet.ChangeSets.ActorNamesTest do
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
   import Ecto.Query
 
-  alias Cadence.Control.Configuration
   alias Cadence.Fleet.ChangeSets.{ActorNames, RevisionRow}
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.ConfigurationAccess
   alias Cadence.Platform.Accounts.UserRow
   alias Cadence.Platform.Auth

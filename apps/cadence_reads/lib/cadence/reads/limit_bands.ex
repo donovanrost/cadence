@@ -21,7 +21,7 @@ defmodule Cadence.Reads.LimitBands do
   a generation that isn't a fleet has no per-craft revision, so no band (`reasons`).
   """
 
-  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Snapshot
   alias Cadence.Models.RevisionPlans
   alias Cadence.Reads.LimitBands.Bands

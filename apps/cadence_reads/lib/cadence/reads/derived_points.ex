@@ -23,9 +23,9 @@ defmodule Cadence.Reads.DerivedPoints do
   """
 
   alias Cadence.Catalog.MissionModel.RuntimePlan
+  alias Cadence.Fleet.CatalogDeclarations
   alias Cadence.Models.MissionModels
   alias Cadence.Models.RevisionPlans
-  alias Cadence.Reads.CatalogDeclarations
 
   @data_types %{
     "integer" => :int,

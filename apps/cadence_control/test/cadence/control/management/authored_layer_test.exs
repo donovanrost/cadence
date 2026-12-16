@@ -6,7 +6,7 @@ defmodule Cadence.Models.AuthoredLayerTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.MissionModel.{Canonical, Declaration, Layer}
-  alias Cadence.Control.ActivationGenerations.SpacecraftAdmission
+  alias Cadence.Fleet.ActivationGenerations.SpacecraftAdmission
   alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger}
   alias Cadence.Models.AuthoredHead.VersionRow
   alias Cadence.Models.AuthoredLayer

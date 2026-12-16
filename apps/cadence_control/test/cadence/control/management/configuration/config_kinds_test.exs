@@ -6,7 +6,7 @@ defmodule Cadence.Fleet.ChangeSets.ConfigKindsTest do
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
   import Cadence.ReadyProviderFixtures
 
-  alias Cadence.Control.Configuration
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.ConfigurationSettings
   alias Cadence.Fleet.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
   alias Cadence.Fleet.Spacecraft.SpacecraftStore

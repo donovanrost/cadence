@@ -6,10 +6,10 @@ defmodule Cadence.Control.Schedule.MissionProcess do
   over `config :cadence_control, :contact_scheduler`.
   """
 
-  @behaviour Cadence.Control.Missions.Contracts.MissionProcess
+  @behaviour Cadence.Fleet.MissionControl.Contracts.MissionProcess
 
-  alias Cadence.Control.Missions.MissionRuntime
   alias Cadence.Control.Schedule
+  alias Cadence.Fleet.MissionControl.MissionRuntime
 
   @impl true
   def key, do: :contact_scheduler

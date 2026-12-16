@@ -2,16 +2,16 @@ defmodule Cadence.MissionModelFixtures do
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.Missions.Reconciler
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
   alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.MissionControl, as: ControlMissions
+  alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.MissionModelApproval
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.Models.MissionModels
   alias Cadence.Models.MissionModels.Comparison
-  alias Cadence.Reads.MissionModels.ActiveBasis
 
   @doc """
   The comparison baseline most tests want: the mission's active revision, or nil when none is

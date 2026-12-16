@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.ConfigParams do
   @moduledoc """
-  Translates console JSON bodies into `Cadence.Control.Configuration` inputs.
+  Translates console JSON bodies into `Cadence.Fleet.Configuration` inputs.
   Only known keys become atoms; documents, change values and options stay as
   JSON maps (the facade normalizes them).
   """

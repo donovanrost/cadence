@@ -1,6 +1,6 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
-  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Schedule
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
@@ -20,12 +20,13 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
-  alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Data.SourceHealth
+  alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
+  alias Cadence.Fleet.MissionControl, as: ControlMissions
+  alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
@@ -38,7 +39,6 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Observability
   alias Cadence.Platform.Organizations.Contracts.Organization
-  alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Telemetry.PacketDefinition
 
   @definitions """

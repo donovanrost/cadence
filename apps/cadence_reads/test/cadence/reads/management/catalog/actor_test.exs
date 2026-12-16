@@ -3,12 +3,12 @@ defmodule Cadence.Models.Catalog.ActorTest do
   # whichever path recorded it, and no path can store an empty importer again.
   use Cadence.DataCase, async: false
 
+  alias Cadence.Fleet.CatalogOverview
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Actor
   alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Reads.CatalogOverview
 
   setup do
     id = Integer.to_string(System.unique_integer([:positive]))

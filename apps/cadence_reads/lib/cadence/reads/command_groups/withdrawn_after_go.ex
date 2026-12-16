@@ -13,7 +13,7 @@ defmodule Cadence.Reads.CommandGroups.WithdrawnAfterGo do
   target, not a page: `%{count, latest}` (the newest decision by `at`), or nil.
   """
 
-  alias Cadence.Control.ModelPromotion
+  alias Cadence.Fleet.ModelPromotion
   alias Cadence.Reads.CommandGroups.Rows
 
   @type flag :: %{revision_id: binary(), decision: map()}

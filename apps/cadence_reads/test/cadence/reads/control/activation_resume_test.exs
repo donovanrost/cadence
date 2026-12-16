@@ -6,18 +6,18 @@ defmodule Cadence.Control.ActivationResumeTest do
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationExecution.{ExecutionLock, ExecutionRow}
-  alias Cadence.Control.ActivationGenerations.Receipts
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationApplyAttention, as: ApplyAttention
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationExecution.{ExecutionLock, ExecutionRow}
+  alias Cadence.Fleet.ActivationGenerations.Receipts
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.OperationalEvents.EventRow
-  alias Cadence.Reads.ActivationApplyAttention, as: ApplyAttention
 
   @org "org-activation-resume"
   @mid "mission-activation-resume"

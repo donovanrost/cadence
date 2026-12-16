@@ -4,12 +4,12 @@ defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
   @moduletag :ingest_journal_matrix
 
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
-  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
-  alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
-  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.Supervisor, as: ControlSupervisor
+  alias Cadence.Fleet.MissionControl, as: ControlMissions
+  alias Cadence.Fleet.MissionControl.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Fleet.MissionControl.Reconciler
+  alias Cadence.Fleet.Supervisor.Composition, as: FleetComposition
+  alias Cadence.Fleet.Supervisor.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.CapabilityRegistry
   alias Cadence.MissionRuntime.Engine.Contracts.RealizedContactRuntimeSpec
@@ -34,7 +34,7 @@ defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
                root_supervisor: Cadence.Control.Supervisor,
                registry: Cadence.Control.Registry,
                mission_supervisor: Cadence.Control.MissionSupervisor,
-               mission_recovery: Cadence.Control.Missions.Recovery
+               mission_recovery: Cadence.Fleet.MissionControl.Recovery
              )
 
     assert MissionRuntime.runtime_name(@mission_id) ==

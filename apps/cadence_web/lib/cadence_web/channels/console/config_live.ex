@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ConfigLive do
   mission's configuration changes so it follows the current set).
   """
 
-  alias Cadence.Control.Configuration
+  alias Cadence.Fleet.Configuration
   alias CadenceWeb.Console.ConfigJSON
   alias Phoenix.Socket
 

@@ -1035,7 +1035,7 @@ verification record; they are not a current list of missing workflows.
   admits a versioned, scope-bound inventory snapshot and contains malformed data
   or failed actions. Historical remote entries use the host's public API; legacy
   host component names are retained in the component registry.
-  Reads now use `Cadence.Reads.Applications.Installations` directly rather than
+  Reads now use `Cadence.Fleet.ApplicationViews.Installations` directly rather than
   federated surface registration. Exact pinned-profile eligibility, scoped
   lifecycle authority and retained installations remain intact. Component and
   LiveView tests cover both scopes and lifecycle transitions; read-only browser
@@ -1044,7 +1044,7 @@ verification record; they are not a current list of missing workflows.
   remain unverified. Activation approvals are tracked separately below.
 - Spacecraft directory and profile browsing now render host-owned features under
   `mission-and-spacecraft/features/{spacecraft-directory,spacecraft-profiles}`.
-  Their reads use `Cadence.Reads.Spacecraft.Pages` without a frontend installation
+  Their reads use `Cadence.Fleet.SpacecraftViews.Pages` without a frontend installation
   or release lookup; the five historical Vue entries delegate to the public
   `@cadence/plugin-host/spacecraft` entry. Feature-local contracts and tests cover
   producer DTOs, query controls, empty states, and immutable profile version history.
@@ -1059,7 +1059,7 @@ verification record; they are not a current list of missing workflows.
   `mission-and-spacecraft/features/spacecraft-identity/` slice. The single form,
   draft state, action handling, contracts, validation and tests live together;
   historical new/edit entries delegate to its public API. Core reads live in
-  `Cadence.Reads.Spacecraft.IdentityForm`, and scoped mutation authority lives in
+  `Cadence.Fleet.SpacecraftViews.IdentityForm`, and scoped mutation authority lives in
   `Cadence.Fleet.Spacecraft.Identity`, independently of frontend installation or release.
   Forms bind to page-instance tokens and reauthorize each validation/save. Tokens
   are consumed on successful save and rotate on navigation; stale replies cannot
@@ -1074,7 +1074,7 @@ verification record; they are not a current list of missing workflows.
 - Profile creation now lives in `mission-and-spacecraft/features/profile-creation/`
   with its form, draft state, contracts, validation and tests. The historical
   `SpacecraftTypeNew` entry delegates to the host public API. Reads use
-  `Cadence.Reads.Spacecraft.ProfileForm`; `Cadence.Fleet.Spacecraft.ProfileCreation`
+  `Cadence.Fleet.SpacecraftViews.ProfileForm`; `Cadence.Fleet.Spacecraft.ProfileCreation`
   owns scoped validation and persistence. Both host and legacy actions use that
   same boundary, including protocol choices, bounded numeric fields, available
   optional application declarations, and server-derived identity/version/scope.

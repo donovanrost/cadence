@@ -13,9 +13,10 @@ defmodule Cadence.Reads.AlarmList do
 
   alias Cadence.Data.Semantics.Contracts.AlarmLevel
   alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftMetadata
   alias Cadence.Reads.AlarmList.StatePage
   alias Cadence.Reads.PointCatalog
-  alias Cadence.Reads.{PointInfo, SpacecraftMetadata}
+  alias Cadence.Reads.PointInfo
 
   @default_limit 100
   @max_limit 200

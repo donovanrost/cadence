@@ -2,7 +2,7 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
   @moduledoc """
   Keeps the authorization of a mission's running listener adapters current.
 
-  One per mission, a child of `Cadence.Control.Missions.MissionRuntime`. It observes what data holds
+  One per mission, a child of `Cadence.Fleet.MissionControl.MissionRuntime`. It observes what data holds
   (`ProviderAdapters.listener_authorizations/2`), derives the desired authorization once per
   distinct binding (`DeliveryListeners.resolve/1`, two statements) and pushes it to every adapter
   of that binding (`ProviderAdapters.update_listener_authorization/7`). A push the adapter already
@@ -31,7 +31,7 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
   require Logger
 
   alias Cadence.Control.DeliveryListeners
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace
+  alias Cadence.Fleet.Supervisor.ProcessNamespace
   alias Cadence.Management.ProviderDeliveryCredentials.Contracts.Facts
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.MissionRuntime.ProviderAdapters

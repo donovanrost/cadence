@@ -4,7 +4,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
   alias Cadence.Platform.Architecture.ConfigInversion
 
   @reader "Cadence.Fleet.ChangeSets.Preview"
-  @impl_module "Cadence.Control.Configuration.Generation"
+  @impl_module "Cadence.Fleet.Configuration.Generation"
   @behaviour_module "Cadence.Fleet.ChangeSets.Contracts.GenerationBuilder"
 
   defp file(module, layer),
@@ -43,7 +43,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
       }
     }
 
-  @config "config :cadence, :configuration_generation, Cadence.Control.Configuration.Generation"
+  @config "config :cadence, :configuration_generation, Cadence.Fleet.Configuration.Generation"
 
   test "config values come from both config forms" do
     result =

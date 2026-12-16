@@ -17,7 +17,7 @@ defmodule Cadence.Reads.C1Names470Test do
   alias Cadence.Platform.Accounts.{MembershipAdministration, OrganizationMembershipRow, UserRow}
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Control.ActivationRequests.Rows
+  alias Cadence.Fleet.ActivationRequests.Rows
   alias Cadence.Fleet.Activations
   alias Cadence.Management.Settings.History
   alias Cadence.Platform.Auth.Contracts.Scope

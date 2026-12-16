@@ -7,15 +7,15 @@ defmodule Cadence.Fleet.ChangeSets.CompositionPinsApplyTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.Selections
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.ChangeSets.ChangeSetStore
+  alias Cadence.Fleet.Configuration
+  alias Cadence.Fleet.Configuration.Selections
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.MissionModels.Compositions
   alias Cadence.Platform.Missions

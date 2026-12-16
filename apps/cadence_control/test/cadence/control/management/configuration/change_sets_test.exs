@@ -5,8 +5,8 @@ defmodule Cadence.Fleet.ChangeSets.ChangeSetsTest do
 
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
-  alias Cadence.Control.Configuration
   alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger, Submission}
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.ConfigurationAccess
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore}

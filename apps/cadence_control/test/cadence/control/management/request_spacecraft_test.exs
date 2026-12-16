@@ -3,7 +3,7 @@ defmodule Cadence.Fleet.RequestSpacecraftTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.ActivationExecution.Description
+  alias Cadence.Fleet.ActivationExecution.Description
   alias Cadence.Fleet.{ChangeSetSpacecraft, ConfigurationReviews, RequestSpacecraft}
 
   setup do

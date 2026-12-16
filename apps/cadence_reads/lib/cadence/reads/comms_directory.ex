@@ -202,7 +202,7 @@ defmodule Cadence.Reads.CommsDirectory do
   @doc """
   One transport with its editable document, exactly as the `transport`
   change-set kind loads it, so the edit form prefills with the same paths it
-  stages (see `Cadence.Reads.ConfigKindSchema`).
+  stages (see `Cadence.Fleet.ConfigKindSchema`).
   """
   @spec transport(binary(), binary(), binary()) :: {:ok, map()} | {:error, :transport_not_found}
   def transport(organization_id, mission_id, transport_id) do

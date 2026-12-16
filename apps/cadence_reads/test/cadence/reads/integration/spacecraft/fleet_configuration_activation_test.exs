@@ -1,21 +1,21 @@
 defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ActivationRequests
-  alias Cadence.Control.ModelPromotion.SpacecraftBindings
-  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.ActivationRequests
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ModelPromotion.SpacecraftBindings
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Fleet.SpacecraftDrafts
+  alias Cadence.Fleet.SpacecraftViews.Configuration, as: ConfigurationRead
   alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
   alias Cadence.MissionRuntime.MissionGenerations
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
   alias Cadence.Reads.TelemetryDecom.Configs
 
   setup do

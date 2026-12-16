@@ -2,22 +2,22 @@ defmodule Cadence.Fleet.ChangeSets.SwitchGenerationTest do
   @moduledoc "Commanding and telemetry switches as change-set fields (L22)."
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Applications.ApplicationInstallations
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.{CatalogAuthority, SpacecraftDrafts}
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Platform.Missions
 
   alias Cadence.Fleet.{ChangeSetSpacecraft, RequestSpacecraft, Snapshot}
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.Switches
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Configuration
+  alias Cadence.Fleet.Configuration.Switches
   alias Cadence.Fleet.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.JsonDocument
@@ -92,7 +92,7 @@ defmodule Cadence.Fleet.ChangeSets.SwitchGenerationTest do
     assert byte_size(Jason.encode!(metadata)) < 65_536
 
     row =
-      Repo.get!(Cadence.Control.ActivationGenerations.ActiveBindingSetRow, c.mission.mission_id)
+      Repo.get!(Cadence.Fleet.ActivationGenerations.ActiveBindingSetRow, c.mission.mission_id)
 
     Repo.update!(Ecto.Changeset.change(row, metadata: JsonDocument.wrap_value(metadata)))
 

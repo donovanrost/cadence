@@ -14,8 +14,8 @@ defmodule Cadence.Integration.Configuration.PreviewOutcomeTest do
 
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
-  alias Cadence.Control.Configuration
   alias Cadence.Fleet.ChangeSets.{Ledger, Preview, Staging}
+  alias Cadence.Fleet.Configuration
   alias Cadence.Reads.ChangeSetOutcome
 
   setup do

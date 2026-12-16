@@ -3,8 +3,8 @@ defmodule Cadence.Reads.CatalogDeclarationsDBTest do
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
+  alias Cadence.Fleet.CatalogDeclarations
   alias Cadence.Models.MissionModels
-  alias Cadence.Reads.CatalogDeclarations
 
   @extra """
     - name: SET_LEVEL

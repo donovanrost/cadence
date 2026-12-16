@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.OpsCountsAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Missions.RuntimeStatus
+  alias Cadence.Fleet.MissionControl.RuntimeStatus
   alias Cadence.MonitoringPlanFixtures
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures

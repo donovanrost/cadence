@@ -24,13 +24,13 @@ defmodule Cadence.Control.Providers.SchedulingTest do
 
   alias Cadence.Control.Providers.Scheduling
 
-  alias Cadence.Control.Configuration
   alias Cadence.Control.Providers.FleetOpportunitySearch
+  alias Cadence.Fleet.ConfigLabels
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Reads.ConfigLabels
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do

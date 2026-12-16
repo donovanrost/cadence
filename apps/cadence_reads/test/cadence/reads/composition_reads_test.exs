@@ -9,8 +9,8 @@ defmodule Cadence.Reads.CompositionReadsTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ModelPromotion.ApprovalGate
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Actor
 
@@ -20,9 +20,9 @@ defmodule Cadence.Reads.CompositionReadsTest do
 
   alias Cadence.Models.MissionModels.{CompositionNumberRow, CompositionRow, Compositions}
 
+  alias Cadence.Fleet.MissionModelApprovals
+  alias Cadence.Fleet.MissionModelApprovals.CompositionKeys
   alias Cadence.Models.CompositionActors
-  alias Cadence.Reads.MissionModelApprovals
-  alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
   @system_actor %{"actor_kind" => "system", "system_id" => "seed:composition-test"}
 

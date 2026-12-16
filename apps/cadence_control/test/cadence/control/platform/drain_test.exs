@@ -3,7 +3,7 @@ defmodule Cadence.Platform.DrainTest do
 
   @moduletag :ingest_journal_matrix
 
-  alias Cadence.Control.Missions
+  alias Cadence.Fleet.MissionControl
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.RealizedContactRuntimeSpec
   alias Cadence.MissionRuntime.ProcessNamespace
@@ -102,7 +102,7 @@ defmodule Cadence.Platform.DrainTest do
              Engine.ensure_mission_started("new-during-drain")
 
     assert {:error, :cadence_draining} =
-             Missions.ensure_started("new-during-drain")
+             MissionControl.ensure_started("new-during-drain")
 
     {:ok, contact} =
       RealizedContactRuntimeSpec.new(%{

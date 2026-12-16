@@ -41,7 +41,7 @@ config :cadence_mission_runtime, :runtime_plugins, [
 ]
 
 # What the mission reconciler tells when a generation is applied, in order
-# (Cadence.Control.Missions.GenerationObservers); the root's config names the same list.
+# (Cadence.Fleet.MissionControl.GenerationObservers); the root's config names the same list.
 config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
 
 # The Mission runtime reads the session policy and Management reads five values whose modules Control owns.
@@ -49,8 +49,8 @@ config :cadence_mission_runtime,
        :uplink_session_policy,
        Cadence.Control.UplinkQualification.Session
 
-config :cadence_models, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
-config :cadence_fleet, :configuration_generation, Cadence.Control.Configuration.Generation
+config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
+config :cadence_fleet, :configuration_generation, Cadence.Fleet.Configuration.Generation
 
 # Contacts announces a settled or lost booking to the listeners registered here.
 config :cadence_control,
@@ -82,7 +82,7 @@ config :cadence_platform,
     Cadence.Data.SourceState.Contracts.SourceStateEvents,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
-    Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
+    Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,
     Cadence.Management.DataSources.Contracts.OperationalEvents,

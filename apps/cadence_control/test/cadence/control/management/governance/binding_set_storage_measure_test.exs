@@ -16,12 +16,12 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageMeasureTest do
   @moduletag :scale
   @moduletag timeout: 1_800_000
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions
 

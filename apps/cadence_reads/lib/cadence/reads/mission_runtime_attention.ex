@@ -2,7 +2,7 @@ defmodule Cadence.Reads.MissionRuntimeAttention do
   @moduledoc """
   The `mission_runtime` source of the mission attention read (2026-11-12 outage; ux U38): the
   mission's active generation isn't applied, so no spacecraft's telemetry is processed.
-  Derived from `Cadence.Reads.MissionRuntimeStatus` (same record and reasons as `/counts`
+  Derived from `Cadence.Fleet.MissionRuntimeStatus` (same record and reasons as `/counts`
   `runtime`), open once that reads `not_applied` (after its 60 s debounce). P1, nothing to
   acknowledge; it resolves (`resolved_by` kind `system`, action `applied`) when the runtime
   applies a generation again. One item per mission, id = the mission id. U91 adds
@@ -13,9 +13,9 @@ defmodule Cadence.Reads.MissionRuntimeAttention do
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
   alias Cadence.Attention.Issues.Contracts.Query
+  alias Cadence.Fleet.MissionRuntimeStatus
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.MissionRuntimeAttention.NextPass
-  alias Cadence.Reads.MissionRuntimeStatus
 
   @source "mission_runtime"
   @resolved_window_s 60

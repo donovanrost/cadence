@@ -55,7 +55,7 @@ For a product application, add or reuse:
 - domain services for reads and writes;
 - an `ApplicationDefinition` in
   [`Cadence.Fleet.Applications.Registry`](../../apps/cadence_fleet/lib/cadence/fleet/applications/registry.ex);
-- a status provider registered in `Cadence.Reads.Applications` when the
+- a status provider registered in `Cadence.Fleet.ApplicationViews` when the
   definition declares a `status_query_id`; and
 - resource claims when the application owns scarce runtime resources.
 
@@ -110,7 +110,7 @@ An application's screens are console screens (`frontend/apps/console`), built
 like every other console screen and calling `/api/v1` endpoints that call the
 owning domain. A package does not add routes, pipelines, authentication, or
 frontend code of its own. The console's Apps lists
-(`Cadence.Reads.MissionApps`, at mission and spacecraft scope) install, disable
+(`Cadence.Fleet.MissionApps`, at mission and spacecraft scope) install, disable
 and uninstall it through `ApplicationInstallations` and show its status.
 
 Writes go through the owning domain's services, which authorize the current

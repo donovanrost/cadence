@@ -11,8 +11,8 @@ defmodule Cadence.MonitoringPlanFixtures do
   """
 
   alias Cadence.Catalog.MissionModel.{Declaration, Layer}
-  alias Cadence.Control.ActivationGenerations
   alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo

@@ -3,7 +3,7 @@
 Owner: **domain**. Status: **P1 shipped** (commits `6dab1a9f`, `1a6f52a6`). Consumer: **api**.
 Design: `docs/apogee/domain/change-sets.md`. api review folded in: `docs/apogee/api/domain-review.md`.
 
-Module: **`Cadence.Control.Configuration`**. Every function takes `(scope, mission_id, ...)` and
+Module: **`Cadence.Fleet.Configuration`**. Every function takes `(scope, mission_id, ...)` and
 authorizes against the mission itself, so the web layer only needs the scope.
 
 ## Conventions

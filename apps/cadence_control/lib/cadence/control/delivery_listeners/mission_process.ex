@@ -5,7 +5,7 @@ defmodule Cadence.Control.DeliveryListeners.MissionProcess do
   options come from the mission supervisor's `:delivery_listener_opts`. It has nothing to settle.
   """
 
-  @behaviour Cadence.Control.Missions.Contracts.MissionProcess
+  @behaviour Cadence.Fleet.MissionControl.Contracts.MissionProcess
 
   alias Cadence.Control.DeliveryListeners
 

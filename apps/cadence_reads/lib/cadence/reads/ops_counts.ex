@@ -14,12 +14,8 @@ defmodule Cadence.Reads.OpsCounts do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Contacts.ProviderReservations
 
-  alias Cadence.Reads.{
-    CommandCounts,
-    FleetStatus,
-    MissionRuntimeStatus,
-    MonitoredParameters
-  }
+  alias Cadence.Fleet.MissionRuntimeStatus
+  alias Cadence.Reads.{CommandCounts, FleetStatus, MonitoredParameters}
 
   @spec load(Scope.t(), binary()) :: map()
   def load(%Scope{} = scope, mission_id) do

@@ -11,11 +11,11 @@ defmodule Cadence.Data.Configuration.LimitDefinitionKindTest do
 
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
-  alias Cadence.Control.Configuration
   alias Cadence.Control.Monitoring.ConfigKinds.LimitDefinition, as: ConfigKind
   alias Cadence.Data.Alarms.EpisodeRow
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Facts
+  alias Cadence.Fleet.Configuration
 
   @point "DERIVED.BUS_VOLTAGE"
 

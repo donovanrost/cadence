@@ -1,16 +1,17 @@
 defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationGenerations.SpacecraftAdmission, as: ConfigurationActivation
-  alias Cadence.Control.ActivationRequests
-  alias Cadence.Control.ModelPromotion.ApprovalGate
-  alias Cadence.Control.ModelPromotion.SpacecraftBindings
-  alias Cadence.Control.SpacecraftConfiguration
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationGenerations.SpacecraftAdmission, as: ConfigurationActivation
   alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.ActivationRequests
   alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.ModelPromotion.ApprovalGate
+  alias Cadence.Fleet.ModelPromotion.SpacecraftBindings
   alias Cadence.Fleet.Snapshot
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftConfiguration
+  alias Cadence.Fleet.SpacecraftViews.Configuration, as: ConfigurationRead
   alias Cadence.MissionModelApproval
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
@@ -19,18 +20,17 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
   alias Cadence.Models.MissionModels.{ComparisonReportRow, QualificationCaseRow, RevisionRow}
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
   alias Cadence.Reads.TelemetryDecom.Configs
 
-  alias Cadence.Control.ModelPromotion
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ModelPromotion
 
-  alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
-  alias Cadence.Control.SpacecraftConfiguration.Review, as: ConfigurationReview
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Active, as: ConfigurationActive
+  alias Cadence.Fleet.SpacecraftConfiguration.Review, as: ConfigurationReview
   alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
 
-  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Governance
 
   setup do

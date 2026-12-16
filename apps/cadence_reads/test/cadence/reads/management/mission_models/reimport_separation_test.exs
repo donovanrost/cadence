@@ -13,6 +13,7 @@ defmodule Cadence.Models.MissionModels.ReimportSeparationTest do
   import Ecto.Query
 
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.MissionModelApprovals
   alias Cadence.Fleet.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Models.Catalog
@@ -22,7 +23,6 @@ defmodule Cadence.Models.MissionModels.ReimportSeparationTest do
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Reads.MissionModelApprovals
 
   setup do
     org = "org-model-reimport-#{System.unique_integer([:positive])}"

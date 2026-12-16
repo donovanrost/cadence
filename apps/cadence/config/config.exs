@@ -46,7 +46,7 @@ config :cadence_mission_runtime,
        Cadence.Reads.CommandObservables.RuntimeActivityOutcomes
 
 # What the mission reconciler tells when a generation is applied, in order
-# (Cadence.Control.Missions.GenerationObservers): Telemetry retires the alarm rules a generation drops.
+# (Cadence.Fleet.MissionControl.GenerationObservers): Telemetry retires the alarm rules a generation drops.
 config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
 
 # Provider ephemeris pairs: one statement over several features' tables, so Reads owns it
@@ -59,7 +59,7 @@ config :cadence_management,
        Cadence.Reads.ProviderDeliveryGenerations
 
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
-config :cadence_models, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
+config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
 # The mission's catalog points for the derived_telemetry kind's checks (#77), so governance has no
 # compile-time edge to projections.
 config :cadence_management, :derived_point_catalog, Cadence.Reads.PointCatalog
@@ -78,7 +78,7 @@ config :cadence_platform,
     Cadence.Data.SourceState.Contracts.SourceStateEvents,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
-    Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
+    Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,
     Cadence.Management.DataSources.Contracts.OperationalEvents,
@@ -99,7 +99,7 @@ config :cadence_attention,
     Cadence.Reads.ContactSettlementAttention,
     Cadence.Reads.ContactStartAttention,
     Cadence.Reads.MissionRuntimeAttention,
-    Cadence.Reads.ActivationApplyAttention,
+    Cadence.Fleet.ActivationApplyAttention,
     Cadence.Reads.ProviderChangeAttention,
     Cadence.Reads.IngressBackpressureAttention,
     Cadence.Reads.ArchiveQuarantineAttention,
@@ -108,7 +108,7 @@ config :cadence_attention,
     Cadence.Reads.ExpiredGroupAttention,
     Cadence.Reads.PlanCoverageAttention,
     Cadence.Reads.ScidMismatchAttention,
-    Cadence.Reads.WithdrawnApprovalAttention,
+    Cadence.Fleet.WithdrawnApprovalAttention,
     Cadence.Reads.ProviderEphemerisAttention,
     Cadence.Reads.ProviderArchiveAttention,
     Cadence.Reads.RelayRefusalAttention,
@@ -117,7 +117,7 @@ config :cadence_attention,
     Cadence.Reads.MonitoredParameters.QueueSource,
     Cadence.Reads.Commands.QueueSource,
     Cadence.Reads.Readiness.QueueSource,
-    Cadence.Reads.ChangeSetViewer.QueueSource,
+    Cadence.Fleet.ChangeSetViewer.QueueSource,
     Cadence.Reads.ContactStations.QueueSource
   ],
   attention_actors: [
@@ -163,7 +163,7 @@ config :cadence_fleet,
     Cadence.Control.Monitoring.ActivationParticipant
   ],
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
-  configuration_generation: Cadence.Control.Configuration.Generation
+  configuration_generation: Cadence.Fleet.Configuration.Generation
 
 # The root's own key (DEC-AZ-4): the allowlist `Cadence.ExtensionCatalog` serves as the registered
 # semantic algorithms. It is empty unless a test or an installation sets it; only the root reads

@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
   alias Cadence.Boundary.Ids
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.ActivationRequests
+  alias Cadence.Fleet.ActivationRequests
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Governance
   alias Cadence.Models.MissionModels

@@ -10,7 +10,7 @@ config :cadence_reads, :job_handlers, %{
   mission_event_rebuild: {Cadence.Reads.MissionEvents.Projection, :execute_enqueued_run}
 }
 
-# The application status providers (Cadence.Reads.Applications.StatusProvider), by the
+# The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
 # `status_query_id` of the application definition that declares them.
 config :cadence_reads,
   application_status_providers: %{

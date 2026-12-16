@@ -6,7 +6,7 @@ defmodule Cadence.Reads.SpacecraftConfigTest do
 
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
-  alias Cadence.Control.Configuration
+  alias Cadence.Fleet.Configuration
   alias Cadence.Reads.SpacecraftConfig
 
   setup do

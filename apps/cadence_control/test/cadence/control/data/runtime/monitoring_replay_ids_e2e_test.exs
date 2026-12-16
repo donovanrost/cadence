@@ -14,19 +14,19 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
   import ExUnit.CaptureLog
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
-  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
-  alias Cadence.Control.ScidRoutes.Reconciler, as: ScidRoutesReconciler
-  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Configuration
+  alias Cadence.Fleet.MissionControl.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Fleet.ScidRoutes.Reconciler, as: ScidRoutesReconciler
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
+  alias Cadence.Fleet.Supervisor.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Missions

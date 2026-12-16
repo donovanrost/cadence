@@ -4,7 +4,7 @@ defmodule Cadence.Control.DeliveryListeners.ReconcilerTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Control.DeliveryListeners.Reconciler
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace
+  alias Cadence.Fleet.Supervisor.ProcessNamespace
 
   alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{
     ListenerAuthorizationApplied,

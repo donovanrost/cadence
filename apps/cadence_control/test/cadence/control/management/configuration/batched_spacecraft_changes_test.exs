@@ -11,8 +11,8 @@ defmodule Cadence.Fleet.ChangeSets.BatchedSpacecraftChangesTest do
 
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.Rollback
+  alias Cadence.Fleet.Configuration
+  alias Cadence.Fleet.Configuration.Rollback
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.Bulk

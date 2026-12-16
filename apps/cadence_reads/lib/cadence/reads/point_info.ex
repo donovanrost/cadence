@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PointInfo do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Reads.CatalogDeclarations
+  alias Cadence.Fleet.CatalogDeclarations
   alias Cadence.Reads.PointCatalog
 
   @type kind :: :numeric | :boolean | :text | :enum

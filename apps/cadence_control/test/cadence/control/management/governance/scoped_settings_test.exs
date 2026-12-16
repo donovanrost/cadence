@@ -1,7 +1,7 @@
 defmodule Cadence.Fleet.Governance.ScopedSettingsTest do
   use Cadence.DataCase, async: false
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Governance

@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.AppController do
 
   alias Cadence.Fleet.Applications
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
-  alias Cadence.Reads.MissionApps
+  alias Cadence.Fleet.MissionApps
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, _params) do

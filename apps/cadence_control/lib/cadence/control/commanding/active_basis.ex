@@ -9,9 +9,9 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   exposes no activation mutation or runtime process operation.
   """
 
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ModelPromotion
-  alias Cadence.Control.ModelPromotion.SpacecraftBindings
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.ModelPromotion
+  alias Cadence.Fleet.ModelPromotion.SpacecraftBindings
   alias Cadence.Fleet.Snapshot
   alias Cadence.Management.Commanding.Contracts.AuthoringIdentity
   alias Cadence.Semantics.MissionModelPlanDecoder

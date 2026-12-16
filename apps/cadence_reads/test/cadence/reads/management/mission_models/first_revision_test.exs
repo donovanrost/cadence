@@ -10,20 +10,20 @@ defmodule Cadence.Models.MissionModels.FirstRevisionTest do
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ModelPromotion
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.MissionModelApprovals
+  alias Cadence.Fleet.ModelPromotion
   alias Cadence.Fleet.ModelRevisionDecisions
   alias Cadence.Fleet.Snapshot
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.Catalog.Actor
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.MissionModelApprovals
 
   setup do
     org = "org-first-revision-#{System.unique_integer([:positive])}"

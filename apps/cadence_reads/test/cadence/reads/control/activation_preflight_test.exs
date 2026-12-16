@@ -11,12 +11,12 @@ defmodule Cadence.Control.ActivationPreflightTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationRequests
-  alias Cadence.Control.Missions
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationRequests
   alias Cadence.Fleet.Activations, as: ManagementActivations
   alias Cadence.Fleet.Activations.{ActivationDecisionRow, ActivationRequestRow}
   alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.MissionControl
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
@@ -37,7 +37,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
 
     on_exit(fn ->
       Application.put_env(:cadence_fleet, :activation_governance, previous)
-      Missions.stop(mission_id)
+      MissionControl.stop(mission_id)
       Engine.stop_mission(mission_id)
     end)
 

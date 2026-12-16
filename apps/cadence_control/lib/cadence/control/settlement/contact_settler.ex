@@ -29,13 +29,13 @@ defmodule Cadence.Control.Settlement.ContactSettler do
 
   require Logger
 
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Schedule.Runtime
   alias Cadence.Control.Schedule.Scheduler
   alias Cadence.Control.Settlement.ContactSettlement
   alias Cadence.Control.Settlement.ListenerRefusals
   alias Cadence.Data.SourceWatermarks
+  alias Cadence.Fleet.Supervisor.ProcessNamespace
 
   @doc "The settlers' supervisor, a child of the control root supervisor."
   @spec supervisor_name(ProcessNamespace.t()) :: GenServer.name()

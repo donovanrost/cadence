@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.AlarmAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.MonitoringPlanFixtures
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures

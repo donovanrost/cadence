@@ -8,7 +8,7 @@ defmodule Cadence.Platform.EventBusTest do
   @missing_bus __MODULE__.MissingBus
 
   @fact_facades [
-    {Cadence.Control.ActivationGenerations.Contracts.Facts, {:cadence, :activations, :facts}},
+    {Cadence.Fleet.ActivationGenerations.Contracts.Facts, {:cadence, :activations, :facts}},
     {Cadence.Models.Catalog.Contracts.Facts, {:cadence, :catalog, :facts}},
     {Cadence.Control.Schedule.Contracts.Facts, {:cadence, :contacts, :facts}},
     {Cadence.Management.DataSources.Contracts.Facts, {:cadence, :data_sources, :facts}},

@@ -8,9 +8,9 @@ defmodule CadenceWeb.Console.ConfigJSON do
 
   import Plug.Conn
 
-  alias Cadence.Reads.ConfigLabels
-  alias Cadence.Reads.ModelApplyRefusals
-  alias Cadence.Reads.TelemetryApplyRefusals
+  alias Cadence.Fleet.ConfigLabels
+  alias Cadence.Fleet.ModelApplyRefusals
+  alias Cadence.Fleet.TelemetryApplyRefusals
   alias CadenceWeb.Console.{Problem, RestageWords}
 
   @status %{

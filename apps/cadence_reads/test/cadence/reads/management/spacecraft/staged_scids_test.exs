@@ -13,7 +13,7 @@ defmodule Cadence.Fleet.Spacecraft.StagedScidsTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.Configuration
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.Spacecraft.StagedScids

@@ -9,9 +9,9 @@ defmodule Cadence.Integration.Configuration.StationCodeTest do
 
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
-  alias Cadence.Control.Configuration
+  alias Cadence.Fleet.ConfigKindSchema
+  alias Cadence.Fleet.Configuration
   alias Cadence.Management.GroundStations.GroundStationStore
-  alias Cadence.Reads.ConfigKindSchema
 
   setup do
     on_exit(with_approval_required(false))

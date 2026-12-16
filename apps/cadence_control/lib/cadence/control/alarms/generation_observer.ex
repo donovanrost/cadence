@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Alarms.GenerationObserver do
   @moduledoc """
   Retires the alarm rules a new generation dropped. It is the alarms' observer of the mission
-  reconciler (`Cadence.Control.Missions.Contracts.GenerationObserver`).
+  reconciler (`Cadence.Fleet.MissionControl.Contracts.GenerationObserver`).
 
   A new generation drops the rules its plan no longer has: their open episodes clear with
   `rule_retired` and their states go (#451 T3b). Once per generation (the receipt's gate), best
@@ -11,13 +11,13 @@ defmodule Cadence.Control.Alarms.GenerationObserver do
   nothing.
   """
 
-  @behaviour Cadence.Control.Missions.Contracts.GenerationObserver
+  @behaviour Cadence.Fleet.MissionControl.Contracts.GenerationObserver
 
   require Logger
 
-  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
-  alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Data.Semantics
+  alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
+  alias Cadence.Fleet.ActivationGenerations.Receipts
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.PlanDecoder
