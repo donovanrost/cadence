@@ -34,7 +34,7 @@ defmodule Cadence.Control.Contacts.ContactSettler do
   alias Cadence.Control.Contacts.ListenerRefusals
   alias Cadence.Control.Contacts.Runtime
   alias Cadence.Control.Contacts.Scheduler
-  alias Cadence.Control.ProcessNamespace
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace
   alias Cadence.Data.SourceWatermarks
 
   @doc "The settlers' supervisor, a child of the control root supervisor."

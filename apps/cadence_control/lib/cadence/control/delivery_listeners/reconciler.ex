@@ -31,7 +31,7 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
   require Logger
 
   alias Cadence.Control.DeliveryListeners
-  alias Cadence.Control.ProcessNamespace
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.ProviderAdapters
   alias Cadence.Data.ProviderAdapters.Contracts.{ListenerStarted, UpdateListenerAuthorization}

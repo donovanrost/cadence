@@ -3,10 +3,12 @@ defmodule Cadence.Data.ProcessNamespaceTest do
 
   @moduletag :ingest_journal_matrix
 
+  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
+  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.Missions.Reconciler
-  alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Control.Supervisor, as: ControlSupervisor
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime
@@ -32,10 +34,7 @@ defmodule Cadence.Data.ProcessNamespaceTest do
                root_supervisor: Cadence.Control.Supervisor,
                registry: Cadence.Control.Registry,
                mission_supervisor: Cadence.Control.MissionSupervisor,
-               mission_recovery: Cadence.Control.Missions.Recovery,
-               contact_fact_consumer: Cadence.Control.Commanding.ContactFactConsumer,
-               runtime_fact_consumer: Cadence.Control.RuntimeFactConsumer,
-               pass_results_close_out: Cadence.Control.PassResultsCloseOut
+               mission_recovery: Cadence.Control.Missions.Recovery
              )
 
     assert MissionRuntime.runtime_name(@mission_id) ==
@@ -283,13 +282,21 @@ defmodule Cadence.Data.ProcessNamespaceTest do
   defp start_control_root(process_namespace, runtime_process_namespace) do
     start_supervised!(
       {ControlSupervisor,
-       process_namespace: process_namespace,
-       runtime_process_namespace: runtime_process_namespace,
+       fleet:
+         FleetComposition.new!(
+           fleet_process_namespace: process_namespace,
+           runtime_process_namespace: runtime_process_namespace
+         ),
+       contacts:
+         ContactsComposition.new!(
+           mission_process_namespace: process_namespace,
+           runtime_process_namespace: runtime_process_namespace,
+           contact_scheduler_config: [enabled: false]
+         ),
        start_mission_recovery?: false,
        start_fact_consumers?: false,
        start_shared_resources?: false,
        mission_runtime_opts: [
-         start_contact_scheduler?: false,
          reconciler_opts: [reconcile_on_start?: false, safety_poll?: false]
        ]}
     )
@@ -320,11 +327,7 @@ defmodule Cadence.Data.ProcessNamespaceTest do
       root_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaSupervisor,
       registry: Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaRegistry,
       mission_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaMissionSupervisor,
-      mission_recovery: Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaMissionRecovery,
-      contact_fact_consumer:
-        Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaContactFactConsumer,
-      runtime_fact_consumer:
-        Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaRuntimeFactConsumer
+      mission_recovery: Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaMissionRecovery
     )
   end
 
@@ -333,11 +336,7 @@ defmodule Cadence.Data.ProcessNamespaceTest do
       root_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoSupervisor,
       registry: Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoRegistry,
       mission_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoMissionSupervisor,
-      mission_recovery: Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoMissionRecovery,
-      contact_fact_consumer:
-        Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoContactFactConsumer,
-      runtime_fact_consumer:
-        Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoRuntimeFactConsumer
+      mission_recovery: Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoMissionRecovery
     )
   end
 

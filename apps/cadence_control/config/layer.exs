@@ -22,6 +22,14 @@ config :cadence_control, :job_handlers, %{
 # (Cadence.Control.Missions.GenerationObservers).
 config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
 
+# The processes other areas run inside each mission's control tree, in start order
+# (Cadence.Control.Missions.Contracts.MissionProcess): the delivery listeners, then the contact
+# scheduler. Fleet's mission supervisor names neither.
+config :cadence_control, :mission_processes, [
+  Cadence.Control.DeliveryListeners.MissionProcess,
+  Cadence.Control.Contacts.MissionProcess
+]
+
 config :cadence_control,
   data_source_probe_scheduler: [
     enabled?: true,

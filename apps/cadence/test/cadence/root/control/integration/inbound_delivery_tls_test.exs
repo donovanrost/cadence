@@ -784,7 +784,12 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
     )
 
     Reconciler.watch(ctx.org, ctx.mission)
-    :ok = Reconciler.reconcile(Cadence.Control.ProcessNamespace.default(), ctx.mission)
+
+    :ok =
+      Reconciler.reconcile(
+        Cadence.Control.FleetSupervisor.ProcessNamespace.default(),
+        ctx.mission
+      )
   end
 
   defp start_unreconciled_reconciler!(ctx) do

@@ -2,7 +2,8 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: Commanding
-  alias Cadence.Control.ProcessNamespace, as: Control
+  alias Cadence.Control.ContactsSupervisor.ProcessNamespace, as: ContactsNamespace
+  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: Control
   alias Cadence.Data.ProcessNamespace, as: Runtime
 
   test "default names are the production names, byte for byte" do
@@ -10,9 +11,10 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
              root_supervisor: Cadence.Control.Supervisor,
              registry: Cadence.Control.Registry,
              mission_supervisor: Cadence.Control.MissionSupervisor,
-             mission_recovery: Cadence.Control.Missions.Recovery,
-             contact_fact_consumer: Cadence.Control.Commanding.ContactFactConsumer,
-             runtime_fact_consumer: Cadence.Control.RuntimeFactConsumer,
+             mission_recovery: Cadence.Control.Missions.Recovery
+           }
+
+    assert Map.from_struct(ContactsNamespace.default()) == %{
              pass_results_close_out: Cadence.Control.PassResultsCloseOut
            }
 
@@ -28,7 +30,9 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
              registry: Cadence.Control.Commanding.DispatchRegistry,
              lane_supervisor: Cadence.Control.Commanding.LaneDispatcherSupervisor,
              dispatcher: Cadence.Control.Commanding.Dispatcher,
-             verifier_scheduler: Cadence.Control.Commanding.VerifierScheduler
+             verifier_scheduler: Cadence.Control.Commanding.VerifierScheduler,
+             contact_fact_consumer: Cadence.Control.Commanding.ContactFactConsumer,
+             runtime_fact_consumer: Cadence.Control.RuntimeFactConsumer
            }
   end
 
@@ -43,18 +47,9 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
              {:via, Registry, {Cadence.Control.Commanding.DispatchRegistry, :k}}
   end
 
-  test "control's pass-results close-out is optional and defaults to nil" do
-    ns =
-      Control.new!(
-        root_supervisor: :a,
-        registry: :b,
-        mission_supervisor: :c,
-        mission_recovery: :d,
-        contact_fact_consumer: :e,
-        runtime_fact_consumer: :f
-      )
-
-    assert ns.pass_results_close_out == nil
+  test "contacts' pass-results close-out is optional and defaults to nil" do
+    assert ContactsNamespace.new!([]).pass_results_close_out == nil
+    assert ContactsNamespace.new!(pass_results_close_out: :a).pass_results_close_out == :a
   end
 
   test "required fields are enforced" do
@@ -78,9 +73,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
         root_supervisor: {:global, :a},
         registry: :b,
         mission_supervisor: :c,
-        mission_recovery: :d,
-        contact_fact_consumer: :e,
-        runtime_fact_consumer: :f
+        mission_recovery: :d
       )
     end
   end
@@ -91,7 +84,9 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
       registry: :b,
       lane_supervisor: {:global, :c},
       dispatcher: {:via, Registry, {:b, :d}},
-      verifier_scheduler: :e
+      verifier_scheduler: :e,
+      contact_fact_consumer: :f,
+      runtime_fact_consumer: {:global, :g}
     ]
 
     assert %Commanding{lane_supervisor: {:global, :c}} = Commanding.new!(attrs)

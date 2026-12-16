@@ -61,13 +61,20 @@ defmodule Cadence.Application do
   defp drain_runtime(composition) do
     # Stop reconcilers, schedulers and provider-control callbacks before closing
     # data-plane admission. Database and archive resources stay alive to drain.
-    with :ok <-
-           Supervisor.terminate_child(
-             Cadence.Control.ApplicationSupervisor,
-             composition.control.control_process_namespace.root_supervisor
-           ) do
-      Runtime.drain(composition.data.runtime_process_namespace)
+    with :ok <- terminate_areas(RootComposition.drain_order(composition)) do
+      Runtime.drain(composition.mission_runtime.runtime_process_namespace)
     end
+  end
+
+  # A child the node did not start (mission recovery turned off) has nothing to stop.
+  defp terminate_areas(order) do
+    Enum.reduce_while(order, :ok, fn {supervisor, child_id}, :ok ->
+      case Supervisor.terminate_child(supervisor, child_id) do
+        :ok -> {:cont, :ok}
+        {:error, :not_found} -> {:cont, :ok}
+        {:error, _reason} = error -> {:halt, error}
+      end
+    end)
   end
 
   defp initialize_after_start(environment_admin_policy) do

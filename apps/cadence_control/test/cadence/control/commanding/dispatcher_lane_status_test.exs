@@ -20,7 +20,9 @@ defmodule Cadence.Control.Commanding.DispatcherLaneStatusTest do
         registry: __MODULE__.DispatchRegistry,
         lane_supervisor: __MODULE__.LaneDispatcherSupervisor,
         dispatcher: __MODULE__.Dispatcher,
-        verifier_scheduler: __MODULE__.VerifierScheduler
+        verifier_scheduler: __MODULE__.VerifierScheduler,
+        contact_fact_consumer: __MODULE__.ContactFactConsumer,
+        runtime_fact_consumer: __MODULE__.RuntimeFactConsumer
       )
 
     lane = %{

@@ -21,7 +21,9 @@ defmodule Cadence.Control.Commanding.ProcessOwnersTest do
                registry: Cadence.Control.Commanding.DispatchRegistry,
                lane_supervisor: Cadence.Control.Commanding.LaneDispatcherSupervisor,
                dispatcher: Cadence.Control.Commanding.Dispatcher,
-               verifier_scheduler: Cadence.Control.Commanding.VerifierScheduler
+               verifier_scheduler: Cadence.Control.Commanding.VerifierScheduler,
+               contact_fact_consumer: Cadence.Control.Commanding.ContactFactConsumer,
+               runtime_fact_consumer: Cadence.Control.RuntimeFactConsumer
              )
 
     assert_raise ArgumentError,
@@ -32,7 +34,9 @@ defmodule Cadence.Control.Commanding.ProcessOwnersTest do
                      registry: __MODULE__.InvalidRegistry,
                      lane_supervisor: __MODULE__.InvalidLaneSupervisor,
                      dispatcher: "dynamically-derived-name",
-                     verifier_scheduler: __MODULE__.InvalidVerifierScheduler
+                     verifier_scheduler: __MODULE__.InvalidVerifierScheduler,
+                     contact_fact_consumer: __MODULE__.InvalidContactFactConsumer,
+                     runtime_fact_consumer: __MODULE__.InvalidRuntimeFactConsumer
                    )
                  end
   end
@@ -410,7 +414,9 @@ defmodule Cadence.Control.Commanding.ProcessOwnersTest do
       registry: __MODULE__.AlphaDispatchRegistry,
       lane_supervisor: __MODULE__.AlphaLaneDispatcherSupervisor,
       dispatcher: __MODULE__.AlphaDispatcher,
-      verifier_scheduler: __MODULE__.AlphaVerifierScheduler
+      verifier_scheduler: __MODULE__.AlphaVerifierScheduler,
+      contact_fact_consumer: __MODULE__.AlphaContactFactConsumer,
+      runtime_fact_consumer: __MODULE__.AlphaRuntimeFactConsumer
     )
   end
 
@@ -420,7 +426,9 @@ defmodule Cadence.Control.Commanding.ProcessOwnersTest do
       registry: __MODULE__.BravoDispatchRegistry,
       lane_supervisor: __MODULE__.BravoLaneDispatcherSupervisor,
       dispatcher: __MODULE__.BravoDispatcher,
-      verifier_scheduler: __MODULE__.BravoVerifierScheduler
+      verifier_scheduler: __MODULE__.BravoVerifierScheduler,
+      contact_fact_consumer: __MODULE__.BravoContactFactConsumer,
+      runtime_fact_consumer: __MODULE__.BravoRuntimeFactConsumer
     )
   end
 end
