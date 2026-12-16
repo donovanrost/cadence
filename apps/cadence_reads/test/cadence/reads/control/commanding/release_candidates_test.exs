@@ -13,8 +13,8 @@ defmodule Cadence.Control.Contacts.ReleaseCandidatesTest do
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.ProviderChangeAttention
   alias Cadence.ProviderChangeFixtures
+  alias Cadence.Reads.ProviderChangeAttention
 
   setup do
     c = ProviderChangeFixtures.setup_contact()
