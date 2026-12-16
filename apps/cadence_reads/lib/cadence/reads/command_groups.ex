@@ -51,7 +51,7 @@ defmodule Cadence.Reads.CommandGroups do
   @spec go_unreleased(binary(), binary(), binary(), keyword()) ::
           %{groups: [map()], total: non_neg_integer()}
   defdelegate go_unreleased(org, mission, revision_id, opts \\ []),
-    to: Cadence.Reads.CommandGroups.GoUnreleased,
+    to: Cadence.Control.Commanding.GoUnreleased,
     as: :read
 
   @doc """

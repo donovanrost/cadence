@@ -12,8 +12,8 @@ defmodule Cadence.Management.Applications.SaveTrailTest do
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Data.Limits.GovernedLimitDefinitionRow, as: LimitRow
+  alias Cadence.Management.DerivedTelemetryKind
   alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.DerivedTelemetryKind
   alias Cadence.Management.Governance.GovernedDerivedTelemetryDefinitionRow, as: DerivedRow
   alias Cadence.Semantics.Derived.Definition, as: DerivedDefinition
 

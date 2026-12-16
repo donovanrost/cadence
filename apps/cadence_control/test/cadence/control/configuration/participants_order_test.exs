@@ -20,7 +20,7 @@ defmodule Cadence.Control.Configuration.ParticipantsOrderTest do
   test "the HOLDs run entity kinds first, then the derived checks, as the one list did" do
     assert for(kind <- Kinds.all(), function_exported?(kind, :holds, 3), do: kind) == [
              Spacecraft.Spacecraft,
-             Cadence.Management.Governance.DerivedTelemetryKind,
+             Cadence.Management.DerivedTelemetryKind,
              Cadence.Control.Monitoring.ConfigKinds.LimitDefinition,
              Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy,
              Comms.FramingCompatibility,

@@ -32,8 +32,8 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.TelemetryProjection
   alias Cadence.MissionModelApproval
-  alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Readiness
+  alias Cadence.Reads.TelemetryDecom.Configs
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Telemetry.PacketDefinition
 
@@ -168,7 +168,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     assert c.endpoint.source_endpoint_id == managed
 
     assert {:ok, %{source_endpoint_id: ^managed}} =
-             TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+             Configs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert {:ok, running} =
              ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
@@ -276,7 +276,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
       ApplicationInstallations.fetch_installed(c.scope, host, "telemetry_decom")
 
     {:ok, config} =
-      TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+      Configs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert {:ok, input} =
              PacketBindings.replace(c.scope, host, installation.application_installation_id, %{
@@ -311,7 +311,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
   defp assert_projected(c, catalog) do
     assert {:ok, config} =
-             TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+             Configs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert config.catalog_revision_id == catalog
 

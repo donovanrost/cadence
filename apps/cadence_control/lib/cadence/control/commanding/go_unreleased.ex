@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.CommandGroups.GoUnreleased do
+defmodule Cadence.Control.Commanding.GoUnreleased do
   @moduledoc """
   The groups a withdrawn model approval touches after their GO (E2, #546; the CTO's addition):
   `queued` groups (a group's only armed state) with at least one member still waiting for its

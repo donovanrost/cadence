@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Governance.DerivedTelemetryKind do
+defmodule Cadence.Management.DerivedTelemetryKind do
   @moduledoc """
   Change-set kind for derived telemetry points (DECISIONS #77, stage 1).
 
