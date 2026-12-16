@@ -213,16 +213,16 @@ plane. For example:
 ```text
 Cadence.Fleet.Activations
 Cadence.ContactPlanning.Plans
-Cadence.Management.Commanding
+Cadence.Commanding.Requests
 
 Cadence.Fleet.ActivationExecution
 Cadence.Control.Contacts
-Cadence.Control.Commanding
+Cadence.Commanding.Queue
 Cadence.Fleet.MissionControl
 
 Cadence.Data.Contacts
 Cadence.MissionRuntime.Engine.Transports
-Cadence.Data.Commanding
+Cadence.Commanding.Uplink
 Cadence.MissionRuntime.Engine.Telemetry
 ```
 

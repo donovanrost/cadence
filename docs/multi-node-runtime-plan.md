@@ -364,12 +364,12 @@ placement tables or renewable execution leases.
 
 ### Existing guarantees and their limits
 
-- [ReleaseStore](../apps/cadence_control/lib/cadence/control/commanding/release_store.ex) claims a
+- [ReleaseStore](../apps/cadence_commanding/lib/cadence/commanding/queue/release_store.ex) claims a
   command lane and persists its exact release attempt and encoded command before
   transmission. Completion is checked against the original claim and immutable
   attempt basis, and terminal completion is idempotent. These are durable
   admission/completion guarantees, not exactly-once physical execution.
-- [Command release](../apps/cadence_control/lib/cadence/control/commanding/release.ex) retains ambiguous
+- [Command release](../apps/cadence_commanding/lib/cadence/commanding/queue/release.ex) retains ambiguous
   transport or completion failures as uncertain. Dispatcher startup does not
   automatically requeue incomplete claims; the affected lane remains held. A
   successful claim is required for a new release, but losing database access

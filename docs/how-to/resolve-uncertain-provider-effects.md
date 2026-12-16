@@ -26,7 +26,7 @@ Obtain a provider receipt, protocol acknowledgement, or reviewed operator eviden
 for that operation. A local socket write alone does not establish acceptance.
 
 ```elixir
-alias Cadence.Control.Commanding
+alias Cadence.Commanding.Queue
 
 {:ok, review} =
   Commanding.review_release_resolution(scope, mission_id, attempt_id)

@@ -298,7 +298,8 @@ defmodule Cadence.Commanding.CommandPreflightTest do
 
       on_exit(fn ->
         if previous,
-          do: Application.put_env(:cadence_commanding, :command_preflight_contact_pages, previous),
+          do:
+            Application.put_env(:cadence_commanding, :command_preflight_contact_pages, previous),
           else: Application.delete_env(:cadence_commanding, :command_preflight_contact_pages)
       end)
 

@@ -48,7 +48,10 @@ defmodule Cadence.MissionRuntime.Engine.PluginsTest do
   end
 
   test "a plug-in that is not a module raises" do
-    Application.put_env(:cadence_mission_runtime, :runtime_plugins, [Cadence.MissionRuntime.NoSuchPlugin])
+    Application.put_env(:cadence_mission_runtime, :runtime_plugins, [
+      Cadence.MissionRuntime.NoSuchPlugin
+    ])
+
     assert_raise ArgumentError, ~r/not a loaded module/, fn -> Plugins.all() end
   end
 end

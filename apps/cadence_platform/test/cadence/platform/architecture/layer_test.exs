@@ -4,7 +4,7 @@ defmodule Cadence.Platform.Architecture.LayerTest do
   alias Cadence.Platform.Architecture.Layer
 
   test "the prefix gives the layer and the feature segment" do
-    assert Layer.classify("Cadence.Commanding.Queue.Queue") == :control
+    assert Layer.classify("Cadence.Control.Commanding.Queue") == :control
     assert Layer.classify("Cadence.Reads.Dashboards") == :reads
     assert Layer.prefix_feature("Cadence.ContactPlanning.PlanUpdates.Profile") == "PlanUpdates"
     assert Layer.feature_key("Cadence.Data.Telemetry.Samples") == "Data.Telemetry"
@@ -69,9 +69,9 @@ defmodule Cadence.Platform.Architecture.LayerTest do
   end
 
   test "public surface is the top module or Contracts" do
-    assert Layer.public_surface?("Cadence.Commanding.Queue")
-    assert Layer.public_surface?("Cadence.Commanding.Requests.Contracts.ApprovedCommand")
-    refute Layer.public_surface?("Cadence.Commanding.Queue.Queue")
+    assert Layer.public_surface?("Cadence.Control.Commanding")
+    assert Layer.public_surface?("Cadence.Management.Commanding.Contracts.ApprovedCommand")
+    refute Layer.public_surface?("Cadence.Control.Commanding.Queue")
     refute Layer.public_surface?("Cadence.Control")
   end
 end

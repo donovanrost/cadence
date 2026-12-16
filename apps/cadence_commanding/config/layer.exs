@@ -14,5 +14,12 @@ config :cadence_commanding,
   ],
   command_verifier_scheduler: [enabled: true, safety_poll_interval_ms: 60_000]
 
+# The module that answers the runtime activity dashboard's command outcome columns
+# (Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes). Commanding
+# implements the Mission runtime's port; the root's composition block sets it again for the node.
+config :cadence_mission_runtime,
+       :runtime_activity_outcomes,
+       Cadence.Commanding.CommandObservables.RuntimeActivityOutcomes
+
 # No prod.exs: production values are runtime config (the web project's runtime.exs).
 if config_env() == :test, do: import_config("test.exs")

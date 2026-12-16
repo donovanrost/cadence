@@ -7,7 +7,7 @@ config :cadence_commanding, command_verifier_scheduler: [enabled: false]
 # Ports and composition values a layer reads but a higher area implements (DEC-SP-4): this app's
 # tests name test doubles or the modules of the areas below. The root's config names the real
 # catalog and the full lists after this one.
-config :cadence_platform, :extension_ports, Cadence.Platform.TestPorts
+config :cadence_platform, :extension_ports, Cadence.MissionRuntime.TestPorts
 
 # The runtime plug-ins this app's tests run with (Cadence.MissionRuntime.Engine.Contracts.Plugin), in
 # sink order: they run a real runtime, so they name the same list as the root's config.

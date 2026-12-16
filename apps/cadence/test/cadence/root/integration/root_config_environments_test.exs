@@ -90,6 +90,26 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
       assert [_ | _] = get_in(config, [:cadence_platform, :operational_event_vocabularies])
       assert get_in(config, [:cadence_platform, :extension_ports]) == Cadence.ExtensionCatalog
     end
+
+    test "#{env}: Commanding's attention sources and actor and its dispatcher settings are set" do
+      config = read(unquote(env))
+
+      for source <- [
+            Cadence.Commanding.UplinkBlockedAttention,
+            Cadence.Commanding.ExpiredGroupAttention,
+            Cadence.Commanding.Commands.QueueSource
+          ] do
+        assert source in get_in(config, [:cadence_attention, :attention_sources])
+      end
+
+      assert Cadence.Commanding.CommandGroups.AttentionActions in get_in(config, [
+               :cadence_attention,
+               :attention_actors
+             ])
+
+      assert get_in(config, [:cadence_commanding, :command_dispatcher, :enabled]) == true
+      assert get_in(config, [:cadence_commanding, :command_verifier_scheduler, :enabled]) == true
+    end
   end
 
   test "every registration a layer's test config makes for a port is also made outside the test environment" do

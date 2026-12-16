@@ -1,8 +1,8 @@
-# planes:home control
 defmodule Cadence.ControlRuntimeTestSupport do
   @moduledoc false
-  # Control's runtime preparation: the missions and contact settlers Control runs, then Data's
-  # (`Cadence.RuntimeTestSupport`). Control tests pass it as `support:` to the runtime cases.
+  # The runtime preparation of the tests that run missions and contact settlers: stop them, then the
+  # mission runtime's (`Cadence.RuntimeTestSupport`). The tests pass it as `support:` to the runtime
+  # cases. It sits in the first area app that sees Fleet, Contacts and Telemetry's runtime support.
 
   alias Cadence.Contacts.Settlement.ContactSettler
   alias Cadence.Fleet.MissionControl, as: ControlMissions
