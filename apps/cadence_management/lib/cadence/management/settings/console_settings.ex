@@ -187,9 +187,13 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
              do: {:ok, provider.settings_snapshot(scope.organization_id, mission_id)}
 
       _listed ->
-        with {:ok, %{settings: settings}} <- Settings.load(scope, mission_id, section_id) do
-          if is_map(settings), do: {:ok, settings}, else: {:error, :settings_unavailable}
-        end
+        listed_snapshot(scope, mission_id, section_id)
+    end
+  end
+
+  defp listed_snapshot(scope, mission_id, section_id) do
+    with {:ok, %{settings: settings}} <- Settings.load(scope, mission_id, section_id) do
+      if is_map(settings), do: {:ok, settings}, else: {:error, :settings_unavailable}
     end
   end
 

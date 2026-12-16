@@ -17,8 +17,8 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
 
   @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
-  alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.PacketBindingInputs
+  alias Cadence.Management.TelemetryDecom
 
   @impl true
   def key, do: :telemetry

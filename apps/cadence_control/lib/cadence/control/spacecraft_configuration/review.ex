@@ -4,7 +4,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
   alias Cadence.Management.Activations
-  alias Cadence.Management.TelemetryDecom
+  alias Cadence.Management.ApplicationInputs
   alias Cadence.Management.Catalog
   alias Cadence.Management.CatalogAuthority
   alias Cadence.Management.ConfigurationLock
@@ -12,10 +12,10 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.ApplicationInputs
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
   alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.ScopedReadUpdates

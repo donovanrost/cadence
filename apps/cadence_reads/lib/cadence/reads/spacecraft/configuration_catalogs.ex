@@ -3,12 +3,12 @@ defmodule Cadence.Reads.Spacecraft.ConfigurationCatalogs do
 
   import Ecto.Query
 
-  alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.Catalog.DatabaseRow
   alias Cadence.Management.Catalog.RevisionRow, as: CatalogRevisionRow
   alias Cadence.Management.MissionModels.RevisionRow, as: ModelRevisionRow
   alias Cadence.Management.MissionModels.RuntimePlanRow
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Management.TelemetryDecom
   alias Cadence.Platform.Repo
 
   @doc "Bounded catalog summaries for the setup form, the selected ones first."

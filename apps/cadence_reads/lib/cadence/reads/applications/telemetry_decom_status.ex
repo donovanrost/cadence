@@ -4,8 +4,8 @@ defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
   @behaviour Cadence.Reads.Applications.StatusProvider
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.Applications.Contracts.ConsoleContext
+  alias Cadence.Management.TelemetryDecom
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.AppStatus.Status

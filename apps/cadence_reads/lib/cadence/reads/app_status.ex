@@ -20,8 +20,8 @@ defmodule Cadence.Reads.AppStatus do
 
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.Contracts.{ApplicationDefinition, ConsoleContext}
-  alias Cadence.Management.TelemetryDecom
   alias Cadence.Management.RequestSpacecraft
+  alias Cadence.Management.TelemetryDecom
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Applications
 

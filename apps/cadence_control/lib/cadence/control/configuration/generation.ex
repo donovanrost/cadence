@@ -30,8 +30,8 @@ defmodule Cadence.Control.Configuration.Generation do
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
 
   alias Cadence.Management.{
-    CatalogAuthority,
     ApplicationInputs,
+    CatalogAuthority,
     SpacecraftAssignments,
     SpacecraftDrafts
   }
