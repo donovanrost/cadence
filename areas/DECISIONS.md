@@ -832,3 +832,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-E10-4: audit sources and names
 - `Reads.OrganizationAudit.CommandEvents` and `CommandLines` are `Commanding.AuditSources.CommandEvents` and `CommandLines` (DEC-ORCH-25), the registration stays in Reads' list. Area map: `Commanding.Application` and `Commanding.AuditSources` added, `Commanding.Composition` and `ProcessNamespace` features of their own; `commanding` is in `strict_areas`.
 - Two checker unit tests that spell synthetic `Cadence.Control.Commanding...` names (`dependency_boundary_test`, `layer_test`) were restored after the tool rewrote them.
+
+## DEC-ORCH-30: E10 review
+- DEC-E10-1..4 are accepted. `Control.Supervisor` is empty but kept as Fleet's root supervisor
+  name until E12. The pinned multi-area tests (3+42+25 in Control, 8+1 in Reads) go to the root
+  integration tests at E12.
