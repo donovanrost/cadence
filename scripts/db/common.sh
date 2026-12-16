@@ -63,7 +63,9 @@ schema_index() {
 stack_of() {
   local todo="$1" seen=" " cur dep a
   while [ -n "$todo" ]; do
-    cur="${todo%% *}"; todo="${todo#"$cur"}"; todo="${todo# }"
+    todo="${todo# }"
+    cur="${todo%% *}"; todo="${todo#"$cur"}"
+    [ -n "$cur" ] || continue
     case "$seen" in *" $cur "*) continue ;; esac
     seen="$seen$cur "
     for dep in $(grep -o '{:cadence_[a-z_]*' "$ROOT/apps/cadence_$cur/mix.exs" | sed 's/{:cadence_//'); do
