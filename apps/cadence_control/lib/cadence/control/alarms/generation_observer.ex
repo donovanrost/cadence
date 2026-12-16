@@ -16,8 +16,8 @@ defmodule Cadence.Control.Alarms.GenerationObserver do
   require Logger
 
   alias Cadence.Data.Semantics
-  alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.PlanDecoder

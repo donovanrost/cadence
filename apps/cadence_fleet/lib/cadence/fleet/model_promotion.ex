@@ -242,7 +242,8 @@ defmodule Cadence.Fleet.ModelPromotion do
   The runtime basis of one source endpoint of a fleet activation (`SpacecraftBindings.runtime_basis/2`):
   its own entry's model, never the fleet's first.
   """
-  @spec source_runtime_basis(BindingSetActivation.t(), binary()) :: {:ok, map()} | {:error, term()}
+  @spec source_runtime_basis(BindingSetActivation.t(), binary()) ::
+          {:ok, map()} | {:error, term()}
   def source_runtime_basis(%BindingSetActivation{} = activation, source_endpoint_id),
     do: SpacecraftBindings.runtime_basis(activation, source_endpoint_id)
 

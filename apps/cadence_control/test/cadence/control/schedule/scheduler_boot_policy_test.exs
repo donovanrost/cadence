@@ -3,10 +3,10 @@ defmodule Cadence.Control.Schedule.SchedulerBootPolicyTest do
 
   @moduletag :runtime
 
+  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.Schedule.Scheduler
-  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Control.Supervisor, as: ControlSupervisor
   alias Cadence.Fleet.Composition, as: FleetComposition
   alias Cadence.Fleet.MissionControl, as: ControlMissions

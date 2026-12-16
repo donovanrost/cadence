@@ -324,9 +324,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
              Reconciler.snapshot(control_namespace, mission_id)
 
     scheduler =
-      GenServer.whereis(
-        Schedule.scheduler_name(control_namespace, mission_id)
-      )
+      GenServer.whereis(Schedule.scheduler_name(control_namespace, mission_id))
 
     assert is_pid(scheduler)
 

@@ -11,7 +11,7 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
 
   alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.ModelPromotion
-    alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Management.Commanding.Contracts.AuthoringIdentity
   alias Cadence.Semantics.MissionModelPlanDecoder
 

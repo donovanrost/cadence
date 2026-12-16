@@ -7,8 +7,8 @@ defmodule Cadence.Fleet.ChangeSets.Preview do
   side-effect rule, nothing a preview does is observable outside its transaction.
   """
 
-  alias Cadence.Fleet.Configuration.Generation
   alias Cadence.Fleet.ChangeSets.{Pipeline, Rollback}
+  alias Cadence.Fleet.Configuration.Generation
   alias Cadence.Platform.Repo
 
   @statement_timeout_ms 15_000
