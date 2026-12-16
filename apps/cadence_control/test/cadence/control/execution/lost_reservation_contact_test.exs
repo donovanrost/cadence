@@ -11,7 +11,8 @@ defmodule Cadence.Control.Execution.LostReservationContactTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Data.Runtime
 
   alias Cadence.Control.Bookings.{
@@ -232,7 +233,7 @@ defmodule Cadence.Control.Execution.LostReservationContactTest do
   # at once so its listener frees the fixture's port).
   defp realized_in!(c, state) do
     {:ok, realized} =
-      Contacts.realize_scheduled_contact(
+      Execution.realize_scheduled_contact(
         c.organization_id,
         c.mission_id,
         c.reservation.scheduled_contact_id,
@@ -293,7 +294,7 @@ defmodule Cadence.Control.Execution.LostReservationContactTest do
 
   defp scheduled(c) do
     {:ok, contact} =
-      Contacts.fetch_scheduled_contact(
+      Schedule.fetch_scheduled_contact(
         c.organization_id,
         c.mission_id,
         c.reservation.scheduled_contact_id

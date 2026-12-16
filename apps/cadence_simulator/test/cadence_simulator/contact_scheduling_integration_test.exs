@@ -24,7 +24,8 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
 
   alias Cadence.Control.Bookings.{
     ProviderBooking,
@@ -248,7 +249,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert_event_page_survives_processor_restart(setup)
 
     assert {:ok, scheduled_contact} =
-             ControlContacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                setup.organization_id,
                setup.mission_id,
                booking.provider_reservation.scheduled_contact_id
@@ -257,9 +258,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert scheduled_contact.provider_contact_ref ==
              booking.provider_reservation.provider_contact_ref
 
-    assert length(
-             ControlContacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
-           ) == 1
+    assert length(Schedule.list_scheduled_contacts(setup.organization_id, setup.mission_id)) == 1
 
     assert {:ok, %ProviderContact{status: :confirmed, pass_phase: :scheduled}} =
              SimulatorHTTP.describe_contact(
@@ -302,14 +301,14 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     {:ok, opportunity_ends_at, _offset} = DateTime.from_iso8601(opportunity["ends_at"])
 
     assert {:ok, scheduler_summary} =
-             ControlContacts.reconcile(setup.mission_id, opportunity_starts_at)
+             Execution.reconcile(setup.mission_id, opportunity_starts_at)
 
     assert scheduler_summary.realized_scheduled_contact_ids == [
              scheduled_contact.scheduled_contact_id <> "_run"
            ]
 
     assert [realized_contact] =
-             ControlContacts.list_realized_contacts(setup.organization_id, setup.mission_id)
+             Schedule.list_realized_contacts(setup.organization_id, setup.mission_id)
 
     assert realized_contact.scheduled_contact_id == scheduled_contact.scheduled_contact_id
 
@@ -366,11 +365,9 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert "provider_event.processed" in audit_actions
 
     assert {:ok, _scheduler_summary} =
-             ControlContacts.reconcile(setup.mission_id, DateTime.add(opportunity_ends_at, 1))
+             Execution.reconcile(setup.mission_id, DateTime.add(opportunity_ends_at, 1))
 
-    assert length(
-             ControlContacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
-           ) == 1
+    assert length(Schedule.list_scheduled_contacts(setup.organization_id, setup.mission_id)) == 1
 
     assert length(ProviderReservations.list_for_mission(setup.organization_id, setup.mission_id)) ==
              1
@@ -489,7 +486,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
              )
 
     assert [scheduled_contact] =
-             ControlContacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
+             Schedule.list_scheduled_contacts(setup.organization_id, setup.mission_id)
 
     assert scheduled_contact.scheduled_contact_id == recovered_reservation.scheduled_contact_id
 
@@ -707,7 +704,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert acknowledged.lifecycle_state == :acknowledged
 
     assert {:ok, scheduled} =
-             ControlContacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                setup.organization_id,
                setup.mission_id,
                reservation.scheduled_contact_id

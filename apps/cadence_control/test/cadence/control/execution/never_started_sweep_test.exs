@@ -10,7 +10,8 @@ defmodule Cadence.Control.Execution.NeverStartedSweepTest do
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Settlement.ContactSettlement
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
 
   alias Cadence.Management.Contacts.Contracts.Path
 
@@ -30,7 +31,7 @@ defmodule Cadence.Control.Execution.NeverStartedSweepTest do
     old_hand = hand_start!("old-hand", DateTime.add(now, -7_200))
     new_hand = hand_start!("new-hand", DateTime.add(now, -1_800))
 
-    assert {:ok, _} = Contacts.reconcile(@mission, now)
+    assert {:ok, _} = Execution.reconcile(@mission, now)
 
     assert %{
              lifecycle_state: :stopped,
@@ -68,7 +69,7 @@ defmodule Cadence.Control.Execution.NeverStartedSweepTest do
     scheduled_id = "scheduled-never-started-" <> name
 
     {:ok, _} =
-      Contacts.persist_scheduled_contact(
+      Schedule.persist_scheduled_contact(
         @org,
         ScheduledContact.new(%{
           scheduled_contact_id: scheduled_id,
@@ -90,7 +91,7 @@ defmodule Cadence.Control.Execution.NeverStartedSweepTest do
 
   defp realized!(id, scheduled_id, realized_at) do
     {:ok, _} =
-      Contacts.persist_realized_contact(
+      Schedule.persist_realized_contact(
         @org,
         RealizedContact.new(%{
           realized_contact_id: id,

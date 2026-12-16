@@ -15,7 +15,7 @@ defmodule CadenceWeb.Console.ContactReleaseController do
 
   alias Cadence.Control.CommandGroups
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias CadenceWeb.Console.Problem
 
   @max_groups 50
@@ -151,7 +151,7 @@ defmodule CadenceWeb.Console.ContactReleaseController do
   defp code(_term), do: :unknown
 
   defp booked?(conn, contact_id) do
-    case Contacts.fetch_realized_contact(org_id(conn), mission_id(conn), contact_id) do
+    case Schedule.fetch_realized_contact(org_id(conn), mission_id(conn), contact_id) do
       {:ok, contact} -> is_binary(contact.scheduled_contact_id)
       _gone -> false
     end

@@ -9,9 +9,10 @@ defmodule Cadence.Control.Bookings.ReservationWindowTruthTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Cadence.Control.Execution.CommandWindow
   alias Cadence.Control.MissionProviders
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.{ContactStore, ScheduledContactRevisions}
   alias Cadence.Data.Runtime
   alias Cadence.ProviderChangeFixtures, as: Fixtures
@@ -35,7 +36,7 @@ defmodule Cadence.Control.Bookings.ReservationWindowTruthTest do
       # Its timeline event (api, ux U56): one, subject the scheduled contact, with the deltas.
       assert [event] =
                c.organization_id
-               |> Contacts.list_contact_actions(c.mission_id, [])
+               |> Schedule.list_contact_actions(c.mission_id, [])
                |> Enum.filter(&(&1.action_kind == :contact_window_moved))
 
       assert event.scheduled_contact_id == c.reservation.scheduled_contact_id
@@ -86,7 +87,7 @@ defmodule Cadence.Control.Bookings.ReservationWindowTruthTest do
 
       assert %{lifecycle_state: :canceled} = scheduled(c)
       assert {:ok, %{lifecycle_state: :stopped}} = fetch_realized(c, realized)
-      assert {:error, :mission_provider_archived} = Contacts.start_realized_contact(realized)
+      assert {:error, :mission_provider_archived} = Execution.start_realized_contact(realized)
     end
 
     test "keeps running and its end follows a later shift" do
@@ -189,7 +190,7 @@ defmodule Cadence.Control.Bookings.ReservationWindowTruthTest do
   # fixture's listener port is free.
   defp realized_active!(c) do
     {:ok, realized} =
-      Contacts.realize_scheduled_contact(
+      Execution.realize_scheduled_contact(
         c.organization_id,
         c.mission_id,
         c.reservation.scheduled_contact_id,
@@ -206,7 +207,7 @@ defmodule Cadence.Control.Bookings.ReservationWindowTruthTest do
 
   defp scheduled(c) do
     {:ok, contact} =
-      Contacts.fetch_scheduled_contact(
+      Schedule.fetch_scheduled_contact(
         c.organization_id,
         c.mission_id,
         c.reservation.scheduled_contact_id

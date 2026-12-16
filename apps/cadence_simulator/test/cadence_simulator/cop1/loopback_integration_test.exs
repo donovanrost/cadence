@@ -7,7 +7,8 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Data.Runtime
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -333,10 +334,10 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Contacts.persist_realized_contact(@organization_id, realized_contact)
+             Schedule.persist_realized_contact(@organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Contacts.start_realized_contact(
+             Execution.start_realized_contact(
                @organization_id,
                @mission_id,
                realized_contact.realized_contact_id

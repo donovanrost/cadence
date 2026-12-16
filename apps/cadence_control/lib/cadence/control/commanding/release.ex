@@ -10,7 +10,7 @@ defmodule Cadence.Control.Commanding.Release do
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.Groups.Halt
   alias Cadence.Control.Commanding.Groups.Timeline
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Ecto.Multi
 
   alias Cadence.Control.Commanding.{
@@ -550,7 +550,7 @@ defmodule Cadence.Control.Commanding.Release do
              attempted_at
            ),
          {:ok, _pid} <-
-           Contacts.start_realized_contact(
+           Execution.start_realized_contact(
              organization_id,
              mission_id,
              realized_contact_id,

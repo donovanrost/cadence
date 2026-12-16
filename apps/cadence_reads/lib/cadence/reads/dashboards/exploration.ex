@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   and metadata must pass through a dedicated projection before serialization.
   Unsupported source/scope semantics are errors, never mission-wide fallbacks.
   """
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -133,9 +133,9 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   defp primary_scope(_, _, _), do: {:error, :unsupported_exploration_scope}
 
   defp contact(org, mission, id) do
-    case ControlContacts.fetch_scheduled_contact(org, mission, id) do
+    case Schedule.fetch_scheduled_contact(org, mission, id) do
       {:error, :scheduled_contact_not_found} ->
-        ControlContacts.fetch_realized_contact(org, mission, id)
+        Schedule.fetch_realized_contact(org, mission, id)
 
       result ->
         result

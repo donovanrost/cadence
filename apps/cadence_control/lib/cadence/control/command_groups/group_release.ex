@@ -19,7 +19,7 @@ defmodule Cadence.Control.CommandGroups.GroupRelease do
   """
 
   alias Cadence.Control.Commanding.Release
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -63,7 +63,7 @@ defmodule Cadence.Control.CommandGroups.GroupRelease do
 
       with {:ok, group} <- GroupStore.fetch(org, mission_id, group_id),
            :ok <- armed(group),
-           {:ok, contact} <- Contacts.fetch_realized_contact(org, mission_id, realized_contact_id),
+           {:ok, contact} <- Schedule.fetch_realized_contact(org, mission_id, realized_contact_id),
            :ok <- booked_or_confirmed(contact, opts),
            {:ok, _open} <-
              ReleaseTargetSelection.fetch_realized_contact(
@@ -142,8 +142,8 @@ defmodule Cadence.Control.CommandGroups.GroupRelease do
   # The named contact's command window: its scheduled pass (CommandWindow), or open-ended.
   defp window(org, mission, contact_id) do
     with {:ok, %RealizedContact{scheduled_contact_id: id}} when is_binary(id) <-
-           Contacts.fetch_realized_contact(org, mission, contact_id),
-         {:ok, scheduled} <- Contacts.fetch_scheduled_contact(org, mission, id) do
+           Schedule.fetch_realized_contact(org, mission, contact_id),
+         {:ok, scheduled} <- Schedule.fetch_scheduled_contact(org, mission, id) do
       %{"starts_at" => iso(scheduled.starts_at), "ends_at" => iso(scheduled.ends_at)}
     else
       _no_booked_window -> %{"starts_at" => nil, "ends_at" => nil}

@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.QueryOptions do
   alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{ResolveWarning, TelemetryActions}
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Target}
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext
 
@@ -370,14 +370,14 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.QueryOptions do
 
   defp fetch_scheduled_contact(organization_id, mission_id, contact_id, opts) do
     fetch_scheduled_contact =
-      Keyword.get(opts, :fetch_scheduled_contact, &ControlContacts.fetch_scheduled_contact/3)
+      Keyword.get(opts, :fetch_scheduled_contact, &Schedule.fetch_scheduled_contact/3)
 
     fetch_scheduled_contact.(organization_id, mission_id, contact_id)
   end
 
   defp fetch_realized_contact(organization_id, mission_id, contact_id, opts) do
     fetch_realized_contact =
-      Keyword.get(opts, :fetch_realized_contact, &ControlContacts.fetch_realized_contact/3)
+      Keyword.get(opts, :fetch_realized_contact, &Schedule.fetch_realized_contact/3)
 
     fetch_realized_contact.(organization_id, mission_id, contact_id)
   end

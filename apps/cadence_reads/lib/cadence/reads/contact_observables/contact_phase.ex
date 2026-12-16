@@ -12,7 +12,7 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
   alias Cadence.Contribution.Dashboards.ScopeContext
 
   alias Cadence.Contribution.Dashboards.LatestFreshness
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.SourceEndpoints
 
   @observable_id "contacts.phase"
@@ -291,11 +291,11 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
   end
 
   defp default_scheduled_contacts(organization_id, mission_id, _opts) do
-    ControlContacts.list_scheduled_contacts(organization_id, mission_id)
+    Schedule.list_scheduled_contacts(organization_id, mission_id)
   end
 
   defp default_realized_contacts(organization_id, mission_id, _opts) do
-    ControlContacts.list_realized_contacts(organization_id, mission_id)
+    Schedule.list_realized_contacts(organization_id, mission_id)
   end
 
   defp default_source_endpoints(organization_id, mission_id, _opts) do

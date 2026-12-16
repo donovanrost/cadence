@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Bookings
   alias Cadence.Platform.Accounts
   alias Cadence.Reads.{Passes, PassGeometry, PassListenerOverlap}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
@@ -18,7 +18,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
     # U58 (b), #361: each offer's listener overlap, named by the read.
     opts = [listener_overlap: &PassListenerOverlap.for_offers/3]
 
-    case Contacts.search_single_bookings(
+    case Bookings.search_single_bookings(
            scope(conn),
            mission_id(conn),
            Map.drop(params, ["mission_id"]),
@@ -41,7 +41,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
 
   # A16b: the route picker's options and the search limits.
   def routes(conn, params) do
-    case Contacts.single_booking_routes(scope(conn), mission_id(conn), params["spacecraft_id"]) do
+    case Bookings.single_booking_routes(scope(conn), mission_id(conn), params["spacecraft_id"]) do
       {:ok, result} -> json(conn, %{data: ConfigJSON.encode(result)})
       {:error, reason} -> error(conn, reason)
     end
@@ -49,7 +49,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
 
   # Idempotent per booker and token: a retry returns the booking already asked for.
   def create(conn, params) do
-    case Contacts.reserve_single_booking(
+    case Bookings.reserve_single_booking(
            scope(conn),
            mission_id(conn),
            Map.take(params, ~w(token note))

@@ -9,7 +9,7 @@ defmodule Cadence.Control.Settlement.JournalReclaimTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Settlement.JournalReclaim
@@ -256,7 +256,7 @@ defmodule Cadence.Control.Settlement.JournalReclaimTest do
         paths: []
       })
 
-    {:ok, _} = Contacts.persist_realized_contact(@org, contact)
+    {:ok, _} = Schedule.persist_realized_contact(@org, contact)
     {:ok, stored} = ContactStore.fetch_realized(@mission, contact.realized_contact_id)
 
     settled =

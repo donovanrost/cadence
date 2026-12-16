@@ -7,7 +7,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Contacts
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
@@ -135,7 +135,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
         ]
       })
 
-    {:ok, scheduled} = ControlContacts.persist_scheduled_contact(c.org, contact)
+    {:ok, scheduled} = Schedule.persist_scheduled_contact(c.org, contact)
     scheduled
   end
 
@@ -465,7 +465,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
         link_assignment_refs: [%{"link_assignment_id" => assignment.link_assignment_id}]
       })
 
-    assert {:ok, contact} = ControlContacts.persist_scheduled_contact(c.org, contact)
+    assert {:ok, contact} = Schedule.persist_scheduled_contact(c.org, contact)
     contact
   end
 

@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Bookings.ProviderReservationReconcilerTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
@@ -111,9 +111,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconcilerTest do
                describe_response: {:ok, response}
              )
 
-    assert length(
-             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
-           ) ==
+    assert length(Schedule.list_scheduled_contacts(context.organization_id, context.mission_id)) ==
              1
   end
 
@@ -174,7 +172,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconcilerTest do
     assert failed.lifecycle_state == :failed
 
     assert {:ok, contact} =
-             ControlContacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                context.organization_id,
                context.mission_id,
                reservation.scheduled_contact_id
@@ -260,7 +258,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconcilerTest do
     assert failed.last_error_document["category"] == "provider_configuration_failure"
     assert failed.delivery_descriptor_document == %{}
 
-    assert ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id) ==
+    assert Schedule.list_scheduled_contacts(context.organization_id, context.mission_id) ==
              []
   end
 

@@ -4,18 +4,19 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
   """
 
   alias Cadence.Control.Commanding.ReleaseTargetGuard
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Cadence.Control.Execution.CommandWindow
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
 
-  @doc "The contact, if it may carry a release at `at` (`Contacts.command_window/4`: in its pass, uplink kept)."
+  @doc "The contact, if it may carry a release at `at` (`Execution.command_window/4`: in its pass, uplink kept)."
   @spec fetch_realized_contact(binary(), binary(), binary(), DateTime.t()) ::
           {:ok, RealizedContact.t()} | {:error, term()}
   def fetch_realized_contact(organization_id, mission_id, realized_contact_id, at) do
     with {:ok, %RealizedContact{} = realized_contact} <-
-           Contacts.fetch_realized_contact(organization_id, mission_id, realized_contact_id),
+           Schedule.fetch_realized_contact(organization_id, mission_id, realized_contact_id),
          :ok <- ensure_realized_contact_releasable(realized_contact),
          :ok <- CommandWindow.check(organization_id, mission_id, realized_contact, at) do
       {:ok, realized_contact}
@@ -80,7 +81,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
   defp release_candidates(organization_id, mission_id, target, at) do
     contacts =
       organization_id
-      |> Contacts.release_candidates(mission_id, at)
+      |> Execution.release_candidates(mission_id, at)
       |> Enum.filter(&(ensure_realized_contact_releasable(&1) == :ok))
 
     owners =

@@ -16,7 +16,7 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
@@ -130,7 +130,7 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   defp contact(_ctx, nil), do: nil
 
   defp contact(ctx, realized_contact_id) do
-    case Contacts.fetch_realized_contact(ctx.org, ctx.mission, realized_contact_id) do
+    case Schedule.fetch_realized_contact(ctx.org, ctx.mission, realized_contact_id) do
       {:ok, contact} ->
         stations = GroundStations.station_ref_index(ctx.org, ctx.mission)
         station = StationRefs.resolve((contact.metadata || %{})["ground_station_ref"], stations)

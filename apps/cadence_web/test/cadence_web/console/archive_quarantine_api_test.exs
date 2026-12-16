@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.ArchiveQuarantineAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
   alias Cadence.Data.Protocol.RecordArchive
@@ -43,7 +43,7 @@ defmodule CadenceWeb.Console.ArchiveQuarantineAPITest do
     reservation = booked.reservation
 
     {:ok, _} =
-      Contacts.persist_realized_contact(
+      Schedule.persist_realized_contact(
         org,
         RealizedContact.new(%{
           realized_contact_id: "booked-run",

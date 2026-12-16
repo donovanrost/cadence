@@ -4,7 +4,8 @@ defmodule CadenceSimulator.CoordinatorTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
@@ -145,10 +146,10 @@ defmodule CadenceSimulator.CoordinatorTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Contacts.persist_realized_contact(organization_id, realized_contact)
+             Schedule.persist_realized_contact(organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Contacts.start_realized_contact(
+             Execution.start_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id

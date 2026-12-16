@@ -5,7 +5,8 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   import Plug.Conn
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
@@ -234,10 +235,10 @@ defmodule CadenceWeb.MissionReadModelFixtures do
     assert {:ok, ^voltage_limit} = Limits.persist_limit_definition(voltage_limit)
 
     assert {:ok, _scheduled_contact} =
-             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Schedule.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, _canceled_contact} =
-             Contacts.cancel_scheduled_contact(
+             Execution.cancel_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -305,10 +306,10 @@ defmodule CadenceWeb.MissionReadModelFixtures do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Contacts.persist_realized_contact(organization_id, realized_contact)
+             Schedule.persist_realized_contact(organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Contacts.start_realized_contact(
+             Execution.start_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id

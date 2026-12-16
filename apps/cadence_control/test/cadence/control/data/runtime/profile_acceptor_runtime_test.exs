@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
 
   import Cadence.SharedListenerFixtures
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.ProviderAdapters.TCPSocket
   alias Cadence.Data.Runtime
@@ -36,7 +36,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
       schedule!(ctx, ctx.bravo, "bravo", DateTime.add(now, -30), DateTime.add(now, 600), port)
 
     assert {:ok, %{errors: [], realized_scheduled_contact_ids: realized}} =
-             Contacts.reconcile(ctx.mission_id, now)
+             Execution.reconcile(ctx.mission_id, now)
 
     assert Enum.sort(realized) == Enum.sort([run_id(first), run_id(second)])
 
@@ -88,7 +88,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
     pass =
       schedule!(ctx, ctx.alpha, "alpha", DateTime.add(now, -60), DateTime.add(now, 600), port)
 
-    assert {:ok, %{errors: []}} = Contacts.reconcile(ctx.mission_id, now)
+    assert {:ok, %{errors: []}} = Execution.reconcile(ctx.mission_id, now)
     peer = connect!(port, frame(1))
     assert_eventually(fn -> received(ctx, pass) > 0 end)
 
@@ -234,7 +234,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
         Map.new(configuration)
       )
 
-    assert {:ok, %{errors: []}} = Contacts.reconcile(ctx.mission_id, now)
+    assert {:ok, %{errors: []}} = Execution.reconcile(ctx.mission_id, now)
     {pass, port}
   end
 

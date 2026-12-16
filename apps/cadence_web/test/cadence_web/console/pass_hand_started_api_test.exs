@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.PassHandStartedAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
   alias Cadence.Control.Schedule.Contracts.RealizedContact
@@ -48,7 +48,7 @@ defmodule CadenceWeb.Console.PassHandStartedAPITest do
         realized_at: realized_at
       })
 
-    {:ok, contact} = Contacts.persist_realized_contact(booked.organization_id, contact)
+    {:ok, contact} = Schedule.persist_realized_contact(booked.organization_id, contact)
 
     if state == :defined do
       contact
@@ -70,7 +70,7 @@ defmodule CadenceWeb.Console.PassHandStartedAPITest do
         realized_at: booked.reservation.starts_at
       })
 
-    {:ok, contact} = Contacts.persist_realized_contact(booked.organization_id, contact)
+    {:ok, contact} = Schedule.persist_realized_contact(booked.organization_id, contact)
     contact
   end
 

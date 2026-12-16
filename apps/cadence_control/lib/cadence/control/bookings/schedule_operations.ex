@@ -22,7 +22,7 @@ defmodule Cadence.Control.Bookings.ScheduleOperations do
     SingleBookings
   }
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
 
   def request(
         scope,
@@ -317,7 +317,7 @@ defmodule Cadence.Control.Bookings.ScheduleOperations do
 
   defp booking(row) do
     scheduled =
-      case Contacts.fetch_scheduled_contact(
+      case Schedule.fetch_scheduled_contact(
              row.organization_id,
              row.mission_id,
              row.scheduled_contact_id

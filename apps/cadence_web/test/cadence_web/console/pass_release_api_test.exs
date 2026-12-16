@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.PassReleaseAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Ingress.ReceiveBackpressure
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: BackpressureMonitor
@@ -137,7 +137,7 @@ defmodule CadenceWeb.Console.PassReleaseAPITest do
     run = "run-" <> c.id
 
     {:ok, _contact} =
-      Contacts.persist_realized_contact(
+      Schedule.persist_realized_contact(
         c.org_id,
         RealizedContact.new(%{
           realized_contact_id: run,

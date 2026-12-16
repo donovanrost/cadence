@@ -1,6 +1,7 @@
 defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
   @moduledoc "Continuous local downlinks for Earendil demos and scale runs."
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntime
@@ -83,12 +84,12 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
 
   def stop_scale_run(scale_id) do
     F.organization_id()
-    |> Contacts.list_scheduled_contacts(F.mission_id())
+    |> Schedule.list_scheduled_contacts(F.mission_id())
     |> Enum.filter(&(&1.metadata["scale_run_id"] == scale_id))
     |> Enum.flat_map(fn contact ->
       id = contact.scheduled_contact_id
 
-      case Contacts.cancel_scheduled_contact(F.organization_id(), F.mission_id(), id, []) do
+      case Execution.cancel_scheduled_contact(F.organization_id(), F.mission_id(), id, []) do
         {:ok, _contact} -> []
         {:error, reason} -> [{id, reason}]
       end
@@ -97,7 +98,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
 
   defp existing_rehearsal_contacts(now) do
     F.organization_id()
-    |> Contacts.list_scheduled_contacts(F.mission_id())
+    |> Schedule.list_scheduled_contacts(F.mission_id())
     |> Enum.filter(fn contact ->
       contact.metadata["fixture"] == "earendil-live-dashboards" and
         contact.lifecycle_state in [:scheduled, :realized] and
@@ -168,14 +169,14 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
         ]
       })
 
-    case Contacts.persist_scheduled_contact(F.organization_id(), contact) do
+    case Schedule.persist_scheduled_contact(F.organization_id(), contact) do
       {:ok, saved} -> saved
       error -> raise "Contact #{id} failed: #{inspect(error)}"
     end
   end
 
   defp await_active(contact, attempts) when attempts > 0 do
-    case Contacts.fetch_realized_contact(
+    case Schedule.fetch_realized_contact(
            F.organization_id(),
            F.mission_id(),
            contact.scheduled_contact_id <> "_run"

@@ -16,9 +16,9 @@ defmodule Cadence.Control.Settlement.PassResults do
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Control.Contacts
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Providers.CredentialResolver
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Settlement.PassResults.{Outcome, Row}
   alias Cadence.Management.GroundStations
   alias Cadence.Management.PassReviewSettings
@@ -262,7 +262,7 @@ defmodule Cadence.Control.Settlement.PassResults do
   defp scheduled_contact(%{scheduled_contact_id: nil}), do: nil
 
   defp scheduled_contact(reservation) do
-    case Contacts.fetch_scheduled_contact(
+    case Schedule.fetch_scheduled_contact(
            reservation.organization_id,
            reservation.mission_id,
            reservation.scheduled_contact_id

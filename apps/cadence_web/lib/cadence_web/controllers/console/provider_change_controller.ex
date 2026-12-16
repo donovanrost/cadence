@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ProviderChangeController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Bookings
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.AttentionIssue
@@ -16,9 +16,9 @@ defmodule CadenceWeb.Console.ProviderChangeController do
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @actions %{
-    approve: &Contacts.approve_provider_change/4,
-    reject: &Contacts.reject_provider_change/4,
-    acknowledge: &Contacts.acknowledge_provider_change/4
+    approve: &Bookings.approve_provider_change/4,
+    reject: &Bookings.reject_provider_change/4,
+    acknowledge: &Bookings.acknowledge_provider_change/4
   }
   @stale [
     :stale_provider_change_proposal,

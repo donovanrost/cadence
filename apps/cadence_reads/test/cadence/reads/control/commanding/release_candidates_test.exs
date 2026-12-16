@@ -1,6 +1,6 @@
 defmodule Cadence.Control.Execution.ReleaseCandidatesTest do
   @moduledoc """
-  `Contacts.release_candidates/3` answers what asking `Contacts.command_window/4` about every
+  `Execution.release_candidates/3` answers what asking `Execution.command_window/4` about every
   booked, releasable contact answers, from a fixed number of reads however many contacts there are.
   """
   use Cadence.DataCase, async: false
@@ -9,7 +9,8 @@ defmodule Cadence.Control.Execution.ReleaseCandidatesTest do
 
   alias Cadence.Control.Bookings.ProviderChangeApprovals
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
@@ -39,7 +40,7 @@ defmodule Cadence.Control.Execution.ReleaseCandidatesTest do
       )
 
     {:ok, contact} =
-      Contacts.persist_realized_contact(c.organization_id, RealizedContact.new(attrs))
+      Schedule.persist_realized_contact(c.organization_id, RealizedContact.new(attrs))
 
     contact
   end
@@ -47,10 +48,10 @@ defmodule Cadence.Control.Execution.ReleaseCandidatesTest do
   # The rule the batch replaces, asked of every contact one by one.
   defp one_by_one(c, at) do
     c.organization_id
-    |> Contacts.list_realized_contacts(c.mission_id)
+    |> Schedule.list_realized_contacts(c.mission_id)
     |> Enum.filter(fn contact ->
       contact.scheduled_contact_id != nil and contact.lifecycle_state in [:defined, :active] and
-        Contacts.command_window(c.organization_id, c.mission_id, contact, at) == :ok
+        Execution.command_window(c.organization_id, c.mission_id, contact, at) == :ok
     end)
     |> Enum.map(& &1.realized_contact_id)
     |> Enum.sort()
@@ -58,7 +59,7 @@ defmodule Cadence.Control.Execution.ReleaseCandidatesTest do
 
   defp batch(c, at) do
     c.organization_id
-    |> Contacts.release_candidates(c.mission_id, at)
+    |> Execution.release_candidates(c.mission_id, at)
     |> Enum.map(& &1.realized_contact_id)
     |> Enum.sort()
   end
@@ -112,12 +113,12 @@ defmodule Cadence.Control.Execution.ReleaseCandidatesTest do
     realized(c, "first", %{})
 
     few =
-      count_queries(fn -> Contacts.release_candidates(c.organization_id, c.mission_id, c.at) end)
+      count_queries(fn -> Execution.release_candidates(c.organization_id, c.mission_id, c.at) end)
 
     for n <- 1..8, do: realized(c, "more_#{n}", %{})
 
     many =
-      count_queries(fn -> Contacts.release_candidates(c.organization_id, c.mission_id, c.at) end)
+      count_queries(fn -> Execution.release_candidates(c.organization_id, c.mission_id, c.at) end)
 
     assert many == few
     assert many <= 3

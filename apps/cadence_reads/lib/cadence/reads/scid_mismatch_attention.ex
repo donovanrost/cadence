@@ -20,9 +20,9 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   import Ecto.Query
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Control.Contacts
   alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
   alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Control.Settlement
   alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
@@ -109,7 +109,7 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   end
 
   defp resolution(contact, now) do
-    case Contacts.scid_mismatch_lifecycle(contact, now) do
+    case Settlement.scid_mismatch_lifecycle(contact, now) do
       %{acknowledgement: {at, by}} ->
         [{"seen", at, by}]
 
@@ -121,13 +121,13 @@ defmodule Cadence.Reads.ScidMismatchAttention do
     end
   end
 
-  defp lookback_s, do: Contacts.scid_mismatch_retire_after_s() + @lookback_slack_s
+  defp lookback_s, do: Settlement.scid_mismatch_retire_after_s() + @lookback_slack_s
 
   defp system, do: %{"kind" => "system"}
 
-  defp open?(contact, now), do: Contacts.scid_mismatch_lifecycle(contact, now).open?
+  defp open?(contact, now), do: Settlement.scid_mismatch_lifecycle(contact, now).open?
 
-  defp raised?(contact), do: Contacts.scid_mismatch_raised?(contact)
+  defp raised?(contact), do: Settlement.scid_mismatch_raised?(contact)
 
   defp open_contacts(org, mission, now) do
     org
@@ -163,8 +163,8 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   end
 
   defp item(%RealizedContact{} = contact, reservation) do
-    entries = Contacts.scid_mismatch_entries(contact)
-    lifecycle = Contacts.scid_mismatch_lifecycle(contact, DateTime.utc_now())
+    entries = Settlement.scid_mismatch_entries(contact)
+    lifecycle = Settlement.scid_mismatch_lifecycle(contact, DateTime.utc_now())
 
     %{
       id: contact.realized_contact_id,

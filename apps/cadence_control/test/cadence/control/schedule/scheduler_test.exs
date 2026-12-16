@@ -1,7 +1,8 @@
 defmodule Cadence.Control.Schedule.SchedulerTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Schedule.Scheduler
   alias Cadence.Data.Runtime
@@ -48,11 +49,11 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
         paths: contact_paths()
       })
 
-    assert {:ok, _scheduled_contact} = Contacts.persist_scheduled_contact(due_contact)
-    assert {:ok, _scheduled_contact} = Contacts.persist_scheduled_contact(future_contact)
+    assert {:ok, _scheduled_contact} = Schedule.persist_scheduled_contact(due_contact)
+    assert {:ok, _scheduled_contact} = Schedule.persist_scheduled_contact(future_contact)
     refute GenServer.whereis(Scheduler)
 
-    assert {:ok, summary} = Contacts.reconcile(mission_id, reference_time)
+    assert {:ok, summary} = Execution.reconcile(mission_id, reference_time)
 
     assert summary.expired_scheduled_contact_ids == []
     assert summary.completed_scheduled_contact_ids == []
@@ -62,7 +63,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert summary.errors == []
 
     assert {:ok, realized_due_contact} =
-             Contacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                mission_id,
                due_contact.scheduled_contact_id
              )
@@ -71,7 +72,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert realized_due_contact.realized_contact_id == "due-contact_run"
 
     assert {:ok, untouched_future_contact} =
-             Contacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                mission_id,
                future_contact.scheduled_contact_id
              )
@@ -79,7 +80,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert untouched_future_contact.lifecycle_state == :scheduled
 
     assert {:ok, realized_contact} =
-             Contacts.fetch_realized_contact(mission_id, "due-contact_run")
+             Schedule.fetch_realized_contact(mission_id, "due-contact_run")
 
     assert realized_contact.lifecycle_state == :active
     assert realized_contact.clock_mode == :live
@@ -108,7 +109,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Contacts.persist_realized_contact(realized_contact)
+             Schedule.persist_realized_contact(realized_contact)
 
     refute Runtime.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
 
@@ -130,7 +131,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert Runtime.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
 
     assert {:ok, restarted_contact} =
-             Contacts.fetch_realized_contact(
+             Schedule.fetch_realized_contact(
                mission_id,
                realized_contact.realized_contact_id
              )
@@ -156,7 +157,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Contacts.persist_scheduled_contact(scheduled_contact)
+             Schedule.persist_scheduled_contact(scheduled_contact)
 
     scheduler_name = :"contact-scheduler-#{System.unique_integer([:positive])}"
 
@@ -174,7 +175,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert {:ok, %{status: :settled}} = Scheduler.await_settled(scheduler_name)
 
     assert {:ok, realized_contact} =
-             Contacts.fetch_realized_contact(mission_id, "notified-due-contact_run")
+             Schedule.fetch_realized_contact(mission_id, "notified-due-contact_run")
 
     assert realized_contact.lifecycle_state == :active
     assert Runtime.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
@@ -289,7 +290,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Contacts.persist_scheduled_contact(scheduled_contact)
+             Schedule.persist_scheduled_contact(scheduled_contact)
 
     scheduler_name = :"contact-scheduler-#{System.unique_integer([:positive])}"
 
@@ -319,7 +320,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert {:ok, %{status: :settled}} = Scheduler.await_settled(scheduler_name)
 
     assert {:ok, %RealizedContact{lifecycle_state: :active}} =
-             Contacts.fetch_realized_contact(
+             Schedule.fetch_realized_contact(
                mission_id,
                "telemetry-due-contact_run"
              )
@@ -386,7 +387,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
         paths: contact_paths()
       })
 
-    assert {:ok, _scheduled_contact} = Contacts.persist_scheduled_contact(future_contact)
+    assert {:ok, _scheduled_contact} = Schedule.persist_scheduled_contact(future_contact)
 
     scheduler_name = :"contact-scheduler-#{System.unique_integer([:positive])}"
 
@@ -429,22 +430,22 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
         paths: contact_paths()
       })
 
-    assert {:ok, _scheduled_contact} = Contacts.persist_scheduled_contact(due_contact)
-    assert {:ok, _scheduled_contact} = Contacts.persist_scheduled_contact(other_contact)
+    assert {:ok, _scheduled_contact} = Schedule.persist_scheduled_contact(due_contact)
+    assert {:ok, _scheduled_contact} = Schedule.persist_scheduled_contact(other_contact)
 
-    assert Contacts.next_contact_scheduler_wakeup(mission_id, reference_time) == reference_time
+    assert Schedule.next_contact_scheduler_wakeup(mission_id, reference_time) == reference_time
 
     assert DateTime.compare(
-             Contacts.next_contact_scheduler_wakeup(other_mission_id, reference_time),
+             Schedule.next_contact_scheduler_wakeup(other_mission_id, reference_time),
              other_contact.starts_at
            ) == :eq
 
-    assert {:ok, summary} = Contacts.reconcile(mission_id, reference_time)
+    assert {:ok, summary} = Execution.reconcile(mission_id, reference_time)
 
     assert summary.realized_scheduled_contact_ids == ["mission-scoped-due-contact_run"]
 
     assert {:ok, untouched_other_contact} =
-             Contacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                other_mission_id,
                other_contact.scheduled_contact_id
              )
@@ -470,10 +471,10 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Contacts.persist_scheduled_contact(scheduled_contact)
+             Schedule.persist_scheduled_contact(scheduled_contact)
 
     assert {:ok, realized_contact} =
-             Contacts.realize_scheduled_contact(
+             Execution.realize_scheduled_contact(
                mission_id,
                scheduled_contact.scheduled_contact_id,
                clock_mode: :live,
@@ -483,7 +484,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
 
     assert Runtime.realized_contact_running?(mission_id, realized_contact.realized_contact_id)
 
-    assert {:ok, summary} = Contacts.reconcile(mission_id, reconcile_time)
+    assert {:ok, summary} = Execution.reconcile(mission_id, reconcile_time)
 
     assert summary.expired_scheduled_contact_ids == []
     assert summary.completed_scheduled_contact_ids == [scheduled_contact.scheduled_contact_id]
@@ -501,7 +502,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
   defp assert_settled(_mission_id, _realized_contact_id, 0), do: flunk("contact didn't settle")
 
   defp assert_settled(mission_id, realized_contact_id, attempts) do
-    {:ok, contact} = Contacts.fetch_realized_contact(mission_id, realized_contact_id)
+    {:ok, contact} = Schedule.fetch_realized_contact(mission_id, realized_contact_id)
 
     unless match?(%{"settlement" => %{"state" => "settled"}}, contact.metadata) do
       Process.sleep(50)
@@ -524,9 +525,9 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
         paths: contact_paths()
       })
 
-    assert {:ok, _scheduled_contact} = Contacts.persist_scheduled_contact(missed_contact)
+    assert {:ok, _scheduled_contact} = Schedule.persist_scheduled_contact(missed_contact)
 
-    assert {:ok, summary} = Contacts.reconcile(mission_id, reference_time)
+    assert {:ok, summary} = Execution.reconcile(mission_id, reference_time)
 
     assert summary.expired_scheduled_contact_ids == [missed_contact.scheduled_contact_id]
     assert summary.completed_scheduled_contact_ids == []
@@ -536,7 +537,7 @@ defmodule Cadence.Control.Schedule.SchedulerTest do
     assert summary.errors == []
 
     assert {:ok, expired_contact} =
-             Contacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                mission_id,
                missed_contact.scheduled_contact_id
              )

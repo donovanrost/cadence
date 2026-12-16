@@ -6,7 +6,7 @@ defmodule Cadence.Reads.MissionEvents.Projection do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Ecto.Changeset
 
   alias Cadence.Contribution.MissionEvents.Entry
@@ -511,7 +511,7 @@ defmodule Cadence.Reads.MissionEvents.Projection do
   end
 
   defp load_source_entries(mission_id) do
-    contact_actions = Contacts.list_contact_actions(mission_id, [])
+    contact_actions = Schedule.list_contact_actions(mission_id, [])
 
     limit_events =
       Limits.list_limit_events(mission_id)

@@ -15,8 +15,8 @@ defmodule Cadence.Reads.PassContactFields do
 
   alias Cadence.Control.Commanding
 
-  alias Cadence.Control.Contacts
   alias Cadence.Control.Schedule.Contracts.ContactAction
+  alias Cadence.Control.Settlement
   alias Cadence.Management.GroundStations
   alias Cadence.Reads.Contacts.OpenContacts
   alias Cadence.Reads.Contacts.PassContacts
@@ -99,7 +99,7 @@ defmodule Cadence.Reads.PassContactFields do
   defp second_connections(_org, _mission, nil), do: nil
 
   defp second_connections(org, mission, realized_contact_id),
-    do: Contacts.second_connections_refused(org, mission, realized_contact_id)
+    do: Settlement.second_connections_refused(org, mission, realized_contact_id)
 
   defp craft_name(%{spacecraft: %{name: name}}) when is_binary(name), do: name
   defp craft_name(%{spacecraft: %{id: id}}) when is_binary(id), do: id

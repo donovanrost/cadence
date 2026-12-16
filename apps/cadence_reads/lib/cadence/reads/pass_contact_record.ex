@@ -14,7 +14,7 @@ defmodule Cadence.Reads.PassContactRecord do
   Contract: docs/apogee/api/contacts.md § Contact record.
   """
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.Contacts.ScheduledContactRevisions
@@ -59,8 +59,8 @@ defmodule Cadence.Reads.PassContactRecord do
   end
 
   defp subject(org, mission, id) do
-    case {Contacts.fetch_scheduled_contact(org, mission, id),
-          Contacts.fetch_realized_contact(org, mission, id)} do
+    case {Schedule.fetch_scheduled_contact(org, mission, id),
+          Schedule.fetch_realized_contact(org, mission, id)} do
       {{:ok, scheduled}, _} ->
         {:ok, "scheduled", scheduled,
          linked(org, mission, :realized, scheduled.realized_contact_id)}
@@ -77,14 +77,14 @@ defmodule Cadence.Reads.PassContactRecord do
   defp linked(_org, _mission, _side, nil), do: nil
 
   defp linked(org, mission, :realized, id) do
-    case Contacts.fetch_realized_contact(org, mission, id) do
+    case Schedule.fetch_realized_contact(org, mission, id) do
       {:ok, realized} -> realized
       _missing -> nil
     end
   end
 
   defp linked(org, mission, :scheduled, id) do
-    case Contacts.fetch_scheduled_contact(org, mission, id) do
+    case Schedule.fetch_scheduled_contact(org, mission, id) do
       {:ok, scheduled} -> scheduled
       _missing -> nil
     end

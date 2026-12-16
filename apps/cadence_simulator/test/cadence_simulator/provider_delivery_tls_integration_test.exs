@@ -7,10 +7,11 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Control.Bookings.ProviderBooking
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Clients.SimulatorHTTP
   alias Cadence.Control.Providers.Scheduling
+  alias Cadence.Control.Schedule
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal
   alias Cadence.Data.ProviderAdapters.TCPSocket
@@ -245,7 +246,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
     {:ok, reservation} = reconcile_reservation(booking.provider_reservation)
 
     {:ok, scheduled} =
-      Contacts.fetch_scheduled_contact(
+      Schedule.fetch_scheduled_contact(
         setup.organization_id,
         setup.mission_id,
         reservation.scheduled_contact_id
@@ -262,11 +263,11 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
 
   defp start_cadence!(pass) do
     mission = pass.setup.mission_id
-    {:ok, _summary} = Contacts.reconcile(mission, pass.starts_at)
+    {:ok, _summary} = Execution.reconcile(mission, pass.starts_at)
     id = pass.scheduled_id <> "_run"
 
     {:ok, realized} =
-      Contacts.fetch_realized_contact(pass.setup.organization_id, mission, id)
+      Schedule.fetch_realized_contact(pass.setup.organization_id, mission, id)
 
     [path] = realized.paths
     [binding] = path.provider_bindings

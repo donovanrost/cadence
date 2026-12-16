@@ -11,7 +11,7 @@ defmodule Cadence.Reads.MissionRuntimeAttention.NextPass do
   contact facts (`Reads.EventContacts`), so every surface names them the same way.
   """
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Contacts.OverlappingContacts
@@ -67,7 +67,7 @@ defmodule Cadence.Reads.MissionRuntimeAttention.NextPass do
   defp started?(_org, _mission, %ScheduledContact{realized_contact_id: nil}), do: false
 
   defp started?(org, mission, %ScheduledContact{realized_contact_id: id}) do
-    case Contacts.fetch_realized_contact(org, mission, id) do
+    case Schedule.fetch_realized_contact(org, mission, id) do
       {:ok, %RealizedContact{lifecycle_state: state}} -> state != :defined
       _missing -> false
     end

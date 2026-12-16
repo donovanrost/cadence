@@ -4,7 +4,7 @@ defmodule Cadence.Control.Bookings.BookingResolutionsTest do
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
   alias Cadence.Control.ContactPlanning
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.ContactPlanning.ContactPlans
 
   alias Cadence.Control.Bookings.{BookingResolutions, LateUplink, ProviderReservations}
@@ -92,7 +92,7 @@ defmodule Cadence.Control.Bookings.BookingResolutionsTest do
     assert reservation.metadata["operator_resolution"]["provider_reference"] == "NL-4471"
 
     {:ok, contact} =
-      Contacts.fetch_scheduled_contact(
+      Schedule.fetch_scheduled_contact(
         c.organization_id,
         c.mission_id,
         reservation.scheduled_contact_id
@@ -143,7 +143,7 @@ defmodule Cadence.Control.Bookings.BookingResolutionsTest do
              provider_says(c, c.second.provider_reservation_id, "confirmed")
 
     assert {:error, :scheduled_contact_not_found} =
-             Contacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                c.organization_id,
                c.mission_id,
                reservation.scheduled_contact_id
@@ -275,7 +275,7 @@ defmodule Cadence.Control.Bookings.BookingResolutionsTest do
 
   defp contact(c, reservation) do
     {:ok, contact} =
-      Contacts.fetch_scheduled_contact(
+      Schedule.fetch_scheduled_contact(
         c.organization_id,
         c.mission_id,
         reservation.scheduled_contact_id

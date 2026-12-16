@@ -8,7 +8,7 @@ defmodule Cadence.Control.Bookings.LateUplink do
   This is D1's evidence (#46) arriving late for the same booking, not a policy change.
   """
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
@@ -32,7 +32,7 @@ defmodule Cadence.Control.Bookings.LateUplink do
     with {ids, refs, intents, metadata} <- UplinkLegs.scheduled_fields(reservation),
          true <- :command_window in intents,
          {:ok, %ScheduledContact{lifecycle_state: :scheduled} = contact} <-
-           Contacts.fetch_scheduled_contact(
+           Schedule.fetch_scheduled_contact(
              reservation.organization_id,
              reservation.mission_id,
              reservation.scheduled_contact_id

@@ -11,8 +11,8 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
 
   @behaviour Cadence.Platform.Attention.Contracts.Source
 
+  alias Cadence.Control.Bookings
   alias Cadence.Control.Bookings.ScheduleOperation
-  alias Cadence.Control.Contacts
   alias Cadence.Management.Providers
   alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query
@@ -181,7 +181,7 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
   defp schedule_operation(_run_id), do: nil
 
   defp reservation(org, mission, id) when is_binary(id) do
-    case Contacts.fetch_provider_reservation(org, mission, id) do
+    case Bookings.fetch_provider_reservation(org, mission, id) do
       {:ok, reservation} -> reservation
       _missing -> nil
     end

@@ -12,7 +12,7 @@ defmodule Cadence.Control.Bookings.ProviderBooking do
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
 
   alias Cadence.Control.Providers, as: ProviderControl
 
@@ -337,7 +337,7 @@ defmodule Cadence.Control.Bookings.ProviderBooking do
 
   defp booking_result(reservation) do
     scheduled_contact =
-      case Contacts.fetch_scheduled_contact(
+      case Schedule.fetch_scheduled_contact(
              reservation.organization_id,
              reservation.mission_id,
              reservation.scheduled_contact_id

@@ -10,9 +10,9 @@ defmodule Cadence.Reads.ContactStartAttention.Unrealized do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
   alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
   alias Cadence.Control.Schedule.Contracts.{ContactStartFailure, ScheduledContact}
+  alias Cadence.Control.Settlement
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactStartAttention.Passes
 
@@ -119,5 +119,5 @@ defmodule Cadence.Reads.ContactStartAttention.Unrealized do
 
   # The window comes from the booking, else the scheduled contact's own ends_at.
   defp conflict(%ScheduledContact{} = contact, reservation, now),
-    do: Contacts.contact_start_window_state(contact, reservation, now)
+    do: Settlement.contact_start_window_state(contact, reservation, now)
 end

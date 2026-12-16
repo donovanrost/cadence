@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ScidMismatchAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -41,7 +41,7 @@ defmodule CadenceWeb.Console.ScidMismatchAPITest do
     settled_at = DateTime.add(DateTime.utc_now(), -60)
 
     {:ok, _contact} =
-      Contacts.persist_realized_contact(
+      Schedule.persist_realized_contact(
         org,
         RealizedContact.new(%{
           realized_contact_id: "scid-run",

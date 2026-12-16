@@ -5,7 +5,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [start_supervised!: 1, stop_supervised: 1]
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Governance
@@ -97,7 +97,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert {:ok, reservation} = reconcile_reservation(booking.provider_reservation)
 
     assert {:ok, scheduled_contact} =
-             Contacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                setup.organization_id,
                setup.mission_id,
                reservation.scheduled_contact_id
@@ -621,7 +621,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              ProviderReservationReconciler.reconcile_now(name)
 
     assert [scheduled_contact] =
-             Contacts.list_scheduled_contacts(setup.organization_id, setup.mission_id)
+             Schedule.list_scheduled_contacts(setup.organization_id, setup.mission_id)
 
     assert scheduled_contact.scheduled_contact_id == reservation.scheduled_contact_id
 

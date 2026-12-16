@@ -8,7 +8,7 @@ defmodule Cadence.Reads.EventContacts do
   """
 
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
@@ -54,7 +54,7 @@ defmodule Cadence.Reads.EventContacts do
   defp facts(organization_id, mission_id, ids) do
     contacts =
       Enum.flat_map(ids, fn id ->
-        case Contacts.fetch_scheduled_contact(organization_id, mission_id, id) do
+        case Schedule.fetch_scheduled_contact(organization_id, mission_id, id) do
           {:ok, contact} -> [contact]
           _missing -> []
         end

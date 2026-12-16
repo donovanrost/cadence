@@ -3,7 +3,7 @@ defmodule Cadence.Reads.ProviderArchiveAttention do
 
   @behaviour Cadence.Platform.Attention.Contracts.Source
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Reads.AttentionIssue
 
@@ -28,7 +28,7 @@ defmodule Cadence.Reads.ProviderArchiveAttention do
 
   def items(org, mission, now \\ DateTime.utc_now()) do
     org
-    |> Contacts.abandoned_provider_groups(mission, now)
+    |> Execution.abandoned_provider_groups(mission, now)
     |> Enum.map(fn {provider_id, [first | _rest] = passes} ->
       evidence = first.abandonment
       {:ok, at, _offset} = DateTime.from_iso8601(evidence["recorded_at"])
@@ -55,7 +55,7 @@ defmodule Cadence.Reads.ProviderArchiveAttention do
   @impl true
   def counts(org, mission, now \\ DateTime.utc_now()) do
     %{
-      open: Contacts.abandoned_provider_count(org, mission, now),
+      open: Execution.abandoned_provider_count(org, mission, now),
       acknowledged: 0
     }
   end
@@ -63,7 +63,7 @@ defmodule Cadence.Reads.ProviderArchiveAttention do
   @impl true
   def resolved_since(org, mission, since, now \\ DateTime.utc_now()) do
     for {provider_id, expired_at} <-
-          Contacts.expired_provider_abandonments(org, mission, since, now) do
+          Execution.expired_provider_abandonments(org, mission, since, now) do
       %{
         id: provider_id,
         source: source(),

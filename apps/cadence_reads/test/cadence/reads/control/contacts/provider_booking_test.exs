@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Bookings.ProviderBookingTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
@@ -160,9 +160,7 @@ defmodule Cadence.Control.Bookings.ProviderBookingTest do
 
     assert replayed.scheduled_contact_id == confirmed.scheduled_contact_id
 
-    assert length(
-             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
-           ) ==
+    assert length(Schedule.list_scheduled_contacts(context.organization_id, context.mission_id)) ==
              1
   end
 
@@ -183,7 +181,7 @@ defmodule Cadence.Control.Bookings.ProviderBookingTest do
     assert reason == :delivery_descriptor_conflicts_with_transport
     assert failed.delivery_descriptor_document == %{}
 
-    assert ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id) ==
+    assert Schedule.list_scheduled_contacts(context.organization_id, context.mission_id) ==
              []
   end
 
@@ -203,7 +201,7 @@ defmodule Cadence.Control.Bookings.ProviderBookingTest do
     assert rejected.last_error_document["reason"] != nil
 
     assert [] ==
-             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
+             Schedule.list_scheduled_contacts(context.organization_id, context.mission_id)
   end
 
   test "ambiguous timeout becomes unknown and is not resubmitted", context do
@@ -287,7 +285,7 @@ defmodule Cadence.Control.Bookings.ProviderBookingTest do
     assert unknown.lifecycle_state == :unknown
 
     assert {:ok, scheduled_contact} =
-             ControlContacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                context.organization_id,
                context.mission_id,
                booking.scheduled_contact.scheduled_contact_id
@@ -323,7 +321,7 @@ defmodule Cadence.Control.Bookings.ProviderBookingTest do
              ProviderReservations.fetch(context.organization_id, context.mission_id, id)
 
     assert {:ok, %{lifecycle_state: :scheduled}} =
-             ControlContacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                context.organization_id,
                context.mission_id,
                booking.scheduled_contact.scheduled_contact_id

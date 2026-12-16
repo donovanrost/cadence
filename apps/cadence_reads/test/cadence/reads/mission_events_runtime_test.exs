@@ -1,7 +1,8 @@
 defmodule Cadence.Reads.MissionEventsRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Data.Limits
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -40,7 +41,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     persist_mission_scope(organization_id, mission_id)
 
     on_exit(fn ->
-      Contacts.stop_realized_contact(
+      Execution.stop_realized_contact(
         organization_id,
         mission_id,
         "managed-runtime-contact"
@@ -68,10 +69,10 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Schedule.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, _canceled_scheduled_contact} =
-             Contacts.cancel_scheduled_contact(
+             Execution.cancel_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -217,10 +218,10 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Schedule.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, _canceled_scheduled_contact} =
-             Contacts.cancel_scheduled_contact(
+             Execution.cancel_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,

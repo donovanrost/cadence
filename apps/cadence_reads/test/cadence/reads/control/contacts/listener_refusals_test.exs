@@ -9,7 +9,7 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
 
   import Cadence.SharedListenerFixtures
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Cadence.Control.Schedule.Runtime, as: ContactsRuntime
   alias Cadence.Data.Runtime
 
@@ -48,7 +48,7 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
         port
       )
 
-    assert {:ok, %{errors: []}} = Contacts.reconcile(ctx.mission_id, now)
+    assert {:ok, %{errors: []}} = Execution.reconcile(ctx.mission_id, now)
 
     on_exit(fn ->
       for pass <- [alpha, bravo],
@@ -130,7 +130,7 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
     scheduled_id = holder.scheduled_contact_id
     profile = ctx.profile_id
     item_id = "#{id}:#{profile}"
-    assert {:ok, %{errors: []}} = Contacts.reconcile(ctx.mission_id, now)
+    assert {:ok, %{errors: []}} = Execution.reconcile(ctx.mission_id, now)
     on_exit(fn -> Runtime.terminate_realized_contact(ctx.mission_id, id) end)
 
     adapter = adapter(ctx, holder)

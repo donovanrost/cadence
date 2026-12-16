@@ -24,7 +24,7 @@ defmodule Cadence.Control.Bookings.ReservationContactRepair do
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Platform.Repo
@@ -117,7 +117,7 @@ defmodule Cadence.Control.Bookings.ReservationContactRepair do
   defp open_contact(%{scheduled_contact_id: nil}), do: :closed
 
   defp open_contact(reservation) do
-    case Contacts.fetch_scheduled_contact(
+    case Schedule.fetch_scheduled_contact(
            reservation.organization_id,
            reservation.mission_id,
            reservation.scheduled_contact_id

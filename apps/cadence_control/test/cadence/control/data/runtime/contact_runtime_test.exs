@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Cadence.Control.Schedule.Contracts.RealizedContact
 
   alias Cadence.Data.Runtime.Contracts.{
@@ -91,7 +91,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
       })
 
     assert {:ok, _realized_contact_runtime} =
-             Contacts.start_realized_contact(realized_contact)
+             Execution.start_realized_contact(realized_contact)
 
     assert {:ok, contact_snapshot} =
              Runtime.realized_contact_snapshot(mission_id, realized_contact.realized_contact_id)
@@ -404,7 +404,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
       })
 
     assert {:ok, _realized_contact_runtime} =
-             Contacts.start_realized_contact(realized_contact)
+             Execution.start_realized_contact(realized_contact)
 
     assert {:ok, first_outputs} =
              Runtime.handle_path_transport_event(
@@ -514,7 +514,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
       })
 
     assert {:ok, _realized_contact_runtime} =
-             Contacts.start_realized_contact(realized_contact)
+             Execution.start_realized_contact(realized_contact)
 
     assert {:ok, contact_snapshot} =
              Runtime.realized_contact_snapshot(mission_id, realized_contact.realized_contact_id)
@@ -549,7 +549,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
       })
 
     assert {:ok, _realized_contact_runtime} =
-             Contacts.start_realized_contact(realized_contact)
+             Execution.start_realized_contact(realized_contact)
   end
 
   test "rejects command window realized contacts without a selected uplink path", %{
@@ -573,7 +573,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
       })
 
     assert {:error, :realized_contact_requires_selected_uplink_path} =
-             Contacts.start_realized_contact(invalid_contact)
+             Execution.start_realized_contact(invalid_contact)
   end
 
   test "rejects realized contacts with multiple selected uplink paths", %{mission_id: mission_id} do
@@ -612,6 +612,6 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
       })
 
     assert {:error, :realized_contact_has_multiple_selected_uplink_paths} =
-             Contacts.start_realized_contact(invalid_contact)
+             Execution.start_realized_contact(invalid_contact)
   end
 end

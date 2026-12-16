@@ -5,9 +5,10 @@ defmodule Cadence.Control.Schedule.Scheduler do
 
   use GenServer
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Cadence.Control.Missions
   alias Cadence.Control.Missions.MissionRuntime
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
 
   @default_safety_poll_interval_ms 60_000
@@ -264,18 +265,18 @@ defmodule Cadence.Control.Schedule.Scheduler do
   end
 
   defp reconcile_scope(%{mission_id: nil}, reference_time) do
-    Contacts.reconcile(reference_time)
+    Execution.reconcile(reference_time)
   end
 
   defp reconcile_scope(%{mission_id: mission_id}, reference_time) when is_binary(mission_id) do
-    Contacts.reconcile(mission_id, reference_time)
+    Execution.reconcile(mission_id, reference_time)
   end
 
   defp reconcile_mission(state, mission_id) do
     reference_time = resolve_reference_time(state)
 
     {{:ok, summary}, measurements} =
-      timed(fn -> Contacts.reconcile(mission_id, reference_time) end)
+      timed(fn -> Execution.reconcile(mission_id, reference_time) end)
 
     state =
       state
@@ -323,7 +324,7 @@ defmodule Cadence.Control.Schedule.Scheduler do
 
     state
     |> resolve_reference_time()
-    |> Contacts.list_contact_scheduler_wakeups(state.mission_id)
+    |> Schedule.list_contact_scheduler_wakeups(state.mission_id)
     |> Enum.reduce(state, fn %{mission_id: mission_id, wake_at: wake_at}, acc ->
       schedule_mission_wakeup_at(acc, mission_id, wake_at)
     end)
@@ -428,7 +429,7 @@ defmodule Cadence.Control.Schedule.Scheduler do
 
   defp rebuild_projection(%{mission_id: mission_id} = state) do
     {projection, measurements} =
-      timed(fn -> Contacts.contact_scheduler_projection(mission_id) end)
+      timed(fn -> Schedule.contact_scheduler_projection(mission_id) end)
 
     emit(
       :projection_rebuild,
@@ -464,7 +465,7 @@ defmodule Cadence.Control.Schedule.Scheduler do
   end
 
   defp next_wakeup(_state, mission_id, reference_time) do
-    Contacts.next_contact_scheduler_wakeup(mission_id, reference_time)
+    Schedule.next_contact_scheduler_wakeup(mission_id, reference_time)
   end
 
   defp next_projected_wakeup(state, mission_id, reference_time) do

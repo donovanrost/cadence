@@ -11,7 +11,8 @@ defmodule Cadence.Control.Execution.ContactStartTest do
   @moduletag :ingest_journal_matrix
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.{ContactStore, Scheduler}
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.Settlement.AttentionActions
@@ -44,7 +45,7 @@ defmodule Cadence.Control.Execution.ContactStartTest do
     first = schedule!(ctx, "first", DateTime.add(now, -60), DateTime.add(now, 60), port)
     second = schedule!(ctx, "second", DateTime.add(now, -30), DateTime.add(now, 600), port)
 
-    assert {:ok, summary} = Contacts.reconcile(ctx.mission_id, now)
+    assert {:ok, summary} = Execution.reconcile(ctx.mission_id, now)
     first_run = run_id(first)
     second_run = run_id(second)
     assert summary.realized_scheduled_contact_ids == [first_run]
@@ -82,14 +83,14 @@ defmodule Cadence.Control.Execution.ContactStartTest do
 
     # Every reconcile retries it while the listener is still held.
     assert {:ok, %{restarted_realized_contact_ids: []}} =
-             Contacts.reconcile(ctx.mission_id, DateTime.add(now, 5))
+             Execution.reconcile(ctx.mission_id, DateTime.add(now, 5))
 
     assert [%{attempts: 2}] = ContactStartAttention.items(ctx.organization_id, ctx.mission_id)
 
     # The first pass ends; when its runtime stops (listener closed) the settler wakes the
     # mission's scheduler, which starts the second pass at once, with no command queued.
     assert {:ok, %{completed_realized_contact_ids: [^first_run]}} =
-             Contacts.reconcile(ctx.mission_id, DateTime.add(now, 61))
+             Execution.reconcile(ctx.mission_id, DateTime.add(now, 61))
 
     assert_eventually(fn ->
       not Runtime.realized_contact_running?(ctx.mission_id, first_run) and
@@ -107,7 +108,7 @@ defmodule Cadence.Control.Execution.ContactStartTest do
     assert started.metadata["started_by"] == scheduler
 
     assert {:ok, _pid} =
-             Contacts.start_realized_contact(
+             Execution.start_realized_contact(
                ctx.organization_id,
                ctx.mission_id,
                second_run,
@@ -135,12 +136,12 @@ defmodule Cadence.Control.Execution.ContactStartTest do
     long = schedule!(ctx, "long", DateTime.add(now, -600), DateTime.add(now, 600), port)
     inner = schedule!(ctx, "inner", DateTime.add(now, -300), DateTime.add(now, -120), port)
 
-    assert {:ok, _summary} = Contacts.reconcile(ctx.mission_id, DateTime.add(now, -200))
+    assert {:ok, _summary} = Execution.reconcile(ctx.mission_id, DateTime.add(now, -200))
     inner_run = run_id(inner)
     long_run = run_id(long)
 
     # Its window has ended: no more retries, and the item says it was missed.
-    assert {:ok, %{restarted_realized_contact_ids: []}} = Contacts.reconcile(ctx.mission_id, now)
+    assert {:ok, %{restarted_realized_contact_ids: []}} = Execution.reconcile(ctx.mission_id, now)
 
     assert [
              %{
@@ -177,7 +178,7 @@ defmodule Cadence.Control.Execution.ContactStartTest do
     first = schedule!(ctx, "first", DateTime.add(now, -60), DateTime.add(now, 600), port)
     second = schedule!(ctx, "second", DateTime.add(now, -30), DateTime.add(now, 600), port)
 
-    assert {:ok, _summary} = Contacts.reconcile(ctx.mission_id, now)
+    assert {:ok, _summary} = Execution.reconcile(ctx.mission_id, now)
     scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
     assert {:error, :contact_start_not_missed} =
@@ -191,7 +192,7 @@ defmodule Cadence.Control.Execution.ContactStartTest do
     port = free_port()
     first = schedule!(ctx, "first", DateTime.add(now, -60), DateTime.add(now, 600), port)
     second = schedule!(ctx, "second", DateTime.add(now, -30), DateTime.add(now, 600), port)
-    assert {:ok, _summary} = Contacts.reconcile(ctx.mission_id, now)
+    assert {:ok, _summary} = Execution.reconcile(ctx.mission_id, now)
     first_run = run_id(first)
     second_run = run_id(second)
 
@@ -343,14 +344,14 @@ defmodule Cadence.Control.Execution.ContactStartTest do
     assert Map.has_key?(spacecraft, :id) and Map.has_key?(spacecraft, :name)
 
     # The runtime: the flagged loser is the one refused with listener_in_use…
-    assert {:ok, _summary} = Contacts.reconcile(ctx.mission_id, now)
+    assert {:ok, _summary} = Execution.reconcile(ctx.mission_id, now)
     second_run = run_id(second)
 
     assert {:ok, %{metadata: %{"start_failure" => %{"reason" => "listener_in_use"}}}} =
              ContactStore.fetch_realized(ctx.mission_id, second_run)
 
     # …and it binds once the earlier pass ends (+60 s, so 90 s after its own start).
-    assert {:ok, _} = Contacts.reconcile(ctx.mission_id, DateTime.add(now, 61))
+    assert {:ok, _} = Execution.reconcile(ctx.mission_id, DateTime.add(now, 61))
 
     assert_eventually(fn ->
       Runtime.realized_contact_running?(ctx.mission_id, second_run)
@@ -391,7 +392,7 @@ defmodule Cadence.Control.Execution.ContactStartTest do
         ]
       })
 
-    {:ok, scheduled} = Contacts.persist_scheduled_contact(ctx.organization_id, contact)
+    {:ok, scheduled} = Schedule.persist_scheduled_contact(ctx.organization_id, contact)
     scheduled
   end
 

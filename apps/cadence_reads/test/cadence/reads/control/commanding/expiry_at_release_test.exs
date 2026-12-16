@@ -26,7 +26,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
   alias Cadence.Control.CommandGroups.Admission
   alias Cadence.Control.CommandGroups.GroupRelease
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.CommandGroups.Rows
 
@@ -76,7 +76,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
                @org,
                @mission,
                first,
-               hd(Contacts.list_realized_contacts(@org, @mission)).realized_contact_id,
+               hd(Schedule.list_realized_contacts(@org, @mission)).realized_contact_id,
                %{"actor_kind" => "system"},
                attempted_at: @at
              )

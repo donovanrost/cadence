@@ -19,7 +19,7 @@ defmodule Cadence.Control.Execution.CommandWindow do
   through.
   """
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.ContactStore
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
@@ -95,7 +95,7 @@ defmodule Cadence.Control.Execution.CommandWindow do
   defp within_pass(_org, _mission, %RealizedContact{scheduled_contact_id: nil}, _at), do: :ok
 
   defp within_pass(org, mission, %RealizedContact{} = contact, at) do
-    case ControlContacts.fetch_scheduled_contact(org, mission, contact.scheduled_contact_id) do
+    case Schedule.fetch_scheduled_contact(org, mission, contact.scheduled_contact_id) do
       {:ok, scheduled} ->
         if started?(scheduled.starts_at, at) and not ended?(scheduled.ends_at, at),
           do: :ok,

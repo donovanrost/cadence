@@ -8,8 +8,8 @@ defmodule Cadence.Control.Schedule.MissionProcess do
 
   @behaviour Cadence.Control.Missions.Contracts.MissionProcess
 
-  alias Cadence.Control.Contacts
   alias Cadence.Control.Missions.MissionRuntime
+  alias Cadence.Control.Schedule
 
   @impl true
   def key, do: :contact_scheduler
@@ -35,7 +35,7 @@ defmodule Cadence.Control.Schedule.MissionProcess do
   def await_settled(ctx, mission_id) do
     ctx.process_namespace
     |> MissionRuntime.contact_scheduler_name(mission_id)
-    |> Contacts.await_scheduler_settled()
+    |> Schedule.await_scheduler_settled()
   end
 
   defp normalize_options(runtime_opts) do

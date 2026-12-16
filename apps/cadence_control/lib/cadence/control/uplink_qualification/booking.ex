@@ -7,9 +7,9 @@ defmodule Cadence.Control.UplinkQualification.Booking do
   """
 
   alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Control.Contacts
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Providers.CredentialResolver
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Providers
 
   @type t :: %{
@@ -31,9 +31,9 @@ defmodule Cadence.Control.UplinkQualification.Booking do
   @spec for_session(map()) :: {:ok, t()} | {:error, term()}
   def for_session(%{mission_id: mission_id, contact_id: realized_id})
       when is_binary(mission_id) and is_binary(realized_id) do
-    with {:ok, realized} <- Contacts.fetch_realized_contact(mission_id, realized_id),
+    with {:ok, realized} <- Schedule.fetch_realized_contact(mission_id, realized_id),
          {:ok, scheduled} <-
-           Contacts.fetch_scheduled_contact(
+           Schedule.fetch_scheduled_contact(
              realized.organization_id,
              mission_id,
              realized.scheduled_contact_id

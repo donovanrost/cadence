@@ -6,7 +6,7 @@ defmodule Cadence.Reads.OperationalEvidence do
   request planning and frame presentation remain outside this module.
   """
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
@@ -37,13 +37,13 @@ defmodule Cadence.Reads.OperationalEvidence do
 
   def list_scheduled_contacts(organization_id, mission_id, opts) do
     organization_id
-    |> Contacts.list_scheduled_contacts(mission_id)
+    |> Schedule.list_scheduled_contacts(mission_id)
     |> Enum.filter(&interval_overlaps_opts?(&1.starts_at, &1.ends_at, opts))
   end
 
   def list_realized_contacts(organization_id, mission_id, opts) do
     organization_id
-    |> Contacts.list_realized_contacts(mission_id)
+    |> Schedule.list_realized_contacts(mission_id)
     |> Enum.filter(fn contact ->
       interval_overlaps_opts?(
         contact.realized_at || contact.initial_time,
@@ -54,7 +54,7 @@ defmodule Cadence.Reads.OperationalEvidence do
   end
 
   def fetch_scheduled_contact(organization_id, mission_id, scheduled_contact_id),
-    do: Contacts.fetch_scheduled_contact(organization_id, mission_id, scheduled_contact_id)
+    do: Schedule.fetch_scheduled_contact(organization_id, mission_id, scheduled_contact_id)
 
   def list_contact_events(organization_id, mission_id, opts) do
     OperationalEvents.list_events(organization_id, mission_id, canonical_contact_event_opts(opts))

@@ -4,7 +4,7 @@ defmodule Cadence.Control.Bookings.OpportunityCapability do
   the secret configured as `config :cadence_control, :opportunity_capability_secret` (at least 32
   bytes; production sets it from `CADENCE_OPPORTUNITY_CAPABILITY_SECRET`). A booking search signs
   the opportunity it offers and the reservation verifies it, so only an offered opportunity can be
-  booked. It belongs to the booking side (`Cadence.Control.Contacts`).
+  booked. It belongs to the booking side (`Cadence.Control.Bookings`).
   """
 
   @salt "cadence-contact-opportunity-v1"

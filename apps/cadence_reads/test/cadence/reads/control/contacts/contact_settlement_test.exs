@@ -9,7 +9,8 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Settlement.AttentionActions
   alias Cadence.Data.Runtime
   alias Cadence.Management.Applications.TelemetryDecomFixtures
@@ -60,7 +61,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     b = schedule!(ctx, "b", DateTime.add(now, 120), DateTime.add(now, 180), downlink: false)
 
     assert {:ok, %{realized_scheduled_contact_ids: [a_run]}} =
-             Contacts.reconcile(ctx.mission_id, now)
+             Execution.reconcile(ctx.mission_id, now)
 
     OutageTelemetryWriter.outage(true)
     send_telemetry!(ctx, a_run, a)
@@ -69,7 +70,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
 
     # A ends while the TSDB is down; B realizes in the same reconcile, which doesn't wait.
     {micros, {:ok, summary}} =
-      :timer.tc(fn -> Contacts.reconcile(ctx.mission_id, DateTime.add(now, 130)) end)
+      :timer.tc(fn -> Execution.reconcile(ctx.mission_id, DateTime.add(now, 130)) end)
 
     assert micros < 5_000_000
     assert summary.completed_realized_contact_ids == [a_run]
@@ -80,7 +81,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
 
     # B completes on schedule and settles while A is still waiting on the TSDB.
     assert {:ok, %{completed_realized_contact_ids: [^b_run]}} =
-             Contacts.reconcile(ctx.mission_id, DateTime.add(now, 200))
+             Execution.reconcile(ctx.mission_id, DateTime.add(now, 200))
 
     assert_eventually(fn -> settlement(ctx, b_run)["state"] == "settled" end)
     refute Runtime.realized_contact_running?(ctx.mission_id, b_run)
@@ -104,7 +105,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     a = schedule!(ctx, "a", DateTime.add(now, -60), DateTime.add(now, 60), downlink: true)
 
     assert {:ok, %{realized_scheduled_contact_ids: [a_run]}} =
-             Contacts.reconcile(ctx.mission_id, now)
+             Execution.reconcile(ctx.mission_id, now)
 
     journal = journal(ctx, a_run, a)
     OutageTelemetryWriter.outage(true)
@@ -112,7 +113,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     assert_eventually(fn -> projector_failed?(ctx, a_run, a) end)
 
     assert {:ok, %{completed_realized_contact_ids: [^a_run]}} =
-             Contacts.reconcile(ctx.mission_id, DateTime.add(now, 130))
+             Execution.reconcile(ctx.mission_id, DateTime.add(now, 130))
 
     assert_eventually(fn -> settlement(ctx, a_run)["state"] == "unsettled" end)
     refute Runtime.realized_contact_running?(ctx.mission_id, a_run)
@@ -171,7 +172,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     schedule!(ctx, "a", DateTime.add(now, -60), DateTime.add(now, 600), downlink: false)
 
     assert {:ok, %{realized_scheduled_contact_ids: [a_run]}} =
-             Contacts.reconcile(ctx.mission_id, now)
+             Execution.reconcile(ctx.mission_id, now)
 
     # As before #71: completed, with no settlement, and its runtime still running.
     {:ok, contact} = ContactStore.fetch_realized(ctx.mission_id, a_run)
@@ -179,13 +180,13 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     assert Runtime.realized_contact_running?(ctx.mission_id, a_run)
 
     assert {:ok, %{settling_realized_contact_ids: [^a_run], errors: []}} =
-             Contacts.reconcile(ctx.mission_id, DateTime.add(now, 10))
+             Execution.reconcile(ctx.mission_id, DateTime.add(now, 10))
 
     assert_eventually(fn -> settlement(ctx, a_run)["state"] == "settled" end)
     refute Runtime.realized_contact_running?(ctx.mission_id, a_run)
 
     assert {:ok, %{settling_realized_contact_ids: []}} =
-             Contacts.reconcile(ctx.mission_id, DateTime.add(now, 20))
+             Execution.reconcile(ctx.mission_id, DateTime.add(now, 20))
   end
 
   # Domain's partial-frame fix (11-15): what a stream gave up at its end is kept with the settlement.
@@ -194,7 +195,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     schedule!(ctx, "a", DateTime.add(now, -60), DateTime.add(now, 600), downlink: false)
 
-    {:ok, %{realized_scheduled_contact_ids: [a_run]}} = Contacts.reconcile(ctx.mission_id, now)
+    {:ok, %{realized_scheduled_contact_ids: [a_run]}} = Execution.reconcile(ctx.mission_id, now)
     {:ok, contact} = ContactStore.fetch_realized(ctx.mission_id, a_run)
 
     given_up = [
@@ -259,7 +260,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       OutageTelemetryWriter.outage(false)
 
       assert {:ok, %{replaying_realized_contact_ids: [^a_run], errors: []}} =
-               Contacts.reconcile(ctx.mission_id, DateTime.utc_now())
+               Execution.reconcile(ctx.mission_id, DateTime.utc_now())
 
       await_replay!(ctx.mission_id)
       assert settlement(ctx, a_run)["state"] == "settled"
@@ -276,7 +277,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
                )
 
       assert {:ok, %{replaying_realized_contact_ids: []}} =
-               Contacts.reconcile(ctx.mission_id, DateTime.utc_now())
+               Execution.reconcile(ctx.mission_id, DateTime.utc_now())
     end
 
     requires_ingress_journal()
@@ -291,7 +292,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
 
       for attempt <- 1..6 do
         assert {:ok, %{replaying_realized_contact_ids: [^a_run]}} =
-                 Contacts.reconcile(ctx.mission_id, DateTime.utc_now())
+                 Execution.reconcile(ctx.mission_id, DateTime.utc_now())
 
         await_replay!(ctx.mission_id)
         assert settlement(ctx, a_run)["attempts"] == attempt
@@ -309,7 +310,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
 
           # Not due yet: nothing replays until the backoff passes.
           assert {:ok, %{replaying_realized_contact_ids: []}} =
-                   Contacts.reconcile(ctx.mission_id, DateTime.utc_now())
+                   Execution.reconcile(ctx.mission_id, DateTime.utc_now())
 
           make_due!(ctx, a_run)
         end
@@ -318,7 +319,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       assert %{"retry" => "manual", "next_attempt_at" => nil} = settlement(ctx, a_run)
 
       assert {:ok, %{replaying_realized_contact_ids: []}} =
-               Contacts.reconcile(ctx.mission_id, DateTime.utc_now())
+               Execution.reconcile(ctx.mission_id, DateTime.utc_now())
 
       scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
@@ -332,7 +333,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       allow_replay_to_drain!()
 
       assert {:ok, %{replaying_realized_contact_ids: [^a_run]}} =
-               Contacts.reconcile(ctx.mission_id, DateTime.utc_now())
+               Execution.reconcile(ctx.mission_id, DateTime.utc_now())
 
       await_replay!(ctx.mission_id)
       assert settlement(ctx, a_run)["state"] == "settled"
@@ -346,7 +347,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       a = schedule!(ctx, "a", DateTime.add(now, -60), DateTime.add(now, 600), downlink: true)
 
       assert {:ok, %{realized_scheduled_contact_ids: [a_run]}} =
-               Contacts.reconcile(ctx.mission_id, now)
+               Execution.reconcile(ctx.mission_id, now)
 
       OutageTelemetryWriter.outage(true)
       send_telemetry!(ctx, a_run, a)
@@ -359,7 +360,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       OutageTelemetryWriter.outage(false)
 
       assert {:ok, %{replaying_realized_contact_ids: [^a_run], errors: []}} =
-               Contacts.reconcile(ctx.mission_id, DateTime.add(now, 10))
+               Execution.reconcile(ctx.mission_id, DateTime.add(now, 10))
 
       await_replay!(ctx.mission_id)
       assert settlement(ctx, a_run)["state"] == "settled"
@@ -382,7 +383,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       a = schedule!(ctx, "a", DateTime.add(now, -60), DateTime.add(now, 600), downlink: true)
 
       assert {:ok, %{realized_scheduled_contact_ids: [a_run]}} =
-               Contacts.reconcile(ctx.mission_id, now)
+               Execution.reconcile(ctx.mission_id, now)
 
       OutageTelemetryWriter.outage(true)
       send_telemetry!(ctx, a_run, a)
@@ -403,7 +404,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
 
       # Its first replay fails (storage still down): unsettled.
       assert {:ok, %{replaying_realized_contact_ids: [^a_run]}} =
-               Contacts.reconcile(ctx.mission_id, DateTime.add(now, 10))
+               Execution.reconcile(ctx.mission_id, DateTime.add(now, 10))
 
       await_replay!(ctx.mission_id)
       assert settlement(ctx, a_run)["state"] == "unsettled"
@@ -414,7 +415,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
       make_due!(ctx, a_run)
 
       assert {:ok, %{replaying_realized_contact_ids: [^a_run]}} =
-               Contacts.reconcile(ctx.mission_id, DateTime.add(now, 20))
+               Execution.reconcile(ctx.mission_id, DateTime.add(now, 20))
 
       await_replay!(ctx.mission_id)
       assert settlement(ctx, a_run)["state"] == "settled"
@@ -425,7 +426,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
 
       # Drained once: nothing picks it again (39LEY replayed twice, doubling its observations).
       assert {:ok, %{replaying_realized_contact_ids: []}} =
-               Contacts.reconcile(ctx.mission_id, DateTime.add(now, 30))
+               Execution.reconcile(ctx.mission_id, DateTime.add(now, 30))
     end
   end
 
@@ -446,14 +447,14 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
     a = schedule!(ctx, "a", DateTime.add(now, -60), DateTime.add(now, 60), downlink: true)
 
     assert {:ok, %{realized_scheduled_contact_ids: [a_run]}} =
-             Contacts.reconcile(ctx.mission_id, now)
+             Execution.reconcile(ctx.mission_id, now)
 
     OutageTelemetryWriter.outage(true)
     send_telemetry!(ctx, a_run, a)
     assert_eventually(fn -> projector_failed?(ctx, a_run, a) end)
 
     assert {:ok, %{completed_realized_contact_ids: [^a_run]}} =
-             Contacts.reconcile(ctx.mission_id, DateTime.add(now, 130))
+             Execution.reconcile(ctx.mission_id, DateTime.add(now, 130))
 
     assert_eventually(fn -> settlement(ctx, a_run)["state"] == "unsettled" end)
     {a_run, a}
@@ -591,7 +592,7 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
         paths: paths(ctx, id, downlink?)
       })
 
-    {:ok, scheduled} = Contacts.persist_scheduled_contact(ctx.organization_id, contact)
+    {:ok, scheduled} = Schedule.persist_scheduled_contact(ctx.organization_id, contact)
     scheduled
   end
 

@@ -5,7 +5,7 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.ProcessNamespace
@@ -211,7 +211,7 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
         paths: []
       })
 
-    {:ok, _} = Contacts.persist_realized_contact(@org, contact)
+    {:ok, _} = Schedule.persist_realized_contact(@org, contact)
     {:ok, stored} = ContactStore.fetch_realized(@mission, contact.realized_contact_id)
 
     {:ok, completed} =

@@ -5,8 +5,9 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
 
+  alias Cadence.Control.Bookings
   alias Cadence.Control.Bookings.ProviderReservations
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
@@ -213,9 +214,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     assert replay.scheduled_contact.scheduled_contact_id ==
              first.scheduled_contact.scheduled_contact_id
 
-    assert length(
-             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
-           ) ==
+    assert length(Schedule.list_scheduled_contacts(context.organization_id, context.mission_id)) ==
              1
   end
 
@@ -247,7 +246,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
              )
 
     assert [] ==
-             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
+             Schedule.list_scheduled_contacts(context.organization_id, context.mission_id)
 
     assert {:ok, persisted} =
              ProviderReservations.fetch(
@@ -303,7 +302,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     scope = resolution_scope(c)
 
     {:ok, review} =
-      ControlContacts.review_provider_reservation_resolution(
+      Bookings.review_provider_reservation_resolution(
         scope,
         c.mission_id,
         reservation.provider_reservation_id
@@ -312,7 +311,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     attrs = resolution_evidence(review, "unknown")
 
     assert {:ok, result} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -322,7 +321,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     assert result.reservation.lifecycle_state == :unknown
 
     assert {:ok, replay} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -334,7 +333,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     assert entry["reference"] == "provider-case/123"
 
     assert {:error, :resolution_id_conflict} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -342,7 +341,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
              )
 
     assert {:error, :provider_resolution_basis_changed} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -350,7 +349,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
              )
 
     assert {:error, :forbidden} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                %{scope | capabilities: MapSet.new()},
                c.mission_id,
                reservation.provider_reservation_id,
@@ -358,7 +357,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
              )
 
     assert {:error, :provider_reservation_not_found} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                "absent",
@@ -372,7 +371,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     scope = resolution_scope(c)
 
     {:ok, review} =
-      ControlContacts.review_provider_reservation_resolution(
+      Bookings.review_provider_reservation_resolution(
         scope,
         c.mission_id,
         reservation.provider_reservation_id
@@ -385,7 +384,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     attrs = resolution_evidence(review, "accepted") |> Map.put("provider_response", response)
 
     assert {:ok, result} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -395,14 +394,14 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     assert result.reservation.lifecycle_state == :confirmed
 
     assert {:ok, _} =
-             ControlContacts.fetch_scheduled_contact(
+             Schedule.fetch_scheduled_contact(
                c.organization_id,
                c.mission_id,
                reservation.scheduled_contact_id
              )
 
     assert {:ok, _} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -413,7 +412,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
       resolution_evidence(review, "not_sent") |> Map.put("resolution_id", "contradictory")
 
     assert {:ok, retained} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -432,14 +431,14 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     scope = resolution_scope(c)
 
     {:ok, review} =
-      ControlContacts.review_provider_reservation_resolution(
+      Bookings.review_provider_reservation_resolution(
         scope,
         c.mission_id,
         reservation.provider_reservation_id
       )
 
     assert {:ok, resolved} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -455,7 +454,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     assert existing.lifecycle_state == :failed
 
     assert {:ok, retained} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -473,7 +472,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
     scope = resolution_scope(c)
 
     {:ok, review} =
-      ControlContacts.review_provider_reservation_resolution(
+      Bookings.review_provider_reservation_resolution(
         scope,
         c.mission_id,
         reservation.provider_reservation_id
@@ -487,7 +486,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
       })
 
     assert {:error, :provider_resolution_correlation_mismatch} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -513,7 +512,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
              )
 
     assert {:ok, held} =
-             ControlContacts.resolve_provider_reservation(
+             Bookings.resolve_provider_reservation(
                scope,
                c.mission_id,
                reservation.provider_reservation_id,
@@ -533,7 +532,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationsTest do
         |> Map.put("provider_response", Map.put(response, "status", "confirmed"))
 
       assert {:error, :provider_resolution_correlation_mismatch} =
-               ControlContacts.resolve_provider_reservation(
+               Bookings.resolve_provider_reservation(
                  scope,
                  c.mission_id,
                  reservation.provider_reservation_id,

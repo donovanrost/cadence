@@ -10,7 +10,8 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservationsTest do
     ProviderReservations
   }
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
 
   alias Cadence.Control.MissionProviders
   alias Cadence.Control.Providers.Scheduling
@@ -130,7 +131,7 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservationsTest do
     assert [%{lifecycle_state: :abandoned_by_archive, response_document: %{}}] =
              ProviderReservations.list_for_mission(c.organization_id, c.mission_id)
 
-    assert Contacts.list_scheduled_contacts(c.organization_id, c.mission_id) == []
+    assert Schedule.list_scheduled_contacts(c.organization_id, c.mission_id) == []
   end
 
   test "archive anyway audits the bookings, cancels local schedules, and groups attention", c do
@@ -152,10 +153,10 @@ defmodule Cadence.Control.Execution.ProviderArchiveReservationsTest do
       scheduled_id = booking.scheduled_contact.scheduled_contact_id
 
       assert {:ok, %{lifecycle_state: :canceled}} =
-               Contacts.fetch_scheduled_contact(c.organization_id, c.mission_id, scheduled_id)
+               Schedule.fetch_scheduled_contact(c.organization_id, c.mission_id, scheduled_id)
 
       assert {:error, :scheduled_contact_canceled} =
-               Contacts.realize_scheduled_contact(
+               Execution.realize_scheduled_contact(
                  c.organization_id,
                  c.mission_id,
                  scheduled_id,

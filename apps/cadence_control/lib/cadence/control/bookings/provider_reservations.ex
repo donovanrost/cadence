@@ -10,7 +10,8 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
 
   require Logger
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Comms
   alias Ecto.Changeset
   alias Ecto.Multi
@@ -1239,7 +1240,7 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
     do: {:error, {:provider_reservation_not_confirmed, state}}
 
   defp ensure_scheduled_contact(reservation) do
-    case Contacts.fetch_scheduled_contact(
+    case Schedule.fetch_scheduled_contact(
            reservation.organization_id,
            reservation.mission_id,
            reservation.scheduled_contact_id
@@ -1255,7 +1256,7 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
         {uplink_ids, uplink_refs, intents, uplink_metadata} =
           UplinkLegs.scheduled_fields(reservation)
 
-        Contacts.persist_scheduled_contact(
+        Schedule.persist_scheduled_contact(
           reservation.organization_id,
           ScheduledContact.new(%{
             organization_id: reservation.organization_id,
@@ -1426,7 +1427,7 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
   # keeps running to its LOS and settles normally, so data already arriving isn't cut (director
   # 11-14), and an ended one has nothing to close.
   defp cancel_scheduled_contact(reservation, state) do
-    case Contacts.fetch_scheduled_contact(
+    case Schedule.fetch_scheduled_contact(
            reservation.organization_id,
            reservation.mission_id,
            reservation.scheduled_contact_id
@@ -1448,7 +1449,7 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
   end
 
   defp cancel_for_provider(reservation, state) do
-    case Contacts.cancel_scheduled_contact(
+    case Execution.cancel_scheduled_contact(
            reservation.organization_id,
            reservation.mission_id,
            reservation.scheduled_contact_id,
