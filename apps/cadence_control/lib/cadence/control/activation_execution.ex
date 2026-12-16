@@ -23,8 +23,8 @@ defmodule Cadence.Control.ActivationExecution do
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Activations.Contracts.ApprovedActivation
-  alias Cadence.Management.Applications
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -163,15 +163,23 @@ defmodule Cadence.Control.ActivationExecution do
                |> Keyword.put(:metadata, approved_activation.metadata)
              ),
            :ok <-
-             Applications.decom_activation_applied(
-               binding_set,
-               applied(approved_activation.metadata),
-               fn ->
-                 ActivationGenerations.fetch_active_activation(
-                   approved_activation.organization_id,
-                   approved_activation.mission_id
-                 )
-               end
+             ActivationParticipants.after_activation(
+               approved_activation.organization_id,
+               approved_activation.mission_id,
+               %{
+                 stage: :converged,
+                 origin: :activation,
+                 impacts: [],
+                 outputs: %{},
+                 binding_set: binding_set,
+                 applied: applied(approved_activation.metadata),
+                 fetch_active: fn ->
+                   ActivationGenerations.fetch_active_activation(
+                     approved_activation.organization_id,
+                     approved_activation.mission_id
+                   )
+                 end
+               }
              ) do
         complete_execution(execution_row, activation, now(opts))
       end

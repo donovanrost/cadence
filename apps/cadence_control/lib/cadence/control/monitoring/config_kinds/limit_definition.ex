@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Configuration.LimitDefinitionKind do
+defmodule Cadence.Control.Monitoring.ConfigKinds.LimitDefinition do
   @moduledoc """
   Change-set kind for limit definitions (DECISIONS #77, stage 2).
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Configuration.MonitoringPolicyKind do
+defmodule Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy do
   @moduledoc """
   Change-set kind for a mission's limits and alarm rules (ADR-020 P3 slice M2, #451; ux U108), in
   the **monitoring** lane.
