@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.RuntimeObservables.IngressProcessingLatency do
+defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   @moduledoc """
   Resolves latest and historical ingress processing-latency products.
 
@@ -18,7 +18,7 @@ defmodule Cadence.Reads.RuntimeObservables.IngressProcessingLatency do
     OperationalMetricFrames
   }
 
-  alias Cadence.Reads.RuntimeObservables.IngressProcessingLatencyRows
+  alias Cadence.Reads.TelemetryObservables.IngressProcessingLatencyRows
 
   alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
   alias Cadence.Data.Telemetry, as: DataTelemetry

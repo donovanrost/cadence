@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.FleetObservables.ConstellationHealth do
+defmodule Cadence.Reads.TelemetryObservables.ConstellationHealth do
   @moduledoc """
   Resolves the constellation-health operational observable product.
 

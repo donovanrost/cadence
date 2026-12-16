@@ -56,8 +56,8 @@ DTOs should drop.
 | `DerivedTelemetry` (raw) | `latest_value(s)`, `sample_history` | derived-point samples |
 | `Commands` (raw) | `snapshot/3`, `summary/3`, `fetch_*`, `list_*` | request/queue/release/verifier status; `queued_count`, `release_pending_count`, `in_flight_count` |
 | `CommandMonitor`, `CommandHistory`, `CommandReview`, `SpacecraftCommanding` (auth) | `load`, `admit_query` | command monitor, request history, review (`can_decide`, `expected_review`), pinned target interpretation |
-| `OperationalState` (raw) | `list_transports`, `fetch_ground_station`, `list_routing_rules`, `list_spacecraft`, `list_scheduled/realized_contacts`, `list_pending_command_queue_entries`, ... | current operational records |
-| `OperationalState.Snapshots` | `connection`, `antenna_pointing`, `transport_bitrate`, `link_rf_*`, `ingress_latency` | link/RF snapshots |
+| the owning plane modules (`Management.Comms`, `GroundStations`, `SourceEndpoints`, `Spacecraft`, `Control.Contacts`, `Control.Commanding`) | `list_transports`, `fetch_ground_station`, `list_routing_rules`, `list_spacecraft`, `list_scheduled/realized_contacts`, `list_command_queue_entries`, ... | current operational records (the `Reads.OperationalState` facade is gone, S5a) |
+| `OperationalIntervals.Snapshots` | `connection`, `antenna_pointing`, `transport_bitrate`, `link_rf_*`, `ingress_latency` | link/RF snapshots |
 | `MissionEvents`, `MissionTimeline` (raw) | `list_for_mission`, `page_for_mission`, `fetch_for_mission` | mission events; timeline merging projection and operational events |
 | `OperationalEvidence` (raw) | `list_contact_events`, `list_operational_events`, `list_effective_intervals`, `list_source_health_events`, ... | evidence for audit/recent-changes |
 | `DataSources` (raw) | `source_inventory_page`, `binding_inventory_page`, `*_event_page`, `list_data_sources`, ... | desired/observed source state (health and watermarks in `Projections.DataSources`) |
@@ -92,10 +92,10 @@ From `docs/apogee/plans/ops.md` ("Missing-data ask list") and `docs/apogee/plans
 | M1 typed plane/slot/orbit, profile name on list | `SpacecraftStore` `metadata`; `SpacecraftTypeStore` | partial; typed fields **new** |
 | M2 fleet status per spacecraft | `MissionHealth.summary` `scope_summaries`; dashboards `Sources.OperationalObservables.ConstellationHealth` (`worst_state`, `:no_data`); `Applications.Inventory` | compose |
 | M3 per-spacecraft `last_received_at` and freshness | `Reads.Telemetry.sample_watermark` (per point), `Data.SourceWatermarks` (per source) | per-spacecraft **new** |
-| M4 in contact now, per spacecraft | `OperationalState.list_realized_contacts`, `Runtime.realized_contact_snapshot` | spacecraft join **new** |
+| M4 in contact now, per spacecraft | `Control.Contacts.list_realized_contacts`, `Runtime.realized_contact_snapshot` | spacecraft join **new** |
 | M5 command counts incl. awaiting approval | `Reads.Commands.summary` | approval-pending count **new** |
 | M6 ranked action queue | `Alarms.snapshot` + approval-pending requests + `Applications.Inventory` | compose |
-| M7 passes by station, next AOS / last LOS | `ContactSchedule.load`; `OperationalState.list_scheduled_contacts` | station field and window filter **new** |
+| M7 passes by station, next AOS / last LOS | `ContactSchedule.load`; `Control.Contacts.list_scheduled_contacts` | station field and window filter **new** |
 | M8 fleet deltas, live points, uplink progress | invalidations live on `mission:<id>`; `Limits.Facts`, `Telemetry.Facts` (EventBus) | data pushes **new** |
 | M9 alarms JSON `?spacecraft_id&state` | `Reads.AlarmList` over `SemanticObservations.AlarmPage` (#1117); a spacecraft's points: `Reads.PointConditions` | done |
 | M10 decimated history | `Reads.Telemetry.decimated_sample_history_result` | wrap (check backend support) |
@@ -104,7 +104,7 @@ From `docs/apogee/plans/ops.md` ("Missing-data ask list") and `docs/apogee/plans
 | M17 command catalog JSON with `?q` | `Management.Commanding.AuthoringCatalog.page/query` | wrap; range/units **new** |
 | M18 preflight checks | request validation at create time only | **new** |
 | M19 request note; M20 cancel queued request/entry | none (no cancel route) | **new** |
-| M21 stations with location/antennas/status | `Comms.GroundStationStore`, `OperationalState.fetch_ground_station` (no geo/antennas/health) | fields **new** |
+| M21 stations with location/antennas/status | `Comms.GroundStationStore`, `Management.GroundStations.fetch_ground_station` (no geo/antennas/health) | fields **new** |
 | M22 cross-reservation findings | conflicts only inside contact plans / fleet optimizer | **new** |
 | M23 telemetry point search | `reference_providers/canonical_telemetry_points.ex` | wrap |
 | M12 propagation, M13 procedures, M14 alarm lifecycle, M24 encode preview, M25 waves, M26 retries | none | **new** / deferred (DECISIONS D1–D5) |

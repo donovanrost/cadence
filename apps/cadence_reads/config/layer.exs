@@ -89,14 +89,14 @@ config :cadence_reads,
 # frames). Each area owns the kinds for its data and the dashboards source names none of them
 # (Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds).
 config :cadence_reads, :operational_observable_kinds, [
-  Cadence.Reads.FleetObservables.ConstellationHealth,
+  Cadence.Reads.TelemetryObservables.ConstellationHealth,
   Cadence.Reads.ContactObservables.ContactPhase,
   Cadence.Reads.GroundNetworkObservables.Connection,
   Cadence.Reads.GroundNetworkObservables.AntennaPointing,
   Cadence.Reads.GroundNetworkObservables.LinkRf,
   Cadence.Reads.GroundNetworkObservables.TransportBitrate,
   Cadence.Reads.CommandObservables.CommandQueueDepth,
-  Cadence.Reads.RuntimeObservables.IngressProcessingLatency,
+  Cadence.Reads.TelemetryObservables.IngressProcessingLatency,
   Cadence.Reads.GroundNetworkObservables.TransportExecutionState,
   Cadence.Reads.RuntimeObservables.RuntimeActivity
 ]
