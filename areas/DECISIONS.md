@@ -660,3 +660,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-E4b-3: test homes
 - 20 tests moved by the tool, 57 more by `check_test_homes` (control and reads shrank). Tests that need the Data runtime case (`RuntimeCase`, invisible to the checker's reference scan), or a change-set kind registered by Control or Management, are homed above Fleet (Control, or Management with `planes:home management`/`control` pins): `ActivationGenerationsTest`, `CatalogRevisionSpacecraftTest`, `GenerationObserversTest`, `ParticipantsOrderTest`, `ActivationPreflightTest`, `ActivationResumeTest`, `FirstRevisionTest`, `MissionModelsTest`, `SpacecraftWorkspaceCostTest`, `ActivationVerticalSliceTest`, `DerivedTelemetryKindTest`, and in Management `StagingDuplicateDeleteTest`, `ActorNamesTest`, `LandedOwnResultTest`. `ConfigRevisionEventsTest` is in Reads. Support moved: `ActivationFixtures`, `FleetRevisionFixtures`, `RelayMissionFixture`, `IngressTestSupport`, `DerivedPointFixtures`, `MissionModelFixtures` to Fleet; `MonitoringPlanFixtures` to Data; `ExactCommandAuthoringFixtures`, `GroupReleaseFixtures` to Control.
+
+## DEC-ORCH-24: E4b review
+- DEC-E4b-1..3 are accepted. Contact scheduler settings are read at mission start, not at boot;
+  production config is static.
+- Fleet is complete and in `strict_areas`. BF-4 renamed a duplicated plane-test module.
