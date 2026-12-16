@@ -754,3 +754,17 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   the behaviour in the reading area). Planning and Commanding depend on Contacts by the matrix.
 - The 42 tests with `planes:home` pins in Control and Reads (they need runtime cases) move once E9
   and E10 re-home those cases. E12 must leave no test in a dissolved app.
+
+## DEC-E8-1: Contact planning has no application and no processes
+- Context: X0 §10.3 says "No processes". The planner runs as durable jobs and inside callers' processes; nothing in `Control.Supervisor` belonged to it.
+- Choice: `cadence_contact_planning` has no `mod:` and no `Application`/`Supervisor`/`Composition`; `RootComposition` and `drain_order/1` are unchanged. `BootTest` pins "no application module" and the area's registrations.
+- Consequence: none for downstream nodes.
+
+## DEC-E8-2: registrations of Contact planning
+- `approval_tightening` (Fleet's port, implemented by `PlanningPolicies.GrantSuspension`) left Management's `layer.exs` for `cadence_contact_planning/config/layer.exs` (so the planes that chain the file keep it) and the root block; `root_config_environments_test` pins it for dev and prod. `cadence_management`'s own tests no longer see the registration (none needed it).
+- The area's `test.exs` registers its attention source, its booking-outcome listener (second after `Execution.LostBookingContacts`) and its pass contribution for the area's own tests; the lists are replaced, not merged, so Contacts' entries are named again. Control's and Reads' `test.exs` and the root block still carry the full lists, unchanged.
+- The organization audit's `PlanEvents` and `PolicyEvents` are `ContactPlanning.AuditSources.*` (`moves-2-audit.txt`, DEC-ORCH-25); their lines in `:organization_audit_sources` keep their place. (E7's note that `PlanEvents` stays was about `CommandEvents`; `PlanEvents` reads Contact planning's own records.)
+
+## DEC-E8-3: names, test homes
+- `Control.ContactPlanning` is `ContactPlanning.Planner` and its former child `Planner` is `ContactPlanning.Planner.Planner` (X0 §3). Four unconventionally placed tests that aliased both took `alias ... , as: Planning` for the top module before the move (the tool cannot tell the two uses apart).
+- The checker sent 13 tests and 4 support modules (`FleetStartFixtures`, `AutomationGrantFixtures`, `ContactPlanExecutionFixtures`, `FleetRunFixtures`) to the new app, including tests of Contacts bookings, Ground network stations, Platform service accountability and Reads' planner tests that were not under the moved prefixes. Control keeps `plan_reads_test` (pinned `planes:home control`).
