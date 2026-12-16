@@ -9,7 +9,7 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCache do
   `MonitoringPlan.new/1` over each policy) and the runtime then scanned every monitoring plan and
   every algorithm for each update: O(catalog) per batch and per update, in every partition. A
   catalog of 5,000 parameters is 0.5 to 1 MB of plans. Now a plan is decoded once per node, and a
-  partition holds only an index over the table (`Cadence.Data.Semantics.CachedPlan`): a per-update lookup
+  partition holds only an index over the table (`Cadence.Data.SemanticRuntime.CachedPlan`): a per-update lookup
   is one ETS read that copies the plans of that parameter.
 
   **Same protocol as `PacketDefinitionCache`.** A partition `acquire/2`s its activation's plans when
@@ -30,7 +30,7 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCache do
   use GenServer
 
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Semantics.CachedPlan
+  alias Cadence.Data.SemanticRuntime.CachedPlan
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.{PlanDecoder, PlanIndex, PlanSource}
 

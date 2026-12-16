@@ -22,6 +22,13 @@ defmodule Cadence.Data.Runtime.Contracts.OutputSink do
     * `hot_path?/1`, `record_hot_path/3`: make a batch's outputs visible before the journal-backed
       persistence has run (ingress executors, one evidence at a time). `ctx` carries the
       `:raw_evidence` and the `:organization_id`.
+    * `partition_started/2`: a partition owner has recovered and begins to run; the sink may start
+      work that makes its outputs ready (telemetry seeds the current values). `ctx` carries
+      `:mission_id`, `:organization_id`, `:partition_key`, `:persist_runtime_records?` and the
+      `:opts` the owner was started with for it. Best effort: it must not delay the start.
+    * `recovered_monitoring_states/4`: the active alarm states a recovering partition seeds its
+      monitoring policies from, as `{mission_id, spacecraft_id, policy_id, effective_state}`. The
+      first sink that implements it answers.
   """
 
   @type state :: term()
@@ -38,7 +45,17 @@ defmodule Cadence.Data.Runtime.Contracts.OutputSink do
   @callback record_hot_path(state(), ctx :: map(), outputs :: [term()]) ::
               :ok | {:error, term()}
 
+  @callback partition_started(state(), ctx :: map()) :: :ok
+  @callback recovered_monitoring_states(
+              state(),
+              mission_id :: String.t(),
+              policy_ids :: [String.t()],
+              effective_states :: [String.t()]
+            ) :: [{String.t(), String.t() | nil, String.t(), String.t()}]
+
   @optional_callbacks accepts?: 1,
+                      partition_started: 2,
+                      recovered_monitoring_states: 4,
                       annotate: 1,
                       publish: 3,
                       hot_path?: 1,

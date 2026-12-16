@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Semantics.Snapshot do
+defmodule Cadence.Data.SemanticRuntime.Snapshot do
   @moduledoc """
   The partition's semantic snapshot (DECISIONS #94/#96): its whole `State` (latest values,
   algorithm memory, monitoring state) and, for every journal stream it consumed, the offset the
@@ -21,7 +21,7 @@ defmodule Cadence.Data.Semantics.Snapshot do
   import Ecto.Query
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Semantics.Terms
+  alias Cadence.Data.SemanticRuntime.Terms
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Repo
   alias Cadence.Semantics.State

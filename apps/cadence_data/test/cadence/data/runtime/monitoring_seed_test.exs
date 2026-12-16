@@ -4,6 +4,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeedTest do
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner.MonitoringSeed
+  alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Semantics.{MonitoringPlan, Scope, State}
 
@@ -31,7 +32,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeedTest do
         )
     }
 
-    assert Enum.sort(MonitoringSeed.entries(%{mission_id: ctx.mission_id}, plan)) == [
+    assert Enum.sort(MonitoringSeed.entries(%{mission_id: ctx.mission_id}, plan, sinks())) == [
              {Scope.new(ctx.mission_id, "sc-001"), "policy:critical", :critical},
              {Scope.new(ctx.mission_id, "sc-002"), "policy:other-craft", :warning}
            ]
@@ -45,8 +46,13 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeedTest do
       monitoring: [MonitoringPlan.new(%{policy_id: "policy:critical", parameter_id: "p"})]
     }
 
-    assert MonitoringSeed.entries(%{mission_id: "another-mission"}, plan) == []
-    assert MonitoringSeed.entries(%{mission_id: ctx.mission_id}, %{plan | monitoring: []}) == []
+    assert MonitoringSeed.entries(%{mission_id: "another-mission"}, plan, sinks()) == []
+
+    assert MonitoringSeed.entries(
+             %{mission_id: ctx.mission_id},
+             %{plan | monitoring: []},
+             sinks()
+           ) == []
   end
 
   test "seeds only the policies the recovered state has no entry for (#443)", ctx do
@@ -67,7 +73,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeedTest do
     state = %State{monitoring_state: %{{scope, "policy:kept"} => carried}}
 
     assert {:ok, seeded} =
-             MonitoringSeed.maybe_seed(%{mission_id: ctx.mission_id}, key(), plan, state)
+             MonitoringSeed.maybe_seed(%{mission_id: ctx.mission_id}, key(), plan, state, sinks())
 
     # The carried policy keeps what the partition remembered, even where the table says otherwise.
     assert seeded.monitoring_state[{scope, "policy:kept"}] == carried
@@ -79,8 +85,11 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeedTest do
     }
 
     assert {:ok, ^full} =
-             MonitoringSeed.maybe_seed(%{mission_id: ctx.mission_id}, key(), plan, full)
+             MonitoringSeed.maybe_seed(%{mission_id: ctx.mission_id}, key(), plan, full, sinks())
   end
+
+  # The composed runtime's sinks: the semantics sink answers the recovered states.
+  defp sinks, do: Persistence.configured_policy().sinks
 
   defp key, do: PartitionKey.new(%{affinity: :source_endpoint, value: "seed-test"})
 

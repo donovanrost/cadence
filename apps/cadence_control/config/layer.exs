@@ -18,6 +18,10 @@ config :cadence_control, :job_handlers, %{
   ephemeris_upload: {Cadence.Control.Providers.EphemerisUploads, :execute_enqueued_run}
 }
 
+# What the mission reconciler tells when a generation is applied, in order
+# (Cadence.Control.Missions.GenerationObservers).
+config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+
 config :cadence_control,
   data_source_probe_scheduler: [
     enabled?: true,

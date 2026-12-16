@@ -1,0 +1,11 @@
+# S3c: the semantic-runtime state is the engine's (DEC-S3-7)
+Cadence.Data.Semantics.Store -> Cadence.Data.SemanticRuntime.Store
+Cadence.Data.Semantics.Snapshot -> Cadence.Data.SemanticRuntime.Snapshot
+Cadence.Data.Semantics.Terms -> Cadence.Data.SemanticRuntime.Terms
+Cadence.Data.Semantics.Carry -> Cadence.Data.SemanticRuntime.Carry
+Cadence.Data.Semantics.Writer -> Cadence.Data.SemanticRuntime.Writer
+Cadence.Data.Semantics.CachedPlan -> Cadence.Data.SemanticRuntime.CachedPlan
+Cadence.Data.Semantics.HeadRow -> Cadence.Data.SemanticRuntime.HeadRow
+Cadence.Data.Semantics.TestProbe -> Cadence.Data.SemanticRuntime.TestProbe
+Cadence.Data.SemanticRuntimeStoreTest -> Cadence.Data.SemanticRuntime.StoreTest
+Cadence.Data.SemanticRuntimeSnapshotTest -> Cadence.Data.SemanticRuntime.SnapshotTest

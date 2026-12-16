@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Semantics.Terms do
+defmodule Cadence.Data.SemanticRuntime.Terms do
   @moduledoc """
   Safe decoding of persisted semantic runtime terms (snapshots).
 
@@ -50,7 +50,7 @@ defmodule Cadence.Data.Semantics.Terms do
 
     Enum.filter(
       modules,
-      &String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.Data.Semantics.")
+      &String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.Data.SemanticRuntime.")
     )
   end
 

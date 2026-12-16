@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Semantics.CarryTest do
+defmodule Cadence.Data.SemanticRuntime.CarryTest do
   @moduledoc """
   What a partition's state keeps across a runtime basis change (#443): exactly the entries whose
   identity is in the new plan with an unchanged definition.
@@ -6,7 +6,7 @@ defmodule Cadence.Data.Semantics.CarryTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer}
-  alias Cadence.Data.Semantics.Carry
+  alias Cadence.Data.SemanticRuntime.Carry
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan, PlanDecoder, State}
 

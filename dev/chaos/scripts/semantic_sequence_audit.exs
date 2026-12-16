@@ -6,7 +6,7 @@ unless System.get_env("CADENCE_CHAOS_LAB") == "true" and
          System.get_env("POD_NAMESPACE") == "cadence-chaos",
        do: raise("Not the lab")
 
-:ok = Cadence.Data.Semantics.Terms.load_semantic_modules()
+:ok = Cadence.Data.SemanticRuntime.Terms.load_semantic_modules()
 
 query =
   Cadence.SemanticRuntime.CommitRow

@@ -13,7 +13,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Data.Runtime.AdmittedFraming
   alias Cadence.Data.Runtime.Cluster
   alias Cadence.Data.Runtime.PartitionOwner.SemanticSnapshots
-  alias Cadence.Data.Semantics.Writer
+  alias Cadence.Data.SemanticRuntime.Writer
   alias Cadence.Platform.ExtensionPorts
 
   alias Cadence.Capability.Dispatch.{BindingSet, CapabilityInstance}
@@ -52,13 +52,12 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Semantics
 
   alias Cadence.Data.Runtime.Sinks
-  alias Cadence.Data.Semantics.{Carry, Store}
+  alias Cadence.Data.SemanticRuntime.{Carry, Store}
   alias Cadence.Semantics.{PlanDecoder, PlanSource, Result, Scope, State, Update}
 
   alias Cadence.Platform.ReplayId
 
   alias Cadence.Data.Runtime.PartitionOwner.{
-    CurrentValueSeed,
     DerivedSamples,
     DispatchCache,
     EffectIds,
@@ -315,7 +314,15 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
     if SemanticSnapshots.gated?(state), do: Process.flag(:trap_exit, true)
     SemanticSnapshots.schedule(state)
     SemanticSnapshots.announce_recovery(state)
-    CurrentValueSeed.start(state, Keyword.get(opts, :current_value_seed, []))
+
+    Sinks.partition_started(state.persistence_policy.sinks, %{
+      mission_id: state.mission_id,
+      organization_id: state.active_activation.organization_id,
+      partition_key: state.partition_key,
+      persist_runtime_records?: state.persist_runtime_records?,
+      opts: Keyword.get(opts, :partition_started, [])
+    })
+
     state
   end
 
@@ -371,7 +378,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
            recover_semantic_runtime(
              persist_runtime_records?,
              active_activation,
-             partition_key
+             partition_key,
+             persistence_policy.sinks
            ),
          semantic_timers <-
            build_semantic_timers(
@@ -587,7 +595,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
                    recover_semantic_runtime(
                      state.persist_runtime_records?,
                      activation,
-                     state.partition_key
+                     state.partition_key,
+                     state.persistence_policy.sinks
                    ),
                  semantic_timers <-
                    build_semantic_timers(
@@ -886,10 +895,10 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   # A partition that persists semantic state takes the partition (a new ownership epoch) and loads
   # its last snapshot; the journal replays what the snapshot does not cover. `dirty?`: the state
   # differs from the snapshot (it was seeded), so the next cadence snapshots it.
-  defp recover_semantic_runtime(false, _activation, _partition_key),
+  defp recover_semantic_runtime(false, _activation, _partition_key, _sinks),
     do: {:ok, no_semantic_state()}
 
-  defp recover_semantic_runtime(true, activation, partition_key) do
+  defp recover_semantic_runtime(true, activation, partition_key, sinks) do
     plan = PlanDecoder.decode(activation.runtime_plans, ExtensionPorts.registered_algorithms())
 
     if plan.algorithms == [] and plan.monitoring == [] do
@@ -899,7 +908,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
            {carried, report} =
              Carry.carry(recovered, Carry.fingerprints(activation.runtime_plans, plan)),
            :ok <- announce_carry(activation, partition_key, report),
-           {:ok, seeded} <- MonitoringSeed.maybe_seed(activation, partition_key, plan, carried) do
+           {:ok, seeded} <-
+             MonitoringSeed.maybe_seed(activation, partition_key, plan, carried, sinks) do
         {:ok, %{state: seeded, writer: writer, resume: resume, dirty?: seeded != recovered}}
       end
     end

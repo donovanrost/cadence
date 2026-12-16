@@ -1,4 +1,4 @@
-defmodule Cadence.Data.SemanticRuntimeStoreTest do
+defmodule Cadence.Data.SemanticRuntime.StoreTest do
   @moduledoc """
   Ownership and recovery of a partition's semantic runtime (#692): taking the partition fences the
   previous owner, and recovery is the last snapshot.
@@ -6,7 +6,7 @@ defmodule Cadence.Data.SemanticRuntimeStoreTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Semantics.{Snapshot, Store}
+  alias Cadence.Data.SemanticRuntime.{Snapshot, Store}
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics
   alias Cadence.Semantics.{PlanDecoder, State}

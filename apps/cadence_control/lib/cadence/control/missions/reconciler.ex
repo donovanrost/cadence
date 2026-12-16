@@ -12,6 +12,7 @@ defmodule Cadence.Control.Missions.Reconciler do
   alias Cadence.Control.ActivationExecution
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.ActivationGenerations.Receipts
+  alias Cadence.Control.Missions.GenerationObservers
   alias Cadence.Control.Missions.MissionRuntime
   alias Cadence.Control.Missions.Reconciler.AdmissionLog
   alias Cadence.Control.Missions.RuntimeStatus
@@ -22,11 +23,7 @@ defmodule Cadence.Control.Missions.Reconciler do
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime.Contracts.GenerationApplied
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Semantics
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
-  alias Cadence.Platform.ExtensionPorts
-  alias Cadence.Semantics.PlanDecoder
 
   @default_safety_poll_interval_ms 30_000
 
@@ -306,7 +303,12 @@ defmodule Cadence.Control.Missions.Reconciler do
          {:ok, %GenerationApplied{} = observation} <-
            RuntimeMissions.apply(state.runtime_process_namespace, runtime_spec),
          :ok <- record_receipt(state.applied_basis, activation, observation.applied_at) do
-      retire_dropped_rules(state.applied_basis, activation, runtime_spec, observation.applied_at)
+      GenerationObservers.generation_applied(%{
+        activation: activation,
+        runtime_spec: runtime_spec,
+        applied_at: observation.applied_at,
+        previous_basis: state.applied_basis
+      })
 
       {{:ok, observation},
        %{
@@ -339,98 +341,6 @@ defmodule Cadence.Control.Missions.Reconciler do
   defp push_scid_routes(state, runtime_spec) do
     _ = ScidRoutesReconciler.push(state.process_namespace, state.mission_id, runtime_spec)
     :ok
-  end
-
-  # A new generation drops the rules its plan no longer has: their open episodes clear with
-  # `rule_retired` and their states go (#451 T3b). Once per generation (the receipt's gate), best
-  # effort: a failure is logged and the next generation's run, or a restart's, repeats it (it is
-  # idempotent), so it never fails the application of a generation. Only a ready monitoring plan
-  # says what is live; a mission model with none (or an activation with no organization)
-  # retires nothing.
-  defp retire_dropped_rules(basis, activation, runtime_spec, applied_at) do
-    if is_nil(basis) or basis.durable != BindingSetActivation.identity(activation) do
-      do_retire_dropped_rules(activation, runtime_spec, applied_at)
-    end
-
-    :ok
-  end
-
-  defp do_retire_dropped_rules(%BindingSetActivation{organization_id: nil}, _spec, _at), do: :ok
-
-  defp do_retire_dropped_rules(activation, runtime_spec, applied_at) do
-    case live_groups(activation, runtime_spec, applied_at) do
-      {:ok, groups} ->
-        case Semantics.retire_rules(
-               activation.organization_id,
-               activation.mission_id,
-               groups,
-               activation.activation_id,
-               applied_at,
-               activation.generation
-             ) do
-          {:ok, _counts} ->
-            :ok
-
-          {:error, reason} ->
-            Logger.warning(
-              "retiring dropped rules failed for #{activation.mission_id}: #{inspect(reason)}"
-            )
-        end
-
-      :unknown ->
-        :ok
-    end
-  end
-
-  # What the generation keeps, per group of spacecraft: each revision in use (a craft runs the head
-  # of its composition, `GenerationReceipts.revisions_at/3`) with its own compiled monitoring plan; a
-  # mission with no per-craft assignment keeps the activation's plan on every craft. Any plan that
-  # is not ready, or not there, is a doubt, and a doubt retires nothing.
-  @doc false
-  def live_groups(activation, runtime_spec, applied_at) do
-    case Receipts.revisions_at(
-           activation.organization_id,
-           activation.mission_id,
-           applied_at
-         ) do
-      assignments when map_size(assignments) > 0 ->
-        assignments
-        |> Enum.map(fn {revision_id, spacecraft} ->
-          revision_policies(activation, revision_id, spacecraft)
-        end)
-        |> collect_groups()
-
-      _no_assignments ->
-        collect_groups([plan_group(runtime_spec.runtime_plans, :all)])
-    end
-  end
-
-  defp revision_policies(activation, revision_id, spacecraft) do
-    case MissionModels.fetch_plan(
-           activation.organization_id,
-           activation.mission_id,
-           revision_id,
-           :monitoring
-         ) do
-      {:ok, plan} -> plan_group(%{monitoring: plan}, spacecraft)
-      {:error, _not_found} -> :unknown
-    end
-  end
-
-  defp plan_group(%{monitoring: %{status: :ready}} = plans, spacecraft) do
-    policies =
-      plans
-      |> PlanDecoder.decode(ExtensionPorts.registered_algorithms())
-      |> Map.fetch!(:monitoring)
-      |> Enum.map(& &1.policy_id)
-
-    %{policies: Enum.uniq(policies), spacecraft: spacecraft}
-  end
-
-  defp plan_group(_no_ready_monitoring_plan, _spacecraft), do: :unknown
-
-  defp collect_groups(groups) do
-    if Enum.any?(groups, &(&1 == :unknown)), do: :unknown, else: {:ok, groups}
   end
 
   defp record_receipt(%{durable: identity}, activation, applied_at) do

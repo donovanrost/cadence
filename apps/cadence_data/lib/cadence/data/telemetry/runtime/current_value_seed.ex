@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed do
+defmodule Cadence.Data.Telemetry.Runtime.CurrentValueSeed do
   @moduledoc """
   Seeds the ETS current-value store from the durable history when a partition starts (DECISIONS #96,
   #831). After a node restart the store is empty until each spacecraft's next frame, and at 500+
@@ -23,21 +23,23 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed do
   require Logger
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Runtime.Sinks
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
-  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
 
   @default_spread_ms 2_000
 
   @doc """
-  Starts the seed for `state`'s partition when it applies. Options: `:history_store_policy`,
-  `:spread_ms` (tests pass 0), `:notify` (a pid told `{:current_values_seeded, count}`).
+  Starts the seed for a starting partition when it applies. `policy` is the telemetry sink's
+  storage policy; `ctx` is the engine's `partition_started/2` context (`:mission_id`,
+  `:organization_id`, `:partition_key`, `:persist_runtime_records?`, `:opts`). Options (`ctx.opts`):
+  `:history_store_policy`, `:spread_ms` (tests pass 0), `:notify` (a pid told
+  `{:current_values_seeded, count}`).
   """
-  @spec start(map(), keyword()) :: :ok
-  def start(state, opts \\ []) do
+  @spec start(map(), map()) :: :ok
+  def start(policy, ctx) do
+    opts = Map.get(ctx, :opts, [])
     history = Keyword.get_lazy(opts, :history_store_policy, &HistoryStore.configured_policy/0)
 
-    if applies?(state, history), do: spawn_seed(job(state, history), opts)
+    if applies?(policy, ctx, history), do: spawn_seed(job(policy, ctx, history), opts)
     :ok
   end
 
@@ -54,26 +56,24 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed do
   end
 
   defp applies?(
-         %{persist_runtime_records?: true, partition_key: %PartitionKey{} = key} = state,
+         policy,
+         %{persist_runtime_records?: true, partition_key: %PartitionKey{} = key},
          history
        ) do
     key.affinity == :source_endpoint and is_binary(key.value) and
       match?(%{backend: HistoryStore.QuestDB}, history) and
-      match?(
-        %{current_value_store_policy: %{backend: CurrentValueStore.ETS}},
-        Sinks.state(state.persistence_policy.sinks, TelemetrySink)
-      )
+      match?(%{current_value_store_policy: %{backend: CurrentValueStore.ETS}}, policy)
   end
 
-  defp applies?(_state, _history), do: false
+  defp applies?(_policy, _ctx, _history), do: false
 
-  defp job(state, history) do
+  defp job(policy, ctx, history) do
     %{
-      mission_id: state.mission_id,
-      organization_id: state.active_activation.organization_id,
-      source_endpoint_id: state.partition_key.value,
-      partition_id: PartitionKey.identifier(state.partition_key),
-      storage_policy: Sinks.state(state.persistence_policy.sinks, TelemetrySink),
+      mission_id: ctx.mission_id,
+      organization_id: ctx.organization_id,
+      source_endpoint_id: ctx.partition_key.value,
+      partition_id: PartitionKey.identifier(ctx.partition_key),
+      storage_policy: policy,
       history: history
     }
   end

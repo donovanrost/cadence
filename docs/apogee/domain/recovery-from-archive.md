@@ -132,7 +132,7 @@ nothing twice. Journal off: nothing replays, and a crash loses the memory since 
 store is empty until each spacecraft's next frame, and at 500+ craft most are not in contact. A
 starting owner asks QuestDB, in one statement, for the newest value of every (spacecraft, point)
 its source endpoint has written (`LATEST ON observed_at PARTITION BY spacecraft_id, point_id`;
-`PartitionOwner.CurrentValueSeed`, `Storage.seed_current_values/3`). Each value keeps its OWN
+`Data.Telemetry.Runtime.CurrentValueSeed`, `Storage.seed_current_values/3`). Each value keeps its OWN
 generation and receipt time, so the staleness rules still say stale; it is recorded under the
 same source identity as ingest, so a live value replaces it; never over a newer value already
 there; no observation written, no fact published. Every point the endpoint ever wrote is covered

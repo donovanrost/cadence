@@ -9,13 +9,16 @@ defmodule Cadence.Data.Telemetry.Runtime.OutputSink do
   envelopes it wrote (`persisted[:observation_envelopes]`).
 
   On the ingress hot path (`hot_path?/1`) the samples are recorded as current values before the
-  journal-backed persistence runs, when the current-value store allows it.
+  journal-backed persistence runs, when the current-value store allows it. When a partition starts
+  (`partition_started/2`) the current values are seeded from the durable history
+  (`CurrentValueSeed`).
   """
 
   @behaviour Cadence.Data.Runtime.Contracts.OutputSink
 
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
+  alias Cadence.Data.Telemetry.Runtime.CurrentValueSeed
 
   @impl true
   def init(%{telemetry_storage_policy: policy}), do: policy
@@ -32,6 +35,9 @@ defmodule Cadence.Data.Telemetry.Runtime.OutputSink do
 
   @impl true
   def publish(policy, opts, persisted), do: Storage.publish_written(policy, persisted, opts)
+
+  @impl true
+  def partition_started(policy, ctx), do: CurrentValueSeed.start(policy, ctx)
 
   @impl true
   def hot_path?(policy), do: CurrentValueStore.hot_path_safe?(policy.current_value_store_policy)

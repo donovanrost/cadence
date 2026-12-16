@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Semantics.Store do
+defmodule Cadence.Data.SemanticRuntime.Store do
   @moduledoc """
   Ownership and snapshots for a partition's semantic runtime (DECISIONS #94/#96, #692).
 
@@ -25,7 +25,7 @@ defmodule Cadence.Data.Semantics.Store do
 
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Semantics.{HeadRow, Snapshot, Writer}
+  alias Cadence.Data.SemanticRuntime.{HeadRow, Snapshot, Writer}
   alias Cadence.Platform.Repo
   alias Cadence.Semantics.State
 

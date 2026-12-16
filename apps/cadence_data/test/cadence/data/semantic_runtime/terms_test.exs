@@ -1,11 +1,11 @@
-defmodule Cadence.Data.Semantics.TermsTest do
+defmodule Cadence.Data.SemanticRuntime.TermsTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Data.Semantics.Terms
+  alias Cadence.Data.SemanticRuntime.Terms
 
   # Built at runtime so this test module doesn't create the atom by mentioning it.
   @field_name "semantic_runtime_probe_" <> "field_q7x"
-  @module_name "Elixir.Cadence.Data.Semantics." <> "TestProbe"
+  @module_name "Elixir.Cadence.Data.SemanticRuntime." <> "TestProbe"
 
   # Runs in a fresh peer VM: any earlier test in this VM that reaches Terms.decode's fallback
   # loads every semantic runtime module (TestProbe included), and atoms are never freed,
