@@ -88,7 +88,7 @@ defmodule Cadence.Platform.Architecture.AreaMap do
   # The fleet directory (ADR-026 section 4): the sanctioned cross-area read. Its top module and
   # `Contracts` may be referenced from any area, and its two views are the only fleet tables other
   # areas' SQL may read. The DB node enforces the views side from `directory_views/0`.
-  @directory_features ["Cadence.Management.FleetDirectory", "Cadence.Fleet.Directory"]
+  @directory_features ["Cadence.Fleet.Directory"]
   @directory_views [
     {"management", "fleet_spacecraft_directory"},
     {"management", "fleet_source_endpoint_directory"}
