@@ -12,6 +12,7 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.AttentionActions
   alias Cadence.Control.Contacts.{ContactStore, Scheduler}
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Data.Runtime
@@ -412,7 +413,7 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
   # The operator's "mark as seen": control writes it, the Reads source builds the item.
   defp acknowledge_start(scope, mission, id) do
     with {:ok, %{contact: contact, actor: actor, at: at}} <-
-           Contacts.acknowledge_missed_contact_start(scope, mission, id),
+           AttentionActions.acknowledge_missed_start(scope, mission, id),
          do:
            {:ok,
             ContactStartAttention.resolved_item(

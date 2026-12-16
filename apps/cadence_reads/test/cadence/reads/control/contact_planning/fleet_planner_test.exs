@@ -20,7 +20,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
   alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.ContactPlanning
 
   alias Cadence.Control.Providers.Contracts.ProviderError
 
@@ -478,7 +478,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
                resolve_route: resolve_route
              )
 
-    assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
+    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved, _version} =
              ContactPlans.fetch(
@@ -561,7 +561,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
                resolve_route: resolve_route
              )
 
-    assert :ok = ControlContacts.accept_approved_plan(repair_handoff)
+    assert :ok = ContactPlanning.accept_approved_plan(repair_handoff)
 
     repair_items =
       ContactPlanExecutions.list(
@@ -618,7 +618,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
                resolve_route: resolve_route
              )
 
-    assert :ok = ControlContacts.accept_approved_plan(handoff)
+    assert :ok = ContactPlanning.accept_approved_plan(handoff)
 
     {:ok, approved, _version} =
       ContactPlans.fetch(@organization_id, @mission_id, source.plan.contact_plan_id)

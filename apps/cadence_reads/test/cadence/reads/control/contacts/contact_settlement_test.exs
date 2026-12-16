@@ -10,6 +10,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.AttentionActions
   alias Cadence.Data.Runtime
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Governance
@@ -745,14 +746,14 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
 
   defp acknowledge_settlement(scope, mission, id) do
     with {:ok, %{contact: contact, actor: actor, at: at}} <-
-           Contacts.acknowledge_lost_settlement(scope, mission, id),
+           AttentionActions.acknowledge_lost_settlement(scope, mission, id),
          do: {:ok, ContactSettlementAttention.resolved_item(contact, actor, at)}
   end
 
   defp retry_settlement(scope, mission, id) do
     org = scope.organization_id
 
-    case Contacts.retry_contact_settlement(scope, mission, id) do
+    case AttentionActions.retry_settlement(scope, mission, id) do
       {:ok, updated} ->
         {:ok, ContactSettlementAttention.open_item(org, mission, updated)}
 

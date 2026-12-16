@@ -29,15 +29,16 @@ defmodule Cadence.Control.ContactPlanning do
   alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Control.ContactPlanning.PlanResubmission
   alias Cadence.Control.ContactPlanning.PlanSubmissions
-  alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Management.ApprovedPlans
+  alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.StationConflicts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
   alias Cadence.Control.ContactPlanning.{
+    ContactPlanExecutionItem,
     ContactPlanExecutions,
     FleetPlanner,
     FleetRepairs,
@@ -254,17 +255,115 @@ defmodule Cadence.Control.ContactPlanning do
           {:ok, map()} | {:error, term()}
   def execute_plan(%Scope{} = scope, mission_id, plan_id, version, content_sha256) do
     FleetRunLock.with_key(execution_key(scope.organization_id, mission_id, plan_id), fn ->
-      ControlContacts.execute_approved_plan(scope, mission_id, plan_id,
+      execute_approved_plan(scope, mission_id, plan_id,
         expected_plan_version: version,
         expected_plan_hash: content_sha256
       )
     end)
   end
 
-  @doc "A plan's lifecycle as operators see it: `Control.Contacts.plan_state/5`."
+  @doc "Accepts an approved plan for execution: its items are recorded, ready to book."
+  @spec accept_approved_plan(ApprovedContactPlan.t()) :: :ok | {:error, term()}
+  def accept_approved_plan(%ApprovedContactPlan{} = approved_plan),
+    do: ContactPlanExecutions.accept(approved_plan)
+
+  @doc "Books an approved plan after checking the expected version and hash (blocking)."
+  @spec execute_approved_plan(Scope.t(), binary(), binary(), keyword()) ::
+          {:ok, %{plan: struct(), items: [ContactPlanExecutionItem.t()]}} | {:error, term()}
+  def execute_approved_plan(%Scope{} = current_scope, mission_id, plan_id, opts \\ []) do
+    with {:ok, approved_plan} <-
+           ApprovedPlans.fetch(
+             current_scope.organization_id,
+             mission_id,
+             plan_id
+           ),
+         :ok <- expected_approved_plan(approved_plan, opts),
+         :ok <- accept_approved_plan(approved_plan) do
+      ContactPlanExecutions.execute(current_scope, mission_id, plan_id, opts)
+    end
+  end
+
+  defp expected_approved_plan(approved_plan, opts) do
+    case {Keyword.fetch(opts, :expected_plan_version), Keyword.fetch(opts, :expected_plan_hash)} do
+      {:error, :error} ->
+        :ok
+
+      {{:ok, version}, {:ok, hash}}
+      when is_integer(version) and is_binary(hash) and
+             version == approved_plan.contact_plan_version and
+             hash == approved_plan.content_sha256 ->
+        :ok
+
+      _ ->
+        {:error, :stale_contact_plan_evidence}
+    end
+  end
+
+  @spec list_plan_execution(binary(), binary(), binary(), pos_integer()) ::
+          [ContactPlanExecutionItem.t()]
+  def list_plan_execution(organization_id, mission_id, plan_id, version),
+    do: ContactPlanExecutions.list(organization_id, mission_id, plan_id, version)
+
+  @doc """
+  A plan's lifecycle as operators see it (DECISIONS #52). An `executing` plan that no session
+  is executing reads by its unfinished items:
+
+  - `:interrupted` when any were never placed (`pending`/`requesting`). Execute resumes those
+    and only re-reads `uncertain` ones; it never re-sends them.
+  - `:unconfirmed` when an `uncertain` item (placed, provider hasn't answered) has waited past
+    the provider confirmation window, counted from placement (`started_at`, set when the item is
+    claimed just before the provider call), so later provider errors don't restart it. It needs
+    operator resolution, not Execute.
+  - `:executing` when every unfinished item is `uncertain` within the window. Nothing to
+    resume; the plan settles when the provider confirms.
+
+  A `partially_reserved` plan reads the same way when no session is executing it (U61, 11-16):
+  the execution projection writes `partially_reserved` as soon as one item is reserved, while the
+  rest may still be pending. A run that stopped after booking some passes then reads
+  `:interrupted`, not booked. With nothing unfinished it stays `:partially_reserved` (the
+  failed items have their own resolution).
+
+  Options: `:now`, `:confirmation_window_ms` (default from `:provider_confirmation_window_ms`).
+  """
   @spec plan_state(binary(), binary(), binary(), atom(), keyword()) :: atom()
-  def plan_state(organization_id, mission_id, plan_id, lifecycle_state, opts \\ []),
-    do: ControlContacts.plan_state(organization_id, mission_id, plan_id, lifecycle_state, opts)
+  def plan_state(organization_id, mission_id, plan_id, lifecycle_state, opts \\ [])
+
+  def plan_state(organization_id, mission_id, plan_id, state, opts)
+      when state in [:executing, :partially_reserved] do
+    if FleetRunLock.key_held?(
+         ContactPlanExecutions.execution_key(organization_id, mission_id, plan_id)
+       ),
+       do: state,
+       else: unattended_state(organization_id, mission_id, plan_id, state, opts)
+  end
+
+  def plan_state(_organization_id, _mission_id, _plan_id, lifecycle_state, _opts),
+    do: lifecycle_state
+
+  defp unattended_state(organization_id, mission_id, plan_id, state, opts) do
+    unfinished =
+      organization_id
+      |> plan_items(mission_id, plan_id)
+      |> Enum.filter(&(&1.lifecycle_state in [:pending, :requesting, :uncertain]))
+
+    cond do
+      unfinished == [] and state == :partially_reserved -> :partially_reserved
+      unfinished == [] -> :interrupted
+      Enum.any?(unfinished, &(&1.lifecycle_state != :uncertain)) -> :interrupted
+      Enum.any?(unfinished, &PlanRecords.confirmation_overdue?(&1, opts)) -> :unconfirmed
+      true -> state
+    end
+  end
+
+  defp plan_items(organization_id, mission_id, plan_id) do
+    case ApprovedPlans.fetch(organization_id, mission_id, plan_id) do
+      {:ok, approved} ->
+        list_plan_execution(organization_id, mission_id, plan_id, approved.contact_plan_version)
+
+      {:error, _reason} ->
+        []
+    end
+  end
 
   @doc "The approved version and hash of a plan, for (re-)execution."
   @spec approved_version(binary(), binary(), binary()) ::

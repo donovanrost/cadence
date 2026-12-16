@@ -7,8 +7,8 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   #278 (F2): the approver is authorized before anything else, so a replay, a reused operation id
   or an unknown plan from someone who may not approve now answers `:forbidden`, never their
   earlier answer. This path is the console's (`ContactPlanning.approve_plan`, a person's session); a
-  service approves under its automation grant through `ControlContacts.approve_and_accept_plan`
-  (FleetAutomation), never here, so any non-person scope is refused. The person check is the same
+  service approves under its automation grant through `approve_and_accept/7`
+  (FleetAutomation), never the person path, so any non-person scope is refused there. The person check is the same
   decision `ContactPlanApprovals` makes for a person (`:approve_contact_plans`), which stays.
 
   One transaction, under the plan row lock: the operation id is checked next
@@ -37,7 +37,9 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.ContactPlanning.ContactPlanExecutions
+  alias Cadence.Management.ApprovedPlans
+  alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
   alias Cadence.Platform.Repo
 
   @typedoc "`params`: operation_id, expected_version, note (the decision note), acknowledgements."
@@ -109,8 +111,42 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
     end
   end
 
+  @doc "A service identity approves a plan under its automation grant and hands it over for booking."
+  @spec approve_and_accept(
+          Scope.t(),
+          binary(),
+          binary(),
+          pos_integer(),
+          binary(),
+          binary(),
+          keyword()
+        ) :: {:ok, ApprovedContactPlan.t()} | {:error, term()}
+  def approve_and_accept(
+        %Scope{} = current_scope,
+        mission_id,
+        plan_id,
+        expected_version,
+        expected_hash,
+        reason,
+        opts \\ []
+      ) do
+    with {:ok, approved_plan} <-
+           ApprovedPlans.approve(
+             current_scope,
+             mission_id,
+             plan_id,
+             expected_version,
+             expected_hash,
+             reason,
+             opts
+           ),
+         :ok <- ContactPlanExecutions.accept(approved_plan) do
+      {:ok, approved_plan}
+    end
+  end
+
   defp decide(scope, mission_id, plan, version, params) do
-    case ControlContacts.approve_and_accept_plan(
+    case approve_and_accept(
            scope,
            mission_id,
            plan.contact_plan_id,

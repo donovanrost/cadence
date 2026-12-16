@@ -6,7 +6,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   `YYYY-MM-DD`.
 
   The day and its plan come from `Reads.ContactPlanDays` (the K1 strip's own rule, so the strip
-  and Now agree). The plan's state is the derived one (`Control.Contacts.plan_state/5`). A day
+  and Now agree). The plan's state is the derived one (`Control.ContactPlanning.plan_state/5`). A day
   is **covered**, so no item, when that state is `executing`, `unconfirmed`, `partially_reserved`,
   `reserved`, `windows_closed` or `failed` (unbooked passes have their own items), or `approved` within
   2 minutes of its approval (booking starts in well under a second). It stays open for no plan,
@@ -25,7 +25,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
 
   @behaviour Cadence.Platform.Attention.Contracts.Source
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Attention.Contracts.Query
@@ -116,7 +116,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
     {:ok, plan, _version} = PlanRecords.fetch_plan(org, mission, summary.id)
 
     derived =
-      ControlContacts.plan_state(org, mission, plan.contact_plan_id, summary.state, now: now)
+      ContactPlanning.plan_state(org, mission, plan.contact_plan_id, summary.state, now: now)
 
     case derived do
       state when state in @covered ->
@@ -232,7 +232,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
 
   defp execution_items(org, mission, plan),
     do:
-      ControlContacts.list_plan_execution(
+      ContactPlanning.list_plan_execution(
         org,
         mission,
         plan.contact_plan_id,

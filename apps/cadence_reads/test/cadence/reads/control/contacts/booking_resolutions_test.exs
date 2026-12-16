@@ -333,12 +333,12 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
   end
 
   defp acknowledge_conflict(scope, mission, id) do
-    with {:ok, row} <- Contacts.acknowledge_booking_conflict(scope, mission, id),
+    with {:ok, row} <- BookingResolutions.acknowledge_conflict(scope, mission, id),
          do: {:ok, Attention.item(row)}
   end
 
   defp resolve_conflict(scope, mission, id, action) do
-    with {:ok, row} <- Contacts.resolve_booking_conflict(scope, mission, id, action),
+    with {:ok, row} <- BookingResolutions.resolve_conflict(scope, mission, id, action),
          do: {:ok, Attention.item(row)}
   end
 end

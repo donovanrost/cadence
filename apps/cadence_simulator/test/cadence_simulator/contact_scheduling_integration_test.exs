@@ -23,6 +23,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Control.Contacts, as: ControlContacts
 
   alias Cadence.Control.Contacts.{
@@ -185,7 +186,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
                "Approved for the simulator boundary proof"
              )
 
-    assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
+    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved_plan, ^plan_version} =
              ContactPlans.fetch(
@@ -206,7 +207,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert approval.actor_id == reviewer.user.user_id
 
     assert {:ok, execution} =
-             ControlContacts.execute_approved_plan(
+             ContactPlanning.execute_approved_plan(
                scope,
                setup.mission_id,
                plan.contact_plan_id,
@@ -282,7 +283,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert confirmed_reservation.delivery_state == :pending
 
     assert {:ok, converged_execution} =
-             ControlContacts.execute_approved_plan(
+             ContactPlanning.execute_approved_plan(
                scope,
                setup.mission_id,
                plan.contact_plan_id,

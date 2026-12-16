@@ -94,7 +94,7 @@ defmodule Cadence.Reads.ScidMismatchAttention do
 
   @doc """
   The resolved item of a SCID mismatch an operator marked as seen (control wrote it, from
-  `Contacts.acknowledge_scid_mismatch/3`): action `seen`, the acknowledger.
+  `AttentionActions.acknowledge_scid_mismatch/3`): action `seen`, the acknowledger.
   """
   @spec resolved_item(binary(), binary(), RealizedContact.t(), map(), DateTime.t()) :: map()
   def resolved_item(org, mission, %RealizedContact{} = updated, actor, %DateTime{} = now) do

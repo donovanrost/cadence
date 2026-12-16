@@ -7,7 +7,6 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
   """
 
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
-  alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ContactPlanning, as: ManagementPlanning
@@ -243,7 +242,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
            ApprovedPlans.fetch(organization_id, mission_id, plan_id),
          %{} = item <-
            organization_id
-           |> ControlContacts.list_plan_execution(
+           |> ContactPlanExecutions.list(
              mission_id,
              plan_id,
              approved.contact_plan_version

@@ -22,7 +22,7 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactRequirements.ContactRequirements
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.ContactPlanning
 
   alias Cadence.Control.Contacts.ProviderBooking
   alias Cadence.Management.Contacts.Contracts.PathTemplate
@@ -180,8 +180,8 @@ defmodule Cadence.ContactPlanExecutionFixtures do
                plan_version.version
              )
 
-    assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
-    assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
+    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
+    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved_plan, _version} =
              ContactPlans.fetch(organization_id, mission_id, plan.contact_plan_id)
