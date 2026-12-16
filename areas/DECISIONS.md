@@ -936,3 +936,26 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   `models.mission_model_authored_versions` → fleet ×2). The later area's baseline adds them. Removing
   them is a design change for a future node.
 - X2 merges `areas/integration` without squashing, so DB's `OLD_REF` stays reachable.
+
+## DEC-CI-1: `test.planes` keeps its name; CI keeps two partitioned core jobs
+- Context: the per-area aliases `test.<area>` already come from `@area_apps` (X1). `test.planes` runs
+  every area app's boot test and its no-start (`plane_test/<area>/`) files. The folders, the
+  `CADENCE_TEST_PLANE` variable and nine `test_helper.exs` files still use the plane words.
+- Options: rename to `test.boot`/`test.nostart` (touches mix.exs, CI, CLAUDE.md, docs, nine helpers);
+  keep. Per-app jobs; grouped jobs.
+- Choice: keep `test.planes` (planes remain the ADR-026 roles, and the no-start suites are about them).
+  Measured locally with compile, one partition: workspace 76 s, platform 48, commanding 45, contact
+  planning 33, telemetry 33, mission runtime 32, contacts 30, fleet 23, ground network 18, data
+  connections 9, attention 7, models 6; about six minutes for all twelve. `test-core` therefore stays
+  one job in two partitions (each job pays ~2.5 min of setup), with a step per app that runs even if
+  an earlier one failed. If it passes ~15 minutes, split workspace, commanding and telemetry out.
+- Selective CI by area is deferred: a per-app path filter needs the dependency closure of each app
+  (Platform and Mission runtime reach all), and the existing `backend` filter already skips docs and
+  console-only changes.
+
+## DEC-CI-2: test homes run in CI and the gate; four ground-network tests are pinned
+- `check_test_homes` was in no workflow. It now runs in the `quality` job and in `scripts/gate backend`
+  for the root and every area app with a `test/` directory (web and simulator hold no home folders).
+- It found four `too_high` ground-network tests (`needs fleet`, they stage a ground station kind that
+  only Ground network's config registers). They carry `# planes:home ground_network`; the reason was
+  already in their first comment line.
