@@ -41,7 +41,7 @@ config :cadence_reads,
 
 # The attention sources, their actors and the directory, as the root composes them
 # (apps/cadence/config/config.exs): this app's tests drive them through Cadence.Attention.Issues.
-config :cadence_platform,
+config :cadence_attention,
   attention_sources: [
     Cadence.Reads.PassResolutionAttention,
     Cadence.Reads.UplinkBlockedAttention,

@@ -89,7 +89,7 @@ config :cadence_platform,
 # and the actors that perform their operator actions (the write side). Attention names none of
 # them; this list is the composition, set only here. A root test fails when a module does not
 # implement its behaviour. Platform's directory names spacecraft until the fleet directory (S6).
-config :cadence_platform,
+config :cadence_attention,
   attention_sources: [
     Cadence.Reads.PassResolutionAttention,
     Cadence.Reads.UplinkBlockedAttention,

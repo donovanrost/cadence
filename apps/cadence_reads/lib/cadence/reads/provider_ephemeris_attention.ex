@@ -23,11 +23,15 @@ defmodule Cadence.Reads.ProviderEphemerisAttention do
 
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues
   alias Cadence.Attention.Issues.Contracts.Query
-  alias Cadence.Reads.AttentionIssue
+  alias Cadence.Management.Providers
+  alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.Ephemeris.Findings
 
   @source "provider_ephemeris"
+  # The item's own keys on the wire `attention` object.
+  @wire_keys [:spacecraft_count, :reason, :next_retry_at]
 
   @impl true
   def source, do: @source
@@ -36,8 +40,28 @@ defmodule Cadence.Reads.ProviderEphemerisAttention do
   def actions, do: []
 
   @impl true
-  def issues(%Query{} = query),
-    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+  def wire_keys, do: @wire_keys
+
+  @impl true
+  def issues(%Query{} = query) do
+    items = items(query.organization_id, query.mission_id)
+    Issues.build(__MODULE__, items, query, providers: providers(query, items))
+  end
+
+  # The names of the providers the items name: one read of the mission's providers, none without items.
+  defp providers(_query, []), do: %{}
+
+  defp providers(%Query{organization_id: org, mission_id: mission}, _items) do
+    {:ok, providers} =
+      ReadMemo.fetch({__MODULE__, :providers, org, mission}, fn ->
+        {:ok,
+         org
+         |> Providers.list_providers(mission)
+         |> Map.new(&{&1.provider_id, %{id: &1.provider_id, name: &1.display_name}})}
+      end)
+
+    providers
+  end
 
   @doc "Open items, one per (provider, cause[, reason]) group."
   @spec items(binary(), binary()) :: [map()]

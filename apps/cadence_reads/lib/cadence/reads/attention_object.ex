@@ -64,10 +64,6 @@ defmodule Cadence.Reads.AttentionObject do
     names
   end
 
-  @doc "The queue id of an attention item: `attention:<source>:<id>`."
-  @spec item_id(map()) :: binary()
-  def item_id(%{source: source, id: id}), do: "attention:#{source}:#{id}"
-
   @doc """
   The wire `attention` object of one item from the attention read (the queue row's
   `attention`, pass rows, the acknowledge/resolve responses), names resolved with `lookups/2`.
@@ -163,7 +159,7 @@ defmodule Cadence.Reads.AttentionObject do
     by = actor_map(entry.resolved_by)
 
     %{
-      id: item_id(entry),
+      id: Issues.item_id(entry),
       resolved_by: %{
         kind: by["kind"],
         id: by["id"],

@@ -60,7 +60,7 @@ defmodule Cadence.Reads.Commands.QueueSource do
   def failure_lookback_s,
     do:
       Application.get_env(
-        :cadence_reads,
+        :cadence_attention,
         :action_queue_failure_lookback_s,
         @default_failure_lookback_s
       )

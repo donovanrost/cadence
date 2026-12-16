@@ -14,6 +14,7 @@ defmodule CadenceWorkspace.MixProject do
       "test/cadence/mission_runtime/engine/timer_service_test.exs",
       "test/cadence/mission_runtime/engine/transport_runtime_test.exs"
     ],
+    attention: [],
     data: [
       "plane_test/data",
       "test/cadence/data/mission_runtime/engine/ingress_persistence_projector_test.exs",

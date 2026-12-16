@@ -7,14 +7,13 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Attention.Issues
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.MissionRuntime.Protocol.Contracts.PacketRecord
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Platform.ReadMemo
-  alias Cadence.Reads.AttentionIssue
-  alias Cadence.Reads.FleetStatus.Members
   alias Cadence.Reads.RelayRefusalAttention
   alias Cadence.TestSupport.PhysicalSampleFixtures
 
@@ -113,28 +112,14 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
 
     [item] = RelayRefusalAttention.items(c.org, c.mission)
 
-    member = fn id, name, scid ->
-      Members.member(%{
-        id: id,
-        name: name,
-        scid: scid,
-        plane: 1,
-        stale: false,
-        last_received_at: nil,
-        violating_points: 0
-      })
-    end
-
-    names = %{
-      spacecraft: %{
-        "craft-1" => member.("craft-1", "EARENDIL-001", 1),
-        "craft-2" => member.("craft-2", "EARENDIL-002", 2)
-      },
-      station: &%{ref: &1, id: nil, code: nil, name: nil},
-      providers: %{}
+    query = %Query{
+      scope: nil,
+      organization_id: c.org,
+      mission_id: c.mission,
+      now: DateTime.utc_now()
     }
 
-    row = AttentionIssue.issue(RelayRefusalAttention, item, names, DateTime.utc_now())
+    [row] = Issues.build(RelayRefusalAttention, [item], query)
 
     assert %{
              id: "attention:relay_refusal:relay-1:partition_not_running",

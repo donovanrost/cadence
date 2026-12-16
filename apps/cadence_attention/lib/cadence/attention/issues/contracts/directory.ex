@@ -8,9 +8,9 @@ defmodule Cadence.Attention.Issues.Contracts.Directory do
       are `nil` for a craft outside the fleet). Only craft that exist are in the answer.
 
   A stand-in for the fleet directory (ADR-026 section 4): S6 repoints the registration
-  (`config :cadence_platform, :attention_directory`) at it. Attention itself knows no fleet.
+  (`config :cadence_attention, :attention_directory`) at it. Attention itself knows no fleet.
 
-  Inversion (DEC-SP-4): config :cadence_platform, :attention_directory
+  Inversion (DEC-SP-4): config :cadence_attention, :attention_directory
   """
 
   @callback names(org :: binary(), mission :: binary(), ids :: [binary()]) ::

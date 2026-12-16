@@ -146,17 +146,17 @@ defmodule Cadence.Attention.IssuesTest do
   setup do
     previous =
       for key <- ~w(sources actors directory)a,
-          do: {key, Application.get_env(:cadence_platform, :"attention_#{key}")}
+          do: {key, Application.get_env(:cadence_attention, :"attention_#{key}")}
 
-    Application.put_env(:cadence_platform, :attention_sources, [Ready, Quiet])
-    Application.put_env(:cadence_platform, :attention_actors, [Writer])
-    Application.put_env(:cadence_platform, :attention_directory, Names)
+    Application.put_env(:cadence_attention, :attention_sources, [Ready, Quiet])
+    Application.put_env(:cadence_attention, :attention_actors, [Writer])
+    Application.put_env(:cadence_attention, :attention_directory, Names)
 
     on_exit(fn ->
       for {key, value} <- previous do
         if value,
-          do: Application.put_env(:cadence_platform, :"attention_#{key}", value),
-          else: Application.delete_env(:cadence_platform, :"attention_#{key}")
+          do: Application.put_env(:cadence_attention, :"attention_#{key}", value),
+          else: Application.delete_env(:cadence_attention, :"attention_#{key}")
       end
     end)
 
@@ -182,7 +182,7 @@ defmodule Cadence.Attention.IssuesTest do
   test "a source without counts or resolutions loads, adds its meta and has its craft named", %{
     scope: scope
   } do
-    Application.put_env(:cadence_platform, :attention_sources, [Silent])
+    Application.put_env(:cadence_attention, :attention_sources, [Silent])
 
     assert {:ok, plain} = Issues.load(scope, @mission)
     assert plain.members == %{}

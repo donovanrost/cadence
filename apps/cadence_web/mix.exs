@@ -47,6 +47,7 @@ defmodule CadenceWeb.MixProject do
       {:cadence_management, path: "../cadence_management", env: Mix.env()},
       {:cadence_reads, path: "../cadence_reads", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
+      {:cadence_attention, path: "../cadence_attention", env: Mix.env()},
       {:cadence_boundary, path: "../../packages/cadence_boundary"},
       {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.

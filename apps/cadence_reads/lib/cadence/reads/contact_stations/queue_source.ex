@@ -4,7 +4,7 @@ defmodule Cadence.Reads.ContactStations.QueueSource do
   U11 as amended by U35):
 
     * `missed_pass`: one issue per spacecraft with a `missed` or `failed` pass result (S9) whose
-      planned AOS is inside the lookback (`config :cadence_reads, :action_queue_failure_lookback_s`,
+      planned AOS is inside the lookback (`config :cadence_attention, :action_queue_failure_lookback_s`,
       a day by default). **P1** when the spacecraft has no booked contact within
       `missed_pass_horizon_s/0` (or none is known), **P2** otherwise, due at the next booked contact.
       The horizon is a stand-in for a contact requirement's maximum gap, which isn't modelled yet.
@@ -82,7 +82,7 @@ defmodule Cadence.Reads.ContactStations.QueueSource do
   end
 
   defp lookback_s,
-    do: Application.get_env(:cadence_reads, :action_queue_failure_lookback_s, @default_lookback_s)
+    do: Application.get_env(:cadence_attention, :action_queue_failure_lookback_s, @default_lookback_s)
 
   defp missed_issue(spacecraft_id, missed, next, now) do
     missed = Enum.sort_by(missed, & &1.planned_aos, {:desc, DateTime})

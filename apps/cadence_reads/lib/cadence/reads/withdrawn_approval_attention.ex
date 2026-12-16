@@ -15,13 +15,15 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
 
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues
   alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog
-  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
   @source "model_approval_withdrawn"
+  # The item's own keys on the wire `attention` object (console's now/withdrawnComposition.ts).
+  @wire_keys [:spacecraft_id, :severity, :withdrawal]
 
   @impl true
   def source, do: @source
@@ -30,8 +32,11 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
   def actions, do: []
 
   @impl true
+  def wire_keys, do: @wire_keys
+
+  @impl true
   def issues(%Query{} = query),
-    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+    do: Issues.build(__MODULE__, items(query.organization_id, query.mission_id), query)
 
   @doc "Open items, one per affected craft."
   @spec items(binary(), binary()) :: [map()]

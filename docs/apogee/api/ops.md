@@ -586,7 +586,7 @@ commanding, workspace, fleet and contacts) assigns its own priority.
     `attention`). `missed_passes`, `next_contact` and `station_issue` are `null` on other kinds.
   - Station identity on `missed_passes[]` is resolved by id, code or provider ref, as on `/passes`.
   - Refetch on `invalidate` `contacts`, `stations` and `pass_results`.
-- `failure_lookback_s` is `config :cadence_reads, :action_queue_failure_lookback_s` (default 24 h).
+- `failure_lookback_s` is `config :cadence_attention, :action_queue_failure_lookback_s` (default 24 h).
   Failures older than that drop off the queue; they stay on the commands pages.
 
 Errors: `404 mission_not_found`.

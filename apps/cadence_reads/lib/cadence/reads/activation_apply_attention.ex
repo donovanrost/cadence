@@ -16,16 +16,31 @@ defmodule Cadence.Reads.ActivationApplyAttention do
 
   import Ecto.Query
 
+  alias Cadence.Attention.Issues
   alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationExecution.ExecutionRow
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.MissionRuntimeStatus
 
   @source "activation_apply"
+  # The item's own keys on the wire `attention` object (Retry apply, ux U41).
+  @wire_keys [
+    :error_code,
+    :error,
+    :retryable,
+    :activation_request_id,
+    :summary,
+    :kind,
+    :spacecraft_ids,
+    :spacecraft_count,
+    :runtime_not_applied,
+    :since,
+    :approved_by,
+    :approved_at
+  ]
   @resolved_window_s 60
 
   @impl true
@@ -35,13 +50,16 @@ defmodule Cadence.Reads.ActivationApplyAttention do
   def actions, do: []
 
   @impl true
+  def wire_keys, do: @wire_keys
+
+  @impl true
   def issues(%Query{} = query),
-    do: AttentionIssue.build(__MODULE__, items(query.organization_id, query.mission_id), query)
+    do: Issues.build(__MODULE__, items(query.organization_id, query.mission_id), query)
 
   # P1 while an apply that would bring the runtime up is stuck (ux U41).
   def rank(item, _now) do
     p1? = Map.get(item, :runtime_not_applied) == true
-    {if(p1?, do: 1, else: 2), AttentionIssue.state(p1?), Map.get(item, :starts_at)}
+    if p1?, do: {1, :critical, nil}, else: {2, :caution, nil}
   end
 
   # One row for one cause: the apply failure carries the runtime's not-applied state.

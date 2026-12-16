@@ -1,7 +1,8 @@
 defmodule Cadence.Reads.AttentionIssueTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Attention.Issues.Contracts.Resolution
+  alias Cadence.Attention.Issues
+  alias Cadence.Attention.Issues.Contracts.{Query, Resolution}
   alias Cadence.Attention.Issues.{Merge, Registry}
   alias Cadence.Reads.{AttentionIssue, AttentionObject}
   alias Cadence.Reads.FleetStatus.Members
@@ -52,10 +53,21 @@ defmodule Cadence.Reads.AttentionIssueTest do
     }
   end
 
+  # The sources with no station or pass of their own build through Attention, the rest through
+  # the contacts builders.
+  @generic ~w(activation_apply provider_ephemeris)
+
   defp issues(items) do
-    Enum.map(items, fn item ->
-      {:ok, module} = Registry.source(item.source)
-      AttentionIssue.issue(module, item, names(), @now)
+    Enum.map(items, fn %{source: source} = item ->
+      {:ok, module} = Registry.source(source)
+
+      if source in @generic do
+        query = %Query{scope: nil, organization_id: "org", mission_id: "mission", now: @now}
+        providers = %{"northlight" => %{id: "northlight", name: "Northlight"}}
+        hd(Issues.build(module, [item], query, providers: providers))
+      else
+        AttentionIssue.issue(module, item, names(), @now)
+      end
     end)
   end
 

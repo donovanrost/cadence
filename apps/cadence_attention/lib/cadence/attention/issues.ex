@@ -11,7 +11,7 @@ defmodule Cadence.Attention.Issues do
   """
 
   alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Resolution, Source}
-  alias Cadence.Attention.Issues.{Merge, Registry}
+  alias Cadence.Attention.Issues.{Builder, Merge, Registry}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.ReadMemo
@@ -243,6 +243,30 @@ defmodule Cadence.Attention.Issues do
       do: module.error(action, query, reason),
       else: reason
   end
+
+  @doc """
+  Issues for the raw `items` of `source_module` (the maps its `items/2` returns), for a source
+  with no station or pass of its own: ranked by the source's `rank/2`, else P2; the wire
+  `attention` object carries the source's `wire_keys/0`. Option `:providers`, provider id to
+  `%{id, name}` for the items that name a provider. See `Issues.Builder`.
+  """
+  @spec build(module(), [map()], Query.t(), keyword()) :: [Issue.t()]
+  def build(source_module, items, %Query{} = query, opts \\ []),
+    do: Builder.build(source_module, items, query, opts)
+
+  @doc """
+  The issue of one raw `item` of `source_module` whose wire `attention` object the source built
+  itself, ranked by the source's `rank/2`, else by `default_rank`
+  (`(item, now) -> {priority, state, due_at}`).
+  """
+  @spec assemble(module(), map(), map(), DateTime.t(), (map(), DateTime.t() -> tuple())) ::
+          Issue.t()
+  def assemble(source_module, item, attention, now, default_rank),
+    do: Builder.assemble(source_module, item, attention, now, default_rank)
+
+  @doc "The queue id of an attention item: `attention:<source>:<id>`."
+  @spec item_id(map()) :: binary()
+  def item_id(item), do: Builder.item_id(item)
 
   @doc "Names for `ids` from the registered directory; `%{}` without one."
   @spec names(binary(), binary(), [binary()]) :: %{binary() => map()}

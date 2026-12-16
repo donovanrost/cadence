@@ -12,9 +12,13 @@ defmodule Cadence.Reads.AttentionIssue do
 
   The issue's `fields` carry the source's wire vocabulary: `source`, the `attention` object, and the
   raw `item` (for callers that need a source's own keys, such as the pass read).
+
+  These are the contacts-flavoured builders: the object names the pass, station and provider. A
+  source with none of those builds its issues with `Cadence.Attention.Issues.build/4`.
   """
 
-  alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Source}
+  alias Cadence.Attention.Issues
+  alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Reads.AttentionObject
 
   @p1_horizon_s 2 * 3600
@@ -46,46 +50,8 @@ defmodule Cadence.Reads.AttentionIssue do
 
   @doc "The issue of one raw `item` of `module`, with `names` (`Cadence.Reads.AttentionObject.lookups/3`)."
   @spec issue(module(), map(), map(), DateTime.t()) :: Issue.t()
-  def issue(module, item, names, now) do
-    {priority, state, due_at} = rank(module, item, now)
-    source = item.source
-
-    %Issue{
-      source: source,
-      key: item.id,
-      id: AttentionObject.item_id(item),
-      kind: :attention,
-      priority: priority,
-      state: state,
-      cause_key: optional(module, :cause_key, item, "#{source}:#{item.id}"),
-      since: item.raised_at,
-      due_at: due_at,
-      supersedes: optional(module, :supersedes, item, []),
-      acknowledged?: item.state == "acknowledged",
-      count: 1,
-      spacecraft_ids:
-        Enum.reject(Map.get(item, :spacecraft_ids) || [Map.get(item, :spacecraft_id)], &is_nil/1),
-      pass_refs:
-        optional(module, :pass_refs, item, %{
-          reservation_id: Map.get(item, :provider_reservation_id),
-          scheduled_contact_id: nil
-        }),
-      actions: Enum.map(module.actions(), fn %Action{name: name} -> name end),
-      fields: %{source: source, attention: AttentionObject.object(item, names), item: item}
-    }
-  end
-
-  defp rank(module, item, now) do
-    if Source.implements?(module, :rank, 2),
-      do: module.rank(item, now),
-      else: default_rank(item, now)
-  end
-
-  defp optional(module, function, item, default) do
-    if Source.implements?(module, function, 1),
-      do: apply(module, function, [item]),
-      else: default
-  end
+  def issue(module, item, names, now),
+    do: Issues.assemble(module, item, AttentionObject.object(item, names), now, &default_rank/2)
 
   defp within_horizon?(%{starts_at: %DateTime{} = starts_at} = item, now) do
     horizon = DateTime.add(now, @p1_horizon_s, :second)
