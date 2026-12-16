@@ -138,7 +138,7 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     apps = Path.expand("../../../../../..", __DIR__)
 
     path =
-      Enum.find_value(["cadence", "cadence_platform", "cadence_control"], fn app ->
+      Enum.find_value(["cadence", "cadence_platform", "cadence_control", "cadence_fleet"], fn app ->
         candidate = Path.expand(Path.join([apps, app, relative_path]))
         if File.regular?(candidate), do: candidate
       end)

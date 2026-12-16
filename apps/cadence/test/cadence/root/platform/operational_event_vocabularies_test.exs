@@ -12,11 +12,12 @@ defmodule Cadence.Platform.OperationalEvents.VocabulariesTest do
   alias Cadence.Platform.OperationalEvents.Contracts.Vocabulary
 
   test "every vocabulary implementation is listed in the config" do
-    # Every app that holds vocabularies: the Mission runtime, Models, Management, Data, Control and this app.
+    # Every app that holds vocabularies: the Mission runtime, Models, Fleet, Management, Data, Control and this app.
     implementations =
       [
         :cadence_mission_runtime,
         :cadence_models,
+        :cadence_fleet,
         :cadence_management,
         :cadence_data,
         :cadence_control,
