@@ -100,6 +100,13 @@ defmodule Cadence.Management.SourceEndpoints do
     |> Repo.all()
   end
 
+  @doc "Which of `refs` exist as the mission's source endpoints, in one read (none for no refs)."
+  @spec existing_refs(binary(), [binary()]) :: MapSet.t(binary())
+  def existing_refs(_mission_id, []), do: MapSet.new()
+
+  def existing_refs(mission_id, refs) when is_binary(mission_id) and is_list(refs),
+    do: mission_id |> existing_source_endpoint_ids(refs) |> MapSet.new()
+
   @spec fetch_source_endpoint(binary(), binary()) :: {:ok, SourceEndpoint.t()} | {:error, term()}
   def fetch_source_endpoint(mission_id, source_endpoint_id)
       when is_binary(mission_id) and is_binary(source_endpoint_id) do
