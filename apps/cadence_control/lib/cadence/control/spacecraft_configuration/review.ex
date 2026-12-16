@@ -4,9 +4,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
   alias Cadence.Management.Activations
-  alias Cadence.Management.ApplicationInputs
   alias Cadence.Management.Applications
-  alias Cadence.Management.Applications.Contracts.TelemetryDecomConfig
   alias Cadence.Management.Catalog
   alias Cadence.Management.CatalogAuthority
   alias Cadence.Management.ConfigurationLock
@@ -14,9 +12,11 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.PacketBindingInputs
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
   alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -133,7 +133,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
       mission: mission,
       spacecraft: spacecraft,
       saved: ConfigurationDrafts.latest_many(org, mid, ids),
-      bases: ApplicationInputs.bases(mission, ids),
+      bases: PacketBindingInputs.bases(mission, ids),
       catalogs: CatalogAuthority.effective_many(mission, spacecraft),
       endpoints: SourceEndpoints.list_source_endpoints_for_spacecrafts(org, mid, ids)
     }

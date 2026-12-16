@@ -4,10 +4,11 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ActivationGenerations.Receipts
-  alias Cadence.Management.Applications.{ApplicationInstallations, PacketBindings}
+  alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.Contracts.ConsoleContext
   alias Cadence.Management.Catalog
   alias Cadence.Management.Governance
+  alias Cadence.Management.PacketBindings
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
 

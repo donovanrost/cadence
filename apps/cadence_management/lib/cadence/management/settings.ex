@@ -4,7 +4,8 @@ defmodule Cadence.Management.Settings do
   alias Cadence.Boundary.Modules
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
-  alias Cadence.Management.Settings.{ConsoleSettings, History, PassReviewSection}
+  alias Cadence.Management.PassReviewSettings.Section
+  alias Cadence.Management.Settings.{ConsoleSettings, History}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.SettingsAccess
 
@@ -114,7 +115,7 @@ defmodule Cadence.Management.Settings do
       version: 1,
       title: "Pass review",
       description: "When a pass counts as realized, and the fleet's realization target.",
-      provider: PassReviewSection,
+      provider: Section,
       scopes: ["organization", "mission"],
       owner: %{kind: "cadence", label: "Cadence"}
     }

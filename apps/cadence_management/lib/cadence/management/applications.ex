@@ -11,7 +11,7 @@ defmodule Cadence.Management.Applications do
 
   alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.Registry
-  alias Cadence.Management.Applications.TelemetryDecom
+  alias Cadence.Management.TelemetryDecom
 
   # Installations
 

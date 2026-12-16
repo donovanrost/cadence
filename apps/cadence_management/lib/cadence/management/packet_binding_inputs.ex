@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ApplicationInputs do
+defmodule Cadence.Management.PacketBindingInputs do
   @moduledoc "Adapts spacecraft drafts to desired application inputs without confusing applied stamps with edits."
 
   alias Cadence.Management.Catalog
@@ -7,14 +7,14 @@ defmodule Cadence.Management.ApplicationInputs do
   alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.Contracts.ConsoleContext
 
-  alias Cadence.Management.Applications.{
+  alias Cadence.Management.PacketBindings.Contracts.{
     PacketBinding,
     PacketBindingConfiguration,
     PacketBindingResource
   }
 
-  alias Cadence.Management.Applications.PacketBindings
-  alias Cadence.Management.Applications.TelemetryDecom
+  alias Cadence.Management.PacketBindings
+  alias Cadence.Management.TelemetryDecom
 
   alias Cadence.Boundary.ContentBasis
   alias Cadence.Management.SourceEndpoints

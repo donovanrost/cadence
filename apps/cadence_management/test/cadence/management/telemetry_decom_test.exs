@@ -1,8 +1,8 @@
-defmodule Cadence.Management.Applications.TelemetryDecomTest do
+defmodule Cadence.Management.TelemetryDecomTest do
   use Cadence.DataCase, async: true
 
-  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Applications.TelemetryDecomFixtures
+  alias Cadence.Management.TelemetryDecom
 
   @organization_id "org-decom-data"
   @mission_id "mission-decom-data"

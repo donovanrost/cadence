@@ -6,17 +6,18 @@ defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Management.Applications.{ApplicationInstallations, PacketBindings}
+  alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.Contracts.ConsoleContext
+  alias Cadence.Management.PacketBindings
   alias Cadence.Management.SourceEndpoints
 
   alias Cadence.Platform.Missions
 
   import Ecto.Query
 
-  alias Cadence.Management.ApplicationInputs
-  alias Cadence.Management.Applications.PacketBindings.ConfigurationRow
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.PacketBindingInputs
+  alias Cadence.Management.PacketBindings.ConfigurationRow
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Management.TelemetryProjection
@@ -53,21 +54,21 @@ defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
 
   test "batched bases equal each spacecraft's own basis on a mixed fleet", c do
     ids = Enum.map(c.fleet, & &1.spacecraft_id)
-    batched = ApplicationInputs.bases(c.mission, ids)
+    batched = PacketBindingInputs.bases(c.mission, ids)
 
     assert map_size(batched) == length(ids)
-    assert batched == Map.new(ids, &{&1, ApplicationInputs.basis(c.mission, &1)})
+    assert batched == Map.new(ids, &{&1, PacketBindingInputs.basis(c.mission, &1)})
 
     # A craft with packet selections differs from one without; the bases aren't all equal.
     assert batched[c.crafts.packets_a.spacecraft_id] !=
              batched[c.crafts.telemetry_only.spacecraft_id]
 
-    assert ApplicationInputs.bases(c.mission, []) == %{}
+    assert PacketBindingInputs.bases(c.mission, []) == %{}
   end
 
   test "a float in configuration-input metadata changes the stored basis", c do
     spacecraft_id = c.crafts.packets_a.spacecraft_id
-    original_basis = ApplicationInputs.basis(c.mission, spacecraft_id)
+    original_basis = PacketBindingInputs.basis(c.mission, spacecraft_id)
 
     query =
       from(input in ConfigurationRow,
@@ -79,14 +80,14 @@ defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
     assert {1, nil} =
              Repo.update_all(query, set: [metadata: JsonDocument.wrap_value(%{"gain" => 1.5})])
 
-    float_basis = ApplicationInputs.basis(c.mission, spacecraft_id)
+    float_basis = PacketBindingInputs.basis(c.mission, spacecraft_id)
     assert String.starts_with?(float_basis, "configuration_inputs:v2:")
     refute float_basis == original_basis
 
     assert {1, nil} =
              Repo.update_all(query, set: [metadata: JsonDocument.wrap_value(%{"gain" => 1})])
 
-    refute ApplicationInputs.basis(c.mission, spacecraft_id) == float_basis
+    refute PacketBindingInputs.basis(c.mission, spacecraft_id) == float_basis
   end
 
   test "scoped packet reads match the mission-wide read, one configuration at a time", c do

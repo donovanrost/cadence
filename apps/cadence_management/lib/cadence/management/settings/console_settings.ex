@@ -15,8 +15,10 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.SettingsAccess
 
+  alias Cadence.Management.ActivationPolicy.ApprovalAccess
+  alias Cadence.Management.ConfigurationSettings.Section
   alias Cadence.Management.Settings
-  alias Cadence.Management.Settings.{ApprovalAccess, ConfigurationSection, History}
+  alias Cadence.Management.Settings.History
 
   @configuration %{
     id: "cadence.configuration",
@@ -252,7 +254,7 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
 
   defp snapshot(scope, mission_id, "cadence.configuration") do
     with :ok <- SettingsAccess.authorize(scope, :read_settings, mission_id),
-         do: {:ok, ConfigurationSection.settings_snapshot(scope.organization_id, mission_id)}
+         do: {:ok, Section.settings_snapshot(scope.organization_id, mission_id)}
   end
 
   defp snapshot(scope, mission_id, section_id) do
@@ -262,7 +264,7 @@ defmodule Cadence.Management.Settings.ConsoleSettings do
   end
 
   defp write(scope, mission_id, "cadence.configuration", token, input, _opts),
-    do: ConfigurationSection.save(scope, mission_id, token, input)
+    do: Section.save(scope, mission_id, token, input)
 
   defp write(scope, mission_id, section_id, token, input, opts),
     do: Settings.save(scope, mission_id, section_id, token, input, opts)

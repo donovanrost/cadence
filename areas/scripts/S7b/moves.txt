@@ -1,0 +1,12 @@
+# S7b: the packet-binding and telemetry-decom parts of Applications become Telemetry authoring features.
+Cadence.Management.Applications.PacketBindings.* -> Cadence.Management.PacketBindings.*
+Cadence.Management.Applications.PacketBinding -> Cadence.Management.PacketBindings.Contracts.PacketBinding
+Cadence.Management.Applications.PacketBindingConfiguration -> Cadence.Management.PacketBindings.Contracts.PacketBindingConfiguration
+Cadence.Management.Applications.PacketBindingResource -> Cadence.Management.PacketBindings.Contracts.PacketBindingResource
+Cadence.Management.Applications.TelemetryDecom.* -> Cadence.Management.TelemetryDecom.*
+Cadence.Management.Applications.Contracts.TelemetryDecomConfig -> Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
+Cadence.Management.ApplicationInputs -> Cadence.Management.PacketBindingInputs
+# The settings providers go to the features whose settings they are.
+Cadence.Management.Settings.PassReviewSection -> Cadence.Management.PassReviewSettings.Section
+Cadence.Management.Settings.ConfigurationSection -> Cadence.Management.ConfigurationSettings.Section
+Cadence.Management.Settings.ApprovalAccess -> Cadence.Management.ActivationPolicy.ApprovalAccess

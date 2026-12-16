@@ -1,8 +1,9 @@
-defmodule Cadence.Management.Applications.PacketBindingsTest do
+defmodule Cadence.Management.PacketBindingsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Applications.{ApplicationInstallations, PacketBindings}
+  alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.Contracts.ConsoleContext
+  alias Cadence.Management.PacketBindings
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Catalog

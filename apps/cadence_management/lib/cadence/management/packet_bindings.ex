@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.PacketBindings do
+defmodule Cadence.Management.PacketBindings do
   @moduledoc """
   Cadence-owned persistence and validation boundary for shareable packet inputs.
 
@@ -12,12 +12,12 @@ defmodule Cadence.Management.Applications.PacketBindings do
 
   import Ecto.Query
 
-  alias Cadence.Management.Applications.{
-    ApplicationInstallations,
+  alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
+
+  alias Cadence.Management.PacketBindings.Contracts.{
     PacketBinding,
     PacketBindingConfiguration,
-    PacketBindingResource,
-    Registry
+    PacketBindingResource
   }
 
   alias Cadence.Management.Applications.Contracts.{
@@ -31,9 +31,9 @@ defmodule Cadence.Management.Applications.PacketBindings do
   alias Cadence.Capability.PacketInputDefinition
 
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
-  alias Cadence.Management.Applications.PacketBindings.{BindingRow, ConfigurationRow, ResourceRow}
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Contracts.Revision
+  alias Cadence.Management.PacketBindings.{BindingRow, ConfigurationRow, ResourceRow}
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.TelemetryProjection

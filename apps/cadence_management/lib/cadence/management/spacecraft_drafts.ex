@@ -8,7 +8,7 @@ defmodule Cadence.Management.SpacecraftDrafts do
   alias Cadence.Platform.Policy
   alias Cadence.Platform.ScopedReadUpdates
 
-  alias Cadence.Management.ApplicationInputs,
+  alias Cadence.Management.PacketBindingInputs,
     as: ConfigurationApplications
 
   alias Cadence.Management.CatalogAuthority
