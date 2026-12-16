@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.CommandQueueDepth do
+defmodule Cadence.Reads.CommandObservables.CommandQueueDepth do
   @moduledoc """
   Materializes command queue depth rows, frames, and revision fingerprints.
 
@@ -12,9 +12,42 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.CommandQueueDe
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Control.Commanding
 
   @observable_id "commanding.queue_depth"
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :command_queue_depth,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :commanding,
+        observables: [@observable_id],
+        revision_family: :command_queue_depth,
+        resolve: &resolve/6,
+        frames: :one,
+        aggregates: [:operational_latest],
+        order: %{supported: 22, contract: 3, observables: 3}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :command_queue_depth,
+        option: :command_queue_revision_fun,
+        default: &default_revision/3,
+        observables: [@observable_id],
+        aggregates: %{operational_latest: :command_queue_depth}
+      }
+    ]
+  end
 
   @spec resolve(
           PlannedSourceRequest.t(),
@@ -134,7 +167,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.CommandQueueDe
   end
 
   defp default_entries(organization_id, mission_id, _opts) do
-    OperationalState.list_pending_command_queue_entries(organization_id, mission_id)
+    Commanding.list_command_queue_entries(organization_id, mission_id, lifecycle_state: :pending)
   end
 
   defp depth_scope(request, mission_id) do

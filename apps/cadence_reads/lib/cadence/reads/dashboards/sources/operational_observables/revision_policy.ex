@@ -8,42 +8,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RevisionPolicy
   """
 
   alias Cadence.Reads.Dashboards.RuntimeCacheKey
-
-  @connection_observable_ids [
-    "comms.transport.connection_state",
-    "ground.station.connection_state"
-  ]
-  @antenna_pointing_observable_ids ["ground.station.antenna_pointing_state"]
-  @link_rf_lock_observable_ids ["link.rf_lock_state"]
-  @link_rf_frame_sync_observable_ids ["link.frame_sync_state"]
-  @link_rf_metric_observable_ids [
-    "link.snr_db",
-    "link.eb_n0_db",
-    "link.symbol_rate_sps",
-    "link.doppler_hz"
-  ]
-  @bitrate_observable_ids [
-    "comms.transport.downlink_bitrate",
-    "comms.transport.uplink_bitrate"
-  ]
-  @ingress_latency_observable_ids ["ingress.processing_latency_ms"]
-  @managed_runtime_observable_ids ["runtime.managed_activity"]
-  @transport_runtime_observable_ids ["runtime.transport_activity"]
-
-  @revision_options %{
-    contacts_phase: :contact_phase_revision_fun,
-    connection_state: :connection_state_revision_fun,
-    ground_station_antenna_pointing_state: :antenna_pointing_state_revision_fun,
-    link_rf_lock_state: :link_rf_lock_state_revision_fun,
-    link_rf_frame_sync_state: :link_rf_frame_sync_state_revision_fun,
-    link_rf_metric: :link_rf_metric_revision_fun,
-    transport_bitrate: :transport_bitrate_revision_fun,
-    transport_execution_state: :transport_execution_state_revision_fun,
-    managed_runtime_activity: :managed_runtime_activity_revision_fun,
-    transport_runtime_activity: :transport_runtime_activity_revision_fun,
-    ingress_processing_latency: :ingress_processing_latency_revision_fun,
-    command_queue_depth: :command_queue_revision_fun
-  }
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds
 
   @type revision_fun :: (binary(), binary(), keyword() -> binary() | nil)
 
@@ -69,7 +34,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RevisionPolicy
       :operational_latest ->
         aggregate_revision(
           "operational_latest",
-          latest_families(observables),
+          aggregate_families(:operational_latest, observables),
           organization_id,
           mission_id,
           adapter_opts,
@@ -80,7 +45,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RevisionPolicy
       :operational_state_history ->
         aggregate_revision(
           "operational_state_history",
-          state_history_families(observables),
+          aggregate_families(:operational_state_history, observables),
           organization_id,
           mission_id,
           adapter_opts,
@@ -91,7 +56,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RevisionPolicy
       :operational_metric_history ->
         aggregate_revision(
           "operational_metric_history",
-          metric_history_families(observables),
+          aggregate_families(:operational_metric_history, observables),
           organization_id,
           mission_id,
           adapter_opts,
@@ -112,96 +77,20 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RevisionPolicy
     end
   end
 
-  defp product_family(product) when product in [:contacts_phase, :contacts_phase_history],
-    do: :contacts_phase
-
-  defp product_family(product) when product in [:connection_state, :connection_state_history],
-    do: :connection_state
-
-  defp product_family(product)
-       when product in [
-              :ground_station_antenna_pointing_state,
-              :ground_station_antenna_pointing_state_history
-            ],
-       do: :ground_station_antenna_pointing_state
-
-  defp product_family(product)
-       when product in [:link_rf_lock_state, :link_rf_lock_state_history],
-       do: :link_rf_lock_state
-
-  defp product_family(product)
-       when product in [:link_rf_frame_sync_state, :link_rf_frame_sync_state_history],
-       do: :link_rf_frame_sync_state
-
-  defp product_family(product) when product in [:link_rf_metric, :link_rf_metric_history],
-    do: :link_rf_metric
-
-  defp product_family(product)
-       when product in [:transport_bitrate, :transport_bitrate_history],
-       do: :transport_bitrate
-
-  defp product_family(:transport_execution_state_history), do: :transport_execution_state
-  defp product_family(:managed_runtime_activity_history), do: :managed_runtime_activity
-  defp product_family(:transport_runtime_activity_history), do: :transport_runtime_activity
-
-  defp product_family(product)
-       when product in [
-              :ingress_processing_latency,
-              :ingress_processing_latency_history
-            ],
-       do: :ingress_processing_latency
-
-  defp product_family(:command_queue_depth), do: :command_queue_depth
-  defp product_family(_product), do: nil
-
-  defp latest_families(observables) do
-    [
-      {:contacts_phase, "contacts.phase" in observables},
-      {:connection_state, any_observable?(observables, @connection_observable_ids)},
-      {:ground_station_antenna_pointing_state,
-       any_observable?(observables, @antenna_pointing_observable_ids)},
-      {:link_rf_lock_state, any_observable?(observables, @link_rf_lock_observable_ids)},
-      {:link_rf_frame_sync_state,
-       any_observable?(observables, @link_rf_frame_sync_observable_ids)},
-      {:link_rf_metric, any_observable?(observables, @link_rf_metric_observable_ids)},
-      {:transport_bitrate, any_observable?(observables, @bitrate_observable_ids)},
-      {:command_queue_depth, "commanding.queue_depth" in observables},
-      {:ingress_processing_latency, "ingress.processing_latency_ms" in observables},
-      {:managed_runtime_activity, any_observable?(observables, @managed_runtime_observable_ids)},
-      {:transport_runtime_activity,
-       any_observable?(observables, @transport_runtime_observable_ids)}
-    ]
-    |> enabled_families()
+  defp product_family(product) do
+    case Kinds.product(product) do
+      %{revision_family: family} -> family
+      nil -> nil
+    end
   end
 
-  defp state_history_families(observables) do
-    [
-      {:contacts_phase, "contacts.phase" in observables},
-      {:connection_state, any_observable?(observables, @connection_observable_ids)},
-      {:ground_station_antenna_pointing_state,
-       any_observable?(observables, @antenna_pointing_observable_ids)},
-      {:link_rf, any_observable?(observables, @link_rf_lock_observable_ids)},
-      {:link_rf_frame_sync_state,
-       any_observable?(observables, @link_rf_frame_sync_observable_ids)}
-    ]
-    |> enabled_families()
-  end
-
-  defp metric_history_families(observables) do
-    [
-      {:link_rf_metric, any_observable?(observables, @link_rf_metric_observable_ids)},
-      {:transport_bitrate, any_observable?(observables, @bitrate_observable_ids)},
-      {:ingress_processing_latency, any_observable?(observables, @ingress_latency_observable_ids)}
-    ]
-    |> enabled_families()
-  end
-
-  defp enabled_families(families) do
-    for {family, true} <- families, do: family
-  end
-
-  defp any_observable?(observables, family_observables) do
-    Enum.any?(observables, &(&1 in family_observables))
+  # The registered families an aggregate revision folds for the requested observables, each
+  # under the label its fingerprint carries.
+  defp aggregate_families(aggregate, observables) do
+    for family <- Kinds.revision_families(),
+        Map.has_key?(family.aggregates, aggregate),
+        Enum.any?(observables, &(&1 in family.observables)),
+        do: Map.fetch!(family.aggregates, aggregate)
   end
 
   defp aggregate_revision(
@@ -252,20 +141,24 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RevisionPolicy
          opts,
          default_funs
        ) do
-    provider_family = provider_family(family)
+    revision_family = revision_family(family)
 
     revision_fun =
       Keyword.get(
         opts,
-        Map.fetch!(@revision_options, provider_family),
-        Keyword.fetch!(default_funs, provider_family)
+        revision_family.option,
+        Keyword.fetch!(default_funs, revision_family.family)
       )
 
     revision_fun.(organization_id, mission_id, adapter_opts)
   end
 
-  defp provider_family(:link_rf), do: :link_rf_lock_state
-  defp provider_family(family), do: family
+  # The family a label names: its own name, or the label an aggregate fingerprint gives it.
+  defp revision_family(label) do
+    Enum.find(Kinds.revision_families(), fn family ->
+      family.family == label or label in Map.values(family.aggregates)
+    end) || raise KeyError, key: label, term: Kinds.revision_families()
+  end
 
   defp combined_revision([], _prefix), do: nil
 

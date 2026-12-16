@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ContactPhase do
+defmodule Cadence.Reads.ContactObservables.ContactPhase do
   @moduledoc """
   Materializes contact-phase rows, frames, scope filtering, and revisions.
 
@@ -10,10 +10,59 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ContactPhase d
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
+  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
-  alias Cadence.Reads.OperationalState
 
   @observable_id "contacts.phase"
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :contacts_phase,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :contacts,
+        observables: [@observable_id],
+        revision_family: :contacts_phase,
+        resolve: &resolve_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest],
+        order: %{supported: 1, contract: 1, observables: 12}
+      },
+      %{
+        product: :contacts_phase_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :contacts,
+        observables: [@observable_id],
+        revision_family: :contacts_phase,
+        resolve: &resolve_history/6,
+        frames: :one,
+        aggregates: [:operational_state_history],
+        order: %{supported: 2, contract: 1, observables: 12, state: 8}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :contacts_phase,
+        option: :contact_phase_revision_fun,
+        default: &default_revision/3,
+        observables: [@observable_id],
+        aggregates: %{
+          operational_latest: :contacts_phase,
+          operational_state_history: :contacts_phase
+        }
+      }
+    ]
+  end
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),
@@ -241,15 +290,15 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ContactPhase d
   end
 
   defp default_scheduled_contacts(organization_id, mission_id, _opts) do
-    OperationalState.list_scheduled_contacts(organization_id, mission_id)
+    ControlContacts.list_scheduled_contacts(organization_id, mission_id)
   end
 
   defp default_realized_contacts(organization_id, mission_id, _opts) do
-    OperationalState.list_realized_contacts(organization_id, mission_id)
+    ControlContacts.list_realized_contacts(organization_id, mission_id)
   end
 
   defp default_source_endpoints(organization_id, mission_id, _opts) do
-    OperationalState.list_source_endpoints(organization_id, mission_id)
+    SourceEndpoints.list_source_endpoints(organization_id, mission_id)
   end
 
   defp contact_rows(scheduled_contacts, realized_contacts, scope) do

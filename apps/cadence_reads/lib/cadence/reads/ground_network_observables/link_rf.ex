@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.LinkRf do
+defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
   @moduledoc """
   Resolves RF lock, frame-synchronization, and numeric RF metric products.
   """
@@ -7,14 +7,142 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.LinkRf do
 
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
     LatestFreshness,
-    LinkRfMetricRows,
-    LinkRfStateFrames,
-    LinkRfStateRows,
     OperationalMetricFrames
   }
 
-  alias Cadence.Reads.OperationalState
-  alias Cadence.Reads.OperationalState.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.{
+    LinkRfMetricRows,
+    LinkRfStateFrames,
+    LinkRfStateRows
+  }
+
+  alias Cadence.Management.Comms
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @lock_observable_ids ["link.rf_lock_state"]
+  @frame_sync_observable_ids ["link.frame_sync_state"]
+  @metric_observable_ids [
+    "link.snr_db",
+    "link.eb_n0_db",
+    "link.symbol_rate_sps",
+    "link.doppler_hz"
+  ]
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :link_rf_lock_state,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :link_rf,
+        observables: @lock_observable_ids,
+        revision_family: :link_rf_lock_state,
+        resolve: &resolve_lock_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest],
+        order: %{supported: 7, contract: 7, observables: 9}
+      },
+      %{
+        product: :link_rf_lock_state_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :link_rf,
+        observables: @lock_observable_ids,
+        revision_family: :link_rf_lock_state,
+        resolve: &resolve_lock_history/6,
+        frames: :one,
+        aggregates: [:operational_state_history],
+        order: %{supported: 8, contract: 4, observables: 9, state: 2}
+      },
+      %{
+        product: :link_rf_frame_sync_state,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :link_rf,
+        observables: @frame_sync_observable_ids,
+        revision_family: :link_rf_frame_sync_state,
+        resolve: &resolve_frame_sync_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest],
+        order: %{supported: 9, contract: 8, observables: 10}
+      },
+      %{
+        product: :link_rf_frame_sync_state_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :link_rf,
+        observables: @frame_sync_observable_ids,
+        revision_family: :link_rf_frame_sync_state,
+        resolve: &resolve_frame_sync_history/6,
+        frames: :one,
+        aggregates: [:operational_state_history],
+        order: %{supported: 10, contract: 5, observables: 10, state: 3}
+      },
+      %{
+        product: :link_rf_metric,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :link_rf,
+        observables: @metric_observable_ids,
+        revision_family: :link_rf_metric,
+        resolve: &resolve_metric_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest],
+        order: %{supported: 11, contract: 9, observables: 11}
+      },
+      %{
+        product: :link_rf_metric_history,
+        sampling: :raw_series,
+        shape: :wide,
+        product_family: :link_rf,
+        observables: @metric_observable_ids,
+        revision_family: :link_rf_metric,
+        resolve: &resolve_metric_history/6,
+        frames: :many,
+        aggregates: [:operational_metric_history],
+        order: %{supported: 12, contract: 1, observables: 11}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :link_rf_lock_state,
+        option: :link_rf_lock_state_revision_fun,
+        default: &default_lock_revision/3,
+        observables: @lock_observable_ids,
+        aggregates: %{
+          operational_latest: :link_rf_lock_state,
+          operational_state_history: :link_rf
+        }
+      },
+      %{
+        family: :link_rf_frame_sync_state,
+        option: :link_rf_frame_sync_state_revision_fun,
+        default: &default_frame_sync_revision/3,
+        observables: @frame_sync_observable_ids,
+        aggregates: %{
+          operational_latest: :link_rf_frame_sync_state,
+          operational_state_history: :link_rf_frame_sync_state
+        }
+      },
+      %{
+        family: :link_rf_metric,
+        option: :link_rf_metric_revision_fun,
+        default: &default_metric_revision/3,
+        observables: @metric_observable_ids,
+        aggregates: %{
+          operational_latest: :link_rf_metric,
+          operational_metric_history: :link_rf_metric
+        }
+      }
+    ]
+  end
 
   @spec resolve_lock_latest(
           PlannedSourceRequest.t(),
@@ -285,7 +413,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.LinkRf do
   end
 
   defp default_transports(organization_id, mission_id, _opts) do
-    OperationalState.list_transports(organization_id, mission_id)
+    Comms.list_transports(organization_id, mission_id)
   end
 
   defp transport_revision_entry(transport) do

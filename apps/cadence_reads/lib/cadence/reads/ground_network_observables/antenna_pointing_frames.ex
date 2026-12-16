@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AntennaPointingFrames do
+defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointingFrames do
   @moduledoc """
   Builds latest and historical ground-station antenna-pointing frames.
   """

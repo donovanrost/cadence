@@ -1,18 +1,65 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AntennaPointing do
+defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
   @moduledoc """
   Resolves latest and historical ground-station antenna-pointing products.
   """
 
   alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    AntennaPointingFrames,
-    AntennaPointingRows,
-    LatestFreshness
-  }
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
+  alias Cadence.Reads.GroundNetworkObservables.{AntennaPointingFrames, AntennaPointingRows}
 
-  alias Cadence.Reads.OperationalState
-  alias Cadence.Reads.OperationalState.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @observable_ids ["ground.station.antenna_pointing_state"]
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :ground_station_antenna_pointing_state,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :ground_station,
+        observables: @observable_ids,
+        revision_family: :ground_station_antenna_pointing_state,
+        resolve: &resolve_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest],
+        order: %{supported: 5, contract: 6, observables: 8}
+      },
+      %{
+        product: :ground_station_antenna_pointing_state_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :ground_station,
+        observables: @observable_ids,
+        revision_family: :ground_station_antenna_pointing_state,
+        resolve: &resolve_history/6,
+        frames: :one,
+        aggregates: [:operational_state_history],
+        order: %{supported: 6, contract: 3, observables: 8, state: 4}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :ground_station_antenna_pointing_state,
+        option: :antenna_pointing_state_revision_fun,
+        default: &default_revision/3,
+        observables: @observable_ids,
+        aggregates: %{
+          operational_latest: :ground_station_antenna_pointing_state,
+          operational_state_history: :ground_station_antenna_pointing_state
+        }
+      }
+    ]
+  end
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),
@@ -97,7 +144,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AntennaPointin
   end
 
   defp default_source_endpoints(organization_id, mission_id, _opts) do
-    OperationalState.list_source_endpoints(organization_id, mission_id)
+    SourceEndpoints.list_source_endpoints(organization_id, mission_id)
   end
 
   defp source_endpoint_revision_entry(source_endpoint) do

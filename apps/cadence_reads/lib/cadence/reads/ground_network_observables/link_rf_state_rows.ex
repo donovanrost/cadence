@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.LinkRfStateRows do
+defmodule Cadence.Reads.GroundNetworkObservables.LinkRfStateRows do
   @moduledoc """
   Materializes latest and historical RF lock and frame-synchronization rows.
   """

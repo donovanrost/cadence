@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.OperationalState.Snapshots do
+defmodule Cadence.Reads.OperationalIntervals.Snapshots do
   @moduledoc """
   Reads projected operational intervals and samples as operational snapshots.
 

@@ -5,7 +5,10 @@ defmodule Cadence.Reads.SourceTelemetry.Scope do
   event carried it. Archived ground stations and transports are not found (the stores' own rule).
   """
 
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Management.Comms
+  alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.SourceEndpoints
 
   @spec verify(binary(), binary(), binary(), binary()) :: :ok | {:error, :source_not_found}
   def verify(organization_id, mission_id, kind, source_id) do
@@ -15,16 +18,16 @@ defmodule Cadence.Reads.SourceTelemetry.Scope do
   end
 
   defp known?(org, mission, "ground_station", id),
-    do: match?({:ok, _}, OperationalState.fetch_ground_station(org, mission, id))
+    do: match?({:ok, _}, GroundStations.fetch_ground_station(org, mission, id))
 
   defp known?(org, mission, "transport", id),
-    do: match?({:ok, _}, OperationalState.fetch_transport(org, mission, id))
+    do: match?({:ok, _}, Comms.fetch_transport(org, mission, id))
 
   defp known?(org, mission, "source_endpoint", id),
-    do: match?({:ok, _}, OperationalState.fetch_source_endpoint(org, mission, id))
+    do: match?({:ok, _}, SourceEndpoints.fetch_source_endpoint(org, mission, id))
 
   defp known?(org, mission, "link", id),
-    do: match?({:ok, _}, OperationalState.fetch_link_assignment(org, mission, id))
+    do: match?({:ok, _}, ManagementContacts.fetch_link_assignment(org, mission, id))
 
   defp known?(_org, _mission, _kind, _id), do: false
 end

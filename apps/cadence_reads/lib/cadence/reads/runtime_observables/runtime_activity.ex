@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RuntimeActivity do
+defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
   @moduledoc """
   Materializes managed and transport runtime activity rows, frames, and revisions.
 
@@ -11,8 +11,9 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RuntimeActivit
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
+  alias Cadence.Control.Commanding
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Platform.OperationalEvents
 
   @managed_observable_id "runtime.managed_activity"
   @transport_observable_id "runtime.transport_activity"
@@ -49,6 +50,58 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RuntimeActivit
     :transport_action_request,
     :transport_timer_event
   ]
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :managed_runtime_activity_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :runtime_managed,
+        observables: [@managed_observable_id],
+        revision_family: :managed_runtime_activity,
+        resolve: &resolve_managed/6,
+        frames: :one,
+        aggregates: [:operational_state_history],
+        order: %{supported: 16, contract: 7, observables: 4, state: 6}
+      },
+      %{
+        product: :transport_runtime_activity_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :runtime_transport,
+        observables: [@transport_observable_id],
+        revision_family: :transport_runtime_activity,
+        resolve: &resolve_transport/6,
+        frames: :one,
+        aggregates: [:operational_state_history],
+        order: %{supported: 17, contract: 8, observables: 5, state: 7}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :managed_runtime_activity,
+        option: :managed_runtime_activity_revision_fun,
+        default: &default_managed_revision/3,
+        observables: [@managed_observable_id],
+        aggregates: %{operational_latest: :managed_runtime_activity}
+      },
+      %{
+        family: :transport_runtime_activity,
+        option: :transport_runtime_activity_revision_fun,
+        default: &default_transport_revision/3,
+        observables: [@transport_observable_id],
+        aggregates: %{operational_latest: :transport_runtime_activity}
+      }
+    ]
+  end
 
   @spec resolve_managed(
           PlannedSourceRequest.t(),
@@ -377,7 +430,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RuntimeActivit
   end
 
   defp default_managed_events(organization_id, mission_id, opts) do
-    OperationalState.list_operational_events(
+    OperationalEvents.list_events(
       organization_id,
       mission_id,
       managed_event_opts(opts)
@@ -399,7 +452,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RuntimeActivit
   end
 
   defp default_transport_events(organization_id, mission_id, opts) do
-    OperationalState.list_operational_events(
+    OperationalEvents.list_events(
       organization_id,
       mission_id,
       transport_event_opts(opts)
@@ -427,10 +480,10 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RuntimeActivit
 
       command_release_attempt_ids when is_list(command_release_attempt_ids) ->
         Enum.flat_map(command_release_attempt_ids, fn command_release_attempt_id ->
-          OperationalState.list_command_verifier_instances(
+          Commanding.list_command_verifier_instances(
             organization_id,
             mission_id,
-            command_release_attempt_id
+            command_release_attempt_id: command_release_attempt_id
           )
         end)
     end

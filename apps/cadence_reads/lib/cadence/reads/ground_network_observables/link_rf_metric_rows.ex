@@ -1,11 +1,11 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.LinkRfMetricRows do
+defmodule Cadence.Reads.GroundNetworkObservables.LinkRfMetricRows do
   @moduledoc """
   Materializes latest and historical RF link metric rows.
   """
 
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.PlannedSourceRequest
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LinkRfStateRows
+  alias Cadence.Reads.GroundNetworkObservables.LinkRfStateRows
 
   @observable_ids [
     "link.snr_db",

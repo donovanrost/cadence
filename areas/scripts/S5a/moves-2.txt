@@ -1,0 +1,5 @@
+# S5a, second pass (replay after moves.txt): constellation health and ingress latency read
+# telemetry-area data (limits, monitored parameters, the runtime health snapshot), so they live there.
+Cadence.Reads.FleetObservables.ConstellationHealth -> Cadence.Reads.TelemetryObservables.ConstellationHealth
+Cadence.Reads.RuntimeObservables.IngressProcessingLatency -> Cadence.Reads.TelemetryObservables.IngressProcessingLatency
+Cadence.Reads.RuntimeObservables.IngressProcessingLatencyRows -> Cadence.Reads.TelemetryObservables.IngressProcessingLatencyRows

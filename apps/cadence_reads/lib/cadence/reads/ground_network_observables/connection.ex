@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.Connection do
+defmodule Cadence.Reads.GroundNetworkObservables.Connection do
   @moduledoc """
   Resolves latest and historical operational connection-state products.
 
@@ -9,16 +9,67 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.Connection do
   alias Cadence.Reads.Dashboards.Frame
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    ConnectionFrames,
-    ConnectionRows,
-    LatestFreshness
-  }
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.LatestFreshness
+  alias Cadence.Reads.GroundNetworkObservables.{ConnectionFrames, ConnectionRows}
 
-  alias Cadence.Reads.OperationalState
-  alias Cadence.Reads.OperationalState.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Management.Comms
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
 
   @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @connection_observable_ids [
+    "comms.transport.connection_state",
+    "ground.station.connection_state"
+  ]
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :connection_state,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :connection_state,
+        observables: @connection_observable_ids,
+        revision_family: :connection_state,
+        resolve: &resolve_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest],
+        order: %{supported: 3, contract: 5, observables: 7}
+      },
+      %{
+        product: :connection_state_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :connection_state,
+        observables: @connection_observable_ids,
+        revision_family: :connection_state,
+        resolve: &resolve_history/6,
+        frames: :one,
+        aggregates: [:operational_state_history],
+        order: %{supported: 4, contract: 2, observables: 7, state: 1}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :connection_state,
+        option: :connection_state_revision_fun,
+        default: &default_revision/3,
+        observables: @connection_observable_ids,
+        aggregates: %{
+          operational_latest: :connection_state,
+          operational_state_history: :connection_state
+        }
+      }
+    ]
+  end
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),
@@ -106,11 +157,11 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.Connection do
   end
 
   defp default_transports(organization_id, mission_id, _opts) do
-    OperationalState.list_transports(organization_id, mission_id)
+    Comms.list_transports(organization_id, mission_id)
   end
 
   defp default_source_endpoints(organization_id, mission_id, _opts) do
-    OperationalState.list_source_endpoints(organization_id, mission_id)
+    SourceEndpoints.list_source_endpoints(organization_id, mission_id)
   end
 
   defp transport_revision_entry(transport) do

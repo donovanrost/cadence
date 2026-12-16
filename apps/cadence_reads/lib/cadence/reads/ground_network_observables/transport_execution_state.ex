@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportExecutionState do
+defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
   @moduledoc """
   Materializes transport execution state history rows, frames, and revisions.
 
@@ -10,10 +10,43 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportExecu
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Reads.OperationalIntervals.Transport
 
   @observable_id "comms.transport.execution_state"
   @states [:initialized, :transport_event_handled, :control_input_handled, :timer_handled]
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :transport_execution_state_history,
+        sampling: :event_history,
+        shape: :events,
+        product_family: :comms_transport,
+        observables: [@observable_id],
+        revision_family: :transport_execution_state,
+        resolve: &resolve/6,
+        frames: :one,
+        aggregates: [:operational_state_history],
+        order: %{supported: 15, contract: 6, observables: 2, state: 5}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :transport_execution_state,
+        option: :transport_execution_state_revision_fun,
+        default: &default_revision/3,
+        observables: [@observable_id],
+        aggregates: %{}
+      }
+    ]
+  end
 
   @spec resolve(
           PlannedSourceRequest.t(),
@@ -122,7 +155,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportExecu
   end
 
   defp default_intervals(organization_id, mission_id, opts) do
-    OperationalState.transport_execution_intervals(
+    Transport.transport_execution_intervals(
       organization_id,
       mission_id,
       interval_opts(opts)

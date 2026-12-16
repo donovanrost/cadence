@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.AntennaPointingRows do
+defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointingRows do
   @moduledoc """
   Materializes latest and historical ground-station antenna-pointing rows.
   """

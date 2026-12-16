@@ -4,7 +4,9 @@ defmodule Cadence.Reads.SourceTelemetry.Names do
   kind present, never one per source. A link isn't named by an id: `nil` (the console words it from its endpoints). An id the store doesn't hold is `nil`, never the id.
   """
 
-  alias Cadence.Reads.OperationalState
+  alias Cadence.Management.Comms
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.SourceEndpoints
 
   @type t :: %{optional(binary()) => %{optional(binary()) => binary() | nil}}
 
@@ -19,19 +21,19 @@ defmodule Cadence.Reads.SourceTelemetry.Names do
   defp names("ground_station", org, mission),
     do:
       org
-      |> OperationalState.list_ground_stations(mission)
+      |> GroundStations.list_ground_stations(mission)
       |> Map.new(&{&1.ground_station_id, text(&1.display_name)})
 
   defp names("transport", org, mission),
     do:
       org
-      |> OperationalState.list_transports(mission)
+      |> Comms.list_transports(mission)
       |> Map.new(&{&1.transport_id, text(&1.display_name)})
 
   defp names("source_endpoint", org, mission),
     do:
       org
-      |> OperationalState.list_source_endpoints(mission)
+      |> SourceEndpoints.list_source_endpoints(mission)
       |> Map.new(&{&1.source_endpoint_id, text(&1.display_name)})
 
   defp names(_kind, _org, _mission), do: %{}

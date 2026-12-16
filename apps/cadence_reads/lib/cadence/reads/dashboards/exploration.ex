@@ -6,13 +6,14 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   and metadata must pass through a dedicated projection before serialization.
   Unsupported source/scope semantics are errors, never mission-wide fallbacks.
   """
+  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
   alias Cadence.Reads.Dashboards.{ExplorationQuery, ExplorationRequest, ExplorationSample}
   alias Cadence.Reads.Dashboards.{Resolution, ResolutionContext, RuntimeComposition}
-  alias Cadence.Reads.OperationalState
 
   def load(scope, mission_id, params, opts \\ [])
 
@@ -105,7 +106,7 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   end
 
   defp primary_scope(org, mission, %{kind: "source_endpoint", ids: [id]} = primary) do
-    case OperationalState.fetch_source_endpoint(org, mission, id) do
+    case SourceEndpoints.fetch_source_endpoint(org, mission, id) do
       {:ok, _} -> {:ok, primary}
       _ -> {:error, :unavailable}
     end
@@ -117,7 +118,7 @@ defmodule Cadence.Reads.Dashboards.Exploration do
          true <- length(ids) <= 100 and Enum.all?(ids, &identity?/1),
          true <-
            Enum.all?(ids, fn endpoint ->
-             match?({:ok, _}, OperationalState.fetch_source_endpoint(org, mission, endpoint))
+             match?({:ok, _}, SourceEndpoints.fetch_source_endpoint(org, mission, endpoint))
            end) do
       # Resolve the authorized contact's endpoint set once. Retain the original
       # contact URL separately; a later missing contact must not broaden execution.
@@ -132,9 +133,9 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   defp primary_scope(_, _, _), do: {:error, :unsupported_exploration_scope}
 
   defp contact(org, mission, id) do
-    case OperationalState.fetch_scheduled_contact(org, mission, id) do
+    case ControlContacts.fetch_scheduled_contact(org, mission, id) do
       {:error, :scheduled_contact_not_found} ->
-        OperationalState.fetch_realized_contact(org, mission, id)
+        ControlContacts.fetch_realized_contact(org, mission, id)
 
       result ->
         result

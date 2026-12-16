@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ConnectionRows do
+defmodule Cadence.Reads.GroundNetworkObservables.ConnectionRows do
   @moduledoc """
   Materializes latest and historical operational connection-state rows.
 

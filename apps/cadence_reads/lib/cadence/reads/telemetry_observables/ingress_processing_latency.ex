@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.IngressProcessingLatency do
+defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
   @moduledoc """
   Resolves latest and historical ingress processing-latency products.
 
@@ -14,13 +14,64 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.IngressProcess
   alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest, RuntimeCacheKey}
 
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
-    IngressProcessingLatencyRows,
     LatestFreshness,
     OperationalMetricFrames
   }
 
-  alias Cadence.Reads.OperationalState
-  alias Cadence.Reads.OperationalState.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.TelemetryObservables.IngressProcessingLatencyRows
+
+  alias Cadence.Data.Telemetry, as: DataTelemetry
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @observable_ids ["ingress.processing_latency_ms"]
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :ingress_processing_latency,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :runtime_ingress,
+        observables: @observable_ids,
+        revision_family: :ingress_processing_latency,
+        resolve: &resolve_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest],
+        order: %{supported: 23, contract: 4, observables: 6}
+      },
+      %{
+        product: :ingress_processing_latency_history,
+        sampling: :raw_series,
+        shape: :wide,
+        product_family: :runtime_ingress,
+        observables: @observable_ids,
+        revision_family: :ingress_processing_latency,
+        resolve: &resolve_history/6,
+        frames: :many,
+        aggregates: [:operational_metric_history],
+        order: %{supported: 18, contract: 3, observables: 6}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :ingress_processing_latency,
+        option: :ingress_processing_latency_revision_fun,
+        default: &default_revision/3,
+        observables: @observable_ids,
+        aggregates: %{
+          operational_latest: :ingress_processing_latency,
+          operational_metric_history: :ingress_processing_latency
+        }
+      }
+    ]
+  end
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),
@@ -163,7 +214,9 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.IngressProcess
   end
 
   defp default_runtime_snapshots(_organization_id, _mission_id, _opts) do
-    OperationalState.ingress_processing_latency_snapshots()
+    DataTelemetry.runtime_health_snapshot()
+    |> Map.get(:metrics, %{})
+    |> Map.get(:ingress_processing_latency_ms, [])
   end
 
   defp overlay(durable_snapshots, runtime_snapshots) do

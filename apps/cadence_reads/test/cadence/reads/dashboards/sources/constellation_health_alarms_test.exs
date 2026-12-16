@@ -15,7 +15,7 @@ defmodule Cadence.Reads.Dashboards.Sources.ConstellationHealthAlarmsTest do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MonitoringPlanFixtures
-  alias Cadence.Reads.Dashboards.Sources.OperationalObservables.ConstellationHealth
+  alias Cadence.Reads.TelemetryObservables.ConstellationHealth
 
   @org "org-constellation-alarms"
 

@@ -3,7 +3,10 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
   Dashboard adapter for operational rollups that are already projected inside
   Cadence.
 
-  v0 exposes constellation health as a spacecraft-by-worst-limit-state matrix.
+  The source names no observable kind. Each kind (constellation health, contact phase, link RF,
+  connection, transport bitrate, command queue depth, ...) belongs to the product area that owns
+  its data and is registered in `config :cadence_reads, :operational_observable_kinds`; the
+  source, `ProductPolicy`, `RevisionPolicy` and `AggregateProducts` read it through `Kinds`.
   """
 
   alias Cadence.Reads.Dashboards.{
@@ -20,18 +23,9 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
 
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
     AggregateProducts,
-    AntennaPointing,
-    CommandQueueDepth,
-    Connection,
-    ConstellationHealth,
-    ContactPhase,
-    IngressProcessingLatency,
-    LinkRf,
+    Kinds,
     ProductPolicy,
-    RevisionPolicy,
-    RuntimeActivity,
-    TransportBitrate,
-    TransportExecutionState
+    RevisionPolicy
   }
 
   @type connection_snapshots_fun :: (binary(), binary(), keyword() -> [map() | struct()])
@@ -56,32 +50,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
     SourceCapabilities.new(%{
       logical_source: :operational_observables,
       supported_sampling: [:constellation_health, :latest, :event_history, :raw_series],
-      supported_products: [
-        :constellation_health,
-        :contacts_phase,
-        :contacts_phase_history,
-        :connection_state,
-        :connection_state_history,
-        :ground_station_antenna_pointing_state,
-        :ground_station_antenna_pointing_state_history,
-        :link_rf_lock_state,
-        :link_rf_lock_state_history,
-        :link_rf_frame_sync_state,
-        :link_rf_frame_sync_state_history,
-        :link_rf_metric,
-        :link_rf_metric_history,
-        :transport_bitrate,
-        :transport_bitrate_history,
-        :transport_execution_state_history,
-        :managed_runtime_activity_history,
-        :transport_runtime_activity_history,
-        :ingress_processing_latency_history,
-        :operational_metric_history,
-        :operational_latest,
-        :operational_state_history,
-        :command_queue_depth,
-        :ingress_processing_latency
-      ],
+      supported_products: Kinds.supported_products(),
       supported_time_axes: [:occurred_at],
       supported_value_types: [:raw, :engineering],
       supported_shapes: [:matrix, :events, :wide],
@@ -112,7 +81,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
                mission_id,
                adapter_opts(request, source_binding),
                opts,
-               revision_defaults()
+               Kinds.default_revision_funs()
              ),
          correction_cursor: Keyword.get(opts, :correction_cursor),
          backfill_cursor: Keyword.get(opts, :backfill_cursor),
@@ -126,23 +95,6 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
     else
       {:warning, warning} -> {:error, warning}
     end
-  end
-
-  defp revision_defaults do
-    [
-      contacts_phase: &ContactPhase.default_revision/3,
-      connection_state: &Connection.default_revision/3,
-      ground_station_antenna_pointing_state: &AntennaPointing.default_revision/3,
-      link_rf_lock_state: &LinkRf.default_lock_revision/3,
-      link_rf_frame_sync_state: &LinkRf.default_frame_sync_revision/3,
-      link_rf_metric: &LinkRf.default_metric_revision/3,
-      transport_bitrate: &TransportBitrate.default_revision/3,
-      transport_execution_state: &TransportExecutionState.default_revision/3,
-      managed_runtime_activity: &RuntimeActivity.default_managed_revision/3,
-      transport_runtime_activity: &RuntimeActivity.default_transport_revision/3,
-      ingress_processing_latency: &IngressProcessingLatency.default_revision/3,
-      command_queue_depth: &CommandQueueDepth.default_revision/3
-    ]
   end
 
   @spec resolve(PlannedSourceRequest.t(), keyword()) :: SourceResult.t()
@@ -180,333 +132,14 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
   defp resolve_supported_product(
          request,
          source_binding,
-         :constellation_health,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      ConstellationHealth.resolve(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :constellation_health, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :contacts_phase,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      ContactPhase.resolve_latest(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :contacts_phase, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :contacts_phase_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      ContactPhase.resolve_history(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :contacts_phase_history, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :connection_state,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      Connection.resolve_latest(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :connection_state, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :connection_state_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      Connection.resolve_history(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :connection_state_history, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :ground_station_antenna_pointing_state,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      AntennaPointing.resolve_latest(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :ground_station_antenna_pointing_state, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :ground_station_antenna_pointing_state_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      AntennaPointing.resolve_history(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(
-      request,
-      source_binding,
-      :ground_station_antenna_pointing_state_history,
-      [frame]
-    )
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :link_rf_lock_state,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      LinkRf.resolve_lock_latest(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :link_rf_lock_state, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :link_rf_lock_state_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      LinkRf.resolve_lock_history(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :link_rf_lock_state_history, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :link_rf_frame_sync_state,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      LinkRf.resolve_frame_sync_latest(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :link_rf_frame_sync_state, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :link_rf_frame_sync_state_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      LinkRf.resolve_frame_sync_history(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :link_rf_frame_sync_state_history, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :transport_execution_state_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      TransportExecutionState.resolve(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :transport_execution_state_history, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :managed_runtime_activity_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      RuntimeActivity.resolve_managed(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :managed_runtime_activity_history, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :transport_runtime_activity_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      RuntimeActivity.resolve_transport(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :transport_runtime_activity_history, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :link_rf_metric,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      LinkRf.resolve_metric_latest(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :link_rf_metric, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :link_rf_metric_history,
+         product,
          organization_id,
          mission_id,
          opts
        ) do
     frames =
-      LinkRf.resolve_metric_history(
+      resolve_frames(
+        product,
         request,
         organization_id,
         mission_id,
@@ -515,178 +148,46 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
         opts
       )
 
-    source_result(request, source_binding, :link_rf_metric_history, frames)
+    source_result(request, source_binding, product, frames)
   end
 
-  defp resolve_supported_product(
+  defp resolve_frames(
+         product,
          request,
-         source_binding,
-         :operational_state_history,
          organization_id,
          mission_id,
+         source_context,
+         adapter_opts,
          opts
        ) do
-    frames =
+    if Map.has_key?(Kinds.aggregates(), product) do
       AggregateProducts.resolve(
-        :operational_state_history,
+        product,
         request,
         organization_id,
         mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
+        source_context,
+        adapter_opts,
         opts
       )
+    else
+      registered = Kinds.product(product)
 
-    source_result(request, source_binding, :operational_state_history, frames)
-  end
+      frames =
+        registered.resolve.(
+          request,
+          organization_id,
+          mission_id,
+          source_context,
+          adapter_opts,
+          opts
+        )
 
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :operational_latest,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frames =
-      AggregateProducts.resolve(
-        :operational_latest,
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :operational_latest, frames)
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :operational_metric_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frames =
-      AggregateProducts.resolve(
-        :operational_metric_history,
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :operational_metric_history, frames)
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :transport_bitrate,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      TransportBitrate.resolve_latest(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :transport_bitrate, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :transport_bitrate_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frames =
-      TransportBitrate.resolve_history(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :transport_bitrate_history, frames)
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :command_queue_depth,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      CommandQueueDepth.resolve(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :command_queue_depth, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :ingress_processing_latency,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frame =
-      IngressProcessingLatency.resolve_latest(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :ingress_processing_latency, [frame])
-  end
-
-  defp resolve_supported_product(
-         request,
-         source_binding,
-         :ingress_processing_latency_history,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    frames =
-      IngressProcessingLatency.resolve_history(
-        request,
-        organization_id,
-        mission_id,
-        frame_source_context(request, source_binding),
-        adapter_opts(request, source_binding),
-        opts
-      )
-
-    source_result(request, source_binding, :ingress_processing_latency_history, frames)
+      case registered.frames do
+        :one -> [frames]
+        :many -> frames
+      end
+    end
   end
 
   defp source_result(%PlannedSourceRequest{} = request, source_binding, capability, frames) do

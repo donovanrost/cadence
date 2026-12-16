@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ConstellationHealth do
+defmodule Cadence.Reads.TelemetryObservables.ConstellationHealth do
   @moduledoc """
   Resolves the constellation-health operational observable product.
 
@@ -10,12 +10,35 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ConstellationH
   alias Cadence.Data.Semantics
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Dashboards.{Field, Frame, PlannedSourceRequest}
-  alias Cadence.Reads.{MonitoredParameters, OperationalState}
+  alias Cadence.Reads.MonitoredParameters
 
   @state_severity %{red: 3, yellow: 2, blue: 1, green: 0}
 
   @type latest_states_fun :: (binary() | nil, binary(), keyword() -> [Event.t()])
   @type spacecraft_fun :: (binary() | nil, binary(), keyword() -> [Spacecraft.t()])
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :constellation_health,
+        sampling: :constellation_health,
+        shape: nil,
+        product_family: nil,
+        observables: [],
+        revision_family: nil,
+        resolve: &resolve/6,
+        frames: :one,
+        aggregates: [],
+        order: %{supported: 0, contract: 0, observables: 0}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families, do: []
 
   @spec resolve(
           PlannedSourceRequest.t(),
@@ -139,6 +162,6 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ConstellationH
   end
 
   defp default_spacecraft(organization_id, mission_id, _opts) do
-    OperationalState.list_spacecraft(organization_id, mission_id)
+    Spacecraft.list_spacecraft(organization_id, mission_id)
   end
 end

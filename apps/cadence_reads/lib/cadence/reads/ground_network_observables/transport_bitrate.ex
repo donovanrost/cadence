@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportBitrate do
+defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
   @moduledoc """
   Resolves latest and historical operational transport-bitrate products.
   """
@@ -7,12 +7,66 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportBitra
 
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
     LatestFreshness,
-    OperationalMetricFrames,
-    TransportBitrateRows
+    OperationalMetricFrames
   }
 
-  alias Cadence.Reads.OperationalState
-  alias Cadence.Reads.OperationalState.Snapshots, as: OperationalEventSnapshots
+  alias Cadence.Reads.GroundNetworkObservables.TransportBitrateRows
+
+  alias Cadence.Management.Comms
+  alias Cadence.Reads.OperationalIntervals.Snapshots, as: OperationalEventSnapshots
+
+  @behaviour Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
+
+  @observable_ids [
+    "comms.transport.downlink_bitrate",
+    "comms.transport.uplink_bitrate"
+  ]
+
+  @impl true
+  def products do
+    [
+      %{
+        product: :transport_bitrate,
+        sampling: :latest,
+        shape: :matrix,
+        product_family: :transport_bitrate,
+        observables: @observable_ids,
+        revision_family: :transport_bitrate,
+        resolve: &resolve_latest/6,
+        frames: :one,
+        aggregates: [:operational_latest],
+        order: %{supported: 13, contract: 2, observables: 1}
+      },
+      %{
+        product: :transport_bitrate_history,
+        sampling: :raw_series,
+        shape: :wide,
+        product_family: :transport_bitrate,
+        observables: @observable_ids,
+        revision_family: :transport_bitrate,
+        resolve: &resolve_history/6,
+        frames: :many,
+        aggregates: [:operational_metric_history],
+        order: %{supported: 14, contract: 2, observables: 1}
+      }
+    ]
+  end
+
+  @impl true
+  def revision_families do
+    [
+      %{
+        family: :transport_bitrate,
+        option: :transport_bitrate_revision_fun,
+        default: &default_revision/3,
+        observables: @observable_ids,
+        aggregates: %{
+          operational_latest: :transport_bitrate,
+          operational_metric_history: :transport_bitrate
+        }
+      }
+    ]
+  end
 
   @spec resolve_latest(
           PlannedSourceRequest.t(),
@@ -88,7 +142,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.TransportBitra
   end
 
   defp default_transports(organization_id, mission_id, _opts) do
-    OperationalState.list_transports(organization_id, mission_id)
+    Comms.list_transports(organization_id, mission_id)
   end
 
   defp transport_revision_entry(transport) do
