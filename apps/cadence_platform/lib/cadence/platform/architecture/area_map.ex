@@ -9,7 +9,6 @@ defmodule Cadence.Platform.Architecture.AreaMap do
 
     * `target` is the final `"<Area namespace>.<Feature>"` (X0 design section 2.6); the move tool
       rewrites the key to it and drops the third element;
-    * `:split` is the target of `Control.Contacts` until C1 splits it in place;
     * `:dissolve` is the target of the Control wiring features, whose area is the pseudo-area
       `:wiring` until W1 splits them per area.
 
@@ -81,7 +80,7 @@ defmodule Cadence.Platform.Architecture.AreaMap do
           | :telemetry
           | :attention
           | :workspace
-  @type target :: String.t() | :split | :dissolve
+  @type target :: String.t() | :dissolve
   @type entry :: {area() | :wiring, role()} | {area() | :wiring, role(), target()}
   @type role :: :authoring | :orchestration | :runtime | :read | :platform
   @type t :: %{String.t() => entry()}
@@ -190,7 +189,7 @@ defmodule Cadence.Platform.Architecture.AreaMap do
         "area map entry #{inspect(key)} => #{inspect(value)} is not {area, role} or " <>
           "{area, role, target} (areas: #{Enum.join(@areas ++ [@wiring], ", ")}; " <>
           "roles: #{Enum.join(@roles, ", ")}; target: \"<Namespace>.<Feature>\" of the area, " <>
-          ":split or :dissolve)"
+          "or :dissolve)"
       end
 
     Enum.sort(shape ++ namespace_problems(map) ++ duplicate_targets(map))
@@ -238,7 +237,6 @@ defmodule Cadence.Platform.Architecture.AreaMap do
   defp valid_area?(area), do: area in @areas or area == @wiring
 
   defp valid_target?(:wiring, :dissolve), do: true
-  defp valid_target?(_area, :split), do: true
 
   defp valid_target?(area, target) when is_binary(target) and area in @areas do
     String.starts_with?(target, Map.fetch!(@namespaces, area) <> ".") and

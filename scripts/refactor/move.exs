@@ -1283,7 +1283,7 @@ defmodule Planes.Move.MapRekey do
   # After a move, the area map (`apps/cadence_platform/priv/architecture/area_map.exs`) is rekeyed:
   # an entry whose feature (`Layer.Feature`, the first two segments after `Cadence`) was moved whole
   # to one new feature gets the new key, and loses its third element (the target it was waiting for).
-  # `:split` entries are rejected (their moves are written by hand); a feature that is moved in part,
+  # A feature that is moved in part,
   # or into several features, is a note: the entry needs a decision.
   alias Planes.Move.Rules
 
@@ -1317,10 +1317,6 @@ defmodule Planes.Move.MapRekey do
     cond do
       moved == [] ->
         {line, issues}
-
-      String.ends_with?(value, ":split}") ->
-        msg = "area map entry #{key} is :split; the map is edited by hand for a split feature"
-        {line, [{:error, "area_map.exs", nil, msg} | issues]}
 
       length(moved) < length(news) or (moved |> Enum.map(&feature_of/1) |> Enum.uniq() |> length()) != 1 ->
         msg =

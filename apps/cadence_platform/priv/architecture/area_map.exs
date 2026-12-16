@@ -4,7 +4,7 @@
 #   key   "<Layer>.<Feature>", the feature key of `Cadence.Platform.Architecture.Layer.feature_key/1`
 #   value {area, role} or {area, role, target}: the target is the feature's final
 #         "<Area namespace>.<Feature>" until its extraction node moves it (X0 design 2.6);
-#         `:split` (Control.Contacts, until C1) and `:dissolve` (the :wiring features, until W1)
+#         `:dissolve` (the :wiring features, until W1)
 #
 # Areas are the twelve of ADR-026 section 1. Roles (section 3): `:authoring` (Management today),
 # `:orchestration` (Control), `:runtime` (Data), `:read` (Reads screen queries and projections) and

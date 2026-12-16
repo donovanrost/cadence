@@ -27,7 +27,6 @@ defmodule Cadence.Platform.Architecture.AreaMapTest do
   test "targets are validated against the area's namespace" do
     ok = %{
       "Management.A" => {:fleet, :authoring, "Fleet.A"},
-      "Control.Contacts" => {:contacts, :orchestration, :split},
       "Control.Supervisor" => {:wiring, :orchestration, :dissolve},
       "Fleet.B" => {:fleet, :authoring}
     }

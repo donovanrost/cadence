@@ -91,7 +91,7 @@ yaml json sh toml heex eex sql py pkl). Not rewritten (history or the tool itsel
 After a non-dry run the tool rekeys `apps/cadence_platform/priv/architecture/area_map.exs`
 (or the file named by `--map`): an entry whose feature (`Layer.Feature`) moved whole to one new
 feature gets the new key and loses its third element (the target it was waiting for). A feature
-moved in part or into several features is reported as a note, and a `:split` entry is an error;
+moved in part or into several features is reported as a note;
 those entries are written by hand. A replay finds nothing to rekey.
 
 ### Credo follow-ups (Elixir files only)

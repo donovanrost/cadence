@@ -461,7 +461,6 @@ defmodule Planes.MoveTest do
       "Management.Accountability" => {:platform, :authoring, "Platform.Accountability"},
       "Management.Spacecraft" => {:fleet, :authoring, "Fleet.Spacecraft"},
       "Platform.Accounts" => {:platform, :platform},
-      "Reads.Contacts" => {:contacts, :read, :split},
       "Reads.UserMemberships" => {:platform, :read, "Platform.UserMemberships"}
     }
     """
@@ -511,17 +510,15 @@ defmodule Planes.MoveTest do
       assert {^out, []} = MapRekey.run(out, after_modules, rules)
     end
 
-    test "a :split entry is an error, a feature moved in part is a note" do
+    test "a feature moved in part is a note" do
       {:ok, rules} =
         Rules.parse("""
-        Cadence.Reads.Contacts -> Cadence.Contacts.Bookings
         Cadence.Management.Spacecraft.Child -> Cadence.Fleet.Child
         """)
 
       {out, issues} = MapRekey.run(@map, modules(), rules)
       assert out == @map
-      assert [{:error, _, _, split}, {:note, _, _, part}] = Enum.sort(issues)
-      assert split =~ "Reads.Contacts"
+      assert [{:note, _, _, part}] = Enum.sort(issues)
       assert part =~ "Management.Spacecraft"
     end
 
