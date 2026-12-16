@@ -33,10 +33,11 @@ defmodule Cadence.Management.ModelRevisionDecisions do
   alias Cadence.Management.MissionModels.{
     Comparison,
     CompositionApproval,
-    DecisionRow,
     RevisionRow,
     RuntimePlanRow
   }
+
+  alias Cadence.Management.ModelRevisionDecisions.DecisionRow
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo

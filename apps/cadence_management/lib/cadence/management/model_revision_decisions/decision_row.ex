@@ -1,4 +1,4 @@
-defmodule Cadence.Management.MissionModels.DecisionRow do
+defmodule Cadence.Management.ModelRevisionDecisions.DecisionRow do
   @moduledoc """
   A mission-model decision record (E2, #546): today only `withdrawn`, an approval taken back.
   Append-only (`DecisionRecord.tables/0`; database triggers refuse UPDATE, DELETE and TRUNCATE).

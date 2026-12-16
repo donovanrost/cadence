@@ -8,3 +8,5 @@ Cadence.Management.Governance.PacketDefinitionVersions -> Cadence.Management.Pac
 Cadence.Management.Governance.PacketDefinitionContent -> Cadence.Management.PacketDefinitions.Content
 Cadence.Management.Governance.GovernedPacketDefinitionRow -> Cadence.Management.PacketDefinitions.DefinitionRow
 Cadence.Management.Governance.PacketDefinitionFieldRow -> Cadence.Management.PacketDefinitions.FieldRow
+# Found at implementation: the decisions table's row is read and written only by ModelRevisionDecisions, so it moves with it.
+Cadence.Management.MissionModels.DecisionRow -> Cadence.Management.ModelRevisionDecisions.DecisionRow
