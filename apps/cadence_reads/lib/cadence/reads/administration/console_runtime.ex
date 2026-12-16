@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Administration.ConsoleRuntime do
 
   alias Cadence.Platform.PlatformAdmins
   alias Cadence.Reads.Administration.ConsoleOrganizations
-  alias Cadence.Reads.{FleetStatus, MissionRuntimeStatus}
+  alias Cadence.Reads.{MissionRuntimeStatus, TelemetryReceipts}
 
   @cap 500
   @timeout_ms 5_000
@@ -41,7 +41,7 @@ defmodule Cadence.Reads.Administration.ConsoleRuntime do
       fn %{organization: org, mission: mission} ->
         latest =
           org.id
-          |> FleetStatus.last_received_by_spacecraft(mission.id)
+          |> TelemetryReceipts.last_received_by_spacecraft(mission.id)
           |> Map.values()
           |> Enum.max(DateTime, fn -> nil end)
 

@@ -8,7 +8,7 @@ defmodule Cadence.Reads.FleetReceiptsTest do
   alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.CurrentValueStore.{ETS, Postgres}
-  alias Cadence.Reads.{DurableReceiptCache, FleetStatus}
+  alias Cadence.Reads.{DurableReceiptCache, TelemetryReceipts}
 
   @mission "mission-fleet-receipts"
 
@@ -135,7 +135,7 @@ defmodule Cadence.Reads.FleetReceiptsTest do
       mission = "mission-fleet-receipts-cache-#{suffix}"
       persist_mission_scope(org, mission)
       saved = Application.get_env(:cadence_reads, :durable_receipts_ttl_ms)
-      key = {FleetStatus, :durable, org, mission}
+      key = {TelemetryReceipts, :durable, org, mission}
 
       on_exit(fn ->
         # A background refresh still asking the store would outlive the test's connection.
@@ -192,7 +192,7 @@ defmodule Cadence.Reads.FleetReceiptsTest do
 
     test "with a TTL, the history store is asked once and then served from the cache", c do
       Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, 60_000)
-      load = fn -> FleetStatus.last_received_with_status(c.org, c.mission) end
+      load = fn -> TelemetryReceipts.last_received_with_status(c.org, c.mission) end
 
       first = queries(load)
       second = queries(load)
@@ -205,13 +205,13 @@ defmodule Cadence.Reads.FleetReceiptsTest do
 
     test "with no TTL, every read asks the history store", c do
       Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, 0)
-      load = fn -> FleetStatus.last_received_with_status(c.org, c.mission) end
+      load = fn -> TelemetryReceipts.last_received_with_status(c.org, c.mission) end
       assert queries(load) == queries(load)
     end
 
     test "an expired entry is served at once and refreshed in the background", c do
       Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, 1)
-      load = fn -> FleetStatus.last_received_with_status(c.org, c.mission) end
+      load = fn -> TelemetryReceipts.last_received_with_status(c.org, c.mission) end
       load.()
       Process.sleep(10)
 

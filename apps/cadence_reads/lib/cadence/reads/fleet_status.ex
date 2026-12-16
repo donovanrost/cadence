@@ -25,18 +25,15 @@ defmodule Cadence.Reads.FleetStatus do
 
   alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Runtime.Contracts.Sample
-  alias Cadence.Data.Semantics
   alias Cadence.Data.Semantics.Contracts.AlarmLevel
-  alias Cadence.Data.TelemetryQuery
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Reads.Contacts.ProviderReservations
-  alias Cadence.Reads.DurableReceiptCache
   alias Cadence.Reads.SpacecraftMetadata
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Reads.TelemetryLatest
+  alias Cadence.Reads.TelemetryReceipts
 
-  @default_stale_after_s 900
   @limit_rank %{critical: 2, caution: 1, nominal: 0}
 
   @type state :: :critical | :caution | :stale | :nominal | :never_heard
@@ -67,7 +64,7 @@ defmodule Cadence.Reads.FleetStatus do
   def load(organization_id, mission_id, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) do
     now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
-    {limits, received, telemetry} = live_inputs(organization_id, mission_id)
+    {limits, received, telemetry} = TelemetryReceipts.live(organization_id, mission_id)
 
     assemble(%{
       contacts: ProviderReservations.contact_summary(organization_id, mission_id, now),
@@ -77,49 +74,8 @@ defmodule Cadence.Reads.FleetStatus do
       received: received,
       telemetry: telemetry,
       now: now,
-      stale_after_s: Keyword.get_lazy(opts, :stale_after_s, &stale_after_s/0)
+      stale_after_s: Keyword.get_lazy(opts, :stale_after_s, &TelemetryLatest.stale_after_s/0)
     })
-  end
-
-  # What the live read needs of limits and telemetry, from the database and the cache and never by
-  # reading every value (#798): the limit conditions per spacecraft (`FleetAlarms`, one
-  # statement over a row per spacecraft), each spacecraft's newest receipt (the current-value
-  # store keeps it as values are recorded) and the durable history's. A fixed number of reads
-  # however large the fleet is.
-  defp live_inputs(organization_id, mission_id) do
-    alarms = Semantics.fleet_alarms(organization_id, mission_id)
-    durable = durable(organization_id, mission_id)
-
-    limits = Map.new(alarms, fn {id, alarm} -> {id, alarm_facts(alarm)} end)
-
-    received =
-      merge_newest([
-        Map.new(alarms, fn {id, alarm} -> {id, alarm.last_received_at} end),
-        TelemetryReads.last_receipts(organization_id, mission_id),
-        durable.receipts
-      ])
-
-    {limits, received, durable.telemetry}
-  end
-
-  # A spacecraft's limit facts from the live catalog monitoring alarms the runtime keeps (#451 T3d;
-  # the ground limits of the batch evaluations no longer count).
-  defp alarm_facts(alarm) do
-    %{
-      limit_state: alarm.limit_state,
-      violating: alarm.active,
-      worst: Map.put(alarm.worst, :source, :catalog_monitoring),
-      worst_evaluated_at: nil
-    }
-  end
-
-  defp merge_newest(maps) do
-    Enum.reduce(maps, %{}, fn map, acc ->
-      Enum.reduce(map, acc, fn
-        {_id, nil}, acc -> acc
-        {id, at}, acc -> Map.update(acc, id, at, &max_datetime([&1, at]))
-      end)
-    end)
   end
 
   @doc """
@@ -130,7 +86,7 @@ defmodule Cadence.Reads.FleetStatus do
   @spec posture(binary(), binary(), keyword()) :: map()
   def posture(organization_id, mission_id, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) do
-    {limits, received, telemetry} = live_inputs(organization_id, mission_id)
+    {limits, received, telemetry} = TelemetryReceipts.live(organization_id, mission_id)
 
     posture_from(%{
       spacecraft: Spacecraft.list_spacecraft(organization_id, mission_id),
@@ -138,7 +94,7 @@ defmodule Cadence.Reads.FleetStatus do
       received: received,
       telemetry: telemetry,
       now: Keyword.get_lazy(opts, :now, &DateTime.utc_now/0),
-      stale_after_s: Keyword.get_lazy(opts, :stale_after_s, &stale_after_s/0)
+      stale_after_s: Keyword.get_lazy(opts, :stale_after_s, &TelemetryLatest.stale_after_s/0)
     })
   end
 
@@ -168,41 +124,6 @@ defmodule Cadence.Reads.FleetStatus do
       counts: conditions |> counts() |> Map.take(@posture_counts)
     }
   end
-
-  @doc """
-  Newest receipt time per spacecraft id: live telemetry values, limit
-  evaluations, and the durable history store, so a spacecraft once heard is
-  never reported as never heard after a restart.
-  """
-  @spec last_received_by_spacecraft(binary(), binary()) :: %{binary() => DateTime.t()}
-  def last_received_by_spacecraft(organization_id, mission_id),
-    do: organization_id |> last_received_with_status(mission_id) |> elem(0)
-
-  @doc """
-  `last_received_by_spacecraft/2` plus whether the durable history store answered: `:ok`, or
-  `:degraded` when it timed out or failed and only live receipts are included.
-  """
-  @spec last_received_with_status(binary(), binary()) ::
-          {%{binary() => DateTime.t()}, :ok | :degraded}
-  def last_received_with_status(organization_id, mission_id) do
-    {_limits, received, telemetry} = live_inputs(organization_id, mission_id)
-    {received, telemetry}
-  end
-
-  # The durable history store (QuestDB in production) can hang. Its receipts only fill in
-  # spacecraft not heard since the last restart, so a slow or failed store degrades to the live
-  # values and limit states instead of holding the whole read (fe-ops, Compose targets). It is not
-  # asked on every fleet read (#798): `DurableReceiptCache` keeps its last answer.
-  defp durable(organization_id, mission_id) do
-    DurableReceiptCache.get({__MODULE__, :durable, organization_id, mission_id}, fn ->
-      TelemetryQuery.receipts_by_spacecraft(organization_id, mission_id)
-    end)
-  end
-
-  @doc "Configured staleness threshold in seconds (`config :cadence_reads, :fleet_stale_after_s`)."
-  @spec stale_after_s() :: pos_integer()
-  def stale_after_s,
-    do: Application.get_env(:cadence_reads, :fleet_stale_after_s, @default_stale_after_s)
 
   @doc "Pure builder; see `load/3` for the inputs."
   @spec build(map()) :: map()
@@ -242,7 +163,7 @@ defmodule Cadence.Reads.FleetStatus do
     %{
       observed_at: now,
       stale_after_s: stale_after_s,
-      # :degraded when the durable history store didn't answer in time (see durable/2).
+      # :degraded when the durable history store didn't answer in time (see `TelemetryReceipts`).
       telemetry: input.telemetry,
       last_received_at: rows |> Enum.map(& &1.last_received_at) |> max_datetime(),
       counts: Map.merge(counts(rows), contact_counts(contacts, rows)),

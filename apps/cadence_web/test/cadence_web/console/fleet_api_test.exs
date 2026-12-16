@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.FleetAPITest do
 
   alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.FleetStatus
+  alias Cadence.Reads.TelemetryLatest
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -28,7 +28,7 @@ defmodule CadenceWeb.Console.FleetAPITest do
 
     assert data["telemetry"] == "ok"
 
-    assert data["stale_after_s"] == FleetStatus.stale_after_s()
+    assert data["stale_after_s"] == TelemetryLatest.stale_after_s()
     assert data["last_received_at"] == nil
     assert data["limits"] == %{"configured" => false}
 

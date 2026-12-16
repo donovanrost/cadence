@@ -2,7 +2,7 @@ defmodule Cadence.Reads.RelayRefusalAttention do
   @moduledoc """
   The `relay_refusal` source of the mission attention read (#1211, #1078 E1b): origin craft whose
   packets a relay carried and Cadence is refusing (`relay_origin_unavailable`, #1190), grouped by
-  relay and cause. It reads `Cadence.Reads.ProtocolAnomalies.OpenRefusals`, so a pair is open while
+  relay and cause. It reads `Cadence.Reads.RelayRefusalAttention.OpenRefusals`, so a pair is open while
   its latest refusal is recent and the craft hasn't been heard since, and closes by itself when its
   packets are handed over again.
 
@@ -24,7 +24,7 @@ defmodule Cadence.Reads.RelayRefusalAttention do
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AttentionIssue
-  alias Cadence.Reads.ProtocolAnomalies.OpenRefusals
+  alias Cadence.Reads.RelayRefusalAttention.OpenRefusals
 
   @source "relay_refusal"
   @sample 10

@@ -7,17 +7,27 @@ defmodule Cadence.Reads.TelemetryLatest do
   (8 MB, about 50,000 values), checked before the read from the request's shape and again on the
   encoded values. Spacecraft must be the mission's. Values are the engineering value as JSON text
   (64-bit safe); a spacecraft with no value yet gets `value_json: nil`. `stale` follows the
-  point's own stale timeout, else the fleet's (`FleetStatus.stale_after_s/0`).
+  point's own stale timeout, else the fleet's (`stale_after_s/0`).
   """
 
   alias Cadence.Management.Spacecraft
-  alias Cadence.Reads.{FleetStatus, Telemetry}
   alias Cadence.Reads.PointCatalog
+  alias Cadence.Reads.Telemetry
 
+  @default_stale_after_s 900
   @max_points 10
   @max_response_bytes 8_000_000
   # A value's JSON without its ids and value text: the keys, `received_at`, `stale`, punctuation.
   @value_overhead_bytes 110
+
+  @doc """
+  The fleet's staleness threshold in seconds (`config :cadence_reads, :fleet_stale_after_s`): how old
+  a spacecraft's newest sample may be before the console shows it stale. Fleet status, point
+  conditions and this read judge freshness by it.
+  """
+  @spec stale_after_s() :: pos_integer()
+  def stale_after_s,
+    do: Application.get_env(:cadence_reads, :fleet_stale_after_s, @default_stale_after_s)
 
   @spec load(binary(), binary(), term(), term(), DateTime.t()) ::
           {:ok, %{values: [map()]}} | {:error, {:invalid_params, map()}}
@@ -83,7 +93,7 @@ defmodule Cadence.Reads.TelemetryLatest do
       point_id: point,
       value_json: Jason.encode!(sample.engineering_value),
       received_at: received_at,
-      stale: stale?(received_at, timeout_s || FleetStatus.stale_after_s(), now)
+      stale: stale?(received_at, timeout_s || stale_after_s(), now)
     }
   end
 

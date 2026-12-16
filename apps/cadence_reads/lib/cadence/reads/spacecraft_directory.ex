@@ -14,9 +14,9 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Reads.FleetStatus
   alias Cadence.Reads.SpacecraftCursor
   alias Cadence.Reads.SpacecraftMetadata
+  alias Cadence.Reads.TelemetryReceipts
 
   @default_limit 200
   @max_limit 500
@@ -48,7 +48,7 @@ defmodule Cadence.Reads.SpacecraftDirectory do
         |> Enum.split(size)
 
       {last_received, telemetry} =
-        FleetStatus.last_received_with_status(organization_id, mission_id)
+        TelemetryReceipts.last_received_with_status(organization_id, mission_id)
 
       rules =
         Comms.usable_rule_counts(
