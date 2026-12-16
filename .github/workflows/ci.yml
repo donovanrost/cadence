@@ -352,6 +352,10 @@ jobs:
       - name: Models app, mix test --partitions 2
         working-directory: apps/cadence_models
         run: mix test --partitions 2 --slowest-modules 10
+      # The Fleet app's own suite, on cadence_test_fleet_<partition>.
+      - name: Fleet app, mix test --partitions 2
+        working-directory: apps/cadence_fleet
+        run: mix test --partitions 2 --slowest-modules 10
       # The Data app's own suite, on cadence_test_data_<partition>.
       # Its few no-start tests run in the "Plane tests" step (mix test.planes).
       - name: Data app, mix test --partitions 2

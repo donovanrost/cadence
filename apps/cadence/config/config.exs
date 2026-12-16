@@ -9,6 +9,7 @@ import_config "../../cadence_platform/config/config.exs"
 import_config "../../cadence_mission_runtime/config/layer.exs"
 import_config "../../cadence_data/config/layer.exs"
 import_config "../../cadence_models/config/layer.exs"
+import_config "../../cadence_fleet/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -53,7 +54,7 @@ config :cadence_control, :generation_observers, [Cadence.Control.Alarms.Generati
 config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 # The delivery listener's generations check: one statement over four management features' tables,
 # owned by Reads (ProviderDeliveryCredentials.Contracts.Generations).
-config :cadence_management,
+config :cadence_fleet,
        :provider_delivery_generations,
        Cadence.Reads.ProviderDeliveryGenerations
 
@@ -153,7 +154,7 @@ config :cadence_reads,
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase
 # and takes part in the apply. A list is replaced, not merged, so this one wins over Management's
 # own default.
-config :cadence_management,
+config :cadence_fleet,
   activation_participants: [
     Cadence.Management.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant,

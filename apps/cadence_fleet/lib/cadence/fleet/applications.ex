@@ -34,6 +34,10 @@ defmodule Cadence.Fleet.Applications do
   def list_installations(scope, console_context),
     do: ApplicationInstallations.list(scope, console_context)
 
+  @doc "The installations with the given ids, by id."
+  def installed_by_ids(organization_id, mission_id, ids),
+    do: ApplicationInstallations.installed_by_ids(organization_id, mission_id, ids)
+
   @doc "Keys of the applications installed in a mission that contribute a settings section."
   def settings_application_keys(organization_id, mission_id),
     do: ApplicationInstallations.settings_application_keys(organization_id, mission_id)
@@ -52,6 +56,9 @@ defmodule Cadence.Fleet.Applications do
 
   @doc "Every shipped application definition."
   def all_applications, do: Registry.all()
+
+  @doc "The available application definitions."
+  def available, do: Registry.available()
 
   @doc "The available application definitions that apply at a scope."
   def available_for_scope(scope), do: Registry.available_for_scope(scope)

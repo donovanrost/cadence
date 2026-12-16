@@ -261,7 +261,7 @@ defmodule Cadence.Fleet.ChangeSets.Submission do
   # The composition layer (configured, so this context has no compile-time edge to it) builds
   # a runtime activation for profile-framed applies; it runs inside this transaction.
   defp generation(input) do
-    case Application.get_env(:cadence_management, :configuration_generation) do
+    case Application.get_env(:cadence_fleet, :configuration_generation) do
       nil -> {:ok, nil}
       module -> module.build(input)
     end

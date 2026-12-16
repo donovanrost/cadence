@@ -5,4 +5,5 @@ import Config
 # that runs several layers imports Platform's once and each layer's `layer.exs`.
 import_config "../../cadence_platform/config/config.exs"
 import_config "../../cadence_models/config/layer.exs"
+import_config "../../cadence_fleet/config/layer.exs"
 import_config "layer.exs"

@@ -5,7 +5,7 @@ defmodule Cadence.Fleet.Spacecraft.Contracts.ArchiveListener do
   recomputes the predicted passes) implements this behaviour in its own feature, and the
   composition lists the implementations.
 
-  Inversion (DEC-SP-4): config :cadence_management, :spacecraft_archive_listeners
+  Inversion (DEC-SP-4): config :cadence_fleet, :spacecraft_archive_listeners
 
   `spacecraft_archived/3` runs in the archive's own transaction (or, with none open, right after
   the update), so anything it stages commits or rolls back with the archive. It returns `:ok`; a

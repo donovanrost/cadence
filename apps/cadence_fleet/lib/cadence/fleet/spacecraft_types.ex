@@ -21,6 +21,30 @@ defmodule Cadence.Fleet.SpacecraftTypes do
   def fetch_spacecraft_type(organization_id, mission_id, spacecraft_type_id),
     do: SpacecraftTypeStore.fetch_spacecraft_type(organization_id, mission_id, spacecraft_type_id)
 
+  @doc "One pinned version of a spacecraft type."
+  @spec fetch_spacecraft_type_version(binary(), binary(), binary(), pos_integer()) ::
+          {:ok, SpacecraftType.t()} | {:error, term()}
+  def fetch_spacecraft_type_version(organization_id, mission_id, spacecraft_type_id, version),
+    do:
+      SpacecraftTypeStore.fetch_spacecraft_type_version(
+        organization_id,
+        mission_id,
+        spacecraft_type_id,
+        version
+      )
+
+  @doc "The pinned versions `{spacecraft_type_id, version}` in bounded batches."
+  @spec fetch_spacecraft_type_versions_in_batches(binary(), binary(), [
+          {binary(), pos_integer()}
+        ]) :: {:ok, %{optional({binary(), pos_integer()}) => SpacecraftType.t()}}
+  def fetch_spacecraft_type_versions_in_batches(organization_id, mission_id, references),
+    do:
+      SpacecraftTypeStore.fetch_spacecraft_type_versions_in_batches(
+        organization_id,
+        mission_id,
+        references
+      )
+
   @doc "Version history of one profile, newest first: `[%{version, created_at}]`."
   @spec list_spacecraft_type_version_history(binary(), binary(), binary()) :: [
           %{version: pos_integer(), created_at: DateTime.t()}

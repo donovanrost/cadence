@@ -188,16 +188,16 @@ defmodule Cadence.Fleet.ChangeSets.ConfigKindsTest do
 
     test "archiving a spacecraft with traffic holds", ctx do
       [id] = apply_ops(ctx, "Add", [create("spacecraft", spacecraft_doc("ARCHIVE-2", 902))])
-      previous = Application.get_env(:cadence_management, :activation_participants)
+      previous = Application.get_env(:cadence_fleet, :activation_participants)
 
       Application.put_env(
-        :cadence_management,
+        :cadence_fleet,
         :activation_participants,
         previous ++ [BusyTraffic]
       )
 
       on_exit(fn ->
-        Application.put_env(:cadence_management, :activation_participants, previous)
+        Application.put_env(:cadence_fleet, :activation_participants, previous)
       end)
 
       assert {:ok, %{verdict: :hold, checks: checks}} =

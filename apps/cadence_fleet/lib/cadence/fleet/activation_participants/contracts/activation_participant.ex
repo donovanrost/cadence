@@ -7,7 +7,7 @@ defmodule Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant d
   engine and kinds call the registry (`Cadence.Fleet.ActivationParticipants`) and name
   none of them.
 
-  Inversion (DEC-SP-4): config :cadence_management, :activation_participants
+  Inversion (DEC-SP-4): config :cadence_fleet, :activation_participants
 
   The list order is the registration order. It decides the order of holds, refusals, `on_apply`
   and `after_activation` calls and, within a phase, of kinds.

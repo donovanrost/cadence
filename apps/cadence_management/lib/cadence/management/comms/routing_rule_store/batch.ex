@@ -13,7 +13,7 @@ defmodule Cadence.Management.Comms.RoutingRuleStore.Batch do
   }
 
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Comms.UplinkGateway
   alias Cadence.Platform.{BulkInsert, JsonDocument}
   alias Cadence.Platform.Repo
@@ -64,7 +64,7 @@ defmodule Cadence.Management.Comms.RoutingRuleStore.Batch do
     transports = %{id => transport}
 
     with {:ok, spacecraft} <-
-           SpacecraftStore.fetch_spacecrafts_in_batches(org, mission, spacecraft_ids),
+           Spacecraft.fetch_spacecrafts_in_batches(org, mission, spacecraft_ids),
          context = %{spacecraft: spacecraft, transports: transports},
          providers = load_providers(org, mission, enabled, transports),
          {:ok, plans} <- materialize(enabled, context, providers),

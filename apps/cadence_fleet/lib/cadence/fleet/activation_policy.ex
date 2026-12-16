@@ -267,7 +267,7 @@ defmodule Cadence.Fleet.ActivationPolicy do
 
   defp default do
     required =
-      Application.get_env(:cadence_management, :activation_governance, [])
+      Application.get_env(:cadence_fleet, :activation_governance, [])
       |> Keyword.get(:approval_required, true)
 
     %{

@@ -2,7 +2,7 @@ defmodule Cadence.Fleet.ActivationParticipants do
   @moduledoc """
   Registry and fan-out of the activation participants
   (`Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant`), configured with
-  `config :cadence_management, :activation_participants, [Module, ...]`.
+  `config :cadence_fleet, :activation_participants, [Module, ...]`.
 
   The list order is the registration order. The change-set engine and the apply reach every area
   only through this module, so they have no compile-time dependency on the areas. The order of the
@@ -26,7 +26,7 @@ defmodule Cadence.Fleet.ActivationParticipants do
   # loaded yet, so every participant is loaded here.
   @spec all() :: [module()]
   def all do
-    participants = Application.get_env(:cadence_management, :activation_participants, [])
+    participants = Application.get_env(:cadence_fleet, :activation_participants, [])
     Enum.each(participants, &Code.ensure_loaded!/1)
     participants
   end

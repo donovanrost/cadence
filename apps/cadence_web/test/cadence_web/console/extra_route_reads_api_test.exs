@@ -14,9 +14,9 @@ defmodule CadenceWeb.Console.ExtraRouteReadsAPITest do
   alias CadenceWeb.TestFixtures
 
   setup do
-    previous = Application.get_env(:cadence_management, :activation_governance, [])
-    Application.put_env(:cadence_management, :activation_governance, approval_required: false)
-    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_fleet, :activation_governance, [])
+    Application.put_env(:cadence_fleet, :activation_governance, approval_required: false)
+    on_exit(fn -> Application.put_env(:cadence_fleet, :activation_governance, previous) end)
 
     org = TestFixtures.persist_org!()
     user = TestFixtures.persist_user!(display_name: "Mira K.")

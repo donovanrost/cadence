@@ -31,11 +31,11 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageMeasureTest do
 
   setup do
     # The equivalence verifier reads every version back: it would be counted as statements here.
-    verifier = Application.get_env(:cadence_management, :binding_set_storage_verifier)
-    Application.delete_env(:cadence_management, :binding_set_storage_verifier)
+    verifier = Application.get_env(:cadence_fleet, :binding_set_storage_verifier)
+    Application.delete_env(:cadence_fleet, :binding_set_storage_verifier)
 
     on_exit(fn ->
-      Application.put_env(:cadence_management, :binding_set_storage_verifier, verifier)
+      Application.put_env(:cadence_fleet, :binding_set_storage_verifier, verifier)
     end)
 
     :ok

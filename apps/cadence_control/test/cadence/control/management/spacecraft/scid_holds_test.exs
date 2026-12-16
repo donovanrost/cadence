@@ -47,11 +47,11 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ScidHoldsTest do
 
   describe "holds/3 (the kind's folded item)" do
     setup do
-      previous = Application.get_env(:cadence_management, :activation_participants)
-      Application.put_env(:cadence_management, :activation_participants, previous ++ [Sharing])
+      previous = Application.get_env(:cadence_fleet, :activation_participants)
+      Application.put_env(:cadence_fleet, :activation_participants, previous ++ [Sharing])
 
       on_exit(fn ->
-        Application.put_env(:cadence_management, :activation_participants, previous)
+        Application.put_env(:cadence_fleet, :activation_participants, previous)
       end)
     end
 

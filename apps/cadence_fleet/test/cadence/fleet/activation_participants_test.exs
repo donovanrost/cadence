@@ -56,11 +56,11 @@ defmodule Cadence.Fleet.ActivationParticipantsTest do
   end
 
   setup do
-    previous = Application.get_env(:cadence_management, :activation_participants)
-    Application.put_env(:cadence_management, :activation_participants, [First, Second])
+    previous = Application.get_env(:cadence_fleet, :activation_participants)
+    Application.put_env(:cadence_fleet, :activation_participants, [First, Second])
 
     on_exit(fn ->
-      Application.put_env(:cadence_management, :activation_participants, previous)
+      Application.put_env(:cadence_fleet, :activation_participants, previous)
     end)
   end
 

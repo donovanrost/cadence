@@ -7,10 +7,9 @@ defmodule Cadence.Management.Comms.RouteMaterializer do
   Runs inside the caller's transaction (change-set apply or preview). Uses only `Repo`.
   """
 
-  alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Fleet.Spacecraft.SpacecraftStore.Overrides
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
-  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Management.Comms.{RoutePlan, RoutingRuleStore, TransportStore}
   alias Cadence.Management.GroundStations.GroundStationStore
 
@@ -27,14 +26,14 @@ defmodule Cadence.Management.Comms.RouteMaterializer do
         TransportStore.list_transports(organization_id, mission_id)
       )
 
-    overrides = Overrides.list(organization_id, mission_id, spacecraft_ids)
+    overrides = Spacecraft.list_overrides(organization_id, mission_id, spacecraft_ids)
 
     spacecraft_ids
     |> Enum.uniq()
     |> Enum.chunk_every(1_000)
     |> Enum.flat_map(fn ids ->
       {:ok, found} =
-        SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
+        Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
 
       rules =
         RoutingRuleStore.list_routing_rules_for_spacecrafts(organization_id, mission_id, ids)
@@ -101,7 +100,7 @@ defmodule Cadence.Management.Comms.RouteMaterializer do
   defp desired(_organization_id, %{spacecraft_type_id: nil}, _overrides, _context), do: {:ok, []}
 
   defp desired(organization_id, spacecraft, overrides, context) do
-    case SpacecraftTypeStore.fetch_spacecraft_type_version(
+    case SpacecraftTypes.fetch_spacecraft_type_version(
            organization_id,
            spacecraft.mission_id,
            spacecraft.spacecraft_type_id,

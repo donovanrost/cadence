@@ -107,6 +107,11 @@ defmodule Cadence.Fleet.Spacecraft do
   def list_spacecraft(organization_id, mission_id, opts \\ []),
     do: SpacecraftStore.list_spacecraft(organization_id, mission_id, opts)
 
+  @doc "The scoped active fleet as a query, for mission-wide aggregates that join their own tables."
+  @spec active_fleet_query(binary(), binary()) :: Ecto.Query.t()
+  def active_fleet_query(organization_id, mission_id),
+    do: SpacecraftStore.active_fleet_query(organization_id, mission_id)
+
   @doc "One page of a mission's spacecraft."
   @spec list_spacecraft_page(binary(), binary(), [SpacecraftStore.list_opt()]) :: Page.t()
   def list_spacecraft_page(organization_id, mission_id, opts \\ []),

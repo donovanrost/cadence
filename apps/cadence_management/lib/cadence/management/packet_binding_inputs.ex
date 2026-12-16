@@ -10,7 +10,7 @@ defmodule Cadence.Management.PacketBindingInputs do
   alias Cadence.Models.Catalog
   alias Cadence.Models.TelemetryProjection
 
-  alias Cadence.Fleet.Applications.ApplicationInstallations
+  alias Cadence.Fleet.Applications
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
 
   alias Cadence.Management.PacketBindings.Contracts.{
@@ -86,7 +86,7 @@ defmodule Cadence.Management.PacketBindingInputs do
     %{organization_id: org, mission_id: mission_id} = mission
 
     installations =
-      ApplicationInstallations.configuration_bases(
+      Applications.configuration_bases(
         org,
         mission_id,
         spacecraft_ids,
@@ -176,12 +176,12 @@ defmodule Cadence.Management.PacketBindingInputs do
   defp installation(scope, mission, spacecraft, enabled) do
     context = ConsoleContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
 
-    case ApplicationInstallations.fetch_installed(scope, context, "telemetry_decom") do
+    case Applications.fetch_installed(scope, context, "telemetry_decom") do
       {:ok, installation} ->
         {:ok, installation}
 
       {:error, _} when enabled ->
-        ApplicationInstallations.install(scope, context, "telemetry_decom")
+        Applications.install(scope, context, "telemetry_decom")
 
       {:error, _} ->
         {:ok, nil}
@@ -191,7 +191,7 @@ defmodule Cadence.Management.PacketBindingInputs do
   defp disable_packets(scope, mission, spacecraft) do
     context = ConsoleContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
 
-    case ApplicationInstallations.fetch_installed(scope, context, "telemetry_decom") do
+    case Applications.fetch_installed(scope, context, "telemetry_decom") do
       {:ok, installation} ->
         case PacketBindings.disable(scope, context, installation.application_installation_id) do
           {:ok, _} -> :ok

@@ -5,7 +5,7 @@ defmodule Cadence.Fleet.ChangeSets.Contracts.GenerationBuilder do
   running fleet: Control owns that knowledge and implements this behaviour; Management owns the
   question, so it calls through the configured module and names no Control module.
 
-  Inversion (DEC-SP-4): config :cadence_management, :configuration_generation
+  Inversion (DEC-SP-4): config :cadence_fleet, :configuration_generation
 
   `build/1` runs inside the apply transaction. The impact callbacks are read-only and bounded in
   queries by the number of ids, not by it.

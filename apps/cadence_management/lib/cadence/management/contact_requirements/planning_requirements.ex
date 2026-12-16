@@ -19,7 +19,7 @@ defmodule Cadence.Management.ContactRequirements.PlanningRequirements do
 
   alias Cadence.Management.ContactRequirements.Contracts.ContactRequirementVersion
 
-  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.ContactRequirements.PlanningOperations
   alias Cadence.Management.ContactRequirements.PlanningRequirements.Schema
   alias Cadence.Platform.Accounts
@@ -345,7 +345,7 @@ defmodule Cadence.Management.ContactRequirements.PlanningRequirements do
   defp blank(value), do: value
 
   defp names(organization_id, mission_id, ids) do
-    case SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, Enum.uniq(ids)) do
+    case Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, Enum.uniq(ids)) do
       {:ok, found} -> Map.new(found, fn {id, craft} -> {id, craft.display_name} end)
       {:error, _reason} -> %{}
     end

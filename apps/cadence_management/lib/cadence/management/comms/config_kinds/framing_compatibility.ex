@@ -65,7 +65,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.FramingCompatibility do
   defp framing_changes([], _organization_id, _mission_id), do: []
 
   defp framing_changes(ids, organization_id, mission_id) do
-    case Application.get_env(:cadence_management, :configuration_generation) do
+    case Application.get_env(:cadence_fleet, :configuration_generation) do
       nil -> []
       builder -> builder.changed_spacecraft(organization_id, mission_id, ids)
     end

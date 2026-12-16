@@ -24,6 +24,9 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftProfile do
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.RoutingRule, as: ProfileRule
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.CatalogApids
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.ConfigFields, as: F
 
   @fields ~w(display_name downlink_protocol uplink_protocol packet_protocol frame_parameters
@@ -152,7 +155,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftProfile do
         else: catalog_exists(organization_id, mission_id, catalog, "catalog_revision_id")
 
     pin_errors =
-      pins().errors(
+      MissionModels.composition_pin_errors(
         organization_id,
         mission_id,
         pin(previous),
@@ -178,7 +181,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftProfile do
   # D3 (#544): the client pins the composition; Cadence derives its provenance catalog revision.
   def translate(organization_id, mission_id, _previous, proposed, touched) do
     with {:ok, {catalog, composition}} <-
-           pins().derive(
+           MissionModels.derive_composition_pin(
              organization_id,
              mission_id,
              proposed["composition_id"],
@@ -483,11 +486,8 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftProfile do
   def apids_in_catalog(_organization_id, _mission_id, nil, _apids, _path), do: :ok
 
   def apids_in_catalog(organization_id, mission_id, catalog, apids, path) do
-    # Configured, so this kind has no compile-time edge to the mission-model context; until the
-    # key is configured, the apply's blocking HOLD still refuses strays.
-    with reader when reader != nil <- Application.get_env(:cadence_management, :catalog_apids),
-         {:ok, defined} <- reader.apids(organization_id, mission_id, catalog),
-         stray when stray != [] <- reader.stray(apids, defined) do
+    with {:ok, defined} <- CatalogApids.apids(organization_id, mission_id, catalog),
+         stray when stray != [] <- CatalogApids.stray(apids, defined) do
       {:error,
        [
          F.error(
@@ -497,22 +497,15 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftProfile do
        ]}
     else
       [] -> :ok
-      nil -> :ok
       {:error, _reason} -> :ok
     end
   end
 
   @doc false
   def catalog_exists(organization_id, mission_id, catalog, path) do
-    catalogs = Application.fetch_env!(:cadence_management, :catalog_revisions)
-
-    case catalogs.fetch_revision(organization_id, mission_id, catalog) do
+    case Catalog.fetch_revision(organization_id, mission_id, catalog) do
       {:ok, _revision} -> :ok
       {:error, _not_found} -> {:error, [F.error(path, "That catalog revision doesn't exist")]}
     end
   end
-
-  # D3's pin rules (#544) live with the mission model (Cadence.Models.MissionModels.CompositionPin),
-  # configured so this kind has no compile-time edge to the catalog context.
-  defp pins, do: Application.fetch_env!(:cadence_management, :composition_pins)
 end

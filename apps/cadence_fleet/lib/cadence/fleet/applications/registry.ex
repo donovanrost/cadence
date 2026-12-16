@@ -70,7 +70,7 @@ defmodule Cadence.Fleet.Applications.Registry do
     end
   end
 
-  defp sources, do: Application.get_env(:cadence_management, :application_definitions, [])
+  defp sources, do: Application.get_env(:cadence_fleet, :application_definitions, [])
 
   defp definitions do
     Map.new(all(), &{&1.application_key, &1})

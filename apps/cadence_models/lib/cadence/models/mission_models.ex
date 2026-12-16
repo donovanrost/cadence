@@ -16,6 +16,7 @@ defmodule Cadence.Models.MissionModels do
   alias Cadence.Models.MissionModels.{
     Comparison,
     CompositionApproval,
+    CompositionPin,
     CompositionProvenance,
     Compositions,
     CompositionViews,
@@ -511,6 +512,29 @@ defmodule Cadence.Models.MissionModels do
   @spec composition_number(binary(), binary(), binary()) :: pos_integer() | nil
   def composition_number(organization_id, mission_id, composition_id),
     do: CompositionProvenance.number(organization_id, mission_id, composition_id)
+
+  @doc """
+  The staged pin `{catalog_revision_id, composition_id}` for a document pinning `composition`
+  (`CompositionPin.derive/4`): the spacecraft profile and override kinds derive it at staging.
+  """
+  @spec derive_composition_pin(binary(), binary(), binary() | nil, binary() | nil) ::
+          {:ok, CompositionPin.pin()} | {:error, [map()]}
+  def derive_composition_pin(organization_id, mission_id, composition, given),
+    do: CompositionPin.derive(organization_id, mission_id, composition, given)
+
+  @doc """
+  Field errors for a composition pin that changed (`CompositionPin.errors/5`), at preview and again
+  at apply.
+  """
+  @spec composition_pin_errors(
+          binary(),
+          binary(),
+          CompositionPin.pin(),
+          CompositionPin.pin(),
+          binary()
+        ) :: [map()]
+  def composition_pin_errors(organization_id, mission_id, previous, pin, path),
+    do: CompositionPin.errors(organization_id, mission_id, previous, pin, path)
 
   @doc """
   Every actor separation counts for approving `revision_id`: the union of its composition's

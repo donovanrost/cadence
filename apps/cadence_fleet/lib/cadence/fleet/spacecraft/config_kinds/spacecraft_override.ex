@@ -16,6 +16,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftOverride do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.Overrides
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.ConfigFields, as: F
 
   @impl true
@@ -93,7 +94,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftOverride do
         end
       end) ++
         apids_errors(organization_id, mission_id, entity_id, proposed) ++
-        pins().errors(
+        MissionModels.composition_pin_errors(
           organization_id,
           mission_id,
           pin(previous),
@@ -111,7 +112,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftOverride do
   # with the composition override's reason.
   def translate(organization_id, mission_id, _previous, proposed, touched) do
     with {:ok, {catalog, composition}} <-
-           pins().derive(
+           MissionModels.derive_composition_pin(
              organization_id,
              mission_id,
              value(proposed, "composition_id"),
@@ -245,8 +246,4 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftOverride do
       _no_profile -> nil
     end
   end
-
-  # D3's pin rules (#544) live with the mission model (Cadence.Models.MissionModels.CompositionPin),
-  # configured so this kind has no compile-time edge to the catalog context.
-  defp pins, do: Application.fetch_env!(:cadence_management, :composition_pins)
 end

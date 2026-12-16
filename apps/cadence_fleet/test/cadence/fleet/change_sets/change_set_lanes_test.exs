@@ -100,16 +100,16 @@ defmodule Cadence.Fleet.ChangeSets.ChangeSetLanesTest do
 
   describe "a staging request goes to one lane" do
     setup do
-      previous = Application.get_env(:cadence_management, :activation_participants, [])
+      previous = Application.get_env(:cadence_fleet, :activation_participants, [])
 
       Application.put_env(
-        :cadence_management,
+        :cadence_fleet,
         :activation_participants,
         previous ++ [MonitoringStubParticipant]
       )
 
       on_exit(fn ->
-        Application.put_env(:cadence_management, :activation_participants, previous)
+        Application.put_env(:cadence_fleet, :activation_participants, previous)
       end)
 
       :ok

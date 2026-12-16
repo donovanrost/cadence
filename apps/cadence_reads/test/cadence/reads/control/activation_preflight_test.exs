@@ -30,13 +30,13 @@ defmodule Cadence.Control.ActivationPreflightTest do
   @organization_id "org-activation-preflight"
 
   setup do
-    previous = Application.get_env(:cadence_management, :activation_governance, [])
-    Application.put_env(:cadence_management, :activation_governance, approval_required: true)
+    previous = Application.get_env(:cadence_fleet, :activation_governance, [])
+    Application.put_env(:cadence_fleet, :activation_governance, approval_required: true)
     mission_id = "mission-preflight-#{System.unique_integer([:positive])}"
     persist_mission_scope(@organization_id, mission_id)
 
     on_exit(fn ->
-      Application.put_env(:cadence_management, :activation_governance, previous)
+      Application.put_env(:cadence_fleet, :activation_governance, previous)
       Missions.stop(mission_id)
       Engine.stop_mission(mission_id)
     end)

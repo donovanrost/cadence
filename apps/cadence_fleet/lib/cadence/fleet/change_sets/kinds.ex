@@ -1,7 +1,7 @@
 defmodule Cadence.Fleet.ChangeSets.Kinds do
   @moduledoc """
   Registry of `Cadence.Platform.ConfigKind` implementations: the kinds the activation participants
-  contribute (`Participants.kinds/0`, `config :cadence_management, :activation_participants`),
+  contribute (`Participants.kinds/0`, `config :cadence_fleet, :activation_participants`),
   ordered by phase and then by registration.
 
   Kinds live in the context that owns the entity. The change-set core reaches them only through

@@ -22,8 +22,8 @@ defmodule Cadence.Management.ContactRequirements.PlanningTemplates do
     TemplateTargets
   }
 
-  alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Management.ContactRequirements.PlanningOperations
   alias Cadence.Management.PlanningPolicies.PlanningPolicy
 
@@ -218,7 +218,7 @@ defmodule Cadence.Management.ContactRequirements.PlanningTemplates do
   def summary(%Scope{organization_id: organization_id} = scope, mission_id) do
     from = DateTime.utc_now() |> DateTime.truncate(:second)
     until = DateTime.add(from, @day, :second)
-    spacecraft = SpacecraftStore.list_spacecraft(organization_id, mission_id)
+    spacecraft = Spacecraft.list_spacecraft(organization_id, mission_id)
 
     templates =
       ContactRequirementTemplates.list(organization_id, mission_id, lifecycle_state: :active)
@@ -345,7 +345,7 @@ defmodule Cadence.Management.ContactRequirements.PlanningTemplates do
   defp not_covered(organization_id, mission_id, spacecraft, covered) do
     profiles =
       organization_id
-      |> SpacecraftTypeStore.list_spacecraft_types(mission_id)
+      |> SpacecraftTypes.list_spacecraft_types(mission_id)
       |> Map.new(&{&1.spacecraft_type_id, &1.display_name})
 
     spacecraft
@@ -379,11 +379,11 @@ defmodule Cadence.Management.ContactRequirements.PlanningTemplates do
   defp names(organization_id, mission_id) do
     crafts =
       organization_id
-      |> SpacecraftStore.list_spacecraft(mission_id)
+      |> Spacecraft.list_spacecraft(mission_id)
       |> Map.new(&{&1.spacecraft_id, &1.display_name})
 
     organization_id
-    |> SpacecraftTypeStore.list_spacecraft_types(mission_id)
+    |> SpacecraftTypes.list_spacecraft_types(mission_id)
     |> Map.new(&{&1.spacecraft_type_id, &1.display_name})
     |> Map.merge(crafts)
   end

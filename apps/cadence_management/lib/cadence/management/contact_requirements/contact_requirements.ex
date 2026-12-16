@@ -23,7 +23,7 @@ defmodule Cadence.Management.ContactRequirements.ContactRequirements do
     ContactRequirementVersionRow
   }
 
-  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Repo
 
   @content_fields [
@@ -721,7 +721,7 @@ defmodule Cadence.Management.ContactRequirements.ContactRequirements do
   end
 
   defp validate_spacecraft(version) do
-    case SpacecraftStore.fetch_spacecraft(
+    case Spacecraft.fetch_spacecraft(
            version.organization_id,
            version.mission_id,
            version.spacecraft_id

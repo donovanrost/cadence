@@ -47,5 +47,5 @@ defmodule Cadence.Fleet.ApplicationInputs do
     end)
   end
 
-  defp sources, do: Application.get_env(:cadence_management, :application_input_sources, [])
+  defp sources, do: Application.get_env(:cadence_fleet, :application_input_sources, [])
 end

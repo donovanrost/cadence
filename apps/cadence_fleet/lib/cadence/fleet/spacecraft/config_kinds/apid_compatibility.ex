@@ -53,7 +53,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ApidCompatibility do
     with [_ | _] <- touched,
          true <- ConfigurationSettings.profile_framing_generations?(organization_id, mission_id),
          builder when builder != nil <-
-           Application.get_env(:cadence_management, :configuration_generation) do
+           Application.get_env(:cadence_fleet, :configuration_generation) do
       impact = builder.apid_impact(organization_id, mission_id, touched)
       {stray, moved} = Enum.split_with(impact.changes, fn {_id, change} -> change.stray != [] end)
       stray_items(stray, impact) ++ change_items(moved, impact)

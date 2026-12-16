@@ -3,7 +3,7 @@ defmodule Cadence.Management.Settings do
   require Logger
   alias Cadence.Boundary.Modules
   alias Cadence.Contribution.Settings.SectionDefinition
-  alias Cadence.Fleet.Applications.{ApplicationInstallations, Registry}
+  alias Cadence.Fleet.Applications
   alias Cadence.Management.Settings.{ConsoleSettings, History}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.SettingsAccess
@@ -83,7 +83,7 @@ defmodule Cadence.Management.Settings do
 
   defp sections(organization_id, mission_id) do
     scope = if is_nil(mission_id), do: :organization, else: :mission
-    installed = ApplicationInstallations.settings_application_keys(organization_id, mission_id)
+    installed = Applications.settings_application_keys(organization_id, mission_id)
 
     areas =
       for section <- registered_sections(), section.listed do
@@ -100,7 +100,7 @@ defmodule Cadence.Management.Settings do
       end
 
     applications =
-      for definition <- Registry.available(),
+      for definition <- Applications.available(),
           definition.application_key in installed,
           section <- definition.settings_sections,
           scope in section.scopes do

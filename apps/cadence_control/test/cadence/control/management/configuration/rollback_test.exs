@@ -112,11 +112,11 @@ defmodule Cadence.Fleet.ChangeSets.RollbackTest do
         %{kind: "spacecraft", action: :create, document: spacecraft_doc("ROLLBACK-1", 911)}
       ])
 
-    previous = Application.get_env(:cadence_management, :activation_participants)
-    Application.put_env(:cadence_management, :activation_participants, previous ++ [BusyTraffic])
+    previous = Application.get_env(:cadence_fleet, :activation_participants)
+    Application.put_env(:cadence_fleet, :activation_participants, previous ++ [BusyTraffic])
 
     on_exit(fn ->
-      Application.put_env(:cadence_management, :activation_participants, previous)
+      Application.put_env(:cadence_fleet, :activation_participants, previous)
     end)
 
     assert {:ok,
