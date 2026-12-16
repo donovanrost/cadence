@@ -42,6 +42,15 @@ defmodule Cadence.Reads.RequirementLabelsTest do
     assert %{plan: nil, requirement: nil} =
              PassBooking.names(c.organization_id, c.mission_id, %{plan: nil, requirement: nil})
 
+    # The registered contribution carries the same words, per pass, at the detail level only.
+    request = %{organization_id: c.organization_id, mission_id: c.mission_id, now: Plan.now()}
+    row = Map.put(pass, :id, "pass-1")
+
+    assert %{"pass-1" => %{plan: %{day: %Date{}}, requirement: %{name: ^name}}} =
+             PassBooking.decorate(request, [row], :detail)
+
+    assert PassBooking.decorate(request, [row], :list) == %{}
+
     assert RequirementLabels.load(c.organization_id, c.mission_id, [{"nope", 1}]) == %{}
   end
 

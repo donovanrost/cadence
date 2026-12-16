@@ -26,6 +26,11 @@ defmodule Cadence.Integration.RootCompositionTest do
              Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
   end
 
+  test "the composition registers Commanding's then Contact planning's pass contributions" do
+    assert [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking] ==
+             Application.fetch_env!(:cadence_reads, :pass_contributions)
+  end
+
   test "the composition registers Execution as the contact scheduler's reconciler" do
     assert Cadence.Control.Execution ==
              Application.fetch_env!(:cadence_control, :contact_reconciler)

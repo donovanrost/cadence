@@ -35,6 +35,8 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_management, :provider_delivery_generations},
      Cadence.Reads.ProviderDeliveryGenerations},
     {{:cadence_management, :configuration_generation}, Cadence.Control.Configuration.Generation},
+    {{:cadence_reads, :pass_contributions},
+     [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]},
     {{:cadence_reads, :application_status_providers},
      %{"cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status}}
   ]

@@ -18,8 +18,8 @@ defmodule Cadence.Reads.PassUplink do
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Reads.{CommandGroups, Passes, UplinkContacts}
-  alias Cadence.Reads.Contacts.GroupPasses
-  alias Cadence.Reads.Contacts.UplinkPasses
+  alias Cadence.Reads.GroupPasses
+  alias Cadence.Reads.UplinkPasses
 
   @doc """
   Puts `uplink_readiness` on pass rows. `blocked` is the mission's `uplink_blocked` attention

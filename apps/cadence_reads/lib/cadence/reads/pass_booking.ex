@@ -8,11 +8,20 @@ defmodule Cadence.Reads.PassBooking do
     * `requirement: %{id, version, name}`: `name` per `RequirementLabels` (template name, else
       the rule in words), `nil` when the requirement can't be read.
 
-  Both stay `nil` for a pass booked outside a plan.
+  Both stay `nil` for a pass booked outside a plan. This is Contact planning's
+  `Cadence.Contribution.PassContribution`: `names/3` for each pass at `:detail`.
   """
+
+  @behaviour Cadence.Contribution.PassContribution
 
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Reads.RequirementLabels
+
+  @impl true
+  def decorate(_request, _passes, :list), do: %{}
+
+  def decorate(request, passes, :detail),
+    do: Map.new(passes, &{&1.id, names(request.organization_id, request.mission_id, &1)})
 
   @spec names(binary(), binary(), map()) :: %{plan: map() | nil, requirement: map() | nil}
   def names(org, mission, pass) do

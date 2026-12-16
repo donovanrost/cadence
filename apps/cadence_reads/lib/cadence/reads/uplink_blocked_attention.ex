@@ -11,7 +11,7 @@ defmodule Cadence.Reads.UplinkBlockedAttention do
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.CommandGroups.Waiting
-  alias Cadence.Reads.Contacts.GroupPasses
+  alias Cadence.Reads.GroupPasses
 
   @source "uplink_blocked"
 

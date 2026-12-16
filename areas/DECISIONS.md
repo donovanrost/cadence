@@ -553,3 +553,6 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   functions are `Bookings`'.
 - BF-3 fixed six credo alias findings in two of C1a's tests. The agent guide now says how to read
   credo's output.
+
+## DEC-C1b-1: pass contributions are registered in the root block and Reads' test config
+- Choice: `config :cadence_reads, :pass_contributions` is `[PassUplink.Contribution, PassBooking]` in `apps/cadence/config/config.exs` and `apps/cadence_reads/config/test.exs`, pinned in `root_config_environments_test` and `root_composition_test`. `PassContactFields.detail` loses its `now` argument (only the queued block used it): `detail/3`. The detail call passes no `attention` in its request (no detail contribution reads it).

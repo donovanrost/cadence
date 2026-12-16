@@ -19,6 +19,10 @@ config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]
 config :cadence_management, :derived_point_catalog, Cadence.Reads.PointCatalog
 config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 
+# What other areas add to a pass, as the root composes it (apps/cadence/config/config.exs).
+config :cadence_reads,
+  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
+
 # The attention sources, their actors and the directory, as the root composes them
 # (apps/cadence/config/config.exs): this app's tests drive them through Cadence.Platform.Attention.
 config :cadence_platform,
