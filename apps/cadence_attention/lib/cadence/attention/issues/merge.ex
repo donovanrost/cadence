@@ -1,11 +1,11 @@
-defmodule Cadence.Platform.Attention.Merge do
+defmodule Cadence.Attention.Issues.Merge do
   @moduledoc """
   The generic merge of every source's issues: drop what another issue supersedes, then sort by
   priority, acknowledged last, `due_at`, `since` and `lead?`, with the id as the final tie-break so
   the order is total. Pure; knows no source and no area.
   """
 
-  alias Cadence.Platform.Attention.Contracts.Issue
+  alias Cadence.Attention.Issues.Contracts.Issue
 
   @doc "Superseded issues dropped, the rest in operator order."
   @spec merge([Issue.t()]) :: [Issue.t()]

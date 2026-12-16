@@ -12,13 +12,13 @@ defmodule Cadence.Reads.PassReleaseAttention do
   some other way, or the pass ends; then it resolves (`resolved_by` kind `system`).
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
   import Ecto.Query
 
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
   alias Cadence.Reads.AttentionIssue
 

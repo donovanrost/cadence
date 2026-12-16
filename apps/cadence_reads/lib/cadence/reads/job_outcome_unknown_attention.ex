@@ -9,13 +9,13 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
   and close are operator actions, audited in the item's resolution (actor, time, note).
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues.Contracts.Action
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.Bookings
   alias Cadence.Control.Bookings.ScheduleOperation
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Attention.Contracts.Action
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Repo

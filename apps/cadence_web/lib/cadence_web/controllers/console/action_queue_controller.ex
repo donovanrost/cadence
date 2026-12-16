@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.ActionQueueController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Platform.Attention
+  alias Cadence.Attention.Issues
   alias Cadence.Reads.AttentionObject
   alias CadenceWeb.Console.{ActionQueueJSON, Problem}
 
@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.ActionQueueController do
     scope = conn.assigns.current_scope
     mission_id = conn.assigns.current_mission.mission_id
 
-    case Attention.load(scope, mission_id, members: true) do
+    case Issues.load(scope, mission_id, members: true) do
       {:ok, loaded} ->
         json(conn, %{data: ActionQueueJSON.queue(loaded, resolved(scope, mission_id, loaded))})
 

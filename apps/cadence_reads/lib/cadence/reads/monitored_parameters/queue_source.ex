@@ -5,9 +5,9 @@ defmodule Cadence.Reads.MonitoredParameters.QueueSource do
   (`Cadence.Reads.MonitoredParameters.configured?/2`). It names no spacecraft.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
-  alias Cadence.Platform.Attention.Contracts.{Issue, Query}
+  alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Reads.MonitoredParameters
 
   @source "monitoring_limits"

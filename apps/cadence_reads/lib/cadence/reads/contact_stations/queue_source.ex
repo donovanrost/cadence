@@ -16,10 +16,10 @@ defmodule Cadence.Reads.ContactStations.QueueSource do
   `missed_pass_horizon_s`.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Management.GroundStations
-  alias Cadence.Platform.Attention.Contracts.{Issue, Query}
   alias Cadence.Reads.{Passes, PassReview}
 
   @source "contact_stations"

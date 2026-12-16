@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Attention do
+defmodule Cadence.Attention.Issues do
   @moduledoc """
   What needs an operator, across every area (ADR-026 section 5, DECISIONS #54).
 
@@ -10,8 +10,8 @@ defmodule Cadence.Platform.Attention do
   Updates publish `:attention_changed` on the mission's read-updates topic (the actors do).
   """
 
-  alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query, Resolution, Source}
-  alias Cadence.Platform.Attention.{Merge, Registry}
+  alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Resolution, Source}
+  alias Cadence.Attention.Issues.{Merge, Registry}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.ReadMemo

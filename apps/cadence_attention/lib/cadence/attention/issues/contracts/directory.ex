@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Attention.Contracts.Directory do
+defmodule Cadence.Attention.Issues.Contracts.Directory do
   @moduledoc """
   Names spacecraft for the load and for sources: in one call per use, archived craft included.
 

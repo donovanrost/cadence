@@ -7,8 +7,8 @@ defmodule CadenceWeb.Console.AttentionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Platform.Attention
-  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Attention.Issues
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.ContactSettlementAttention
   alias CadenceWeb.Console.Problem
@@ -47,7 +47,7 @@ defmodule CadenceWeb.Console.AttentionController do
   def acknowledge(conn, %{"source" => source, "id" => id} = params) do
     with :ok <- no_actor(params),
          {:ok, source} <- source(source) do
-      respond(conn, Attention.act(:acknowledge, scope(conn), mission_id(conn), source, id, %{}))
+      respond(conn, Issues.act(:acknowledge, scope(conn), mission_id(conn), source, id, %{}))
     else
       {:error, reason} -> problem(conn, reason)
     end
@@ -59,7 +59,7 @@ defmodule CadenceWeb.Console.AttentionController do
          {:ok, source} <- source(source) do
       respond(
         conn,
-        Attention.act(:resolve, scope(conn), mission_id(conn), source, id, %{reason: text})
+        Issues.act(:resolve, scope(conn), mission_id(conn), source, id, %{reason: text})
       )
     else
       {:error, reason} -> problem(conn, reason)
@@ -72,8 +72,8 @@ defmodule CadenceWeb.Console.AttentionController do
   def retry(conn, %{"source" => source, "id" => id} = params) do
     with :ok <- no_actor(params),
          {:ok, source} <- source(source),
-         {:ok, input} <- retry_input(Attention.input_kind(source, :retry), params) do
-      respond(conn, Attention.act(:retry, scope(conn), mission_id(conn), source, id, input))
+         {:ok, input} <- retry_input(Issues.input_kind(source, :retry), params) do
+      respond(conn, Issues.act(:retry, scope(conn), mission_id(conn), source, id, input))
     else
       {:error, reason} -> problem(conn, reason)
     end
@@ -110,11 +110,11 @@ defmodule CadenceWeb.Console.AttentionController do
 
   defp optional_note(_other), do: {:error, {:invalid_params, %{"note" => "must be text"}}}
 
-  # Sources with operator actions (the registered `Cadence.Platform.Attention.Contracts.Source`s
+  # Sources with operator actions (the registered `Cadence.Attention.Issues.Contracts.Source`s
   # that declare some): contact_settlement, contact_start, ingress_backpressure, archive_quarantine,
   # job_outcome_unknown, expired_group, pass_resolution and contact_scid_mismatch.
   defp source(source) do
-    if Attention.acts?(source),
+    if Issues.acts?(source),
       do: {:ok, source},
       else: {:error, :attention_item_not_found}
   end

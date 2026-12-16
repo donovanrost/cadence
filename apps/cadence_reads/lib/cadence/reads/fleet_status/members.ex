@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.FleetStatus.Members do
   @moduledoc """
-  The attention directory (`Cadence.Platform.Attention.Contracts.Directory`): spacecraft named for
+  The attention directory (`Cadence.Attention.Issues.Contracts.Directory`): spacecraft named for
   the operator's queue, from the fleet read.
 
     * `fleet/3` is the mission's `Cadence.Reads.FleetStatus.load/3`, read once per attention load
@@ -17,7 +17,7 @@ defmodule Cadence.Reads.FleetStatus.Members do
   serves `names/3` and this module composes the rest.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Directory
+  @behaviour Cadence.Attention.Issues.Contracts.Directory
 
   alias Cadence.Management.FleetDirectory
   alias Cadence.Platform.ReadMemo

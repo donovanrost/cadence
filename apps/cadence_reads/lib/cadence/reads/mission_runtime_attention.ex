@@ -10,9 +10,9 @@ defmodule Cadence.Reads.MissionRuntimeAttention do
   else the next within 2 h; `Reads.MissionRuntimeAttention.NextPass`).
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
-  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.MissionRuntimeAttention.NextPass
   alias Cadence.Reads.MissionRuntimeStatus

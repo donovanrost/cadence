@@ -20,14 +20,14 @@ defmodule Cadence.Reads.ContactStartAttention do
   on its booking with `realized_contact_id` null (`ContactStartAttention.Unrealized`).
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
   import Ecto.Query
 
+  alias Cadence.Attention.Issues.Contracts.Action
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
   alias Cadence.Control.Settlement
-  alias Cadence.Platform.Attention.Contracts.Action
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Reads.AttentionIssue
 
   alias Cadence.Control.Schedule.Contracts.{

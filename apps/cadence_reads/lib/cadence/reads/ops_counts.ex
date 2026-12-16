@@ -8,9 +8,9 @@ defmodule Cadence.Reads.OpsCounts do
   their worst condition, exactly as `GET /fleet` does (`FleetStatus.posture/3`).
   """
 
+  alias Cadence.Attention.Issues
   alias Cadence.Control.Alarms
   alias Cadence.Management.Spacecraft
-  alias Cadence.Platform.Attention
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Contacts.ProviderReservations
 
@@ -46,7 +46,7 @@ defmodule Cadence.Reads.OpsCounts do
           )
         ),
       # Open "needs acknowledgment" items (DECISIONS #54): Now's queue header and mobile badge.
-      attention: Attention.counts(organization_id, mission_id),
+      attention: Issues.counts(organization_id, mission_id),
       # Whether the runtime applied its active generation (ux U38 banner); a recorded lookup.
       runtime: MissionRuntimeStatus.status(organization_id, mission_id),
       # The top bar's posture: GET /fleet's counts by FleetStatus's own rule, without the rows.

@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Attention.Contracts.Resolution do
+defmodule Cadence.Attention.Issues.Contracts.Resolution do
   @moduledoc """
   An issue that closed lately (the console fades its row out). `fields` holds the source's own
   keys; `resolved_by` is a source-supplied actor map or a bare kind.

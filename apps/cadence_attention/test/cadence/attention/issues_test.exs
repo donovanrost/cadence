@@ -1,9 +1,9 @@
-defmodule Cadence.Platform.AttentionTest do
+defmodule Cadence.Attention.IssuesTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Attention.Issues
+  alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query}
   alias Cadence.Platform.Accounts.Contracts.{OrganizationMembership, User}
-  alias Cadence.Platform.Attention
-  alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query}
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @org "org-attention"
@@ -11,7 +11,7 @@ defmodule Cadence.Platform.AttentionTest do
 
   defmodule Ready do
     @moduledoc false
-    @behaviour Cadence.Platform.Attention.Contracts.Source
+    @behaviour Cadence.Attention.Issues.Contracts.Source
 
     @impl true
     def source, do: "ready"
@@ -61,7 +61,7 @@ defmodule Cadence.Platform.AttentionTest do
 
   defmodule Quiet do
     @moduledoc false
-    @behaviour Cadence.Platform.Attention.Contracts.Source
+    @behaviour Cadence.Attention.Issues.Contracts.Source
 
     @impl true
     def source, do: "quiet"
@@ -80,7 +80,7 @@ defmodule Cadence.Platform.AttentionTest do
   # A queue-style source: no counts, no resolutions, a meta and issues that name craft.
   defmodule Silent do
     @moduledoc false
-    @behaviour Cadence.Platform.Attention.Contracts.Source
+    @behaviour Cadence.Attention.Issues.Contracts.Source
 
     @impl true
     def source, do: "silent"
@@ -118,7 +118,7 @@ defmodule Cadence.Platform.AttentionTest do
 
   defmodule Writer do
     @moduledoc false
-    @behaviour Cadence.Platform.Attention.Contracts.Actor
+    @behaviour Cadence.Attention.Issues.Contracts.Actor
 
     @impl true
     def sources, do: ["ready"]
@@ -133,7 +133,7 @@ defmodule Cadence.Platform.AttentionTest do
 
   defmodule Names do
     @moduledoc false
-    @behaviour Cadence.Platform.Attention.Contracts.Directory
+    @behaviour Cadence.Attention.Issues.Contracts.Directory
 
     @impl true
     def names(_org, _mission, ids), do: Map.new(ids, &{&1, %{id: &1, name: "n-#{&1}", scid: 1}})
@@ -173,7 +173,7 @@ defmodule Cadence.Platform.AttentionTest do
               resolved: resolved,
               counts: counts
             }} =
-             Attention.load(scope, @mission, now: now)
+             Issues.load(scope, @mission, now: now)
 
     assert [%{source: "ready", key: "k0", action: "ended"}] = resolved
     assert counts == %{open: 1, acknowledged: 0}
@@ -184,69 +184,69 @@ defmodule Cadence.Platform.AttentionTest do
   } do
     Application.put_env(:cadence_platform, :attention_sources, [Silent])
 
-    assert {:ok, plain} = Attention.load(scope, @mission)
+    assert {:ok, plain} = Issues.load(scope, @mission)
     assert plain.members == %{}
     assert plain.meta == %{stale_after_s: 900}
     assert plain.resolved == []
     assert %DateTime{} = plain.observed_at
     assert plain.counts == %{open: 0, acknowledged: 0}
 
-    assert {:ok, named} = Attention.load(scope, @mission, members: true)
+    assert {:ok, named} = Issues.load(scope, @mission, members: true)
     assert Map.keys(named.members) == ["a", "b"]
     # "ghost" has no member, so it is not a craft of the P1 count.
     assert named.priorities == %{p1: 1, p2: 0, p3: 1, spacecraft_p1: 1}
 
-    assert Attention.counts(@org, @mission) == %{open: 0, acknowledged: 0}
+    assert Issues.counts(@org, @mission) == %{open: 0, acknowledged: 0}
   end
 
   test "counts sum the sources; a superseded source drops out while its superseder is open" do
-    assert Attention.counts(@org, @mission) == %{open: 1, acknowledged: 0}
+    assert Issues.counts(@org, @mission) == %{open: 1, acknowledged: 0}
   end
 
   test "for_passes keeps the issues of attached sources that match a pass", %{scope: scope} do
-    assert {:ok, []} = Attention.for_passes(scope, @mission, [])
+    assert {:ok, []} = Issues.for_passes(scope, @mission, [])
 
     assert {:ok, [%Issue{key: "k1"}]} =
-             Attention.for_passes(scope, @mission, [%{id: "res-1", scheduled_contact_id: nil}])
+             Issues.for_passes(scope, @mission, [%{id: "res-1", scheduled_contact_id: nil}])
 
     assert {:ok, []} =
-             Attention.for_passes(scope, @mission, [%{id: "res-2", scheduled_contact_id: nil}])
+             Issues.for_passes(scope, @mission, [%{id: "res-2", scheduled_contact_id: nil}])
   end
 
   test "act authorizes, finds the issue as it was, has the actor write and the source answer", %{
     scope: scope
   } do
     assert {:ok, %Issue{fields: %{action: :resolve, outcome: outcome}}} =
-             Attention.act(:resolve, scope, @mission, "ready", "k1", %{reason: "seen"})
+             Issues.act(:resolve, scope, @mission, "ready", "k1", %{reason: "seen"})
 
     assert %{key: "k1", input: %{reason: "seen"}, before: %Issue{key: "k1"}} = outcome
   end
 
   test "act errors: an unknown source, no actor, the actor's error through the source" do
     assert {:error, :attention_item_not_found} =
-             Attention.act(:acknowledge, scope(), @mission, "nope", "k1", %{})
+             Issues.act(:acknowledge, scope(), @mission, "nope", "k1", %{})
 
     assert {:error, :attention_item_not_found} =
-             Attention.act(:acknowledge, scope(), @mission, "quiet", "k1", %{})
+             Issues.act(:acknowledge, scope(), @mission, "quiet", "k1", %{})
 
     assert {:error, {:unwrapped, :nope}} =
-             Attention.act(:retry, scope(), @mission, "ready", "k1", %{})
+             Issues.act(:retry, scope(), @mission, "ready", "k1", %{})
   end
 
   test "which sources act, and what input an action takes" do
-    assert Attention.acts?("ready")
-    refute Attention.acts?("quiet")
-    refute Attention.acts?("nope")
-    refute Attention.acts?(nil)
-    assert Attention.input_kind("ready", :resolve) == :reason
-    assert Attention.input_kind("ready", :acknowledge) == :none
-    assert Attention.input_kind("ready", :retry) == :unsupported
+    assert Issues.acts?("ready")
+    refute Issues.acts?("quiet")
+    refute Issues.acts?("nope")
+    refute Issues.acts?(nil)
+    assert Issues.input_kind("ready", :resolve) == :reason
+    assert Issues.input_kind("ready", :acknowledge) == :none
+    assert Issues.input_kind("ready", :retry) == :unsupported
   end
 
   test "names come from the registered directory" do
-    assert Attention.names(@org, @mission, []) == %{}
+    assert Issues.names(@org, @mission, []) == %{}
 
-    assert %{"a" => %{name: "n-a"}} = Attention.names(@org, @mission, ["a", "a"])
+    assert %{"a" => %{name: "n-a"}} = Issues.names(@org, @mission, ["a", "a"])
   end
 
   defp scope do

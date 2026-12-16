@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Attention.Contracts.Source do
+defmodule Cadence.Attention.Issues.Contracts.Source do
   @moduledoc """
   The read side of an attention source: what one area says needs an operator, for one mission.
 
@@ -28,7 +28,7 @@ defmodule Cadence.Platform.Attention.Contracts.Source do
   Inversion (DEC-SP-4): config :cadence_platform, :attention_sources
   """
 
-  alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query, Resolution}
+  alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Resolution}
 
   @callback source() :: String.t()
   @callback actions() :: [Action.t()]

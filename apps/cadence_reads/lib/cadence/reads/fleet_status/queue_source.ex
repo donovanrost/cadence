@@ -11,9 +11,9 @@ defmodule Cadence.Reads.FleetStatus.QueueSource do
   `meta/1` carries `stale_after_s`, the threshold the fleet read judged by.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
-  alias Cadence.Platform.Attention.Contracts.{Issue, Query}
+  alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Reads.FleetStatus.Members
 
   @source "fleet_freshness"

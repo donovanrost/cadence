@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.AttentionQueryCostTest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Platform.Attention
+  alias Cadence.Attention.Issues
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures
 
@@ -35,12 +35,12 @@ defmodule CadenceWeb.Console.AttentionQueryCostTest do
   end
 
   test "Attention.load stays at its ceiling", c do
-    queries = count_queries(fn -> {:ok, _loaded} = Attention.load(c.scope, c.mission) end)
+    queries = count_queries(fn -> {:ok, _loaded} = Issues.load(c.scope, c.mission) end)
     assert queries <= @load_ceiling, "Attention.load ran #{queries} queries"
   end
 
   test "Attention.counts stays at its ceiling", c do
-    queries = count_queries(fn -> Attention.counts(c.org, c.mission) end)
+    queries = count_queries(fn -> Issues.counts(c.org, c.mission) end)
     assert queries <= @counts_ceiling, "Attention.counts ran #{queries} queries"
   end
 

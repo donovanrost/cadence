@@ -6,8 +6,8 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
   alias Cadence.Control.Bookings.{ProviderReservationChanges, ProviderReservationReconciler}
   alias Cadence.Reads.ProviderChangeAttention
 
+  alias Cadence.Attention.Issues
   alias Cadence.Management.ProviderAudit
-  alias Cadence.Platform.Attention
   alias Cadence.ProviderChangeFixtures
 
   test "a change awaiting approval is an item with what changed; deciding it resolves it" do
@@ -38,7 +38,7 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
 
     assert %{open: 1} = ProviderChangeAttention.counts(c.organization_id, c.mission_id)
 
-    assert {:ok, %{issues: issues}} = Attention.load(c.admin_scope, c.mission_id)
+    assert {:ok, %{issues: issues}} = Issues.load(c.admin_scope, c.mission_id)
     assert Enum.any?(issues, &(&1.source == "provider_change"))
 
     assert {:ok, _approved} =
@@ -150,13 +150,13 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
       assert entry.current_document == stored.after_snapshot_document
       assert entry.recorded_at == now
 
-      assert {:ok, %{resolved: resolved}} = Attention.load(c.admin_scope, c.mission_id, now: now)
+      assert {:ok, %{resolved: resolved}} = Issues.load(c.admin_scope, c.mission_id, now: now)
 
       assert [%{key: ^id, action: "expired_undecided", resolved_by: %{"kind" => "system"}}] =
                Enum.filter(resolved, &(&1.source == "provider_change"))
 
       assert {:ok, %{resolved: later}} =
-               Attention.load(c.admin_scope, c.mission_id, now: DateTime.add(now, 61))
+               Issues.load(c.admin_scope, c.mission_id, now: DateTime.add(now, 61))
 
       refute Enum.any?(later, &(&1.key == id))
       assert {:ok, 0} = ProviderReservationChanges.expire_ended(c.organization_id, now: now)

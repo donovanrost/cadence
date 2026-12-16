@@ -12,14 +12,14 @@ defmodule Cadence.Reads.ActivationApplyAttention do
   activation rows use the same ones.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
   import Ecto.Query
 
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationExecution.ExecutionRow
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Reads.AttentionIssue

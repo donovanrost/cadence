@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.AttentionIssueTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Platform.Attention.Contracts.Resolution
-  alias Cadence.Platform.Attention.{Merge, Registry}
+  alias Cadence.Attention.Issues.Contracts.Resolution
+  alias Cadence.Attention.Issues.{Merge, Registry}
   alias Cadence.Reads.{AttentionIssue, AttentionObject}
   alias Cadence.Reads.FleetStatus.Members
 

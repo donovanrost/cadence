@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Attention.Registry do
+defmodule Cadence.Attention.Issues.Registry do
   @moduledoc """
   The registered attention sources, actors and directory, read from the composition's config
   (`:attention_sources`, `:attention_actors`, `:attention_directory` under `:cadence_platform`).

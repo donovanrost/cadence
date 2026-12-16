@@ -12,7 +12,7 @@ defmodule Cadence.Control.Settlement.AttentionActions do
   Reads source builds the resolved item from them.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Actor
+  @behaviour Cadence.Attention.Issues.Contracts.Actor
 
   alias Cadence.Control.Bookings.BookingResolutions
   alias Cadence.Control.Schedule.ContactStore
@@ -36,7 +36,7 @@ defmodule Cadence.Control.Settlement.AttentionActions do
   def sources, do: @contact_sources
 
   @doc """
-  The `Cadence.Platform.Attention.Contracts.Actor` entry: routes an operator action on a contact
+  The `Cadence.Attention.Issues.Contracts.Actor` entry: routes an operator action on a contact
   attention source to the write below. A missed pass is marked as seen by operators only
   (`{:forbidden, :missed_pass}`).
   """

@@ -16,15 +16,15 @@ defmodule Cadence.Reads.ContactSettlementAttention do
   operator action; acknowledging a recoverable item, and `resolve/4`, are not found.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
   import Ecto.Query
 
+  alias Cadence.Attention.Issues.Contracts.Action
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Platform.Attention.Contracts.Action
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
   alias Cadence.Reads.AttentionIssue
 

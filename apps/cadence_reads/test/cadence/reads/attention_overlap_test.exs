@@ -2,7 +2,7 @@ defmodule Cadence.Reads.AttentionOverlapTest do
   @moduledoc "One row for one cause: an open activation_apply issue hides the not-applied runtime."
   use ExUnit.Case, async: true
 
-  alias Cadence.Platform.Attention.Merge
+  alias Cadence.Attention.Issues.Merge
   alias Cadence.Reads.{ActivationApplyAttention, AttentionIssue, MissionRuntimeAttention}
   alias Cadence.Reads.PassReleaseAttention
 

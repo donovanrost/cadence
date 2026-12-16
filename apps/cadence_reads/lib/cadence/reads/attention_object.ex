@@ -6,14 +6,14 @@ defmodule Cadence.Reads.AttentionObject do
   `resolved` entries come from `resolved/2`.
 
   Station and provider names come from `lookups/2`, memoized per load; spacecraft names from the
-  registered attention directory (`Cadence.Platform.Attention.names/3`).
+  registered attention directory (`Cadence.Attention.Issues.names/3`).
   """
 
+  alias Cadence.Attention.Issues
+  alias Cadence.Attention.Issues.Contracts.Resolution
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Attention
-  alias Cadence.Platform.Attention.Contracts.Resolution
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AttentionObject.SourceKeys
   alias Cadence.Reads.ContactStartAttention.StartFields
@@ -40,7 +40,7 @@ defmodule Cadence.Reads.AttentionObject do
   @spec lookups(binary(), binary(), [map()]) :: map()
   def lookups(org, mission_id, items) do
     ids = items |> Enum.flat_map(&spacecraft_ids/1) |> Enum.uniq()
-    org |> lookups(mission_id) |> Map.put(:spacecraft, Attention.names(org, mission_id, ids))
+    org |> lookups(mission_id) |> Map.put(:spacecraft, Issues.names(org, mission_id, ids))
   end
 
   @doc "Station and provider name lookups for `object/2`."

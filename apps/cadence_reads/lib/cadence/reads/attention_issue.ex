@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.AttentionIssue do
   @moduledoc """
-  Builds `Cadence.Platform.Attention.Contracts.Issue`s from the raw items of an attention source
+  Builds `Cadence.Attention.Issues.Contracts.Issue`s from the raw items of an attention source
   (the maps its `items/2` returns), the way every source's `issues/1` does.
 
   A source ranks its own items by exporting `rank/2`, `{priority, state, due_at}` from the item and
@@ -14,7 +14,7 @@ defmodule Cadence.Reads.AttentionIssue do
   raw `item` (for callers that need a source's own keys, such as the pass read).
   """
 
-  alias Cadence.Platform.Attention.Contracts.{Action, Issue, Query, Source}
+  alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Source}
   alias Cadence.Reads.AttentionObject
 
   @p1_horizon_s 2 * 3600

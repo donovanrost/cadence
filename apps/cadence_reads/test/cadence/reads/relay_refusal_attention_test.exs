@@ -6,12 +6,12 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Attention.Issues
   alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.MissionRuntime.Protocol.Contracts.PacketRecord
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Platform.Attention
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.FleetStatus.Members
@@ -108,7 +108,7 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
     refusal!(c, "craft-1")
     refusal!(c, "craft-2")
 
-    assert %{open: open} = Attention.counts(c.org, c.mission)
+    assert %{open: open} = Issues.counts(c.org, c.mission)
     assert open >= 1
 
     [item] = RelayRefusalAttention.items(c.org, c.mission)

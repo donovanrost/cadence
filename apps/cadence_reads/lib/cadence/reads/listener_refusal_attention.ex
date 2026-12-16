@@ -20,17 +20,17 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
   Contract: docs/apogee/api/ops.md.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
   import Ecto.Query
 
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Settlement
   alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
   alias Cadence.Reads.AttentionIssue
 

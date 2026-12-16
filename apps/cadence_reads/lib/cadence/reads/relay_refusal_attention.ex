@@ -19,9 +19,9 @@ defmodule Cadence.Reads.RelayRefusalAttention do
   `:attention_changed`; a refusal closing is derived at read time (the craft's telemetry arriving).
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
-  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.RelayRefusalAttention.OpenRefusals

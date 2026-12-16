@@ -85,7 +85,7 @@ config :cadence_platform,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ]
 
-# What needs an operator (Cadence.Platform.Attention): every area's issue sources (the read side)
+# What needs an operator (Cadence.Attention.Issues): every area's issue sources (the read side)
 # and the actors that perform their operator actions (the write side). Attention names none of
 # them; this list is the composition, set only here. A root test fails when a module does not
 # implement its behaviour. Platform's directory names spacecraft until the fleet directory (S6).

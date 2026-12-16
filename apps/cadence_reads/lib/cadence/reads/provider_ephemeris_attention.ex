@@ -21,9 +21,9 @@ defmodule Cadence.Reads.ProviderEphemerisAttention do
   `:attention_changed` when an outcome changes.
   """
 
-  @behaviour Cadence.Platform.Attention.Contracts.Source
+  @behaviour Cadence.Attention.Issues.Contracts.Source
 
-  alias Cadence.Platform.Attention.Contracts.Query
+  alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Reads.AttentionIssue
   alias Cadence.Reads.Ephemeris.Findings
 
