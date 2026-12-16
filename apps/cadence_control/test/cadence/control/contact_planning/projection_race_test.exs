@@ -158,9 +158,10 @@ defmodule Cadence.Control.ContactPlanning.ProjectionRaceTest do
     tables =
       SQL.query!(
         Repo,
-        "SELECT table_schema || '.' || table_name FROM information_schema.columns " <>
-          "WHERE table_schema IN ('platform', 'management', 'data', 'control', 'reads') " <>
-          "AND column_name = 'organization_id'",
+        "SELECT c.table_schema || '.' || c.table_name FROM information_schema.columns c " <>
+          "JOIN information_schema.tables t USING (table_schema, table_name) " <>
+          "WHERE c.table_schema IN ('platform', 'management', 'data', 'control', 'reads') " <>
+          "AND c.column_name = 'organization_id' AND t.table_type = 'BASE TABLE'",
         []
       ).rows
       |> List.flatten()
