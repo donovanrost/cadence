@@ -1,0 +1,10 @@
+# F1a: Models independent of Fleet (design: areas/nodes/F1a-design.md).
+# Per-spacecraft model evidence is the fleet snapshot's input check, so it is a Fleet feature.
+Cadence.Management.Catalog.SpacecraftModelBindings -> Cadence.Management.ModelBindings
+# Approve / reject / withdraw is the Fleet side of model promotion (X0 2.4).
+Cadence.Management.MissionModels.RevisionDecisions -> Cadence.Management.ModelRevisionDecisions
+# Governed packet definitions are Models' (the plan's packet definitions); Governance calls the top module.
+Cadence.Management.Governance.PacketDefinitionVersions -> Cadence.Management.PacketDefinitions
+Cadence.Management.Governance.PacketDefinitionContent -> Cadence.Management.PacketDefinitions.Content
+Cadence.Management.Governance.GovernedPacketDefinitionRow -> Cadence.Management.PacketDefinitions.DefinitionRow
+Cadence.Management.Governance.PacketDefinitionFieldRow -> Cadence.Management.PacketDefinitions.FieldRow
