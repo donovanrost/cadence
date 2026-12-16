@@ -15,7 +15,7 @@ Base (S3b report) 159 cross-area edges, 3 role edges, 1 cycle, 0 unmapped -> now
 Replay equality and snapshot/carry encodings untouched (same code, new names; `Terms` still decodes `:safe`). The seeds run at the same points with the same inputs; the generation gate, the `:unknown` doubt rule and the warning log are verbatim in the observer. One difference: a runtime composed with no semantics sink seeds no monitoring state (the default composition has it).
 
 ## Gate
-`GATE_BASE=areas/integration scripts/gate backend`: see the final message.
+`GATE_BASE=areas/integration scripts/gate backend`: GREEN (format, forced compile with warnings as errors, credo --strict, architecture check 0 new, test-file compiles all exit 0), run at b7ec9514; the report commit added only this file.
 
 ## Targeted tests
 cadence_data: `runtime/`, `telemetry/`, `semantic_runtime/`, `semantics/`, `alarms/`, `capabilities/` (496 pass); `source_watermarks`, `capability`, `commanding`, `ingress`, `ingress_journal`, `replay`, `provider_adapters`, `boot_test`, `retention_test` (111 pass). cadence_control: `data/` and `missions/` (209 pass), including the new `generation_observers_test`, `rule_retired_compositions_test` (calls the observer's `live_groups/3`) and the monitoring replay e2e (option renamed). `current_value_seed_test` and `monitoring_seed_test` changed only in how they build the sink context / pass sinks.
