@@ -26,7 +26,7 @@ defmodule CadenceWeb.Console.Attention.ActionQueueCharacterizationTest do
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures
 
-  @golden Path.expand("../../support/golden/action_queue.json", __DIR__)
+  @golden Path.expand("../../../support/golden/action_queue.json", __DIR__)
   @craft [
     "spacecraft-002",
     "spacecraft-003",
