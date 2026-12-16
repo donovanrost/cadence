@@ -388,7 +388,7 @@ Like ADR-025's S0. The design settles everything an E node would otherwise impro
 - **The checker transition:** classification moves from module prefix to the area map, while the
   plane apps still hold some modules. Covered: schema-prefix rules while tables stay in layer schemas
   until DB, and when area rules become blocking.
-- **Boundary**, if BS recommends adoption: where the `use Boundary` declarations go as areas appear.
+- **Boundary:** not adopted (DEC-BS-1).
 
 After approval, implement the checker transition and the `target:` names in the map. No module
 moves yet.
@@ -433,10 +433,12 @@ As ADR-025's DB node, using `scripts/db/`:
 
 ### 27 AZ Enforcement final · M · deps: DB, BS
 
-- If BS recommended Boundary: adopt it for direction and sealing, and delete the checker rules it
-  replaces.
-- If not: turn `--areas-strict` on in the gate and CI.
-- Either way, role rules and area cycles are blocking, and the checker reports 0.
+- BS decided to keep the checker (DEC-BS-1, accepted). Turn `--areas-strict` on in the gate, so
+  cross-area edges, role edges and area cycles are blocking at 0.
+- Extend the surface rule across areas: another area may reference only a feature's top module and
+  `Contracts`.
+- Report same-area sibling-internal references as an informational count; not blocking.
+- Update the runtime plug-in exemption to `Cadence.<Area>.Runtime.*` (DEC-ORCH-3).
 
 ### 28 W1 Web by area · M · deps: E12
 
