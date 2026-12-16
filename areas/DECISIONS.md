@@ -474,3 +474,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-G1a-3: the watermark retention horizon is `Retention.operational_event_days(settings, :watermark)`
 - Choice: `Data.SourceWatermarks.Retention` computes the cutoff from the rule's `settings`, which the Data tree already fills with `observation_days` (`Data.Retention.platform_settings/0`) for every rule. `Data.Retention.watermark_event_days/1` had no other caller and is deleted. The result is the same in a running node; a direct `sweep_chunk/3` call with settings that lack `:observation_days` falls back to Platform's default of 30 days instead of Data's configured value.
+
+## DEC-G1b-1: Ground network's three Contacts ports are single-module registrations, not lists
+- Context: grant revocation answers a count (`{:ok, n}`), archive `prepare/3` answers the ids and contacts to settle, and the provider event answers the inbox outcome. A list of listeners (the booking-outcome shape) would need a merge rule for each answer.
+- Choice: one module per port, `config :cadence_control, :grant_revocation_listener | :reservation_listener | :archive_listener`, read with `Application.fetch_env!` at the call site, so an unregistered port fails loudly instead of silently doing nothing. Registered in the root config and Control's `test.exs`; pinned by the root composition and config-environments tests.
+- Consequence: E6 moves the three behaviours with Ground network; Contacts keeps the implementations (`ProviderGrants`, `ProviderEvents`, `ProviderArchiveReservations`). C1 keeps the config keys when it re-homes them under Bookings.

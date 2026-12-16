@@ -37,7 +37,10 @@ config :cadence_management, :configuration_generation, Cadence.Control.Configura
 
 # Contacts announces a settled or lost booking to the listeners registered here.
 config :cadence_control,
-  booking_outcome_listeners: [Cadence.Control.ContactPlanning.BookingOutcomeListener]
+  booking_outcome_listeners: [Cadence.Control.ContactPlanning.BookingOutcomeListener],
+  grant_revocation_listener: Cadence.Control.Contacts.ProviderGrants,
+  reservation_listener: Cadence.Control.Contacts.ProviderEvents,
+  archive_listener: Cadence.Control.Contacts.ProviderArchiveReservations
 
 # The activation participants, in registration order (each lists its change-set kinds).
 config :cadence_management,

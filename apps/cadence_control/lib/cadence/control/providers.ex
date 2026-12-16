@@ -8,7 +8,6 @@ defmodule Cadence.Control.Providers do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.Contacts.ProviderGrants
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Management.GroundStations
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -134,10 +133,12 @@ defmodule Cadence.Control.Providers do
     now = Keyword.get(opts, :now, DateTime.utc_now())
 
     with {:ok, revoked} <- ProviderAccountGrants.revoke(scope, grant_id, reason, opts),
-         {:ok, flagged} <- ProviderGrants.mark_reservations_for_review(revoked, now) do
+         {:ok, flagged} <- grant_listener().mark_reservations_for_review(revoked, now) do
       {:ok, revoked, flagged}
     end
   end
+
+  defp grant_listener, do: Application.fetch_env!(:cadence_control, :grant_revocation_listener)
 
   defp fetch_provider_version(organization_id, mission_id, provider_id, version)
        when is_integer(version) and version > 0 do
