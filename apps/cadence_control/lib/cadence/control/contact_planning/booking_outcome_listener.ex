@@ -1,4 +1,4 @@
-defmodule Cadence.Control.ContactPlanning.BookingOutcomes do
+defmodule Cadence.Control.ContactPlanning.BookingOutcomeListener do
   @moduledoc """
   Provider-side booking outcomes that arrive after a plan's execution finished, applied to the
   plan's execution items and re-projected onto the plan (`ContactPlanExecutions`):

@@ -8,8 +8,8 @@ defmodule Cadence.Control.Contacts.ReservationWindowTruthTest do
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.Commanding.CommandWindow
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.CommandWindow
   alias Cadence.Control.Contacts.{ContactStore, ProviderReservations, ScheduledContactRevisions}
   alias Cadence.Control.MissionProviders
   alias Cadence.Data.Runtime

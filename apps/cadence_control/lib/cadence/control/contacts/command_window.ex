@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.CommandWindow do
+defmodule Cadence.Control.Contacts.CommandWindow do
   @moduledoc """
   Whether a realized contact may carry a command release now (director, P9CS night 11-14).
 

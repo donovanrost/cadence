@@ -1,5 +1,9 @@
 import Config
 
+config :cadence_control,
+       :opportunity_capability_secret,
+       "cadence-test-opportunity-capability-secret-2026"
+
 config :cadence_control, control_supervisor: [start_mission_recovery?: false]
 
 config :cadence_control, contact_scheduler: [enabled: false]

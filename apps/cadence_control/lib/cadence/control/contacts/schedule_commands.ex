@@ -1,9 +1,9 @@
 defmodule Cadence.Control.Contacts.ScheduleCommands do
   @moduledoc "Reviewed scheduling commands shared by durable operations and the console's scheduling endpoints."
-  alias Cadence.Management.ContactPlanning, as: ManagementPlanning
   alias Cadence.Platform.Policy
 
   alias Cadence.Control.Contacts.{
+    OpportunityCapability,
     ProviderBooking,
     ProviderReservations,
     ScheduleCancellations,
@@ -151,7 +151,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
   end
 
   defp verify_opportunity(token) do
-    case ManagementPlanning.verify_opportunity(token, max_age: @opportunity_max_age_seconds) do
+    case OpportunityCapability.verify(token, max_age: @opportunity_max_age_seconds) do
       {:ok, payload} when is_map(payload) ->
         case JSONBoundary.validate(payload) do
           :ok -> {:ok, payload}
@@ -339,8 +339,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
             "cost" => number(get_in(o, ["extensions", "cost"])),
             # The provider's own pass geometry when it reports one (#893), shown as its elevation.
             "max_elevation_deg" => number(get_in(o, ["extensions", "max_elevation_deg"])),
-            "token" =>
-              ManagementPlanning.sign_opportunity(opportunity_payload(o, route, org, mission))
+            "token" => OpportunityCapability.sign(opportunity_payload(o, route, org, mission))
           }
         end)
     }
