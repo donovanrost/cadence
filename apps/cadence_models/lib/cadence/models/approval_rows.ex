@@ -3,6 +3,8 @@ defmodule Cadence.Models.ApprovalRows do
   What the console's model approval screen reads (U65, DECISIONS #92 a): revisions by status
   with their decisions, the latest comparison report per revision, and whether a revision's
   four runtime plans are ready. Rows only; `Cadence.Fleet.MissionModelApprovals` shapes them.
+  They are Models' own tables, so the read lives here and Fleet calls it (the cross-schema read rule,
+  ADR-026 section 7).
   """
 
   import Ecto.Query

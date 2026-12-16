@@ -12,12 +12,11 @@ defmodule Cadence.Workspace.ConsoleSample do
   (5 s) ends a slow read as status `timeout` rather than holding a connection.
   """
 
-  import Ecto.Query
-
   alias Cadence.DataConnections.DataSourceDirectory
   alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.MissionRuntime.Replay
+  alias Cadence.Models.PacketDefinitions
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.{PointInfo, SampleOrigin}
   alias Cadence.Workspace.Dashboards.{Exploration, ExplorationSampleSnapshot}
 
@@ -148,35 +147,13 @@ defmodule Cadence.Workspace.ConsoleSample do
 
   defp packet_name(_org, _mission, nil, _version), do: nil
 
-  defp packet_name(org, mission, definition_id, version) do
-    from(d in "governed_packet_definitions",
-      prefix: "models",
-      where:
-        d.organization_id == ^org and d.mission_id == ^mission and
-          d.packet_definition_id == ^definition_id,
-      order_by: [desc: d.version],
-      select: {d.version, d.packet_name}
-    )
-    |> Repo.all()
-    |> then(fn rows -> List.keyfind(rows, version, 0) || List.first(rows) end)
-    |> case do
-      {_version, name} -> text(name)
-      nil -> nil
-    end
-  end
+  defp packet_name(org, mission, definition_id, version),
+    do: org |> PacketDefinitions.packet_name(mission, definition_id, version) |> text()
 
   defp replay_run_label(_org, _mission, nil), do: nil
 
-  defp replay_run_label(org, mission, run_id) do
-    from(r in "replay_runs",
-      prefix: "mission_runtime",
-      where:
-        r.organization_id == ^org and r.mission_id == ^mission and r.replay_run_id == ^run_id,
-      select: fragment("?->>'label'", r.metadata)
-    )
-    |> Repo.one()
-    |> text()
-  end
+  defp replay_run_label(org, mission, run_id),
+    do: org |> Replay.run_label(mission, run_id) |> text()
 
   defp text(value) when is_binary(value) and value != "", do: value
   defp text(_value), do: nil

@@ -16,15 +16,14 @@ defmodule Cadence.Commanding.CommandRequestHistory.Evidence do
   still pending), `unmatched` (it ended with nothing matched, e.g. timed out), `unavailable` (a
   match is recorded but its record can't be read here).
 
-  Schemaless reads by table (as `CommandHistory`), so the read plane takes no other context's
-  row schemas.
+  Each record kind is read through its owner (Telemetry's samples, the Mission runtime's transport
+  records): this feature reads no other area's tables (ADR-026 section 7).
   """
 
-  import Ecto.Query
-
+  alias Cadence.MissionRuntime.MissionRecords
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.PointInfo
+  alias Cadence.Telemetry.Query, as: TelemetryQuery
 
   @spec load(binary(), binary(), binary(), [map()]) :: map()
   def load(org, mission, request_id, verifiers) do
@@ -65,23 +64,8 @@ defmodule Cadence.Commanding.CommandRequestHistory.Evidence do
   defp samples(_org, _mission, nil), do: %{}
 
   defp samples(org, mission, ids) do
-    from(s in "telemetry_samples",
-      prefix: "telemetry",
-      where: s.organization_id == ^org and s.mission_id == ^mission and s.sample_id in ^ids,
-      select: %{
-        sample_id: s.sample_id,
-        point_id: s.point_id,
-        point_name: s.point_name,
-        packet_id: s.packet_id,
-        evidence_id: s.evidence_id,
-        quality_state: s.quality_state,
-        raw_value: s.raw_value,
-        engineering_value: s.engineering_value,
-        receipt_time: type(s.receipt_time, :utc_datetime_usec),
-        generation_time: type(s.generation_time, :utc_datetime_usec)
-      }
-    )
-    |> Repo.all()
+    org
+    |> TelemetryQuery.sample_evidence(mission, ids)
     |> Map.new(fn s ->
       {s.sample_id,
        %{
@@ -116,20 +100,8 @@ defmodule Cadence.Commanding.CommandRequestHistory.Evidence do
   defp actions(_org, _mission, _request_id, nil), do: %{}
 
   defp actions(org, mission, request_id, ids) do
-    from(a in "transport_action_requests",
-      prefix: "mission_runtime",
-      where:
-        a.organization_id == ^org and a.mission_id == ^mission and
-          a.command_request_id == ^request_id and a.action_request_id in ^ids,
-      select: %{
-        action_request_id: a.action_request_id,
-        command_release_attempt_id: a.command_release_attempt_id,
-        action_kind: a.action_kind,
-        signal_phase: a.signal_phase,
-        requested_at: type(a.requested_at, :utc_datetime_usec)
-      }
-    )
-    |> Repo.all()
+    org
+    |> MissionRecords.transport_action_requests(mission, request_id, ids)
     |> Map.new(fn a ->
       {a.action_request_id,
        {a.command_release_attempt_id,
@@ -148,19 +120,8 @@ defmodule Cadence.Commanding.CommandRequestHistory.Evidence do
   defp capability_records(_org, _mission, nil), do: %{}
 
   defp capability_records(org, mission, ids) do
-    from(c in "transport_capability_records",
-      prefix: "mission_runtime",
-      where:
-        c.organization_id == ^org and c.mission_id == ^mission and c.transport_record_id in ^ids,
-      select: %{
-        transport_record_id: c.transport_record_id,
-        event_kind: c.event_kind,
-        family_key: c.family_key,
-        metadata: c.metadata,
-        recorded_at: type(c.recorded_at, :utc_datetime_usec)
-      }
-    )
-    |> Repo.all()
+    org
+    |> MissionRecords.transport_capability_records(mission, ids)
     |> Map.new(fn c ->
       {c.transport_record_id,
        %{

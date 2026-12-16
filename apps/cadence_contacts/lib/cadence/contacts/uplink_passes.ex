@@ -4,6 +4,9 @@ defmodule Cadence.Contacts.UplinkPasses do
   `:command_window`, #44/#58), soonest first. The console names the pass a blocked command
   group will go on next. A pass whose uplink leg an accepted change dropped can't command
   (`Contacts.UplinkLegs.dropped?/1`, director 11-14), so it isn't one of them.
+
+  The statement reads Contacts' own tables (reservations and scheduled contacts), so it lives here
+  and Commanding's pass views call it (the cross-schema read rule, ADR-026 section 7).
   """
 
   import Ecto.Query

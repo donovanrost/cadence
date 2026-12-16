@@ -6,6 +6,8 @@ defmodule Cadence.MissionRuntime.Replay do
   into a `Contracts.ReplaySpec` (or the error that stopped it) and passes the resolution in.
   """
 
+  import Ecto.Query, only: [from: 2]
+
   alias Cadence.MissionRuntime.IngressArchive
   alias Ecto.Changeset
   alias Ecto.Multi
@@ -46,6 +48,22 @@ defmodule Cadence.MissionRuntime.Replay do
   alias Cadence.MissionRuntime.MissionGenerations, as: RuntimeMissions
 
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+
+  @doc """
+  The operator's label of a replay run (its metadata's `label`), nil when the run is not this
+  mission's or has none. The console's samples name the run they came from by it.
+  """
+  @spec run_label(binary(), binary(), binary()) :: binary() | nil
+  def run_label(organization_id, mission_id, replay_run_id) do
+    Repo.one(
+      from(r in ReplayRunRow,
+        where:
+          r.organization_id == ^organization_id and r.mission_id == ^mission_id and
+            r.replay_run_id == ^replay_run_id,
+        select: fragment("?->>'label'", r.metadata)
+      )
+    )
+  end
 
   @doc "One replay run by id."
   @spec fetch_run(binary()) :: {:ok, Run.t()} | {:error, term()}

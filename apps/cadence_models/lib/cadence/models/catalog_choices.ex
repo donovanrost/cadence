@@ -1,5 +1,9 @@
 defmodule Cadence.Models.CatalogChoices do
-  @moduledoc "Bounded catalog choices for spacecraft setup; list reads do not hydrate model documents."
+  @moduledoc """
+  Bounded catalog choices for spacecraft setup; list reads do not hydrate model documents. The
+  statements read Models' own tables, so they live here and Fleet's setup view calls them (the
+  cross-schema read rule, ADR-026 section 7).
+  """
 
   import Ecto.Query
 

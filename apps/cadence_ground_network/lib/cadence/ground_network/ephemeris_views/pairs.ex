@@ -3,7 +3,8 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
   The provider ephemeris pairs: which spacecraft each mission provider should hold an orbit for,
   and where each pair stands. One statement joins the routing rules, transports, mission providers,
   source endpoints, element sets and the stored outcomes, so it is a read of the area's
-  `EphemerisViews`, which may read any table; `Cadence.GroundNetwork.Ephemeris` reaches it through
+  `EphemerisViews`, which may read any table of the area; the source endpoints come from the fleet
+  directory's view (ADR-026 section 4). `Cadence.GroundNetwork.Ephemeris` reaches it through
   the documented port `Cadence.GroundNetwork.Ephemeris.Contracts.Pairs` (config `:ephemeris_pairs`).
 
   Implements `Cadence.GroundNetwork.Ephemeris.Contracts.Pairs`.
@@ -96,9 +97,9 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
        )
       CROSS JOIN LATERAL (
         SELECT se.source_ref
-        FROM fleet.mission_source_endpoints se
+        FROM fleet.fleet_source_endpoint_directory se
         WHERE se.mission_id = b.mission_id AND se.organization_id = b.organization_id
-          AND se.source_endpoint_id = '#{@managed_endpoint_prefix}' || b.spacecraft_id
+          AND se.id = '#{@managed_endpoint_prefix}' || b.spacecraft_id
           AND btrim(se.source_ref) <> ''
         LIMIT 1
       ) ref
