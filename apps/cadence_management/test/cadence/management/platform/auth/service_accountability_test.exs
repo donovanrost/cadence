@@ -3,8 +3,8 @@ defmodule Cadence.Platform.Auth.ServiceAccountabilityTest do
   # whoever an org admin records, that admin included), transitively; unknown fails closed.
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Accountability
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.Platform.Accountability
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope

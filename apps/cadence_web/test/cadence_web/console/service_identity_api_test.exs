@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.ServiceIdentityAPITest do
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceAccountability
   alias Cadence.Platform.Organizations
-  alias Cadence.Reads.PlatformDirectory
+  alias Cadence.Platform.PlatformDirectory
   alias CadenceWeb.TestFixtures
 
   setup do

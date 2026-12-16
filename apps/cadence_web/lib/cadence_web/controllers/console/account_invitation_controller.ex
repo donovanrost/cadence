@@ -12,7 +12,7 @@ defmodule CadenceWeb.Console.AccountInvitationController do
 
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Organizations
-  alias Cadence.Reads.PendingInvitations
+  alias Cadence.Platform.PendingInvitations
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, _params) do

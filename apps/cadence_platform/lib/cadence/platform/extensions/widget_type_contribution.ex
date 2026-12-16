@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.WidgetTypeContribution do
+defmodule Cadence.Platform.Extensions.WidgetTypeContribution do
   @moduledoc "A typed package contribution referencing one dashboard widget-type version."
 
   @type t :: %__MODULE__{

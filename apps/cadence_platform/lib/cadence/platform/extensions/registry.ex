@@ -1,7 +1,7 @@
-defmodule Cadence.Management.Extensions.Registry do
+defmodule Cadence.Platform.Extensions.Registry do
   @moduledoc "Tolerant structural registry of compiled first-party extension packages."
 
-  alias Cadence.Management.Extensions.{
+  alias Cadence.Platform.Extensions.{
     ApplicationContribution,
     CapabilityContribution,
     CatalogImporterContribution,

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Accountability do
+defmodule Cadence.Platform.Accountability do
   @moduledoc """
   Who counts as "self" for separation of duties (#280, director 11-19). Every approval kind that
   already refuses self-approval compares its approver with `authors/2` through `approvers/3`

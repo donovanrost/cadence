@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.ApplicationContribution do
+defmodule Cadence.Platform.Extensions.ApplicationContribution do
   @moduledoc "A typed package contribution referencing one product application version."
 
   @type t :: %__MODULE__{application_key: binary(), application_version: pos_integer()}

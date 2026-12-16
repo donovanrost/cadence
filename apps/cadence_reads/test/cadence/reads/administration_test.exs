@@ -14,8 +14,8 @@ defmodule Cadence.Reads.AdministrationTest do
 
   alias Cadence.Platform.PlatformAudit, as: AuditEvents
 
+  alias Cadence.Platform.PlatformDirectory
   alias Cadence.Reads.Administration
-  alias Cadence.Reads.PlatformDirectory
 
   alias Cadence.Reads.Administration.{
     ConsoleOrganizations,

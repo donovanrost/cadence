@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.CapabilityContribution do
+defmodule Cadence.Platform.Extensions.CapabilityContribution do
   @moduledoc "A typed package contribution referencing one runtime capability family version."
 
   alias Cadence.Capability.Descriptor

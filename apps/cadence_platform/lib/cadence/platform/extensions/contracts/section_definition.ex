@@ -1,7 +1,7 @@
-defmodule Cadence.Management.Extensions.Contracts.SectionDefinition do
+defmodule Cadence.Platform.Extensions.Contracts.SectionDefinition do
   @moduledoc "A host-rendered group of typed extension configuration fields."
 
-  alias Cadence.Management.Extensions.Contracts.FieldDefinition
+  alias Cadence.Platform.Extensions.Contracts.FieldDefinition
 
   @type t :: %__MODULE__{
           id: binary(),

@@ -93,7 +93,7 @@ for every capability.
 
 The current implementation contains several independent extension mechanisms:
 
-- `Cadence.Management.Extensions.Registry` publishes compiled, versioned first-party
+- `Cadence.Platform.Extensions.Registry` publishes compiled, versioned first-party
   package envelopes and typed application and capability contributions;
 - `Cadence.Management.Applications.Registry` publishes product-facing application metadata;
 - `Cadence.Data.Capabilities.Registry` publishes runtime capability families;

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.ExtensionPackage do
+defmodule Cadence.Platform.Extensions.ExtensionPackage do
   @moduledoc """
   Compile-time distribution envelope for a versioned set of typed first-party
   contributions.
@@ -7,7 +7,7 @@ defmodule Cadence.Management.Extensions.ExtensionPackage do
   identifier and version.
   """
 
-  alias Cadence.Management.Extensions.{
+  alias Cadence.Platform.Extensions.{
     ApplicationContribution,
     CapabilityContribution,
     CatalogImporterContribution,

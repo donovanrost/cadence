@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.UserMemberships do
+defmodule Cadence.Platform.UserMemberships do
   @moduledoc """
   The organizations a user is an active member of, with the membership, by organization name:
   one statement joining membership and organization rows (the console session's organization

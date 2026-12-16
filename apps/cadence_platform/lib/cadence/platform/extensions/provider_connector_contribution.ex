@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.ProviderConnectorContribution do
+defmodule Cadence.Platform.Extensions.ProviderConnectorContribution do
   @moduledoc "A typed package contribution referencing one provider-connector definition version."
 
   @type t :: %__MODULE__{

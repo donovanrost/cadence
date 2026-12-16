@@ -4,7 +4,7 @@ defmodule Cadence.Platform.AccountsTest do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Organizations
-  alias Cadence.Reads.UserMemberships
+  alias Cadence.Platform.UserMemberships
 
   alias Cadence.Platform.Accounts.Contracts.User
 

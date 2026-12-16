@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.PackageDependency do
+defmodule Cadence.Platform.Extensions.PackageDependency do
   @moduledoc "Typed requirement on another compiled extension package."
 
   @type t :: %__MODULE__{

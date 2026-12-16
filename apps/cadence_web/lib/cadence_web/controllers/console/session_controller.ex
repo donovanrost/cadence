@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.SessionController do
   alias Cadence.Platform.Notifications
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.PlatformAdmins
-  alias Cadence.Reads.UserMemberships
+  alias Cadence.Platform.UserMemberships
   alias CadenceWeb.AdminMode
   alias CadenceWeb.Console.Access
   alias CadenceWeb.Console.Capabilities

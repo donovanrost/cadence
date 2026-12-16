@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.PendingInvitations do
+defmodule Cadence.Platform.PendingInvitations do
   @moduledoc """
   A signed-in user's pending organization invitations: unexpired, addressed to the email of the
   active user, oldest first. One statement joins the organization and the inviter. Declining one

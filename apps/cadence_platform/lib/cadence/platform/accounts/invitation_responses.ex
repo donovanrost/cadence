@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.Accounts.InvitationResponses do
   @moduledoc """
   A signed-in user's own invitations (§11 L21): declining one by id (the pending list is
-  `Cadence.Reads.PendingInvitations`). Accepting by id is `Accounts.accept_invitation_as_user/2`.
+  `Cadence.Platform.PendingInvitations`). Accepting by id is `Accounts.accept_invitation_as_user/2`.
   The token path (L5, signed in or out) resolves its token to an id and calls the same functions.
 
   Pending uses the same predicate as `Accounts.count_pending_invitations_for_user/1`: status

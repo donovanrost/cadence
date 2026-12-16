@@ -17,9 +17,9 @@ defmodule Cadence.Reads.MissionModelApprovals.CompositionKeys do
   """
 
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.Accountability
   alias Cadence.Management.Catalog
   alias Cadence.Management.MissionModels
+  alias Cadence.Platform.Accountability
   alias Cadence.Reads.CompositionActors
 
   @importers_shown 100
