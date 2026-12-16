@@ -7,15 +7,20 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryGenerations do
   retired, unknown or whose provider, grant or account is no longer active is
   `{:error, :delivery_binding_unavailable}`.
 
-  The statement joins the tables of four features of the area, and keeps the cost of a check to
-  one round trip.
+  The statement joins the tables of four features of the area, so it is a read feature (which may
+  read any table) and keeps the cost of a check to one round trip. `ProviderDeliveryCredentials`
+  reaches it through the documented port `Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.Generations`
+  (config `:cadence_ground_network, :provider_delivery_generations`).
   """
+
+  @behaviour Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.Generations
 
   alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.CredentialGeneration
   alias Cadence.Platform.Repo
 
   @timeout 5_000
 
+  @impl true
   @spec generations(binary(), binary(), binary(), binary(), binary()) ::
           {:ok, [CredentialGeneration.t()]} | {:error, :delivery_binding_unavailable}
   def generations(org, mission, provider, binding, ref) do

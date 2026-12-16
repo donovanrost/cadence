@@ -14,7 +14,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisNotReadyTest do
   alias Cadence.GroundNetwork.Comms.RoutingRuleStore
   alias Cadence.GroundNetwork.Comms.Transports
   alias Cadence.GroundNetwork.CommsDirectory
-  alias Cadence.GroundNetwork.EphemerisViews.Pairs
+  alias Cadence.GroundNetwork.Ephemeris
   alias Cadence.GroundNetwork.Providers.EphemerisUploads
   alias Cadence.GroundNetwork.ProviderSetup.ProviderRow, as: MissionProviderRow
   alias Cadence.Platform.Jobs
@@ -43,7 +43,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisNotReadyTest do
     assert DateTime.diff(at, now(), :minute) == 60
 
     assert %{c.provider.provider_id => %{"not_ready" => 1}} ==
-             Pairs.buckets(c.org, c.mission)
+             Ephemeris.buckets(c.org, c.mission)
 
     # Repeated sweeps stage nothing while the basis is unchanged and the re-check isn't due.
     assert EphemerisUploads.reconcile() == 0
@@ -65,7 +65,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisNotReadyTest do
     assert %{status: "uploaded", next_retry_at: nil} = state(c)
 
     assert %{c.provider.provider_id => %{"uploaded" => 1}} ==
-             Pairs.buckets(c.org, c.mission)
+             Ephemeris.buckets(c.org, c.mission)
   end
 
   test "a not_ready pair whose set changes is pending again (sent once ready)", c do
@@ -77,7 +77,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisNotReadyTest do
     {:ok, _results} = submit(c, norad: 25_544, hours_ago: 0)
 
     assert %{c.provider.provider_id => %{"pending" => 1}} ==
-             Pairs.buckets(c.org, c.mission)
+             Ephemeris.buckets(c.org, c.mission)
   end
 
   test "with v2 pinned but not ready and v1 ready, the run uploads through v1 and settles", c do
@@ -106,7 +106,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisNotReadyTest do
     assert v1 == c.provider.version
 
     assert %{c.provider.provider_id => %{"uploaded" => 1}} ==
-             Pairs.buckets(c.org, c.mission)
+             Ephemeris.buckets(c.org, c.mission)
 
     assert EphemerisUploads.reconcile() == 0
     assert EphemerisUploads.reconcile() == 0
@@ -160,7 +160,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisNotReadyTest do
     {:ok, _results} = submit(c, norad: 25_544, hours_ago: 0)
 
     assert %{c.provider.provider_id => %{"pending" => 1}} ==
-             Pairs.buckets(c.org, c.mission)
+             Ephemeris.buckets(c.org, c.mission)
   end
 
   test "a not_ready reason names this provider's refusal, never another provider's" do
@@ -227,7 +227,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisNotReadyTest do
     {:ok, _results} = submit(%{c | sc: second}, norad: 25_545, hours_ago: 0)
     assert {:ok, %{"not_ready" => 1}} = run(%{c | sc: second})
 
-    buckets = Pairs.buckets(c.org, c.mission)[c.provider.provider_id]
+    buckets = Ephemeris.buckets(c.org, c.mission)[c.provider.provider_id]
     assert buckets == %{"uploaded" => 1, "not_ready" => 1}
     assert buckets |> Map.values() |> Enum.sum() == 2
   end

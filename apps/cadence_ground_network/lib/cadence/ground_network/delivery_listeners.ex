@@ -14,7 +14,7 @@ defmodule Cadence.GroundNetwork.DeliveryListeners do
 
   alias Cadence.GroundNetwork.Comms
   alias Cadence.GroundNetwork.DeliveryListeners.{Eligibility, Reconciler}
-  alias Cadence.GroundNetwork.ProviderDeliveryGenerations
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials
   alias Cadence.MissionRuntime.ProviderAdapters
   alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{ListenerAuthorization, ListenerBinding}
 
@@ -72,7 +72,7 @@ defmodule Cadence.GroundNetwork.DeliveryListeners do
 
     generations =
       if Eligibility.reads_generations?(binding, transport) do
-        ProviderDeliveryGenerations.generations(
+        ProviderDeliveryCredentials.generations(
           binding.organization_id,
           binding.mission_id,
           binding.provider_id,

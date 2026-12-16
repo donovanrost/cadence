@@ -174,4 +174,22 @@ defmodule Cadence.GroundNetwork.Ephemeris do
 
     Enum.uniq(claimed)
   end
+
+  @doc """
+  Per provider, its bound spacecraft that have a current element set, by bucket (one grouped
+  query): `%{provider_id => %{status => n}}`. See `Cadence.GroundNetwork.EphemerisViews.Pairs.buckets/2`.
+  """
+  @spec buckets(binary(), binary()) :: %{optional(binary()) => %{optional(binary()) => integer()}}
+  def buckets(organization_id, mission_id), do: pairs().buckets(organization_id, mission_id)
+
+  @doc "Pending upload pairs across every mission, at most `limit` (one query)."
+  @spec pending(pos_integer()) :: [{binary(), binary(), binary(), binary()}]
+  def pending(limit), do: pairs().pending(limit)
+
+  @doc "The bound pairs of these spacecraft that have a current element set (one query)."
+  @spec bound_pairs(binary(), binary(), [binary()]) :: %{optional({binary(), binary()}) => map()}
+  def bound_pairs(organization_id, mission_id, spacecraft_ids),
+    do: pairs().bound_pairs(organization_id, mission_id, spacecraft_ids)
+
+  defp pairs, do: Application.fetch_env!(:cadence_ground_network, :ephemeris_pairs)
 end

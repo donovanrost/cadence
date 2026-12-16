@@ -30,7 +30,6 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisUploads do
   alias Cadence.GroundNetwork.{ElementSets, Ephemeris}
   alias Cadence.GroundNetwork.ElementSets.OmmDocument
   alias Cadence.GroundNetwork.Ephemeris.Contracts.Reasons
-  alias Cadence.GroundNetwork.EphemerisViews.Pairs
   alias Cadence.GroundNetwork.EphemerisUploadJobs
   alias Cadence.GroundNetwork.Providers
   alias Cadence.GroundNetwork.Providers.EphemerisUploads.Outcomes
@@ -78,7 +77,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisUploads do
              Map.keys(sets)
            ) do
       pairs = Keyword.get(opts, :pairs)
-      bound = Pairs.bound_pairs(organization_id, mission_id, Map.keys(sets))
+      bound = Ephemeris.bound_pairs(organization_id, mission_id, Map.keys(sets))
       # Only bindings the reconcile's own query binds: a provider with a newer archived version is
       # dropped there (#983) even while a transport still pins its older active version, which
       # ProviderScheduling still schedules; nothing is uploaded or recorded for it.
@@ -145,7 +144,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisUploads do
   """
   @spec reconcile(pos_integer()) :: non_neg_integer()
   def reconcile(limit \\ @reconcile_limit) do
-    pending = Pairs.pending(limit)
+    pending = Ephemeris.pending(limit)
     open = if pending == [], do: MapSet.new(), else: Jobs.open_mission_ids(@job_type)
 
     pending

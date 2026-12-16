@@ -45,6 +45,9 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_mission_runtime, :runtime_activity_outcomes},
      Cadence.Reads.CommandObservables.RuntimeActivityOutcomes},
     {{:cadence_fleet, :generation_observers}, [Cadence.Control.Alarms.GenerationObserver]},
+    {{:cadence_ground_network, :ephemeris_pairs}, Cadence.GroundNetwork.EphemerisViews.Pairs},
+    {{:cadence_ground_network, :provider_delivery_generations},
+     Cadence.GroundNetwork.ProviderDeliveryGenerations},
     {{:cadence_fleet, :activation_participants},
      [
        Cadence.GroundNetwork.Comms.ActivationParticipant,
