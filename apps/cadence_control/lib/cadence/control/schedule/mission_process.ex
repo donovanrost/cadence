@@ -2,7 +2,7 @@ defmodule Cadence.Control.Schedule.MissionProcess do
   @moduledoc """
   The contact scheduler as a mission process: one scheduler per mission, unless the mission
   supervisor was started without it (`:start_contact_scheduler?`). Registered in
-  `config :cadence_control, :mission_processes`; its options come from `:contact_scheduler_opts`,
+  `config :cadence_fleet, :mission_processes`; its options come from `:contact_scheduler_opts`,
   over `config :cadence_control, :contact_scheduler`.
   """
 

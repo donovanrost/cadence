@@ -16,8 +16,8 @@ defmodule Cadence.Fleet.ApplicationViews do
   alias Cadence.Platform.Policy
 
   # The status providers the areas register, `query_id => module`
-  # (`config :cadence_reads, :application_status_providers`).
-  defp providers, do: Application.get_env(:cadence_reads, :application_status_providers, %{})
+  # (`config :cadence_fleet, :application_status_providers`).
+  defp providers, do: Application.get_env(:cadence_fleet, :application_status_providers, %{})
 
   @spec validate_providers() ::
           :ok | {:error, :invalid_application_status_provider_registry}

@@ -4,7 +4,7 @@ defmodule Cadence.Fleet.MissionControl.Contracts.MissionProcess do
 
   Fleet owns the per-mission supervisor (`Cadence.Fleet.MissionControl.MissionRuntime`). It starts its
   own `ScidRoutes` and mission reconcilers, then one child per registered mission process, in
-  registration order (`config :cadence_control, :mission_processes`, read by
+  registration order (`config :cadence_fleet, :mission_processes`, read by
   `Cadence.Fleet.MissionControl.MissionProcesses`). Fleet names no implementation: the delivery
   listeners (Ground network) and the contact scheduler (Contacts) register themselves.
 

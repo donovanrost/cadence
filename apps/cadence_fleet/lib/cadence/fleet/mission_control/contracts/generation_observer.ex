@@ -2,7 +2,7 @@ defmodule Cadence.Fleet.MissionControl.Contracts.GenerationObserver do
   @moduledoc """
   What another area does after the mission reconciler has applied a generation (ADR-026 section 3).
   The reconciler names no observer: they are registered in
-  `config :cadence_control, :generation_observers` and run by
+  `config :cadence_fleet, :generation_observers` and run by
   `Cadence.Fleet.MissionControl.GenerationObservers`, in list order, once the generation is applied
   and its receipt recorded.
 

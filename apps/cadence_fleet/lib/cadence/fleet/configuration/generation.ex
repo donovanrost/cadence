@@ -310,9 +310,8 @@ defmodule Cadence.Fleet.Configuration.Generation do
   end
 
   @doc """
-  What an apply would do to these spacecraft's switches (L22 HOLDs). Management's switch
-  compatibility check calls it through the `:configuration_generation` builder, like the other
-  `*_impact` reads here.
+  What an apply would do to these spacecraft's switches (L22 HOLDs). The switch
+  compatibility check calls it, like the other `*_impact` reads here.
   """
   def switch_impact(organization_id, mission_id, ids),
     do: Switches.impact(organization_id, mission_id, ids)

@@ -25,8 +25,8 @@ defmodule Cadence.Fleet.MissionControl.GenerationObserversTest do
   end
 
   setup do
-    original = Application.fetch_env!(:cadence_control, :generation_observers)
-    on_exit(fn -> Application.put_env(:cadence_control, :generation_observers, original) end)
+    original = Application.fetch_env!(:cadence_fleet, :generation_observers)
+    on_exit(fn -> Application.put_env(:cadence_fleet, :generation_observers, original) end)
   end
 
   test "the alarms' observer is registered" do
@@ -34,7 +34,7 @@ defmodule Cadence.Fleet.MissionControl.GenerationObserversTest do
   end
 
   test "every observer is told, in list order" do
-    Application.put_env(:cadence_control, :generation_observers, [First, Second])
+    Application.put_env(:cadence_fleet, :generation_observers, [First, Second])
     at = ~U[2026-12-01 00:00:00Z]
 
     assert :ok = GenerationObservers.generation_applied(%{test_pid: self(), applied_at: at})
@@ -43,7 +43,7 @@ defmodule Cadence.Fleet.MissionControl.GenerationObserversTest do
   end
 
   test "an observer that is not a loaded module is refused" do
-    Application.put_env(:cadence_control, :generation_observers, [Cadence.Control.NoSuchObserver])
+    Application.put_env(:cadence_fleet, :generation_observers, [Cadence.Control.NoSuchObserver])
     assert_raise ArgumentError, ~r/not a loaded module/, fn -> GenerationObservers.all() end
   end
 

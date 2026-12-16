@@ -1,7 +1,7 @@
 defmodule Cadence.Control.DeliveryListeners.MissionProcess do
   @moduledoc """
   The delivery listeners as a mission process: one reconciler per mission that keeps the running
-  listeners' authorizations current. Registered in `config :cadence_control, :mission_processes`;
+  listeners' authorizations current. Registered in `config :cadence_fleet, :mission_processes`;
   options come from the mission supervisor's `:delivery_listener_opts`. It has nothing to settle.
   """
 

@@ -5,8 +5,8 @@ defmodule Cadence.Fleet.Supervisor do
   (`Cadence.Fleet.MissionControl.MissionRuntime`).
 
   The mission supervisor starts each tree with the mission runtime options as `extra_arguments`:
-  the options the root passes (`:mission_runtime_opts`, where the registered mission processes
-  find their own, `Cadence.Fleet.MissionControl.Contracts.MissionProcess`) plus the two namespaces.
+  the options given (`:mission_runtime_opts`, where the registered mission processes find their
+  own, `Cadence.Fleet.MissionControl.Contracts.MissionProcess`) plus the two namespaces.
 
   `recovery_children/2` is the child spec of `Cadence.Fleet.MissionControl.Recovery`, which restarts
   the missions with an active generation. The root starts it after every area's processes, so a
@@ -18,8 +18,40 @@ defmodule Cadence.Fleet.Supervisor do
   alias Cadence.Fleet.MissionControl.Recovery
   alias Cadence.Fleet.Supervisor.Composition
 
+  # The child id of the mission supervisor, which drain stops (`Cadence.RootComposition.drain_order/1`).
+  @mission_supervisor_id :mission_supervisor
+
+  @doc "The name the application's supervisor registers under."
+  @spec name() :: atom()
+  def name, do: __MODULE__
+
+  @doc "The child id of the mission supervisor under this supervisor."
+  @spec mission_supervisor_id() :: atom()
+  def mission_supervisor_id, do: @mission_supervisor_id
+
+  @doc """
+  The mission runtime options the application starts mission trees with: `config :cadence_fleet,
+  :mission_control, mission_runtime_opts: [...]` (empty in production, where each registered
+  mission process reads its own area's settings).
+  """
+  @spec mission_runtime_opts() :: keyword()
+  def mission_runtime_opts do
+    :cadence_fleet
+    |> Application.get_env(:mission_control, [])
+    |> Keyword.get(:mission_runtime_opts, [])
+  end
+
+  @doc """
+  Starts the tree. Options: `:composition` (a `Cadence.Fleet.Supervisor.Composition`),
+  `:mission_runtime_opts` and `:name` (default `#{inspect(__MODULE__)}`; `nil` starts it unnamed).
+  """
   @spec start_link(keyword()) :: Supervisor.on_start()
-  def start_link(opts), do: Supervisor.start_link(__MODULE__, opts)
+  def start_link(opts) do
+    case Keyword.get(opts, :name, name()) do
+      nil -> Supervisor.start_link(__MODULE__, opts)
+      name -> Supervisor.start_link(__MODULE__, opts, name: name)
+    end
+  end
 
   @impl true
   def init(opts) do
@@ -35,6 +67,7 @@ defmodule Cadence.Fleet.Supervisor do
     children = [
       {Registry, keys: :unique, name: process_namespace.registry},
       {DynamicSupervisor,
+       id: @mission_supervisor_id,
        strategy: :one_for_one,
        name: process_namespace.mission_supervisor,
        extra_arguments: [mission_runtime_opts]}

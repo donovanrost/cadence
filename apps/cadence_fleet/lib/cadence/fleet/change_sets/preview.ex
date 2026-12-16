@@ -7,7 +7,7 @@ defmodule Cadence.Fleet.ChangeSets.Preview do
   side-effect rule, nothing a preview does is observable outside its transaction.
   """
 
-  alias Cadence.Boundary.Modules
+  alias Cadence.Fleet.Configuration.Generation
   alias Cadence.Fleet.ChangeSets.{Pipeline, Rollback}
   alias Cadence.Platform.Repo
 
@@ -67,12 +67,9 @@ defmodule Cadence.Fleet.ChangeSets.Preview do
 
   # D3 (#544): what an apply of these ops would select per pinned composition, read after the
   # ops' writes in this transaction. Submit records it; the apply selects again under its lock.
-  # The generation layer is configured (no compile-time edge), as for Submission.
   defp selections(organization_id, mission_id, result) do
-    module = Application.get_env(:cadence_fleet, :configuration_generation)
-
-    if (checked?(result) and module) && Modules.exports?(module, :selections, 3),
-      do: module.selections(organization_id, mission_id, result.entries),
+    if checked?(result),
+      do: Generation.selections(organization_id, mission_id, result.entries),
       else: %{}
   end
 

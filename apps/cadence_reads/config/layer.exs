@@ -10,13 +10,6 @@ config :cadence_reads, :job_handlers, %{
   mission_event_rebuild: {Cadence.Reads.MissionEvents.Projection, :execute_enqueued_run}
 }
 
-# The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
-# `status_query_id` of the application definition that declares them.
-config :cadence_reads,
-  application_status_providers: %{
-    "cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status
-  }
-
 # The deployment's source-adapter policy: the four logical sources, their Reads modules and
 # Control's probes. The root's catalog reads it (Cadence.ExtensionCatalog).
 config :cadence_reads,

@@ -18,3 +18,11 @@ config :cadence_platform, :extension_ports, Cadence.Platform.TestPorts
 # The hook a tightening of the approval setting runs: Contact planning suspends automation grants
 # (registered where that feature is), so this app's tests name a double that suspends nothing.
 config :cadence_fleet, :approval_tightening, Cadence.TestSupport.ApprovalTighteningDouble
+
+# Boot recovery of missions never runs in the test tree (the root application starts it, after
+# every area's processes).
+config :cadence_fleet, :mission_control, start_mission_recovery?: false
+
+# What the mission reconciler tells when a generation is applied (the root's config names Telemetry's
+# observer); this app's tests register what they need.
+config :cadence_fleet, :generation_observers, []

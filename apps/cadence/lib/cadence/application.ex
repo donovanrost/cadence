@@ -7,6 +7,7 @@ defmodule Cadence.Application do
 
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
+  alias Cadence.Fleet.Supervisor, as: Fleet
   alias Cadence.Management.DataSources
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Retention, as: DataRetention
@@ -32,7 +33,8 @@ defmodule Cadence.Application do
     children =
       background_job_children() ++
         retention_children() ++
-        [{Drain, callback: fn -> drain_runtime(composition) end}]
+        [{Drain, callback: fn -> drain_runtime(composition) end}] ++
+        mission_recovery_children(composition)
 
     opts = [strategy: :one_for_one, name: Cadence.Supervisor]
 
@@ -91,6 +93,15 @@ defmodule Cadence.Application do
     end
 
     :ok
+  end
+
+  # Mission recovery starts after every area's processes (their applications start before this
+  # one), so a recovered mission finds its schedulers, consumers and dispatcher already running.
+  defp mission_recovery_children(composition) do
+    Fleet.recovery_children(
+      composition.fleet,
+      Application.get_env(:cadence_fleet, :mission_control, [])
+    )
   end
 
   # Retention for Platform's own tables (#694): one chunked sweeper per rule. Data's rules start

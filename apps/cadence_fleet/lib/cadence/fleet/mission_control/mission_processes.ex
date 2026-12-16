@@ -1,6 +1,6 @@
 defmodule Cadence.Fleet.MissionControl.MissionProcesses do
   @moduledoc """
-  The registered mission processes (`config :cadence_control, :mission_processes`, a list of
+  The registered mission processes (`config :cadence_fleet, :mission_processes`, a list of
   modules implementing `Cadence.Fleet.MissionControl.Contracts.MissionProcess`, in start order) and the
   calls that start and settle them. The mission supervisor and `Cadence.Fleet.MissionControl` use this
   instead of naming an implementation.
@@ -11,7 +11,7 @@ defmodule Cadence.Fleet.MissionControl.MissionProcesses do
   @doc "The registered modules, in registration order."
   @spec all() :: [module()]
   def all do
-    modules = Application.get_env(:cadence_control, :mission_processes, [])
+    modules = Application.get_env(:cadence_fleet, :mission_processes, [])
 
     Enum.each(modules, fn module ->
       unless Code.ensure_loaded?(module) do

@@ -47,7 +47,24 @@ config :cadence_mission_runtime,
 
 # What the mission reconciler tells when a generation is applied, in order
 # (Cadence.Fleet.MissionControl.GenerationObservers): Telemetry retires the alarm rules a generation drops.
-config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+config :cadence_fleet, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+
+# The processes other areas run inside each mission's control tree, in start order
+# (Cadence.Fleet.MissionControl.Contracts.MissionProcess): the delivery listeners (Ground network),
+# then the contact scheduler (Contacts). Fleet's mission supervisor names neither. A root test
+# fails when the line is missing in dev or prod.
+config :cadence_fleet, :mission_processes, [
+  Cadence.Control.DeliveryListeners.MissionProcess,
+  Cadence.Control.Schedule.MissionProcess
+]
+
+# The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
+# `status_query_id` of the application definition that declares them: Telemetry's decommutation
+# status.
+config :cadence_fleet,
+  application_status_providers: %{
+    "cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status
+  }
 
 # Provider ephemeris pairs: one statement over several features' tables, so Reads owns it
 # (Cadence.Control.Ephemeris.Contracts.Pairs).
@@ -161,9 +178,7 @@ config :cadence_fleet,
     Cadence.Control.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,
     Cadence.Control.Monitoring.ActivationParticipant
-  ],
-  # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
-  configuration_generation: Cadence.Fleet.Configuration.Generation
+  ]
 
 # The root's own key (DEC-AZ-4): the allowlist `Cadence.ExtensionCatalog` serves as the registered
 # semantic algorithms. It is empty unless a test or an installation sets it; only the root reads

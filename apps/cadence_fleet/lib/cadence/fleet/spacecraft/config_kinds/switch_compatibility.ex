@@ -13,7 +13,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SwitchCompatibility do
     turned on without the telemetry app installed. A change set doesn't install applications
     (director 11-15). `details`: `app_key`, `app_name` (the console links Setup › Apps). U63.
 
-  Never staged. The configured generation builder reads what would change.
+  Never staged. The generation builder reads what would change.
   """
 
   @behaviour Cadence.Platform.ConfigKind
@@ -21,6 +21,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SwitchCompatibility do
   alias Cadence.Fleet.ActivationParticipants
   alias Cadence.Fleet.ActivationParticipants.Contracts.FleetDelta
   alias Cadence.Fleet.Applications.Registry
+  alias Cadence.Fleet.Configuration.Generation
   alias Cadence.Fleet.ConfigurationSettings
   alias Cadence.Platform.ConfigFields, as: F
 
@@ -58,10 +59,8 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SwitchCompatibility do
       |> Enum.uniq()
 
     with [_ | _] <- touched,
-         true <- ConfigurationSettings.profile_framing_generations?(organization_id, mission_id),
-         builder when builder != nil <-
-           Application.get_env(:cadence_fleet, :configuration_generation) do
-      impact = builder.switch_impact(organization_id, mission_id, touched)
+         true <- ConfigurationSettings.profile_framing_generations?(organization_id, mission_id) do
+      impact = Generation.switch_impact(organization_id, mission_id, touched)
 
       participant_items(organization_id, mission_id, impact.delta) ++
         Enum.map(impact.telemetry_off, &telemetry_off_item/1) ++

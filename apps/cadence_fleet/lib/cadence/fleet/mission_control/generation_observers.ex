@@ -1,6 +1,6 @@
 defmodule Cadence.Fleet.MissionControl.GenerationObservers do
   @moduledoc """
-  The configured generation observers (`config :cadence_control, :generation_observers`, a list of
+  The configured generation observers (`config :cadence_fleet, :generation_observers`, a list of
   modules implementing `Cadence.Fleet.MissionControl.Contracts.GenerationObserver`) and the call that
   tells them a generation was applied. The reconciler uses this instead of naming an observer.
   """
@@ -10,7 +10,7 @@ defmodule Cadence.Fleet.MissionControl.GenerationObservers do
   @doc "The configured observer modules, in their configured order."
   @spec all() :: [module()]
   def all do
-    observers = Application.get_env(:cadence_control, :generation_observers, [])
+    observers = Application.get_env(:cadence_fleet, :generation_observers, [])
 
     Enum.each(observers, fn observer ->
       unless Code.ensure_loaded?(observer) do
