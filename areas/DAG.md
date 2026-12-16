@@ -32,7 +32,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 08 | S5b audit and event-log projections | S5a | todo |
 | 09 | S6 fleet directory | AM1 | running |
 | 10 | S7a Platform flight features home | S1 | merged |
-| 11 | S7b settings sections + Applications split | S1c, S7a | running |
+| 11 | S7b settings sections + Applications split | S1c, S7a | merged |
 | 12 | MS1 milestone | BS, S1–S7b, S4b | todo |
 | 13 | X0 ◆ extraction design + checker transition | MS1 | todo |
 | 14 | E1 ■ Mission runtime app | X0 | todo |
@@ -378,6 +378,8 @@ Like ADR-025's S0. The design settles everything an E node would otherwise impro
 - **The Ground network → Contacts edges S2 left** (`Providers` → `Contacts.ProviderGrants`,
   `ProviderEvents` and `MissionProviders` → Contacts; see `nodes/S2.md`): re-home or invert them before
   E6.
+- **`Control.SpacecraftConfiguration` → `TelemetryDecom`** (S7b): make the decom binding-set
+  contribution at review a telemetry participant step before E4.
 - **Extraction order:** confirm or reorder E1–E12, with each E node's exact module list.
 - **The checker transition:** classification moves from module prefix to the area map, while the
   plane apps still hold some modules. Covered: schema-prefix rules while tables stay in layer schemas

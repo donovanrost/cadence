@@ -263,3 +263,10 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   the installed applications' sections, as before; `ConsoleSettings` shows registered sections with fields (listed first, then unlisted) and no longer carries a field table. Provider modules moved to their
   features: `PassReviewSettings.Section`, `ConfigurationSettings.Section`, `ActivationPolicy.ApprovalAccess`. New `Settings.list_sections/2` (read authorization + the list) replaces the console's
   use of `Settings.load(.., "cadence.governance")`, which also read the governance snapshot and history it then discarded.
+
+## DEC-ORCH-10: S7b review
+- DEC-S7b-1 to DEC-S7b-4 are accepted.
+- The four Fleet → Telemetry edges S7b exposed (they were hidden inside `Management.Applications`)
+  are accepted for MS1. The three Reads ones move with their screens in E4 and E10.
+  `Control.SpacecraftConfiguration` → `TelemetryDecom` goes to X0: the decom binding-set
+  contribution at spacecraft-configuration review becomes a telemetry participant step.
