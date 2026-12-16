@@ -20,6 +20,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.Spacecraft do
   @behaviour Cadence.Platform.ConfigKind
 
   alias Cadence.Management.Spacecraft, as: SpacecraftAsset
+  alias Cadence.Management.Spacecraft.ConfigKinds.SpacecraftSchema
   alias Cadence.Management.Spacecraft.ConfigKinds.{ArchiveHolds, ScidHolds, SpacecraftChecks}
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Bulk
@@ -31,6 +32,10 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.Spacecraft do
 
   @impl true
   def kind, do: "spacecraft"
+
+  @impl true
+  def schema(organization_id, mission_id),
+    do: SpacecraftSchema.fields(organization_id, mission_id)
 
   @impl true
   def id_prefix, do: "spacecraft"

@@ -18,6 +18,7 @@ defmodule Cadence.Management.GroundStations.ConfigKinds.GroundStation do
   import Ecto.Query
 
   alias Cadence.Management.ActivationParticipants
+  alias Cadence.Management.GroundStations.ConfigKinds.GroundStationSchema
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore, StationGeometry}
 
@@ -30,6 +31,10 @@ defmodule Cadence.Management.GroundStations.ConfigKinds.GroundStation do
 
   @impl true
   def kind, do: "ground_station"
+
+  @impl true
+  def schema(organization_id, mission_id),
+    do: GroundStationSchema.fields(organization_id, mission_id)
 
   @impl true
   def id_prefix, do: "ground_station"

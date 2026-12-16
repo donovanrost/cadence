@@ -22,8 +22,9 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoute do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Management.Comms.{RoutePlan, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms.ConfigKinds.SpacecraftRouteSchema
   alias Cadence.Management.Comms.RoutingRuleStore.Batch
+  alias Cadence.Management.Comms.{RoutePlan, RoutingRuleStore, TransportStore}
   alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.ConfigFields, as: F
@@ -35,6 +36,10 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoute do
 
   @impl true
   def kind, do: "spacecraft_route"
+
+  @impl true
+  def schema(organization_id, mission_id),
+    do: SpacecraftRouteSchema.fields(organization_id, mission_id)
 
   @impl true
   def id_prefix, do: "spacecraft_route"

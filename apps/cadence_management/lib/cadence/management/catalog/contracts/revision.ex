@@ -44,6 +44,18 @@ defmodule Cadence.Management.Catalog.Contracts.Revision do
     metadata: %{}
   ]
 
+  # ux U25 / Profile.md P3 (611078ce): "rev 4 · imported 11-10", or "rev 4 · <source>" when the
+  # import date isn't known. Never "rN": that's a change-set revision ("since r3" on the same row).
+  @doc "The revision's words for a choice list: `rev 4 · imported 11-10`, `rev 4 · earendil.xtce` or `rev 4`."
+  @spec label(map()) :: binary()
+  def label(%{revision_number: number} = revision) do
+    case {revision.inserted_at, (revision.metadata || %{})["source_artifact_name"]} do
+      {%{} = at, _source} -> "rev #{number} · imported " <> Calendar.strftime(at, "%m-%d")
+      {nil, source} when is_binary(source) -> "rev #{number} · #{source}"
+      {nil, nil} -> "rev #{number}"
+    end
+  end
+
   @spec new(map()) :: t()
   def new(attrs) when is_map(attrs) do
     %__MODULE__{

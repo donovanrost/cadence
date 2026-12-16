@@ -11,6 +11,7 @@ defmodule Cadence.Reads.ProfileDetail do
   """
 
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
@@ -150,19 +151,7 @@ defmodule Cadence.Reads.ProfileDetail do
   defp with_choices(field, _choices), do: field
 
   defp catalog_choice(revision),
-    do: %{value: revision.catalog_revision_id, label: catalog_label(revision)}
-
-  # ux U25 / Profile.md P3 (611078ce): "rev 4 · imported 11-10", or "rev 4 · <source>" when the
-  # import date isn't known. Never "rN": that's a change-set revision ("since r3" on the same row).
-  @doc false
-  @spec catalog_label(map()) :: binary()
-  def catalog_label(%{revision_number: number} = revision) do
-    case {revision.inserted_at, (revision.metadata || %{})["source_artifact_name"]} do
-      {%{} = at, _source} -> "rev #{number} · imported " <> Calendar.strftime(at, "%m-%d")
-      {nil, source} when is_binary(source) -> "rev #{number} · #{source}"
-      {nil, nil} -> "rev #{number}"
-    end
-  end
+    do: %{value: revision.catalog_revision_id, label: Revision.label(revision)}
 
   defp last_change(profile, versions) do
     case Enum.find(versions, &(&1.version == profile.version)) do

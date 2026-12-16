@@ -14,7 +14,6 @@ defmodule Cadence.Reads.ConfigLabels do
   (`"version"`: show 4 as "v4").
   """
 
-  alias Cadence.Management.Comms.Contracts.ListenerChoice
   alias Cadence.Management.Configuration
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
@@ -109,21 +108,21 @@ defmodule Cadence.Reads.ConfigLabels do
   def revision(_organization_id, _mission_id, revision), do: revision
 
   defp decorate(%{kind: kind, entity_id: id} = item, names, fields, relay_names) do
-    labels = Map.get(fields, kind, %{})
+    %{labels: labels, module: module} = Map.get(fields, kind, %{labels: %{}, module: nil})
 
     item
     |> Map.put(:entity_name, Map.get(names, {kind, id}))
-    |> label_list(:paths, labels, relay_names)
-    |> label_list(:fields, labels, relay_names)
+    |> label_list(:paths, {labels, module}, relay_names)
+    |> label_list(:fields, {labels, module}, relay_names)
   end
 
   defp decorate(item, _names, _fields, _relay_names), do: item
 
-  defp label_list(item, key, labels, relay_names) do
+  defp label_list(item, key, {labels, module}, relay_names) do
     case Map.get(item, key) do
       list when is_list(list) ->
         labeled = Enum.map(list, &label(&1, labels))
-        labeled = labeled |> listener_labels(item) |> relay_labels(item, relay_names)
+        labeled = labeled |> kind_labels(module, item) |> relay_labels(item, relay_names)
         Map.put(item, key, labeled)
 
       _none ->
@@ -174,6 +173,12 @@ defmodule Cadence.Reads.ConfigLabels do
     Enum.map_join(ids, ", ", &Map.get(names, &1, "Unavailable spacecraft"))
   end
 
+  # The kind words its own changes (a transport's listener choice): `ConfigKind.label/2`.
+  defp kind_labels(fields, module, item) when is_atom(module) and not is_nil(module),
+    do: if(function_exported?(module, :label, 2), do: module.label(item, fields), else: fields)
+
+  defp kind_labels(fields, _module, _item), do: fields
+
   defp label(%{path: path} = entry, labels) do
     field = Map.get(labels, path, %{})
 
@@ -183,51 +188,6 @@ defmodule Cadence.Reads.ConfigLabels do
   end
 
   defp label(entry, _labels), do: entry
-
-  defp listener_labels(fields, %{kind: "transport"} = item) do
-    action = Map.get(item, :action, Map.get(item, :op))
-
-    reset? =
-      Enum.any?(fields, fn
-        %{path: "configuration.mode", after: mode} ->
-          mode in ["connect", :connect]
-
-        %{path: "configuration.direction_capability", after: direction} ->
-          direction in ["outbound", "bidirectional", :outbound, :bidirectional]
-
-        _other ->
-          false
-      end)
-
-    path = ListenerChoice.path()
-
-    Enum.map(fields, fn
-      %{path: ^path, before: before, after: later} = entry ->
-        entry
-        |> Map.put(:before_label, listener_word(before, action in ["create", :create]))
-        |> Map.put(:after_label, listener_word(later, action in ["delete", :delete]))
-        |> listener_reset_note(reset?)
-
-      entry ->
-        entry
-    end)
-  end
-
-  defp listener_labels(fields, _item), do: fields
-
-  defp listener_reset_note(%{before: "shared", after: value} = field, true)
-       when value in [nil, "own"],
-       do: Map.put(field, :note, ListenerChoice.reset_reason())
-
-  defp listener_reset_note(field, _reset?), do: field
-
-  defp listener_word(nil, true), do: nil
-
-  defp listener_word(value, _absent?) do
-    Enum.find_value(ListenerChoice.options(), fn {label, option} ->
-      if option == (value || "own"), do: label
-    end)
-  end
 
   defp names(organization_id, mission_id, items, known) do
     items
@@ -263,19 +223,30 @@ defmodule Cadence.Reads.ConfigLabels do
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
     |> Map.new(fn kind ->
+      module = kind_module(kind)
+
       # The edit schema wins where it has the path; the fallback keeps paths it doesn't edit
       # (a spacecraft's metadata.norad_id) and display hints such as `format`.
       case ConfigKindSchema.fields(kind, organization_id, mission_id) do
         {:ok, fields} ->
           schema = Map.new(fields, &{&1.path, &1})
 
-          {kind,
-           Map.merge(fallback(kind), schema, fn _path, hint, field -> Map.merge(hint, field) end)}
+          labels =
+            Map.merge(fallback(kind), schema, fn _path, hint, field -> Map.merge(hint, field) end)
+
+          {kind, %{labels: labels, module: module}}
 
         _none ->
-          {kind, fallback(kind)}
+          {kind, %{labels: fallback(kind), module: module}}
       end
     end)
+  end
+
+  defp kind_module(kind) do
+    case Configuration.fetch_kind(kind) do
+      {:ok, module} -> module
+      _unknown -> nil
+    end
   end
 
   @spacecraft [

@@ -1,6 +1,7 @@
 defmodule CadenceWeb.Console.SpacecraftAPITest do
   use CadenceWeb.ConnCase, async: true
 
+  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.Comms.RoutingRuleRow
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo
@@ -175,9 +176,9 @@ defmodule CadenceWeb.Console.SpacecraftAPITest do
       inserted_at: ~U[2026-11-10 23:30:00Z]
     }
 
-    assert ProfileDetail.catalog_label(revision) == "rev 4 · imported 11-10"
-    assert ProfileDetail.catalog_label(%{revision | inserted_at: nil}) == "rev 4 · earendil.xtce"
-    assert ProfileDetail.catalog_label(%{revision | inserted_at: nil, metadata: %{}}) == "rev 4"
+    assert Revision.label(revision) == "rev 4 · imported 11-10"
+    assert Revision.label(%{revision | inserted_at: nil}) == "rev 4 · earendil.xtce"
+    assert Revision.label(%{revision | inserted_at: nil, metadata: %{}}) == "rev 4"
 
     framing = Enum.find(data["sections"], &(&1["key"] == "framing"))
     frame_size = Enum.find(framing["fields"], &(&1["path"] == "frame_parameters.frame_size"))

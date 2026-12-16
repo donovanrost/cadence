@@ -20,6 +20,21 @@ defmodule Cadence.Management.SourceEndpoints.ConfigKind do
   def kind, do: @kind
 
   @impl true
+  def schema(_organization_id, _mission_id) do
+    {:ok,
+     [
+       Fields.schema_field("source_ref", "Provider spacecraft reference", :string,
+         help:
+           "The provider's name for this spacecraft. Scheduling needs it to search and book passes."
+       ),
+       Fields.schema_field("relay.origin_spacecraft_ids", "Relay origin spacecraft", :json,
+         help:
+           "Spacecraft whose frames can arrive on this endpoint. Its own spacecraft is included automatically."
+       )
+     ]}
+  end
+
+  @impl true
   def id_prefix, do: @kind
 
   @impl true
