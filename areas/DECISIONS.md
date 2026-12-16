@@ -236,3 +236,30 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - Context: DEC-ORCH-6 (D2). The partition owner's snapshots, carry and plan cache are partition-state infrastructure.
 - Choice: `Data.Semantics.{Store,Snapshot,Terms,Carry,Writer,CachedPlan,HeadRow}` became `Data.SemanticRuntime.*` (area map: mission_runtime, runtime; the two tables' owner column in `schema_map.tsv` follows the module). `Observations` and `Alarms` stay in telemetry. `OutputSink` gained the optional `partition_started/2` (telemetry seeds current values, `CurrentValueSeed` moved to `Data.Telemetry.Runtime`) and `recovered_monitoring_states/4` (the semantics sink answers the monitoring seed; the first sink that implements it answers). The owner option `:current_value_seed` is now `:partition_started` (opts handed to every sink in `ctx.opts`). The retire-dropped-rules logic left `Control.Missions.Reconciler` for `Control.Alarms.GenerationObserver`, run through `Control.Missions.GenerationObservers` from `config :cadence_control, :generation_observers`; `live_groups/3` moved with it. A snapshot's `Terms.load_semantic_modules/0` now filters `Elixir.Cadence.Data.SemanticRuntime.` (no persisted term holds a `Data.Semantics` module name, so no golden changed).
 - Consequence: no mission_runtime -> telemetry/semantics edge remains; a runtime composed with no semantics sink seeds no monitoring state.
+
+## DEC-S7b-1: the Telemetry authoring features are `PacketBindings`, `TelemetryDecom` and `PacketBindingInputs`
+- Context: `Management.Applications` held the framework and the telemetry decommutation application.
+- Options: one feature `Management.PacketBindings` with everything under it; or one feature per top-level entry point.
+- Choice: three features, all telemetry/authoring. `Management.PacketBindings` (rows, `PacketBindings.Contracts.{PacketBinding, PacketBindingConfiguration, PacketBindingResource}`),
+  `Management.TelemetryDecom` (the application, `APIDSelection`, `TelemetryDecom.Contracts.TelemetryDecomConfig`; callers use it directly, the `Applications.decom_*`
+  forwards are deleted) and `Management.PacketBindingInputs` (the telemetry source of a spacecraft draft's application inputs). Outside callers may reach only a top module or `Contracts.*`.
+- Consequence: `Applications` is Fleet's framework only (`Registry`, `ApplicationInstallations`, definition contracts, `MissionBindingContribution`, `MissionBindingComposer`).
+
+## DEC-S7b-2: `ApplicationInputs` is Fleet's fold; the packet inputs are Telemetry's registered source
+- Context: `ApplicationInputs` hard-coded `"telemetry_decom"` and the packet-binding structs; Fleet's draft/activation code calls it (`bases`, `basis`, `persist`).
+- Choice: the module stays `Management.ApplicationInputs` (fleet) and folds `config :cadence_management, :application_input_sources` (behaviour
+  `Applications.Contracts.InputSource`: `bases/2`, `persist/5`). `Management.PacketBindingInputs` is the only source. With one source the basis is that source's basis unchanged (stored hashes
+  keep their value, `stored_hash_guard_test`); with several the bases are digested together in registration order. The activation participant calls `PacketBindingInputs.resync_packet_inputs` directly.
+- Consequence: no Fleet -> Telemetry edge for drafts or generation `bases`.
+
+## DEC-S7b-3: application definitions are registered, not listed by the registry
+- Choice: `Registry.all/0` reads `config :cadence_management, :application_definitions` (behaviour `Applications.Contracts.DefinitionSource`, `definition/0`) and appends the CFDP roadmap entry it ships itself.
+  `TelemetryDecom` is the one registered source, so the order (decom, cfdp) is unchanged.
+
+## DEC-S7b-4: settings sections are registered per area; the definition carries the console's fields
+- Choice: `config :cadence_management, :settings_sections` lists `Applications.Contracts.SettingsSectionSource` modules (`ActivationPolicy.SettingsSections`, `PassReviewSettings.SettingsSections`,
+  `ConfigurationSettings.SettingsSections`), in that order. `SettingsSectionDefinition` gained `fields` (console kind-schema fields, built with `field/4`, `enum_field/4`, `ratio_field/3`), `field_flags`
+  (per-viewer flags; governance uses `ActivationPolicy.ApprovalAccess.flags/4`) and `listed` (false for `cadence.configuration`, which the Settings list never showed). `Settings` lists listed sections ahead of
+  the installed applications' sections, as before; `ConsoleSettings` shows registered sections with fields (listed first, then unlisted) and no longer carries a field table. Provider modules moved to their
+  features: `PassReviewSettings.Section`, `ConfigurationSettings.Section`, `ActivationPolicy.ApprovalAccess`. New `Settings.list_sections/2` (read authorization + the list) replaces the console's
+  use of `Settings.load(.., "cadence.governance")`, which also read the governance snapshot and history it then discarded.

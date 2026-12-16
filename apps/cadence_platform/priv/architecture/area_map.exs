@@ -84,6 +84,7 @@
   "Management.ActivationParticipants" => {:fleet, :authoring},
   "Management.ActivationPolicy" => {:fleet, :authoring},
   "Management.Activations" => {:fleet, :authoring},
+  "Management.ApplicationInputs" => {:fleet, :authoring},
   "Management.Applications" => {:fleet, :authoring},
   "Management.ApprovedPlans" => {:contact_planning, :authoring},
   "Management.AuthoredHead" => {:models, :authoring},
