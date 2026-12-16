@@ -57,6 +57,7 @@ defmodule Cadence.Integration.DevSeedGuardTest do
 
   defp decision_names do
     tables = MapSet.new(DecisionRecord.tables())
+
     # The decision tables span the layers' apps: Fleet's, Contacts', Management's and Control's schemas.
     modules =
       Enum.flat_map(

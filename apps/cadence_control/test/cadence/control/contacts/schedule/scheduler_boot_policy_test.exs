@@ -59,9 +59,7 @@ defmodule Cadence.Contacts.Schedule.SchedulerBootPolicyTest do
            ContactsComposition.mission_process_opts(contacts)}
     )
 
-    start_supervised!(
-      {ContactsSupervisor, composition: contacts, start_shared_resources?: false}
-    )
+    start_supervised!({ContactsSupervisor, composition: contacts, start_shared_resources?: false})
 
     start_supervised!(
       {ControlSupervisor,
