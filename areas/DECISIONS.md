@@ -457,3 +457,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - Options: delegate through `Platform.OperationalEvents` (a facade, forbidden); make the query modules Contracts (they query, Contracts must be pure).
 - Choice: the pure `EffectiveInterval` and `Filters` became `Platform.OperationalEvents.Contracts.EffectiveInterval` and `Contracts.IntervalFilters`. The four query modules became Platform top modules: `Platform.ObservableIntervals`, `Platform.TransportIntervals`, `Platform.ObservableMetricSamples`, `Platform.IntervalSnapshots`, each with an area-map entry (`{:platform, :platform}`). `areas/scripts/D1/moves.txt` states the final names.
 - Consequence: E11 (Workspace) keeps `Reads.OperationalIntervals` with four modules; the flight-named functions in `ObservableIntervals` remain a Platform charter follow-up.
+
+## DEC-ORCH-15: D1 review
+- DEC-D1-6 is accepted: the moved interval modules are four sealed Platform top modules
+  (`ObservableIntervals`, `TransportIntervals`, `ObservableMetricSamples`, `IntervalSnapshots`) plus
+  two Contracts. E11 revisits the flight-named functions in `ObservableIntervals`.
