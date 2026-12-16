@@ -14,9 +14,9 @@ defmodule Cadence.Reads.SpacecraftPasses do
   - `queued`: `%{pass_id => count}` of queued, unfinished command groups bound to the pass (> 0).
   """
 
+  alias Cadence.ContactPlanning.ContactRequirements
   alias Cadence.Contacts.Passes
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Management.ContactRequirements
   alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.GroupPasses
 

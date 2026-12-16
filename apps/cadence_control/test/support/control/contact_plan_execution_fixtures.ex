@@ -7,22 +7,22 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   import ExUnit.Assertions
   import Cadence.DataCase, only: [persist_mission_scope: 2]
 
+  alias Cadence.ContactPlanning.ApprovedPlans
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.Comms.Transports
   alias Cadence.GroundNetwork.LinkProfiles
   alias Cadence.GroundNetwork.ProviderSetup
-  alias Cadence.Management.ApprovedPlans
 
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, Planner}
-  alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.Planner.{ContactPlanExecutions, Planner}
+  alias Cadence.ContactPlanning.Plans.ContactPlans
 
-  alias Cadence.Control.ContactPlanning
+  alias Cadence.ContactPlanning.Planner, as: Planning
 
   alias Cadence.Contacts.Bookings.ProviderBooking
   alias Cadence.Fleet.Spacecraft
@@ -180,8 +180,8 @@ defmodule Cadence.ContactPlanExecutionFixtures do
                plan_version.version
              )
 
-    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
-    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
+    assert :ok = Planning.accept_approved_plan(approved_handoff)
+    assert :ok = Planning.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved_plan, _version} =
              ContactPlans.fetch(organization_id, mission_id, plan.contact_plan_id)

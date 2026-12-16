@@ -7,25 +7,25 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   import Ecto.Query
 
+  alias Cadence.ContactPlanning.ApprovedPlans
+  alias Cadence.ContactPlanning.Plans.ContactPlanApprovals
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.Comms.TransportStore
-  alias Cadence.Management.ApprovedPlans
-  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Repo
   alias CadenceSimulator.Provider.Contacts
 
-  alias Cadence.Control.ContactPlanning.{FleetPlanner, Planner}
+  alias Cadence.ContactPlanning.Planner.{FleetPlanner, Planner}
 
-  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
-  alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactRequirements.ContactRequirements
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.Planner.FleetPlanningRuns
+  alias Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.ContactPlanning.Plans.ContactPlans
 
+  alias Cadence.ContactPlanning.Planner, as: Planning
   alias Cadence.Contacts.Execution
   alias Cadence.Contacts.Schedule
-  alias Cadence.Control.ContactPlanning
 
   alias Cadence.Contacts.Bookings.{
     ProviderBooking,
@@ -188,7 +188,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
                "Approved for the simulator boundary proof"
              )
 
-    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
+    assert :ok = Planning.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved_plan, ^plan_version} =
              ContactPlans.fetch(
@@ -209,7 +209,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert approval.actor_id == reviewer.user.user_id
 
     assert {:ok, execution} =
-             ContactPlanning.execute_approved_plan(
+             Planning.execute_approved_plan(
                scope,
                setup.mission_id,
                plan.contact_plan_id,
@@ -283,7 +283,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert confirmed_reservation.delivery_state == :pending
 
     assert {:ok, converged_execution} =
-             ContactPlanning.execute_approved_plan(
+             Planning.execute_approved_plan(
                scope,
                setup.mission_id,
                plan.contact_plan_id,

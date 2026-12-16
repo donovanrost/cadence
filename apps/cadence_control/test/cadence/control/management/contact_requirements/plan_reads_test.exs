@@ -1,5 +1,5 @@
 # planes:home control
-defmodule Cadence.Management.ContactRequirements.PlanReadsTest do
+defmodule Cadence.ContactPlanning.ContactRequirements.PlanReadsTest do
   @moduledoc """
   The approval-time requirement lock (Z1-S5a moved it out of `ContactPlanApprovals`, statement
   verbatim): two approvals of plans that rest on one requirement serialize on its row. This runs on
@@ -8,10 +8,10 @@ defmodule Cadence.Management.ContactRequirements.PlanReadsTest do
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
+  alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.ContactRequirements.PlanReads
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.ContactRequirements.ContactRequirements
-  alias Cadence.Management.ContactRequirements.PlanReads
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

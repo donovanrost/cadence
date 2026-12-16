@@ -5,10 +5,10 @@ defmodule CadenceWeb.Console.ContactRequirementController do
   """
   use CadenceWeb, :controller
 
-  alias Cadence.Management.ContactPlanning
-  alias Cadence.Management.ContactRequirements
-  alias Cadence.Management.PlanningPolicies
-  alias Cadence.Reads.ContactPlanOverview
+  alias Cadence.ContactPlanning.ContactPlanOverview
+  alias Cadence.ContactPlanning.ContactRequirements
+  alias Cadence.ContactPlanning.PlanningPolicies
+  alias Cadence.ContactPlanning.Plans
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   # todo(authz): reads are open to the mission's console members (the plan reads are too);
@@ -59,7 +59,7 @@ defmodule CadenceWeb.Console.ContactRequirementController do
     org = org_id(conn)
     mission = mission_id(conn)
 
-    case ContactPlanning.requirement_uptake(org, mission, [requirement_id]) do
+    case Plans.requirement_uptake(org, mission, [requirement_id]) do
       %{^requirement_id => [_ | _] = plan_ids} ->
         plan_ids
         |> Enum.flat_map(&plan(org, mission, &1))
@@ -91,7 +91,7 @@ defmodule CadenceWeb.Console.ContactRequirementController do
   end
 
   defp plan(org, mission, plan_id) do
-    case ContactPlanning.fetch_plan(org, mission, plan_id) do
+    case Plans.fetch_plan(org, mission, plan_id) do
       {:ok, plan, _version} -> [plan]
       _gone -> []
     end

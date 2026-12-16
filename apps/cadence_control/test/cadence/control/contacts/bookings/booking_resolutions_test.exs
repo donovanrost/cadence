@@ -2,10 +2,10 @@ defmodule Cadence.Contacts.Bookings.BookingResolutionsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
+  alias Cadence.ContactPlanning.Planner
+  alias Cadence.ContactPlanning.Planner.ContactPlanExecutions
+  alias Cadence.ContactPlanning.Plans.ContactPlans
   alias Cadence.Contacts.Schedule
-  alias Cadence.Control.ContactPlanning
-  alias Cadence.Control.ContactPlanning.ContactPlanExecutions
-  alias Cadence.Management.ContactPlanning.ContactPlans
 
   alias Cadence.Contacts.Bookings.{BookingResolutions, LateUplink, ProviderReservations}
   alias Cadence.Contacts.Schedule.ScheduledContactRevisions
@@ -39,7 +39,7 @@ defmodule Cadence.Contacts.Bookings.BookingResolutionsTest do
 
   defp resolve(c, item, action, attrs, opts \\ silent()),
     do:
-      ContactPlanning.resolve_booking(
+      Planner.resolve_booking(
         c.admin_scope,
         c.mission_id,
         item.contact_plan_execution_item_id,
@@ -191,7 +191,7 @@ defmodule Cadence.Contacts.Bookings.BookingResolutionsTest do
     attrs = %{"note" => "n", "provider_reference" => "r"}
 
     assert {:error, _forbidden} =
-             ContactPlanning.resolve_booking(
+             Planner.resolve_booking(
                c.member_scope,
                c.mission_id,
                c.first.contact_plan_execution_item_id,

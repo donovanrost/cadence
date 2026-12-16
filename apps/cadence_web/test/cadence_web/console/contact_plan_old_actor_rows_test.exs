@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ContactPlanOldActorRowsTest do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.Store.{
+  alias Cadence.ContactPlanning.Plans.Store.{
     ContactPlanApprovalRow,
     ContactPlanRow,
     ContactPlanVersionRow

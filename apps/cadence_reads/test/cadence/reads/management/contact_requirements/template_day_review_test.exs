@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactRequirements.TemplateDayReviewTest do
+defmodule Cadence.ContactPlanning.ContactRequirements.TemplateDayReviewTest do
   @moduledoc """
   U48 (DECISIONS #86): the template edit's dry run lists the days an edit won't regenerate:
   planned or started, closed, and canceled by an operator. A future, untaken day isn't listed (the
@@ -11,14 +11,18 @@ defmodule Cadence.Management.ContactRequirements.TemplateDayReviewTest do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.ContactPlanning.Contracts.ContactPlanVersion
-  alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.ContactPlanning.ContactRequirements.{
+    ContactRequirements,
+    ContactRequirementTemplates
+  }
 
+  alias Cadence.ContactPlanning.Plans.Contracts.ContactPlanVersion
+
+  alias Cadence.ContactPlanning.ContactPlanOverview.Demand
+  alias Cadence.ContactPlanning.ContactRequirements.{RequirementListing, TemplateDayReview}
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
-  alias Cadence.Management.ContactRequirements.{RequirementListing, TemplateDayReview}
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.ContactPlanOverview.Demand
 
   @org "org-template-day-review"
   @mission "mission-template-day-review"

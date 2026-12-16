@@ -4,9 +4,9 @@ defmodule CadenceWeb.Console.PlanDetail do
   send-back), so they all carry the same keys. Contract: docs/apogee/api/scheduling.md.
   """
 
-  alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.SkippedPasses
-  alias Cadence.Reads.PlanRepairHeader
+  alias Cadence.ContactPlanning.Planner
+  alias Cadence.ContactPlanning.PlanRepairHeader
+  alias Cadence.ContactPlanning.SkippedPasses
 
   @doc """
   The plan detail of a plan read (`ContactPlanOverview.plan`): the effective state, each pass's
@@ -18,7 +18,7 @@ defmodule CadenceWeb.Console.PlanDetail do
     {bookings, confirmation} =
       conn
       |> org_id()
-      |> ContactPlanning.confirmation_detail(mission_id(conn), plan.id)
+      |> Planner.confirmation_detail(mission_id(conn), plan.id)
       |> Map.pop(:bookings)
 
     conn
@@ -51,7 +51,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   detail and the plans list rows, so the console offers the right act.
   """
   @spec approval_setting(Plug.Conn.t()) :: binary()
-  def approval_setting(conn), do: ContactPlanning.approval_setting(org_id(conn), mission_id(conn))
+  def approval_setting(conn), do: Planner.approval_setting(org_id(conn), mission_id(conn))
 
   # K1 8e: passes[].booking, null for a pass the approved version doesn't book (or before approval).
   defp with_bookings(%{passes: passes} = plan, bookings) when is_list(passes),
@@ -61,7 +61,7 @@ defmodule CadenceWeb.Console.PlanDetail do
 
   # qa #30: the day's repair chain (root first, then applied repairs) and its head.
   defp chain(conn, plan_id) do
-    case ContactPlanning.load_repair_chain(org_id(conn), mission_id(conn), plan_id) do
+    case Planner.load_repair_chain(org_id(conn), mission_id(conn), plan_id) do
       {:ok, chain} ->
         %{
           chain: Enum.map(chain.plans, &%{id: &1, version: chain.versions[&1]}),
@@ -78,7 +78,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   def effective_state(conn, plan),
     do: %{
       plan
-      | state: ContactPlanning.plan_state(org_id(conn), mission_id(conn), plan.id, plan.state)
+      | state: Planner.plan_state(org_id(conn), mission_id(conn), plan.id, plan.state)
     }
 
   defp org_id(conn), do: conn.assigns.current_scope.organization_id

@@ -117,7 +117,7 @@ config :cadence_attention,
     Cadence.Contacts.JobOutcomeUnknownAttention,
     Cadence.Contacts.ListenerRefusalAttention,
     Cadence.Reads.ExpiredGroupAttention,
-    Cadence.Reads.PlanCoverageAttention,
+    Cadence.ContactPlanning.PlanCoverageAttention,
     Cadence.Contacts.ScidMismatchAttention,
     Cadence.Fleet.WithdrawnApprovalAttention,
     Cadence.GroundNetwork.ProviderEphemerisAttention,
@@ -146,7 +146,7 @@ config :cadence_attention,
 config :cadence_contacts,
   booking_outcome_listeners: [
     Cadence.Contacts.Execution.LostBookingContacts,
-    Cadence.Control.ContactPlanning.BookingOutcomeListener
+    Cadence.ContactPlanning.Planner.BookingOutcomeListener
   ],
   contact_reconciler: Cadence.Contacts.Execution
 
@@ -162,7 +162,7 @@ config :cadence_ground_network,
 # readiness and queued commands, then Contact planning's plan and requirement names. Contacts' pass
 # read names neither; a deployment without one leaves it out and the fields are absent.
 config :cadence_contacts,
-  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
+  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]
 
 # The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase

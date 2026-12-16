@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ContactPlanHistoryController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.PlanHistory
+  alias Cadence.ContactPlanning.PlanHistory
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def show(conn, %{"plan_id" => plan_id}) do

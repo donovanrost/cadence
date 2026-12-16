@@ -1,9 +1,9 @@
 defmodule CadenceWeb.Console.ContactPlanSubmitTest do
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.ContactPlanning.Plans.ContactPlanApprovals
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.GroundNetwork.GroundStations.{GroundStationStore, StationAvailability}
-  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.SchedulingRunner
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}

@@ -12,16 +12,16 @@ defmodule Cadence.GroundNetwork.GroundStations.ActorDocumentsTest do
   import Cadence.ConfigurationFixtures
   import Ecto.Query
 
+  alias Cadence.ContactPlanning.Planner.PlanConfirmation
+  alias Cadence.ContactPlanning.Planner.PlanSubmissions
+  alias Cadence.ContactPlanning.PlanRounds
   alias Cadence.Contacts.PassEnders
-  alias Cadence.Control.ContactPlanning.PlanConfirmation
-  alias Cadence.Control.ContactPlanning.PlanSubmissions
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.GroundNetwork.GroundStations.{GroundStationStore, StationAvailability}
   alias Cadence.GroundNetwork.GroundStations.StationAvailability.WindowRow
   alias Cadence.GroundNetwork.StationWindowActors
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
-  alias Cadence.Reads.PlanRounds
 
   @at ~U[2026-11-20 00:00:00.000000Z]
 

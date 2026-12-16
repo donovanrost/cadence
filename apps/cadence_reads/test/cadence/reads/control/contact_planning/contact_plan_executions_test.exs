@@ -1,13 +1,13 @@
-defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
+defmodule Cadence.ContactPlanning.Planner.ContactPlanExecutionsTest do
   use Cadence.DataCase, async: false
 
   import Ecto.Query
 
+  alias Cadence.ContactPlanning.ApprovedPlans
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.Comms.Transports
   alias Cadence.GroundNetwork.LinkProfiles
   alias Cadence.GroundNetwork.ProviderSetup
-  alias Cadence.Management.ApprovedPlans
 
   alias Cadence.ConfigurationFixtures
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
@@ -16,19 +16,19 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Platform.Accounts.UserRow
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, Planner}
+  alias Cadence.ContactPlanning.Planner.{ContactPlanExecutions, Planner}
 
-  alias Cadence.Control.ContactPlanning.FleetRunLock
-  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
-  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.Planner.FleetRunLock
+  alias Cadence.ContactPlanning.Plans.{ContactPlanApprovals, ContactPlans}
 
+  alias Cadence.ContactPlanning.PlanCoverageAttention
+  alias Cadence.ContactPlanning.Planner, as: Planning
+  alias Cadence.ContactPlanning.Planner.PlanConfirmation
+  alias Cadence.ContactPlanning.Planner.Store.ContactPlanExecutionItemRow
+  alias Cadence.ContactPlanning.Plans.Store.ContactPlanRow
   alias Cadence.Contacts.Passes
   alias Cadence.Contacts.Schedule
-  alias Cadence.Control.ContactPlanning
-  alias Cadence.Control.ContactPlanning.PlanConfirmation
-  alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
-  alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
-  alias Cadence.Reads.PlanCoverageAttention
 
   alias Cadence.Contacts.Bookings.{ProviderBooking, ProviderReservations}
   alias Cadence.Fleet.Spacecraft
@@ -185,8 +185,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
                plan_version.version
              )
 
-    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
-    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
+    assert :ok = Planning.accept_approved_plan(approved_handoff)
+    assert :ok = Planning.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved_plan, _version} =
              ContactPlans.fetch(organization_id, mission_id, plan.contact_plan_id)
@@ -719,7 +719,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
              execute(context, ambiguous_reserver(self()))
 
     state = fn opts ->
-      ContactPlanning.plan_state(
+      Planning.plan_state(
         context.organization_id,
         context.mission_id,
         context.plan.contact_plan_id,
@@ -754,7 +754,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
       unplaced.provider_reservation_id
     ])
 
-    assert ContactPlanning.plan_state(
+    assert Planning.plan_state(
              context.organization_id,
              context.mission_id,
              context.plan.contact_plan_id,
@@ -886,7 +886,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
       # Released in an after: a failed assert can't leave the holder blocked with its session open.
       try do
         assert {:error, :fleet_planning_run_busy} =
-                 ContactPlanning.execute_approved_plan(
+                 Planning.execute_approved_plan(
                    context.member_scope,
                    context.mission_id,
                    context.plan.contact_plan_id,
@@ -1091,7 +1091,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   defp plan_state(context, state),
     do:
-      ContactPlanning.plan_state(
+      Planning.plan_state(
         context.organization_id,
         context.mission_id,
         context.plan.contact_plan_id,

@@ -3,11 +3,11 @@ defmodule Cadence.GroundNetwork.GroundStations.StationAvailabilityTest do
 
   import Cadence.ConfigurationFixtures
 
+  alias Cadence.ContactPlanning.ContactRequirements.Contracts.ContactRequirementVersion
+  alias Cadence.ContactPlanning.Plans.Contracts.RequirementEvaluator
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.GroundNetwork.GroundStations.{GroundStationStore, StationAvailability}
   alias Cadence.GroundNetwork.GroundStations.StationAvailability.ProviderReports
-  alias Cadence.Management.ContactPlanning.Contracts.RequirementEvaluator
-  alias Cadence.Management.ContactRequirements.Contracts.ContactRequirementVersion
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("avail")

@@ -1,13 +1,13 @@
-defmodule Cadence.Management.ContactPlanning.ContactPlansTest do
+defmodule Cadence.ContactPlanning.Plans.ContactPlansTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.ContactPlanning.Planner
+  alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.Planner.Planner
+  alias Cadence.ContactPlanning.Plans.ContactPlans
+  alias Cadence.ContactPlanning.Plans.Store.ContactPlanOpportunityRefRow
+  alias Cadence.ContactPlanning.Plans.Store.ContactPlanRow
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactPlanning.Store.ContactPlanOpportunityRefRow
-  alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
-  alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

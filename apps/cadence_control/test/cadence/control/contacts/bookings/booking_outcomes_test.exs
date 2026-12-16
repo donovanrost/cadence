@@ -6,10 +6,10 @@ defmodule Cadence.Contacts.Bookings.BookingOutcomesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
+  alias Cadence.ContactPlanning.Planner.BookingOutcomeListener
+  alias Cadence.ContactPlanning.Planner.ContactPlanExecutions
   alias Cadence.Contacts.Bookings.BookingOutcomes
   alias Cadence.Contacts.Bookings.ProviderReservations
-  alias Cadence.Control.ContactPlanning.BookingOutcomeListener
-  alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Platform.Repo
 
   defmodule Probe do

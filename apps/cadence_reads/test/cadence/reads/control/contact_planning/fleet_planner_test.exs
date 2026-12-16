@@ -1,13 +1,13 @@
-defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
+defmodule Cadence.ContactPlanning.Planner.FleetPlannerTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.ContactPlanning.ApprovedPlans
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.ApprovedPlans
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.ContactPlanning.{
+  alias Cadence.ContactPlanning.Planner.{
     ContactPlanExecutions,
     FleetPlanner,
     FleetRepairs,
@@ -15,22 +15,26 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
     RepairChain
   }
 
-  alias Cadence.Control.ContactPlanning.{FleetPlanningRuns, RepairLinks}
-  alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.ContactPlanning.ContactRequirements.{
+    ContactRequirements,
+    ContactRequirementTemplates
+  }
 
-  alias Cadence.Control.ContactPlanning
+  alias Cadence.ContactPlanning.Planner.{FleetPlanningRuns, RepairLinks}
+  alias Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.ContactPlanning.Plans.ContactPlans
+
+  alias Cadence.ContactPlanning.Planner, as: Planning
 
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
 
-  alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
-  alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
+  alias Cadence.ContactPlanning.Planner.Store.ContactPlanExecutionItemRow
+  alias Cadence.ContactPlanning.Plans.Store.ContactPlanRow
 
+  alias Cadence.ContactPlanning.RepairDiff
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
-  alias Cadence.Reads.RepairDiff
 
   @organization_id "org-fleet-planner"
   @mission_id "mission-fleet-planner"
@@ -478,7 +482,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
                resolve_route: resolve_route
              )
 
-    assert :ok = ContactPlanning.accept_approved_plan(approved_handoff)
+    assert :ok = Planning.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved, _version} =
              ContactPlans.fetch(
@@ -561,7 +565,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
                resolve_route: resolve_route
              )
 
-    assert :ok = ContactPlanning.accept_approved_plan(repair_handoff)
+    assert :ok = Planning.accept_approved_plan(repair_handoff)
 
     repair_items =
       ContactPlanExecutions.list(
@@ -618,7 +622,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
                resolve_route: resolve_route
              )
 
-    assert :ok = ContactPlanning.accept_approved_plan(handoff)
+    assert :ok = Planning.accept_approved_plan(handoff)
 
     {:ok, approved, _version} =
       ContactPlans.fetch(@organization_id, @mission_id, source.plan.contact_plan_id)

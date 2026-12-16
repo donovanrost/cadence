@@ -34,7 +34,7 @@ config :cadence_mission_runtime,
 
 # What other areas add to a pass, as the root composes it (apps/cadence/config/config.exs).
 config :cadence_contacts,
-  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
+  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]
 
 # The attention sources, their actors and the directory, as the root composes them
 # (apps/cadence/config/config.exs): this app's tests drive them through Cadence.Attention.Issues.
@@ -53,7 +53,7 @@ config :cadence_attention,
     Cadence.Contacts.JobOutcomeUnknownAttention,
     Cadence.Contacts.ListenerRefusalAttention,
     Cadence.Reads.ExpiredGroupAttention,
-    Cadence.Reads.PlanCoverageAttention,
+    Cadence.ContactPlanning.PlanCoverageAttention,
     Cadence.Contacts.ScidMismatchAttention,
     Cadence.Fleet.WithdrawnApprovalAttention,
     Cadence.GroundNetwork.ProviderEphemerisAttention,

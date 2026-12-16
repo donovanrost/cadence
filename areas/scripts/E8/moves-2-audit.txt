@@ -1,0 +1,4 @@
+# The organization audit's plan and planning policy sources are Contact planning's (DEC-ORCH-25):
+# each lives with the area that owns its records.
+Cadence.Reads.OrganizationAudit.PlanEvents -> Cadence.ContactPlanning.AuditSources.PlanEvents @ cadence_contact_planning
+Cadence.Reads.OrganizationAudit.PolicyEvents -> Cadence.ContactPlanning.AuditSources.PolicyEvents @ cadence_contact_planning

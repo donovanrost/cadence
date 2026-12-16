@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.SchedulingRunner do
   `mission:<id>` channels can push it.
 
   The run or plan row is the durable state. If this node dies mid-task, reads
-  report the run as `interrupted` (see `Cadence.Control.ContactPlanning.draft_state/3`)
+  report the run as `interrupted` (see `Cadence.ContactPlanning.Planner.draft_state/3`)
   and the client offers Continue.
   """
 

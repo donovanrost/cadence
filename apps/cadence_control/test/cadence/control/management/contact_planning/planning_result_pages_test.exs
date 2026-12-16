@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.PlanningResultPagesTest do
+defmodule Cadence.ContactPlanning.Plans.PlanningResultPagesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
@@ -6,18 +6,15 @@ defmodule Cadence.Management.ContactPlanning.PlanningResultPagesTest do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.ContactPlanning.Planner
+  alias Cadence.ContactPlanning.Planner.Planner
 
-  alias Cadence.Management.ContactPlanning.Contracts.ContactPlanningSearch
-  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.Plans.Contracts.ContactPlanningSearch
 
-  alias Cadence.Management.ContactPlanning.Contracts.{
-    ContactOpportunitySnapshot,
-    ContactPlanningRun
-  }
+  alias Cadence.ContactPlanning.Plans.Contracts.{ContactOpportunitySnapshot, ContactPlanningRun}
 
+  alias Cadence.ContactPlanning.Plans.PlanningResults
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Management.ContactPlanning.PlanningResults
 
   @now ~U[2027-01-01 00:00:00Z]
   @hash String.duplicate("a", 64)

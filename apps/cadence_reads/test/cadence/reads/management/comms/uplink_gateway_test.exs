@@ -9,13 +9,13 @@ defmodule Cadence.GroundNetwork.Comms.UplinkGatewayTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.Comms.Transports
 
+  alias Cadence.ContactPlanning.PlanMeasures
+  alias Cadence.ContactPlanning.Plans.Contracts.ContactOpportunitySnapshot
   alias Cadence.Contacts.Bookings.UplinkLegs
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.PathTemplateStore
   alias Cadence.GroundNetwork.ProviderSetup
   alias Cadence.GroundNetwork.ProviderSetup.Contracts.MissionProvider
-  alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
-  alias Cadence.Reads.PlanMeasures
 
   setup do
     suffix = System.unique_integer([:positive])

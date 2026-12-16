@@ -1,23 +1,23 @@
-defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
+defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovalsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.ContactPlanning.ApprovedPlans
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Management.ApprovedPlans
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.ContactPlanning.Planner
+  alias Cadence.ContactPlanning.Planner.Planner
 
-  alias Cadence.Control.ContactPlanning.PlanSubmissions
-  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
-  alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
-  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.Planner.PlanSubmissions
+  alias Cadence.ContactPlanning.Plans.{ContactPlanApprovals, ContactPlans}
+  alias Cadence.ContactPlanning.Plans.Contracts.ExpiredPasses
 
-  alias Cadence.Control.ContactPlanning.PlanResubmission
+  alias Cadence.ContactPlanning.Planner.PlanResubmission
+  alias Cadence.ContactPlanning.Plans.Store.{ContactPlanApprovalRow, ContactPlanVersionRow}
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Management.ContactPlanning.Store.{ContactPlanApprovalRow, ContactPlanVersionRow}
   alias Cadence.Platform.JsonDocument
 
   @organization_id "org-contact-plan-approvals"
@@ -879,7 +879,7 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
 
       assert [%{reason: nil}] =
                Repo.all(
-                 from(row in Cadence.Management.ContactPlanning.Store.ContactPlanApprovalRow,
+                 from(row in Cadence.ContactPlanning.Plans.Store.ContactPlanApprovalRow,
                    where: row.contact_plan_id == ^context.plan.contact_plan_id,
                    select: %{reason: row.reason}
                  )
