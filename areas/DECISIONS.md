@@ -646,3 +646,7 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-E4a-4: tests that need Management's registrations or Fleet only
 - Three tests that read the shipped `telemetry_decom` definition or a ground-station kind (`RegistryTest`, `ApplicationInstallationsTest`, `ChangeSetLanesTest`) sit in `cadence_management/test/cadence/management/fleet/` with a `planes:home management` pin and their `Cadence.Fleet.*` names. Everything `check_test_homes` placed in Fleet moved: the Management-named tests (`ActivationActorDocuments`, `SpacecraftFacade`, `SharedSchemaBackfill`, `ApidCompatibility`), the four Models tests E3 left in Management for want of Governance, the plane test `ActivationGovernanceTest` (`fleet: ["plane_test/fleet"]` in the root `@area_apps`), and the support modules `BindingFleet`, `BindingSetEquivalence`, `SourceEndpointFixtures`, `ActivationGovernanceFixtures` (pinned `fleet`: it reads only config), `TelemetryDecomFixtures`. Fleet's test config names `ApprovalTighteningDouble` for the hook (suspends nothing); the real one is pinned by Contact planning's tests.
 - The Fleet app has no `mod` until E4b (`Fleet.Application`, `Fleet.Supervisor`), and depends on Platform and Models only (Mission runtime and Attention come with E4b's features).
+
+## DEC-ORCH-23: E4a review
+- DEC-E4a-1..4 are accepted. Registrations naming Management modules stay in Management's
+  `layer.exs` under `:cadence_fleet`, pinned by the root test, until their features move.
