@@ -380,6 +380,10 @@ Like ADR-025's S0. The design settles everything an E node would otherwise impro
   E6.
 - **`Control.SpacecraftConfiguration` → `TelemetryDecom`** (S7b): make the decom binding-set
   contribution at review a telemetry participant step before E4.
+- **Dashboard contribution contracts** (S5a): the observable `Kind` behaviour and the frame, request,
+  result and warning types (and the `Management.Dashboards.Contracts` the kinds use) move to a library
+  package or Platform, so area-owned kinds don't depend on Workspace (13 edges).
+  `RuntimeActivity`'s verifier-outcome column becomes a commanding contribution.
 - **Extraction order:** confirm or reorder E1–E12, with each E node's exact module list.
 - **The checker transition:** classification moves from module prefix to the area map, while the
   plane apps still hold some modules. Covered: schema-prefix rules while tables stay in layer schemas
