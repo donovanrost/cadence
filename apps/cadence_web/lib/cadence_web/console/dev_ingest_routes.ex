@@ -11,8 +11,8 @@ defmodule CadenceWeb.Console.DevIngestRoutes do
   defmacro mount(enabled?) do
     quote do
       if unquote(enabled?) do
-        Phoenix.Router.post("/dev/space_packets", DevIngestController, :space_packet)
-        Phoenix.Router.post("/dev/tm_frames", DevIngestController, :tm_frame)
+        Phoenix.Router.post("/dev/space_packets", Fleet.DevIngestController, :space_packet)
+        Phoenix.Router.post("/dev/tm_frames", Fleet.DevIngestController, :tm_frame)
       end
     end
   end
