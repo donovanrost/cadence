@@ -966,3 +966,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - Consequence for downstream: DOC may cite the new names; `scripts/refactor/move.exs` replays the
   manifest `areas/scripts/WB/moves.txt`, but the router's bare controller aliases and
   `DevIngestRoutes`' quoted route lines are hand edits (see `areas/nodes/WB.md`).
+
+## DEC-ORCH-35: WB review
+- DEC-WB-1 is accepted: web console modules are `CadenceWeb.Console.<Area>.*` under
+  `lib/cadence_web/console/<area>/`; the attention and action-queue controllers are in Attention;
+  the catalog controllers in Models. The routes are identical (347, empty diff).
