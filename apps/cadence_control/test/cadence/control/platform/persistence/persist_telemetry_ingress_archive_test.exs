@@ -6,12 +6,12 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressArchiveTest do
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.IngressArchive
   alias Cadence.MissionRuntime.IngressArchive.FileSystem, as: IngressArchiveFileSystem
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.MissionRuntime.Protocol.RecordArchive
+  alias Cadence.Telemetry.Storage.{CurrentValueStore, Storage}
 
   alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem,
     as: ProtocolRecordArchiveFileSystem
@@ -128,12 +128,12 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressArchiveTest do
       )
 
     current_value_store_policy =
-      CurrentValueStore.policy(module: Cadence.Data.Telemetry.CurrentValueStore.Postgres)
+      CurrentValueStore.policy(module: Cadence.Telemetry.Storage.CurrentValueStore.Postgres)
 
     storage_policy =
       Storage.policy(
         [
-          writer: Cadence.Data.Telemetry.Storage.Writers.PostgresReadModel,
+          writer: Cadence.Telemetry.Storage.Storage.Writers.PostgresReadModel,
           organization_id: "org-test",
           realm: :flight,
           data_source_id: "managed_questdb_primary",

@@ -16,12 +16,12 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspectionTest do
 
   alias Cadence.Contribution.Dashboards.{DataContext, TimeContext}
 
-  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
-  alias Cadence.Data.Telemetry.HistoryStore
-  alias Cadence.Data.Telemetry.HistoryStore.Noop
   alias Cadence.DataConnections.DataSourceCredentials
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Telemetry
+  alias Cadence.Telemetry.Storage.Contracts.PhysicalSampleQuery
+  alias Cadence.Telemetry.Storage.HistoryStore
+  alias Cadence.Telemetry.Storage.HistoryStore.Noop
   alias Cadence.TestSupport.PhysicalSampleFixtures
 
   test "dispatches through the captured backend and does not re-resolve a mutable default" do

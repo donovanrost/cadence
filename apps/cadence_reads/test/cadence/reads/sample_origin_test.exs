@@ -1,4 +1,5 @@
-defmodule Cadence.Reads.SampleOriginTest do
+# planes:home reads
+defmodule Cadence.Telemetry.SampleOriginTest do
   @moduledoc """
   #1078 P5 slice E1a: a sample's origin is read back from its archived packet, never guessed. When
   there is none, the answer says why: the packet is no longer archived (the observation outlived
@@ -13,7 +14,7 @@ defmodule Cadence.Reads.SampleOriginTest do
   alias Cadence.MissionRuntime.Protocol.RecordArchive
   alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.SampleOrigin
+  alias Cadence.Telemetry.SampleOrigin
 
   @receipt ~U[2026-11-28 12:00:00.000000Z]
   @origin %{

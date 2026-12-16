@@ -317,8 +317,8 @@ Cadence now uses multiple storage tiers.
 
 | Concern | Default runtime backend | Hot path? | Notes |
 | --- | --- | --- | --- |
-| Current telemetry values | `Cadence.Data.Telemetry.CurrentValueStore.ETS` | Yes | Runtime state, latest-per-point reads |
-| Telemetry sample history | `Cadence.Data.Telemetry.HistoryStore.Noop` | No | Pluggable; Postgres compatibility exists for tests |
+| Current telemetry values | `Cadence.Telemetry.Storage.CurrentValueStore.ETS` | Yes | Runtime state, latest-per-point reads |
+| Telemetry sample history | `Cadence.Telemetry.Storage.HistoryStore.Noop` | No | Pluggable; Postgres compatibility exists for tests |
 | Raw ingress evidence | `Cadence.MissionRuntime.IngressArchive.FileSystem` | Async projector | Filesystem archive plus lightweight index rows |
 | Packet and frame records | `Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem` | Async projector | Archive-oriented, not default OLTP rows |
 | Protocol anomalies | Postgres | Async projector | Low-rate operational facts worth querying live |
@@ -327,7 +327,7 @@ Cadence now uses multiple storage tiers.
 
 ### 5.1 Current value store
 
-`Cadence.Data.Telemetry.CurrentValueStore` is a behavior. The default runtime
+`Cadence.Telemetry.Storage.CurrentValueStore` is a behavior. The default runtime
 backend is ETS.
 
 This is runtime state, not a canonical history store.
@@ -340,7 +340,7 @@ Do not use it as a durable history mechanism.
 
 ### 5.2 History store
 
-`Cadence.Data.Telemetry.HistoryStore` is also a behavior. Runtime defaults to
+`Cadence.Telemetry.Storage.HistoryStore` is also a behavior. Runtime defaults to
 `Noop`, because full telemetry history does not belong in the synchronous live
 path by default.
 

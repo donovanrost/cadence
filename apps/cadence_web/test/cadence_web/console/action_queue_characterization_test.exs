@@ -15,14 +15,14 @@ defmodule CadenceWeb.Console.ActionQueueCharacterizationTest do
   alias Cadence.Contacts.Bookings.BookingResolutions.Row, as: BookingRow
   alias Cadence.Contacts.Bookings.ProviderReservations
   alias Cadence.Contacts.Settlement.PassResults.Row, as: PassResult
-  alias Cadence.Control.Alarms
-  alias Cadence.Data.Alarms.{EpisodeRow, Episodes}
   alias Cadence.Fleet.ChangeSets.{ChangeRow, ChangeSetRow}
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
   alias Cadence.GroundNetwork.GroundStations.GroundStationStore
   alias Cadence.Platform.Repo
+  alias Cadence.Telemetry.AlarmActions
+  alias Cadence.Telemetry.Alarms.{EpisodeRow, Episodes}
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures
 
@@ -133,7 +133,7 @@ defmodule CadenceWeb.Console.ActionQueueCharacterizationTest do
         from(e in EpisodeRow, where: e.spacecraft_id == "spacecraft-005", select: e.episode_id)
       )
 
-    {:ok, _} = Alarms.acknowledge(c.scope, c.mission, id)
+    {:ok, _} = AlarmActions.acknowledge(c.scope, c.mission, id)
   end
 
   defp observe!(c, craft, level, point, value, ago) do

@@ -13,7 +13,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.PublishReadiness
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -21,8 +21,6 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
-  alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
-  alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.DataConnections.DataSources
   alias Cadence.DataConnections.SourceHealth
   alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
@@ -39,6 +37,8 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Observability
   alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.Telemetry.Limits.Contracts.Event, as: LimitEvent
+  alias Cadence.Telemetry.Limits.Store, as: LimitStore
   alias Cadence.Telemetry.PacketDefinition
 
   @definitions """
@@ -1067,9 +1067,9 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     )
 
     Application.put_env(
-      :cadence_data,
+      :cadence_telemetry,
       :telemetry_current_value_store,
-      module: Cadence.Data.Telemetry.CurrentValueStore.Postgres
+      module: Cadence.Telemetry.Storage.CurrentValueStore.Postgres
     )
   end
 end

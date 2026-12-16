@@ -1,7 +1,7 @@
 defmodule Cadence.Fleet.Applications do
   @moduledoc """
   The managed applications a mission can install: the shipped application definitions, a mission's
-  or spacecraft's installations of them. The decommutation application is Telemetry's (`Cadence.Management.TelemetryDecom`) and registers its definition through `:application_definitions`.
+  or spacecraft's installations of them. The decommutation application is Telemetry's (`Cadence.Telemetry.TelemetryDecom`) and registers its definition through `:application_definitions`.
 
   This is the feature's surface (ADR-025 section 4); its value types are under
   `Cadence.Fleet.Applications.Contracts`. Every function here forwards to the module that owns

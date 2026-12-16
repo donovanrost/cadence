@@ -7,7 +7,6 @@ defmodule CadenceSimulator.CoordinatorTest do
   alias Cadence.Contacts.Execution
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
@@ -15,6 +14,7 @@ defmodule CadenceSimulator.CoordinatorTest do
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Telemetry.Storage.SampleRecords.TelemetrySampleRow
   alias CadenceSimulator.Coordinator
   alias CadenceSimulator.Providers.DatabaseDynamics
 

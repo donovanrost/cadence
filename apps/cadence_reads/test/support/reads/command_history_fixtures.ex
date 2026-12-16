@@ -1,17 +1,17 @@
 defmodule Cadence.CommandHistoryFixtures do
   @moduledoc false
   alias Cadence.Boundary.Ids
-  alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.MissionRuntime.Engine.TransportRecords
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.DataLinkResolverFixtures, as: DataFixtures
-  alias Cadence.Reads.Telemetry
+  alias Cadence.Telemetry.Storage.SampleRecords
+  alias Cadence.Telemetry.TelemetryViews
 
   def sample!(c, value \\ 18_446_744_073_709_551_615) do
     binding = DataFixtures.persist_binding_set!(c.org, c.mission)
     DataFixtures.activate_binding_set!(c.org, c.mission, binding)
     DataFixtures.ingest!(c.mission, "history-spacecraft", 42)
-    sample = Telemetry.latest_value(c.org, c.mission, "HK.counter", [])
+    sample = TelemetryViews.latest_value(c.org, c.mission, "HK.counter", [])
     # Ingress establishes valid packet/evidence references. The additional persisted
     # sample exercises historical JSON read fidelity, not unsigned64 wire encoding.
     {:ok, source} = SampleRecords.fetch_sample(c.org, c.mission, sample.sample_id)

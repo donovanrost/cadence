@@ -9,11 +9,11 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.ContactPlanning.ApprovedPlans
   alias Cadence.ContactPlanning.Plans.ContactPlanApprovals
-  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.GroundNetwork.Comms.TransportStore
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Repo
+  alias Cadence.Telemetry.Storage.SampleRecords.TelemetrySampleRow
   alias CadenceSimulator.Provider.Contacts
 
   alias Cadence.ContactPlanning.Planner.{FleetPlanner, Planner}

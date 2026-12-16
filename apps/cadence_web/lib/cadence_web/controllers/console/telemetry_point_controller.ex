@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.TelemetryPointController do
   use CadenceWeb, :controller
 
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Reads.PointSearch
+  alias Cadence.Telemetry.PointSearch
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, params) do

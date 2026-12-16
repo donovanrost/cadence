@@ -1,12 +1,14 @@
-defmodule Cadence.Data.DerivedTelemetryTest do
+# planes:home control
+# Needs Commanding, which is Control.Commanding until E10 extracts it.
+defmodule Cadence.Telemetry.DerivedTelemetryTest do
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.LayerJobRunner
 
-  alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.Data.DerivedTelemetry, as: DataDerivedTelemetry
-  alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Platform.Jobs
+  alias Cadence.Telemetry.DerivedTelemetry, as: DataDerivedTelemetry
+  alias Cadence.Telemetry.DerivedTelemetry.Store, as: DerivedTelemetryStore
+  alias Cadence.Telemetry.DerivedTelemetryHandoff, as: DerivedTelemetryService
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -79,7 +81,7 @@ defmodule Cadence.Data.DerivedTelemetryTest do
     assert claimed_job.run_id == run.derived_run_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:data), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:telemetry), claimed_job.job_id)
 
     assert completed_job.status == :completed
     assert completed_job.job_type == :derived_telemetry_evaluation

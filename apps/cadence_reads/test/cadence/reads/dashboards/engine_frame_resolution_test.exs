@@ -13,8 +13,8 @@ defmodule Cadence.Reads.Dashboards.EngineFrameResolutionTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.Telemetry.Limits.Contracts.Event
 
   test "resolves latest telemetry value tiles into placement frames" do
     document = load_fixture!("value_tile_latest.v1.json")

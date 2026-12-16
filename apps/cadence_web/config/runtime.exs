@@ -249,8 +249,8 @@ end
 
 case System.get_env("CADENCE_TELEMETRY_CURRENT_VALUE_STORE", "ets") |> String.downcase() do
   "postgres" ->
-    config :cadence_data, :telemetry_current_value_store,
-      module: Cadence.Data.Telemetry.CurrentValueStore.Postgres
+    config :cadence_telemetry, :telemetry_current_value_store,
+      module: Cadence.Telemetry.Storage.CurrentValueStore.Postgres
 
   _other ->
     :ok

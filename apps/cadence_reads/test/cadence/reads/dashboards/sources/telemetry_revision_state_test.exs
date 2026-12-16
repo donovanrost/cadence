@@ -7,7 +7,7 @@ defmodule Cadence.Reads.Dashboards.Sources.TelemetryRevisionStateTest do
   alias Cadence.Reads.Dashboards.ResolveWarning
   alias Cadence.Reads.Dashboards.Sources.Telemetry
 
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
+  alias Cadence.Telemetry.Storage.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
 
   alias Cadence.Platform.Repo
   alias Cadence.TestSupport.TelemetryStub

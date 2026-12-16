@@ -1,12 +1,12 @@
-defmodule Cadence.Data.Telemetry.RuntimeHealthTest do
+defmodule Cadence.Telemetry.Storage.RuntimeHealthTest do
   # The collector subscribes to global telemetry and asserts exact event counts.
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Ingress.Profiler
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias Cadence.Reads.Dashboards.RuntimeInvalidation.Event
+  alias Cadence.Telemetry.Storage.RuntimeHealth
 
   test "collects runtime scheduler and dispatcher telemetry in memory" do
     server = start_runtime_health!(recent_limit: 3)
@@ -245,7 +245,9 @@ defmodule Cadence.Data.Telemetry.RuntimeHealthTest do
   test "collector stays process-local and does not depend on Repo writes" do
     source =
       __DIR__
-      |> Path.join("../../../../../../cadence_data/lib/cadence/data/telemetry/runtime_health.ex")
+      |> Path.join(
+        "../../../../../../cadence_telemetry/lib/cadence/telemetry/storage/runtime_health.ex"
+      )
       |> Path.expand()
       |> File.read!()
 

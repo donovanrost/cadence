@@ -6,10 +6,10 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.LimitTargets do
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
   alias Cadence.Contribution.Dashboards.DataLink
-  alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Contracts.DefinitionInterval
-  alias Cadence.Reads.AlarmEvents
   alias Cadence.Reads.Dashboards.DataLinkInspector
+  alias Cadence.Telemetry.AlarmEvents
+  alias Cadence.Telemetry.Limits
+  alias Cadence.Telemetry.Limits.Contracts.DefinitionInterval
 
   @spec resolve(DataLink.t(), binary(), binary()) ::
           {:ok, DataLinkInspector.t()} | {:error, DataLinkInspector.t()}

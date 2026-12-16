@@ -21,7 +21,7 @@ defmodule Cadence.Reads.SpacecraftDetail do
   alias Cadence.GroundNetwork.Comms
   alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
   alias Cadence.GroundNetwork.GroundStations
-  alias Cadence.Reads.TelemetryReceipts
+  alias Cadence.Telemetry.TelemetryReceipts
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_not_found}
   def load(organization_id, mission_id, spacecraft_id) do

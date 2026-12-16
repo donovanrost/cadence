@@ -142,7 +142,7 @@ protocol and CFDP, telemetry, limits, alarms, derived telemetry, semantic execut
 and provider delivery adapters, command encoding and transmission, packet routing, and replay over
 evidence. Entry points accept only typed specs, action requests, ingress units, protocol events or
 replay inputs, never a params map or a user session. Data owns one query surface for others,
-`Cadence.Data.TelemetryQuery` (`Query`, `Target`, `Result`): a backend-agnostic series read over the
+`Cadence.Telemetry.Query` (`Query`, `Target`, `Result`): a backend-agnostic series read over the
 history and current-value stores. Durable persistence stays off the ordered hot path unless
 correctness requires it.
 

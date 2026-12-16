@@ -21,11 +21,12 @@ defmodule CadenceWorkspace.MixProject do
     ground_network: [],
     contacts: [],
     contact_planning: [],
-    data: [
-      "plane_test/data",
-      "test/cadence/data/mission_runtime/engine/ingress_persistence_projector_test.exs",
-      "test/cadence/data/mission_runtime/engine/provider_ingress_executor_test.exs"
+    telemetry: [
+      "plane_test/telemetry",
+      "test/cadence/telemetry/mission_runtime/engine/ingress_persistence_projector_test.exs",
+      "test/cadence/telemetry/mission_runtime/engine/provider_ingress_executor_test.exs"
     ],
+    data: ["plane_test/data"],
     management: ["plane_test/management"],
     control: ["plane_test/control"],
     reads: ["plane_test/reads"]

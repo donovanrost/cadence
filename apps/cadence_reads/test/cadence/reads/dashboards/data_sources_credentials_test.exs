@@ -5,8 +5,8 @@ defmodule Cadence.Reads.Dashboards.DataSourcesCredentialsTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Control.TelemetryProbes.QuestDB
   alias Cadence.DataConnections.DataSourceOperations, as: DataSourceControl
+  alias Cadence.Telemetry.Probes.QuestDB
 
   alias Cadence.Reads.Dashboards.{
     DataSourceRegistry,

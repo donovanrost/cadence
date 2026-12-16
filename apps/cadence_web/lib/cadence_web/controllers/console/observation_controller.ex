@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ObservationController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Reads.{PointInfo, RawObservations}
+  alias Cadence.Telemetry.{PointInfo, RawObservations}
   alias CadenceWeb.Console.{Problem, WindowParams}
 
   @axes %{"receipt" => :receipt_time, "generation" => :generation_time}

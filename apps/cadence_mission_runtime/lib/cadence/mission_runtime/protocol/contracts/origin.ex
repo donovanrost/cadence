@@ -15,7 +15,7 @@ defmodule Cadence.MissionRuntime.Protocol.Contracts.Origin do
   memory, whole on the sample (`Cadence.MissionRuntime.Engine.Contracts.Sample.origin`, runtime only) so a later slice can
   key per-origin state on it. It is **not** written to the observation store: that row gains
   nothing in E1a, and a sample's origin is read back from its archived packet
-  (`Cadence.Reads.SampleOrigin`).
+  (`Cadence.Telemetry.SampleOrigin`).
   """
 
   alias Cadence.Flight.Ingress.RawEvidence

@@ -1245,7 +1245,7 @@ the row count, as the headline.
 refusals}}`; each refusal `{spacecraft: {id, name, scid}, relay: {id, label}, since, last_refused_at,
 refusals, cause}`, newest first, at most 200 (`truncated`). The (origin craft, relay endpoint) pairs
 refused **now**, for an attention item. A pair is open when its latest `relay_origin_unavailable` is
-within `window_s` (default 900, `config :cadence_reads, :relay_refusal_open_window_s`) **and** the craft
+within `window_s` (default 900, `config :cadence_telemetry, :relay_refusal_open_window_s`) **and** the craft
 has not been heard since it (its newest receipt, the one Fleet shows, isn't after it), so it closes by
 itself when its packets are handed over again. `since` is the first refusal inside the window.
 `receipts` is `ok`, or `degraded` when the durable history couldn't be read: then "heard since" only

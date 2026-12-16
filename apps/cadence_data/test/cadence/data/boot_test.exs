@@ -1,3 +1,4 @@
+# planes:home data
 defmodule Cadence.Data.BootTest do
   @moduledoc """
   Data boots with Platform and the Mission runtime, without Management, Control or Reads (S0 design
@@ -58,9 +59,7 @@ defmodule Cadence.Data.BootTest do
           Cadence.DataConnections.SourceWatermarks.WatermarkCoalescer,
           Cadence.MissionRuntime.Engine.CapabilityRegistry,
           Cadence.MissionRuntime.Engine.Registry,
-          Cadence.MissionRuntime.Engine.MissionSupervisor,
-          Cadence.Data.Telemetry.RuntimeHealth,
-          Cadence.Data.Telemetry.FactConsumer
+          Cadence.MissionRuntime.Engine.MissionSupervisor
         ] do
       assert is_pid(Process.whereis(name)), "#{inspect(name)} is not running"
     end

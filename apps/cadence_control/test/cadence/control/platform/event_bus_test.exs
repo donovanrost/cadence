@@ -13,10 +13,10 @@ defmodule Cadence.Platform.EventBusTest do
     {Cadence.Models.Catalog.Contracts.Facts, {:cadence, :catalog, :facts}},
     {Cadence.Contacts.Schedule.Contracts.Facts, {:cadence, :contacts, :facts}},
     {Cadence.DataConnections.DataSources.Contracts.Facts, {:cadence, :data_sources, :facts}},
-    {Cadence.Data.Limits.Contracts.Facts, {:cadence, :limits, :facts}},
+    {Cadence.Telemetry.Limits.Contracts.Facts, {:cadence, :limits, :facts}},
     {Cadence.MissionRuntime.Engine.Contracts.Facts, {:cadence, :runtime, :facts}},
     {Cadence.DataConnections.SourceState.Contracts.Facts, {:cadence, :source_state, :facts}},
-    {Cadence.Data.Telemetry.Contracts.Facts, {:cadence, :telemetry, :facts}}
+    {Cadence.Telemetry.Storage.Contracts.Facts, {:cadence, :telemetry, :facts}}
   ]
 
   test "synchronous subscribers receive publications only from their event bus" do

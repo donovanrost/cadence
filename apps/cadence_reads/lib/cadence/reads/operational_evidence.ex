@@ -21,7 +21,7 @@ defmodule Cadence.Reads.OperationalEvidence do
     SourceHealth
   }
 
-  alias Cadence.Data.TelemetryQuery
+  alias Cadence.Telemetry.Query
 
   @canonical_mission_timeline_kinds [
     :binding_set_activated,
@@ -210,7 +210,7 @@ defmodule Cadence.Reads.OperationalEvidence do
       |> Keyword.delete(:dataset)
       |> Keyword.delete(:order)
 
-    TelemetryQuery.list_observation_identity_decision_events_for_mission(mission_id, opts)
+    Query.list_observation_identity_decision_events_for_mission(mission_id, opts)
   end
 
   defp canonical_contact_event_opts(opts) do

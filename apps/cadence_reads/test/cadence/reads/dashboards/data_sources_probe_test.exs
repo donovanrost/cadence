@@ -4,7 +4,6 @@ defmodule Cadence.Reads.Dashboards.DataSourcesProbeTest do
 
   import Cadence.DataSourcesFixtures
 
-  alias Cadence.Control.TelemetryProbes.QuestDB
   alias Cadence.DataConnections.DataSourceOperations, as: DataSourceControl
   alias Cadence.DataConnections.DataSources
   alias Cadence.DataConnections.DataSources.Contracts.{DataSourceEvent, Facts}
@@ -13,6 +12,7 @@ defmodule Cadence.Reads.Dashboards.DataSourcesProbeTest do
   alias Cadence.DataConnections.SourceState.Contracts.Facts, as: StateFacts
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Platform.EventBus
+  alias Cadence.Telemetry.Probes.QuestDB
 
   @organization_id "org-dash-source-probe"
   @mission_id "mission-dash-source-probe"

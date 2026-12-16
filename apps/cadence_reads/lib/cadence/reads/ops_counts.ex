@@ -10,12 +10,13 @@ defmodule Cadence.Reads.OpsCounts do
 
   alias Cadence.Attention.Issues
   alias Cadence.Contacts.ContactViews.ProviderReservations
-  alias Cadence.Control.Alarms
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Telemetry.AlarmActions
 
   alias Cadence.Fleet.MissionRuntimeStatus
-  alias Cadence.Reads.{CommandCounts, FleetStatus, MonitoredParameters}
+  alias Cadence.Reads.{CommandCounts, FleetStatus}
+  alias Cadence.Telemetry.MonitoredParameters
 
   @spec load(Scope.t(), binary()) :: map()
   def load(%Scope{} = scope, mission_id) do
@@ -74,7 +75,7 @@ defmodule Cadence.Reads.OpsCounts do
   end
 
   defp alarms(scope, mission_id, limits_configured?) do
-    case Alarms.summary(scope, mission_id) do
+    case AlarmActions.summary(scope, mission_id) do
       {:ok, summary} ->
         summary |> alarm_counts() |> Map.put(:limits_configured, limits_configured?)
 

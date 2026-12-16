@@ -59,8 +59,8 @@ defmodule TS.Homes do
     "Mix.Tasks.Cadence.Config.FramingDrift" => :management,
     "Mix.Tasks.Cadence.Dashboards.Validate" => :management,
     "Mix.Tasks.Cadence.Profile" => :data,
-    "Mix.Tasks.Cadence.Questdb.Migrate" => :data,
-    "Mix.Tasks.Cadence.Questdb.Smoke" => :data,
+    "Mix.Tasks.Cadence.Questdb.Migrate" => :telemetry,
+    "Mix.Tasks.Cadence.Questdb.Smoke" => :telemetry,
     "Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision" => :control,
     "Mix.Tasks.Cadence.Repairs.BackfillPairing" => :control
   }

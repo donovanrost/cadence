@@ -2,18 +2,18 @@ defmodule Cadence.Integration.RootCompositionTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: CommandProcessNamespace
-  alias Cadence.Data.Telemetry.Runtime.Plugin, as: TelemetryPlugin
   alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.MissionRuntime.Composition, as: DataComposition
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition}
   alias Cadence.RootComposition
+  alias Cadence.Telemetry.Storage.Runtime.Plugin, as: TelemetryPlugin
 
   test "refuses Postgres current values without the Postgres packet record archive" do
     assert_raise ArgumentError, ~r/needs the Postgres protocol record archive/, fn ->
       RootComposition.new!(
         record_archive_config: [module: Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem],
-        current_value_store_config: [module: Cadence.Data.Telemetry.CurrentValueStore.Postgres]
+        current_value_store_config: [module: Cadence.Telemetry.Storage.CurrentValueStore.Postgres]
       )
     end
   end
@@ -263,14 +263,14 @@ defmodule Cadence.Integration.RootCompositionTest do
         base_path: addresses.record_path
       ],
       current_value_store_config: [
-        module: Cadence.Data.Telemetry.CurrentValueStore.ETS,
+        module: Cadence.Telemetry.Storage.CurrentValueStore.ETS,
         name: addresses.current_store,
         child_id: addresses.current_child_id,
         table_name: addresses.current_table
       ],
-      telemetry_storage_config: [writer: Cadence.Data.Telemetry.Storage.Writers.Noop],
+      telemetry_storage_config: [writer: Cadence.Telemetry.Storage.Storage.Writers.Noop],
       history_store_config: [
-        module: Cadence.Data.Telemetry.HistoryStore.ETS,
+        module: Cadence.Telemetry.Storage.HistoryStore.ETS,
         name: addresses.history_store,
         child_id: addresses.history_child_id,
         table_name: addresses.history_table,

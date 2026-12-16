@@ -1,14 +1,14 @@
 defmodule Cadence.Reads.Application do
   @moduledoc """
-  The Reads layer's OTP application (ADR-025 section 2, S0 design 2.2): it starts the layer's two
-  caches, `Cadence.Reads.Supervisor` and `Cadence.Reads.Dashboards.Supervisor`, after
+  The Reads layer's OTP application (ADR-025 section 2, S0 design 2.2): it starts
+  `Cadence.Reads.Supervisor` and `Cadence.Reads.Dashboards.Supervisor`, after
   `:cadence_platform`, `:cadence_management`, `:cadence_data` and `:cadence_control` and before the
   composition root.
 
-  The caches (the history store's receipts, the point parameters) only read; the per-revision plan
-  cache is the Models area's (`Cadence.Models.Application`). They start before the two supervisors, in the order they started under the root
-  application's supervisor. Both supervisors are built from the layer's own
-  `Cadence.Reads.Composition`, captured from application config.
+  The caches the screens read are the areas' own: the history store's receipts and the point
+  parameters are `Cadence.Telemetry.Application`'s, the per-revision plan cache the Models
+  area's. Both supervisors are built from the layer's own `Cadence.Reads.Composition`, captured
+  from application config.
   """
 
   use Application
@@ -22,9 +22,6 @@ defmodule Cadence.Reads.Application do
     composition = Composition.from_application()
 
     children = [
-      # The reads' cache of the history store's receipts (Fleet, a spacecraft's points).
-      Cadence.Reads.DurableReceiptCache,
-      Cadence.Reads.PointParameters,
       {Cadence.Reads.Supervisor, composition: composition},
       {Cadence.Reads.Dashboards.Supervisor, composition: composition}
     ]

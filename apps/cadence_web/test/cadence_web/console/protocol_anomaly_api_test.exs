@@ -6,12 +6,12 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.MissionRuntime.Protocol.Contracts.PacketRecord
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Platform.Repo
+  alias Cadence.Telemetry.Storage.SampleRecords
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures
 

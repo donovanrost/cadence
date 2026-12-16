@@ -18,7 +18,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Fleet.SpacecraftViews.Configuration
   alias Cadence.Models.Catalog
-  alias Cadence.Reads.TelemetryDecom.Packets
+  alias Cadence.Telemetry.TelemetryDecomViews.Packets
   alias CadenceWeb.Console.{Problem, SpacecraftWorkspaceJSON, SpacecraftWorkspaceWords}
 
   @switch_words "Change this with a change set, from the spacecraft's Operation panel."

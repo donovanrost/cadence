@@ -1,4 +1,5 @@
-defmodule Cadence.Reads.LimitBandsTest do
+# planes:home reads
+defmodule Cadence.Telemetry.LimitBandsTest do
   @moduledoc """
   #1127: the bands of a point over a window, from the monitoring rules in force over time. A real
   fleet mission whose generations change the limit on HEALTH.mode: the bands split exactly at each
@@ -11,9 +12,9 @@ defmodule Cadence.Reads.LimitBandsTest do
   import Ecto.Query
 
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.LimitBands
-  alias Cadence.Reads.Limits
   alias Cadence.RelayMissionFixture, as: Mission
+  alias Cadence.Telemetry.LimitBands
+  alias Cadence.Telemetry.LimitViews
 
   @point "HEALTH.mode"
 
@@ -130,7 +131,7 @@ defmodule Cadence.Reads.LimitBandsTest do
 
   test "definition_intervals wraps the bands for the console and the dashboards", c do
     assert [interval] =
-             Limits.definition_intervals(c.org, c.mission.mission_id, @point,
+             LimitViews.definition_intervals(c.org, c.mission.mission_id, @point,
                from_time: ~U[2026-01-01 00:00:00Z],
                spacecraft_id: c.origin.spacecraft_id
              )
@@ -143,13 +144,13 @@ defmodule Cadence.Reads.LimitBandsTest do
 
     # The dashboards pass receipt times and no spacecraft.
     assert [_] =
-             Limits.definition_intervals(c.org, c.mission.mission_id, @point,
+             LimitViews.definition_intervals(c.org, c.mission.mission_id, @point,
                from_receipt_time: ~U[2026-01-01 00:00:00Z]
              )
 
     # A replay runs a binding set, not the generations.
     assert [] =
-             Limits.definition_intervals(c.org, c.mission.mission_id, @point,
+             LimitViews.definition_intervals(c.org, c.mission.mission_id, @point,
                replay_run_id: "run-1",
                spacecraft_id: c.origin.spacecraft_id
              )

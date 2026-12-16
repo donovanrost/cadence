@@ -8,8 +8,6 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   alias Cadence.Contacts.Execution
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
@@ -22,6 +20,8 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.Telemetry.Limits
+  alias Cadence.Telemetry.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceWeb.TestFixtures
   alias CCSDS.Core.SDUOctets

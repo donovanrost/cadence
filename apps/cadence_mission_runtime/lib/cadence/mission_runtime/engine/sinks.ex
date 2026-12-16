@@ -99,6 +99,31 @@ defmodule Cadence.MissionRuntime.Engine.Sinks do
     end
   end
 
+  @doc """
+  Completes a batch that one sink has already written outside the engine (a caller with no
+  runtime, for instance a history store's write): the sinks after `written_by` persist over what
+  it returned in `persisted` (with no prepared results of their own), then every sink publishes, in
+  plug-in order, exactly as `persist_all/3` does after the first sink. The first error stops the
+  batch and nothing is published.
+  """
+  @spec persist_after(t(), module(), map(), keyword()) :: :ok | {:error, term()}
+  def persist_after(sinks, written_by, persisted, opts)
+      when is_list(sinks) and is_atom(written_by) and is_map(persisted) and is_list(opts) do
+    sinks
+    |> Enum.drop_while(fn {sink, _state} -> sink != written_by end)
+    |> Enum.drop(1)
+    |> Enum.reduce_while({:ok, persisted}, fn {sink, state}, {:ok, persisted} ->
+      case sink.persist(state, [], opts, persisted) do
+        {:ok, persisted} -> {:cont, {:ok, persisted}}
+        {:error, reason} -> {:halt, {:error, reason}}
+      end
+    end)
+    |> case do
+      {:ok, persisted} -> publish_all(sinks, opts, persisted)
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
   defp publish_all(sinks, opts, persisted) do
     Enum.each(sinks, fn {sink, state} ->
       if function_exported?(sink, :publish, 3), do: :ok = sink.publish(state, opts, persisted)

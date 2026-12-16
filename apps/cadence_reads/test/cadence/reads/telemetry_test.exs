@@ -1,14 +1,15 @@
-defmodule Cadence.Reads.TelemetryTest do
+# planes:home reads
+defmodule Cadence.Telemetry.TelemetryViewsTest do
   alias Cadence.Fleet.Governance
   alias Cadence.MissionRuntime.Engine.Persistence, as: RuntimePersistence
 
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Telemetry.Storage.SampleRecords.TelemetrySampleRow
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
   setup do

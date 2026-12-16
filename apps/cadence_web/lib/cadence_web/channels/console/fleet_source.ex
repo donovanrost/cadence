@@ -38,7 +38,8 @@ defmodule CadenceWeb.Console.FleetSource do
 
   require Logger
 
-  alias Cadence.Reads.{FleetStatus, MonitoredParameters}
+  alias Cadence.Reads.FleetStatus
+  alias Cadence.Telemetry.MonitoredParameters
   alias CadenceWeb.Console.FleetJSON
 
   @registry CadenceWeb.Console.FleetSources

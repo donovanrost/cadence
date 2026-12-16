@@ -27,11 +27,11 @@ defmodule Cadence.Contacts.Settlement.ContactSettlementTest do
 
   alias Cadence.Fleet.ProcessNamespace
 
-  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.OutageTelemetryWriter
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Telemetry.Storage.SampleRecords.TelemetrySampleRow
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

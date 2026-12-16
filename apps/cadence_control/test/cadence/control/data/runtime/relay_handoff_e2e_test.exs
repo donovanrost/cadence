@@ -15,10 +15,10 @@ defmodule Cadence.MissionRuntime.Engine.RelayHandoffE2ETest do
   import Cadence.RelayMissionFixture, only: [assert_eventually: 1]
   import ExUnit.CaptureLog
 
-  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Protocol.Contracts.Origin
   alias Cadence.Platform.{ReplayId, ScopedReadUpdates}
+  alias Cadence.Telemetry.Alarms.{EpisodeEventRow, EpisodeRow}
 
   alias Cadence.MissionRuntime.ProcessNamespace
 

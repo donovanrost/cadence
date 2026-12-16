@@ -15,7 +15,6 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
   import ExUnit.CaptureLog
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
@@ -32,11 +31,12 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ReplayId
+  alias Cadence.Telemetry.Alarms.{EpisodeEventRow, EpisodeRow}
 
   alias Cadence.MissionRuntime.ProcessNamespace
 
-  alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
+  alias Cadence.Telemetry.Storage.Runtime.OutputSink, as: TelemetrySink
 
   alias Cadence.MissionRuntime.Engine.{
     MissionAdmission,
@@ -385,9 +385,9 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
   # any new frame, each with its own (old) time. (The test runtime records into Postgres and has no
   # QuestDB, so the owner is started by hand under an ETS store with a QuestDB answer injected.)
   test "a starting owner seeds the ETS store from the history store before any new frame", c do
-    alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore}
-    alias Cadence.Data.Telemetry.CurrentValueStore.ETS
-    alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
+    alias Cadence.Telemetry.Storage.{CurrentValueStore, HistoryStore}
+    alias Cadence.Telemetry.Storage.CurrentValueStore.ETS
+    alias Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader
 
     mission = c.mission.mission_id
     endpoint = c.endpoint.source_endpoint_id

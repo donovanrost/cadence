@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Reads.Limits, as: LimitReads
+  alias Cadence.Telemetry.LimitViews, as: LimitReads
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
@@ -24,9 +24,9 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
   alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Reads.Dashboards.{DashboardAction, DataLinkInspector, DataLinkResolver}
 
-  alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Contracts.Definition
-  alias Cadence.Data.Limits.{DefinitionLifecycle, Store}
+  alias Cadence.Telemetry.Limits
+  alias Cadence.Telemetry.Limits.Contracts.Definition
+  alias Cadence.Telemetry.Limits.{DefinitionLifecycle, Store}
 
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft

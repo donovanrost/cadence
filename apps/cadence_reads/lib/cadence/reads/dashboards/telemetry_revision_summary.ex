@@ -9,8 +9,8 @@ defmodule Cadence.Reads.Dashboards.TelemetryRevisionSummary do
 
   alias Cadence.Contribution.Dashboards.DataLinks
   alias Cadence.Contribution.Dashboards.EvidenceRef
-  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDependency
-  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityState
+  alias Cadence.Telemetry.Storage.Contracts.ObservationIdentityDependency
+  alias Cadence.Telemetry.Storage.Contracts.ObservationIdentityState
 
   @validity_states [:canonical, :duplicate, :conflict, :superseded, :advisory]
 

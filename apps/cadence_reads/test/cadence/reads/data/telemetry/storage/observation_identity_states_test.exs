@@ -1,14 +1,14 @@
-defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStatesTest do
+defmodule Cadence.Telemetry.Storage.Storage.ObservationIdentityStatesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Telemetry.Contracts.Facts, as: TelemetryFacts
-  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityStateChanged
-  alias Cadence.Data.Telemetry.Storage
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias Cadence.Reads.Dashboards.TelemetryRevisionSummary
+  alias Cadence.Telemetry.Storage.Contracts.Facts, as: TelemetryFacts
+  alias Cadence.Telemetry.Storage.Contracts.ObservationIdentityStateChanged
+  alias Cadence.Telemetry.Storage.Storage
 
-  alias Cadence.Data.Telemetry.Storage.{
+  alias Cadence.Telemetry.Storage.Storage.{
     ObservationEnvelope,
     ObservationIdentityStates,
     WriteContext

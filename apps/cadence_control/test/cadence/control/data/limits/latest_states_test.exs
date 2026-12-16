@@ -1,22 +1,24 @@
-defmodule Cadence.Data.Limits.LatestStatesTest do
-  alias Cadence.Data.Limits
+# planes:home control
+# Needs Commanding, which is Control.Commanding until E10 extracts it.
+defmodule Cadence.Telemetry.Limits.LatestStatesTest do
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Telemetry.Limits
   alias Cadence.TestSupport.LayerJobRunner
 
-  alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.Data.Limits.LatestStates
-  alias Cadence.Data.Limits.Store
   alias Cadence.Platform.Jobs
+  alias Cadence.Telemetry.DerivedTelemetryHandoff, as: DerivedTelemetryService
+  alias Cadence.Telemetry.Limits.LatestStates
+  alias Cadence.Telemetry.Limits.Store
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.Limits.Contracts.Definition
-  alias Cadence.Data.Limits.Store
-  alias Cadence.Data.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow
-  alias Cadence.Data.Limits.Store.LimitEventRow, as: TelemetryLimitEventRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Semantics.Derived.Definition, as: DerivedTelemetryDefinition
+  alias Cadence.Telemetry.Limits.Contracts.Definition
+  alias Cadence.Telemetry.Limits.Store
+  alias Cadence.Telemetry.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow
+  alias Cadence.Telemetry.Limits.Store.LimitEventRow, as: TelemetryLimitEventRow
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest limit-state projection in an async job" do
@@ -69,7 +71,7 @@ defmodule Cadence.Data.Limits.LatestStatesTest do
     assert claimed_job.run_id == rebuild_run.rebuild_run_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:data), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:telemetry), claimed_job.job_id)
 
     assert completed_job.status == :completed
     assert completed_job.job_type == :telemetry_latest_limit_state_rebuild
@@ -158,7 +160,7 @@ defmodule Cadence.Data.Limits.LatestStatesTest do
     assert claimed_job.run_id == refresh_run.rebuild_run_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:data), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:telemetry), claimed_job.job_id)
 
     assert completed_job.status == :completed
     assert completed_job.job_type == :telemetry_latest_limit_state_refresh

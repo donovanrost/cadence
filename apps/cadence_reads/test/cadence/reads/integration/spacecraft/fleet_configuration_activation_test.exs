@@ -1,3 +1,4 @@
+# planes:home reads
 defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
@@ -16,7 +17,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
   alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
   alias Cadence.MissionRuntime.MissionGenerations
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.TelemetryDecom.Configs
+  alias Cadence.Telemetry.TelemetryDecomViews.Configs
 
   setup do
     org = "org-fleet-activation"

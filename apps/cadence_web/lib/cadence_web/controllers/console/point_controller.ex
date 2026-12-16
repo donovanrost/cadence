@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.PointController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.Limits, as: LimitReads
-  alias Cadence.Reads.{PointHistory, PointInfo}
+  alias Cadence.Telemetry.LimitViews, as: LimitReads
+  alias Cadence.Telemetry.{PointHistory, PointInfo}
   alias CadenceWeb.Console.{PointJSON, Problem, WindowParams}
 
   def history(conn, %{"point_id" => point_id} = params) do

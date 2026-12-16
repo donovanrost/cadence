@@ -1,3 +1,5 @@
+# planes:home control
+# Needs Commanding, which is Control.Commanding until E10 extracts it.
 defmodule Cadence.Fleet.Configuration.ParticipantsOrderTest do
   @moduledoc """
   The change-set kinds' order is now the activation participants' phases and registration order
@@ -20,9 +22,9 @@ defmodule Cadence.Fleet.Configuration.ParticipantsOrderTest do
   test "the HOLDs run entity kinds first, then the derived checks, as the one list did" do
     assert for(kind <- Kinds.all(), function_exported?(kind, :holds, 3), do: kind) == [
              Spacecraft.Spacecraft,
-             Cadence.Management.DerivedTelemetryKind,
-             Cadence.Control.Monitoring.ConfigKinds.LimitDefinition,
-             Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy,
+             Cadence.Telemetry.DerivedTelemetryKind,
+             Cadence.Telemetry.Monitoring.ConfigKinds.LimitDefinition,
+             Cadence.Telemetry.Monitoring.ConfigKinds.MonitoringPolicy,
              Comms.FramingCompatibility,
              Spacecraft.CatalogCompatibility,
              Spacecraft.SwitchCompatibility,

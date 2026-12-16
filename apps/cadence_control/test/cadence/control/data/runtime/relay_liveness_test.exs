@@ -20,9 +20,9 @@ defmodule Cadence.MissionRuntime.Engine.RelayLivenessTest do
   alias Cadence.MissionRuntime.Engine.{MissionCoordinator, PartitionOwner, Persistence}
   alias Cadence.MissionRuntime.ProcessNamespace
 
-  alias Cadence.Data.Alarms.EpisodeRow
   alias Cadence.MissionRuntime.Engine.RelayHandoff
   alias Cadence.MissionRuntime.Engine.RelayHandoff.Breaker
+  alias Cadence.Telemetry.Alarms.EpisodeRow
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

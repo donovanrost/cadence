@@ -10,9 +10,9 @@ Read `docs/TEAM.md` first: it is the charter (ground rules, who owns what, how w
 - `mix format` on all touched Elixir files.
 - Tests: run the tests for the area you touched, per app, from the app's directory
   (`cd apps/cadence_control && mix test <files>`; the apps are `cadence_platform`, `cadence_mission_runtime`,
-  `cadence_attention`, `cadence_models`, `cadence_fleet`, `cadence_data_connections`, `cadence_ground_network`, `cadence_contacts`, `cadence_contact_planning`, `cadence_data`, `cadence_management`, `cadence_control`, `cadence_reads`, the root `cadence`, `cadence_web` and
+  `cadence_attention`, `cadence_models`, `cadence_fleet`, `cadence_data_connections`, `cadence_ground_network`, `cadence_contacts`, `cadence_contact_planning`, `cadence_telemetry`, `cadence_data`, `cadence_management`, `cadence_control`, `cadence_reads`, the root `cadence`, `cadence_web` and
   `cadence_simulator`). A test lives in the lowest app that can compile it. Full suites run in CI.
-  To run one layer from the repo root, use `mix test.platform|mission_runtime|attention|models|fleet|data_connections|ground_network|contacts|contact_planning|management|control|data|reads` (or
+  To run one layer from the repo root, use `mix test.platform|mission_runtime|attention|models|fleet|data_connections|ground_network|contacts|contact_planning|telemetry|management|control|data|reads` (or
   `mix test.planes` for the no-start suites). Tests that drive several layers are in
   `apps/cadence/test/cadence/root/integration/`.
 - `mix cadence.architecture.check` (`MIX_ENV=test`, from `apps/cadence_web`) must report 0 on every
@@ -78,7 +78,8 @@ tests); `apps/cadence_web` is the console edge and `apps/cadence_simulator` the 
 | `Cadence.GroundNetwork` (`cadence_ground_network`) | the ground network area (ADR-026), ground stations, providers and their accounts, credentials, grants and audit, comms and link profiles, provider events and cursors, ephemeris and pass prediction, delivery listeners; `GroundNetwork.Application` checks the outbound allowlist and starts its supervisor; registrations through `config :cadence_ground_network` |
 | `Cadence.Contacts` (`cadence_contacts`) | the contacts area (ADR-026), the contact ledger and its scheduler (`Schedule`), provider bookings (`Bookings`), what is recorded after a contact ends (`Settlement`), the realized-contact engine (`Execution`), uplink qualification and readiness, pass screens and their attention sources; `Contacts.Application` starts its supervisor; registrations through `config :cadence_contacts` |
 | `Cadence.ContactPlanning` (`cadence_contact_planning`) | the contact planning area (ADR-026), contact requirements, planning policies, contact plans, their approval, supersession and updates, the planner with its automation, repairs and plan execution (`Planner`), the planning screens and attention sources; it runs no processes; registrations through `config :cadence_contact_planning` |
-| `Cadence.Data` (`cadence_data`) | live execution: telemetry, semantics, commanding gateway (until their areas are extracted) |
+| `Cadence.Telemetry` (`cadence_telemetry`) | the telemetry area (ADR-026): telemetry storage, history stores and latest values, semantics, limits, alarms, derived telemetry, the telemetry query, packet bindings and decommutation, monitoring and replay orchestration, the telemetry screens, audit and attention sources; its runtime plug-ins start under the Mission runtime supervisor; registrations through `config :cadence_telemetry` |
+| `Cadence.Data` (`cadence_data`) | live execution: the commanding gateway (until its area is extracted) |
 | `Cadence.Platform` (`cadence_platform`) | tenancy, identity (`Scope`, `Accounts`, `Auth`), infrastructure; no flight logic |
 | `Cadence.Reads` (`cadence_reads`) | screen queries, projections, the dashboard engine; no authority |
 | `packages/*` | pure libraries: `ccsds`, `xtce`, `sgp4`, `cadence_catalog`, `cadence_boundary`, `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types`, `cadence_contributions` |

@@ -5,13 +5,13 @@ defmodule CadenceWeb.Console.ObservationAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Data.Telemetry.HistoryStore
-  alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.MissionRuntime.Protocol.Contracts.PacketRecord
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
+  alias Cadence.Telemetry.Storage.HistoryStore
+  alias Cadence.Telemetry.Storage.SampleRecords
 
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
+  alias Cadence.Telemetry.Storage.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
 
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Repo
@@ -292,7 +292,7 @@ defmodule CadenceWeb.Console.ObservationAPITest do
 
   describe "a boolean or text point over time (#696)" do
     alias Cadence.Platform.JsonDocument
-    alias Cadence.Reads.PointHistory
+    alias Cadence.Telemetry.PointHistory
     alias CadenceWeb.Console.PointJSON
 
     defp window_for(c, kind, extra \\ %{}) do

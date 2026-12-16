@@ -11,8 +11,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.RequestPolicy do
 
   alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
 
-  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.Reads.Dashboards.Sources.Limits.RecomputedAnalysis
+  alias Cadence.Telemetry.Limits.Contracts.{DefinitionInterval, Event}
 
   @supported_products [:latest_state, :event_history, :definition_intervals, :analysis_buckets]
 

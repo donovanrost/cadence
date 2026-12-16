@@ -286,15 +286,15 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       module: EphemeralProtocolRecordArchive
     )
 
-    Application.put_env(:cadence_data, :telemetry_storage,
-      writer: Cadence.Data.Telemetry.Storage.Writers.Noop,
+    Application.put_env(:cadence_telemetry, :telemetry_storage,
+      writer: Cadence.Telemetry.Storage.Storage.Writers.Noop,
       realm: :flight,
       data_source_id: "ingress_benchmark",
       binding_id: "ingress_benchmark"
     )
 
-    Application.put_env(:cadence_data, :telemetry_current_value_store,
-      module: Cadence.Data.Telemetry.CurrentValueStore.ETS
+    Application.put_env(:cadence_telemetry, :telemetry_current_value_store,
+      module: Cadence.Telemetry.Storage.CurrentValueStore.ETS
     )
   end
 

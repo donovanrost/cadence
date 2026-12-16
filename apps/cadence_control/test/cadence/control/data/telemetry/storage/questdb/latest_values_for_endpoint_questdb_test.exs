@@ -1,5 +1,5 @@
 # planes:home control
-defmodule Cadence.Data.Telemetry.Storage.QuestDB.LatestValuesForEndpointTest do
+defmodule Cadence.Telemetry.Storage.Storage.QuestDB.LatestValuesForEndpointTest do
   @moduledoc """
   The statement a starting partition seeds its current values with (#831), against a real QuestDB:
   the newest canonical flight value of every (spacecraft, point) one source endpoint wrote, and
@@ -9,9 +9,9 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.LatestValuesForEndpointTest do
 
   import Cadence.TestSupport.QuestDBCase
 
-  alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
-  alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, RestClient, SQL}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.Telemetry.Storage.Storage.{ObservationEnvelope, WriteContext}
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.{ObservationReader, RestClient, SQL}
 
   @moduletag :questdb
 

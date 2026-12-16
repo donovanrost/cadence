@@ -393,7 +393,7 @@ monitoring runtime plan. The compiler must report conflicts rather than allow an
 augmentation to silently replace an imported policy.
 
 The existing Limits product application may remain an operator-facing authoring
-and observability workflow. The current `Cadence.Data.Limits.Contracts.Definition`, four-
+and observability workflow. The current `Cadence.Telemetry.Limits.Contracts.Definition`, four-
 threshold evaluator, storage schema, and API do not constrain the Mission Model
 and are replaced when that workflow moves to monitoring declarations.
 

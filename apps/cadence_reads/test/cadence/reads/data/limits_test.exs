@@ -1,10 +1,10 @@
-defmodule Cadence.Data.LimitsTest do
+defmodule Cadence.Telemetry.LimitsTest do
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Platform.Jobs
+  alias Cadence.Telemetry.DerivedTelemetry.Store, as: DerivedTelemetryStore
+  alias Cadence.Telemetry.DerivedTelemetryHandoff, as: DerivedTelemetryService
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -22,13 +22,13 @@ defmodule Cadence.Data.LimitsTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
-  alias Cadence.Data.Limits.Contracts.Facts, as: LimitFacts
-  alias Cadence.Data.Limits.Store
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.EventBus
   alias Cadence.Semantics.Derived.Definition, as: DerivedTelemetryDefinition
+  alias Cadence.Telemetry.Limits
+  alias Cadence.Telemetry.Limits.Contracts.Definition, as: LimitDefinition
+  alias Cadence.Telemetry.Limits.Contracts.Facts, as: LimitFacts
+  alias Cadence.Telemetry.Limits.Store
   alias Cadence.Telemetry.PacketDefinition
 
   test "owns versioned limit definition persistence and scoped reads" do
@@ -171,7 +171,7 @@ defmodule Cadence.Data.LimitsTest do
       for _index <- 1..2 do
         assert_receive {:"$gen_cast",
                         {:cadence_fact, {:cadence, :limits, :facts},
-                         %Cadence.Data.Limits.Contracts.Event{} = event}}
+                         %Cadence.Telemetry.Limits.Contracts.Event{} = event}}
 
         event
       end

@@ -3,7 +3,7 @@ defmodule Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema d
   The QuestDB schema a managed QuestDB source is provisioned with, registered in
   `config :cadence_data_connections, :questdb_schema` (ADR-026 section 2).
 
-  The schema is the telemetry store's (Telemetry owns it, `Cadence.Control.TelemetryProbes.QuestDBSchema`);
+  The schema is the telemetry store's (Telemetry owns it, `Cadence.Telemetry.Probes.QuestDBSchema`);
   Data connections provisions the source it is applied to and names no implementation.
 
     * `migrations_path/0`: the directory the schema migrations are read from.

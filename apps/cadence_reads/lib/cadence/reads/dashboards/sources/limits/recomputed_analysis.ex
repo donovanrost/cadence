@@ -8,10 +8,10 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.RecomputedAnalysis do
   """
 
   alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
-  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
-  alias Cadence.Data.Semantics.Contracts.ThresholdLimits
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.ResolveWarning
+  alias Cadence.Telemetry.Limits.Contracts.{DefinitionInterval, Event}
+  alias Cadence.Telemetry.Semantics.Contracts.ThresholdLimits
 
   @spec analysis_basis(atom()) :: atom()
   def analysis_basis(:current), do: :current_definition_analysis

@@ -19,7 +19,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
 
   use Mix.Task
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.RestClient
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.RestClient
 
   @shortdoc "Record a scorecard of a running node under load"
 

@@ -16,6 +16,7 @@ COPY apps/cadence_data_connections /workspace/apps/cadence_data_connections
 COPY apps/cadence_ground_network /workspace/apps/cadence_ground_network
 COPY apps/cadence_contacts /workspace/apps/cadence_contacts
 COPY apps/cadence_contact_planning /workspace/apps/cadence_contact_planning
+COPY apps/cadence_telemetry /workspace/apps/cadence_telemetry
 COPY apps/cadence_data /workspace/apps/cadence_data
 COPY apps/cadence_management /workspace/apps/cadence_management
 COPY apps/cadence_control /workspace/apps/cadence_control

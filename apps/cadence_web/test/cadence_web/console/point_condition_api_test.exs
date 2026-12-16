@@ -1,9 +1,9 @@
 defmodule CadenceWeb.Console.PointConditionAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Platform.Repo
+  alias Cadence.Telemetry.Semantics.Observations.LatestAlarmStateRow
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures
 

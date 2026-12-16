@@ -7,7 +7,7 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies do
 
   Two reads, none per spacecraft (500 is the floor): `list/3` (one newest-first page) and
   `summary/3` (findings grouped by kind and cause). The refusals still open now, which need the
-  craft's telemetry receipts, are `Cadence.Reads.RelayRefusalAttention.OpenRefusals`. Names
+  craft's telemetry receipts, are `Cadence.Telemetry.RelayRefusalAttention.OpenRefusals`. Names
   (spacecraft name + SCID, endpoint label) come from the fleet directory, resolved once per read for
   the ids it shows, never per row. The wire carries keys; the words are the console's.
   """

@@ -8,8 +8,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.FrameMetadata do
   """
 
   alias Cadence.Contribution.Dashboards.{DataLinks, PlannedSourceRequest}
-  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.Reads.Dashboards.Sources.Limits.RecomputedAnalysis
+  alias Cadence.Telemetry.Limits.Contracts.{DefinitionInterval, Event}
 
   @spec latest(
           PlannedSourceRequest.t(),

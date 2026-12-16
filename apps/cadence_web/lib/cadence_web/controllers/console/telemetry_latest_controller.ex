@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.TelemetryLatestController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.TelemetryLatest
+  alias Cadence.Telemetry.TelemetryLatest
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def latest(conn, params) do

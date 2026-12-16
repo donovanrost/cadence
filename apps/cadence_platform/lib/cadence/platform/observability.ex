@@ -2,7 +2,7 @@ defmodule Cadence.Platform.Observability do
   @moduledoc """
   Operational observability setup for the Cadence domain application.
 
-  Spacecraft telemetry belongs under `Cadence.Data.Telemetry`; this module owns
+  Spacecraft telemetry belongs under `Cadence.Telemetry.Storage`; this module owns
   instrumentation that describes how the Cadence application itself behaves.
   """
 

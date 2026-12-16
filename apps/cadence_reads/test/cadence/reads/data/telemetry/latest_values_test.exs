@@ -1,22 +1,23 @@
-defmodule Cadence.Data.Telemetry.LatestValuesTest do
-  alias Cadence.Data.Telemetry.Storage
+# planes:home reads
+defmodule Cadence.Telemetry.Storage.LatestValuesTest do
   alias Cadence.Fleet.Governance
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Telemetry.Storage.Storage
   alias Cadence.TestSupport.LayerJobRunner
 
-  alias Cadence.Data.Telemetry.LatestValues
   alias Cadence.Platform.Jobs
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.Storage.LatestValues
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.MissionRuntime.Protocol.Contracts.PacketRecord
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Telemetry.Storage.CurrentValueStore.Postgres.TelemetryLatestValueRow
 
   test "rebuilds the latest-value projection from canonical telemetry samples" do
     persist_binding_set_fixture()
@@ -333,7 +334,7 @@ defmodule Cadence.Data.Telemetry.LatestValuesTest do
     assert claimed_job.run_id == rebuild_run.rebuild_run_id
 
     assert {:ok, rebuild_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:data), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:telemetry), claimed_job.job_id)
 
     assert rebuild_job.status == :completed
 

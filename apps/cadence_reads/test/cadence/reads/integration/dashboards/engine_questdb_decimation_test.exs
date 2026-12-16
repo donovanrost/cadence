@@ -7,8 +7,8 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Telemetry.HistoryStore.QuestDB
-  alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
+  alias Cadence.Telemetry.Storage.HistoryStore.QuestDB
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader
 
   @fixture_dir Path.expand(
                  "../../../../../../cadence_management/test/fixtures/dashboards",
@@ -16,10 +16,10 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
                )
 
   setup do
-    previous_config = Application.get_env(:cadence_data, :telemetry_history_store, [])
+    previous_config = Application.get_env(:cadence_telemetry, :telemetry_history_store, [])
 
     on_exit(fn ->
-      Application.put_env(:cadence_data, :telemetry_history_store, previous_config)
+      Application.put_env(:cadence_telemetry, :telemetry_history_store, previous_config)
     end)
 
     :ok
@@ -50,7 +50,7 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
       end
     end
 
-    Application.put_env(:cadence_data, :telemetry_history_store,
+    Application.put_env(:cadence_telemetry, :telemetry_history_store,
       module: QuestDB,
       exec_fun: exec_fun
     )

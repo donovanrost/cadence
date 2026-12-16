@@ -1,3 +1,4 @@
+# planes:home reads
 defmodule Cadence.Fleet.ChangeSets.ProfileRolloutPreviewTest do
   @moduledoc """
   A profile move's preview at fleet scale (director 11-14: step 4's preview, a catalog move on a
@@ -20,7 +21,7 @@ defmodule Cadence.Fleet.ChangeSets.ProfileRolloutPreviewTest do
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.TelemetryDecom.Configs
+  alias Cadence.Telemetry.TelemetryDecomViews.Configs
 
   @fleet String.to_integer(System.get_env("ROLLOUT_FLEET", "500"))
 

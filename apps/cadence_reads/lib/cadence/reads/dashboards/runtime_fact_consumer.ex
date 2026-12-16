@@ -20,11 +20,11 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumer do
   alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermarkEvent
   alias Cadence.Flight.DataSources.DataBindingEvent
 
-  alias Cadence.Data.Limits.Contracts.DefinitionLifecycleEvent
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.Dashboards.{RuntimeComposition, RuntimeInvalidation}
+  alias Cadence.Telemetry.Limits.Contracts.DefinitionLifecycleEvent
 
-  alias Cadence.Data.Telemetry.Contracts.{
+  alias Cadence.Telemetry.Storage.Contracts.{
     ObservationIdentitySelectionChanged,
     ObservationIdentityStateChanged,
     ObservationsCommitted
@@ -44,8 +44,8 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumer do
     :ok = Cadence.Contacts.Schedule.Contracts.Facts.subscribe(event_bus, self())
     :ok = Cadence.DataConnections.DataSources.Contracts.Facts.subscribe(event_bus, self())
     :ok = Cadence.DataConnections.SourceState.Contracts.Facts.subscribe(event_bus, self())
-    :ok = Cadence.Data.Limits.Contracts.Facts.subscribe(event_bus, self())
-    :ok = Cadence.Data.Telemetry.Contracts.Facts.subscribe(event_bus, self())
+    :ok = Cadence.Telemetry.Limits.Contracts.Facts.subscribe(event_bus, self())
+    :ok = Cadence.Telemetry.Storage.Contracts.Facts.subscribe(event_bus, self())
     :ok = DashboardFacts.subscribe(event_bus, self())
 
     {:ok,

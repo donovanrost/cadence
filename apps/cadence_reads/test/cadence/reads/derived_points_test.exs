@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.DerivedPointsTest do
+defmodule Cadence.Telemetry.DerivedPointsTest do
   @moduledoc """
   Derived parameters in the operator point catalog (#451 T4b), from a revision compiled through the
   real compiler (`DerivedPointFixtures`): the catalog lists the algorithm's output beside the
@@ -15,8 +15,8 @@ defmodule Cadence.Reads.DerivedPointsTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Models.RevisionPlans
   alias Cadence.Reads.Dashboards.DataLinkResolver
-  alias Cadence.Reads.{DerivedPoints, PointInfo, PointSearch, SpacecraftLive}
-  alias Cadence.Reads.PointCatalog
+  alias Cadence.Telemetry.{DerivedPoints, PointInfo, PointSearch, SpacecraftLive}
+  alias Cadence.Telemetry.PointCatalog
 
   @org "org-derived-points"
 

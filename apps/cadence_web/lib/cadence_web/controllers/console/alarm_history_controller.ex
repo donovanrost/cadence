@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.AlarmHistoryController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Reads.AlarmHistory
+  alias Cadence.Telemetry.AlarmHistory
   alias CadenceWeb.Console.{AlarmHistoryJSON, Problem}
 
   @scopes %{"alarm" => :alarm, "point" => :point}

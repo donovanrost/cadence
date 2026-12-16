@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.PointConditionController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Reads.PointConditions
+  alias Cadence.Telemetry.PointConditions
   alias CadenceWeb.Console.{PointConditionJSON, Problem}
 
   @states ~w(all attention)

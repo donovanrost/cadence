@@ -8,8 +8,6 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
-  alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.DataConnections.DataSources
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Flight.Ingress.RawEvidence
@@ -21,6 +19,8 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   alias Cadence.Reads.ConsoleSample
   alias Cadence.Reads.Dashboards.ResolutionContext
   alias Cadence.Reads.Dashboards.Sources.Telemetry
+  alias Cadence.Telemetry.Storage.Contracts.PhysicalSampleQuery
+  alias Cadence.Telemetry.Storage.HistoryStore
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures
 

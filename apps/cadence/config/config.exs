@@ -14,6 +14,7 @@ import_config "../../cadence_data_connections/config/layer.exs"
 import_config "../../cadence_ground_network/config/layer.exs"
 import_config "../../cadence_contacts/config/layer.exs"
 import_config "../../cadence_contact_planning/config/layer.exs"
+import_config "../../cadence_telemetry/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -29,9 +30,9 @@ import_config "../../cadence_reads/config/layer.exs"
 # observations (DEC-S3-4). A root test fails when the line is missing in dev or prod.
 config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.MissionRuntime.Capabilities.BuiltIns,
-  Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Telemetry.Storage.Runtime.Plugin,
   Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
-  Cadence.Data.Semantics.Runtime.Plugin,
+  Cadence.Telemetry.Semantics.Runtime.Plugin,
   Cadence.Data.Commanding.Runtime.Plugin
 ]
 
@@ -51,7 +52,7 @@ config :cadence_mission_runtime,
 
 # What the mission reconciler tells when a generation is applied, in order
 # (Cadence.Fleet.MissionControl.GenerationObservers): Telemetry retires the alarm rules a generation drops.
-config :cadence_fleet, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+config :cadence_fleet, :generation_observers, [Cadence.Telemetry.AlarmActions.GenerationObserver]
 
 # The processes other areas run inside each mission's control tree, in start order
 # (Cadence.Fleet.MissionControl.Contracts.MissionProcess): the delivery listeners (Ground network),
@@ -67,19 +68,27 @@ config :cadence_fleet, :mission_processes, [
 config :cadence_fleet,
   approval_tightening: Cadence.ContactPlanning.PlanningPolicies.GrantSuspension
 
+# The application definitions (Cadence.Fleet.Applications.Contracts.DefinitionSource) and inputs
+# (Cadence.Fleet.Applications.Contracts.InputSource) Fleet's registry lists: Telemetry's decommutation
+# application and its packet bindings.
+config :cadence_fleet,
+  application_definitions: [Cadence.Telemetry.TelemetryDecom],
+  application_input_sources: [Cadence.Telemetry.PacketBindingInputs]
+
+# The QuestDB schema a managed QuestDB source is provisioned with
+# (Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema): the telemetry store's.
+config :cadence_data_connections, :questdb_schema, Cadence.Telemetry.Probes.QuestDBSchema
+
 # The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
 # `status_query_id` of the application definition that declares them: Telemetry's decommutation
 # status.
 config :cadence_fleet,
   application_status_providers: %{
-    "cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status
+    "cadence.telemetry_decom.status" => Cadence.Telemetry.TelemetryDecomViews.Status
   }
 
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
 config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
-# The mission's catalog points for the derived_telemetry kind's checks (#77), so governance has no
-# compile-time edge to projections.
-config :cadence_management, :derived_point_catalog, Cadence.Reads.PointCatalog
 # The extension catalog (the root) the planes and Reads ask for algorithms, adapter policy and
 # installed applications, through Cadence.Platform.ExtensionPorts.
 config :cadence_platform, :extension_ports, Cadence.ExtensionCatalog
@@ -100,8 +109,8 @@ config :cadence_platform,
     Cadence.Contacts.Schedule.Contracts.OperationalEvents,
     Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
     Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents,
-    Cadence.Data.Limits.Contracts.OperationalEvents,
-    Cadence.Data.Telemetry.Contracts.OperationalEvents
+    Cadence.Telemetry.Limits.Contracts.OperationalEvents,
+    Cadence.Telemetry.Storage.Contracts.OperationalEvents
   ]
 
 # What needs an operator (Cadence.Attention.Issues): every area's issue sources (the read side)
@@ -128,10 +137,10 @@ config :cadence_attention,
     Cadence.Fleet.WithdrawnApprovalAttention,
     Cadence.GroundNetwork.ProviderEphemerisAttention,
     Cadence.Contacts.ProviderArchiveAttention,
-    Cadence.Reads.RelayRefusalAttention,
-    Cadence.Reads.AlarmEpisodes.QueueSource,
+    Cadence.Telemetry.RelayRefusalAttention,
+    Cadence.Telemetry.AlarmEpisodes.QueueSource,
     Cadence.Reads.FleetStatus.QueueSource,
-    Cadence.Reads.MonitoredParameters.QueueSource,
+    Cadence.Telemetry.MonitoredParameters.QueueSource,
     Cadence.Reads.Commands.QueueSource,
     Cadence.Reads.Readiness.QueueSource,
     Cadence.Fleet.ChangeSetViewer.QueueSource,
@@ -180,7 +189,7 @@ config :cadence_fleet,
     Cadence.Fleet.ChangeSets.FleetParticipant,
     Cadence.Contacts.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,
-    Cadence.Control.Monitoring.ActivationParticipant
+    Cadence.Telemetry.Monitoring.ActivationParticipant
   ]
 
 # The root's own key (DEC-AZ-4): the allowlist `Cadence.ExtensionCatalog` serves as the registered
