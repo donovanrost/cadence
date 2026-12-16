@@ -34,8 +34,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 10 | S7a Platform flight features home | S1 | merged |
 | 11 | S7b settings sections + Applications split | S1c, S7a | merged |
 | 12 | MS1 milestone | BS, S1–S7b, S4b | merged |
-| 13 | X0 ◆ extraction design (+ X0i: map targets, checker transition) | MS1 | running |
-| 14 | X1 tooling, test infrastructure, Platform homecoming | X0 | todo |
+| 13 | X0 ◆ extraction design (+ X0i: map targets, checker transition) | MS1 | merged |
+| 14 | X1 tooling, test infrastructure, Platform homecoming | X0 | running |
 | 15 | W1 Control wiring split per area (in place) | X1 | todo |
 | 16 | D1 ◆ `packages/cadence_contributions` | X1 | todo |
 | 17 | T1 telemetry freshness, ProtocolAnomalies names | X1 | todo |
