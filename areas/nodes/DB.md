@@ -21,7 +21,7 @@ Cross-area edges, role edges, cycles, unmapped: 0, 0, 0, 0 before and after (not
 - The moved reads are the same statements over the owners' schemas (checked by the callers' suites); Commanding's evidence page does one query per record kind as before; the directory-view read has the same columns (`id` for `source_endpoint_id`).
 
 ## Gate
-`GATE_BASE=areas/integration scripts/gate all`: see the summary in the final message (backend: format, compile --force with warnings as errors, credo, workspace.check, extensions, architecture 0 on every count, every app and package's test files compile).
+`GATE_BASE=areas/integration scripts/gate all`: every backend step green (format.all, compile --force with warnings as errors, credo --strict, workspace.check, extensions, architecture 0 on every count, dev scripts, test files compile for every app and package). The frontend steps that need `frontend/node_modules` (lint, fmt, typecheck) fail with exit 127 / 1 because this worktree has none (the node set up no frontend, and touched none); `test:structure`, `lint:structure` and `test:tools` pass.
 
 ## Targeted tests
 Every app from freshly created databases (area apps run on stacks): platform 375, attention 19, mission_runtime 325, models 31, fleet 312, data_connections 55, ground_network 359, contacts 341, contact_planning 339, telemetry 638, commanding 458, workspace 1,188, root 556 (five failures at the first run were this node's own tests, fixed and rerun: 37 in the two files), web 905, simulator 217; `mix test.planes`: all suites succeeded. The area apps that the later refactor touched were rerun after it.
