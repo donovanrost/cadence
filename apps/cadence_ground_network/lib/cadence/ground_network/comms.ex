@@ -25,6 +25,7 @@ defmodule Cadence.GroundNetwork.Comms do
   alias Cadence.GroundNetwork.Comms.UplinkResolution
   alias Cadence.GroundNetwork.ProviderDeliveryCredentials
   alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.CredentialGeneration
+  alias Cadence.GroundNetwork.ProviderDeliveryGenerations
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
@@ -68,7 +69,7 @@ defmodule Cadence.GroundNetwork.Comms do
       when is_binary(org) and is_binary(mission) and is_binary(provider) and is_binary(binding) and
              is_binary(ref) do
     with {:ok, leaves} <-
-           ProviderDeliveryCredentials.generations(org, mission, provider, binding, ref) do
+           ProviderDeliveryGenerations.generations(org, mission, provider, binding, ref) do
       now = DateTime.utc_now()
 
       if Enum.any?(leaves, &CredentialGeneration.live?(&1, now)),

@@ -15,8 +15,6 @@ defmodule Cadence.Telemetry.PointCatalog do
   binding set and one cache lookup per revision, whatever the fleet size.
   """
 
-  @behaviour Cadence.Telemetry.DerivedPointIds
-
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Capability.Dispatch.CapabilityInstance
   alias Cadence.Fleet.ActivationGenerations
@@ -41,6 +39,14 @@ defmodule Cadence.Telemetry.PointCatalog do
           optional(:base_type) => binary() | nil,
           optional(:space_system_id) => binary() | nil
         }
+
+  @doc """
+  The point ids of a mission's catalog. The derived-telemetry and limit-definition configuration
+  kinds validate against them.
+  """
+  @spec point_ids(binary(), binary()) :: MapSet.t(binary())
+  def point_ids(organization_id, mission_id),
+    do: organization_id |> list_points(mission_id) |> MapSet.new(& &1.point_id)
 
   @doc """
   The active activation's packet points (sorted by id), then its derived points.

@@ -47,9 +47,6 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      Cadence.Commanding.CommandObservables.RuntimeActivityOutcomes},
     {{:cadence_fleet, :generation_observers},
      [Cadence.Telemetry.AlarmActions.GenerationObserver]},
-    {{:cadence_ground_network, :ephemeris_pairs}, Cadence.GroundNetwork.EphemerisViews.Pairs},
-    {{:cadence_ground_network, :provider_delivery_generations},
-     Cadence.GroundNetwork.ProviderDeliveryGenerations},
     {{:cadence_fleet, :activation_participants},
      [
        Cadence.GroundNetwork.Comms.ActivationParticipant,
@@ -62,7 +59,6 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      Cadence.ContactPlanning.PlanningPolicies.GrantSuspension},
     {{:cadence_fleet, :spacecraft_archive_listeners},
      [Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener]},
-    {{:cadence_telemetry, :derived_point_catalog}, Cadence.Telemetry.PointCatalog},
     {{:cadence_fleet, :application_definitions}, [Cadence.Telemetry.TelemetryDecom]},
     {{:cadence_fleet, :application_input_sources}, [Cadence.Telemetry.PacketBindingInputs]},
     {{:cadence_contacts, :pass_contributions},

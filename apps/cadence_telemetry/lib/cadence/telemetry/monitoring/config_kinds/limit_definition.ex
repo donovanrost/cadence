@@ -24,9 +24,9 @@ defmodule Cadence.Telemetry.Monitoring.ConfigKinds.LimitDefinition do
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.SaveTrail
   alias Cadence.Telemetry.Alarms
-  alias Cadence.Telemetry.DerivedPointIds
   alias Cadence.Telemetry.Limits
   alias Cadence.Telemetry.Limits.Contracts.Definition
+  alias Cadence.Telemetry.PointCatalog
 
   @fields ~w(point_id limit_set_name thresholds metadata)
   @thresholds ~w(red_low yellow_low yellow_high red_high)
@@ -260,7 +260,7 @@ defmodule Cadence.Telemetry.Monitoring.ConfigKinds.LimitDefinition do
     point = proposed["point_id"]
 
     known? =
-      MapSet.member?(DerivedPointIds.point_ids(org, mission), point) or
+      MapSet.member?(PointCatalog.point_ids(org, mission), point) or
         Enum.any?(Governance.list_derived_definitions(org, mission), &(&1.point_id == point))
 
     if known?, do: [], else: [F.error("point_id", "Unknown point #{point}")]

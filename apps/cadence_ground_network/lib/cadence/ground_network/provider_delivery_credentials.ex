@@ -49,23 +49,6 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials do
     end
   end
 
-  @doc """
-  The generations a listener may judge for a binding's credential, in one statement; see
-  `Cadence.GroundNetwork.ProviderDeliveryGenerations`. A binding that is retired, unknown or whose
-  provider, grant or account is no longer active is `{:error, :delivery_binding_unavailable}`.
-  """
-  @spec generations(binary(), binary(), binary(), binary(), binary()) ::
-          {:ok, [CredentialGeneration.t()]} | {:error, :delivery_binding_unavailable}
-  def generations(org, mission, provider, binding, ref) do
-    Application.fetch_env!(:cadence_ground_network, :provider_delivery_generations).generations(
-      org,
-      mission,
-      provider,
-      binding,
-      ref
-    )
-  end
-
   @doc "The credential writes the scope may make: `[\"delivery_credentials.manage\"]` or `[]`."
   @spec permissions(Scope.t(), binary()) :: [binary()]
   def permissions(%Scope{} = scope, mission),

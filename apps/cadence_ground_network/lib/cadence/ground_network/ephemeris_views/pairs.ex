@@ -4,13 +4,8 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
   and where each pair stands. One statement joins the routing rules, transports, mission providers,
   source endpoints, element sets and the stored outcomes, so it is a read of the area's
   `EphemerisViews`, which may read any table of the area; the source endpoints come from the fleet
-  directory's view (ADR-026 section 4). `Cadence.GroundNetwork.Ephemeris` reaches it through
-  the documented port `Cadence.GroundNetwork.Ephemeris.Contracts.Pairs` (config `:ephemeris_pairs`).
-
-  Implements `Cadence.GroundNetwork.Ephemeris.Contracts.Pairs`.
+  directory's view (ADR-026 section 4). `Providers.EphemerisUploads` calls it directly.
   """
-
-  @behaviour Cadence.GroundNetwork.Ephemeris.Contracts.Pairs
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Repo
@@ -128,7 +123,6 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
   ref or pinned version not yet sent), and any other provider's is `lookup` or
   `norad_id_missing` by whether the current set carries a NORAD id.
   """
-  @impl true
   @spec buckets(binary(), binary()) :: %{optional(binary()) => %{optional(binary()) => integer()}}
   def buckets(organization_id, mission_id) do
     sql = bound_sql(:mission) <> "SELECT provider_id, bucket, count(*) FROM pairs GROUP BY 1, 2"
@@ -147,7 +141,6 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
   isn't `failed` (the retry sweep owns those). Answers `{organization_id, mission_id,
   spacecraft_id, provider_id}`.
   """
-  @impl true
   @spec pending(pos_integer()) :: [{binary(), binary(), binary(), binary()}]
   def pending(limit) do
     sql =
@@ -169,7 +162,6 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
   element_set_id}}`, where `provider_version` is the highest version the routing rules pin. The
   run records a pair it finds bound but without a ready route against exactly this basis.
   """
-  @impl true
   @spec bound_pairs(binary(), binary(), [binary()]) :: %{optional({binary(), binary()}) => map()}
   def bound_pairs(_organization_id, _mission_id, []), do: %{}
 
