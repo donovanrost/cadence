@@ -42,7 +42,7 @@ defmodule Cadence.Workspace.BootTest do
       Cadence.Workspace.Supervisor |> Supervisor.which_children() |> Enum.map(&elem(&1, 0))
 
     for other_process <- [
-          Cadence.Telemetry.Storage.RuntimeHealth,
+          Cadence.Telemetry.Storage.Runtime.Health,
           Cadence.Telemetry.Storage.FactConsumer,
           Cadence.Workspace.Dashboards.RuntimeCache,
           Cadence.Workspace.Dashboards.SourceCircuitBreaker

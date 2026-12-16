@@ -1,10 +1,10 @@
-defmodule Cadence.Telemetry.Storage.RuntimeHealthTest do
+defmodule Cadence.Telemetry.Storage.Runtime.HealthTest do
   # The collector subscribes to global telemetry and asserts exact event counts.
   use Cadence.UnitCase, async: false
 
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Ingress.Profiler
-  alias Cadence.Telemetry.Storage.RuntimeHealth
+  alias Cadence.Telemetry.Storage.Runtime.Health
   alias Cadence.Workspace.Dashboards.RuntimeInvalidation
   alias Cadence.Workspace.Dashboards.RuntimeInvalidation.Event
 
@@ -73,9 +73,9 @@ defmodule Cadence.Telemetry.Storage.RuntimeHealthTest do
 
     assert wait_for_total_events(server, 1).total_events == 1
 
-    assert :ok = RuntimeHealth.reset(server)
+    assert :ok = Health.reset(server)
 
-    snapshot = RuntimeHealth.snapshot(server)
+    snapshot = Health.snapshot(server)
     assert snapshot.total_events == 0
     assert snapshot.stale_timer_count == 0
     assert snapshot.safety_activity_count == 0
@@ -84,26 +84,26 @@ defmodule Cadence.Telemetry.Storage.RuntimeHealthTest do
   end
 
   test "subscribes to the data-plane scheduler and dispatcher events" do
-    assert [:cadence, :contacts, :scheduler, :notification] in RuntimeHealth.events()
-    assert [:cadence, :commanding, :dispatcher, :reconcile] in RuntimeHealth.events()
-    assert [:cadence, :commanding, :lane_dispatcher, :dispatch_result] in RuntimeHealth.events()
+    assert [:cadence, :contacts, :scheduler, :notification] in Health.events()
+    assert [:cadence, :commanding, :dispatcher, :reconcile] in Health.events()
+    assert [:cadence, :commanding, :lane_dispatcher, :dispatch_result] in Health.events()
 
-    assert [:cadence, :commanding, :verifier_scheduler, :safety_reconcile] in RuntimeHealth.events()
+    assert [:cadence, :commanding, :verifier_scheduler, :safety_reconcile] in Health.events()
 
-    assert [:cadence, :jobs, :dispatcher, :worker_started] in RuntimeHealth.events()
+    assert [:cadence, :jobs, :dispatcher, :worker_started] in Health.events()
 
-    assert [:cadence, :runtime, :provider_ingress_executor, :backpressure_entered] in RuntimeHealth.events()
+    assert [:cadence, :runtime, :provider_ingress_executor, :backpressure_entered] in Health.events()
 
-    assert Profiler.ingress_result_event() in RuntimeHealth.events()
+    assert Profiler.ingress_result_event() in Health.events()
 
     assert [
              :cadence,
              :runtime,
              :ingress_persistence_projector,
              :capacity_waiter_registered
-           ] in RuntimeHealth.events()
+           ] in Health.events()
 
-    assert RuntimeInvalidation.telemetry_event() in RuntimeHealth.events()
+    assert RuntimeInvalidation.telemetry_event() in Health.events()
   end
 
   test "collects runtime queue and backpressure telemetry" do
@@ -259,7 +259,7 @@ defmodule Cadence.Telemetry.Storage.RuntimeHealthTest do
     name = :"runtime_health_test_#{System.unique_integer([:positive])}"
 
     start_supervised!(
-      {RuntimeHealth,
+      {Health,
        Keyword.merge(
          [
            name: name,
@@ -279,7 +279,7 @@ defmodule Cadence.Telemetry.Storage.RuntimeHealthTest do
   defp wait_for_total_events(server, expected_count, attempts_left \\ 20)
 
   defp wait_for_total_events(server, expected_count, attempts_left) when attempts_left > 0 do
-    snapshot = RuntimeHealth.snapshot(server)
+    snapshot = Health.snapshot(server)
 
     if snapshot.total_events == expected_count do
       snapshot
@@ -290,7 +290,7 @@ defmodule Cadence.Telemetry.Storage.RuntimeHealthTest do
   end
 
   defp wait_for_total_events(server, expected_count, 0) do
-    snapshot = RuntimeHealth.snapshot(server)
+    snapshot = Health.snapshot(server)
 
     flunk(
       "expected #{expected_count} runtime health events, got #{snapshot.total_events}: #{inspect(snapshot)}"

@@ -43,8 +43,8 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.RootComposition
   alias Cadence.Telemetry.Storage.CurrentValueStore
   alias Cadence.Telemetry.Storage.HistoryStore
+  alias Cadence.Telemetry.Storage.Runtime.Health
   alias Cadence.Telemetry.Storage.Runtime.Plugin, as: TelemetryPlugin
-  alias Cadence.Telemetry.Storage.RuntimeHealth
 
   @tag :tmp_dir
   test "two composed roots isolate same-identity behavior and survivor lifecycle", %{
@@ -244,14 +244,14 @@ defmodule Cadence.Platform.RootLifecycleTest do
     runtime_health = telemetry(composition).runtime_health_child_opts[:name]
 
     assert :ok =
-             RuntimeHealth.execute(
+             Health.execute(
                runtime_health,
                [:cadence, :commanding, :dispatcher, :reconcile],
                %{pending_lane_count: count},
                %{reason: :manual, organization_id: organization_id, mission_id: mission_id}
              )
 
-    assert RuntimeHealth.snapshot(runtime_health).total_events == 1
+    assert Health.snapshot(runtime_health).total_events == 1
 
     cache = composition.workspace.dashboard_runtime_composition.runtime_cache
     key = cache_key(mission_id)

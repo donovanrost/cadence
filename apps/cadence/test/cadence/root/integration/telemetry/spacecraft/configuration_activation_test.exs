@@ -23,7 +23,7 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
   alias Cadence.Models.MissionModels.{ComparisonReportRow, QualificationCaseRow, RevisionRow}
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Missions
-  alias Cadence.Telemetry.TelemetryDecomViews.Configs
+  alias Cadence.Telemetry.TelemetryDecomConfigs
 
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.ModelPromotion
@@ -161,14 +161,14 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
     assert {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
 
     {:ok, first_config} =
-      Configs.fetch(
+      TelemetryDecomConfigs.fetch(
         c.org,
         c.mission.mission_id,
         c.first.spacecraft_id
       )
 
     {:ok, second_config} =
-      Configs.fetch(
+      TelemetryDecomConfigs.fetch(
         c.org,
         c.mission.mission_id,
         c.second.spacecraft_id

@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.ApplicationViews.StatusProvider do
+defmodule Cadence.Fleet.ApplicationViews.Contracts.StatusProvider do
   @moduledoc """
   Read-side contract for a registered application status projection, by the `status_query_id` of the
   application definition that declares it.
@@ -7,7 +7,7 @@ defmodule Cadence.Fleet.ApplicationViews.StatusProvider do
   """
 
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
-  alias Cadence.Fleet.AppStatus.Status
+  alias Cadence.Fleet.AppStatus.Contracts.Status
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @callback load(Scope.t(), ConsoleContext.t()) :: {:ok, Status.t()} | {:error, term()}

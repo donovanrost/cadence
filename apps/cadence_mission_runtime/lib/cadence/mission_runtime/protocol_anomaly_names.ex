@@ -1,4 +1,4 @@
-defmodule Cadence.MissionRuntime.ProtocolAnomalies.Names do
+defmodule Cadence.MissionRuntime.ProtocolAnomalyNames do
   @moduledoc """
   The names a protocol-anomaly read puts beside its ids: name + SCID for a spacecraft, label for a
   source endpoint, from the fleet directory's views (ADR-026 section 4: the one read another area

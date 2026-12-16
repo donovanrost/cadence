@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.CatalogTwoReadsAPITest do
   import Ecto.Query
 
   alias Cadence.Models.Catalog.Actor
-  alias Cadence.Models.CatalogViews.RevisionBase
+  alias Cadence.Models.CatalogRevisionBase
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
@@ -109,10 +109,11 @@ defmodule CadenceWeb.Console.CatalogTwoReadsAPITest do
 
       unreadable = %{first | revision_number: 2, mission_model_revision_id: nil}
 
-      assert RevisionBase.breaking(c.org.organization_id, c.mission.mission_id, unreadable) == %{
-               breaking: nil,
-               breaking_base: %{catalog_revision_id: first.catalog_revision_id, revision: 1}
-             }
+      assert CatalogRevisionBase.breaking(c.org.organization_id, c.mission.mission_id, unreadable) ==
+               %{
+                 breaking: nil,
+                 breaking_base: %{catalog_revision_id: first.catalog_revision_id, revision: 1}
+               }
     end
   end
 

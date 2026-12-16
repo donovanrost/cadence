@@ -1,4 +1,4 @@
-defmodule Cadence.Models.CatalogViews.RevisionBase do
+defmodule Cadence.Models.CatalogRevisionBase do
   @moduledoc """
   The revision a catalog revision is compared against, and its breaking count (Catalog C3; #195,
   ux U102). The base is the revision before it in the same catalog database: the highest

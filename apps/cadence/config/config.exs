@@ -81,7 +81,7 @@ config :cadence_data_connections, :questdb_schema, Cadence.Telemetry.Probes.Ques
 # (Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard): the Workspace's blast-radius check.
 config :cadence_data_connections, :switch_guard, Cadence.Workspace.PlatformBindings
 
-# The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
+# The application status providers (Cadence.Fleet.ApplicationViews.Contracts.StatusProvider), by the
 # `status_query_id` of the application definition that declares them: Telemetry's decommutation
 # status.
 config :cadence_fleet,

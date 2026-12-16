@@ -14,7 +14,7 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies do
 
   import Ecto.Query
 
-  alias Cadence.MissionRuntime.ProtocolAnomalies.Names
+  alias Cadence.MissionRuntime.ProtocolAnomalyNames
   alias Cadence.Platform.Repo
 
   @default_limit 100
@@ -159,7 +159,7 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies do
       |> Repo.all()
 
     names =
-      Names.load(
+      ProtocolAnomalyNames.load(
         organization_id,
         mission_id,
         Enum.flat_map(groups, &(&1.spacecraft_ids || [])),
@@ -177,7 +177,7 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies do
   end
 
   defp names(organization_id, mission_id, page) do
-    Names.load(
+    ProtocolAnomalyNames.load(
       organization_id,
       mission_id,
       Enum.map(page, & &1.spacecraft_id),
@@ -191,8 +191,9 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies do
       cause: row.cause,
       anomalies: row.anomalies,
       spacecraft_count: row.spacecraft_count,
-      spacecraft: Enum.map(row.spacecraft_ids || [], &Names.spacecraft(names, &1)),
-      source_endpoints: Enum.map(row.endpoint_ids || [], &Names.endpoint(names, &1)),
+      spacecraft: Enum.map(row.spacecraft_ids || [], &ProtocolAnomalyNames.spacecraft(names, &1)),
+      source_endpoints:
+        Enum.map(row.endpoint_ids || [], &ProtocolAnomalyNames.endpoint(names, &1)),
       first_seen: row.first_seen,
       last_seen: row.last_seen
     }
@@ -205,8 +206,9 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies do
       cause: cause(row.metadata),
       recorded_at: row.recorded_at,
       evidence_id: row.evidence_id,
-      spacecraft: row.spacecraft_id && Names.spacecraft(names, row.spacecraft_id),
-      source_endpoint: row.source_endpoint_id && Names.endpoint(names, row.source_endpoint_id),
+      spacecraft: row.spacecraft_id && ProtocolAnomalyNames.spacecraft(names, row.spacecraft_id),
+      source_endpoint:
+        row.source_endpoint_id && ProtocolAnomalyNames.endpoint(names, row.source_endpoint_id),
       scid: row.scid,
       vcid: row.vcid,
       map_id: row.map_id,

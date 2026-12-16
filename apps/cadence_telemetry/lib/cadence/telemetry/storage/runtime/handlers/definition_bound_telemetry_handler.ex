@@ -1,4 +1,4 @@
-defmodule Cadence.Telemetry.Storage.Handlers.DefinitionBoundTelemetryHandler do
+defmodule Cadence.Telemetry.Storage.Runtime.Handlers.DefinitionBoundTelemetryHandler do
   @moduledoc """
   Telemetry application handler backed by a governed packet definition.
   """

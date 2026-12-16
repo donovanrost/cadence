@@ -9,7 +9,7 @@ defmodule Cadence.Workspace.OpsCounts do
   """
 
   alias Cadence.Attention.Issues
-  alias Cadence.Contacts.ContactViews.ProviderReservations
+  alias Cadence.Contacts.ReservationContactSummary
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Telemetry.AlarmActions
@@ -37,7 +37,7 @@ defmodule Cadence.Workspace.OpsCounts do
       fleet: %{total: Spacecraft.fleet_summary(organization_id, mission_id).total},
       contacts:
         contacts(
-          ProviderReservations.contact_summary(
+          ReservationContactSummary.contact_summary(
             organization_id,
             mission_id,
             DateTime.utc_now()

@@ -10,7 +10,7 @@ defmodule Cadence.Telemetry.Storage.InstancesTest do
   alias Cadence.MissionRuntime.Protocol.RecordArchive
   alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem, as: RecordFileSystem
   alias Cadence.Platform.Repo
-  alias Cadence.Telemetry.Storage.RuntimeHealth
+  alias Cadence.Telemetry.Storage.Runtime.Health
 
   @ingress_writer_a __MODULE__.IngressWriterA
   @ingress_writer_b __MODULE__.IngressWriterB
@@ -72,13 +72,13 @@ defmodule Cadence.Telemetry.Storage.InstancesTest do
       )
 
     runtime_health_a =
-      start_instance!(RuntimeHealth, @runtime_health_a_id,
+      start_instance!(Health, @runtime_health_a_id,
         name: nil,
         event_route: {__MODULE__, :instance_a}
       )
 
     runtime_health_b =
-      start_instance!(RuntimeHealth, @runtime_health_b_id,
+      start_instance!(Health, @runtime_health_b_id,
         name: nil,
         event_route: {__MODULE__, :instance_b}
       )
@@ -116,8 +116,8 @@ defmodule Cadence.Telemetry.Storage.InstancesTest do
 
     profiler_client_a = Profiler.client(profiler_a)
     profiler_client_b = Profiler.client(profiler_b)
-    runtime_health_client_a = RuntimeHealth.client(runtime_health_a)
-    runtime_health_client_b = RuntimeHealth.client(runtime_health_b)
+    runtime_health_client_a = Health.client(runtime_health_a)
+    runtime_health_client_b = Health.client(runtime_health_b)
 
     assert profiler_client_a.table != profiler_client_b.table
     assert profiler_client_a.ingress_archive_policy == ingress_policy_a
@@ -136,7 +136,7 @@ defmodule Cadence.Telemetry.Storage.InstancesTest do
              )
 
     assert :ok =
-             RuntimeHealth.execute(
+             Health.execute(
                runtime_health_client_a,
                Profiler.ingress_result_event(),
                %{end_to_end_us: 100},
@@ -152,7 +152,7 @@ defmodule Cadence.Telemetry.Storage.InstancesTest do
              )
 
     assert :ok =
-             RuntimeHealth.execute(
+             Health.execute(
                runtime_health_client_b,
                Profiler.ingress_result_event(),
                %{end_to_end_us: 200},
@@ -167,7 +167,7 @@ defmodule Cadence.Telemetry.Storage.InstancesTest do
              )
 
     assert :ok =
-             RuntimeHealth.execute(
+             Health.execute(
                runtime_health_client_b,
                Profiler.ingress_result_event(),
                %{end_to_end_us: 300},
@@ -222,21 +222,21 @@ defmodule Cadence.Telemetry.Storage.InstancesTest do
     assert Profiler.list_missions(profiler_client_a) == [mission_id]
     assert Profiler.list_missions(profiler_client_b) == [mission_id]
 
-    assert RuntimeHealth.snapshot(runtime_health_client_a).total_events == 1
-    assert RuntimeHealth.snapshot(runtime_health_client_b).total_events == 2
+    assert Health.snapshot(runtime_health_client_a).total_events == 1
+    assert Health.snapshot(runtime_health_client_b).total_events == 2
 
     survivor_archive = snapshot_b.archive
 
     assert :ok = Profiler.reset(profiler_client_a, mission_id)
-    assert :ok = RuntimeHealth.reset(runtime_health_client_a)
+    assert :ok = Health.reset(runtime_health_client_a)
 
     assert Profiler.snapshot(profiler_client_a, mission_id).ingress_count == 0
     assert IngressArchive.stats(ingress_policy_a, mission_id).flush_count == 0
     assert RecordArchive.stats(record_policy_a, mission_id).flush_count == 0
     assert Profiler.snapshot(profiler_client_b, mission_id).ingress_count == 2
     assert Profiler.snapshot(profiler_client_b, mission_id).archive == survivor_archive
-    assert RuntimeHealth.snapshot(runtime_health_client_a).total_events == 0
-    assert RuntimeHealth.snapshot(runtime_health_client_b).total_events == 2
+    assert Health.snapshot(runtime_health_client_a).total_events == 0
+    assert Health.snapshot(runtime_health_client_b).total_events == 2
 
     assert :ok = stop_supervised(@profiler_a_id)
     assert :ok = stop_supervised(@runtime_health_a_id)
@@ -254,7 +254,7 @@ defmodule Cadence.Telemetry.Storage.InstancesTest do
              )
 
     assert :ok =
-             RuntimeHealth.execute(
+             Health.execute(
                runtime_health_client_b,
                Profiler.ingress_result_event(),
                %{end_to_end_us: 400},
@@ -267,7 +267,7 @@ defmodule Cadence.Telemetry.Storage.InstancesTest do
     assert survivor_snapshot.ingress_count == 3
     assert survivor_snapshot.db.query_count == 3
     assert survivor_snapshot.archive == survivor_archive
-    assert RuntimeHealth.snapshot(runtime_health_client_b).total_events == 3
+    assert Health.snapshot(runtime_health_client_b).total_events == 3
   end
 
   defp start_instance!(module, id, opts) do

@@ -1,4 +1,4 @@
-defmodule Cadence.Telemetry.Storage.Handlers.DefinitionBoundTelemetryHandlerTest do
+defmodule Cadence.Telemetry.Storage.Runtime.Handlers.DefinitionBoundTelemetryHandlerTest do
   @moduledoc """
   #161: a sample's id comes from its packet, never from the evidence that carried it. A journaled
   packet's id is its journal position (stream, frame offset, bytes; #71), so a replay that batches
@@ -10,7 +10,7 @@ defmodule Cadence.Telemetry.Storage.Handlers.DefinitionBoundTelemetryHandlerTest
   alias Cadence.MissionRuntime.IngressJournal.Identity
   alias Cadence.MissionRuntime.Protocol.Contracts.PacketRecord
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
-  alias Cadence.Telemetry.Storage.Handlers.DefinitionBoundTelemetryHandler, as: Handler
+  alias Cadence.Telemetry.Storage.Runtime.Handlers.DefinitionBoundTelemetryHandler, as: Handler
 
   @bytes <<7, 1, 2>>
 

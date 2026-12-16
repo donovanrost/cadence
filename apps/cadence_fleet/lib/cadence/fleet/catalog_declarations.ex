@@ -11,7 +11,7 @@ defmodule Cadence.Fleet.CatalogDeclarations do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
+  alias Cadence.Fleet.ActiveModelBasis
   alias Cadence.Models.MissionModels
 
   @type declarations :: %{binary() => map()}
@@ -21,7 +21,7 @@ defmodule Cadence.Fleet.CatalogDeclarations do
 
   @doc "The active revision id (`nil` when nothing is active)."
   @spec active_revision_id(binary(), binary()) :: binary() | nil
-  defdelegate active_revision_id(organization_id, mission_id), to: ActiveBasis
+  defdelegate active_revision_id(organization_id, mission_id), to: ActiveModelBasis
 
   @doc """
   The named declarations of a revision plus what their `type` and `unit`

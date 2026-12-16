@@ -11,7 +11,7 @@ defmodule Cadence.Fleet.RevisionsInUse do
   """
 
   alias Cadence.Fleet.ActivationGenerations
-  alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
+  alias Cadence.Fleet.ActiveModelBasis
 
   @doc "The revision `spacecraft_id` runs at `at` (default now), or nil."
   @spec of_spacecraft(binary(), binary(), binary(), DateTime.t() | nil) :: binary() | nil
@@ -22,7 +22,7 @@ defmodule Cadence.Fleet.RevisionsInUse do
       spacecraft_id,
       at || DateTime.utc_now()
     ) ||
-      ActiveBasis.active_revision_id(organization_id, mission_id)
+      ActiveModelBasis.active_revision_id(organization_id, mission_id)
   end
 
   @doc "The revisions in use at `at` (default now) with the spacecraft on each."
@@ -33,7 +33,7 @@ defmodule Cadence.Fleet.RevisionsInUse do
         assignments
 
       _no_fleet_assignments ->
-        case ActiveBasis.active_revision_id(organization_id, mission_id) do
+        case ActiveModelBasis.active_revision_id(organization_id, mission_id) do
           nil -> %{}
           revision_id -> %{revision_id => :all}
         end

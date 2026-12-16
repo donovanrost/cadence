@@ -19,7 +19,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
   alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
   alias Cadence.MissionRuntime.MissionGenerations
   alias Cadence.Platform.Missions
-  alias Cadence.Telemetry.TelemetryDecomViews.Configs
+  alias Cadence.Telemetry.TelemetryDecomConfigs
 
   setup do
     org = "org-fleet-activation"
@@ -76,7 +76,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
       assert entry["document"]["telemetry_enabled"]
 
       assert {:ok, config} =
-               Configs.fetch(c.org, c.mission.mission_id, craft.spacecraft_id)
+               TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, craft.spacecraft_id)
 
       assert config.applied_binding_set_version == active.binding_set.version
       assert config.applied_at

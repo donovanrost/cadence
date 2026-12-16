@@ -1,7 +1,7 @@
-defmodule Cadence.Telemetry.TelemetryDecomViews.Configs do
+defmodule Cadence.Telemetry.TelemetryDecomConfigs do
   @moduledoc "Projects desired decom configuration and applied evidence without copying either."
 
-  alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
+  alias Cadence.Fleet.ActiveModelBasis
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.SpacecraftAssignments
   alias Cadence.Telemetry.TelemetryDecom.Contracts.TelemetryDecomConfig
@@ -57,7 +57,7 @@ defmodule Cadence.Telemetry.TelemetryDecomViews.Configs do
   defp project(_org, _mission, []), do: []
 
   defp project(org, mission, rows) do
-    fleet = ActiveBasis.applied_fleet(org, mission, Enum.map(rows, & &1.spacecraft_id))
+    fleet = ActiveModelBasis.applied_fleet(org, mission, Enum.map(rows, & &1.spacecraft_id))
 
     Enum.map(rows, &configuration(&1, fleet))
   end

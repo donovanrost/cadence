@@ -13,7 +13,7 @@ defmodule Cadence.Fleet.CatalogOverview do
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Contracts.{Artifact, ImportRun, Revision}
   alias Cadence.Models.CatalogDiff
-  alias Cadence.Models.CatalogViews.{Requesters, RevisionBase}
+  alias Cadence.Models.{CatalogRequesters, CatalogRevisionBase}
   alias Cadence.Models.MissionModels
 
   @revision_limit 50
@@ -219,7 +219,7 @@ defmodule Cadence.Fleet.CatalogOverview do
 
   # #146 (U103): each row's requested_by, from two batched name queries per table.
   defp run_rows(organization_id, runs, revision_by_run, labels, artifacts_by_id) do
-    names = Requesters.names(organization_id, Enum.map(runs, & &1.requested_by))
+    names = CatalogRequesters.names(organization_id, Enum.map(runs, & &1.requested_by))
     Enum.map(runs, &run_row(&1, revision_by_run, labels, names, artifacts_by_id))
   end
 
@@ -244,7 +244,7 @@ defmodule Cadence.Fleet.CatalogOverview do
       revision_number: revision_by_run |> Map.get(run.import_run_id, %{}) |> Map.get(:number),
       started_at: run.started_at,
       completed_at: run.completed_at,
-      requested_by: Requesters.requested_by(run.requested_by, names)
+      requested_by: CatalogRequesters.requested_by(run.requested_by, names)
     }
   end
 
@@ -267,9 +267,9 @@ defmodule Cadence.Fleet.CatalogOverview do
       started_at: run.started_at,
       completed_at: run.completed_at,
       requested_by:
-        Requesters.requested_by(
+        CatalogRequesters.requested_by(
           run.requested_by,
-          Requesters.names(organization_id, [run.requested_by])
+          CatalogRequesters.names(organization_id, [run.requested_by])
         ),
       file: %{
         name: artifact && artifact.artifact_name,
@@ -294,7 +294,7 @@ defmodule Cadence.Fleet.CatalogOverview do
     do: %{revision: nil, base_revision: nil, diff: nil}
 
   defp revision_fields(organization_id, mission_id, %Revision{} = revision) do
-    base = RevisionBase.previous(organization_id, mission_id, revision)
+    base = CatalogRevisionBase.previous(organization_id, mission_id, revision)
 
     %{
       revision: %{
@@ -373,10 +373,10 @@ defmodule Cadence.Fleet.CatalogOverview do
   # organization, a service only when it belongs to it, Cadence by its system name. The name or
   # email stored in the actor document is never sent. `{kind, name}`, or nil with no actor.
   defp named(organization_id, by),
-    do: Requesters.requested_by(by, Requesters.names(organization_id, [by]))
+    do: CatalogRequesters.requested_by(by, CatalogRequesters.names(organization_id, [by]))
 
   defp named_actors(revisions, organization_id) do
-    names = Requesters.names(organization_id, Enum.map(revisions, & &1.actor))
-    Enum.map(revisions, &%{&1 | actor: Requesters.requested_by(&1.actor, names)})
+    names = CatalogRequesters.names(organization_id, Enum.map(revisions, & &1.actor))
+    Enum.map(revisions, &%{&1 | actor: CatalogRequesters.requested_by(&1.actor, names)})
   end
 end

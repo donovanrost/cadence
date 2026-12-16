@@ -16,7 +16,7 @@ defmodule Cadence.Telemetry.RelayRefusalAttention.OpenRefusals do
   """
 
   alias Cadence.MissionRuntime.ProtocolAnomalies
-  alias Cadence.MissionRuntime.ProtocolAnomalies.Names
+  alias Cadence.MissionRuntime.ProtocolAnomalyNames
   alias Cadence.Telemetry.TelemetryReceipts
 
   @default_window_s 900
@@ -41,7 +41,7 @@ defmodule Cadence.Telemetry.RelayRefusalAttention.OpenRefusals do
     shown = Enum.take(open, @cap)
 
     names =
-      Names.load(
+      ProtocolAnomalyNames.load(
         organization_id,
         mission_id,
         Enum.map(shown, & &1.spacecraft_id),
@@ -66,8 +66,10 @@ defmodule Cadence.Telemetry.RelayRefusalAttention.OpenRefusals do
 
   defp row(refusal, names) do
     %{
-      spacecraft: Names.spacecraft(names, refusal.spacecraft_id),
-      relay: refusal.relay_endpoint_id && Names.endpoint(names, refusal.relay_endpoint_id),
+      spacecraft: ProtocolAnomalyNames.spacecraft(names, refusal.spacecraft_id),
+      relay:
+        refusal.relay_endpoint_id &&
+          ProtocolAnomalyNames.endpoint(names, refusal.relay_endpoint_id),
       since: refusal.since,
       last_refused_at: refusal.last_refused_at,
       refusals: refusal.refusals,

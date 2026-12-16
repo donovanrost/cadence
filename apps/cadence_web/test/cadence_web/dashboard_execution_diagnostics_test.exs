@@ -10,7 +10,7 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
   alias Cadence.Workspace.Dashboards.{ResolutionContext, RuntimeCache}
 
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
-  alias Cadence.Telemetry.Storage.RuntimeHealth
+  alias Cadence.Telemetry.Storage.Runtime.Health
   alias Cadence.Workspace.Dashboards.ExecutionDiagnostics
   alias CadenceWeb.TestFixtures
 
@@ -53,7 +53,7 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
 
     assert {:ok, document} = Documents.persist(org.organization_id, document)
     cache = start_supervised!({RuntimeCache, name: nil})
-    health = start_supervised!({RuntimeHealth, name: nil, event_route: make_ref()})
+    health = start_supervised!({Health, name: nil, event_route: make_ref()})
     parent = self()
 
     context =

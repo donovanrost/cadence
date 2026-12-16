@@ -25,7 +25,7 @@ defmodule Cadence.Workspace.Readiness do
   alias Cadence.DataConnections.SourceHealth
   alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthStatus
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Telemetry.TelemetryDecomViews.Configs
+  alias Cadence.Telemetry.TelemetryDecomConfigs
   alias Cadence.Workspace.Readiness.Rules
 
   @spec mission(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}
@@ -127,7 +127,7 @@ defmodule Cadence.Workspace.Readiness do
   # whole mission: the configurations, then the managed endpoints that exist among them.
   defp missing_managed_endpoints(organization_id, mission_id) do
     enabled =
-      for config <- Configs.list(organization_id, mission_id),
+      for config <- TelemetryDecomConfigs.list(organization_id, mission_id),
           config.enabled,
           do: config.spacecraft_id
 

@@ -3,7 +3,7 @@ defmodule Cadence.MissionRuntime.Capabilities.RegistryTest do
 
   alias Cadence.Capability.Descriptor
   alias Cadence.MissionRuntime.Capabilities.Registry
-  alias Cadence.Telemetry.Storage.Handlers.DefinitionBoundTelemetryHandler
+  alias Cadence.Telemetry.Storage.Runtime.Handlers.DefinitionBoundTelemetryHandler
 
   test "exposes descriptors for registered first-party capability families" do
     registry = Registry.default()
