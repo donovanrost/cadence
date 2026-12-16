@@ -7,6 +7,7 @@ defmodule Cadence.Control.UplinkQualification.Booking do
   """
 
   alias Cadence.Control.Bookings
+  alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Control.Schedule
@@ -53,7 +54,7 @@ defmodule Cadence.Control.UplinkQualification.Booking do
              reservation.provider_id,
              reservation.provider_version
            ),
-         {:ok, context} <- Cadence.Control.Providers.context_from_provider(provider),
+         {:ok, context} <- Providers.context_from_provider(provider),
          {:ok, client} <- Registry.fetch(context) do
       {:ok,
        %{

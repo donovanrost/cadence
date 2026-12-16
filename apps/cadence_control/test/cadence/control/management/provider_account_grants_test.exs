@@ -113,7 +113,7 @@ defmodule Cadence.GroundNetwork.ProviderAccountGrantsTest do
     assert persisted.provider_account_grant_id == grant.provider_account_grant_id
 
     assert {:ok, context} =
-             Cadence.Control.Providers.context_from_provider(persisted)
+             ControlProviders.context_from_provider(persisted)
 
     assert context.base_url == account_version.base_url
     assert context.credential_ref == @credential_ref

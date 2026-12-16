@@ -147,7 +147,7 @@ defmodule Cadence.Control.MissionProviders do
              mission_id,
              provider_id
            ) do
-      Cadence.Control.Providers.record_provider_failure(provider, observation, timeout)
+      ControlProviders.record_provider_failure(provider, observation, timeout)
       current(scope, mission_id, provider_id, :failed)
     end
   end

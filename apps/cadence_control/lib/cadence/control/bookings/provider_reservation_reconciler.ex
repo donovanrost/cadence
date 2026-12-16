@@ -19,6 +19,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
     ReservationContactRepair
   }
 
+  alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Clients.Registry
 
   alias Cadence.Control.Providers.Contracts.ProviderError
@@ -266,7 +267,7 @@ defmodule Cadence.Control.Bookings.ProviderReservationReconciler do
 
   defp provider_context(%MissionProvider{} = provider, opts) do
     with {:ok, context} <-
-           Cadence.Control.Providers.context_from_provider(provider, require_active_grant?: false) do
+           Providers.context_from_provider(provider, require_active_grant?: false) do
       {:ok, context,
        Keyword.put_new(opts, :credential_resolver, CredentialResolver.resolver(opts))}
     end

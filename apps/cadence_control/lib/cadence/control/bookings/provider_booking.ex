@@ -463,7 +463,7 @@ defmodule Cadence.Control.Bookings.ProviderBooking do
   end
 
   defp provider_context(%MissionProvider{} = provider, opts) do
-    with {:ok, context} <- Cadence.Control.Providers.context_from_provider(provider) do
+    with {:ok, context} <- ProviderControl.context_from_provider(provider) do
       call_opts =
         opts
         |> Keyword.drop([:client, :provider_version])

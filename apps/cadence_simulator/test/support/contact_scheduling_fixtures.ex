@@ -5,6 +5,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [start_supervised!: 1, stop_supervised: 1]
 
+  alias Cadence.Control.Providers
   alias Cadence.Control.Schedule
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.SourceEndpoints
@@ -186,7 +187,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              ProviderSetup.persist_provider(organization_id, provider)
 
     assert {:ok, validated_provider} =
-             Cadence.Control.Providers.validate_provider(
+             Providers.validate_provider(
                organization_id,
                mission_id,
                provider.provider_id,
@@ -197,7 +198,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert validated_provider.capabilities_document["operations"]["contact_reservation"]
 
     assert {:ok, synced_provider} =
-             Cadence.Control.Providers.sync_provider(
+             Providers.sync_provider(
                organization_id,
                mission_id,
                provider.provider_id,
@@ -210,7 +211,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              get_in(synced_provider.inventory_sync_document, ["service_profiles", "items"])
 
     assert {:ok, provider_context} =
-             Cadence.Control.Providers.provider_context(
+             Providers.provider_context(
                organization_id,
                mission_id,
                provider.provider_id
@@ -240,7 +241,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              )
 
     assert {:ok, synced_provider} =
-             Cadence.Control.Providers.sync_provider(
+             Providers.sync_provider(
                setup.organization_id,
                setup.mission_id,
                setup.provider.provider_id,
@@ -279,7 +280,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert transport.configuration["port"] == telemetry_port
 
     assert {:ok, provider_context} =
-             Cadence.Control.Providers.provider_context(
+             Providers.provider_context(
                setup.organization_id,
                setup.mission_id,
                synced_provider.provider_id

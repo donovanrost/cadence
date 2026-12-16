@@ -16,6 +16,7 @@ defmodule Cadence.Control.Settlement.PassResults do
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.ProviderReservations
+  alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Control.Schedule
@@ -132,7 +133,7 @@ defmodule Cadence.Control.Settlement.PassResults do
              reservation.provider_version
            ),
          {:ok, context} <-
-           Cadence.Control.Providers.context_from_provider(provider, require_active_grant?: false),
+           Providers.context_from_provider(provider, require_active_grant?: false),
          {:ok, client} <- client(context, opts),
          true <-
            Code.ensure_loaded?(client) and function_exported?(client, :fetch_contact_result, 3),

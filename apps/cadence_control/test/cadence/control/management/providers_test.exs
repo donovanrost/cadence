@@ -1,5 +1,6 @@
 defmodule Cadence.GroundNetwork.ProviderSetupTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
@@ -154,7 +155,7 @@ defmodule Cadence.GroundNetwork.ProviderSetupTest do
       location = %{"latitude_deg" => 64.8, "longitude_deg" => -147.7, "height_m" => 200}
 
       assert {:ok, _synced} =
-               Cadence.Control.Providers.sync_provider(
+               Providers.sync_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -187,7 +188,7 @@ defmodule Cadence.GroundNetwork.ProviderSetupTest do
       checked_at = ~U[2026-07-14 12:00:00.000000Z]
 
       assert {:ok, validated} =
-               Cadence.Control.Providers.validate_provider(
+               Providers.validate_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -212,7 +213,7 @@ defmodule Cadence.GroundNetwork.ProviderSetupTest do
              ) == []
 
       assert {:ok, synced} =
-               Cadence.Control.Providers.sync_provider(
+               Providers.sync_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -246,7 +247,7 @@ defmodule Cadence.GroundNetwork.ProviderSetupTest do
                )
 
       assert {:ok, context} =
-               Cadence.Control.Providers.provider_context(
+               Providers.provider_context(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
@@ -269,7 +270,7 @@ defmodule Cadence.GroundNetwork.ProviderSetupTest do
         })
 
       assert {:error, ^error} =
-               Cadence.Control.Providers.validate_provider(
+               Providers.validate_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
