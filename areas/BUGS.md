@@ -17,3 +17,20 @@ Bugs found while executing [DAG.md](DAG.md) (format in [AGENT_GUIDE.md](AGENT_GU
 - Files: `apps/cadence_platform/lib/cadence/platform/attention.ex`, the `Reads.*Attention` sources and the
   `Reads.*.QueueSource` modules
 - Status: open
+
+## BUG-MS1-1: unboxed race-test cleanup broke on S6's directory views, leaking a committed fixture
+- Node: MS1, found in the control suite. 19 failures: every later test creating a listen transport on
+  127.0.0.1:5100 got `listen_endpoint_claimed`.
+- Cause: `ProjectionRaceTest` (unboxed) deletes its committed fixture from every relation with an
+  `organization_id` column. Postgres passes a DELETE on the S6 views through to `mission_spacecraft`
+  before `contact_requirement_versions`, so the cleanup hit a foreign key and left the fixture
+  committed. Listen claims span every organization, so the leaked transport claimed the port for
+  everyone.
+- Fix (BF-1): the cleanup lists base tables only.
+- Status: fixed.
+
+## BUG-MS1-2: S5b's audit table identity columns lacked bytewise collation
+- Node: MS1, root `IdentityTextCollationTest`.
+- Fix (BF-1): `collation: "C"` on `organization_id`, `entry_key`, `entry_id` and `scope_mission_id`
+  in the S5b migration.
+- Status: fixed.

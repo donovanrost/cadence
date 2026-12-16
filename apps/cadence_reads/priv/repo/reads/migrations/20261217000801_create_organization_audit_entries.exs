@@ -9,9 +9,9 @@ defmodule Cadence.Repo.Migrations.CreateOrganizationAuditEntries do
 
   def change do
     create table(:organization_audit_entries, prefix: "reads", primary_key: false) do
-      add(:organization_id, :string, null: false, primary_key: true)
-      add(:entry_key, :text, null: false, primary_key: true)
-      add(:entry_id, :text, null: false)
+      add(:organization_id, :string, null: false, primary_key: true, collation: "C")
+      add(:entry_key, :text, null: false, primary_key: true, collation: "C")
+      add(:entry_id, :text, null: false, collation: "C")
       add(:at, :utc_datetime_usec, null: false)
       add(:kind, :string, null: false)
       add(:action, :text, null: false)
@@ -20,7 +20,7 @@ defmodule Cadence.Repo.Migrations.CreateOrganizationAuditEntries do
       add(:target, :map)
       add(:mission, :map)
       add(:extra, :binary)
-      add(:scope_mission_id, :string)
+      add(:scope_mission_id, :string, collation: "C")
       add(:mission_pos, :integer, null: false)
       add(:source_pos, :integer, null: false)
       add(:seq, :integer, null: false)
@@ -36,7 +36,7 @@ defmodule Cadence.Repo.Migrations.CreateOrganizationAuditEntries do
     )
 
     create table(:organization_audit_builds, prefix: "reads", primary_key: false) do
-      add(:organization_id, :string, null: false, primary_key: true)
+      add(:organization_id, :string, null: false, primary_key: true, collation: "C")
       add(:built_at, :utc_datetime_usec, null: false)
     end
   end
