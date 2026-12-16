@@ -3,7 +3,7 @@ defmodule Cadence.Reads.MissionModelApprovals.CompositionKeys do
   D2 (#543; design `mission-composition-design.md` §4, §6): the model approval read's keys for the
   composition a revision belongs to, beside its catalog revision (readers first):
 
-  - `composition`: the shared object (`Reads.CompositionActors`), or nil for a revision no
+  - `composition`: the shared object (`Models.CompositionActors`), or nil for a revision no
     composition names.
   - `importers`: `[{layer_id, importers: [actor], importers_count}]`, per imported layer, the people
     and services E1's separation counts for it (the composer is `composition.created_by`, not

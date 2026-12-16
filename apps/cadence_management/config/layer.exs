@@ -3,12 +3,6 @@ import Config
 # The Management layer's own configuration. Platform's is imported by `config.exs` (or the root's):
 # a file is imported once per load (DEC-AM-2), so a layer file never imports the layer below.
 
-# The Management layer's durable job handlers, by job type (Cadence.Platform.Jobs.Handler). The
-# root merges every layer's map in dependency order (Cadence.RootComposition.job_handlers/0).
-config :cadence_management, :job_handlers, %{
-  catalog_import_run: {Cadence.Models.Catalog, :execute_enqueued_run}
-}
-
 config :cadence_management,
   activation_governance: [approval_required: true],
   # #499: a tightening of a mission's approval setting suspends grants approved by one person.

@@ -10,7 +10,7 @@ defmodule Cadence.Models.CompositionActors do
   - A service of the organization: its id and live name; another organization's reads nils.
   - A system actor (a seed, a script): its stored system id, `name` nil (the console says
     "Cadence"), and `run_by: %{id, name}` naming who ran it by the same member rule (#513, as
-    `Reads.Catalog.Requesters` does, #516). `run_by` is nil for everyone else.
+    `Models.CatalogViews.Requesters` does, #516). `run_by` is nil for everyone else.
   Never an email: D1 stores kind and ids only. One name lookup per read.
   """
 

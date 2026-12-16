@@ -49,7 +49,7 @@ config :cadence_mission_runtime,
        :uplink_session_policy,
        Cadence.Control.UplinkQualification.Session
 
-config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
+config :cadence_models, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 config :cadence_management, :configuration_generation, Cadence.Control.Configuration.Generation
 
 # Contacts announces a settled or lost booking to the listeners registered here.

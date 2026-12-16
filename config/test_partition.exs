@@ -23,7 +23,7 @@ suffix = if partition == "", do: "", else: "_#{partition}"
 config :cadence_platform, Cadence.Platform.Repo, database: "cadence_test_#{stack}#{suffix}"
 
 # The ingress journal is the Mission runtime's: only the projects that run it get a path.
-if app not in [:cadence_platform, :cadence_management, :cadence_attention] do
+if app not in [:cadence_platform, :cadence_management, :cadence_attention, :cadence_models] do
   config :cadence_mission_runtime, :ingress_journal,
     base_path:
       Path.join(

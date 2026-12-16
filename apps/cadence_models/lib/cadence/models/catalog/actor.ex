@@ -17,7 +17,7 @@ defmodule Cadence.Models.Catalog.Actor do
   New documents never carry a bare `"id"`: the model approval gate's importer read
   (`Catalog.model_importers/3`) takes `"user_id"` (or, on old catalog revision rows, a legacy
   `"id"`), so only a person counts as an importer. Reads name the actor by who they are now
-  (`Reads.Catalog.Requesters`, #146/#366), never by the stored `"name"` or `"email"`; the
+  (`Models.CatalogViews.Requesters`, #146/#366), never by the stored `"name"` or `"email"`; the
   operational event by `user_id` or `service_identity_id`.
   """
 

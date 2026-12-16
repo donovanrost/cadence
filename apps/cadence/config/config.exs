@@ -57,7 +57,7 @@ config :cadence_management,
        Cadence.Reads.ProviderDeliveryGenerations
 
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
-config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
+config :cadence_models, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 # The mission's catalog points for the derived_telemetry kind's checks (#77), so governance has no
 # compile-time edge to projections.
 config :cadence_management, :derived_point_catalog, Cadence.Reads.PointCatalog

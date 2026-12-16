@@ -207,7 +207,7 @@ defmodule Cadence.GroupReleaseFixtures do
     _claimed = Jobs.claim_jobs(1)
 
     {:ok, %{status: :completed}} =
-      JobRunner.run_job(LayerJobRunner.for_layer(:management), job.job_id)
+      JobRunner.run_job(LayerJobRunner.for_layer(:models), job.job_id)
 
     {:ok, completed} = Catalog.fetch_import_run(@org, @mission, run.import_run_id)
 

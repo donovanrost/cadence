@@ -9,7 +9,7 @@ defmodule Cadence.Models.MissionModels.CompositionViews do
   - **`number`**, the composition's per-mission short number (`nil` if it has none).
   - **`imported_layers`**, in mount order, each with the earliest catalog revision in the tenant
     that imported it (domain's rule (b) on #543), or `nil` when no catalog revision did.
-  - **`created_by`** as stored: kind and ids only (#146). `Reads.CompositionActors` names it.
+  - **`created_by`** as stored: kind and ids only (#146). `Models.CompositionActors` names it.
 
   Readers-first: every key here is additive beside the catalog revision a read already shows.
   """

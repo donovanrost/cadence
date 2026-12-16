@@ -2,7 +2,7 @@ defmodule Cadence.Models.CatalogCompositions do
   @moduledoc """
   D2 (#543): the composition behind each catalog revision a read shows, sent beside it
   (readers-first, additive). Until D3 pins one, it's the composition of the exact mission-model
-  revision the catalog revision names (`mission_model_revision_id`), as `Reads.CompositionActors`
+  revision the catalog revision names (`mission_model_revision_id`), as `Models.CompositionActors`
   shows it; `nil` when that revision has none, or when the id names none of the mission's catalog
   revisions.
 

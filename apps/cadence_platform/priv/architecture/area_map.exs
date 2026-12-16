@@ -149,6 +149,7 @@
   "MissionRuntime.SemanticRuntime" => {:mission_runtime, :runtime},
   "MissionRuntime.Supervisor" => {:mission_runtime, :runtime},
   "MissionRuntime.UplinkSessions" => {:mission_runtime, :runtime},
+  "Models.Application" => {:models, :read},
   "Models.AuthoredHead" => {:models, :authoring},
   "Models.AuthoredLayer" => {:models, :authoring},
   "Models.Catalog" => {:models, :authoring},

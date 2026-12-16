@@ -26,7 +26,10 @@ defmodule CadenceModels.MixProject do
   # authored over it. It starts after Platform and names no other area; `Models.Application` starts
   # its revision-plan cache.
   def application do
-    [extra_applications: [:logger, :ssl, :crypto]]
+    [
+      extra_applications: [:logger, :ssl, :crypto],
+      mod: {Cadence.Models.Application, []}
+    ]
   end
 
   defp elixirc_paths(:test), do: ["lib", "test/support"]

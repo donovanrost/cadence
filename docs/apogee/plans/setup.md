@@ -148,7 +148,7 @@ import runs) for rail 04.
 
 | Need | Source today | Gap |
 | --- | --- | --- |
-| Catalog databases, revisions, import runs | `Catalog.list_*`, `Reads.Catalog.*`, REST `catalog_artifacts` / `catalog_import_runs` (bearer only) | Session JSON endpoints |
+| Catalog databases, revisions, import runs | `Catalog.list_*`, `Models.CatalogViews.*`, REST `catalog_artifacts` / `catalog_import_runs` (bearer only) | Session JSON endpoints |
 | Upload file → import run | LiveView `allow_upload` → `Catalog.Upload.import_revision` (50 MiB, auto-detect importer) | **Missing:** a multipart `POST` for the SPA, and import-run status via a Channel (`catalog:mission:<m>:import_runs` PubSub already exists). |
 | Validation result | import run: status, diagnostics (error/warning/info; code, message, path), failure_reason | JSON shape |
 | Commands vs telemetry counts | only the total `imported_definition_count` | **Missing:** a per-kind count. |

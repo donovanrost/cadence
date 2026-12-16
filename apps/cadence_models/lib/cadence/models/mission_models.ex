@@ -512,6 +512,20 @@ defmodule Cadence.Models.MissionModels do
   def composition_number(organization_id, mission_id, composition_id),
     do: CompositionProvenance.number(organization_id, mission_id, composition_id)
 
+  @doc """
+  Every actor separation counts for approving `revision_id`: the union of its composition's
+  layers' importers and its composer (`CompositionApproval.importer_actors/3`).
+  """
+  @spec importer_actors(binary(), binary(), binary()) :: [
+          {:user, binary()} | {:service, binary()}
+        ]
+  def importer_actors(organization_id, mission_id, revision_id),
+    do: CompositionApproval.importer_actors(organization_id, mission_id, revision_id)
+
+  @doc "What an approval records about the composition it approved: its id and each layer's digest."
+  @spec composition_evidence(Compositions.t()) :: map()
+  def composition_evidence(composition), do: CompositionApproval.evidence(composition)
+
   @doc "The imported layers of a composition with the people who imported each."
   @spec layer_importers(binary(), binary(), Compositions.t() | map()) :: [{binary(), [map()]}]
   def layer_importers(organization_id, mission_id, composition),
