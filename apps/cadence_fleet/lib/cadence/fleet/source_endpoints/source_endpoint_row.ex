@@ -12,7 +12,7 @@ defmodule Cadence.Fleet.SourceEndpoints.SourceEndpointRow do
   @primary_key {:source_endpoint_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "mission_source_endpoints" do
     field(:mission_id, :string)
     field(:organization_id, :string)

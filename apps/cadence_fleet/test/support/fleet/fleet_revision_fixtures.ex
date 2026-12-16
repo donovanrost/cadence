@@ -47,7 +47,7 @@ defmodule Cadence.FleetRevisionFixtures do
       ])
       |> Map.put(:applied_at, DateTime.to_naive(received_at))
 
-    {1, nil} = Repo.insert_all("mission_generation_receipts", [receipt], prefix: "control")
+    {1, nil} = Repo.insert_all("mission_generation_receipts", [receipt], prefix: "fleet")
     activation
   end
 

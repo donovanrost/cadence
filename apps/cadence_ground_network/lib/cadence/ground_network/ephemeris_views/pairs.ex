@@ -3,7 +3,8 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
   The provider ephemeris pairs: which spacecraft each mission provider should hold an orbit for,
   and where each pair stands. One statement joins the routing rules, transports, mission providers,
   source endpoints, element sets and the stored outcomes, so it is a read of the area's
-  `EphemerisViews`, which may read any table; `Cadence.GroundNetwork.Ephemeris` reaches it through
+  `EphemerisViews`, which may read any table of the area; the source endpoints come from the fleet
+  directory's view (ADR-026 section 4). `Cadence.GroundNetwork.Ephemeris` reaches it through
   the documented port `Cadence.GroundNetwork.Ephemeris.Contracts.Pairs` (config `:ephemeris_pairs`).
 
   Implements `Cadence.GroundNetwork.Ephemeris.Contracts.Pairs`.
@@ -59,8 +60,8 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
       SELECT DISTINCT ON (r.organization_id, r.mission_id, r.spacecraft_id, t.mission_provider_id)
         r.organization_id, r.mission_id, r.spacecraft_id,
         t.mission_provider_id AS provider_id, t.mission_provider_version AS provider_version
-      FROM management.comms_routing_rules r
-      JOIN management.comms_transports t
+      FROM ground_network.comms_routing_rules r
+      JOIN ground_network.comms_transports t
         ON t.organization_id = r.organization_id AND t.mission_id = r.mission_id
        AND t.transport_id = r.transport_id AND t.version = r.transport_version
       WHERE #{mission.("r")} AND r.lifecycle_state = 'active' AND r.enabled
@@ -81,7 +82,7 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
           ELSE 'pending'
         END AS bucket
       FROM bound b
-      JOIN management.mission_providers p
+      JOIN ground_network.mission_providers p
         ON p.organization_id = b.organization_id AND p.mission_id = b.mission_id
        AND p.provider_id = b.provider_id AND p.version = b.provider_version
        AND p.lifecycle_state <> 'archived'
@@ -89,28 +90,28 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
        -- provider is gone for the providers read and the member endpoint, so it is bound to
        -- nothing here either (#972).
        AND NOT EXISTS (
-         SELECT 1 FROM management.mission_providers a
+         SELECT 1 FROM ground_network.mission_providers a
          WHERE a.organization_id = b.organization_id AND a.mission_id = b.mission_id
            AND a.provider_id = b.provider_id AND a.lifecycle_state = 'archived'
            AND a.version > b.provider_version
        )
       CROSS JOIN LATERAL (
         SELECT se.source_ref
-        FROM management.mission_source_endpoints se
+        FROM fleet.fleet_source_endpoint_directory se
         WHERE se.mission_id = b.mission_id AND se.organization_id = b.organization_id
-          AND se.source_endpoint_id = '#{@managed_endpoint_prefix}' || b.spacecraft_id
+          AND se.id = '#{@managed_endpoint_prefix}' || b.spacecraft_id
           AND btrim(se.source_ref) <> ''
         LIMIT 1
       ) ref
       CROSS JOIN LATERAL (
         SELECT e.element_set_id, e.norad_id
-        FROM control.orbit_element_sets e
+        FROM ground_network.orbit_element_sets e
         WHERE e.mission_id = b.mission_id AND e.spacecraft_id = b.spacecraft_id
           AND e.organization_id = b.organization_id
         ORDER BY e.epoch DESC, e.element_set_id DESC
         LIMIT 1
       ) c
-      LEFT JOIN control.provider_ephemeris_states s
+      LEFT JOIN ground_network.provider_ephemeris_states s
         ON s.mission_id = b.mission_id AND s.provider_id = b.provider_id
        AND s.spacecraft_id = b.spacecraft_id
     )
@@ -180,8 +181,8 @@ defmodule Cadence.GroundNetwork.EphemerisViews.Pairs do
           pairs.provider_spacecraft_ref, pairs.element_set_id,
           ARRAY(
             SELECT r.routing_rule_id
-            FROM management.comms_routing_rules r
-            JOIN management.comms_transports t
+            FROM ground_network.comms_routing_rules r
+            JOIN ground_network.comms_transports t
               ON t.organization_id = r.organization_id AND t.mission_id = r.mission_id
              AND t.transport_id = r.transport_id AND t.version = r.transport_version
             WHERE r.organization_id = pairs.organization_id AND r.mission_id = pairs.mission_id

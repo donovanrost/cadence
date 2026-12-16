@@ -11,7 +11,7 @@ defmodule Cadence.ContactPlanning.Planner.Store.ContactPlanExecutionItemRow do
   @primary_key {:contact_plan_execution_item_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "control"
+  @schema_prefix "contact_planning"
   schema "contact_plan_execution_items" do
     field(:organization_id, :string)
     field(:mission_id, :string)

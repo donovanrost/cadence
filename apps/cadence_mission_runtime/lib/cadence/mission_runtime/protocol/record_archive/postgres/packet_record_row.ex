@@ -12,7 +12,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
   @primary_key {:packet_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "mission_runtime"
   schema "protocol_packet_records" do
     field(:evidence_id, :string)
     field(:mission_id, :string)

@@ -54,7 +54,7 @@ defmodule Cadence.Workspace.EventDensity do
              COALESCE(status IN ('cleared', 'resolved'), false), false,
              COALESCE(subject_id, realized_contact_id, scheduled_contact_id, ''),
              date_trunc('second', occurred_at)
-        FROM reads.mission_events
+        FROM workspace.mission_events
        WHERE organization_id = $1 AND mission_id = $2
          AND occurred_at >= $3 AND occurred_at < $4
          AND source_record_kind IS DISTINCT FROM 'operational_event'

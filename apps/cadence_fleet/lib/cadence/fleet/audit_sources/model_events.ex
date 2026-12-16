@@ -13,7 +13,7 @@ defmodule Cadence.Fleet.AuditSources.ModelEvents do
 
   @behaviour Cadence.Contribution.Audit.Source
 
-  alias Cadence.Fleet.MissionModelApprovals.RevisionRows
+  alias Cadence.Models.ApprovalRows
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
 
@@ -37,7 +37,7 @@ defmodule Cadence.Fleet.AuditSources.ModelEvents do
       decisions
       |> Enum.map(& &1.evidence["comparison_report_id"])
       |> Enum.reject(&is_nil/1)
-      |> then(&RevisionRows.reports(organization_id, mission_id, &1))
+      |> then(&ApprovalRows.reports(organization_id, mission_id, &1))
 
     baselines = reports |> Map.values() |> Enum.map(& &1["baseline_revision_id"])
 

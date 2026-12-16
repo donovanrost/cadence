@@ -107,7 +107,7 @@ defmodule Cadence.GroundNetwork.PassPredictionTest do
              ])
 
     insert_horizon(c, set.element_set_id)
-    Repo.query!("ANALYZE control.predicted_passes")
+    Repo.query!("ANALYZE ground_network.predicted_passes")
     params = %{from: from, to: to, limit: 2}
     assert {%{passes: [long, first], next_cursor: cursor}, plan} = explain_page(c, params)
     assert long.predicted_pass_id == id
@@ -323,7 +323,7 @@ defmodule Cadence.GroundNetwork.PassPredictionTest do
   defp insert_horizon(c, set_id) do
     Repo.query!(
       """
-      INSERT INTO control.predicted_passes
+      INSERT INTO ground_network.predicted_passes
         (predicted_pass_id, organization_id, mission_id, spacecraft_id, ground_station_id,
          element_set_id, aos, tca, los, computed_at, max_elevation_deg)
       SELECT $3::text || '_short_' || n, $1, $2, $3, $4, $5, aos,
@@ -344,7 +344,7 @@ defmodule Cadence.GroundNetwork.PassPredictionTest do
         [:cadence, :repo, :query],
         fn _event, _measurements, meta, caller ->
           if self() == caller and
-               String.contains?(meta.query, ~s(FROM "control"."predicted_passes")) do
+               String.contains?(meta.query, ~s(FROM "ground_network"."predicted_passes")) do
             send(caller, {:pass_query, meta.query, meta.params})
           end
         end,

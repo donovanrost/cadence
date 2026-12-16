@@ -12,7 +12,7 @@ defmodule Cadence.Commanding.Queue.CommandReleaseAttemptRow do
   @primary_key {:command_release_attempt_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "control"
+  @schema_prefix "commanding"
   schema "command_release_attempts" do
     field(:mission_id, :string)
     field(:organization_id, :string)

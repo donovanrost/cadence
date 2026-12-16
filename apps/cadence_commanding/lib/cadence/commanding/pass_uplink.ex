@@ -15,9 +15,9 @@ defmodule Cadence.Commanding.PassUplink do
 
   alias Cadence.Commanding.{CommandGroupViews, UplinkContacts}
   alias Cadence.Commanding.GroupPasses
-  alias Cadence.Commanding.UplinkPasses
   alias Cadence.Contacts.Bookings
   alias Cadence.Contacts.Passes
+  alias Cadence.Contacts.UplinkPasses
   alias Cadence.Contacts.UplinkReadiness
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs

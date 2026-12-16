@@ -4,7 +4,7 @@ defmodule Cadence.Telemetry.Semantics.Observations.FleetAlarmSummaryRow do
   use Ecto.Schema
 
   @primary_key false
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "semantic_fleet_alarm_summaries" do
     field(:organization_id, :string, primary_key: true)
     field(:mission_id, :string, primary_key: true)

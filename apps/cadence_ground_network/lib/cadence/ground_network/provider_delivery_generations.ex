@@ -27,10 +27,10 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryGenerations do
     case Repo.query(
            """
            SELECT leaf.fingerprint, leaf.generation, leaf.state, leaf.expires_at, leaf.overlap_ends_at
-           FROM management.provider_delivery_credentials AS credential
+           FROM ground_network.provider_delivery_credentials AS credential
            JOIN LATERAL (
              SELECT lifecycle_state, provider_account_id, provider_account_grant_id
-             FROM management.mission_providers
+             FROM ground_network.mission_providers
              WHERE organization_id = credential.organization_id
                AND mission_id = credential.mission_id
                AND provider_id = credential.provider_id
@@ -40,18 +40,18 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryGenerations do
              AND provider.provider_account_grant_id = credential.provider_account_grant_id
            JOIN LATERAL (
              SELECT lifecycle_state, mission_id, provider_account_id
-             FROM management.provider_account_grants
+             FROM ground_network.provider_account_grants
              WHERE organization_id = credential.organization_id
                AND provider_account_grant_id = credential.provider_account_grant_id
              ORDER BY version DESC LIMIT 1
            ) AS grant_row ON grant_row.lifecycle_state = 'active'
              AND grant_row.mission_id = credential.mission_id
              AND grant_row.provider_account_id = credential.provider_account_id
-           JOIN management.provider_accounts AS account
+           JOIN ground_network.provider_accounts AS account
              ON account.organization_id = credential.organization_id
              AND account.provider_account_id = credential.provider_account_id
              AND account.lifecycle_state = 'active'
-           LEFT JOIN management.provider_delivery_certificate_generations AS leaf
+           LEFT JOIN ground_network.provider_delivery_certificate_generations AS leaf
              ON leaf.credential_ref = credential.credential_ref
              AND (leaf.state IN ('current', 'previous') OR leaf.expires_at > now())
            WHERE credential.organization_id = $1 AND credential.mission_id = $2

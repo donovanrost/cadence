@@ -270,7 +270,7 @@ defmodule Cadence.MissionRuntime.Engine.RelayLivenessTest do
   defp anomalies(c) do
     Repo.one(
       from(a in "protocol_anomalies",
-        prefix: "data",
+        prefix: "mission_runtime",
         where:
           a.mission_id == ^c.mission.mission_id and a.anomaly_kind == "relay_origin_unavailable",
         select: count(a.anomaly_id)

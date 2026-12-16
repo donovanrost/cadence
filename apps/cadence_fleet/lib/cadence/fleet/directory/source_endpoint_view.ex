@@ -6,7 +6,7 @@ defmodule Cadence.Fleet.Directory.SourceEndpointView do
   alias Cadence.Fleet.Directory.Contracts.SourceEndpointRef
 
   @primary_key false
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "fleet_source_endpoint_directory" do
     field(:id, :string)
     field(:mission_id, :string)

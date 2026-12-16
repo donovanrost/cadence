@@ -3,7 +3,7 @@ defmodule Cadence.MissionRuntime.SemanticRuntime.HeadRow do
   use Ecto.Schema
 
   @primary_key false
-  @schema_prefix "data"
+  @schema_prefix "mission_runtime"
   schema "semantic_runtime_heads" do
     field(:organization_scope_id, :string, primary_key: true)
     field(:mission_id, :string, primary_key: true)

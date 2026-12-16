@@ -47,11 +47,15 @@ If a worktree database predates the per-layer schemas (every table was in `publi
 baseline reports that instruction before applying any DDL. Recreate your own test partition after
 dropping its old database too (`dropdb cadence_test<N>`; the next `mix test` makes it).
 
-Tables live in one Postgres schema per layer (`platform`, `management`, `data`, `control`,
-`reads`); there is no `search_path`, so an unqualified table name fails. Migrations are one
-directory per layer under `apps/cadence_platform/priv/repo/<layer>/migrations` and run through
-`mix cadence.db.migrate` (not `mix ecto.migrate`, which reads only `priv/repo/migrations`). A new
-migration goes in its layer's directory with a version after `20261213000005`.
+Tables live in one Postgres schema per product area (`platform`, `mission_runtime`, `models`,
+`fleet`, `data_connections`, `ground_network`, `contacts`, `contact_planning`, `telemetry`,
+`commanding`, `workspace`); there is no `search_path`, so an unqualified table name fails.
+Migrations are one directory per area under `apps/cadence_<area>/priv/repo/<area>/migrations` and run
+through `mix cadence.db.migrate` (not `mix ecto.migrate`, which reads only `priv/repo/migrations`).
+A new migration goes in its area's directory with a version after `20261217003811`. A test run of one
+app migrates that app's area and the areas it depends on, so its test database holds only those
+schemas. A database migrated by the per-layer baselines (schemas `management`, `data`, `control`,
+`reads`) cannot be upgraded: `dev/stack reset`, or drop the test database.
 
 For a fresh REST harness, use `dev/stack reset --no-seed` then `dev/stack seed-rest`.
 The environment admin in `mise.local.toml` is the bootstrap credential; the client signs in

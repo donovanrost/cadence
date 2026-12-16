@@ -11,7 +11,7 @@ defmodule Cadence.Models.MissionModels.CommandArgumentChoices do
   FROM (
     SELECT jsonb_object_agg(requested.argument_id, argument_type.definition->'enumerations') AS document,
            COUNT(*) AS matched
-    FROM management.mission_model_revisions AS revision
+    FROM models.mission_model_revisions AS revision
     CROSS JOIN unnest($4::text[]) AS requested(argument_id)
     CROSS JOIN LATERAL jsonb_array_elements(
       revision.revision_document->'value'->'declarations'->requested.argument_id->'references'

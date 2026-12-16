@@ -6,7 +6,7 @@ defmodule Cadence.Fleet.Governance.BindingSetMemberRow do
 
   use Ecto.Schema
 
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "governed_binding_set_members" do
     field(:binding_set_row_id, :integer)
     field(:organization_id, :string)

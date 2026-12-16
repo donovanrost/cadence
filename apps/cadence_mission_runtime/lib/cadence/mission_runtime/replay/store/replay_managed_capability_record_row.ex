@@ -12,7 +12,7 @@ defmodule Cadence.MissionRuntime.Replay.Store.ReplayManagedCapabilityRecordRow d
   @primary_key {:capability_record_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "mission_runtime"
   schema "replay_managed_capability_records" do
     field(:replay_run_id, :string)
     field(:mission_id, :string)

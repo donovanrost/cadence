@@ -32,6 +32,39 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies do
   }
 
   @doc """
+  The relay-origin refusals since `since`, grouped per (spacecraft, relay endpoint): how many, the
+  first and last, and the latest cause. One grouped query, however many spacecraft; the open
+  refusals of an attention item are derived from it by `Cadence.Telemetry.RelayRefusalAttention`.
+  """
+  @spec relay_refusals(binary(), binary(), DateTime.t()) :: [map()]
+  def relay_refusals(organization_id, mission_id, %DateTime{} = since) do
+    Repo.all(
+      from(a in "protocol_anomalies",
+        prefix: "mission_runtime",
+        where:
+          a.organization_id == ^organization_id and a.mission_id == ^mission_id and
+            a.anomaly_kind == "relay_origin_unavailable" and not is_nil(a.spacecraft_id) and
+            a.recorded_at >= type(^since, :utc_datetime_usec),
+        group_by: [a.spacecraft_id, a.source_endpoint_ref],
+        select: %{
+          spacecraft_id: a.spacecraft_id,
+          relay_endpoint_id: a.source_endpoint_ref,
+          refusals: count(a.anomaly_id),
+          since: type(min(a.recorded_at), :utc_datetime_usec),
+          last_refused_at: type(max(a.recorded_at), :utc_datetime_usec),
+          cause:
+            fragment(
+              "(array_agg(coalesce(?->>'cause', ?->>'reason') ORDER BY ? DESC))[1]",
+              a.metadata,
+              a.metadata,
+              a.recorded_at
+            )
+        }
+      )
+    )
+  end
+
+  @doc """
   One page, newest first. Filters: `:kinds` (strings from `ProtocolAnomaly.kinds/0`),
   `:spacecraft_id`, `:source_endpoint_id`, `:from`, `:to` (default: the last 24 h), `:limit`
   (1 to #{@max_limit}, default #{@default_limit}), `:cursor` (a previous page's `next_cursor`).
@@ -92,7 +125,7 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies do
 
     groups =
       from(a in "protocol_anomalies",
-        prefix: "data",
+        prefix: "mission_runtime",
         where:
           a.organization_id == ^organization_id and a.mission_id == ^mission_id and
             a.recorded_at >= type(^from, :utc_datetime_usec) and
@@ -195,7 +228,7 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies do
     {from, to} = bounds(filters)
 
     from(a in "protocol_anomalies",
-      prefix: "data",
+      prefix: "mission_runtime",
       where:
         a.organization_id == ^organization_id and a.mission_id == ^mission_id and
           a.recorded_at >= type(^from, :utc_datetime_usec) and

@@ -62,9 +62,9 @@ defmodule CadenceWeb.Console.ChangeSetApproveRefusalsTest do
 
     # The preview's own transaction hits a database error (DDL is transactional: the rename lives
     # only inside this test's sandbox).
-    Repo.query!("ALTER TABLE management.ground_stations RENAME TO ground_stations_262")
+    Repo.query!("ALTER TABLE ground_network.ground_stations RENAME TO ground_stations_262")
     conn = post_as(c.bob, set_path <> "/review", approve)
-    Repo.query!("ALTER TABLE management.ground_stations_262 RENAME TO ground_stations")
+    Repo.query!("ALTER TABLE ground_network.ground_stations_262 RENAME TO ground_stations")
 
     assert %{"error" => error} = json_response(conn, 503)
     assert error == %{"code" => "preview_failed", "message" => @approve_preview_failed}

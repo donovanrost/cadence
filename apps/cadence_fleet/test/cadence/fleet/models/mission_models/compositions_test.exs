@@ -186,8 +186,8 @@ defmodule Cadence.Models.MissionModels.CompositionsTest do
       {:ok, _} = Compositions.for_revision(c.org, c.mid, c.revision_id)
 
       for table <-
-            ~w(management.mission_model_compositions management.mission_model_composition_layers
-                      management.mission_model_effective_revisions) do
+            ~w(models.mission_model_compositions models.mission_model_composition_layers
+                      models.mission_model_effective_revisions) do
         for sql <- [
               "UPDATE #{table} SET mission_id = mission_id",
               "DELETE FROM #{table}",

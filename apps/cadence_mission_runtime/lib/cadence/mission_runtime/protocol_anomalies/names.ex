@@ -48,7 +48,7 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies.Names do
     |> Enum.chunk_every(@batch)
     |> Enum.flat_map(fn chunk ->
       from(row in "fleet_spacecraft_directory",
-        prefix: "management",
+        prefix: "fleet",
         where:
           row.organization_id == ^organization_id and row.mission_id == ^mission_id and
             row.spacecraft_id in ^chunk,
@@ -66,7 +66,7 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies.Names do
     |> Enum.chunk_every(@batch)
     |> Enum.flat_map(fn chunk ->
       from(row in "fleet_source_endpoint_directory",
-        prefix: "management",
+        prefix: "fleet",
         where:
           row.organization_id == ^organization_id and row.mission_id == ^mission_id and
             row.id in ^chunk,

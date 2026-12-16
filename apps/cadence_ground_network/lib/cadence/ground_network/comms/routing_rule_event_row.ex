@@ -11,7 +11,7 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleEventRow do
 
   @primary_key false
 
-  @schema_prefix "management"
+  @schema_prefix "ground_network"
   schema "comms_routing_rule_events" do
     field(:routing_rule_event_id, :string)
     field(:organization_id, :string)

@@ -18,7 +18,7 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials.StorageTest do
     ref = credential.credential_ref
 
     assert_guard_refuses(
-      "DELETE FROM management.provider_delivery_credentials WHERE credential_ref = $1",
+      "DELETE FROM ground_network.provider_delivery_credentials WHERE credential_ref = $1",
       [ref]
     )
 
@@ -33,7 +33,7 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials.StorageTest do
       })
 
     assert_guard_refuses(
-      "DELETE FROM management.provider_delivery_certificate_generations WHERE fingerprint = $1",
+      "DELETE FROM ground_network.provider_delivery_certificate_generations WHERE fingerprint = $1",
       [leaf.fingerprint]
     )
 
@@ -42,17 +42,17 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials.StorageTest do
     Repo.update!(change(credential, retired_at: now))
 
     assert_guard_refuses(
-      "UPDATE management.provider_delivery_certificate_generations SET state = 'current', revoked_at = NULL WHERE fingerprint = $1",
+      "UPDATE ground_network.provider_delivery_certificate_generations SET state = 'current', revoked_at = NULL WHERE fingerprint = $1",
       [leaf.fingerprint]
     )
 
     assert_guard_refuses(
-      "UPDATE management.provider_delivery_credentials SET retired_at = NULL WHERE credential_ref = $1",
+      "UPDATE ground_network.provider_delivery_credentials SET retired_at = NULL WHERE credential_ref = $1",
       [ref]
     )
 
-    assert_guard_refuses("TRUNCATE management.provider_delivery_credentials CASCADE", [])
-    assert_guard_refuses("TRUNCATE management.provider_delivery_certificate_generations", [])
+    assert_guard_refuses("TRUNCATE ground_network.provider_delivery_credentials CASCADE", [])
+    assert_guard_refuses("TRUNCATE ground_network.provider_delivery_certificate_generations", [])
     assert Repo.get!(GenerationRow, leaf.fingerprint).state == :revoked
     assert Repo.get!(CredentialRow, ref).retired_at == now
   end

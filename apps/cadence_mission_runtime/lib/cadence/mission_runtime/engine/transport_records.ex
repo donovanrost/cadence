@@ -52,6 +52,50 @@ defmodule Cadence.MissionRuntime.Engine.TransportRecords do
     to: __MODULE__.Checkpoints,
     as: :add
 
+  @doc """
+  The action requests `action_request_ids` of one command request, as the verifier evidence reads
+  them (one query): `%{action_request_id, command_release_attempt_id, action_kind, signal_phase,
+  requested_at}` per request that belongs to the command request.
+  """
+  @spec action_request_evidence(binary(), binary(), binary(), [binary()]) :: [map()]
+  def action_request_evidence(organization_id, mission_id, command_request_id, action_request_ids) do
+    from(a in TransportActionRequestRow,
+      where:
+        a.organization_id == ^organization_id and a.mission_id == ^mission_id and
+          a.command_request_id == ^command_request_id and
+          a.action_request_id in ^action_request_ids,
+      select: %{
+        action_request_id: a.action_request_id,
+        command_release_attempt_id: a.command_release_attempt_id,
+        action_kind: a.action_kind,
+        signal_phase: a.signal_phase,
+        requested_at: a.requested_at
+      }
+    )
+    |> Repo.all()
+  end
+
+  @doc """
+  The capability records `transport_record_ids` of a mission, as the verifier evidence reads them
+  (one query): `%{transport_record_id, event_kind, family_key, metadata, recorded_at}`.
+  """
+  @spec capability_record_evidence(binary(), binary(), [binary()]) :: [map()]
+  def capability_record_evidence(organization_id, mission_id, transport_record_ids) do
+    from(c in TransportCapabilityRecordRow,
+      where:
+        c.organization_id == ^organization_id and c.mission_id == ^mission_id and
+          c.transport_record_id in ^transport_record_ids,
+      select: %{
+        transport_record_id: c.transport_record_id,
+        event_kind: c.event_kind,
+        family_key: c.family_key,
+        metadata: c.metadata,
+        recorded_at: c.recorded_at
+      }
+    )
+    |> Repo.all()
+  end
+
   @spec add_timer_event_inserts(Multi.t(), [TransportTimerEvent.t()]) :: Multi.t()
   def add_timer_event_inserts(%Multi{} = multi, timer_events) when is_list(timer_events) do
     Enum.reduce(timer_events, multi, fn %TransportTimerEvent{} = timer_event, %Multi{} = acc ->

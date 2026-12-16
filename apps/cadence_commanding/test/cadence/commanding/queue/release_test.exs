@@ -579,7 +579,7 @@ defmodule Cadence.Commanding.Queue.ReleaseTest do
     """)
 
     Repo.query!("""
-    CREATE TRIGGER command_recovery_record_failure BEFORE INSERT ON data.transport_action_requests
+    CREATE TRIGGER command_recovery_record_failure BEFORE INSERT ON mission_runtime.transport_action_requests
     FOR EACH ROW EXECUTE FUNCTION pg_temp.reject_command_recovery_record()
     """)
 
@@ -592,7 +592,10 @@ defmodule Cadence.Commanding.Queue.ReleaseTest do
                %{"user_id" => "release-operator"}
              )
 
-    Repo.query!("DROP TRIGGER command_recovery_record_failure ON data.transport_action_requests")
+    Repo.query!(
+      "DROP TRIGGER command_recovery_record_failure ON mission_runtime.transport_action_requests"
+    )
+
     assert {:ok, delivered_frame} = :gen_tcp.recv(provider_socket, 0, 1_000)
 
     assert {:ok, [decoded_transfer_frame], <<>>} =

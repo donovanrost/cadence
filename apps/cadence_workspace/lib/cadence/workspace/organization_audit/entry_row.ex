@@ -4,7 +4,7 @@ defmodule Cadence.Workspace.OrganizationAudit.EntryRow do
   use Ecto.Schema
 
   @primary_key false
-  @schema_prefix "reads"
+  @schema_prefix "workspace"
   schema "organization_audit_entries" do
     field(:organization_id, :string, primary_key: true)
     field(:entry_key, :string, primary_key: true)

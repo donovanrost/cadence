@@ -11,7 +11,7 @@ defmodule Cadence.Telemetry.PacketBindings.ResourceRow do
   @primary_key {:packet_binding_resource_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "telemetry"
   schema "application_packet_binding_resources" do
     field(:packet_binding_id, :string)
     field(:resource_id, :string)

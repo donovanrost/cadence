@@ -5,7 +5,7 @@ defmodule Cadence.Fleet.ChangeSets.HeadRow do
   @type t :: %__MODULE__{}
 
   @primary_key {:mission_id, :string, autogenerate: false}
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "mission_config_heads" do
     field(:organization_id, :string)
     field(:revision_number, :integer)

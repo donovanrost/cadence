@@ -54,7 +54,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine.RetentionTest
             updated_at: at
           }
         ],
-        prefix: "data"
+        prefix: "mission_runtime"
       )
 
     "q-#{id}"
@@ -79,17 +79,19 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine.RetentionTest
             inserted_at: at
           }
         ],
-        prefix: "data"
+        prefix: "mission_runtime"
       )
   end
 
   defp ids(table, column),
-    do: Repo.all(from(r in table, prefix: "data", select: field(r, ^column))) |> Enum.sort()
+    do:
+      Repo.all(from(r in table, prefix: "mission_runtime", select: field(r, ^column)))
+      |> Enum.sort()
 
   defp entry_ids(c) do
     Repo.all(
       from(r in "protocol_archive_quarantine",
-        prefix: "data",
+        prefix: "mission_runtime",
         where: r.mission_id == ^c.mission,
         select: r.quarantine_entry_id
       )

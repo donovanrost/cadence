@@ -11,7 +11,7 @@ defmodule Cadence.Telemetry.Limits.GovernedLimitDefinitionRow do
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "governed_limit_definitions" do
     field(:mission_id, :string)
     field(:organization_id, :string)

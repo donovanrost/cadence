@@ -57,7 +57,7 @@ defmodule Cadence.Fleet.ChangeSets.ChangeSetApproveRefusalsTest do
     assert_unchanged(c, staged, version)
 
     Repo.query!(
-      "UPDATE control.command_requests SET verification_state = 'satisfied' WHERE command_request_id = $1",
+      "UPDATE commanding.command_requests SET verification_state = 'satisfied' WHERE command_request_id = $1",
       [in_flight]
     )
 
@@ -70,9 +70,9 @@ defmodule Cadence.Fleet.ChangeSets.ChangeSetApproveRefusalsTest do
 
     # The preview's own transaction hits a database error (Preview.run's rescue). DDL is
     # transactional, so the rename lives only inside this test's sandbox.
-    Repo.query!("ALTER TABLE control.command_requests RENAME TO command_requests_262")
+    Repo.query!("ALTER TABLE commanding.command_requests RENAME TO command_requests_262")
     result = approve(c, staged, version)
-    Repo.query!("ALTER TABLE control.command_requests_262 RENAME TO command_requests")
+    Repo.query!("ALTER TABLE commanding.command_requests_262 RENAME TO command_requests")
 
     assert {:error, {:preview_failed, _message}} = result
     assert_unchanged(c, staged, version)
@@ -126,7 +126,7 @@ defmodule Cadence.Fleet.ChangeSets.ChangeSetApproveRefusalsTest do
 
     Repo.query!(
       """
-      INSERT INTO control.command_requests (command_request_id, organization_id, mission_id,
+      INSERT INTO commanding.command_requests (command_request_id, organization_id, mission_id,
         source_endpoint_ref, mission_model_revision_id, command_id, command_name, lifecycle_state,
         verification_state, command_group_id, group_target_index, group_position, requested_at,
         inserted_at, updated_at)

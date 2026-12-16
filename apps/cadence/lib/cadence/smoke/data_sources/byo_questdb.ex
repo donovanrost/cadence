@@ -181,20 +181,21 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   defp cleanup_queries(context) do
     [
       operational_events_cleanup_query(context),
-      {"DELETE FROM data.data_source_health_statuses WHERE data_source_id = $1 OR source_health_event_id IN (SELECT source_health_event_id FROM data.data_source_health_events WHERE data_source_id = $1)",
+      {"DELETE FROM data_connections.data_source_health_statuses WHERE data_source_id = $1 OR source_health_event_id IN (SELECT source_health_event_id FROM data_connections.data_source_health_events WHERE data_source_id = $1)",
        [context.data_source_id]},
-      {"DELETE FROM data.data_source_health_events WHERE data_source_id = $1",
+      {"DELETE FROM data_connections.data_source_health_events WHERE data_source_id = $1",
        [context.data_source_id]},
-      {"DELETE FROM management.data_source_binding_events WHERE binding_id = $1",
+      {"DELETE FROM data_connections.data_source_binding_events WHERE binding_id = $1",
        [context.binding_id]},
-      {"DELETE FROM management.data_source_bindings WHERE binding_id = $1", [context.binding_id]},
-      {"DELETE FROM management.data_source_definition_events WHERE data_source_id = $1",
+      {"DELETE FROM data_connections.data_source_bindings WHERE binding_id = $1",
+       [context.binding_id]},
+      {"DELETE FROM data_connections.data_source_definition_events WHERE data_source_id = $1",
        [context.data_source_id]},
-      {"DELETE FROM management.data_source_definitions WHERE data_source_id = $1",
+      {"DELETE FROM data_connections.data_source_definitions WHERE data_source_id = $1",
        [context.data_source_id]},
-      {"DELETE FROM management.data_source_credential_events WHERE credentials_ref = $1",
+      {"DELETE FROM data_connections.data_source_credential_events WHERE credentials_ref = $1",
        [context.credentials_ref]},
-      {"DELETE FROM management.data_source_credential_references WHERE credentials_ref = $1",
+      {"DELETE FROM data_connections.data_source_credential_references WHERE credentials_ref = $1",
        [context.credentials_ref]}
     ] ++ cleanup_scope_queries(context)
   end
@@ -229,22 +230,22 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
      WHERE subject_id IN ($1, $2, $3)
         OR source_record_id IN (
           SELECT data_source_event_id
-          FROM management.data_source_definition_events
+          FROM data_connections.data_source_definition_events
           WHERE data_source_id = $1
         )
         OR source_record_id IN (
           SELECT data_binding_event_id
-          FROM management.data_source_binding_events
+          FROM data_connections.data_source_binding_events
           WHERE binding_id = $2
         )
         OR source_record_id IN (
           SELECT source_health_event_id
-          FROM data.data_source_health_events
+          FROM data_connections.data_source_health_events
           WHERE data_source_id = $1
         )
         OR source_record_id IN (
           SELECT source_credential_event_id
-          FROM management.data_source_credential_events
+          FROM data_connections.data_source_credential_events
           WHERE credentials_ref = $3
         )
      """, [context.data_source_id, context.binding_id, context.credentials_ref]}

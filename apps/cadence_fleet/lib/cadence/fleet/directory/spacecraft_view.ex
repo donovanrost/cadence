@@ -6,7 +6,7 @@ defmodule Cadence.Fleet.Directory.SpacecraftView do
   alias Cadence.Fleet.Directory.Contracts.SpacecraftRef
 
   @primary_key false
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "fleet_spacecraft_directory" do
     field(:spacecraft_id, :string)
     field(:mission_id, :string)

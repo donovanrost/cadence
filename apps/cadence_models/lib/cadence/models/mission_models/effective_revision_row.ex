@@ -8,7 +8,7 @@ defmodule Cadence.Models.MissionModels.EffectiveRevisionRow do
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "models"
   schema "mission_model_effective_revisions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

@@ -41,7 +41,10 @@ defmodule Cadence.MissionRuntime.Engine.RelayHandoffE2ETest do
   @stream2 "relay-e2e-stream-2"
   @relay_scid 11
   @origin_scid 21
-  @semantic_tables ["data.semantic_runtime_heads", "data.semantic_runtime_snapshots"]
+  @semantic_tables [
+    "mission_runtime.semantic_runtime_heads",
+    "mission_runtime.semantic_runtime_snapshots"
+  ]
 
   setup do
     Cadence.RelayMissionFixture.setup!()
@@ -280,8 +283,8 @@ defmodule Cadence.MissionRuntime.Engine.RelayHandoffE2ETest do
     # Written exactly once: one episode and its event, one alarm transition, one anomaly.
     assert [%{state: "active"}] = episodes(c)
     assert length(effect_ids(c).events) == 1
-    assert row_count(c, "data.semantic_alarm_transitions") == 1
-    assert row_count(c, "data.protocol_anomalies") == 1
+    assert row_count(c, "telemetry.semantic_alarm_transitions") == 1
+    assert row_count(c, "mission_runtime.protocol_anomalies") == 1
 
     # The same evidence again: A answers with what it produced, the anomaly's id is the same, and
     # persisting adds nothing.
@@ -292,8 +295,8 @@ defmodule Cadence.MissionRuntime.Engine.RelayHandoffE2ETest do
     assert semantic_state(c, :origin) == after_first_attempt
     :ok = Persistence.persist_semantic_processing_results([again])
     assert [%{state: "active"}] = episodes(c)
-    assert row_count(c, "data.semantic_alarm_transitions") == 1
-    assert row_count(c, "data.protocol_anomalies") == 1
+    assert row_count(c, "telemetry.semantic_alarm_transitions") == 1
+    assert row_count(c, "mission_runtime.protocol_anomalies") == 1
   end
 
   defp row_count(c, table) do
@@ -378,7 +381,7 @@ defmodule Cadence.MissionRuntime.Engine.RelayHandoffE2ETest do
 
     Repo.delete_all(
       from(row in "semantic_latest_alarm_states",
-        prefix: "data",
+        prefix: "telemetry",
         where: row.mission_id == ^c.mission.mission_id
       )
     )

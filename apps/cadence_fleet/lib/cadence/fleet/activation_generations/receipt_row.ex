@@ -8,7 +8,7 @@ defmodule Cadence.Fleet.ActivationGenerations.ReceiptRow do
 
   @primary_key false
 
-  @schema_prefix "control"
+  @schema_prefix "fleet"
   schema "mission_generation_receipts" do
     field(:organization_id, :string, primary_key: true)
     field(:mission_id, :string, primary_key: true)

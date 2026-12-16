@@ -37,7 +37,7 @@ defmodule Cadence.GroundNetwork.Comms do
     case Repo.query(
            """
            SELECT lifecycle_state, origin, mission_provider_id, configuration
-           FROM management.comms_transports
+           FROM ground_network.comms_transports
            WHERE organization_id = $1 AND mission_id = $2 AND transport_id = $3
            ORDER BY version DESC
            LIMIT 1

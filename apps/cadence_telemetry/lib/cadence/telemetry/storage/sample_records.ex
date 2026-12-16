@@ -48,6 +48,33 @@ defmodule Cadence.Telemetry.Storage.SampleRecords do
     end
   end
 
+  @doc """
+  The evidence columns of the samples `sample_ids` of a mission (one query): `%{sample_id, point_id,
+  point_name, packet_id, evidence_id, quality_state, raw_value, engineering_value, receipt_time,
+  generation_time}`. The values are the stored documents, not decoded.
+  """
+  @spec evidence_by_ids(binary(), binary(), [binary()]) :: [map()]
+  def evidence_by_ids(organization_id, mission_id, sample_ids) do
+    from(s in TelemetrySampleRow,
+      where:
+        s.organization_id == ^organization_id and s.mission_id == ^mission_id and
+          s.sample_id in ^sample_ids,
+      select: %{
+        sample_id: s.sample_id,
+        point_id: s.point_id,
+        point_name: s.point_name,
+        packet_id: s.packet_id,
+        evidence_id: s.evidence_id,
+        quality_state: s.quality_state,
+        raw_value: s.raw_value,
+        engineering_value: s.engineering_value,
+        receipt_time: s.receipt_time,
+        generation_time: s.generation_time
+      }
+    )
+    |> Repo.all()
+  end
+
   @doc "Newest receipt time per spacecraft in a mission (`%{spacecraft_id => DateTime}`)."
   @spec latest_receipts_by_spacecraft(binary(), binary()) :: %{binary() => DateTime.t()}
   def latest_receipts_by_spacecraft(organization_id, mission_id)

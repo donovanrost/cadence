@@ -197,7 +197,7 @@ defmodule Cadence.Telemetry.Semantics.Observations do
         ],
         on_conflict:
           from(live in "semantic_live_policies",
-            prefix: "data",
+            prefix: "telemetry",
             where: live.generation <= ^generation,
             update: [
               set: [
@@ -209,7 +209,7 @@ defmodule Cadence.Telemetry.Semantics.Observations do
             ]
           ),
         conflict_target: [:organization_id, :mission_id],
-        prefix: "data"
+        prefix: "telemetry"
       )
 
     count == 1
@@ -418,7 +418,7 @@ defmodule Cadence.Telemetry.Semantics.Observations do
     row =
       Repo.one(
         from(live in "semantic_live_policies",
-          prefix: "data",
+          prefix: "telemetry",
           where:
             live.organization_id == ^organization_id and live.mission_id == ^mission_id and
               live.generation > ^generation,

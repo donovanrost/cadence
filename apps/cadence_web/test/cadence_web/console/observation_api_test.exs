@@ -315,7 +315,7 @@ defmodule CadenceWeb.Console.ObservationAPITest do
       import Ecto.Query
 
       Repo.update_all(
-        from(r in "telemetry_samples", prefix: "data", where: r.sample_id == ^id),
+        from(r in "telemetry_samples", prefix: "telemetry", where: r.sample_id == ^id),
         set: [
           engineering_value: JsonDocument.wrap_value(value),
           raw_value: JsonDocument.wrap_value(value)

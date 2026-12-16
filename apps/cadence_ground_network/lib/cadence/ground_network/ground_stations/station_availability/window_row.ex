@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetwork.GroundStations.StationAvailability.WindowRow do
   @type t :: %__MODULE__{}
 
   @primary_key {:window_id, :string, autogenerate: false}
-  @schema_prefix "management"
+  @schema_prefix "ground_network"
   schema "ground_station_availability_windows" do
     field(:organization_id, :string)
     field(:mission_id, :string)

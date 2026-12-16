@@ -55,7 +55,7 @@ defmodule Cadence.DataConnections.SourceWatermarks.RetentionTest do
           inserted_at: at
         }
       ],
-      prefix: "data"
+      prefix: "data_connections"
     )
 
     id
@@ -80,14 +80,14 @@ defmodule Cadence.DataConnections.SourceWatermarks.RetentionTest do
           updated_at: @now
         }
       ],
-      prefix: "data"
+      prefix: "data_connections"
     )
   end
 
   defp present?(id) do
     Repo.exists?(
       from(e in "data_source_watermark_events",
-        prefix: "data",
+        prefix: "data_connections",
         where: e.source_watermark_event_id == ^id
       )
     )
@@ -115,7 +115,7 @@ defmodule Cadence.DataConnections.SourceWatermarks.RetentionTest do
 
     assert Repo.exists?(
              from(s in "data_source_watermark_statuses",
-               prefix: "data",
+               prefix: "data_connections",
                where: s.source_watermark_key == ^"#{tag}-key"
              )
            )

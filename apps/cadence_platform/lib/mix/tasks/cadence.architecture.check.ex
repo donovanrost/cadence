@@ -125,6 +125,7 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
         schema_map: SqlTables.schema_map(repo_root),
         read_features: role_features(repo_root, :read),
         runtime_features: role_features(repo_root, :runtime),
+        feature_areas: feature_areas(repo_root),
         config_allowed: config_allowed(repo_root),
         config_values: ConfigInversion.config_values(config_sources(repo_root))
       )
@@ -145,6 +146,14 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
         elem(entry, 1) == role,
         into: MapSet.new(),
         do: key
+  end
+
+  # `feature key => area name` (the Postgres schema of the area's tables) for every mapped feature.
+  defp feature_areas(repo_root) do
+    for {key, entry} <- AreaMap.load!(repo_root), into: %{} do
+      {area, _role} = AreaMap.area_role(entry)
+      {key, Atom.to_string(area)}
+    end
   end
 
   # A config value naming a module of a downstream area needs a behaviour in the reader's area or

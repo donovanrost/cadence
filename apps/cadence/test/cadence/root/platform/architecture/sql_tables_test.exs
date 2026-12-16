@@ -5,8 +5,8 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   alias Cadence.Platform.Architecture.SqlTables
 
   @owners %{
-    "mission_providers" => {"Cadence.GroundNetwork.ProviderSetup.ProviderRow", "management"},
-    "comms_transports" => {"Cadence.GroundNetwork.Comms.TransportRow", "management"},
+    "mission_providers" => {"Cadence.GroundNetwork.ProviderSetup.ProviderRow", "ground_network"},
+    "comms_transports" => {"Cadence.GroundNetwork.Comms.TransportRow", "ground_network"},
     "contacts" => {"Cadence.Control.Contacts.ContactRow", "control"}
   }
 
@@ -38,7 +38,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   test "another feature's table in a SQL string fails" do
     assert [%{kind: :sql_table, sink_module: "Cadence.GroundNetwork.ProviderSetup.ProviderRow"}] =
              run("Cadence.GroundNetwork.Ephemeris", :control, ~S|
-               def q, do: Repo.query!("SELECT 1 FROM management.mission_providers p WHERE p.x = $1", [1])
+               def q, do: Repo.query!("SELECT 1 FROM ground_network.mission_providers p WHERE p.x = $1", [1])
              |)
   end
 
@@ -48,7 +48,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
                def q(scope) do
                  sql = """
                  SELECT a.id FROM control.contacts a
-                 JOIN management.comms_transports t ON t.id = a.transport_id AND #{scope}
+                 JOIN ground_network.comms_transports t ON t.id = a.transport_id AND #{scope}
                  """
                  Repo.query!(sql)
                end
@@ -58,12 +58,12 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   test "`x in \"table\"` sources are scanned, a feature's own table is free" do
     assert [_] =
              run("Cadence.GroundNetwork.Ephemeris", :control, ~S|
-               def q, do: from(p in "mission_providers", prefix: "management", select: p.id)
+               def q, do: from(p in "mission_providers", prefix: "ground_network", select: p.id)
              |)
 
     assert [] ==
              run("Cadence.GroundNetwork.ProviderSetup", :management, ~S|
-               def q, do: from(p in "mission_providers", prefix: "management", select: p.id)
+               def q, do: from(p in "mission_providers", prefix: "ground_network", select: p.id)
              |)
   end
 
@@ -78,7 +78,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   test "Reads may read any table" do
     assert [] ==
              run("Cadence.Reads.Screens", :reads, ~S|
-               def q, do: Repo.query!("SELECT 1 FROM management.mission_providers p JOIN management.comms_transports t ON true")
+               def q, do: Repo.query!("SELECT 1 FROM ground_network.mission_providers p JOIN ground_network.comms_transports t ON true")
              |)
   end
 
@@ -86,7 +86,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
     plain = file("Cadence.MissionRuntime.ProtocolAnomalies", :area)
     reader = Map.put(plain, :read?, true)
     only = fn code -> fn path -> if path == plain.path, do: code end end
-    read = only.(~S|def q, do: Repo.query!("SELECT 1 FROM management.mission_providers p")|)
+    read = only.(~S|def q, do: Repo.query!("SELECT 1 FROM ground_network.mission_providers p")|)
     write = only.(~S|def q, do: Repo.query!("UPDATE control.contacts SET state = 'x'")|)
 
     assert [] == SqlTables.findings([reader | owner_files()], @owners, read)
@@ -96,7 +96,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
 
   test "any feature may read the fleet directory's views" do
     owners = %{
-      "fleet_spacecraft_directory" => {"Cadence.Fleet.Directory.SpacecraftView", "management"}
+      "fleet_spacecraft_directory" => {"Cadence.Fleet.Directory.SpacecraftView", "fleet"}
     }
 
     thing = file("Cadence.Control.Thing", :control)
@@ -105,13 +105,11 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
 
     read =
       only.(
-        ~S|def q, do: from(r in "fleet_spacecraft_directory", prefix: "management", select: r.scid)|
+        ~S|def q, do: from(r in "fleet_spacecraft_directory", prefix: "fleet", select: r.scid)|
       )
 
     write =
-      only.(
-        ~S|def q, do: Repo.query!("UPDATE management.fleet_spacecraft_directory SET scid = 1")|
-      )
+      only.(~S|def q, do: Repo.query!("UPDATE fleet.fleet_spacecraft_directory SET scid = 1")|)
 
     assert [] == SqlTables.findings(files, owners, read)
     assert [%{kind: :sql_table}] = SqlTables.findings(files, owners, write)
@@ -156,7 +154,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   test "a qualified table nobody owns fails; a CTE or function name does not" do
     assert [%{kind: :sql_table, label: label}] =
              run("Cadence.Control.Contacts", :control, ~S|
-               def q, do: Repo.query!("SELECT 1 FROM control.mystery")
+               def q, do: Repo.query!("SELECT 1 FROM contacts.mystery")
              |)
 
     assert label =~ "no owning schema module"
@@ -185,7 +183,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
 
     assert [%{label: label}] =
              run("Cadence.Control.Contacts", :control, ~S|
-               def q, do: from(c in "contacts", prefix: "control", left_join: t in "comms_transports", prefix: "management", on: true, select: c.id)
+               def q, do: from(c in "contacts", prefix: "control", left_join: t in "comms_transports", prefix: "ground_network", on: true, select: c.id)
              |)
 
     assert label =~ "belongs to"
@@ -231,17 +229,14 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
     {owners, conflicts} =
       SqlTables.owners(["Cadence.GroundNetwork.Ephemeris.StateRow", "Cadence.Nope"])
 
-    assert {"Cadence.GroundNetwork.Ephemeris.StateRow", "control"} =
+    assert {"Cadence.GroundNetwork.Ephemeris.StateRow", "ground_network"} =
              owners["provider_ephemeris_states"]
 
     assert conflicts == []
   end
 
-  test "a schema module's prefix must be its layer's schema" do
-    files = [
-      file("Cadence.GroundNetwork.Ephemeris.StateRow", :control),
-      file("Cadence.GroundNetwork.ProviderSetup.ProviderRow", :management)
-    ]
+  test "a schema module's prefix must be its area's schema" do
+    ground = fn module -> module |> file(:area) |> Map.put(:area, "ground_network") end
 
     assert [] ==
              SqlTables.prefix_findings(
@@ -249,16 +244,74 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
                  "Cadence.GroundNetwork.Ephemeris.StateRow",
                  "Cadence.GroundNetwork.ProviderSetup.ProviderRow"
                ],
-               files
+               [
+                 ground.("Cadence.GroundNetwork.Ephemeris.StateRow"),
+                 ground.("Cadence.GroundNetwork.ProviderSetup.ProviderRow")
+               ]
              )
 
-    # StateRow is a Control schema (prefix "control"); claiming it as a Data file is a finding.
+    # StateRow's prefix is "ground_network"; a file of the contacts area claiming it is a finding.
     assert [%{kind: :schema_prefix, label: label}] =
              SqlTables.prefix_findings(
                ["Cadence.GroundNetwork.Ephemeris.StateRow"],
-               [file("Cadence.GroundNetwork.Ephemeris.StateRow", :data)]
+               [
+                 "Cadence.GroundNetwork.Ephemeris.StateRow"
+                 |> file(:area)
+                 |> Map.put(:area, "contacts")
+               ]
              )
 
-    assert label =~ "must be \"data\""
+    assert label =~ "must be \"contacts\""
+  end
+
+  describe "the cross-schema rule" do
+    defp area_file(module, area), do: module |> file(:area) |> Map.put(:area, area)
+
+    defp area_run(module, area, code, extra \\ %{}) do
+      source = fn path -> if path == "lib/#{module}.ex", do: code end
+      files = [module |> area_file(area) |> Map.merge(extra) | owner_files()]
+      SqlTables.findings(files, @owners, source)
+    end
+
+    test "a file names only its own area's tables, Platform's and the directory views" do
+      other = ~S|def q, do: Repo.query!("SELECT 1 FROM ground_network.mission_providers")|
+
+      assert [%{kind: :sql_table, label: label}] =
+               area_run("Cadence.Contacts.Thing", "contacts", other)
+
+      assert label =~ "another area's schema than contacts"
+
+      assert [] ==
+               area_run("Cadence.GroundNetwork.Thing", "ground_network", other, %{read?: true})
+    end
+
+    test "a read-role file of another area is a finding too" do
+      other = ~S|def q, do: Repo.query!("SELECT 1 FROM ground_network.mission_providers")|
+
+      assert [%{kind: :sql_table}] =
+               area_run("Cadence.Workspace.Screen", "workspace", other, %{read?: true})
+    end
+
+    test "Platform's tables and the fleet directory's views are free for every area" do
+      owners = %{
+        "fleet_spacecraft_directory" => {"Cadence.Fleet.Directory.SpacecraftView", "fleet"},
+        "organizations" => {"Cadence.Platform.Organizations.OrganizationRow", "platform"}
+      }
+
+      thing = "Cadence.Contacts.Thing" |> area_file("contacts") |> Map.put(:read?, true)
+
+      files = [
+        thing,
+        file("Cadence.Fleet.Directory.SpacecraftView", :area),
+        file("Cadence.Platform.Organizations.OrganizationRow", :area)
+      ]
+
+      code = ~S|
+        def q, do: from(r in "fleet_spacecraft_directory", prefix: "fleet", select: r.scid)
+        def o, do: Repo.query!("SELECT 1 FROM platform.organizations")
+      |
+
+      assert [] == SqlTables.findings(files, owners, &if(&1 == thing.path, do: code))
+    end
   end
 end

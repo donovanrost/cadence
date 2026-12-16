@@ -6,13 +6,20 @@ defmodule Cadence.Platform.Architecture.SqlTables do
   Ownership comes from the compiled schemas: `module.__schema__(:source)` and `:prefix` of every
   module in the graph that exports them, so `schema "x"` and its variants need no regex over source.
   A table with two owning features is itself a finding, and so is a schema module whose
-  `@schema_prefix` is not its layer's Postgres schema (`prefix_findings/2`).
+  `@schema_prefix` is not its area's Postgres schema (`prefix_findings/3`).
 
-  Every table lives in its layer's schema and the database has no `search_path` fallback, so a
+  Every table lives in its area's schema and the database has no `search_path` fallback, so a
   table name in SQL must carry its owner's schema (DEC-ORCH-25, DB node): an unqualified name, a
   qualifier that is not the owner's schema and a qualified table nobody owns are findings. A string
   source (`x in "table"`, `insert_all("table", ...)`) carries its schema in the `prefix:` option of
   its call.
+
+  The cross-schema rule (ADR-026 sections 4 and 7): a file reads and writes only the tables of its
+  own area's schema, Platform's, and the fleet directory's views. Naming a table of another
+  area's schema is a finding, whatever the feature's role: a statement that needs another area's
+  data moves to the area that owns it, or joins the directory views for identity. A file has an
+  area when its feature is in the area map (`file.area`, the schema name); without one (a unit
+  test) the rule is skipped.
 
   Scanned, per production file outside composition:
     * every string literal (heredocs and sigils included, doc attributes excluded) that carries a
@@ -22,10 +29,9 @@ defmodule Cadence.Platform.Architecture.SqlTables do
       keyword joins of a `from`);
     * `Repo.insert_all("table", ...)`.
 
-  Rule: a table owned by another feature is a finding, except that Reads, and any feature the area
-  map gives the `read` role, may *read* any table (a write verb on a table of a non-read feature is a
-  finding), and that any feature may read the fleet directory's views (ADR-026 section 4). Same-layer
-  tables of Reads' own schemas are free.
+  Rule: a table owned by another feature is a finding, except that a feature the area map gives the
+  `read` role may *read* a table of its own area (a write verb on a table of a non-read feature is a
+  finding), and that any feature may read the fleet directory's views (ADR-026 section 4).
 
   Known gaps (text, not data flow): a table name built by interpolation, a comma-joined `FROM a, b`
   list past its first table, and SQL assembled across several literals.
@@ -33,7 +39,8 @@ defmodule Cadence.Platform.Architecture.SqlTables do
 
   alias Cadence.Platform.Architecture.{AreaMap, Finding, Layer}
 
-  @layer_schemas ~w(platform management data control reads)
+  @schemas ~w(platform mission_runtime models fleet data_connections ground_network contacts
+                 contact_planning telemetry commanding workspace attention)
   @qualified ~S|(?:ONLY\s+)?(?:"?([a-z_][a-z0-9_]*)"?\.)?"?([a-z_][a-z0-9_]*)"?|
   @mention Regex.compile!(
              ~S"\b(?:FROM|JOIN|INTO|UPDATE|TRUNCATE(?:\s+TABLE)?|LOCK\s+TABLE|REFERENCES)\s+" <>
@@ -122,7 +129,7 @@ defmodule Cadence.Platform.Architecture.SqlTables do
   end
 
   @doc """
-  Findings for schema modules whose `@schema_prefix` is not their layer's Postgres schema
+  Findings for schema modules whose `@schema_prefix` is not their area's Postgres schema
   (`module_names` are the compiled modules of the graph).
   """
   @spec prefix_findings([String.t()], [map()], %{String.t() => String.t()}) :: [Finding.t()]
@@ -145,13 +152,13 @@ defmodule Cadence.Platform.Architecture.SqlTables do
     end
   end
 
-  # The schema of a table is the one its owner's row of `scripts/db/schema_map.tsv` says (the DB
-  # node rewrites both), so a feature moved to an area app keeps its layer's schema until then.
-  # Without a row (a unit test, a module the file does not list) the layer decides, as before.
+  # The schema of a table is the one its owner's row of `scripts/db/schema_map.tsv` says, which is
+  # the schema of the owner's area. Without a row (a unit test, a module the file does not list)
+  # the file's area decides.
   defp expected_schema(file, schema_map) do
     case Map.get(schema_map, file.module) do
       schema when is_binary(schema) -> schema
-      nil -> if to_string(file.layer) in @layer_schemas, do: Atom.to_string(file.layer)
+      nil -> Map.get(file, :area)
     end
   end
 
@@ -191,8 +198,8 @@ defmodule Cadence.Platform.Architecture.SqlTables do
     end
   end
 
-  # A table nobody owns is fine unless the SQL names it in one of the layers' schemas.
-  defp unowned_findings(file, qualifier, table) when qualifier in @layer_schemas do
+  # A table nobody owns is fine unless the SQL names it in one of the areas' schemas.
+  defp unowned_findings(file, qualifier, table) when qualifier in @schemas do
     [
       Finding.between(
         :sql_table,
@@ -229,6 +236,17 @@ defmodule Cadence.Platform.Architecture.SqlTables do
           )
         ]
 
+      cross_schema?(file, schema, table) ->
+        [
+          Finding.between(
+            :sql_table,
+            file,
+            owner,
+            "table #{schema}.#{table} is in another area's schema than #{file.area}: " <>
+              "#{access} in a SQL string; only the area's own tables, Platform's and the fleet directory views"
+          )
+        ]
+
       foreign?(file, owner, access) ->
         [
           Finding.between(
@@ -244,6 +262,14 @@ defmodule Cadence.Platform.Architecture.SqlTables do
     end
   end
 
+  # A file with an area names only its own schema's tables, Platform's, and the fleet directory's views.
+  defp cross_schema?(file, schema, table) do
+    area = Map.get(file, :area)
+
+    area != nil and schema not in [area, "platform"] and
+      {schema, table} not in AreaMap.directory_views()
+  end
+
   defp foreign?(file, owner, access) do
     cond do
       file.feature == owner.feature and file.layer == owner.layer -> false
@@ -253,7 +279,8 @@ defmodule Cadence.Platform.Architecture.SqlTables do
     end
   end
 
-  # Reads, and a feature the area map gives the `read` role: they may read any table.
+  # A feature the area map gives the `read` role (or the Reads layer, in unit tests): it may read
+  # the other features' tables of its own area.
   defp reader?(file), do: file.layer == :reads or Map.get(file, :read?, false)
 
   defp directory?(owner), do: AreaMap.directory_feature?(owner.feature)

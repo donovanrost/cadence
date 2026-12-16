@@ -5,7 +5,7 @@ defmodule Cadence.Telemetry.Alarms.EpisodeRow do
   @type t :: %__MODULE__{}
 
   @primary_key {:episode_id, :string, autogenerate: false}
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "alarm_episodes" do
     field(:organization_id, :string)
     field(:mission_id, :string)

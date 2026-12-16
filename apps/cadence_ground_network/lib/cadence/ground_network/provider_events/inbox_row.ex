@@ -10,7 +10,7 @@ defmodule Cadence.GroundNetwork.ProviderEvents.InboxRow do
   @primary_key {:provider_event_inbox_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "control"
+  @schema_prefix "ground_network"
   schema "provider_event_inbox" do
     field(:organization_id, :string)
     field(:provider_account_id, :string)

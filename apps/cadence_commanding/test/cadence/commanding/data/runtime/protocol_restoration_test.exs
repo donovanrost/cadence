@@ -508,7 +508,7 @@ defmodule Cadence.MissionRuntime.Engine.ProtocolRestorationTest do
     """)
 
     Repo.query!("""
-    CREATE TRIGGER reject_checkpoint_record BEFORE INSERT ON data.transport_capability_records
+    CREATE TRIGGER reject_checkpoint_record BEFORE INSERT ON mission_runtime.transport_capability_records
     FOR EACH ROW EXECUTE FUNCTION pg_temp.reject_checkpoint_record()
     """)
   end

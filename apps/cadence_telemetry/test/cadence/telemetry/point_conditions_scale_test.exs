@@ -110,8 +110,8 @@ defmodule Cadence.Telemetry.PointConditionsScaleTest do
             Enum.chunk_every(for(p <- 1..div(points, 10), do: alarm_row(craft, p, now)), 1_000),
           do: Repo.insert_all(LatestAlarmStateRow, chunk)
 
-      Repo.query!("ANALYZE data.telemetry_latest_limit_states")
-      Repo.query!("ANALYZE data.semantic_latest_alarm_states")
+      Repo.query!("ANALYZE telemetry.telemetry_latest_limit_states")
+      Repo.query!("ANALYZE telemetry.semantic_latest_alarm_states")
 
       measure(craft, points, now)
     end

@@ -42,7 +42,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.AnomalyRetentionTest do
           inserted_at: at
         }
       ],
-      prefix: "data"
+      prefix: "mission_runtime"
     )
 
     id
@@ -51,7 +51,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.AnomalyRetentionTest do
   defp present(ids) do
     Repo.all(
       from(a in "protocol_anomalies",
-        prefix: "data",
+        prefix: "mission_runtime",
         where: a.anomaly_id in ^ids,
         select: a.anomaly_id
       )
@@ -133,7 +133,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.AnomalyRetentionTest do
   test "the sweep scans from the old end by the retention index" do
     %{rows: [[definition]]} =
       Repo.query!(
-        "SELECT pg_get_indexdef('data.protocol_anomalies_recorded_at_idx'::regclass)",
+        "SELECT pg_get_indexdef('mission_runtime.protocol_anomalies_recorded_at_idx'::regclass)",
         []
       )
 

@@ -16,7 +16,7 @@ defmodule Cadence.Fleet.MissionModelApprovals do
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
 
-  alias Cadence.Fleet.MissionModelApprovals.RevisionRows
+  alias Cadence.Models.ApprovalRows
 
   alias Cadence.Fleet.MissionModelApprovals.CompositionKeys
   alias Cadence.Fleet.Spacecraft
@@ -29,10 +29,10 @@ defmodule Cadence.Fleet.MissionModelApprovals do
   @spec list(Scope.t(), binary(), binary()) :: [map()]
   def list(%Scope{} = scope, mission_id, status) do
     org = scope.organization_id
-    rows = RevisionRows.list(org, mission_id, status)
+    rows = ApprovalRows.list(org, mission_id, status)
     ids = Enum.map(rows, & &1.id)
     catalogs = Catalog.catalogs_of_model_revisions(org, mission_id, ids)
-    statuses = RevisionRows.latest_statuses(org, mission_id, ids)
+    statuses = ApprovalRows.latest_statuses(org, mission_id, ids)
 
     firsts =
       Map.new(rows, &{&1.id, org |> Catalog.model_importers(mission_id, &1.id) |> List.first()})
@@ -58,12 +58,12 @@ defmodule Cadence.Fleet.MissionModelApprovals do
   def read(%Scope{} = scope, mission_id, revision_id) do
     org = scope.organization_id
 
-    with {:ok, row} <- RevisionRows.fetch(org, mission_id, revision_id) do
+    with {:ok, row} <- ApprovalRows.fetch(org, mission_id, revision_id) do
       importers = Catalog.model_importers(org, mission_id, revision_id)
-      plans_ready = RevisionRows.plans_ready?(org, mission_id, revision_id)
+      plans_ready = ApprovalRows.plans_ready?(org, mission_id, revision_id)
 
       report =
-        org |> RevisionRows.latest_reports(mission_id, [revision_id]) |> Map.get(revision_id)
+        org |> ApprovalRows.latest_reports(mission_id, [revision_id]) |> Map.get(revision_id)
 
       viewer_id = scope.user && scope.user.user_id
       {blocked, blocked_details} = cannot_decide(scope, mission_id, row, plans_ready)
@@ -145,7 +145,7 @@ defmodule Cadence.Fleet.MissionModelApprovals do
   def compare(%Scope{} = scope, mission_id, revision_id) do
     org = scope.organization_id
 
-    with {:ok, _row} <- RevisionRows.fetch(org, mission_id, revision_id),
+    with {:ok, _row} <- ApprovalRows.fetch(org, mission_id, revision_id),
          {:ok, basis} <- active_basis(org, mission_id),
          {:ok, report} <-
            MissionModels.run_comparison(

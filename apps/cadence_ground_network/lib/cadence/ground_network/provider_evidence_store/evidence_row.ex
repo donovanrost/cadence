@@ -11,7 +11,7 @@ defmodule Cadence.GroundNetwork.ProviderEvidenceStore.EvidenceRow do
   @primary_key {:provider_evidence_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "control"
+  @schema_prefix "ground_network"
   schema "provider_evidence" do
     field(:organization_id, :string)
     field(:provider_account_id, :string)

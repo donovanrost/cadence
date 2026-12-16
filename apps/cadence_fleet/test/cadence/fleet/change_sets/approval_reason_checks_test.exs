@@ -57,7 +57,7 @@ defmodule Cadence.Fleet.ChangeSets.ApprovalReasonChecksTest do
 
     Repo.query!(
       """
-      INSERT INTO management.mission_config_change_sets (change_set_id, organization_id, mission_id, state,
+      INSERT INTO fleet.mission_config_change_sets (change_set_id, organization_id, mission_id, state,
         version, base_revision_number, opened_by, opened_at, inserted_at, updated_at)
       VALUES ($1, $2, $3, 'in_review', 2, 1, '{"kind":"user","id":"u"}', $4, $4, $4)
       """,
@@ -88,7 +88,7 @@ defmodule Cadence.Fleet.ChangeSets.ApprovalReasonChecksTest do
           admin_mode: false
         }
       ],
-      prefix: "management"
+      prefix: "fleet"
     )
   end
 
@@ -140,7 +140,7 @@ defmodule Cadence.Fleet.ChangeSets.ApprovalReasonChecksTest do
           inserted_at: @now
         }
       ],
-      prefix: "management"
+      prefix: "fleet"
     )
   end
 end

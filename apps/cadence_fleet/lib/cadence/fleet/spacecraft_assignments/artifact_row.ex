@@ -8,7 +8,7 @@ defmodule Cadence.Fleet.SpacecraftAssignments.ArtifactRow do
 
   @primary_key false
 
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "spacecraft_configuration_artifacts" do
     field(:organization_id, :string, primary_key: true)
     field(:mission_id, :string, primary_key: true)

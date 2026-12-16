@@ -4,7 +4,7 @@ defmodule Cadence.Fleet.Directory do
   needs, read-only and batched.
 
   Fleet publishes it as the refs of `Contracts` and as the Postgres views
-  `management.fleet_spacecraft_directory` and `management.fleet_source_endpoint_directory`, which
+  `fleet.fleet_spacecraft_directory` and `fleet.fleet_source_endpoint_directory`, which
   are the only reads another area's code may make across the fleet's tables (a screen query joins
   them in its one statement). A caller that needs identity (name, SCID, archived or not, which
   spacecraft an endpoint belongs to) asks here, in one call for many ids; one that needs the

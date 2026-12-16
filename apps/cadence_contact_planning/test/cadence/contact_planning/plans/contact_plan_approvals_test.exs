@@ -798,7 +798,7 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovalsTest do
           inserted_at: @now
         }
       ],
-      prefix: "management"
+      prefix: "contact_planning"
     )
   end
 

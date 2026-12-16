@@ -15,10 +15,8 @@ defmodule Cadence.Telemetry.RelayRefusalAttention.OpenRefusals do
   however many spacecraft.
   """
 
-  import Ecto.Query
-
+  alias Cadence.MissionRuntime.ProtocolAnomalies
   alias Cadence.MissionRuntime.ProtocolAnomalies.Names
-  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.TelemetryReceipts
 
   @default_window_s 900
@@ -36,7 +34,7 @@ defmodule Cadence.Telemetry.RelayRefusalAttention.OpenRefusals do
 
     open =
       organization_id
-      |> refusals(mission_id, since)
+      |> ProtocolAnomalies.relay_refusals(mission_id, since)
       |> Enum.reject(&heard_since?(&1, received))
       |> Enum.sort_by(& &1.last_refused_at, {:desc, DateTime})
 
@@ -57,33 +55,6 @@ defmodule Cadence.Telemetry.RelayRefusalAttention.OpenRefusals do
       truncated: length(open) > @cap,
       refusals: Enum.map(shown, &row(&1, names))
     }
-  end
-
-  defp refusals(organization_id, mission_id, since) do
-    Repo.all(
-      from(a in "protocol_anomalies",
-        prefix: "data",
-        where:
-          a.organization_id == ^organization_id and a.mission_id == ^mission_id and
-            a.anomaly_kind == "relay_origin_unavailable" and not is_nil(a.spacecraft_id) and
-            a.recorded_at >= type(^since, :utc_datetime_usec),
-        group_by: [a.spacecraft_id, a.source_endpoint_ref],
-        select: %{
-          spacecraft_id: a.spacecraft_id,
-          relay_endpoint_id: a.source_endpoint_ref,
-          refusals: count(a.anomaly_id),
-          since: type(min(a.recorded_at), :utc_datetime_usec),
-          last_refused_at: type(max(a.recorded_at), :utc_datetime_usec),
-          cause:
-            fragment(
-              "(array_agg(coalesce(?->>'cause', ?->>'reason') ORDER BY ? DESC))[1]",
-              a.metadata,
-              a.metadata,
-              a.recorded_at
-            )
-        }
-      )
-    )
   end
 
   defp heard_since?(%{spacecraft_id: craft, last_refused_at: refused_at}, received) do

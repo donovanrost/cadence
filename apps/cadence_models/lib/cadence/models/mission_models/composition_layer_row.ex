@@ -5,7 +5,7 @@ defmodule Cadence.Models.MissionModels.CompositionLayerRow do
 
   @primary_key false
 
-  @schema_prefix "management"
+  @schema_prefix "models"
   schema "mission_model_composition_layers" do
     field(:organization_id, :string, primary_key: true)
     field(:mission_id, :string, primary_key: true)

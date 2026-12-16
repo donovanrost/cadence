@@ -160,7 +160,7 @@ defmodule Cadence.ContactPlanning.Planner.ProjectionRaceTest do
         Repo,
         "SELECT c.table_schema || '.' || c.table_name FROM information_schema.columns c " <>
           "JOIN information_schema.tables t USING (table_schema, table_name) " <>
-          "WHERE c.table_schema IN ('platform', 'management', 'data', 'control', 'reads') " <>
+          "WHERE c.table_schema NOT IN ('pg_catalog', 'information_schema', 'public') " <>
           "AND c.column_name = 'organization_id' AND t.table_type = 'BASE TABLE'",
         []
       ).rows

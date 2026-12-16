@@ -10,7 +10,7 @@ defmodule Cadence.Fleet.Governance.BindingRuleRow do
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "governed_binding_rules" do
     field(:binding_rule_id, :string)
     field(:binding_set_row_id, :id)

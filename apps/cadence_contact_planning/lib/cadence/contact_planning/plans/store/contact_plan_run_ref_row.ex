@@ -7,7 +7,7 @@ defmodule Cadence.ContactPlanning.Plans.Store.ContactPlanRunRefRow do
 
   @primary_key {:contact_plan_run_ref_id, :string, autogenerate: false}
 
-  @schema_prefix "management"
+  @schema_prefix "contact_planning"
   schema "contact_plan_run_refs" do
     field(:organization_id, :string)
     field(:mission_id, :string)

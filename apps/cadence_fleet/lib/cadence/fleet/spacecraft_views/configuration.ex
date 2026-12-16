@@ -15,7 +15,7 @@ defmodule Cadence.Fleet.SpacecraftViews.Configuration do
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
   alias Cadence.Fleet.SpacecraftConfiguration
   alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
-  alias Cadence.Fleet.SpacecraftViews.ConfigurationCatalogs
+  alias Cadence.Models.CatalogChoices
   alias Cadence.Models.CatalogCompositions
   alias Cadence.Models.CatalogSystems
 
@@ -40,7 +40,7 @@ defmodule Cadence.Fleet.SpacecraftViews.Configuration do
       active_entry = active.entries[id]
       saved_catalog = current.document["catalog_revision_id"]
       active_catalog = active_entry && active_entry["catalog_revision_id"]
-      catalogs = ConfigurationCatalogs.list(mission, [saved_catalog, active_catalog])
+      catalogs = CatalogChoices.list(mission, [saved_catalog, active_catalog])
 
       # D2 (#543): the compositions behind the saved and the active document's catalog revisions.
       compositions =

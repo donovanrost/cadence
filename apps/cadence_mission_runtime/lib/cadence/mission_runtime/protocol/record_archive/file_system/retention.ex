@@ -50,9 +50,9 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.Retention do
     %{rows: rows} =
       Repo.query!(
         """
-        DELETE FROM data.protocol_archive_segments
+        DELETE FROM mission_runtime.protocol_archive_segments
         WHERE id IN (
-          SELECT id FROM data.protocol_archive_segments
+          SELECT id FROM mission_runtime.protocol_archive_segments
           WHERE archive_backend = $1 AND last_receipt_time < $2
           LIMIT $3
           FOR UPDATE SKIP LOCKED
@@ -137,7 +137,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.Retention do
   defp unindexed(keys) do
     %{rows: rows} =
       Repo.query!(
-        "SELECT object_key FROM data.protocol_archive_segments WHERE object_key = ANY($1)",
+        "SELECT object_key FROM mission_runtime.protocol_archive_segments WHERE object_key = ANY($1)",
         [keys]
       )
 

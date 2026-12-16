@@ -10,7 +10,7 @@ defmodule Cadence.Models.MissionModels.QualificationCaseRow do
   @primary_key {:qualification_case_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "models"
   schema "mission_model_qualification_cases" do
     field(:organization_id, :string)
     field(:mission_id, :string)

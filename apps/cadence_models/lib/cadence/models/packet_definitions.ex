@@ -32,6 +32,27 @@ defmodule Cadence.Models.PacketDefinitions do
 
   @type acc :: %{binary() => [{pos_integer(), term()}]}
 
+  @doc """
+  The name of a packet definition at `version`, else of its newest version; nil when the mission
+  has no such definition. The console names a sample's packet by it.
+  """
+  @spec packet_name(binary(), binary(), binary(), pos_integer() | nil) :: binary() | nil
+  def packet_name(organization_id, mission_id, packet_definition_id, version) do
+    from(d in DefinitionRow,
+      where:
+        d.organization_id == ^organization_id and d.mission_id == ^mission_id and
+          d.packet_definition_id == ^packet_definition_id,
+      order_by: [desc: d.version],
+      select: {d.version, d.packet_name}
+    )
+    |> Repo.all()
+    |> then(fn rows -> List.keyfind(rows, version, 0) || List.first(rows) end)
+    |> case do
+      {_version, name} -> name
+      nil -> nil
+    end
+  end
+
   @spec resolve_versions(binary() | nil, binary(), [PacketDefinition.t()], acc()) ::
           {:ok, [PacketDefinition.t()], acc()}
   def resolve_versions(_organization_id, mission_id, definitions, acc)

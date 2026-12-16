@@ -5,7 +5,7 @@ defmodule Cadence.Fleet.Snapshot.FleetRow do
   @type t :: %__MODULE__{}
 
   @primary_key false
-  @schema_prefix "management"
+  @schema_prefix "fleet"
   schema "activation_fleets" do
     field(:mission_id, :string, primary_key: true)
     field(:fleet_sha256, :string, primary_key: true)

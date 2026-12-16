@@ -6,7 +6,7 @@ defmodule Cadence.Models.AuthoredHead.VersionRow do
 
   @primary_key false
 
-  @schema_prefix "management"
+  @schema_prefix "models"
   schema "mission_model_authored_versions" do
     field(:organization_id, :string, primary_key: true)
     field(:mission_id, :string, primary_key: true)

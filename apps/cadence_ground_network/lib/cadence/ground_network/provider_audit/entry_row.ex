@@ -11,7 +11,7 @@ defmodule Cadence.GroundNetwork.ProviderAudit.EntryRow do
   @primary_key {:provider_audit_entry_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "ground_network"
   schema "provider_audit_entries" do
     field(:organization_id, :string)
     field(:mission_id, :string)

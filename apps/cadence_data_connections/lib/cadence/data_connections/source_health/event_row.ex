@@ -11,7 +11,7 @@ defmodule Cadence.DataConnections.SourceHealth.EventRow do
   @primary_key {:source_health_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "data_connections"
   schema "data_source_health_events" do
     field(:source_health_key, :string)
     field(:organization_id, :string)

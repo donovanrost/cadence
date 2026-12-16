@@ -4,7 +4,7 @@ defmodule Cadence.Telemetry.Limits.Store.FleetSummaryRow do
   use Ecto.Schema
 
   @primary_key false
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "telemetry_fleet_limit_summaries" do
     field(:organization_id, :string, primary_key: true)
     field(:mission_id, :string, primary_key: true)

@@ -12,7 +12,7 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.Store.AutomationGrantDecision
 
   @primary_key {:automation_grant_decision_id, :string, autogenerate: false}
 
-  @schema_prefix "management"
+  @schema_prefix "contact_planning"
   schema "automation_grant_decisions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

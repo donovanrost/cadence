@@ -125,7 +125,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorage do
       ),
       on_conflict: :nothing,
       conflict_target: [:organization_id, :mission_id, :artifact_sha256],
-      prefix: "management"
+      prefix: "fleet"
     )
 
     repo.insert_all(
@@ -139,7 +139,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorage do
         })
       end),
       on_conflict: :nothing,
-      prefix: "management"
+      prefix: "fleet"
     )
 
     {:ok, length(members)}
@@ -166,7 +166,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorage do
         }
   def stored_members_digest(%BindingSetRow{} = row) do
     from(member in "governed_binding_set_members",
-      prefix: "management",
+      prefix: "fleet",
       where:
         member.binding_set_row_id == ^row.id and member.organization_id == ^row.organization_id and
           member.mission_id == ^row.mission_id,
@@ -197,7 +197,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorage do
 
   defp read_members(%BindingSetRow{} = row) do
     from(member in "governed_binding_set_members",
-      prefix: "management",
+      prefix: "fleet",
       where:
         member.binding_set_row_id == ^row.id and member.organization_id == ^row.organization_id and
           member.mission_id == ^row.mission_id,
@@ -211,7 +211,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorage do
 
     found =
       from(artifact in "governed_binding_artifacts",
-        prefix: "management",
+        prefix: "fleet",
         where:
           artifact.organization_id == ^row.organization_id and
             artifact.mission_id == ^row.mission_id and artifact.artifact_sha256 in ^shas,

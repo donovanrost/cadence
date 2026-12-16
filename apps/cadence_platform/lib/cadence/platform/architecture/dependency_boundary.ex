@@ -15,21 +15,24 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
       features are never sinks (DEC-ORCH-17.2);
     * `:reads_write`: Reads writing another layer's schema, or calling a write function of a plane
       or Platform module (`Cadence.Platform.Architecture.ReadsWrites`);
-    * `:schema_internal`: a schema module (`use Ecto.Schema`) referenced from another feature;
-      Reads reading any schema is the one exception;
+    * `:schema_internal`: a schema module (`use Ecto.Schema`) referenced from another feature; a
+      read-role feature may reference the schemas of its own area and Platform's (and the fleet
+      directory's views) only: another area's schema is a cross-schema read (ADR-026 sections 4, 7);
     * `:contracts_purity`: a `Contracts` module referencing anything but other `Contracts`
       modules, libraries and Platform top modules (DEC-ORCH-20), or reading application or
       system environment (`Application.get_env/fetch_env/compile_env/...`, `System.get_env/...`:
       DEC-ORCH-26, DEC-AZ-3);
     * `:unclassified_module`: a module with no layer;
-    * `:sql_table`: a SQL string naming another feature's table, or a table without its owner's
-      schema (`SqlTables`);
-    * `:schema_prefix`: a schema module whose `@schema_prefix` is not its layer's Postgres schema;
+    * `:sql_table`: a SQL string naming another feature's table, a table of another area's schema
+      (only the area's own, Platform's and the fleet directory views), or a table without its
+      owner's schema (`SqlTables`);
+    * `:schema_prefix`: a schema module whose `@schema_prefix` is not its area's Postgres schema;
     * `:config_inversion`: a config-hidden dependency without its documented behaviour
       (`ConfigInversion`).
   """
 
   alias Cadence.Platform.Architecture.{
+    AreaMap,
     CompiledGraph,
     ConfigInversion,
     ContractsEnvironment,
@@ -48,6 +51,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
           describe: (String.t() -> ConfigInversion.described() | nil),
           read_features: MapSet.t(String.t()),
           runtime_features: MapSet.t(String.t()),
+          feature_areas: %{String.t() => String.t()},
           config_allowed: (map(), map() -> boolean()),
           schema_map: %{String.t() => String.t()}
         ]
@@ -60,7 +64,11 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
     read_source = Keyword.get(opts, :read_source, fn _path -> nil end)
     read_features = Keyword.get(opts, :read_features, MapSet.new())
     runtime_features = Keyword.get(opts, :runtime_features, MapSet.new())
-    info = file_info(graph, modules, read_source, {read_features, runtime_features})
+    feature_areas = Keyword.get(opts, :feature_areas, %{})
+
+    info =
+      file_info(graph, modules, read_source, {read_features, runtime_features, feature_areas})
+
     edges = for {source, sinks} <- graph, {sink, label} <- sinks, do: {source, sink, label}
 
     edge_findings =
@@ -85,7 +93,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   @spec format_finding(finding()) :: String.t()
   defdelegate format_finding(finding), to: Finding, as: :format
 
-  defp file_info(graph, modules, read_source, {read_features, runtime_features}) do
+  defp file_info(graph, modules, read_source, {read_features, runtime_features, feature_areas}) do
     paths = graph |> Enum.flat_map(fn {s, sinks} -> [s | Map.keys(sinks)] end) |> Enum.uniq()
 
     Map.new(paths, fn path ->
@@ -97,6 +105,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
          module: module,
          layer: module && Layer.classify(module),
          feature: module && Layer.feature_key(module),
+         # The area's name, which is the Postgres schema of its tables (nil outside the area map).
+         area: module && Map.get(feature_areas, Layer.feature_key(module)),
          # A read-role feature (the area map, or the Reads layer): never a sealed sink, never a writer.
          read?:
            module != nil and
@@ -141,13 +151,39 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   end
 
   defp schema_findings(source, sink, label) do
-    if sink.schema? and source.feature != nil and sink.feature != nil and not source.read? and
-         source.layer in [:management, :control, :data, :platform, :area] and
-         source.feature != sink.feature and not Layer.public_surface?(sink.module),
-       do: [
-         Finding.between(:schema_internal, source, sink, "#{label}; schema of #{sink.feature}")
-       ],
-       else: []
+    cond do
+      foreign_schema?(source, sink) ->
+        [Finding.between(:schema_internal, source, sink, "#{label}; schema of #{sink.feature}")]
+
+      cross_schema_read?(source, sink) ->
+        [
+          Finding.between(
+            :schema_internal,
+            source,
+            sink,
+            "#{label}; cross-schema read: #{sink.feature} is in schema #{sink.area}, " <>
+              "not #{source.area} (only the area's own tables, Platform's and the fleet directory views)"
+          )
+        ]
+
+      true ->
+        []
+    end
+  end
+
+  # A non-read feature referencing another feature's schema module.
+  defp foreign_schema?(source, sink) do
+    sink.schema? and source.feature != nil and sink.feature != nil and not source.read? and
+      source.layer in [:management, :control, :data, :platform, :area] and
+      source.feature != sink.feature and not Layer.public_surface?(sink.module)
+  end
+
+  # A read-role feature references the schema modules of its own area, Platform's and the fleet
+  # directory's; those of another area are a cross-schema read.
+  defp cross_schema_read?(source, sink) do
+    source.read? and sink.schema? and source.area != nil and sink.area != nil and
+      source.area != sink.area and sink.area != "platform" and
+      not AreaMap.directory_module?(sink.module)
   end
 
   # A `Contracts` module is a value the layers exchange: it may reference only other Contracts

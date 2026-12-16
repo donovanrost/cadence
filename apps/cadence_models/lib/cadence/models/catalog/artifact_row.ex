@@ -12,7 +12,7 @@ defmodule Cadence.Models.Catalog.ArtifactRow do
   @primary_key {:artifact_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "management"
+  @schema_prefix "models"
   schema "catalog_artifacts" do
     field(:organization_id, :string)
     field(:mission_id, :string)

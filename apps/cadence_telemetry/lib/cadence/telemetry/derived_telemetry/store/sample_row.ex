@@ -12,7 +12,7 @@ defmodule Cadence.Telemetry.DerivedTelemetry.Store.SampleRow do
   @primary_key {:derived_sample_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "derived_telemetry_samples" do
     field(:mission_id, :string)
     field(:organization_id, :string)

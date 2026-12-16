@@ -12,7 +12,7 @@ defmodule Cadence.Telemetry.Limits.TelemetryLimitEvaluationRunRow do
   @primary_key {:limit_run_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "telemetry_limit_evaluation_runs" do
     field(:mission_id, :string)
     field(:organization_id, :string)

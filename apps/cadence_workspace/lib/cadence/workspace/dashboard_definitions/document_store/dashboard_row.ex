@@ -12,7 +12,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore.DashboardRow do
   @primary_key {:dashboard_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "workspace"
   schema "dashboards" do
     field(:organization_id, :string)
     field(:mission_id, :string)

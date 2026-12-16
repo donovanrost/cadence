@@ -178,15 +178,15 @@ defmodule Cadence.Fleet.ConfigurationReviewsTest do
       {:ok, _} = ChangeSetSpacecraft.store(c.org, c.mission, "cs-1", 1, ["sc-1"])
 
       for sql <- [
-            "UPDATE management.spacecraft_configuration_review_members SET configuration_token = 'x'",
-            "DELETE FROM management.spacecraft_configuration_review_members",
-            "TRUNCATE management.spacecraft_configuration_review_members",
-            "UPDATE management.spacecraft_configuration_reviews SET spacecraft_count = 9",
-            "DELETE FROM management.spacecraft_configuration_reviews",
-            "TRUNCATE management.spacecraft_configuration_reviews",
-            "UPDATE management.activation_change_set_spacecraft SET spacecraft_id = 'x'",
-            "DELETE FROM management.activation_change_set_spacecraft",
-            "TRUNCATE management.activation_change_set_spacecraft"
+            "UPDATE fleet.spacecraft_configuration_review_members SET configuration_token = 'x'",
+            "DELETE FROM fleet.spacecraft_configuration_review_members",
+            "TRUNCATE fleet.spacecraft_configuration_review_members",
+            "UPDATE fleet.spacecraft_configuration_reviews SET spacecraft_count = 9",
+            "DELETE FROM fleet.spacecraft_configuration_reviews",
+            "TRUNCATE fleet.spacecraft_configuration_reviews",
+            "UPDATE fleet.activation_change_set_spacecraft SET spacecraft_id = 'x'",
+            "DELETE FROM fleet.activation_change_set_spacecraft",
+            "TRUNCATE fleet.activation_change_set_spacecraft"
           ] do
         assert_raise Postgrex.Error, ~r/decision records are append-only/, fn ->
           Repo.transaction(fn -> Repo.query!(sql) end)
@@ -205,7 +205,7 @@ defmodule Cadence.Fleet.ConfigurationReviewsTest do
       {:ok, _} =
         DecisionRecordPurge.run(fn ->
           Repo.query!(
-            "UPDATE management.spacecraft_configuration_review_members SET configuration_token = 'evil' WHERE spacecraft_id = 'sc-2'"
+            "UPDATE fleet.spacecraft_configuration_review_members SET configuration_token = 'evil' WHERE spacecraft_id = 'sc-2'"
           )
         end)
 
@@ -223,7 +223,7 @@ defmodule Cadence.Fleet.ConfigurationReviewsTest do
       {:ok, _} =
         DecisionRecordPurge.run(fn ->
           Repo.query!(
-            "UPDATE management.spacecraft_configuration_review_members SET spacecraft_id = 'sc-other' WHERE spacecraft_id = 'sc-3'"
+            "UPDATE fleet.spacecraft_configuration_review_members SET spacecraft_id = 'sc-other' WHERE spacecraft_id = 'sc-3'"
           )
         end)
 

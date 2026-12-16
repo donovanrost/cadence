@@ -257,7 +257,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       assert BindingSetStorage.stored_members_digest(row) == stored
 
       %{rows: [[sha]]} =
-        Repo.query!("SELECT artifact_sha256 FROM management.governed_binding_set_members LIMIT 1")
+        Repo.query!("SELECT artifact_sha256 FROM fleet.governed_binding_set_members LIMIT 1")
 
       # Insert is allowed (a trigger refuses update and delete); admission is what refuses this.
       {1, _} =
@@ -273,7 +273,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
               inserted_at: DateTime.utc_now()
             }
           ],
-          prefix: "management"
+          prefix: "fleet"
         )
 
       after_insert = BindingSetStorage.stored_members_digest(row)
@@ -286,7 +286,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
 
       assert_raise Postgrex.Error, ~r/immutable/, fn ->
         Repo.query!(
-          "UPDATE management.governed_binding_sets SET members_sha256 = 'x' WHERE binding_set_id = 'fleet'"
+          "UPDATE fleet.governed_binding_sets SET members_sha256 = 'x' WHERE binding_set_id = 'fleet'"
         )
       end
     end
@@ -294,7 +294,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
     test "a membership version without its digest, or a rows version with one, is refused" do
       assert_raise Postgrex.Error, ~r/governed_binding_sets_storage_form/, fn ->
         Repo.query!("""
-        INSERT INTO management.governed_binding_sets (mission_id, organization_id, binding_set_id, version, storage_form, content_sha256, inserted_at)
+        INSERT INTO fleet.governed_binding_sets (mission_id, organization_id, binding_set_id, version, storage_form, content_sha256, inserted_at)
         VALUES ('#{@mission}', '#{@org}', 'bare', 1, 'membership', 'abc', now())
         """)
       end
@@ -365,7 +365,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       row = version_row("fleet", 1)
 
       %{rows: [[sha]]} =
-        Repo.query!("SELECT artifact_sha256 FROM management.governed_binding_set_members LIMIT 1")
+        Repo.query!("SELECT artifact_sha256 FROM fleet.governed_binding_set_members LIMIT 1")
 
       Repo.insert_all(
         "governed_binding_set_members",
@@ -379,7 +379,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
             inserted_at: DateTime.utc_now()
           }
         ],
-        prefix: "management"
+        prefix: "fleet"
       )
 
       {result, _full, _sha} = runtime_read_unchecked("fleet", 1, row.content_sha256)
@@ -391,13 +391,13 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       row = version_row("fleet", 1)
 
       # The trigger refuses an update; the test lifts it for itself (the transaction is rolled back).
-      Repo.query!("ALTER TABLE management.governed_binding_artifacts DISABLE TRIGGER USER")
+      Repo.query!("ALTER TABLE fleet.governed_binding_artifacts DISABLE TRIGGER USER")
 
       %{rows: [[sha]]} =
-        Repo.query!("SELECT artifact_sha256 FROM management.governed_binding_artifacts LIMIT 1")
+        Repo.query!("SELECT artifact_sha256 FROM fleet.governed_binding_artifacts LIMIT 1")
 
       Repo.query!(
-        "UPDATE management.governed_binding_artifacts SET template = $2 WHERE artifact_sha256 = $1",
+        "UPDATE fleet.governed_binding_artifacts SET template = $2 WHERE artifact_sha256 = $1",
         [sha, %{"instances" => [], "rules" => []}]
       )
 
@@ -407,7 +407,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       Repo.query!("SET LOCAL session_replication_role = replica")
 
       Repo.query!(
-        "DELETE FROM management.governed_binding_artifacts WHERE artifact_sha256 = $1",
+        "DELETE FROM fleet.governed_binding_artifacts WHERE artifact_sha256 = $1",
         [sha]
       )
 
@@ -568,14 +568,14 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       assert {:ok, _} = Governance.persist_binding_set(@org, fleet("fleet", 1, 6))
 
       # The stored hash is immutable (api-ops), so the test lifts the trigger in its own sandbox.
-      Repo.query!("ALTER TABLE management.governed_binding_sets DISABLE TRIGGER USER")
+      Repo.query!("ALTER TABLE fleet.governed_binding_sets DISABLE TRIGGER USER")
 
       {1, _} =
         Repo.update_all(where(BindingSetRow, binding_set_id: "fleet"),
           set: [content_sha256: String.duplicate("0", 64)]
         )
 
-      Repo.query!("ALTER TABLE management.governed_binding_sets ENABLE TRIGGER USER")
+      Repo.query!("ALTER TABLE fleet.governed_binding_sets ENABLE TRIGGER USER")
 
       assert {:error, :binding_set_expansion_mismatch} =
                Governance.fetch_binding_set(@org, @mission, "fleet", 1)
@@ -589,7 +589,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       for set <- ["content_sha256 = 'x'", "storage_form = 'rows'"] do
         assert_raise Postgrex.Error, ~r/immutable/, fn ->
           Repo.query!(
-            "UPDATE management.governed_binding_sets SET #{set} WHERE binding_set_id = 'fleet'"
+            "UPDATE fleet.governed_binding_sets SET #{set} WHERE binding_set_id = 'fleet'"
           )
         end
       end
@@ -625,8 +625,8 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       assert {:ok, _} = Governance.persist_binding_set(@org, fleet("fleet", 1, 6))
 
       for sql <- [
-            "UPDATE management.governed_binding_set_members SET source_endpoint_ref = 'x'",
-            "DELETE FROM management.governed_binding_set_members"
+            "UPDATE fleet.governed_binding_set_members SET source_endpoint_ref = 'x'",
+            "DELETE FROM fleet.governed_binding_set_members"
           ] do
         assert_raise Postgrex.Error, ~r/insert-only/, fn -> Repo.query!(sql) end
       end
@@ -638,11 +638,11 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       assert {:ok, _} = Governance.persist_binding_set(@org, fleet("fleet", 1, 6))
 
       assert_raise Postgrex.Error, ~r/insert-only/, fn ->
-        Repo.query!("UPDATE management.governed_binding_artifacts SET template = '{}'::jsonb")
+        Repo.query!("UPDATE fleet.governed_binding_artifacts SET template = '{}'::jsonb")
       end
 
       assert_raise Postgrex.Error, fn ->
-        Repo.query!("DELETE FROM management.governed_binding_artifacts")
+        Repo.query!("DELETE FROM fleet.governed_binding_artifacts")
       end
     end
 
@@ -675,19 +675,17 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       assert {:ok, _} = Governance.persist_binding_set("org-other", other)
 
       %{rows: [[row_id]]} =
-        Repo.query!(
-          "SELECT id FROM management.governed_binding_sets WHERE binding_set_id = 'other'"
-        )
+        Repo.query!("SELECT id FROM fleet.governed_binding_sets WHERE binding_set_id = 'other'")
 
       %{rows: [[sha] | _]} =
         Repo.query!(
-          "SELECT artifact_sha256 FROM management.governed_binding_artifacts WHERE organization_id = $1",
+          "SELECT artifact_sha256 FROM fleet.governed_binding_artifacts WHERE organization_id = $1",
           [@org]
         )
 
       assert_raise Postgrex.Error, ~r/governed_binding_set_members_artifact_fkey/, fn ->
         Repo.query!(
-          "INSERT INTO management.governed_binding_set_members " <>
+          "INSERT INTO fleet.governed_binding_set_members " <>
             "(binding_set_row_id, organization_id, mission_id, artifact_sha256, source_endpoint_ref, " <>
             "inserted_at) VALUES ($1, 'org-other', 'mission-other', $2, 'x', now())",
           [row_id, sha]
@@ -784,7 +782,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
   defp storage_form(binding_set_id, version) do
     Repo.one!(
       from(row in "governed_binding_sets",
-        prefix: "management",
+        prefix: "fleet",
         where: row.binding_set_id == ^binding_set_id and row.version == ^version,
         select: row.storage_form
       )
@@ -803,7 +801,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
   end
 
   defp count(table),
-    do: Repo.aggregate(from(row in table, prefix: "management", select: 1), :count)
+    do: Repo.aggregate(from(row in table, prefix: "fleet", select: 1), :count)
 
   # Writes to the governed binding tables, counted in this test's own process only.
   defp statements(fun) do

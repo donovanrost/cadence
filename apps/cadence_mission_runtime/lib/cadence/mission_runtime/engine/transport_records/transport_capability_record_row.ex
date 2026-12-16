@@ -12,7 +12,7 @@ defmodule Cadence.MissionRuntime.Engine.TransportRecords.TransportCapabilityReco
   @primary_key {:transport_record_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  @schema_prefix "data"
+  @schema_prefix "mission_runtime"
   schema "transport_capability_records" do
     field(:mission_id, :string)
     field(:organization_id, :string)

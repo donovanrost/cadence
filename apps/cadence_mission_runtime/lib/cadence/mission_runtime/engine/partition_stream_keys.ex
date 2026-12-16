@@ -31,7 +31,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionStreamKeys do
       when is_binary(mission_id) and is_binary(partition_id) and is_binary(stream_key) do
     # DO UPDATE (a no-op on the key) so the existing row comes back in the same statement.
     query = """
-    INSERT INTO data.partition_stream_keys (mission_id, partition_id, stream_key)
+    INSERT INTO mission_runtime.partition_stream_keys (mission_id, partition_id, stream_key)
     VALUES ($1, $2, $3)
     ON CONFLICT (mission_id, partition_id, stream_key)
     DO UPDATE SET stream_key = EXCLUDED.stream_key

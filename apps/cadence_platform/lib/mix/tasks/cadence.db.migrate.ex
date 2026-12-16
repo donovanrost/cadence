@@ -1,7 +1,8 @@
 defmodule Mix.Tasks.Cadence.Db.Migrate do
   @moduledoc """
-  Runs the pending migrations of every layer (`Cadence.Platform.Repo.migration_paths/0`), lowest
-  layer first. `mix ecto.migrate` alone would run only `priv/repo/migrations`, which no layer uses.
+  Runs the pending migrations of every area app on the code path
+  (`Cadence.Platform.Repo.migration_paths/0`), in baseline order. `mix ecto.migrate` alone would run
+  only `priv/repo/migrations`, which no area uses.
 
   ## Usage
 
@@ -14,7 +15,7 @@ defmodule Mix.Tasks.Cadence.Db.Migrate do
 
   alias Cadence.Platform.Repo
 
-  @shortdoc "Run the migrations of every layer"
+  @shortdoc "Run the migrations of every area"
 
   @impl true
   def run(args) do

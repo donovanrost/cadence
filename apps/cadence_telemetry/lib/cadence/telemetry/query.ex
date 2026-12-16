@@ -142,6 +142,10 @@ defmodule Cadence.Telemetry.Query do
   def fetch_sample_record(organization_id, mission_id, sample_id),
     do: SampleRecords.fetch_sample(organization_id, mission_id, sample_id)
 
+  @doc "The evidence columns of the given sample ids of a mission (one query)."
+  def sample_evidence(organization_id, mission_id, sample_ids),
+    do: SampleRecords.evidence_by_ids(organization_id, mission_id, sample_ids)
+
   @doc "Observation identity states by identity id."
   def fetch_observation_identity_states(identity_ids, opts),
     do: Storage.fetch_observation_identity_states(identity_ids, opts)

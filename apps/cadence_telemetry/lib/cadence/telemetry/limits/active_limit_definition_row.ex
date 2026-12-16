@@ -11,7 +11,7 @@ defmodule Cadence.Telemetry.Limits.ActiveLimitDefinitionRow do
   @primary_key {:definition_activation_key, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "data"
+  @schema_prefix "telemetry"
   schema "active_limit_definitions" do
     field(:limit_definition_lifecycle_event_id, :string)
     field(:organization_id, :string)

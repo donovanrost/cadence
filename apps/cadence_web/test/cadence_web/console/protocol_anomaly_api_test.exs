@@ -55,7 +55,7 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
           inserted_at: DateTime.to_naive(at)
         }
       ],
-      prefix: "data"
+      prefix: "mission_runtime"
     )
 
     id

@@ -92,9 +92,11 @@ and Data connections; Commanding on Models, Fleet, Ground network, Contacts and 
 every area; web on all of them. Platform depends on nothing in `apps/`. Nothing in an area depends on web.
 The checker enforces the rest (cross-area edges, role edges, cycles).
 
-**Per area:** its Postgres schema (until the DB node all the baselines are in
-`apps/cadence_platform/priv/repo/<layer>/`; `mix cadence.db.migrate` runs them), test database
-(`cadence_test_<app>_<partition>`, every schema in it) and config namespace (`config :cadence_<area>`, in the
+**Per area:** its Postgres schema (`@schema_prefix` on every schema module), its baseline
+(`apps/cadence_<area>/priv/repo/<area>/`; `mix cadence.db.migrate` runs the baselines of the apps on the
+code path, and `scripts/db/verify_baselines.sh` proves them), test database
+(`cadence_test_<app>_<partition>`, holding the area's schema and the schemas of the areas it depends on;
+`full` for the root, web and the simulator) and config namespace (`config :cadence_<area>`, in the
 app's `config/layer.exs`; only the root's composition block names a higher area's module). A test goes in the
 lowest app that can compile it.
 

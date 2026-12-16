@@ -12,7 +12,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore.LifecycleEventRow
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec]
 
-  @schema_prefix "management"
+  @schema_prefix "workspace"
   schema "dashboard_lifecycle_events" do
     field(:dashboard_lifecycle_event_id, :string)
     field(:organization_id, :string)

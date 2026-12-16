@@ -37,7 +37,7 @@ defmodule Cadence.Fleet.SharedSchemaBackfillTest do
              query_rows!(
                """
                SELECT organization_id
-               FROM management.mission_source_endpoints
+               FROM fleet.mission_source_endpoints
                WHERE source_endpoint_id = $1
                """,
                [persisted_source_endpoint.source_endpoint_id]
@@ -64,7 +64,7 @@ defmodule Cadence.Fleet.SharedSchemaBackfillTest do
     assert_raise Postgrex.Error, fn ->
       Repo.query!(
         """
-        INSERT INTO management.mission_source_endpoints (
+        INSERT INTO fleet.mission_source_endpoints (
           source_endpoint_id,
           mission_id,
           organization_id,

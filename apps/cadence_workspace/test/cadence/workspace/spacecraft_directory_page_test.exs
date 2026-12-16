@@ -232,14 +232,14 @@ defmodule Cadence.Workspace.SpacecraftDirectoryPageTest do
         }
       end
 
-    Repo.insert_all("mission_spacecraft", rows, prefix: "management")
+    Repo.insert_all("mission_spacecraft", rows, prefix: "fleet")
 
     assert walk(c, limit: 500) |> length() == 1_000
     {:ok, page} = SpacecraftDirectory.page(c.org, c.mission, limit: 500)
     assert length(page.spacecraft) == 500
     assert %{total: 1_000, without_scid: 500, without_profile: 1_000} = page.summary
 
-    Repo.query!("ANALYZE management.mission_spacecraft")
+    Repo.query!("ANALYZE fleet.mission_spacecraft")
     # On a table this small the planner rightly prefers a seq scan; forbid it to show the index
     # serves the order and the keyset range without a sort (what a large fleet gets).
     Repo.query!("SET LOCAL enable_seqscan = off")
@@ -250,7 +250,7 @@ defmodule Cadence.Workspace.SpacecraftDirectoryPageTest do
     # The page is a range scan of the (organization, mission, name, id) index, not a sort.
     %{rows: plan} =
       Repo.query!(
-        ~s|EXPLAIN SELECT spacecraft_id FROM management.mission_spacecraft WHERE organization_id = $1 AND mission_id = $2 AND lifecycle_state = 'active' AND (display_name COLLATE "C" > 'Craft 0500' OR (display_name = 'Craft 0500' AND spacecraft_id COLLATE "C" > 'sc-0500')) ORDER BY display_name COLLATE "C", spacecraft_id COLLATE "C" LIMIT 201|,
+        ~s|EXPLAIN SELECT spacecraft_id FROM fleet.mission_spacecraft WHERE organization_id = $1 AND mission_id = $2 AND lifecycle_state = 'active' AND (display_name COLLATE "C" > 'Craft 0500' OR (display_name = 'Craft 0500' AND spacecraft_id COLLATE "C" > 'sc-0500')) ORDER BY display_name COLLATE "C", spacecraft_id COLLATE "C" LIMIT 201|,
         [c.org, c.mission]
       )
 

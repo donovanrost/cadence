@@ -9,7 +9,7 @@ defmodule Cadence.Commanding.GroupPasses do
   """
 
   alias Cadence.Commanding.CommandGroupViews.Waiting
-  alias Cadence.Commanding.UplinkPasses
+  alias Cadence.Contacts.UplinkPasses
   alias Cadence.Contacts.UplinkReadiness
   alias Cadence.Fleet.SourceEndpoints
 
