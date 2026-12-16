@@ -64,8 +64,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 39 | AZ enforcement final | DB | merged |
 | 40 | WB web by area | E12 | merged |
 | 41 | CI per-area suites + CI | DB | merged |
-| 42 | DOC docs | AZ, WB, CI | running |
-| 43 | MS2 milestone | DOC | todo |
+| 42 | DOC docs | AZ, WB, CI | merged |
+| 43 | MS2 milestone | DOC | running |
 | 44 | X2 remove areas/ + land | MS2 | todo |
 
 States: `todo`, `running`, `design` (waiting for review), `merged`, `blocked`.
