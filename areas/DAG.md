@@ -40,8 +40,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 16 | D1 ◆ `packages/cadence_contributions` | X1 | running |
 | 17 | T1 telemetry freshness, ProtocolAnomalies names | X1 | merged |
 | 18 | F1a ◆ Models independent of Fleet | W1, D1, T1 | todo |
-| 19 | G1a Data connections inbound fixes | W1, D1, T1 | todo |
-| 20 | G1b Ground network → Contacts listeners | W1, D1, T1 | todo |
+| 19 | G1a Data connections inbound fixes | W1, D1, T1 | running |
+| 20 | G1b Ground network → Contacts listeners | W1, D1, T1 | running |
 | 21 | F1b ◆ Fleet outbound fixes | F1a | todo |
 | 22 | C1 ◆ Control.Contacts four-way split in place; pass contributions | G1b | todo |
 | 23 | E1 ■ Mission runtime app | F1b, C1, G1a | todo |
