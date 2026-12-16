@@ -502,6 +502,50 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
     |> Enum.map(&ProviderReservationRow.to_domain/1)
   end
 
+  @doc "The reservation booked for a scheduled contact, or nil."
+  @spec fetch_for_scheduled_contact(binary(), binary(), binary()) :: ProviderReservation.t() | nil
+  def fetch_for_scheduled_contact(organization_id, mission_id, scheduled_contact_id) do
+    from(row in ProviderReservationRow,
+      where:
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.scheduled_contact_id == ^scheduled_contact_id,
+      limit: 1
+    )
+    |> Repo.one()
+    |> case do
+      nil -> nil
+      row -> ProviderReservationRow.to_domain(row)
+    end
+  end
+
+  @doc """
+  Reservations in a closing state (`states`) that ended before `now` or were canceled or rejected,
+  whose id is not in the `closed_ids` subquery, oldest end first, at most `limit`; archived
+  providers excluded. One statement: the caller's table is a subquery here.
+  """
+  @spec list_closing_without(
+          [binary()],
+          Ecto.Queryable.t(),
+          binary(),
+          DateTime.t(),
+          pos_integer()
+        ) ::
+          [ProviderReservation.t()]
+  def list_closing_without(states, closed_ids, organization_id, %DateTime{} = now, limit) do
+    ProviderReservationRow
+    |> where(
+      [p],
+      p.organization_id == ^organization_id and p.lifecycle_state in ^states and
+        (p.ends_at < ^now or p.lifecycle_state in ["canceled", "rejected"]) and
+        p.provider_reservation_id not in subquery(closed_ids)
+    )
+    |> Providers.exclude_archived(organization_id)
+    |> order_by([p], asc: p.ends_at)
+    |> limit(^limit)
+    |> Repo.all()
+    |> Enum.map(&ProviderReservationRow.to_domain/1)
+  end
+
   @spec list_due_for_reconciliation(binary(), keyword()) :: [ProviderReservation.t()]
   def list_due_for_reconciliation(organization_id, opts)
       when is_binary(organization_id) and is_list(opts) do

@@ -7,6 +7,7 @@ defmodule Cadence.Control.Bookings do
   alias Cadence.Control.Bookings.{
     BookingResolutions,
     ProviderBooking,
+    ProviderArchives,
     ProviderChangeApprovals,
     ProviderReservationChanges,
     ProviderReservationReconciler,
@@ -229,4 +230,16 @@ defmodule Cadence.Control.Bookings do
   @spec provider_reservations_live_on([binary()], DateTime.t()) :: [struct()]
   def provider_reservations_live_on(mission_ids, %DateTime{} = now),
     do: ProviderReservations.live_on(mission_ids, now)
+
+  @doc "Providers' abandoned passes after an archive; see `ProviderArchives.abandoned_groups/3`."
+  def abandoned_provider_groups(organization_id, mission_id, now),
+    do: ProviderArchives.abandoned_groups(organization_id, mission_id, now)
+
+  @doc "Providers with an abandonment whose window is still open."
+  def abandoned_provider_count(organization_id, mission_id, now),
+    do: ProviderArchives.abandoned_provider_count(organization_id, mission_id, now)
+
+  @doc "Abandonments whose windows ended within the fade-out period."
+  def expired_provider_abandonments(organization_id, mission_id, since, now),
+    do: ProviderArchives.expired_abandonments(organization_id, mission_id, since, now)
 end

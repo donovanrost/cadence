@@ -503,3 +503,22 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   `Execution.LostBookingContacts` as the first booking-outcome listener (root block plus the
   prod-like test); Planning's calls through new top functions.
 - Split: C1 (C1a: Control) then C1b (pass contributions in Reads and web).
+
+## DEC-C1-1: the four Contacts features are ordered Schedule < Bookings < Settlement < Execution, and Schedule is the contact ledger
+- Context: `ContactStore` writes realized and scheduled rows in one `Multi`, `ContactLifecycle` settles what it ends, and `Settlement` and `Execution` both call `Runtime`.
+- Choice: Schedule holds all of `ContactStore`, the scheduled/realized/action/start-failure contracts, `Facts`, `OperationalEvents`, `KnownAtom`, `Validation`, `Runtime`, `OpenContacts`, the scheduler and its mission process. `ListenerRefusals` is Settlement's; `ProviderArchiveReservations`, `ConfigUses` and `ActivationParticipant` are Execution's; `ScheduleCancellations` is Bookings'. Calls go downward only; sub-features name each other's modules and contracts but never each other's row schemas (the checker's `schema_internal` rule is blocking inside a layer), so the row queries became functions of the owner.
+- Consequence: X0 section 6's `Contacts.Schedule.ActivationParticipant` is `Contacts.Execution.ActivationParticipant` at E7. The abandoned-provider reads (`abandoned_provider_groups/3`, `abandoned_provider_count/3`, `expired_provider_abandonments/4`) are `Bookings` functions, backed by `Bookings.ProviderArchives`; the archive listener (`:archive_listener`) stays `Execution.ProviderArchiveReservations`. `Schedule.ContactChanges` holds the scheduled-contact rows a provider change or a late uplink moves, `ContactStore` the settlement sweep queries.
+
+## DEC-C1-2: a lost booking cancels its contact through a second `BookingOutcomeListener`
+- Context: `ProviderReservations` called `Execution.cancel_scheduled_contact` (upward) before `BookingOutcomes.lost`.
+- Choice: `Execution.LostBookingContacts` (`booking_lost/1` is the old private cancel; `booking_settled/1` is `:ok`) is registered first in `:booking_outcome_listeners` (root block, Control `test.exs`, pinned in the root composition and prod-like config tests). `BookingOutcomes` already runs listeners in order and stops at the first error, so the order of effects is unchanged. `ProviderReservation.provider_reason/1` moved into the contract.
+- Consequence: a deployment that drops the Execution listener leaves lost bookings' contacts open; the pin asserts the exact list.
+
+## DEC-C1-3: the scheduler reconciles through a registered port
+- Choice: `Schedule.Contracts.Reconciler` (`reconcile/1`, `reconcile/2`), implemented by `Cadence.Control.Execution`, one module in `config :cadence_control, :contact_reconciler`, read with `fetch_env!` at the call (DEC-G1b-1 style). Root block, Control `test.exs`, pinned. `Runtime.start_realized_contact/2` takes the lazy booked-station lookup (`Bookings.booked_ground_station_ref/1`) from `ContactLifecycle`; the dead `Runtime.second_connections_refused/3` is gone.
+
+## DEC-C1-4: `PassContribution` lives in `packages/cadence_contributions`
+- Choice: `Cadence.Contribution.PassContribution` (`decorate/3`, optional `attention_fields/1`), registry `Reads.PassContributions` (C1b), key `config :cadence_reads, :pass_contributions`. Commanding and Contact planning name no Contacts module.
+
+## DEC-C1-5: `Reads.Contacts.UplinkPasses` and `GroupPasses` move to Commanding (C1b)
+- They read `CommandGroups.Waiting` and `UplinkReadiness`; their callers are Commanding and Workspace. `HandStartedPasses` keeps a private copy of `spacecraft_by_endpoint`.

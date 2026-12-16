@@ -712,6 +712,78 @@ defmodule Cadence.Control.Schedule.ContactStore do
     {:ok, realized_contact}
   end
 
+  @doc """
+  Ended contacts a settler should have and may not (reconcile's sweep): `settling` ones (a node
+  restart loses their settler), and ones ended before #71 whose runtime is still among
+  `running_ids`. `mission_id` nil sweeps every mission's `settling` contacts.
+  """
+  @spec list_settling_candidates(binary() | nil, [binary()]) :: [RealizedContact.t()]
+  def list_settling_candidates(mission_id, running_ids) do
+    from(row in RealizedContactRow,
+      where:
+        row.lifecycle_state in ["stopped", "completed"] and
+          (fragment("? -> 'value' -> 'settlement' ->> 'state' = 'settling'", row.metadata) or
+             (fragment("? -> 'value' -> 'settlement' IS NULL", row.metadata) and
+                row.realized_contact_id in ^running_ids))
+    )
+    |> filter_realized_mission(mission_id)
+    |> order_by([row], asc: row.realized_contact_id)
+    |> Repo.all()
+    |> Enum.map(&RealizedContactRow.to_domain/1)
+  end
+
+  @doc "A mission's contacts whose settlement is `unsettled`, by id."
+  @spec list_unsettled(binary()) :: [RealizedContact.t()]
+  def list_unsettled(mission_id) do
+    from(row in RealizedContactRow,
+      where:
+        row.mission_id == ^mission_id and
+          fragment("? -> 'value' -> 'settlement' ->> 'state' = 'unsettled'", row.metadata),
+      order_by: [asc: row.realized_contact_id]
+    )
+    |> Repo.all()
+    |> Enum.map(&RealizedContactRow.to_domain/1)
+  end
+
+  @doc "A mission's ended contacts among `ids` whose settlement was never inspected, by id."
+  @spec list_uninspected(binary(), [binary()]) :: [RealizedContact.t()]
+  def list_uninspected(_mission_id, []), do: []
+
+  def list_uninspected(mission_id, ids) do
+    from(row in RealizedContactRow,
+      where:
+        row.mission_id == ^mission_id and row.realized_contact_id in ^ids and
+          row.lifecycle_state in ["stopped", "completed"] and
+          (fragment("? -> 'value' -> 'settlement' IS NULL", row.metadata) or
+             fragment("? -> 'value' -> 'settlement' ->> 'state' = 'inspecting'", row.metadata) or
+             (fragment("? -> 'value' -> 'settlement' ->> 'runtime' = 'absent'", row.metadata) and
+                fragment("? -> 'value' -> 'settlement' -> 'inspected_at' IS NULL", row.metadata))),
+      order_by: [asc: row.realized_contact_id]
+    )
+    |> Repo.all()
+    |> Enum.map(&RealizedContactRow.to_domain/1)
+  end
+
+  @doc """
+  The active realized contact of a reservation's scheduled contact, as a subquery for the caller's
+  `exists/1`: the reservation is the caller's `parent_as(:reservation)` binding (one statement).
+  """
+  @spec active_realized_for_reservation() :: Ecto.Query.t()
+  def active_realized_for_reservation do
+    from(contact in RealizedContactRow,
+      where:
+        contact.organization_id == parent_as(:reservation).organization_id and
+          contact.mission_id == parent_as(:reservation).mission_id and
+          contact.scheduled_contact_id == parent_as(:reservation).scheduled_contact_id and
+          contact.lifecycle_state == "active"
+    )
+  end
+
+  defp filter_realized_mission(query, nil), do: query
+
+  defp filter_realized_mission(query, mission_id),
+    do: where(query, [row], row.mission_id == ^mission_id)
+
   defp persist_contact_operational_event(%ScheduledContact{} = scheduled_contact, repo) do
     scheduled_contact
     |> ContactEvents.from_scheduled_contact_interval()

@@ -14,7 +14,6 @@ defmodule Cadence.Control.Settlement.AttentionActions do
 
   @behaviour Cadence.Platform.Attention.Contracts.Actor
 
-  import Ecto.Query
 
   alias Cadence.Control.Bookings.BookingResolutions
   alias Cadence.Control.Schedule.ContactStore
@@ -26,11 +25,10 @@ defmodule Cadence.Control.Settlement.AttentionActions do
     ScheduledContact
   }
 
-  alias Cadence.Control.Bookings.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.Settlement.ScidMismatch
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
-  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 
   @contact_sources ~w(pass_resolution contact_settlement contact_start contact_scid_mismatch)
@@ -172,17 +170,7 @@ defmodule Cadence.Control.Settlement.AttentionActions do
   defp reservation(org, mission, contact) do
     case contact.scheduled_contact_id do
       id when is_binary(id) ->
-        from(row in ProviderReservationRow,
-          where:
-            row.organization_id == ^org and row.mission_id == ^mission and
-              row.scheduled_contact_id == ^id,
-          limit: 1
-        )
-        |> Repo.one()
-        |> case do
-          nil -> nil
-          row -> ProviderReservationRow.to_domain(row)
-        end
+        ProviderReservations.fetch_for_scheduled_contact(org, mission, id)
 
       _none ->
         nil

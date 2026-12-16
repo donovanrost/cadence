@@ -9,10 +9,8 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
   alias Cadence.Control.Bookings.ProviderChangeApproval
   alias Cadence.Control.Bookings.ProviderReservationChange
   alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Schedule.ContactChanges
   alias Cadence.Control.Schedule.Contracts.ContactAction
-  alias Cadence.Control.Schedule.ScheduledContactRevision
-  alias Cadence.Control.Schedule.ScheduledContactRevisions
 
   alias Cadence.Platform.RedactedJson
 
@@ -29,8 +27,6 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
     ProviderReservationChangeRow,
     ProviderReservationRow
   }
-
-  alias Cadence.Control.Schedule.Store.ScheduledContactRevisionRow
 
   alias Cadence.Platform.Repo
 
@@ -176,11 +172,17 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
            :ok <- require_current_revision(change_row, reservation_row),
            :ok <- require_current_policy(change_row, reservation_row),
            :ok <- require_active_grant(reservation_row),
-           {:ok, contact_row} <- lock_scheduled_contact(reservation_row),
-           :ok <- require_pre_realization(contact_row),
+           {:ok, contact_row} <-
+             ContactChanges.lock(
+               reservation_row.organization_id,
+               reservation_row.mission_id,
+               reservation_row.scheduled_contact_id
+             ),
+           :ok <- ContactChanges.require_pre_realization(contact_row),
            {:ok, approval_row} <- maybe_insert_approval(Keyword.get(opts, :approval)),
-           {:ok, updated_contact_row} <- update_contact(contact_row, change_row),
-           {:ok, revision_row} <- append_revision(updated_contact_row, change_row, actor, now),
+           {:ok, updated_contact_row} <- ContactChanges.update_window(contact_row, change_row),
+           {:ok, revision_row} <-
+             ContactChanges.append_revision(updated_contact_row, change_row, actor, now),
            :ok <- maybe_inject_failure(opts),
            {:ok, updated_reservation_row} <- accept_snapshot(reservation_row, change_row),
            {:ok, updated_change_row} <-
@@ -191,8 +193,8 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
              append_audit(updated_change_row, updated_reservation_row, actor, now) do
         %{
           change: ProviderReservationChangeRow.to_domain(updated_change_row),
-          scheduled_contact: ScheduledContactRow.to_domain(updated_contact_row),
-          scheduled_contact_revision: ScheduledContactRevisionRow.to_domain(revision_row),
+          scheduled_contact: ContactChanges.contact(updated_contact_row),
+          scheduled_contact_revision: ContactChanges.revision(revision_row),
           provider_reservation: ProviderReservationRow.to_domain(updated_reservation_row),
           provider_change_approval:
             approval_row && ProviderChangeApprovalRow.to_domain(approval_row),
@@ -483,18 +485,29 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
   # stays as it is.
   defp align_contact_window(%{lifecycle_state: state}, reservation_row, change_row)
        when state in [:observed, :acknowledgment_required] do
-    with {:ok, contact_row} <- lock_scheduled_contact(reservation_row),
+    with {:ok, contact_row} <-
+           ContactChanges.lock(
+             reservation_row.organization_id,
+             reservation_row.mission_id,
+             reservation_row.scheduled_contact_id
+           ),
          true <- contact_row.lifecycle_state in ["scheduled", "realized"],
          {:ok, window} <- snapshot_window(change_row),
          false <- same_window?({contact_row.starts_at, contact_row.ends_at}, window),
-         {:ok, updated} <- update_contact(contact_row, change_row),
+         {:ok, updated} <- ContactChanges.update_window(contact_row, change_row),
          {:ok, revision} <-
-           append_revision(updated, change_row, @window_actor, DateTime.utc_now(), %{
-             "before" => window_document({contact_row.starts_at, contact_row.ends_at}),
-             "after" => window_document(window)
-           }) do
+           ContactChanges.append_revision(
+             updated,
+             change_row,
+             @window_actor,
+             DateTime.utc_now(),
+             %{
+               "before" => window_document({contact_row.starts_at, contact_row.ends_at}),
+               "after" => window_document(window)
+             }
+           ) do
       %{
-        contact: ScheduledContactRow.to_domain(updated),
+        contact: ContactChanges.contact(updated),
         before: {contact_row.starts_at, contact_row.ends_at},
         after: window,
         revision: revision.revision,
@@ -636,22 +649,6 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
     end
   end
 
-  defp lock_scheduled_contact(reservation_row) do
-    ScheduledContactRow
-    |> where(
-      [row],
-      row.organization_id == ^reservation_row.organization_id and
-        row.mission_id == ^reservation_row.mission_id and
-        row.scheduled_contact_id == ^reservation_row.scheduled_contact_id
-    )
-    |> lock("FOR UPDATE")
-    |> Repo.one()
-    |> case do
-      nil -> {:error, :scheduled_contact_not_found}
-      row -> {:ok, row}
-    end
-  end
-
   defp require_state(row, allowed_states) do
     if row.lifecycle_state in Enum.map(allowed_states, &Atom.to_string/1),
       do: :ok,
@@ -726,14 +723,6 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
 
   def pass_ended?(_reservation, _now), do: false
 
-  defp require_pre_realization(%ScheduledContactRow{
-         lifecycle_state: "scheduled",
-         realized_contact_id: nil
-       }),
-       do: :ok
-
-  defp require_pre_realization(_row), do: {:error, :scheduled_contact_realization_started}
-
   defp maybe_require_actionable(row, opts) do
     cond do
       not Keyword.get(opts, :require_actionable?, false) ->
@@ -764,64 +753,6 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
   defp maybe_insert_approval(%ProviderChangeApproval{} = approval) do
     approval
     |> ProviderChangeApprovalRow.changeset()
-    |> Repo.insert()
-  end
-
-  defp update_contact(row, change) do
-    after_snapshot = JsonDocument.unwrap_value(change.after_snapshot_document)
-
-    with {:ok, starts_at} <- datetime(after_snapshot["starts_at"], :starts_at),
-         {:ok, ends_at} <- datetime(after_snapshot["ends_at"], :ends_at) do
-      metadata =
-        row.metadata
-        |> JsonDocument.unwrap_value()
-        |> Map.put("provider_execution", %{
-          "ground_station_ref" => after_snapshot["ground_station_ref"],
-          "antenna_or_service_pool_ref" => after_snapshot["antenna_or_service_pool_ref"],
-          "estimated_capacity" => get_in(after_snapshot, ["extensions", "estimated_capacity"]),
-          "cost" => get_in(after_snapshot, ["extensions", "cost"]),
-          "provider_revision" => change.provider_revision
-        })
-
-      row
-      |> ScheduledContactRow.revision_changeset(%{
-        starts_at: starts_at,
-        ends_at: ends_at,
-        provider_contact_ref: after_snapshot["provider_contact_ref"],
-        current_revision: row.current_revision + 1,
-        metadata: JsonDocument.wrap_value(metadata)
-      })
-      |> Repo.update()
-    end
-  end
-
-  defp append_revision(contact_row, change, actor, now, reason \\ %{}) do
-    contact = ScheduledContactRow.to_domain(contact_row)
-
-    revision =
-      ScheduledContactRevision.new(%{
-        organization_id: contact.organization_id,
-        mission_id: contact.mission_id,
-        scheduled_contact_id: contact.scheduled_contact_id,
-        revision: contact.current_revision,
-        provider_reservation_change_id: change.provider_reservation_change_id,
-        snapshot_document: ScheduledContactRevisions.snapshot(contact),
-        reason_document:
-          Map.merge(
-            %{
-              "kind" => "provider_change",
-              "classification" => change.classification,
-              "proposal_hash" => change.proposal_hash,
-              "provider_revision" => change.provider_revision
-            },
-            reason
-          ),
-        created_by: actor["id"] || actor[:id] || "cadence",
-        created_at: now
-      })
-
-    revision
-    |> ScheduledContactRevisionRow.changeset()
     |> Repo.insert()
   end
 

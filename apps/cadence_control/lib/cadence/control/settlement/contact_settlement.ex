@@ -11,14 +11,10 @@ defmodule Cadence.Control.Settlement.ContactSettlement do
     `"telemetry_storage_unavailable"` when storing failed, and nil for a slow drain.
   """
 
-  import Ecto.Query
-
   alias Cadence.Control.Schedule.ContactStore
-  alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Schedule.Runtime
   alias Cadence.Control.Settlement.ScidMismatch
-  alias Cadence.Platform.Repo
 
   @storage_failure "telemetry_storage_unavailable"
   @max_message_bytes 500
@@ -191,17 +187,7 @@ defmodule Cadence.Control.Settlement.ContactSettlement do
   """
   @spec sweep_candidates(binary() | nil, [binary()]) :: [RealizedContact.t()]
   def sweep_candidates(mission_id, running_ids) do
-    from(row in RealizedContactRow,
-      where:
-        row.lifecycle_state in ["stopped", "completed"] and
-          (fragment("? -> 'value' -> 'settlement' ->> 'state' = 'settling'", row.metadata) or
-             (fragment("? -> 'value' -> 'settlement' IS NULL", row.metadata) and
-                row.realized_contact_id in ^running_ids))
-    )
-    |> filter_mission(mission_id)
-    |> order_by([row], asc: row.realized_contact_id)
-    |> Repo.all()
-    |> Enum.map(&RealizedContactRow.to_domain/1)
+    ContactStore.list_settling_candidates(mission_id, running_ids)
   end
 
   @doc """
@@ -220,33 +206,14 @@ defmodule Cadence.Control.Settlement.ContactSettlement do
   end
 
   defp due_replays(mission_id, now) do
-    from(row in RealizedContactRow,
-      where:
-        row.mission_id == ^mission_id and
-          fragment("? -> 'value' -> 'settlement' ->> 'state' = 'unsettled'", row.metadata),
-      order_by: [asc: row.realized_contact_id]
-    )
-    |> Repo.all()
-    |> Enum.map(&RealizedContactRow.to_domain/1)
+    mission_id
+    |> ContactStore.list_unsettled()
     |> Enum.filter(&replay_due?(&1, now))
   end
 
   defp uninspected(_mission_id, []), do: []
 
-  defp uninspected(mission_id, ids) do
-    from(row in RealizedContactRow,
-      where:
-        row.mission_id == ^mission_id and row.realized_contact_id in ^ids and
-          row.lifecycle_state in ["stopped", "completed"] and
-          (fragment("? -> 'value' -> 'settlement' IS NULL", row.metadata) or
-             fragment("? -> 'value' -> 'settlement' ->> 'state' = 'inspecting'", row.metadata) or
-             (fragment("? -> 'value' -> 'settlement' ->> 'runtime' = 'absent'", row.metadata) and
-                fragment("? -> 'value' -> 'settlement' -> 'inspected_at' IS NULL", row.metadata))),
-      order_by: [asc: row.realized_contact_id]
-    )
-    |> Repo.all()
-    |> Enum.map(&RealizedContactRow.to_domain/1)
-  end
+  defp uninspected(mission_id, ids), do: ContactStore.list_uninspected(mission_id, ids)
 
   # Due: journal on, not lost, not handed to an operator, and its backoff has passed.
   defp replay_due?(%RealizedContact{metadata: %{"settlement" => settlement}}, now) do
@@ -264,9 +231,6 @@ defmodule Cadence.Control.Settlement.ContactSettlement do
       _invalid -> true
     end
   end
-
-  defp filter_mission(query, nil), do: query
-  defp filter_mission(query, mission_id), do: where(query, [row], row.mission_id == ^mission_id)
 
   @doc """
   Records the settler's outcome on the contact as it reads now. `backlog` is the runtime's

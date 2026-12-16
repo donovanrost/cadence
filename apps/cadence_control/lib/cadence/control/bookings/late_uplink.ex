@@ -9,15 +9,11 @@ defmodule Cadence.Control.Bookings.LateUplink do
   """
 
   alias Cadence.Control.Schedule
-  alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.UplinkLegs
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.Control.Schedule.{ScheduledContactRevision, ScheduledContactRevisions}
-
-  alias Cadence.Control.Schedule.Store.ScheduledContactRevisionRow
-  alias Cadence.Platform.Repo
+  alias Cadence.Control.Schedule.ContactChanges
 
   @doc """
   `{:ok, :revised | :after_aos | :not_applicable}`. `:not_applicable` when the confirmation
@@ -47,53 +43,17 @@ defmodule Cadence.Control.Bookings.LateUplink do
     end
   end
 
-  defp apply_revision(contact, reservation, {ids, refs, metadata}, now) do
-    Repo.transaction(fn ->
-      row =
-        Repo.get_by!(ScheduledContactRow,
-          scheduled_contact_id: contact.scheduled_contact_id,
-          mission_id: contact.mission_id
-        )
-
-      current = ScheduledContactRow.to_domain(row)
-
-      revised =
-        struct!(current,
-          contact_intents: Enum.uniq(current.contact_intents ++ [:command_window]),
-          path_template_ids: Enum.uniq(current.path_template_ids ++ ids),
-          path_template_refs: Enum.uniq(current.path_template_refs ++ refs),
-          metadata: Map.merge(current.metadata, metadata),
-          current_revision: current.current_revision + 1
-        )
-
-      with {:ok, row} <-
-             row |> ScheduledContactRow.uplink_revision_changeset(revised) |> Repo.update(),
-           {:ok, _revision} <-
-             append_revision(ScheduledContactRow.to_domain(row), reservation, now) do
-        :revised
-      else
-        {:error, reason} -> Repo.rollback(reason)
-      end
-    end)
-  end
-
-  defp append_revision(contact, reservation, now) do
-    %{
-      organization_id: contact.organization_id,
-      mission_id: contact.mission_id,
-      scheduled_contact_id: contact.scheduled_contact_id,
-      revision: contact.current_revision,
-      snapshot_document: ScheduledContactRevisions.snapshot(contact),
-      reason_document: %{
+  defp apply_revision(contact, reservation, fields, now) do
+    ContactChanges.revise_uplink(
+      contact,
+      fields,
+      %{
         "kind" => "uplink_confirmed",
         "provider_reservation_id" => reservation.provider_reservation_id,
         "provider_revision" => reservation.provider_revision
       },
-      created_by: "provider:#{reservation.provider_id}",
-      created_at: now
-    }
-    |> ScheduledContactRevision.new()
-    |> ScheduledContactRevisionRow.changeset()
-    |> Repo.insert()
+      "provider:#{reservation.provider_id}",
+      now
+    )
   end
 end

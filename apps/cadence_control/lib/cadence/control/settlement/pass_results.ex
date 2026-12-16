@@ -15,7 +15,7 @@ defmodule Cadence.Control.Settlement.PassResults do
   require Logger
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
-  alias Cadence.Control.Bookings.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.Providers.Clients.Registry
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Control.Schedule
@@ -107,18 +107,13 @@ defmodule Cadence.Control.Settlement.PassResults do
         select: r.provider_reservation_id
       )
 
-    ProviderReservationRow
-    |> where(
-      [p],
-      p.organization_id == ^organization_id and p.lifecycle_state in ^@closing and
-        (p.ends_at < ^now or p.lifecycle_state in ["canceled", "rejected"]) and
-        p.provider_reservation_id not in subquery(closed)
+    ProviderReservations.list_closing_without(
+      @closing,
+      closed,
+      organization_id,
+      now,
+      @sweep_limit
     )
-    |> Providers.exclude_archived(organization_id)
-    |> order_by([p], asc: p.ends_at)
-    |> limit(@sweep_limit)
-    |> Repo.all()
-    |> Enum.map(&ProviderReservationRow.to_domain/1)
   end
 
   defp provider_result(reservation, opts) do

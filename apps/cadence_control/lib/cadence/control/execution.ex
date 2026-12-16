@@ -8,7 +8,7 @@ defmodule Cadence.Control.Execution do
   @behaviour Cadence.Control.Schedule.Contracts.Reconciler
 
   alias Cadence.Control.Schedule
-  alias Cadence.Control.Execution.{CommandWindow, ContactLifecycle, ProviderArchiveReservations}
+  alias Cadence.Control.Execution.{CommandWindow, ContactLifecycle}
   alias Cadence.Control.Schedule.Contracts.RealizedContact
 
   @doc """
@@ -148,16 +148,4 @@ defmodule Cadence.Control.Execution do
              is_binary(realized_contact_id) do
     ContactLifecycle.stop_realized(organization_id, mission_id, realized_contact_id)
   end
-
-  @doc "Providers' abandoned passes after an archive; see `ProviderArchiveReservations.abandoned_groups/3`."
-  def abandoned_provider_groups(organization_id, mission_id, now),
-    do: ProviderArchiveReservations.abandoned_groups(organization_id, mission_id, now)
-
-  @doc "Providers with an abandonment whose window is still open."
-  def abandoned_provider_count(organization_id, mission_id, now),
-    do: ProviderArchiveReservations.abandoned_provider_count(organization_id, mission_id, now)
-
-  @doc "Abandonments whose windows ended within the fade-out period."
-  def expired_provider_abandonments(organization_id, mission_id, since, now),
-    do: ProviderArchiveReservations.expired_abandonments(organization_id, mission_id, since, now)
 end
