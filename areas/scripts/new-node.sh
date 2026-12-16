@@ -47,7 +47,7 @@ for project in "${projects[@]}"; do
       cp -Rc "$src/$project/$dir" "$dest/$project/$dir"
     fi
   done
-  (cd "$dest/$project" && mise exec -- mix deps.get >&2)
+  (cd "$dest/$project" && mise exec -- mix deps.get >&2 && MIX_ENV=test mise exec -- mix deps.get >&2)
 done
 
 # `dev/stack env` writes mise.local.toml first, then asks docker for the QuestDB container's

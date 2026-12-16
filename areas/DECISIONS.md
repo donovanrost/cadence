@@ -609,3 +609,10 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-E2-3: `:attention_sources`, `:attention_actors`, `:attention_directory`, `:action_queue_failure_lookback_s` are `:cadence_attention`
 - The first three are set in the root composition block (outside test config, pinned by `root_config_environments_test`, which gained `attention_directory`; BUG-X0-1) and repeated in `cadence_reads`' test config. The lookback is unset in config (readers keep their default). The area has no `mod`, no config of its own beyond these, and `config/test.exs` is empty.
 - `config/test_partition.exs` skips the Mission runtime journal path for `cadence_attention` (the app does not depend on it).
+
+## DEC-ORCH-22: E2 review
+- After E2: **0 cross-area edges, 0 cycles**; 1 role edge (`Data.Telemetry` → `SourceWatermarks`,
+  owned by E9).
+- DEC-E2-2 is accepted: four sources no longer send `uplink: nil` (the console reads it as optional;
+  `gate all` passed) and drop one unused directory query.
+- `new-node.sh` also fetches test-environment deps (a new app's test-only dependency was missing).
