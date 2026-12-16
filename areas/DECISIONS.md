@@ -292,3 +292,10 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-S6-3: `String.to_existing_atom` on the protocol family was load-order dependent (cadence_data, one line)
 - Context: after `Control.Contacts.Runtime` stopped referencing `Management.SourceEndpoints`, `reservation_window_truth_test` failed: the persisted `"tm"` family was not yet an atom in a test VM that had not loaded the module that happened to define it, so `TCPSocket.Configuration.normalize` raised, `listener_binding/5` rescued it to `:none`, and the listener started with no authorization (`wrong_binding`).
 - Choice: `TCPSocket.Configuration` lists the families the runtime decodes as literals and looks the string up there first; unknown strings still go to `String.to_existing_atom`. Behaviour for valid and invalid input is unchanged.
+
+## DEC-ORCH-11: S5a and S6 reviews
+- S5a: the catalog order is restored exactly, through a per-kind order. The 13 area → Workspace edges
+  (kinds naming the dashboard contract types) and `RuntimeActivity` → `Control.Commanding` go to X0.
+- S6: DEC-S6-1 (`Management.FleetDirectory` as its own feature) and DEC-S6-3 (the protocol-family
+  literals in `TCPSocket.Configuration`, behaviour unchanged) are accepted. The directory views are in
+  a migration, not the baselines; DB moves them to the fleet schema.
