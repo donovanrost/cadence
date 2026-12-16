@@ -593,7 +593,10 @@ defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
     refute log =~ "MM_REPLAY_ID_CONFLICT"
   end
 
-  @semantic_tables ["mission_runtime.semantic_runtime_heads", "mission_runtime.semantic_runtime_snapshots"]
+  @semantic_tables [
+    "mission_runtime.semantic_runtime_heads",
+    "mission_runtime.semantic_runtime_snapshots"
+  ]
 
   defp drop_semantic_rows!(c) do
     for table <- Enum.reverse(@semantic_tables) do

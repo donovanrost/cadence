@@ -86,9 +86,12 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.RetentionTest
 
   defp rows_of(key) do
     %{rows: [[count]]} =
-      Repo.query!("SELECT count(*) FROM mission_runtime.protocol_archive_segments WHERE object_key = $1", [
-        key
-      ])
+      Repo.query!(
+        "SELECT count(*) FROM mission_runtime.protocol_archive_segments WHERE object_key = $1",
+        [
+          key
+        ]
+      )
 
     count
   end

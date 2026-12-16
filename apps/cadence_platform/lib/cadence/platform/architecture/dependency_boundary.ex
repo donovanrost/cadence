@@ -152,9 +152,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
 
   defp schema_findings(source, sink, label) do
     cond do
-      sink.schema? and source.feature != nil and sink.feature != nil and not source.read? and
-        source.layer in [:management, :control, :data, :platform, :area] and
-        source.feature != sink.feature and not Layer.public_surface?(sink.module) ->
+      foreign_schema?(source, sink) ->
         [Finding.between(:schema_internal, source, sink, "#{label}; schema of #{sink.feature}")]
 
       cross_schema_read?(source, sink) ->
@@ -171,6 +169,13 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
       true ->
         []
     end
+  end
+
+  # A non-read feature referencing another feature's schema module.
+  defp foreign_schema?(source, sink) do
+    sink.schema? and source.feature != nil and sink.feature != nil and not source.read? and
+      source.layer in [:management, :control, :data, :platform, :area] and
+      source.feature != sink.feature and not Layer.public_surface?(sink.module)
   end
 
   # A read-role feature references the schema modules of its own area, Platform's and the fleet

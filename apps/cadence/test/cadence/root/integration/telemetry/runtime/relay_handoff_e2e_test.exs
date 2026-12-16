@@ -41,7 +41,10 @@ defmodule Cadence.MissionRuntime.Engine.RelayHandoffE2ETest do
   @stream2 "relay-e2e-stream-2"
   @relay_scid 11
   @origin_scid 21
-  @semantic_tables ["mission_runtime.semantic_runtime_heads", "mission_runtime.semantic_runtime_snapshots"]
+  @semantic_tables [
+    "mission_runtime.semantic_runtime_heads",
+    "mission_runtime.semantic_runtime_snapshots"
+  ]
 
   setup do
     Cadence.RelayMissionFixture.setup!()

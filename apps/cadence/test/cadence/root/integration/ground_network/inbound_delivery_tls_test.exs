@@ -398,7 +398,8 @@ defmodule Cadence.GroundNetwork.Comms.InboundDeliveryTLSTest do
 
     for {table, id_column, id} <- [
           {"ground_network.mission_providers", "provider_id", provider_id},
-          {"ground_network.provider_accounts", "provider_account_id", ctx.grant.provider_account_id}
+          {"ground_network.provider_accounts", "provider_account_id",
+           ctx.grant.provider_account_id}
         ] do
       Repo.query!("UPDATE #{table} SET lifecycle_state = 'archived' WHERE #{id_column} = $1", [id])
 

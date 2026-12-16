@@ -675,9 +675,7 @@ defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
       assert {:ok, _} = Governance.persist_binding_set("org-other", other)
 
       %{rows: [[row_id]]} =
-        Repo.query!(
-          "SELECT id FROM fleet.governed_binding_sets WHERE binding_set_id = 'other'"
-        )
+        Repo.query!("SELECT id FROM fleet.governed_binding_sets WHERE binding_set_id = 'other'")
 
       %{rows: [[sha] | _]} =
         Repo.query!(

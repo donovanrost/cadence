@@ -592,7 +592,10 @@ defmodule Cadence.Commanding.Queue.ReleaseTest do
                %{"user_id" => "release-operator"}
              )
 
-    Repo.query!("DROP TRIGGER command_recovery_record_failure ON mission_runtime.transport_action_requests")
+    Repo.query!(
+      "DROP TRIGGER command_recovery_record_failure ON mission_runtime.transport_action_requests"
+    )
+
     assert {:ok, delivered_frame} = :gen_tcp.recv(provider_socket, 0, 1_000)
 
     assert {:ok, [decoded_transfer_frame], <<>>} =

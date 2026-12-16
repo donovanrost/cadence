@@ -36,7 +36,9 @@ defmodule Cadence.MissionRuntime.Engine.PartitionStreamKeys.RetentionTest do
 
   defp present?(ordinal),
     do:
-      Repo.query!("SELECT 1 FROM mission_runtime.partition_stream_keys WHERE ordinal = $1", [ordinal]).num_rows ==
+      Repo.query!("SELECT 1 FROM mission_runtime.partition_stream_keys WHERE ordinal = $1", [
+        ordinal
+      ]).num_rows ==
         1
 
   defp sweep(opts \\ []),

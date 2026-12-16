@@ -64,7 +64,9 @@ defmodule Cadence.MissionRuntime.IngressArchive.RetentionTest do
         }
       end
 
-    {_count, _} = Repo.insert_all("ingress_archive_evidence_entries", rows, prefix: "mission_runtime")
+    {_count, _} =
+      Repo.insert_all("ingress_archive_evidence_entries", rows, prefix: "mission_runtime")
+
     object_key
   end
 
