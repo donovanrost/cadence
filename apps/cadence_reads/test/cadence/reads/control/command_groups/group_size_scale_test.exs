@@ -1,4 +1,4 @@
-defmodule Cadence.Control.CommandGroups.GroupSizeScaleTest do
+defmodule Cadence.Commanding.CommandGroups.GroupSizeScaleTest do
   @moduledoc """
   How one command group behaves as it grows (#795): preflight, submit and the group read at
   N spacecraft x K stacked commands, with the size guard lifted out of the way. Excluded by default
@@ -9,8 +9,8 @@ defmodule Cadence.Control.CommandGroups.GroupSizeScaleTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Reads.{CommandGroups, CommandPreflight}
+  alias Cadence.Commanding.CommandGroups.GroupSubmission
+  alias Cadence.Commanding.{CommandGroupViews, CommandPreflight}
 
   @moduletag :scale
   @moduletag timeout: 1_800_000
@@ -64,7 +64,7 @@ defmodule Cadence.Control.CommandGroups.GroupSizeScaleTest do
 
       {get_us, {:ok, view}} =
         :timer.tc(fn ->
-          CommandGroups.get(c.org, c.mission, group.command_group_id, c.scope.user.user_id)
+          CommandGroupViews.get(c.org, c.mission, group.command_group_id, c.scope.user.user_id)
         end)
 
       # The read's size in memory, a proxy for the JSON the console is sent.

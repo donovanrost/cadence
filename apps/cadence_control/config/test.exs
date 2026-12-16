@@ -15,7 +15,7 @@ config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.Telemetry.Storage.Runtime.Plugin,
   Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
   Cadence.Telemetry.Semantics.Runtime.Plugin,
-  Cadence.Data.Commanding.Runtime.Plugin
+  Cadence.Commanding.Uplink.Runtime.Plugin
 ]
 
 # What the mission reconciler tells when a generation is applied, in order
@@ -66,7 +66,7 @@ config :cadence_fleet,
     Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant,
     Cadence.Contacts.Execution.ActivationParticipant,
-    Cadence.Control.Commanding.ActivationParticipant,
+    Cadence.Commanding.Queue.ActivationParticipant,
     Cadence.Telemetry.Monitoring.ActivationParticipant
   ]
 

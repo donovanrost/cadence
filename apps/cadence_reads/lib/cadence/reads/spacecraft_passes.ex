@@ -14,11 +14,11 @@ defmodule Cadence.Reads.SpacecraftPasses do
   - `queued`: `%{pass_id => count}` of queued, unfinished command groups bound to the pass (> 0).
   """
 
+  alias Cadence.Commanding.CommandGroupViews
+  alias Cadence.Commanding.GroupPasses
   alias Cadence.ContactPlanning.ContactRequirements
   alias Cadence.Contacts.Passes
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Reads.CommandGroups
-  alias Cadence.Reads.GroupPasses
 
   @day_s 86_400
   @horizon_s @day_s
@@ -174,7 +174,8 @@ defmodule Cadence.Reads.SpacecraftPasses do
         do: [],
         else:
           for(
-            %{finished: false, id: id} <- CommandGroups.list(org, mission, nil, states: [:queued]),
+            %{finished: false, id: id} <-
+              CommandGroupViews.list(org, mission, nil, states: [:queued]),
             do: id
           )
 

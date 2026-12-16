@@ -5,7 +5,7 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
 
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
-  alias Cadence.Control.Commanding.ReleaseTargetGuard
+  alias Cadence.Commanding.Queue.ReleaseTargetGuard
   alias Cadence.Fleet.ActivationParticipants
   alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.Spacecraft.ConfigKinds.ArchiveHolds

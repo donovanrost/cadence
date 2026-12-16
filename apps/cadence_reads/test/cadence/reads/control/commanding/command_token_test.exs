@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.CommandTokenTest do
+defmodule Cadence.Commanding.Queue.CommandTokenTest do
   @moduledoc """
   #1107: commanding's catalog token covers what commands resolve against (each craft's command
   plan, configuration revision and bindings), not the activation as a whole. A monitoring-only
@@ -10,14 +10,14 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
-  alias Cadence.Control.Commanding.ActiveBasis
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.RequestBasis
+  alias Cadence.Commanding.CommandGroups.{GroupDecision, GroupSubmission}
+  alias Cadence.Commanding.CommandPreflight
+  alias Cadence.Commanding.Queue.ActiveBasis
+  alias Cadence.Commanding.Queue.Groups.GroupStore
+  alias Cadence.Commanding.Queue.RequestBasis
   alias Cadence.Fleet.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Fleet.Snapshot
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.CommandPreflight
 
   setup do
     c = setup!(3)

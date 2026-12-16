@@ -1,9 +1,9 @@
 defmodule Cadence.Control.FactConsumersTest do
   use ExUnit.Case, async: false
 
+  alias Cadence.Commanding.Queue.ContactFactConsumer
+  alias Cadence.Commanding.RuntimeFactConsumer
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
-  alias Cadence.Control.Commanding.ContactFactConsumer
-  alias Cadence.Control.RuntimeFactConsumer
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.Platform.EventBus
   alias Cadence.TestSupport.NotRunning

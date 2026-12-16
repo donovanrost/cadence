@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.WithdrawnAfterGoTest do
+defmodule Cadence.Commanding.Queue.WithdrawnAfterGoTest do
   @moduledoc """
   E2 (#546, the CTO's ruling): a withdrawal after a GO. A group is armed by a GO (or by its submit
   when no second GO is needed); that arming records, in each member's own approval row, which
@@ -11,13 +11,13 @@ defmodule Cadence.Control.Commanding.WithdrawnAfterGoTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
-  alias Cadence.Control.Commanding.{CommandApprovalRow, CommandQueueEntryRow, CommandRequestRow}
-  alias Cadence.Control.Commanding.Groups.CommandGroupRow
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.Release
+  alias Cadence.Commanding.CommandGroups.{GroupDecision, GroupSubmission}
+  alias Cadence.Commanding.{CommandGroupViews, CommandPreflight}
+  alias Cadence.Commanding.Queue.{CommandApprovalRow, CommandQueueEntryRow, CommandRequestRow}
+  alias Cadence.Commanding.Queue.Groups.CommandGroupRow
+  alias Cadence.Commanding.Queue.Groups.GroupStore
+  alias Cadence.Commanding.Queue.Release
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.{CommandGroups, CommandPreflight}
   alias Cadence.TestSupport.DecisionRecordPurge
 
   @key "model_approval_withdrawn"
@@ -138,7 +138,7 @@ defmodule Cadence.Control.Commanding.WithdrawnAfterGoTest do
 
       assert cancellation["reason"] == "model_approval_withdrawn_after_go"
 
-      {:ok, view} = CommandGroups.get(c.org, c.mission, group.command_group_id, nil)
+      {:ok, view} = CommandGroupViews.get(c.org, c.mission, group.command_group_id, nil)
       stopped = Enum.flat_map(view.targets, & &1.members)
       assert Enum.any?(stopped, &(&1.end_reason == :model_approval_withdrawn_after_go))
     end

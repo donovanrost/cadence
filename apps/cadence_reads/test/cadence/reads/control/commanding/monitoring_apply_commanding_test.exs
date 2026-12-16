@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
+defmodule Cadence.Commanding.Queue.MonitoringApplyCommandingTest do
   @moduledoc """
   #1107, through M2's real apply path (a monitoring change set applied by the activation policy):
   a monitoring apply moves the craft to its composition's head revision, and leaves what commands
@@ -9,10 +9,12 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
-  alias Cadence.Control.Commanding.ActiveBasis
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.RequestBasis
+  alias Cadence.Commanding.CommandCatalog
+  alias Cadence.Commanding.CommandGroups.{GroupDecision, GroupSubmission}
+  alias Cadence.Commanding.CommandPreflight
+  alias Cadence.Commanding.Queue.ActiveBasis
+  alias Cadence.Commanding.Queue.Groups.GroupStore
+  alias Cadence.Commanding.Queue.RequestBasis
   alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
@@ -25,8 +27,6 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.CommandCatalog
-  alias Cadence.Reads.CommandPreflight
 
   @yaml """
   packets:

@@ -6,7 +6,7 @@ defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity
 
-  alias Cadence.Control.Commanding.{
+  alias Cadence.Commanding.Queue.{
     CommandQueueEntryRow,
     CommandRequestRow,
     ReleaseStore,
@@ -14,9 +14,9 @@ defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
     VerifierTransportSignals
   }
 
-  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
+  alias Cadence.Commanding.Queue.Contracts.CommandReleaseAttempt
 
-  alias Cadence.Control.Commanding
+  alias Cadence.Commanding.Queue
   alias Cadence.GroundNetwork.ProviderEvidenceStore
   alias Cadence.MissionRuntime.Engine.Contracts.TransportActionRequest
   alias Cadence.MissionRuntime.Engine.TransportRecords
@@ -60,7 +60,7 @@ defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
     {:ok, %{attempt: attempt}} = ReleaseStore.claim(queue, request, attempt)
     c = Map.merge(c, %{attempt: attempt, queue: queue, resource: Ids.new("resource")})
     row = insert_send(c)
-    {:ok, review} = Commanding.review_prepared_send(c.scope, c.mission, row.action_request_id)
+    {:ok, review} = Queue.review_prepared_send(c.scope, c.mission, row.action_request_id)
     Map.merge(c, %{row: row, review: review})
   end
 
@@ -105,7 +105,7 @@ defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
              RequestQueueStore.ensure_lane_not_in_flight(c.org, c.mission, c.queue.queue_lane_key)
 
     assert {:ok, %{lifecycle_state: :release_pending}} =
-             Commanding.fetch_command_release_attempt(
+             Queue.fetch_command_release_attempt(
                c.org,
                c.mission,
                c.attempt.command_release_attempt_id
@@ -188,7 +188,7 @@ defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
     end
 
     assert {:ok, review} =
-             Commanding.review_prepared_send(c.scope, c.mission, c.row.action_request_id)
+             Queue.review_prepared_send(c.scope, c.mission, c.row.action_request_id)
 
     basis_ids = Enum.map(review.basis["sends"], & &1["id"])
     assert basis_ids == Enum.sort(basis_ids)
@@ -211,15 +211,15 @@ defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
     other = CommandReviewFixtures.scope!()
 
     assert {:error, :prepared_send_not_found} =
-             Commanding.review_prepared_send(other.scope, other.mission, c.row.action_request_id)
+             Queue.review_prepared_send(other.scope, other.mission, c.row.action_request_id)
 
     low = %{c.scope | capabilities: MapSet.new()}
 
     assert {:error, :forbidden} =
-             Commanding.review_prepared_send(low, c.mission, c.row.action_request_id)
+             Queue.review_prepared_send(low, c.mission, c.row.action_request_id)
 
     assert {:error, :forbidden} =
-             Commanding.reconcile_prepared_send(low, c.mission, c.row.action_request_id, %{})
+             Queue.reconcile_prepared_send(low, c.mission, c.row.action_request_id, %{})
 
     attrs = evidence(c, "unknown")
 
@@ -250,7 +250,7 @@ defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
       })
 
     assert {:ok, result} =
-             Commanding.reconcile_prepared_send(scope, c.mission, c.row.action_request_id, attrs)
+             Queue.reconcile_prepared_send(scope, c.mission, c.row.action_request_id, attrs)
 
     assert result.evidence["actor"] == %{"kind" => "service", "id" => service.service_identity_id}
   end
@@ -267,12 +267,12 @@ defmodule Cadence.MissionRuntime.Engine.PreparedSendReconciliationTest do
   end
 
   defp refresh(c) do
-    {:ok, review} = Commanding.review_prepared_send(c.scope, c.mission, c.row.action_request_id)
+    {:ok, review} = Queue.review_prepared_send(c.scope, c.mission, c.row.action_request_id)
     %{c | review: review}
   end
 
   defp resolve(c, attrs),
-    do: Commanding.reconcile_prepared_send(c.scope, c.mission, c.row.action_request_id, attrs)
+    do: Queue.reconcile_prepared_send(c.scope, c.mission, c.row.action_request_id, attrs)
 
   defp evidence(c, outcome) do
     %{

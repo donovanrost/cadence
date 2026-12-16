@@ -1,9 +1,9 @@
 defmodule Cadence.Reads.RuntimeActivityOutcomesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Commanding
+  alias Cadence.Commanding.CommandObservables.RuntimeActivityOutcomes, as: CommandingOutcomes
+  alias Cadence.Commanding.Queue
   alias Cadence.MissionRuntime.RuntimeObservables.RuntimeActivity
-  alias Cadence.Reads.CommandObservables.RuntimeActivityOutcomes, as: CommandingOutcomes
 
   defmodule Outcomes do
     @behaviour Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes
@@ -69,9 +69,7 @@ defmodule Cadence.Reads.RuntimeActivityOutcomesTest do
 
     expected =
       Enum.flat_map(ids, fn id ->
-        Commanding.list_command_verifier_instances("org", "mission",
-          command_release_attempt_id: id
-        )
+        Queue.list_command_verifier_instances("org", "mission", command_release_attempt_id: id)
       end)
 
     assert CommandingOutcomes.outcomes("org", "mission", ids) == expected

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.CommandGroups.GroupReleaseTest do
+defmodule Cadence.Commanding.CommandGroups.GroupReleaseTest do
   @moduledoc """
   U46: an operator releases an armed group onto a contact they name. Members of that contact's
   spacecraft go in stack order and the call stops at the first one that doesn't release.
@@ -8,12 +8,12 @@ defmodule Cadence.Control.CommandGroups.GroupReleaseTest do
   import Cadence.GroupReleaseFixtures
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
-  alias Cadence.Control.CommandGroups.GroupRelease
-  alias Cadence.Control.Commanding
-  alias Cadence.Control.Commanding.CommandQueueEntryRow
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Reads.CommandGroups.Rows
+  alias Cadence.Commanding.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Commanding.CommandGroups.GroupRelease
+  alias Cadence.Commanding.CommandGroupViews.Rows
+  alias Cadence.Commanding.Queue
+  alias Cadence.Commanding.Queue.CommandQueueEntryRow
+  alias Cadence.Commanding.Queue.Groups.GroupStore
 
   @org "org-group-release"
   @mission "mission-group-release"
@@ -130,7 +130,7 @@ defmodule Cadence.Control.CommandGroups.GroupReleaseTest do
 
       # No one who can't operate the mission.
       assert {:error, :unavailable} =
-               Commanding.release_group_to_contact(
+               Queue.release_group_to_contact(
                  %Cadence.Platform.Auth.Contracts.Scope{},
                  @mission,
                  group.id,
@@ -180,7 +180,7 @@ defmodule Cadence.Control.CommandGroups.GroupReleaseTest do
 
   defp release(c, group, contact, opts \\ []),
     do:
-      Commanding.release_group_to_contact(
+      Queue.release_group_to_contact(
         c.scope,
         @mission,
         group.id,

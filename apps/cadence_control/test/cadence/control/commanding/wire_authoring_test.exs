@@ -1,10 +1,10 @@
-defmodule Cadence.Management.Commanding.WireAuthoringTest do
+defmodule Cadence.Commanding.Requests.WireAuthoringTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
   alias Cadence.Catalog.Source
 
-  alias Cadence.Control.Commanding.CommandRequestRow
+  alias Cadence.Commanding.Queue.CommandRequestRow
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
 
   alias Cadence.{CommandAuthoringFixtures, CommandReviewFixtures, MissionModelFixtures}

@@ -1,8 +1,8 @@
-defmodule Cadence.Management.Commanding.Contracts.ApprovedCommandTest do
+defmodule Cadence.Commanding.Requests.Contracts.ApprovedCommandTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Commanding.Contracts.ApprovedCommand
-  alias Cadence.Management.Commanding.Contracts.{CommandApproval, CommandRequest}
+  alias Cadence.Commanding.Requests.Contracts.ApprovedCommand
+  alias Cadence.Commanding.Requests.Contracts.{CommandApproval, CommandRequest}
 
   test "captures an immutable approved basis independently of operational lifecycle" do
     approved_at = DateTime.utc_now()

@@ -1,8 +1,8 @@
-defmodule Cadence.Control.Commanding.ReleaseRecoveryConcurrencyTest do
+defmodule Cadence.Commanding.Queue.ReleaseRecoveryConcurrencyTest do
   use Cadence.DataCase, async: false
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Control.Commanding.{
+  alias Cadence.Commanding.Queue.{
     CommandApprovalRow,
     CommandQueueEntryRow,
     CommandReleaseAttemptRow,
@@ -11,12 +11,12 @@ defmodule Cadence.Control.Commanding.ReleaseRecoveryConcurrencyTest do
     RequestQueueStore
   }
 
-  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
+  alias Cadence.Commanding.Queue.Contracts.CommandReleaseAttempt
 
-  alias Cadence.Control.Commanding.Groups.CommandGroupRow
+  alias Cadence.Commanding.Queue.Groups.CommandGroupRow
 
+  alias Cadence.Commanding.Queue, as: ControlCommanding
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Control.Commanding, as: ControlCommanding
   alias Cadence.Platform.Missions.MissionRow
   alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Platform.Organizations.OrganizationRow

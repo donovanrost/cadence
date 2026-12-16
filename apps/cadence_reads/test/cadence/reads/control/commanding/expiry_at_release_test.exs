@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
+defmodule Cadence.Commanding.Queue.ExpiryAtReleaseTest do
   @moduledoc """
   A member past its `expires_at` is never released, and ends `expired` when release reaches it,
   not on the dispatcher's next sweep (the sweep is only cleanup). Covers the lane dispatch, the
@@ -14,21 +14,21 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
   import Cadence.GroupReleaseFixtures
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Control.Commanding.Release
+  alias Cadence.Commanding.Queue.Release
 
-  alias Cadence.Control.Commanding.{
+  alias Cadence.Commanding.Queue.{
     Cancellation,
     CommandQueueEntryRow,
     CommandReleaseAttemptRow,
     CommandRequestRow
   }
 
+  alias Cadence.Commanding.CommandGroups.Admission
+  alias Cadence.Commanding.CommandGroups.GroupRelease
+  alias Cadence.Commanding.CommandGroupViews.Rows
+  alias Cadence.Commanding.Queue
   alias Cadence.Contacts.Schedule
-  alias Cadence.Control.CommandGroups.Admission
-  alias Cadence.Control.CommandGroups.GroupRelease
-  alias Cadence.Control.Commanding
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.CommandGroups.Rows
 
   @org "org-group-release"
   @mission "mission-group-release"
@@ -171,7 +171,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
 
   defp release(c, group, contact),
     do:
-      Commanding.release_group_to_contact(
+      Queue.release_group_to_contact(
         c.scope,
         @mission,
         group.id,

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Commanding.EnumChoicesTest do
+defmodule Cadence.Commanding.Requests.EnumChoicesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures

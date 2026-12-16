@@ -9,7 +9,7 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
+  alias Cadence.Commanding.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.MissionRuntime.Engine.Contracts.ProcessingResultsPersisted
   alias Cadence.Platform.EventBus

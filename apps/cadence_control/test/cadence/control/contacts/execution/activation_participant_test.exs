@@ -1,8 +1,8 @@
 defmodule Cadence.Contacts.Execution.ActivationParticipantTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Commanding.Queue.ActivationParticipant, as: Commanding
   alias Cadence.Contacts.Execution.ActivationParticipant, as: Contacts
-  alias Cadence.Control.Commanding.ActivationParticipant, as: Commanding
   alias Cadence.Fleet.ActivationParticipants
 
   test "only the committed stage with a contacts impact kicks the scheduler; nothing else acts" do

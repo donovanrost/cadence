@@ -1,13 +1,13 @@
-defmodule Cadence.Control.CommandGroups.GroupAbortTest do
+defmodule Cadence.Commanding.CommandGroups.GroupAbortTest do
   use Cadence.DataCase, async: false
 
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.{GroupAbort, GroupSubmission}
-  alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow}
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Reads.CommandGroups.Rows
+  alias Cadence.Commanding.CommandGroups.{GroupAbort, GroupSubmission}
+  alias Cadence.Commanding.CommandGroupViews.Rows
+  alias Cadence.Commanding.Queue.{Cancellation, CommandQueueEntryRow}
+  alias Cadence.Commanding.Queue.Groups.GroupStore
 
   setup do
     c = setup!(2)

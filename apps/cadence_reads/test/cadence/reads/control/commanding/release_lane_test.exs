@@ -1,8 +1,8 @@
-defmodule Cadence.Control.Commanding.ReleaseLaneTest do
+defmodule Cadence.Commanding.Queue.ReleaseLaneTest do
   use Cadence.DataCase, async: false
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Control.Commanding.{
+  alias Cadence.Commanding.Queue.{
     CommandApprovalRow,
     CommandQueueEntryRow,
     CommandRequestRow,
@@ -10,7 +10,7 @@ defmodule Cadence.Control.Commanding.ReleaseLaneTest do
     RequestQueueStore
   }
 
-  alias Cadence.Control.Commanding.Groups.CommandGroupRow
+  alias Cadence.Commanding.Queue.Groups.CommandGroupRow
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.Platform.Missions.MissionRow

@@ -41,10 +41,10 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.Telemetry.Storage.Runtime.Plugin,
        Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
        Cadence.Telemetry.Semantics.Runtime.Plugin,
-       Cadence.Data.Commanding.Runtime.Plugin
+       Cadence.Commanding.Uplink.Runtime.Plugin
      ]},
     {{:cadence_mission_runtime, :runtime_activity_outcomes},
-     Cadence.Reads.CommandObservables.RuntimeActivityOutcomes},
+     Cadence.Commanding.CommandObservables.RuntimeActivityOutcomes},
     {{:cadence_fleet, :generation_observers},
      [Cadence.Telemetry.AlarmActions.GenerationObserver]},
     {{:cadence_ground_network, :ephemeris_pairs}, Cadence.GroundNetwork.EphemerisViews.Pairs},
@@ -55,7 +55,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.GroundNetwork.Comms.ActivationParticipant,
        Cadence.Fleet.ChangeSets.FleetParticipant,
        Cadence.Contacts.Execution.ActivationParticipant,
-       Cadence.Control.Commanding.ActivationParticipant,
+       Cadence.Commanding.Queue.ActivationParticipant,
        Cadence.Telemetry.Monitoring.ActivationParticipant
      ]},
     {{:cadence_fleet, :approval_tightening},
@@ -66,7 +66,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_fleet, :application_definitions}, [Cadence.Telemetry.TelemetryDecom]},
     {{:cadence_fleet, :application_input_sources}, [Cadence.Telemetry.PacketBindingInputs]},
     {{:cadence_contacts, :pass_contributions},
-     [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]},
+     [Cadence.Commanding.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]},
     {{:cadence_fleet, :application_status_providers},
      %{"cadence.telemetry_decom.status" => Cadence.Telemetry.TelemetryDecomViews.Status}}
   ]

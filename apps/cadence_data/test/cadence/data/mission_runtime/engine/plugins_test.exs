@@ -33,7 +33,7 @@ defmodule Cadence.MissionRuntime.Engine.PluginsTest do
                :uplink_gateway
              ]
 
-    assert Plugins.families().uplink_gateway == Cadence.Data.Commanding.Runtime.UplinkGateway
+    assert Plugins.families().uplink_gateway == Cadence.Commanding.Uplink.Runtime.UplinkGateway
   end
 
   test "families merge in configured order; a plug-in may provide none" do

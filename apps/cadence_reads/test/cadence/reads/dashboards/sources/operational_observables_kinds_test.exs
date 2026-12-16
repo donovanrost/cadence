@@ -303,7 +303,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesKindsTest do
       end)
 
       without_queue =
-        Enum.reject(original, &(&1 == Cadence.Reads.CommandObservables.CommandQueueDepth))
+        Enum.reject(original, &(&1 == Cadence.Commanding.CommandObservables.CommandQueueDepth))
 
       Application.put_env(:cadence_reads, :operational_observable_kinds, without_queue)
 

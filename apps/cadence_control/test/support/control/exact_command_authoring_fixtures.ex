@@ -7,9 +7,9 @@ defmodule Cadence.ExactCommandAuthoringFixtures do
 
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
   alias Cadence.Catalog.Source
-  alias Cadence.Control.Commanding.ActiveBasis
-  alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Commanding.Queue.ActiveBasis
+  alias Cadence.Commanding.Requests, as: ManagementCommanding
+  alias Cadence.Commanding.Requests.Contracts.CommandRequest
   alias Cadence.Platform.Repo
   @maximum 18_446_744_073_709_551_615
 

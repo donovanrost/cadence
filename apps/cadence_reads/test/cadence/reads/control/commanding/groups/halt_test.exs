@@ -1,13 +1,13 @@
-defmodule Cadence.Control.Commanding.Groups.HaltTest do
+defmodule Cadence.Commanding.Queue.Groups.HaltTest do
   use Cadence.DataCase, async: false
 
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Control.Commanding.{Cancellation, CommandRequestRow}
-  alias Cadence.Control.Commanding.Groups.{GroupStore, Halt}
-  alias Cadence.Reads.CommandGroups
+  alias Cadence.Commanding.CommandGroups.GroupSubmission
+  alias Cadence.Commanding.CommandGroupViews
+  alias Cadence.Commanding.Queue.{Cancellation, CommandRequestRow}
+  alias Cadence.Commanding.Queue.Groups.{GroupStore, Halt}
 
   setup do
     c = setup!(2)
@@ -66,7 +66,7 @@ defmodule Cadence.Control.Commanding.Groups.HaltTest do
 
     assert Halt.earlier_failure(row(c, 0, 2)) == second.command_request_id
 
-    {:ok, view} = CommandGroups.get(c.org, c.mission, c.group.command_group_id, nil)
+    {:ok, view} = CommandGroupViews.get(c.org, c.mission, c.group.command_group_id, nil)
     [%{members: [_, halted, _]} | _] = view.targets
     assert %{stage: :canceled, end_reason: :earlier_command_failed, caused_by: caused_by} = halted
     assert caused_by == first.command_request_id

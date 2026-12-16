@@ -2,8 +2,8 @@ defmodule CadenceWeb.Console.CommandGroupAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.{CommandAuthoringFixtures, ExactCommandAuthoringFixtures}
+  alias Cadence.Commanding.CommandGroupViews
   alias Cadence.Platform.Organizations
-  alias Cadence.Reads.CommandGroups
   alias CadenceWeb.Console.CommandGroupJSON
   alias CadenceWeb.TestFixtures
 
@@ -400,7 +400,7 @@ defmodule CadenceWeb.Console.CommandGroupAPITest do
 
     # The paged variants directly: the first pages, and a push without the lists.
     {:ok, view} =
-      CommandGroups.get(c.org.organization_id, c.mission.mission_id, id, nil)
+      CommandGroupViews.get(c.org.organization_id, c.mission.mission_id, id, nil)
 
     assert [%{index: 0}, %{index: 1}] =
              CommandGroupJSON.show_first_page(view).targets

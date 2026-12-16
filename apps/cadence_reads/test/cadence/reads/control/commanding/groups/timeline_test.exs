@@ -1,21 +1,21 @@
-defmodule Cadence.Control.Commanding.Groups.TimelineTest do
+defmodule Cadence.Commanding.Queue.Groups.TimelineTest do
   use Cadence.DataCase, async: false
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.Commanding.{
+  alias Cadence.Commanding.Queue.{
     Cancellation,
     CommandQueueEntryRow,
     CommandReleaseAttemptRow,
     CommandRequestRow
   }
 
-  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
+  alias Cadence.Commanding.Queue.Contracts.CommandReleaseAttempt
 
-  alias Cadence.Control.CommandGroups.{GroupAbort, GroupSubmission}
-  alias Cadence.Control.Commanding.Groups.{GroupStore, Timeline}
-  alias Cadence.Reads.CommandGroups
-  alias Cadence.Reads.CommandGroups.Rows
+  alias Cadence.Commanding.CommandGroups.{GroupAbort, GroupSubmission}
+  alias Cadence.Commanding.CommandGroupViews
+  alias Cadence.Commanding.CommandGroupViews.Rows
+  alias Cadence.Commanding.Queue.Groups.{GroupStore, Timeline}
 
   setup do
     c = setup!(2)
@@ -101,7 +101,7 @@ defmodule Cadence.Control.Commanding.Groups.TimelineTest do
       assert %{payload: %{"reason" => ^reason}} = event(c, group, :member_failed)
 
       {:ok, view} =
-        CommandGroups.get(c.org, c.mission, group.command_group_id, nil)
+        CommandGroupViews.get(c.org, c.mission, group.command_group_id, nil)
 
       assert [%{stage: :verify_failed, members: [%{failure_reason: failure}]} | _] = view.targets
       assert Atom.to_string(failure) == reason

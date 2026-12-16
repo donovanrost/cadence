@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.CommandGroupListParams do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Reads.CommandGroups.Search
+  alias Cadence.Commanding.CommandGroupViews.Search
 
   @states ~w(approval_pending queued rejected sent_back aborted)
 

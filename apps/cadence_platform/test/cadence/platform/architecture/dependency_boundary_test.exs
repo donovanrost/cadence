@@ -16,9 +16,9 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
   }
   @surface_modules %{
     "lib/w.ex" => "CadenceWeb.Thing",
-    "lib/q.ex" => "Cadence.Control.Commanding.Queue",
-    "lib/top.ex" => "Cadence.Control.Commanding",
-    "lib/c.ex" => "Cadence.Control.Commanding.Contracts.Order"
+    "lib/q.ex" => "Cadence.Commanding.Queue.Queue",
+    "lib/top.ex" => "Cadence.Commanding.Queue",
+    "lib/c.ex" => "Cadence.Commanding.Queue.Contracts.Order"
   }
 
   test "an area's read feature is never a sealed sink; any other area feature is" do
@@ -75,7 +75,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
   end
 
   test "every feature is sealed: an internal sink is a surface edge" do
-    assert [%{kind: :surface, sink_module: "Cadence.Control.Commanding.Queue"}] =
+    assert [%{kind: :surface, sink_module: "Cadence.Commanding.Queue.Queue"}] =
              analyze(@surface_graph, @surface_modules).findings
   end
 
@@ -203,7 +203,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     end
 
     test "a Contracts module may reference Contracts, Platform top modules and libraries" do
-      assert contracts_findings("Cadence.Control.Commanding.Contracts.Order") == []
+      assert contracts_findings("Cadence.Commanding.Queue.Contracts.Order") == []
       assert contracts_findings("Cadence.Platform.Accounts") == []
       assert contracts_findings("Cadence.Platform.Accounts.Contracts.ActorRef") == []
     end
@@ -219,7 +219,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     end
 
     test "a Contracts module referencing a same-layer top module or a Platform internal fails" do
-      assert [%{kind: :contracts_purity}] = contracts_findings("Cadence.Control.Commanding")
+      assert [%{kind: :contracts_purity}] = contracts_findings("Cadence.Commanding.Queue")
 
       assert Enum.any?(
                contracts_findings("Cadence.Platform.Accounts.Membership"),
@@ -240,7 +240,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
   end
 
   describe "contracts environment reads" do
-    defp environment_findings(source, module \\ "Cadence.Control.Commanding.Contracts.Order") do
+    defp environment_findings(source, module \\ "Cadence.Commanding.Queue.Contracts.Order") do
       graph = %{"lib/c.ex" => %{}}
 
       analyze(graph, %{"lib/c.ex" => module}, read_source: sources(%{"lib/c.ex" => source})).findings
@@ -249,7 +249,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     test "a Contracts module may not read application or system environment" do
       assert [%{kind: :contracts_purity, label: label}] =
                environment_findings("""
-               defmodule Cadence.Control.Commanding.Contracts.Order do
+               defmodule Cadence.Commanding.Queue.Contracts.Order do
                  def window, do: Application.get_env(:cadence_control, :window, 10)
                end
                """)
@@ -258,7 +258,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
       assert [%{kind: :contracts_purity}] =
                environment_findings("""
-               defmodule Cadence.Control.Commanding.Contracts.Order do
+               defmodule Cadence.Commanding.Queue.Contracts.Order do
                  def home, do: System.fetch_env!("HOME")
                end
                """)
@@ -266,7 +266,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
     test "clock and id calls, docs and non-Contracts modules are not environment reads" do
       clock = """
-      defmodule Cadence.Control.Commanding.Contracts.Order do
+      defmodule Cadence.Commanding.Queue.Contracts.Order do
         @moduledoc "Never calls Application.get_env/2."
         def now, do: {DateTime.utc_now(), System.system_time(:second), System.unique_integer()}
       end
@@ -275,12 +275,12 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
       assert environment_findings(clock) == []
 
       reader = """
-      defmodule Cadence.Control.Commanding do
+      defmodule Cadence.Commanding.Queue do
         def window, do: Application.get_env(:cadence_control, :window, 10)
       end
       """
 
-      assert environment_findings(reader, "Cadence.Control.Commanding") == []
+      assert environment_findings(reader, "Cadence.Commanding.Queue") == []
     end
   end
 
@@ -290,7 +290,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
       modules = %{
         "lib/a.ex" => "CadenceWeb.Thing",
-        "lib/b.ex" => "Cadence.Control.Commanding.Queue"
+        "lib/b.ex" => "Cadence.Commanding.Queue.Queue"
       }
 
       Report.build(analyze(graph, modules, opts))
@@ -319,7 +319,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
       assert summary =~ "1 surface edges"
       assert [failure] = failures
-      assert failure =~ "surface: CadenceWeb.Thing -> Cadence.Control.Commanding.Queue"
+      assert failure =~ "surface: CadenceWeb.Thing -> Cadence.Commanding.Queue.Queue"
     end
   end
 end

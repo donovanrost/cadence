@@ -20,7 +20,7 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     },
     %{
       name: "command dispatcher",
-      path: "lib/cadence/control/commanding/dispatcher.ex",
+      path: "lib/cadence/commanding/queue/dispatcher.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "kick_lane",
@@ -31,7 +31,7 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     },
     %{
       name: "command lane dispatcher",
-      path: "lib/cadence/control/commanding/lane_dispatcher.ex",
+      path: "lib/cadence/commanding/queue/lane_dispatcher.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "drain",
@@ -44,7 +44,7 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     },
     %{
       name: "command verifier scheduler",
-      path: "lib/cadence/control/commanding/verifier_scheduler.ex",
+      path: "lib/cadence/commanding/queue/verifier_scheduler.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "notify_verifier_instances_changed",

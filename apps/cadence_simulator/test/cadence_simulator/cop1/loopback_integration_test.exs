@@ -3,23 +3,23 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
 
   @moduletag :integration
 
-  alias Cadence.Control.Commanding.Release
+  alias Cadence.Commanding.Queue.Release
   alias Cadence.TestSupport.MissionModelBuilders
 
+  alias Cadence.Commanding.Queue
   alias Cadence.Contacts.Execution
   alias Cadence.Contacts.Schedule
-  alias Cadence.Control.Commanding
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
+  alias Cadence.Commanding.Requests.Contracts.CommandRequest
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding, TransportBinding}
-  alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.RootComposition
   alias Cadence.SessionTestSupport
@@ -168,7 +168,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     assert release_attempt.verification_state in [:pending, :satisfied]
 
     assert_eventually(fn ->
-      case Commanding.fetch_command_request(
+      case Queue.fetch_command_request(
              @organization_id,
              @mission_id,
              released_request.command_request_id
@@ -179,7 +179,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     end)
 
     assert_eventually(fn ->
-      case Commanding.fetch_command_release_attempt(
+      case Queue.fetch_command_release_attempt(
              @organization_id,
              @mission_id,
              release_attempt.command_release_attempt_id

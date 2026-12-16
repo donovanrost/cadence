@@ -14,14 +14,14 @@ defmodule Cadence.GroupReleaseFixtures do
   alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Commanding.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Commanding.Queue.Groups.GroupStore
+  alias Cadence.Commanding.Requests.Contracts.CommandRequest
   alias Cadence.CommandMemberFixtures
   alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
-  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
-  alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   @org "org-group-release"

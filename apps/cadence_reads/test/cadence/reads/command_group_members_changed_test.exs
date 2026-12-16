@@ -10,10 +10,10 @@ defmodule Cadence.Reads.CommandGroupMembersChangedTest do
   import Cadence.CommandGroupFixtures
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Commanding.CommandGroups.{GroupDecision, GroupSubmission}
+  alias Cadence.Commanding.CommandGroupViews
+  alias Cadence.Commanding.Queue.Groups.GroupStore
   alias Cadence.CommandMemberFixtures
-  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Reads.CommandGroups
 
   setup do
     c = setup!(2)
@@ -70,7 +70,7 @@ defmodule Cadence.Reads.CommandGroupMembersChangedTest do
 
   defp read(c) do
     {:ok, view} =
-      CommandGroups.get(c.org, c.mission, c.group.command_group_id, c.approver.user.user_id)
+      CommandGroupViews.get(c.org, c.mission, c.group.command_group_id, c.approver.user.user_id)
 
     view
   end

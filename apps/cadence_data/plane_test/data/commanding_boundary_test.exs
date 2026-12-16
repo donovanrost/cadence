@@ -1,9 +1,9 @@
-defmodule Cadence.Data.Commanding.BoundaryTest do
+defmodule Cadence.Commanding.Uplink.BoundaryTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.Command.Compiler.RuntimeDefinition
-  alias Cadence.Data.Commanding
-  alias Cadence.Data.Commanding.Contracts.TransmitCommand
+  alias Cadence.Commanding.Uplink
+  alias Cadence.Commanding.Uplink.Contracts.TransmitCommand
   alias Cadence.TestSupport.NotRunning
 
   test "encodes an immutable command definition without Control or Repo" do
@@ -21,7 +21,7 @@ defmodule Cadence.Data.Commanding.BoundaryTest do
         opcode_size_bits: 8
       })
 
-    assert {:ok, encoded} = Commanding.encode(definition, %{})
+    assert {:ok, encoded} = Uplink.encode(definition, %{})
     assert encoded.binary == <<0x42>>
     assert encoded.base64 == Base.encode64(<<0x42>>)
   end

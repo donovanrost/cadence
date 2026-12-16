@@ -91,7 +91,7 @@ config :cadence_reads, :operational_observable_kinds, [
   Cadence.GroundNetwork.GroundNetworkObservables.AntennaPointing,
   Cadence.GroundNetwork.GroundNetworkObservables.LinkRf,
   Cadence.GroundNetwork.GroundNetworkObservables.TransportBitrate,
-  Cadence.Reads.CommandObservables.CommandQueueDepth,
+  Cadence.Commanding.CommandObservables.CommandQueueDepth,
   Cadence.Telemetry.TelemetryObservables.IngressProcessingLatency,
   Cadence.GroundNetwork.GroundNetworkObservables.TransportExecutionState,
   Cadence.MissionRuntime.RuntimeObservables.RuntimeActivity
@@ -103,7 +103,7 @@ config :cadence_reads, :operational_observable_kinds, [
 config :cadence_reads, :organization_audit_sources, [
   Cadence.Reads.OrganizationAudit.RevisionEvents,
   Cadence.Reads.OrganizationAudit.SettingsEvents,
-  Cadence.Reads.OrganizationAudit.CommandEvents,
+  Cadence.Commanding.AuditSources.CommandEvents,
   Cadence.Telemetry.AuditSources.AlarmEvents,
   Cadence.ContactPlanning.AuditSources.PlanEvents,
   Cadence.ContactPlanning.AuditSources.PolicyEvents,

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.CommandTokenSingleModelTest do
+defmodule Cadence.Commanding.Queue.CommandTokenSingleModelTest do
   @moduledoc """
   #1107: a single-model activation (no fleet entries) has nothing per craft to narrow the token
   to, and a monitoring apply moves only a fleet. So its token stays as strict as it was before:
@@ -8,7 +8,7 @@ defmodule Cadence.Control.Commanding.CommandTokenSingleModelTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.Commanding.ActiveBasis
+  alias Cadence.Commanding.Queue.ActiveBasis
 
   setup do
     setup!(1)

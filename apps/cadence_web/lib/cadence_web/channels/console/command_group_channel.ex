@@ -10,8 +10,8 @@ defmodule CadenceWeb.Console.CommandGroupChannel do
 
   use Phoenix.Channel
 
+  alias Cadence.Commanding.CommandGroupViews
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Reads.CommandGroups
   alias CadenceWeb.Console.{Access, ChannelAccess, CommandGroupJSON}
 
   @refresh_ms 1_000
@@ -22,7 +22,12 @@ defmodule CadenceWeb.Console.CommandGroupChannel do
          {:ok, scope, mission} <-
            Access.authorize_mission(socket.assigns.console_credentials, mission_id),
          {:ok, _view} <-
-           CommandGroups.get(scope.organization_id, mission.mission_id, group_id, viewer(scope)) do
+           CommandGroupViews.get(
+             scope.organization_id,
+             mission.mission_id,
+             group_id,
+             viewer(scope)
+           ) do
       :ok =
         ScopedReadUpdates.subscribe(
           :commanding_changed,
@@ -76,7 +81,7 @@ defmodule CadenceWeb.Console.CommandGroupChannel do
   defp push_view(socket) do
     %{scope: scope, mission_id: mission, group_id: id} = socket.assigns
 
-    case CommandGroups.get(scope.organization_id, mission, id, viewer(scope)) do
+    case CommandGroupViews.get(scope.organization_id, mission, id, viewer(scope)) do
       {:ok, view} ->
         {:noreply, maybe_push(assign(socket, :timer, nil), CommandGroupJSON.push(view))}
 

@@ -6,13 +6,13 @@ defmodule CadenceWeb.Console.CommandDraftController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.Commanding
+  alias Cadence.Commanding.Queue
   alias CadenceWeb.Console.Problem
 
   # 200 {draft: body | null}: having no draft isn't an error (qa a11y #6: a 404 logged a console
   # error on every Commands, Compose and Request load).
   def show(conn, _params) do
-    case Commanding.fetch_command_draft(conn.assigns.current_scope, mission(conn)) do
+    case Queue.fetch_command_draft(conn.assigns.current_scope, mission(conn)) do
       {:ok, draft} -> json(conn, %{data: %{draft: draft}})
       {:error, :command_draft_not_found} -> json(conn, %{data: %{draft: nil}})
       error -> problem(conn, error)
@@ -20,7 +20,7 @@ defmodule CadenceWeb.Console.CommandDraftController do
   end
 
   def update(conn, params) do
-    case Commanding.put_command_draft(
+    case Queue.put_command_draft(
            conn.assigns.current_scope,
            mission(conn),
            params["document"],
@@ -32,7 +32,7 @@ defmodule CadenceWeb.Console.CommandDraftController do
   end
 
   def delete(conn, _params) do
-    case Commanding.delete_command_draft(conn.assigns.current_scope, mission(conn)) do
+    case Queue.delete_command_draft(conn.assigns.current_scope, mission(conn)) do
       :ok -> send_resp(conn, :no_content, "")
       error -> problem(conn, error)
     end

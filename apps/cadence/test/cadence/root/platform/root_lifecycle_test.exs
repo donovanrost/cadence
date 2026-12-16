@@ -3,18 +3,18 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   @moduletag :ingest_journal_matrix
 
+  alias Cadence.Commanding.Queue.CommandQueueEntryRow
+  alias Cadence.Commanding.Queue.{CommandRequestRow, Dispatcher, DispatchSupervisor}
+  alias Cadence.Commanding.Queue.Contracts.CommandQueueEntry
+  alias Cadence.Commanding.Queue.{ProcessNamespace, VerifierScheduler}
+  alias Cadence.Commanding.Requests.Contracts.CommandRequest
   alias Cadence.Contacts.Composition, as: ContactsComposition
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
-  alias Cadence.Control.Commanding.CommandQueueEntryRow
-  alias Cadence.Control.Commanding.{CommandRequestRow, Dispatcher, DispatchSupervisor}
-  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
-  alias Cadence.Control.Commanding.{ProcessNamespace, VerifierScheduler}
   alias Cadence.Fleet.MissionControl, as: ControlMissions
   alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.Path, as: ContactPath
-  alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.MissionRuntime.Composition, as: DataComposition
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.Facts

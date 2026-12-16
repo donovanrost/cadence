@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.CommandCatalogController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Reads.CommandCatalog
+  alias Cadence.Commanding.CommandCatalog
   alias CadenceWeb.Console.{CommandCatalogJSON, Problem}
 
   @max_limit 500

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.ListFiltersTest do
+defmodule Cadence.Commanding.Queue.ListFiltersTest do
   @moduledoc """
   #1051: what a command group's preflight and read need of the queue, they ask SQL for: the open
   work on their own lanes, their own members' rows, never the mission's whole history.
@@ -7,12 +7,12 @@ defmodule Cadence.Control.Commanding.ListFiltersTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Control.Commanding
-  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Commanding.CommandGroups.GroupSubmission
+  alias Cadence.Commanding.CommandPreflight
+  alias Cadence.Commanding.Queue
+  alias Cadence.Commanding.Queue.Groups.GroupStore
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Models.MissionModels
-  alias Cadence.Reads.CommandPreflight
 
   setup do
     c = setup!(3)
@@ -37,20 +37,20 @@ defmodule Cadence.Control.Commanding.ListFiltersTest do
     c.submit.(c.second)
 
     assert [%{queue_lane_key: lane}] =
-             Commanding.list_command_queue_entries(c.org, c.mission,
+             Queue.list_command_queue_entries(c.org, c.mission,
                queue_lane_keys: [lane(c.first), lane(c.third)]
              )
 
     assert lane == lane(c.first)
-    assert Commanding.list_command_queue_entries(c.org, c.mission, queue_lane_keys: []) == []
+    assert Queue.list_command_queue_entries(c.org, c.mission, queue_lane_keys: []) == []
 
-    assert Commanding.list_command_queue_entries(c.org, c.mission,
+    assert Queue.list_command_queue_entries(c.org, c.mission,
              queue_lane_keys: [lane(c.first)],
              lifecycle_states: [:released, :cancelled]
            ) == []
 
     assert [_] =
-             Commanding.list_command_queue_entries(c.org, c.mission,
+             Queue.list_command_queue_entries(c.org, c.mission,
                queue_lane_keys: [lane(c.first)],
                lifecycle_states: [:pending, :release_pending]
              )
@@ -59,16 +59,16 @@ defmodule Cadence.Control.Commanding.ListFiltersTest do
       GroupStore.members(c.org, c.mission, one.command_group_id)
 
     assert [%{command_request_id: id}] =
-             Commanding.list_command_queue_entries(c.org, c.mission,
+             Queue.list_command_queue_entries(c.org, c.mission,
                command_request_ids: [member.command_request_id]
              )
 
     assert id == member.command_request_id
 
-    assert Commanding.list_command_release_attempts(c.org, c.mission, command_request_ids: [id]) ==
+    assert Queue.list_command_release_attempts(c.org, c.mission, command_request_ids: [id]) ==
              []
 
-    assert Commanding.list_command_verifier_instances(c.org, c.mission, command_request_ids: [id]) ==
+    assert Queue.list_command_verifier_instances(c.org, c.mission, command_request_ids: [id]) ==
              []
   end
 
@@ -77,9 +77,7 @@ defmodule Cadence.Control.Commanding.ListFiltersTest do
     c.submit.(c.second)
 
     assert [%{source_endpoint_ref: ref}] =
-             Commanding.list_command_requests(c.org, c.mission,
-               source_endpoint_refs: [lane(c.second)]
-             )
+             Queue.list_command_requests(c.org, c.mission, source_endpoint_refs: [lane(c.second)])
 
     assert ref == lane(c.second)
   end

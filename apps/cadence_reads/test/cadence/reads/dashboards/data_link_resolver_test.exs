@@ -11,15 +11,15 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
   alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.GroundNetwork.GroundStations.Contracts.GroundStation
 
-  alias Cadence.Control.Commanding.{
+  alias Cadence.Commanding.Queue.{
     CommandQueueEntryRow,
     CommandReleaseAttemptRow,
     CommandRequestRow
   }
 
-  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
+  alias Cadence.Commanding.Queue.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
 
-  alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Commanding.Requests.Contracts.CommandRequest
 
   alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Reads.Dashboards.{DashboardAction, DataLinkInspector, DataLinkResolver}

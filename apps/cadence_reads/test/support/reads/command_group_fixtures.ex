@@ -3,10 +3,10 @@ defmodule Cadence.CommandGroupFixtures do
 
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandAuthoringFixtures
+  alias Cadence.Commanding.CommandGroups.Validation
   alias Cadence.CommandReviewFixtures
   alias Cadence.Contacts.Bookings.Contracts.ProviderReservation
   alias Cadence.Contacts.Bookings.Store.ProviderReservationRow
-  alias Cadence.Control.CommandGroups.Validation
   alias Cadence.ExactCommandAuthoringFixtures
   alias Cadence.Fleet.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger}
@@ -29,12 +29,12 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Commanding.CommandPreflight
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Reads.CommandPreflight
 
   @doc """
   A mission with the exact-authoring catalog active and `count` commandable spacecraft (ids

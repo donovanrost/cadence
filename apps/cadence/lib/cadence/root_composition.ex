@@ -7,7 +7,7 @@ defmodule Cadence.RootComposition do
   `platform` (`Cadence.Platform.Composition`), `mission_runtime` (`Cadence.MissionRuntime.Composition`),
   `fleet` (`Cadence.Fleet.Composition`), `data_connections` (`Cadence.DataConnections.Composition`),
   `ground_network` (`Cadence.GroundNetwork.Composition`), `contacts` (`Cadence.Contacts.Composition`),
-  `commanding` (`Cadence.Control.CommandingSupervisor.Composition`) and `workspace` (`Cadence.Reads.Composition`).
+  `commanding` (`Cadence.Commanding.Supervisor.Composition`) and `workspace` (`Cadence.Reads.Composition`).
   This module builds them in dependency order and passes what an area needs from the ones below:
   the event bus from Platform to all, the runtime's process namespace (and, to Contacts, its
   uplink session policy) from Mission runtime to Fleet and Contacts, Fleet's process namespace to
@@ -20,11 +20,11 @@ defmodule Cadence.RootComposition do
   addresses or storage paths.
   """
 
+  alias Cadence.Commanding.Supervisor
+  alias Cadence.Commanding.Supervisor.Composition, as: CommandingComposition
   alias Cadence.Contacts.Application, as: ContactsApplication
   alias Cadence.Contacts.Composition, as: ContactsComposition
   alias Cadence.Contacts.Supervisor, as: ContactsSupervisor
-  alias Cadence.Control.CommandingSupervisor
-  alias Cadence.Control.CommandingSupervisor.Composition, as: CommandingComposition
   alias Cadence.DataConnections.Composition, as: DataConnectionsComposition
   alias Cadence.DataConnections.Supervisor, as: DataConnectionsSupervisor
   alias Cadence.Fleet.Composition, as: FleetComposition
@@ -122,7 +122,7 @@ defmodule Cadence.RootComposition do
 
     [
       {@root_supervisor, Recovery},
-      {root, CommandingSupervisor},
+      {root, Supervisor},
       {ContactsApplication.supervisor_name(), ContactsSupervisor},
       {GroundNetworkSupervisor.name(), GroundNetworkSupervisor.ingestion_supervisor_id()},
       {DataConnectionsSupervisor.name(), DataConnectionsSupervisor.probe_scheduler_id()},

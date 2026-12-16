@@ -1,4 +1,4 @@
-defmodule Cadence.Control.CommandGroups.FlatQueriesTest do
+defmodule Cadence.Commanding.CommandGroups.FlatQueriesTest do
   @moduledoc """
   #1041 / #1051: a command group's preflight, submit and GO take the same number of queries
   whatever the number of members, and whatever the size of the fleet around them (a request's
@@ -14,8 +14,8 @@ defmodule Cadence.Control.CommandGroups.FlatQueriesTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
-  alias Cadence.Reads.CommandPreflight
+  alias Cadence.Commanding.CommandGroups.{GroupDecision, GroupSubmission}
+  alias Cadence.Commanding.CommandPreflight
 
   @few 5
   @many 50

@@ -1,18 +1,18 @@
-defmodule Cadence.Control.CommandGroups.GroupDecisionTest do
+defmodule Cadence.Commanding.CommandGroups.GroupDecisionTest do
   use Cadence.DataCase, async: false
 
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
-  alias Cadence.Control.Commanding.{CommandApprovalRow, CommandQueueEntryRow}
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.RequestDigest
+  alias Cadence.Commanding.CommandGroups.{GroupDecision, GroupSubmission}
+  alias Cadence.Commanding.CommandGroupViews.Rows
+  alias Cadence.Commanding.Queue.{CommandApprovalRow, CommandQueueEntryRow}
+  alias Cadence.Commanding.Queue.Groups.GroupStore
+  alias Cadence.Commanding.Queue.RequestDigest
+  alias Cadence.Commanding.Requests.Contracts.ApprovedCommand
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Management.Commanding.Contracts.ApprovedCommand
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
-  alias Cadence.Reads.CommandGroups.Rows
 
   setup do
     c = setup!(3)

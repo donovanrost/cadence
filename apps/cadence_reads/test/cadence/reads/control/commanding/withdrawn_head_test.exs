@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.WithdrawnHeadTest do
+defmodule Cadence.Commanding.Queue.WithdrawnHeadTest do
   @moduledoc """
   E2 x ADR-020 P3 (#1100): a craft that runs a **head** revision (its composition compiled at the
   mission's authored head) has no withdrawal row of its own; its approval is its base's. So the
@@ -9,12 +9,12 @@ defmodule Cadence.Control.Commanding.WithdrawnHeadTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Control.Commanding.CommandQueueEntryRow
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.Release
+  alias Cadence.Commanding.CommandGroups.GroupSubmission
+  alias Cadence.Commanding.{CommandGroupViews, CommandPreflight}
+  alias Cadence.Commanding.Queue.CommandQueueEntryRow
+  alias Cadence.Commanding.Queue.Groups.GroupStore
+  alias Cadence.Commanding.Queue.Release
   alias Cadence.Fleet.ModelPromotion.WithdrawnPins
-  alias Cadence.Reads.{CommandGroups, CommandPreflight}
 
   @key "model_approval_withdrawn"
 
@@ -137,7 +137,7 @@ defmodule Cadence.Control.Commanding.WithdrawnHeadTest do
     {:ok, group} = submit(c, routine(c, c.on_head))
     withdraw_approval!(c, c.base_revision)
 
-    {:ok, view} = CommandGroups.get(c.org, c.mission, group.command_group_id, nil)
+    {:ok, view} = CommandGroupViews.get(c.org, c.mission, group.command_group_id, nil)
 
     assert %{count: 1} = view.withdrawn_after_go
     assert [%{withdrawn_after_go: %{revision_id: revision}}] = view.targets

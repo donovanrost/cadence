@@ -20,7 +20,7 @@ defmodule CadenceWeb.Console.FleetPush do
   `rows`. `seq` is 0 while waiting for the source's first load, which becomes the snapshot.
   """
 
-  alias Cadence.Reads.CommandCounts
+  alias Cadence.Commanding.CommandCounts
   alias CadenceWeb.Console.FleetSource
   alias Phoenix.{Channel, Socket}
 

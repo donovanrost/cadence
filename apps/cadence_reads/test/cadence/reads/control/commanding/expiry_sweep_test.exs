@@ -1,14 +1,14 @@
-defmodule Cadence.Control.Commanding.ExpirySweepTest do
+defmodule Cadence.Commanding.Queue.ExpirySweepTest do
   use Cadence.DataCase, async: false
 
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Reads.CommandGroups
-  alias Cadence.Reads.CommandGroups.Rows
+  alias Cadence.Commanding.CommandGroups.GroupSubmission
+  alias Cadence.Commanding.CommandGroupViews
+  alias Cadence.Commanding.CommandGroupViews.Rows
+  alias Cadence.Commanding.Queue.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
+  alias Cadence.Commanding.Queue.Groups.GroupStore
 
   setup do
     c = setup!(3)
@@ -48,7 +48,7 @@ defmodule Cadence.Control.Commanding.ExpirySweepTest do
 
     assert Cancellation.expire_due() == %{{c.org, c.mission} => 1}
 
-    {:ok, view} = CommandGroups.get(c.org, c.mission, c.group.command_group_id, nil)
+    {:ok, view} = CommandGroupViews.get(c.org, c.mission, c.group.command_group_id, nil)
 
     stages =
       view.targets
@@ -68,12 +68,12 @@ defmodule Cadence.Control.Commanding.ExpirySweepTest do
 
     assert Cancellation.expire_due() == %{{c.org, c.mission} => 3}
 
-    {:ok, view} = CommandGroups.get(c.org, c.mission, c.group.command_group_id, nil)
+    {:ok, view} = CommandGroupViews.get(c.org, c.mission, c.group.command_group_id, nil)
     assert %{expired: 3, sent: 0, total: 3} = view.expiry
 
     [row] =
       c.org
-      |> CommandGroups.list(c.mission, nil, states: [:queued])
+      |> CommandGroupViews.list(c.mission, nil, states: [:queued])
       |> Enum.filter(&(&1.id == c.group.command_group_id))
 
     assert row.expiry == view.expiry
@@ -85,7 +85,7 @@ defmodule Cadence.Control.Commanding.ExpirySweepTest do
   end
 
   test "U75: a group none of whose members expired has no expiry", c do
-    {:ok, view} = CommandGroups.get(c.org, c.mission, c.group.command_group_id, nil)
+    {:ok, view} = CommandGroupViews.get(c.org, c.mission, c.group.command_group_id, nil)
     assert view.expiry == nil
   end
 end

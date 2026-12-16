@@ -14,8 +14,9 @@ defmodule Cadence.Reads.OpsCounts do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Telemetry.AlarmActions
 
+  alias Cadence.Commanding.CommandCounts
   alias Cadence.Fleet.MissionRuntimeStatus
-  alias Cadence.Reads.{CommandCounts, FleetStatus}
+  alias Cadence.Reads.FleetStatus
   alias Cadence.Telemetry.MonitoredParameters
 
   @spec load(Scope.t(), binary()) :: map()

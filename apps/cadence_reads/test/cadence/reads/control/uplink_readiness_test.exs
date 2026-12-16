@@ -5,18 +5,18 @@ defmodule Cadence.Contacts.UplinkReadinessTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Commanding.CommandGroups.GroupSubmission
+  alias Cadence.Commanding.GroupPasses
+  alias Cadence.Commanding.Queue.CommandRequestRow
+  alias Cadence.Commanding.UplinkBlockedAttention
+  alias Cadence.Commanding.UplinkPasses
   alias Cadence.Contacts.Schedule.ContactStore.ScheduledContactRow
   alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Contacts.{UplinkQualification, UplinkReadiness}
-  alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.GroundNetwork.ProviderAudit
   alias Cadence.MissionRuntime.ProcessNamespace
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.GroupPasses
-  alias Cadence.Reads.UplinkBlockedAttention
-  alias Cadence.Reads.UplinkPasses
 
   defmodule FakeDriver do
     @moduledoc false
