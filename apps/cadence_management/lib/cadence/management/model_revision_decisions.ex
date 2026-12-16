@@ -1,6 +1,6 @@
 defmodule Cadence.Management.ModelRevisionDecisions do
   @moduledoc """
-  Approving or rejecting a mission-model revision (`MissionModels.approve_revision/5`,
+  Approving or rejecting a mission-model revision (`ModelRevisionDecisions.approve/5`,
   `reject_revision/5`): the human gate a revision passes before a generation may introduce it
   (DECISIONS #92 (a), director 11-15; `Control.ModelApprovalGate`).
 

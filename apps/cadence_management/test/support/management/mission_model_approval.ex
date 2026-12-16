@@ -1,7 +1,7 @@
 defmodule Cadence.MissionModelApproval do
   @moduledoc """
   Test setup: marks a mission-model revision approved without the human gate. The gate's own
-  tests go through `MissionModels.approve_revision/5` (Scope, comparison, importer separation).
+  tests go through `ModelRevisionDecisions.approve/5` (Scope, comparison, importer separation).
   """
 
   alias Cadence.Management.MissionModels.RevisionRow

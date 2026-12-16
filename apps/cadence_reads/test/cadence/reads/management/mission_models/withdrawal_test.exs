@@ -32,6 +32,7 @@ defmodule Cadence.Management.MissionModels.WithdrawalTest do
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Management.MissionModels.{Compositions, DecisionRow, RevisionRow, Selection}
   alias Cadence.Reads.{SpacecraftDirectory, WithdrawnApprovalAttention}
 
@@ -84,7 +85,7 @@ defmodule Cadence.Management.MissionModels.WithdrawalTest do
       {:ok, _} = withdraw(c, c.model)
 
       assert {:error, :mission_model_revision_not_approvable} =
-               MissionModels.approve_revision(c.scope, c.mid, c.model, "any-report")
+               ModelRevisionDecisions.approve(c.scope, c.mid, c.model, "any-report")
 
       assert_raise Postgrex.Error, ~r/withdrawn is terminal/, fn ->
         Repo.update_all(from(r in RevisionRow, where: r.revision_id == ^c.model),

@@ -96,10 +96,10 @@ defmodule Cadence.Management.MissionModels.SeparationTest do
       )
 
     assert {:error, :mission_model_self_approval_forbidden} =
-             MissionModels.approve_revision(runner, c.mid, model, report["comparison_report_id"])
+             ModelRevisionDecisions.approve(runner, c.mid, model, report["comparison_report_id"])
 
     assert {:ok, %{status: :approved}} =
-             MissionModels.approve_revision(c.other, c.mid, model, report["comparison_report_id"])
+             ModelRevisionDecisions.approve(c.other, c.mid, model, report["comparison_report_id"])
 
     assert Repo.get!(RevisionRow, model).approved_by["value"]["importer_recorded"] == true
   end
@@ -115,7 +115,7 @@ defmodule Cadence.Management.MissionModels.SeparationTest do
         baseline_revision_id: MissionModelFixtures.active_baseline(c.org, c.mid, c.model)
       )
 
-    MissionModels.approve_revision(scope, c.mid, c.model, report["comparison_report_id"])
+    ModelRevisionDecisions.approve(scope, c.mid, c.model, report["comparison_report_id"])
   end
 
   defp scope(organization, user_id) do

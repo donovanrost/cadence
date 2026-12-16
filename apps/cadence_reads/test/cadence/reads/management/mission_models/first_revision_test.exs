@@ -20,6 +20,7 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
   alias Cadence.Management.Catalog.Actor
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
@@ -105,7 +106,7 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
     retroactive = ModelPromotion.revision_running?(scope.organization_id, mission_id, revision_id)
 
     scope
-    |> MissionModels.approve_revision(mission_id, revision_id, report_id,
+    |> ModelRevisionDecisions.approve(mission_id, revision_id, report_id,
       retroactive: retroactive,
       operation_id: nil
     )

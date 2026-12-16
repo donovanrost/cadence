@@ -4,13 +4,13 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
   list by status, read one (with its latest comparison and what the viewer may do), run a
   comparison, approve against a passed comparison, reject with a reason. Reads are open to the
   mission's console members; deciding is an organization administrator's
-  (`MissionModels.approve_revision/5`, `reject_revision/5`). Contract: docs/apogee/api/setup.md.
+  (`ModelRevisionDecisions.approve/5`, `reject/5`). Contract: docs/apogee/api/setup.md.
   """
 
   use CadenceWeb, :controller
 
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.MissionModels
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Reads.MissionModelApprovals
   alias CadenceWeb.Console.Problem
 
@@ -62,7 +62,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
     retroactive = ModelPromotion.revision_running?(scope.organization_id, mission_id, id)
 
     scope
-    |> MissionModels.approve_revision(mission_id, id, report_id,
+    |> ModelRevisionDecisions.approve(mission_id, id, report_id,
       retroactive: retroactive,
       operation_id: operation_id
     )
@@ -82,7 +82,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
         reason = String.trim(reason)
 
         decide(conn, id, fn ->
-          MissionModels.reject_revision(scope(conn), mission_id(conn), id, reason)
+          ModelRevisionDecisions.reject(scope(conn), mission_id(conn), id, reason)
         end)
 
       _missing ->

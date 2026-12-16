@@ -3,8 +3,8 @@ defmodule Cadence.Reads.MissionModelApprovals do
   The console's model approval gate (ux U65, DECISIONS #92 a; fe-ops' reader): a mission-model
   revision named by its catalog revision ("catalog rev 4"), its decision, the latest comparison
   report (summarised: totals and per-kind sections, never the raw declaration lists), and what
-  the viewer may do. Decisions go through `MissionModels.approve_revision/5` and
-  `reject_revision/5`, called by the console; a comparison runs against the mission's active binding set (none for a
+  the viewer may do. Decisions go through `ModelRevisionDecisions.approve/5` and
+  `reject/5`, called by the console; a comparison runs against the mission's active binding set (none for a
   mission's first revision) and the revision this one replaces (none when there's nothing
   earlier: `against` null, ux U90).
   """
@@ -13,6 +13,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.ModelRevisionDecisions
 
   alias Cadence.Reads.MissionModelApprovals.RevisionRows
 
@@ -115,7 +116,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   @doc """
   The refusal of an approval, shaped for the console. An already approved revision's refusal
   names who decided by C1 (`Accounts.ActorRef`: never a stored name or an email) and when, both
-  or neither. The approval itself is the console's call to `MissionModels.approve_revision/5`
+  or neither. The approval itself is the console's call to `ModelRevisionDecisions.approve/5`
   (retroactive when a spacecraft already runs the revision, `ModelPromotion.revision_running?/3`).
   """
   @spec approval_result({:ok, term()} | {:error, term()}, binary()) ::
@@ -273,7 +274,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
 
   # E2 (#546): a withdrawn revision's decision is its append-only withdrawal record.
   defp withdrawn(view, org, mission_id, %{status: "withdrawn", id: id}) do
-    case MissionModels.revision_withdrawal(org, mission_id, id) do
+    case ModelRevisionDecisions.withdrawal(org, mission_id, id) do
       nil ->
         view
 
@@ -372,7 +373,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
         {"not_approvable", nil}
 
       true ->
-        case MissionModels.revision_separation(
+        case ModelRevisionDecisions.separation(
                scope.organization_id,
                mission_id,
                row.id,

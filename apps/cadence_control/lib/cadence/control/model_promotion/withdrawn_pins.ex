@@ -23,6 +23,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   alias Cadence.Management.Catalog
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 
@@ -47,7 +48,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
     bases = bases(organization_id, mission_id, running)
 
     withdrawn =
-      MissionModels.revision_withdrawals(
+      ModelRevisionDecisions.withdrawals(
         organization_id,
         mission_id,
         bases |> Map.values() |> Enum.uniq()
@@ -108,7 +109,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
       bases = bases(organization_id, mission_id, running)
 
       withdrawn =
-        MissionModels.revision_withdrawals(
+        ModelRevisionDecisions.withdrawals(
           organization_id,
           mission_id,
           bases |> Map.values() |> Enum.uniq()
@@ -196,7 +197,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   `{kind, id, name}` by #146's rule C1 (`Accounts.ActorRef`: a member by their current name, never
   a stored name or an email), with `names` from `Accounts.actor_names/2` over the records' actors.
   """
-  @spec decision(MissionModels.revision_withdrawal(), Accounts.actor_names()) :: map()
+  @spec decision(ModelRevisionDecisions.withdrawal(), Accounts.actor_names()) :: map()
   def decision(%{} = record, names) do
     %{
       revision_id: record.revision_id,
@@ -218,7 +219,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
            |> MissionModels.ranked_revisions(mission_id, composition_id)
            |> Enum.find(&(&1.status == "withdrawn")),
          %{} = record <-
-           MissionModels.revision_withdrawal(organization_id, mission_id, revision_id) do
+           ModelRevisionDecisions.withdrawal(organization_id, mission_id, revision_id) do
       decision(record, Accounts.actor_names(organization_id, [record.actor]))
     else
       _none -> nil

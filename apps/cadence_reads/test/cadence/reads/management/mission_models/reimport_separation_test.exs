@@ -17,6 +17,7 @@ defmodule Cadence.Management.MissionModels.ReimportSeparationTest do
   alias Cadence.Management.Catalog.{Actor, ImportRunRow}
   alias Cadence.Management.CatalogReimport
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.Management.MissionModels.Comparison
   alias Cadence.MissionModelFixtures
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
@@ -136,7 +137,7 @@ defmodule Cadence.Management.MissionModels.ReimportSeparationTest do
   defp importers(c, model), do: c.org |> Catalog.model_importers(c.mid, model) |> Enum.sort()
 
   defp approve(scope, c, model, report),
-    do: MissionModels.approve_revision(scope, c.mid, model, report["comparison_report_id"])
+    do: ModelRevisionDecisions.approve(scope, c.mid, model, report["comparison_report_id"])
 
   defp compare!(c, model) do
     {:ok, report} =
