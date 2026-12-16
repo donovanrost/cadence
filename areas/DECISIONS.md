@@ -927,3 +927,12 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 ## DEC-DB-4: the cross-schema read rule, and the sixteen findings it found
 - Rule (`SqlTables`, `DependencyBoundary`): a file whose feature is in the area map names only tables of its own area's schema, Platform's and the fleet directory's views, in SQL strings and string sources (any role, read or write), and a read-role feature may reference only schema modules of its own area, Platform's and the directory's (`:schema_internal`). `:schema_prefix` is the schema map's per-area schema. The old "a read-role feature may read any table" exemption is gone. Before the fixes the check reported 9 schema-internal and 7 raw-SQL findings; after, 0 everywhere.
 - Fixes, none with a join given up (each was a single-area statement): the query moved to the owner and the caller calls its top module. Fleet's `MissionModelApprovals.RevisionRows` and `SpacecraftViews.ConfigurationCatalogs` read only Models' tables: moved with the move tool to `Models.ApprovalRows` and `Models.CatalogChoices` (`areas/scripts/DB/moves.txt`). `Commanding.UplinkPasses` read only Contacts' tables: `Contacts.UplinkPasses`. New owner functions: `MissionRecords.transport_action_requests/4` and `transport_capability_records/3` (over `Engine.TransportRecords`), `Telemetry.Query.sample_evidence/3` (over `SampleRecords`), `ProtocolAnomalies.relay_refusals/3`, `Replay.run_label/3`, `PacketDefinitions.packet_name/4`; the same SQL, now over the owners' row schemas. Ground network's ephemeris pairs read the source endpoint's reference from `fleet.fleet_source_endpoint_directory` (`id` for `source_endpoint_id`), in the same statement.
+
+## DEC-ORCH-34: DB review
+- DEC-DB-1..4 are accepted: 11 area schemas (Attention has no tables), stacked test databases, and
+  per-area baselines `20261217003801..11`.
+- Residual coupling, kept on purpose and recorded as a follow-up: five foreign keys point from an
+  earlier area to a later one (`contacts.provider_reservations` → contact_planning ×3,
+  `models.mission_model_authored_versions` → fleet ×2). The later area's baseline adds them. Removing
+  them is a design change for a future node.
+- X2 merges `areas/integration` without squashing, so DB's `OLD_REF` stays reachable.
