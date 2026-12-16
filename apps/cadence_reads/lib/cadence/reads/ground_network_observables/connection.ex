@@ -37,7 +37,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
         revision_family: :connection_state,
         resolve: &resolve_latest/6,
         frames: :one,
-        aggregates: [:operational_latest]
+        aggregates: [:operational_latest],
+        order: %{supported: 3, contract: 5, observables: 7}
       },
       %{
         product: :connection_state_history,
@@ -48,7 +49,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.Connection do
         revision_family: :connection_state,
         resolve: &resolve_history/6,
         frames: :one,
-        aggregates: [:operational_state_history]
+        aggregates: [:operational_state_history],
+        order: %{supported: 4, contract: 2, observables: 7, state: 1}
       }
     ]
   end

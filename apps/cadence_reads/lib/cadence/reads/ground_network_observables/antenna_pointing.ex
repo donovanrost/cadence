@@ -27,7 +27,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
         revision_family: :ground_station_antenna_pointing_state,
         resolve: &resolve_latest/6,
         frames: :one,
-        aggregates: [:operational_latest]
+        aggregates: [:operational_latest],
+        order: %{supported: 5, contract: 6, observables: 8}
       },
       %{
         product: :ground_station_antenna_pointing_state_history,
@@ -38,7 +39,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.AntennaPointing do
         revision_family: :ground_station_antenna_pointing_state,
         resolve: &resolve_history/6,
         frames: :one,
-        aggregates: [:operational_state_history]
+        aggregates: [:operational_state_history],
+        order: %{supported: 6, contract: 3, observables: 8, state: 4}
       }
     ]
   end

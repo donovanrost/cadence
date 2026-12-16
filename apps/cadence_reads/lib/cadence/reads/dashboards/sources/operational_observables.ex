@@ -50,7 +50,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
     SourceCapabilities.new(%{
       logical_source: :operational_observables,
       supported_sampling: [:constellation_health, :latest, :event_history, :raw_series],
-      supported_products: supported_products(),
+      supported_products: Kinds.supported_products(),
       supported_time_axes: [:occurred_at],
       supported_value_types: [:raw, :engineering],
       supported_shapes: [:matrix, :events, :wide],
@@ -95,10 +95,6 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
     else
       {:warning, warning} -> {:error, warning}
     end
-  end
-
-  defp supported_products do
-    Enum.map(Kinds.products(), & &1.product) ++ Map.keys(Kinds.aggregates())
   end
 
   @spec resolve(PlannedSourceRequest.t(), keyword()) :: SourceResult.t()

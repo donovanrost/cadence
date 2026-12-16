@@ -10,7 +10,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind do
   The source, its product policy, its revision policy and the aggregate products read the
   registry (`Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds`) and name no kind.
 
-  Registration order is the order aggregate products emit their frames.
+  Registration order is the order aggregate products emit their frames; each product's `:order`
+  fixes its place in the catalog lists.
   """
 
   alias Cadence.Reads.Dashboards.{Frame, PlannedSourceRequest}
@@ -35,6 +36,11 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind do
     * `:revision_family`: the `t:revision_family/0` family keying its data revision, or `nil`.
     * `:resolve`: its resolver, and `:frames` says whether it returns one frame or a list.
     * `:aggregates`: the aggregate products that include its frames (and observables).
+    * `:order`: where the product sits in the catalog lists, each a position in its own list:
+      `:supported` in the capability's supported products, `:contract` in its sampling group's
+      backing contracts (and the metric aggregate's observables), `:observables` in the backed
+      observable ids (and the latest aggregate's), `:state` in the state-history aggregate's
+      observables. Registration order only decides the order aggregate frames are emitted.
   """
   @type product :: %{
           required(:product) => atom(),
@@ -45,7 +51,13 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind do
           required(:revision_family) => atom() | nil,
           required(:resolve) => resolver(),
           required(:frames) => :one | :many,
-          required(:aggregates) => [aggregate()]
+          required(:aggregates) => [aggregate()],
+          required(:order) => %{
+            required(:supported) => non_neg_integer(),
+            required(:contract) => non_neg_integer(),
+            required(:observables) => non_neg_integer(),
+            optional(:state) => non_neg_integer()
+          }
         }
 
   @typedoc """

@@ -65,7 +65,8 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
         revision_family: :managed_runtime_activity,
         resolve: &resolve_managed/6,
         frames: :one,
-        aggregates: [:operational_state_history]
+        aggregates: [:operational_state_history],
+        order: %{supported: 16, contract: 7, observables: 4, state: 6}
       },
       %{
         product: :transport_runtime_activity_history,
@@ -76,7 +77,8 @@ defmodule Cadence.Reads.RuntimeObservables.RuntimeActivity do
         revision_family: :transport_runtime_activity,
         resolve: &resolve_transport/6,
         frames: :one,
-        aggregates: [:operational_state_history]
+        aggregates: [:operational_state_history],
+        order: %{supported: 17, contract: 8, observables: 5, state: 7}
       }
     ]
   end

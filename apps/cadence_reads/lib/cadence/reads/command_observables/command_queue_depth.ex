@@ -30,7 +30,8 @@ defmodule Cadence.Reads.CommandObservables.CommandQueueDepth do
         revision_family: :command_queue_depth,
         resolve: &resolve/6,
         frames: :one,
-        aggregates: [:operational_latest]
+        aggregates: [:operational_latest],
+        order: %{supported: 22, contract: 3, observables: 3}
       }
     ]
   end

@@ -29,7 +29,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportExecutionState do
         revision_family: :transport_execution_state,
         resolve: &resolve/6,
         frames: :one,
-        aggregates: [:operational_state_history]
+        aggregates: [:operational_state_history],
+        order: %{supported: 15, contract: 6, observables: 2, state: 5}
       }
     ]
   end

@@ -31,7 +31,8 @@ defmodule Cadence.Reads.TelemetryObservables.ConstellationHealth do
         revision_family: nil,
         resolve: &resolve/6,
         frames: :one,
-        aggregates: []
+        aggregates: [],
+        order: %{supported: 0, contract: 0, observables: 0}
       }
     ]
   end

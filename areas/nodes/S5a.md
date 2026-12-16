@@ -12,18 +12,18 @@ Status: DONE
 Before 101 cross-area edges, 1 role edge, 1 cycle, 0 unmapped. After 111, 1, 1, 0. Removed: `CommsDirectory`, `EntityNames`, `SpacecraftDetail` -> `OperationalState` (3). Added (13): the new kind features name Workspace types (`Reads.Dashboards` `Frame`/`PlannedSourceRequest`/..., `Management.Dashboards.Contracts`, `OperationalIntervals`): CommandObservables 2, ContactObservables 2, GroundNetworkObservables 3, TelemetryObservables 2 (plus its telemetry-internal ones are same-area), RuntimeObservables 3, and `RuntimeActivity` -> `Control.Commanding` (verifier outcomes). This is the price of putting the kinds in their areas while the dashboard source contract still lives in Workspace; DEC-S5a-2 says what removes them. Blocking counts all 0.
 
 ## Behaviour
-- Every dashboards, source and observable test passes unchanged except two (below): 912 of 914 before the last test fix, the two failures being the capability-order pins, now fixed (86 pass in `source_registry*`). `cadence_web` dashboard exploration and authoring tests pass.
+- Every dashboards, source and observable test passes unchanged. `cadence_web` dashboard exploration and authoring tests pass.
 - Products, observable ids, resolvers, aggregate frame order, `metric_history_contracts` and every revision fingerprint (including the `:link_rf` state-history label and the managed/transport runtime families in the latest aggregate revision) are the same.
-- Deliberate change (DEC-S5a-1): the capability catalog lists (`supported_products`, backed ids, latest/state contracts, an aggregate contract's observable ids) follow registration order now. Same sets; the old order was incidental. `source_registry_test` and its fixture pinned `supported_products` literally, so that expected order changed (same elements). The new kinds test pins the old catalog as sets.
+- Catalog order is exactly the old one: each kind product carries an `order` map (DEC-S5a-1) and `Kinds` sorts by it; `supported_products`, backed ids, the latest/state/raw contracts and the aggregate contracts' observable ids were dumped before and after and are byte-identical. `source_registry_test` and its fixture are untouched; the new kinds test pins the old catalog as ordered lists.
 
 ## Gate
 `GATE_BASE=areas/integration scripts/gate backend` after the alias-order fix: GREEN (every step exit 0, run at 4451bc70b, the report commit adds only this file). (First run was RED only on credo alias order in 13 touched files, fixed; credo --strict, format, forced compile, architecture check 0 new, test-file compiles all exit 0 on the re-run.)
 
 ## Targeted tests
-cadence_reads: `test/cadence/reads/dashboards`, `test/cadence/reads/management` and every test naming `OperationalIntervals`, `Snapshots`, `SourceTelemetry`, `ConsoleSample`, `CommsDirectory`, `SpacecraftDetail`, `EntityNames` (914, all pass after the order fix); `source_registry*` 86 pass; new kinds test 3 pass. cadence_web `dashboard_exploration_read_test`, `dashboard_authoring_api_test` 21 pass.
+cadence_reads: `test/cadence/reads/dashboards`, `test/cadence/reads/management` and every test naming `OperationalIntervals`, `Snapshots`, `SourceTelemetry`, `ConsoleSample`, `CommsDirectory`, `SpacecraftDetail`, `EntityNames` (914, all pass after the order fix); `dashboards/sources`, `source_registry*`, `management` and the kinds test (409) re-run after the order change. cadence_web `dashboard_exploration_read_test`, `dashboard_authoring_api_test` 21 pass.
 
 ## Out-of-scope edits
-`docs/apogee/api/inventory.md` (module names). Test expectation order in `source_registry_test.exs` and `test/support/reads/source_registry_fixtures.ex` (same elements).
+`docs/apogee/api/inventory.md` (module names). None in tests.
 
 ## Bugs logged
 None.
@@ -32,6 +32,7 @@ None.
 DEC-S5a-1, DEC-S5a-2.
 
 ## Follow-ups / notes for downstream nodes
+- X0 owns the 13 area -> Workspace edges of the kinds and the `RuntimeActivity` -> `Control.Commanding` edge (left in place, listed under Area findings).
 - Area -> Workspace edges of the kinds disappear when the dashboard source contract types (frame, planned request, result, warning, `Management.Dashboards.Contracts`) sit somewhere the matrix lets every area name; a Workspace-extraction item.
 - `RuntimeActivity` attaches command verifier outcomes (`Control.Commanding`); that column should become a commanding contribution so `RuntimeObservables` names only Platform.
 - S5b can rely on `Reads.OperationalIntervals.Snapshots` (workspace) and the kinds' own `Reads.*Observables` features.

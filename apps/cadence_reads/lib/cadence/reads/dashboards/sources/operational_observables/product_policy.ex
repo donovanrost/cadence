@@ -25,13 +25,13 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ProductPolicy 
   def source_backing_contracts do
     [:latest, :event_history, :raw_series]
     |> Enum.flat_map(fn sampling ->
-      Enum.map(Kinds.products(sampling), &contract/1) ++ aggregate_contracts(sampling)
+      Enum.map(Kinds.contract_products(sampling), &contract/1) ++ aggregate_contracts(sampling)
     end)
   end
 
   @spec metric_history_contracts() :: [map()]
   def metric_history_contracts do
-    Enum.map(Kinds.products(:raw_series), fn product ->
+    Enum.map(Kinds.contract_products(:raw_series), fn product ->
       %{
         observables: product.observables,
         product: product.product,

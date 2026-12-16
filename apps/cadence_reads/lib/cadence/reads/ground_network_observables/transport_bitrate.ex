@@ -34,7 +34,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
         revision_family: :transport_bitrate,
         resolve: &resolve_latest/6,
         frames: :one,
-        aggregates: [:operational_latest]
+        aggregates: [:operational_latest],
+        order: %{supported: 13, contract: 2, observables: 1}
       },
       %{
         product: :transport_bitrate_history,
@@ -45,7 +46,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.TransportBitrate do
         revision_family: :transport_bitrate,
         resolve: &resolve_history/6,
         frames: :many,
-        aggregates: [:operational_metric_history]
+        aggregates: [:operational_metric_history],
+        order: %{supported: 14, contract: 2, observables: 1}
       }
     ]
   end

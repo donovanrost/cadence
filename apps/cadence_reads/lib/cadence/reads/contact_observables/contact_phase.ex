@@ -30,7 +30,8 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
         revision_family: :contacts_phase,
         resolve: &resolve_latest/6,
         frames: :one,
-        aggregates: [:operational_latest]
+        aggregates: [:operational_latest],
+        order: %{supported: 1, contract: 1, observables: 12}
       },
       %{
         product: :contacts_phase_history,
@@ -41,7 +42,8 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
         revision_family: :contacts_phase,
         resolve: &resolve_history/6,
         frames: :one,
-        aggregates: [:operational_state_history]
+        aggregates: [:operational_state_history],
+        order: %{supported: 2, contract: 1, observables: 12, state: 8}
       }
     ]
   end

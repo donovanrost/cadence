@@ -42,7 +42,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         revision_family: :link_rf_lock_state,
         resolve: &resolve_lock_latest/6,
         frames: :one,
-        aggregates: [:operational_latest]
+        aggregates: [:operational_latest],
+        order: %{supported: 7, contract: 7, observables: 9}
       },
       %{
         product: :link_rf_lock_state_history,
@@ -53,7 +54,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         revision_family: :link_rf_lock_state,
         resolve: &resolve_lock_history/6,
         frames: :one,
-        aggregates: [:operational_state_history]
+        aggregates: [:operational_state_history],
+        order: %{supported: 8, contract: 4, observables: 9, state: 2}
       },
       %{
         product: :link_rf_frame_sync_state,
@@ -64,7 +66,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         revision_family: :link_rf_frame_sync_state,
         resolve: &resolve_frame_sync_latest/6,
         frames: :one,
-        aggregates: [:operational_latest]
+        aggregates: [:operational_latest],
+        order: %{supported: 9, contract: 8, observables: 10}
       },
       %{
         product: :link_rf_frame_sync_state_history,
@@ -75,7 +78,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         revision_family: :link_rf_frame_sync_state,
         resolve: &resolve_frame_sync_history/6,
         frames: :one,
-        aggregates: [:operational_state_history]
+        aggregates: [:operational_state_history],
+        order: %{supported: 10, contract: 5, observables: 10, state: 3}
       },
       %{
         product: :link_rf_metric,
@@ -86,7 +90,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         revision_family: :link_rf_metric,
         resolve: &resolve_metric_latest/6,
         frames: :one,
-        aggregates: [:operational_latest]
+        aggregates: [:operational_latest],
+        order: %{supported: 11, contract: 9, observables: 11}
       },
       %{
         product: :link_rf_metric_history,
@@ -97,7 +102,8 @@ defmodule Cadence.Reads.GroundNetworkObservables.LinkRf do
         revision_family: :link_rf_metric,
         resolve: &resolve_metric_history/6,
         frames: :many,
-        aggregates: [:operational_metric_history]
+        aggregates: [:operational_metric_history],
+        order: %{supported: 12, contract: 1, observables: 11}
       }
     ]
   end

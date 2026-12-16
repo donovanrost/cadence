@@ -8,23 +8,31 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds do
   its data. This module is the only reader of that list: the product policy, revision policy,
   aggregate products and capability catalog ask it, so the source names no kind.
 
-  Registration order is the order aggregate products emit their frames. The catalog lists follow
-  it too, grouped by sampling mode.
+  Registration order is the order aggregate products emit their frames. The catalog lists (supported
+  products, backing contracts, backed observable ids, aggregate observable ids) are ordered by the
+  `:order` positions the products declare, not by registration.
   """
 
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.Kind
 
   @aggregates %{
-    operational_latest: %{sampling: :latest, shape: :matrix, product_family: :operational_latest},
+    operational_latest: %{
+      sampling: :latest,
+      shape: :matrix,
+      product_family: :operational_latest,
+      supported: 20
+    },
     operational_state_history: %{
       sampling: :event_history,
       shape: :events,
-      product_family: :operational_state
+      product_family: :operational_state,
+      supported: 21
     },
     operational_metric_history: %{
       sampling: :raw_series,
       shape: :wide,
-      product_family: :operational_metric
+      product_family: :operational_metric,
+      supported: 19
     }
   }
 
@@ -64,15 +72,45 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds do
   @spec aggregate_products(Kind.aggregate()) :: [Kind.product()]
   def aggregate_products(aggregate), do: Enum.filter(products(), &(aggregate in &1.aggregates))
 
-  @doc "The observable ids `aggregate` backs: its member products' ids, in registration order."
+  @doc "The products selected by `sampling`, in their backing-contract order."
+  @spec contract_products(atom()) :: [Kind.product()]
+  def contract_products(sampling),
+    do: sampling |> products() |> Enum.sort_by(& &1.order.contract)
+
+  @doc "The observable ids `aggregate` backs, in the order its catalog lists them."
   @spec aggregate_observables(Kind.aggregate()) :: [binary()]
   def aggregate_observables(aggregate) do
-    aggregate |> aggregate_products() |> Enum.flat_map(& &1.observables) |> Enum.uniq()
+    key =
+      case aggregate do
+        :operational_latest -> :observables
+        :operational_state_history -> :state
+        :operational_metric_history -> :contract
+      end
+
+    aggregate
+    |> aggregate_products()
+    |> Enum.sort_by(& &1.order[key])
+    |> Enum.flat_map(& &1.observables)
+    |> Enum.uniq()
   end
 
-  @doc "Every observable id a registered product backs, in registration order."
+  @doc "Every observable id a registered product backs, in catalog order."
   @spec observables() :: [binary()]
-  def observables, do: products() |> Enum.flat_map(& &1.observables) |> Enum.uniq()
+  def observables do
+    products()
+    |> Enum.sort_by(& &1.order.observables)
+    |> Enum.flat_map(& &1.observables)
+    |> Enum.uniq()
+  end
+
+  @doc "Every product the source resolves, aggregates included, in catalog order."
+  @spec supported_products() :: [atom()]
+  def supported_products do
+    registered = Enum.map(products(), &{&1.order.supported, &1.product})
+    aggregates = Enum.map(@aggregates, fn {aggregate, spec} -> {spec.supported, aggregate} end)
+
+    (registered ++ aggregates) |> Enum.sort() |> Enum.map(&elem(&1, 1))
+  end
 
   @doc "Every registered revision family, in registration order."
   @spec revision_families() :: [Kind.revision_family()]

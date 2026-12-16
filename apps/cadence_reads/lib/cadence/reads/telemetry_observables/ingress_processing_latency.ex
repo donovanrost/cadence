@@ -39,7 +39,8 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
         revision_family: :ingress_processing_latency,
         resolve: &resolve_latest/6,
         frames: :one,
-        aggregates: [:operational_latest]
+        aggregates: [:operational_latest],
+        order: %{supported: 23, contract: 4, observables: 6}
       },
       %{
         product: :ingress_processing_latency_history,
@@ -50,7 +51,8 @@ defmodule Cadence.Reads.TelemetryObservables.IngressProcessingLatency do
         revision_family: :ingress_processing_latency,
         resolve: &resolve_history/6,
         frames: :many,
-        aggregates: [:operational_metric_history]
+        aggregates: [:operational_metric_history],
+        order: %{supported: 18, contract: 3, observables: 6}
       }
     ]
   end

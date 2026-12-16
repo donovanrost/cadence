@@ -6,10 +6,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesKindsTest do
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{Kind, Kinds}
 
   # The catalog the source published before its kinds were registered by their owning areas
-  # (areas S5a). The lists below are the old hard-coded ones; the registered kinds must produce
-  # the same catalog. Supported products, backed ids and contracts follow registration order now
-  # (the old order was incidental), so they compare as sets; the metric history contracts and the
-  # aggregate frame order (pinned by the observable source tests) compare exactly.
+  # (areas S5a), in the order it published it. The registered kinds must produce it exactly:
+  # every product declares its place in each list (`Kind` `:order`).
   @supported_products [
     :constellation_health,
     :contacts_phase,
@@ -273,21 +271,13 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesKindsTest do
   ]
 
   describe "the registered kinds" do
-    test "publish the catalog the hard-coded source published" do
+    test "publish the catalog the hard-coded source published, in order" do
       capabilities = OperationalObservables.capabilities()
 
-      assert MapSet.new(capabilities.supported_products) == MapSet.new(@supported_products)
-      assert length(capabilities.supported_products) == length(@supported_products)
-
-      backed = capabilities.metadata.source_backed_observable_ids
-      assert MapSet.new(backed) == MapSet.new(@backed_observable_ids)
-      assert length(backed) == length(@backed_observable_ids)
-
+      assert capabilities.supported_products == @supported_products
+      assert capabilities.metadata.source_backed_observable_ids == @backed_observable_ids
       assert capabilities.metadata.metric_history_contracts == @metric_history_contracts
-
-      contracts = capabilities.metadata.source_backing_contracts
-      assert length(contracts) == length(@source_backing_contracts)
-      assert normalized(contracts) == normalized(@source_backing_contracts)
+      assert capabilities.metadata.source_backing_contracts == @source_backing_contracts
     end
 
     test "implement the kind behaviour and register once" do
@@ -320,12 +310,5 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesKindsTest do
       assert OperationalObservables.backed_observable?("contacts.phase")
       refute :command_queue_depth in OperationalObservables.capabilities().supported_products
     end
-  end
-
-  # The observable ids an aggregate contract unions follow registration order now.
-  defp normalized(contracts) do
-    contracts
-    |> Enum.map(&%{&1 | observables: Enum.sort(&1.observables)})
-    |> Enum.sort_by(& &1.product)
   end
 end
