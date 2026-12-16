@@ -384,6 +384,11 @@ Like ADR-025's S0. The design settles everything an E node would otherwise impro
   result and warning types (and the `Management.Dashboards.Contracts` the kinds use) move to a library
   package or Platform, so area-owned kinds don't depend on Workspace (13 edges).
   `RuntimeActivity`'s verifier-outcome column becomes a commanding contribution.
+- **Workspace reads of other areas left after S5b** (see `nodes/S5b.md`): the timeline and event log
+  merging `ConfigRevisionEvents` (Fleet) and `OffPlanBookingEvents` (Contacts) at request time; the
+  plane filter reading `Management.Spacecraft` metadata (the directory view needs `plane`); the
+  `contact_scid_mismatch` titles reading `GroundStations.station_ref_index`. The audit sources are
+  registered per area and move with their areas.
 - **Extraction order:** confirm or reorder E1–E12, with each E node's exact module list.
 - **The checker transition:** classification moves from module prefix to the area map, while the
   plane apps still hold some modules. Covered: schema-prefix rules while tables stay in layer schemas
