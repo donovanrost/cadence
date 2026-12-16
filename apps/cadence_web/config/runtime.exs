@@ -20,9 +20,9 @@ config :cadence_web, :drain_file, System.get_env("CADENCE_DRAIN_FILE")
 
 case System.get_env("CADENCE_STORAGE_PATH") do
   path when is_binary(path) and path != "" ->
-    config :cadence_data, :ingress_archive, base_path: Path.join(path, "ingress_archive")
+    config :cadence_mission_runtime, :ingress_archive, base_path: Path.join(path, "ingress_archive")
 
-    config :cadence_data, :protocol_record_archive,
+    config :cadence_mission_runtime, :protocol_record_archive,
       base_path: Path.join(path, "protocol_record_archive")
 
   _unset ->
@@ -116,7 +116,7 @@ if config_env() == :prod or (is_binary(journal_path) and journal_path != "") or
       invalid -> raise "invalid CADENCE_INGRESS_JOURNAL_DURABILITY: #{inspect(invalid)}"
     end
 
-  config :cadence_data, :ingress_journal,
+  config :cadence_mission_runtime, :ingress_journal,
     enabled?: enabled?,
     base_path: journal_path || "/var/lib/cadence/ingress_journal",
     max_bytes: parse_positive_integer.("CADENCE_INGRESS_JOURNAL_MAX_BYTES", 8_589_934_592),

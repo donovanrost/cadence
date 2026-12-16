@@ -175,7 +175,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.Retention do
     )
   end
 
-  defp config, do: Application.get_env(:cadence_data, :protocol_record_archive, [])
+  defp config, do: Application.get_env(:cadence_mission_runtime, :protocol_record_archive, [])
   defp file_system?, do: Keyword.get(config(), :module) == @file_system
   defp base_path, do: Keyword.get(config(), :base_path)
 

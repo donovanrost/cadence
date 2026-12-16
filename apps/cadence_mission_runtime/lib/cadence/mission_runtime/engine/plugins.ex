@@ -1,6 +1,6 @@
 defmodule Cadence.MissionRuntime.Engine.Plugins do
   @moduledoc """
-  The configured runtime plug-ins (`config :cadence_data, :runtime_plugins`, a list of modules
+  The configured runtime plug-ins (`config :cadence_mission_runtime, :runtime_plugins`, a list of modules
   implementing `Cadence.MissionRuntime.Engine.Contracts.Plugin`) and what they contribute.
 
   The engine reads this instead of naming a family or a sink of another area. The list is
@@ -13,7 +13,7 @@ defmodule Cadence.MissionRuntime.Engine.Plugins do
   @doc "The configured plug-in modules, in their configured order."
   @spec all() :: [module()]
   def all do
-    plugins = Application.get_env(:cadence_data, :runtime_plugins, [])
+    plugins = Application.get_env(:cadence_mission_runtime, :runtime_plugins, [])
 
     Enum.each(plugins, fn plugin ->
       unless Code.ensure_loaded?(plugin) do
@@ -61,6 +61,26 @@ defmodule Cadence.MissionRuntime.Engine.Plugins do
       if function_exported?(plugin, :children, 2), do: plugin.children(group, policy), else: []
     end)
     |> Enum.reject(&is_nil/1)
+  end
+
+  @doc """
+  The composition options the plug-ins capture from their own application configuration, in
+  plug-in order (a later plug-in's key replaces an earlier one's).
+  """
+  @spec application_options() :: keyword()
+  def application_options do
+    Enum.reduce(all(), [], fn plugin, acc ->
+      Keyword.merge(acc, optional(plugin, :application_options, []))
+    end)
+  end
+
+  @doc """
+  How long observations are kept, from the first plug-in whose observation store has a say
+  (`nil` when none does).
+  """
+  @spec observation_days() :: pos_integer() | nil
+  def observation_days do
+    Enum.find_value(all(), &optional(&1, :observation_days, nil))
   end
 
   @doc "The retention rules of every plug-in, in plug-in order."

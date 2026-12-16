@@ -11,18 +11,18 @@ defmodule Cadence.MissionRuntime.IngressArchive.RetentionTest do
 
   setup %{tmp_dir: base} do
     saved =
-      {Application.get_env(:cadence_data, :ingress_archive),
+      {Application.get_env(:cadence_mission_runtime, :ingress_archive),
        Application.get_env(:cadence_platform, :retention)}
 
-    Application.put_env(:cadence_data, :ingress_archive, base_path: base)
+    Application.put_env(:cadence_mission_runtime, :ingress_archive, base_path: base)
     Application.put_env(:cadence_platform, :retention, ingress_archive_days: 30)
 
     on_exit(fn ->
       {archive, retention} = saved
 
       if archive,
-        do: Application.put_env(:cadence_data, :ingress_archive, archive),
-        else: Application.delete_env(:cadence_data, :ingress_archive)
+        do: Application.put_env(:cadence_mission_runtime, :ingress_archive, archive),
+        else: Application.delete_env(:cadence_mission_runtime, :ingress_archive)
 
       if retention,
         do: Application.put_env(:cadence_platform, :retention, retention),
@@ -148,7 +148,7 @@ defmodule Cadence.MissionRuntime.IngressArchive.RetentionTest do
   end
 
   test "it is off without a configured archive path" do
-    Application.delete_env(:cadence_data, :ingress_archive)
+    Application.delete_env(:cadence_mission_runtime, :ingress_archive)
     refute Rule.enabled?([])
   end
 end

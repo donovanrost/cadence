@@ -6,7 +6,7 @@ defmodule Cadence.MissionRuntime.RetentionTest do
   @keys [
     {:cadence_platform, :retention},
     {:cadence_data, :telemetry_observation_retention},
-    {:cadence_data, :ingress_journal}
+    {:cadence_mission_runtime, :ingress_journal}
   ]
 
   setup do
@@ -41,7 +41,7 @@ defmodule Cadence.MissionRuntime.RetentionTest do
   test "the replay horizon is the longest window a stream can be replayed from, plus the margin" do
     Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 30)
 
-    Application.put_env(:cadence_data, :ingress_journal,
+    Application.put_env(:cadence_mission_runtime, :ingress_journal,
       completed_stream_retention_ms: 72 * 3_600_000
     )
 
@@ -71,7 +71,7 @@ defmodule Cadence.MissionRuntime.RetentionTest do
       stream_key_margin_days: 7
     )
 
-    Application.put_env(:cadence_data, :ingress_journal,
+    Application.put_env(:cadence_mission_runtime, :ingress_journal,
       completed_stream_retention_ms: 20 * 86_400_000 + 1
     )
 

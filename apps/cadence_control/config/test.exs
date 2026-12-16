@@ -30,8 +30,22 @@ config :cadence_control, :ephemeris_upload_retries, enabled?: false
 # full vocabulary list after this one.
 config :cadence_platform, :extension_ports, Cadence.MissionRuntime.TestPorts
 
-# Data reads the session policy and Management reads five values whose modules Control owns.
-config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
+# The runtime plug-ins the Mission runtime runs with (Cadence.MissionRuntime.Engine.Contracts.Plugin), in
+# sink order: this layer's tests run a real runtime, so they name the same list as the root's config.
+config :cadence_mission_runtime, :runtime_plugins, [
+  Cadence.MissionRuntime.Capabilities.BuiltIns,
+  Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Data.SourceWatermarks.Runtime.Plugin,
+  Cadence.Data.Semantics.Runtime.Plugin,
+  Cadence.Data.Commanding.Runtime.Plugin
+]
+
+# What the mission reconciler tells when a generation is applied, in order
+# (Cadence.Control.Missions.GenerationObservers); the root's config names the same list.
+config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+
+# The Mission runtime reads the session policy and Management reads five values whose modules Control owns.
+config :cadence_mission_runtime, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
 config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 config :cadence_management, :configuration_generation, Cadence.Control.Configuration.Generation
 

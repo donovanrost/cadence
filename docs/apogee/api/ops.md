@@ -487,7 +487,7 @@ commanding, workspace, fleet and contacts) assigns its own priority.
       oldest first (`JournalReclaim`, marked `reclaimed_early`). The only action is Open pass on a
       holder; the disk's size is deployment config. Read every minute from the OS (disksup);
       `refusing` is checked every 5 s from the journals' own append errors (`enospc`). The
-      thresholds are deployment config under `:cadence_data, :ingress_journal` (ratios: `disk_caution`
+      thresholds are deployment config under `:cadence_mission_runtime, :ingress_journal` (ratios: `disk_caution`
       0.70, `disk_critical` 0.90, `disk_clear` 0.60, `early_reclaim_at` 0.80, `early_reclaim_to`
       0.70) plus `disk_emergency_free_bytes` (nil): with a floor set, critical and early reclaim
       also need free space below it. Dev (the host's shared disk): 0.95 / 0.97 / 0.93, reclaim

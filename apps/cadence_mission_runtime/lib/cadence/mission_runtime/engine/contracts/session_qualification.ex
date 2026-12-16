@@ -7,7 +7,7 @@ defmodule Cadence.MissionRuntime.Engine.Contracts.SessionQualification do
   implementation must not accept a configuration flag as proof of authority.
   These callbacks must be bounded and must not call the session gate recursively.
 
-  Inversion (DEC-SP-4): config :cadence_data, :uplink_session_policy
+  Inversion (DEC-SP-4): config :cadence_mission_runtime, :uplink_session_policy
   """
 
   @callback verify_fencing(map(), map()) :: :ok | {:error, term()}

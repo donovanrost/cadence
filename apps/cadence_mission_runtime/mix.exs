@@ -50,6 +50,7 @@ defmodule CadenceMissionRuntime.MixProject do
       {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
       {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
+      {:cadence_contributions, path: "../../packages/cadence_contributions"},
       {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_semantics, path: "../../packages/cadence_semantics"},

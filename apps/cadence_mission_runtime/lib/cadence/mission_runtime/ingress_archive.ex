@@ -242,7 +242,7 @@ defmodule Cadence.MissionRuntime.IngressArchive do
   @doc false
   @spec configured_policy() :: policy()
   def configured_policy do
-    :cadence_data
+    :cadence_mission_runtime
     |> Application.get_env(:ingress_archive, [])
     |> policy()
   end

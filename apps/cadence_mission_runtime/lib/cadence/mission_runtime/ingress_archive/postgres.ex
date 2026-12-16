@@ -232,7 +232,7 @@ defmodule Cadence.MissionRuntime.IngressArchive.Postgres do
   end
 
   defp configured_backend_opts do
-    Application.get_env(:cadence_data, :ingress_archive, [])
+    Application.get_env(:cadence_mission_runtime, :ingress_archive, [])
   end
 
   defp repo(backend_opts), do: Keyword.get(backend_opts, :repo, Repo)

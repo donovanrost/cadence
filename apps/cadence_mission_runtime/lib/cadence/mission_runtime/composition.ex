@@ -141,29 +141,26 @@ defmodule Cadence.MissionRuntime.Composition do
         opts
         |> Keyword.get(
           :ingress_journal_config,
-          Application.get_env(:cadence_data, :ingress_journal, [])
+          Application.get_env(:cadence_mission_runtime, :ingress_journal, [])
         )
         |> IngressJournal.policy()
       end)
 
-    [
-      runtime_cluster: Application.get_env(:cadence_data, :runtime_cluster),
+    Plugins.application_options()
+    |> Keyword.merge(
+      runtime_cluster: Application.get_env(:cadence_mission_runtime, :runtime_cluster),
       uplink_session_policy:
         Application.get_env(
-          :cadence_data,
+          :cadence_mission_runtime,
           :uplink_session_policy,
           Cadence.MissionRuntime.Engine.Contracts.SessionQualification
         ),
-      ingress_archive_config: Application.get_env(:cadence_data, :ingress_archive, []),
-      record_archive_config: Application.get_env(:cadence_data, :protocol_record_archive, []),
-      current_value_store_config:
-        Application.get_env(:cadence_data, :telemetry_current_value_store, []),
-      telemetry_storage_config: Application.get_env(:cadence_data, :telemetry_storage, []),
-      history_store_config: Application.get_env(:cadence_data, :telemetry_history_store, []),
+      ingress_archive_config: Application.get_env(:cadence_mission_runtime, :ingress_archive, []),
+      record_archive_config: Application.get_env(:cadence_mission_runtime, :protocol_record_archive, []),
       ingress_archive_consumer_config:
-        Application.get_env(:cadence_data, :ingress_archive_consumer, []),
+        Application.get_env(:cadence_mission_runtime, :ingress_archive_consumer, []),
       ingress_journal_policy: ingress_journal_policy
-    ]
+    )
     |> Keyword.merge(opts)
     |> new!()
   end

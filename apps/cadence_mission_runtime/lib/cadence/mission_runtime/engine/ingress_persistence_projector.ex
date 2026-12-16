@@ -383,7 +383,7 @@ defmodule Cadence.MissionRuntime.Engine.IngressPersistenceProjector do
   end
 
   defp configured_retry_max_ms do
-    :cadence_data
+    :cadence_mission_runtime
     |> Application.get_env(:ingress_persistence_projector, [])
     |> Keyword.get(:retry_max_ms, @default_retry_max_ms)
   end

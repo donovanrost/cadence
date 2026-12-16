@@ -6,6 +6,7 @@ import Config
 # the layer below. Management and Data are siblings, Control sits on both and Reads on all three, so this file imports all four. A layer's own
 # `config.exs` is Platform's config plus its `layer.exs`.
 import_config "../../cadence_platform/config/config.exs"
+import_config "../../cadence_mission_runtime/config/layer.exs"
 import_config "../../cadence_data/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
@@ -16,9 +17,36 @@ import_config "../../cadence_reads/config/layer.exs"
 # implementation lives in a higher layer. Only this file names those modules; a lower layer's own
 # test config names a test double instead.
 #
+# The Mission runtime's plug-ins (Cadence.MissionRuntime.Engine.Contracts.Plugin): what each area contributes
+# to the runtime. The runtime names none of them; this list is the composition, set only here. The
+# order is the order the output sinks run in: telemetry storage, source watermarks, semantic
+# observations (DEC-S3-4). A root test fails when the line is missing in dev or prod.
+config :cadence_mission_runtime, :runtime_plugins, [
+  Cadence.MissionRuntime.Capabilities.BuiltIns,
+  Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Data.SourceWatermarks.Runtime.Plugin,
+  Cadence.Data.Semantics.Runtime.Plugin,
+  Cadence.Data.Commanding.Runtime.Plugin
+]
+
 # Uplink sessions are qualified only by signed provider attestations (#44 D2); without
-# provider evidence a session stays blocked (fencing_unproven). Data reads it, Control owns it.
-config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
+# provider evidence a session stays blocked (fencing_unproven). The Mission runtime reads it,
+# Control owns it.
+config :cadence_mission_runtime,
+       :uplink_session_policy,
+       Cadence.Control.UplinkQualification.Session
+
+# The module that answers the runtime activity dashboard's command outcome columns
+# (Cadence.Contribution.RuntimeActivityOutcomes). Commanding implements it; a deployment without
+# Commanding leaves it unset.
+config :cadence_mission_runtime,
+       :runtime_activity_outcomes,
+       Cadence.Reads.CommandObservables.RuntimeActivityOutcomes
+
+# What the mission reconciler tells when a generation is applied, in order
+# (Cadence.Control.Missions.GenerationObservers): Telemetry retires the alarm rules a generation drops.
+config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+
 # Provider ephemeris pairs: one statement over several features' tables, so Reads owns it
 # (Cadence.Control.Ephemeris.Contracts.Pairs).
 config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs

@@ -1055,13 +1055,13 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     # references in the shared Postgres compatibility stores so both nodes see
     # the same current values with valid packet/evidence provenance.
     Application.put_env(
-      :cadence_data,
+      :cadence_mission_runtime,
       :ingress_archive,
       module: Cadence.MissionRuntime.IngressArchive.Postgres
     )
 
     Application.put_env(
-      :cadence_data,
+      :cadence_mission_runtime,
       :protocol_record_archive,
       module: Cadence.MissionRuntime.Protocol.RecordArchive.Postgres
     )

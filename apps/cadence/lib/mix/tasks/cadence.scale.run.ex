@@ -212,7 +212,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
 
   # The ingress journal is Data's setting; the node it records is the one being sampled.
   defp journal_settings(node) do
-    case :rpc.call(node, Application, :get_env, [:cadence_data, :ingress_journal, []], 60_000) do
+    case :rpc.call(node, Application, :get_env, [:cadence_mission_runtime, :ingress_journal, []], 60_000) do
       {:badrpc, reason} ->
         Mix.raise("Could not read the journal settings on #{node}: #{inspect(reason)}")
 

@@ -16,19 +16,19 @@ defmodule Cadence.Reads.RuntimeActivityOutcomesTest do
   end
 
   setup do
-    original = Application.fetch_env(:cadence_reads, :runtime_activity_outcomes)
+    original = Application.fetch_env(:cadence_mission_runtime, :runtime_activity_outcomes)
     Process.put(:outcomes_test_pid, self())
 
     on_exit(fn ->
       case original do
-        {:ok, value} -> Application.put_env(:cadence_reads, :runtime_activity_outcomes, value)
-        :error -> Application.delete_env(:cadence_reads, :runtime_activity_outcomes)
+        {:ok, value} -> Application.put_env(:cadence_mission_runtime, :runtime_activity_outcomes, value)
+        :error -> Application.delete_env(:cadence_mission_runtime, :runtime_activity_outcomes)
       end
     end)
   end
 
   test "the registered module is asked for the release attempts and its answer is used" do
-    Application.put_env(:cadence_reads, :runtime_activity_outcomes, Outcomes)
+    Application.put_env(:cadence_mission_runtime, :runtime_activity_outcomes, Outcomes)
 
     assert [%{command_release_attempt_id: "a1"}, %{command_release_attempt_id: "a2"}] =
              RuntimeActivity.default_command_verifier_instances("org", "mission",
@@ -39,7 +39,7 @@ defmodule Cadence.Reads.RuntimeActivityOutcomesTest do
   end
 
   test "no release attempts never reach the registered module" do
-    Application.put_env(:cadence_reads, :runtime_activity_outcomes, Outcomes)
+    Application.put_env(:cadence_mission_runtime, :runtime_activity_outcomes, Outcomes)
 
     assert RuntimeActivity.default_command_verifier_instances("org", "mission", []) == []
 
@@ -51,7 +51,7 @@ defmodule Cadence.Reads.RuntimeActivityOutcomesTest do
   end
 
   test "nothing registered means no outcomes" do
-    Application.delete_env(:cadence_reads, :runtime_activity_outcomes)
+    Application.delete_env(:cadence_mission_runtime, :runtime_activity_outcomes)
 
     assert RuntimeActivity.default_command_verifier_instances("org", "mission",
              command_release_attempt_ids: ["a1"]
@@ -59,7 +59,7 @@ defmodule Cadence.Reads.RuntimeActivityOutcomesTest do
   end
 
   test "the layer config registers the commanding implementation, which asks Commanding per attempt" do
-    assert Application.fetch_env!(:cadence_reads, :runtime_activity_outcomes) ==
+    assert Application.fetch_env!(:cadence_mission_runtime, :runtime_activity_outcomes) ==
              CommandingOutcomes
 
     ids = [Ecto.UUID.generate(), Ecto.UUID.generate()]

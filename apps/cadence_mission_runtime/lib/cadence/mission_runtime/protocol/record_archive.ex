@@ -417,7 +417,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive do
   @doc false
   @spec configured_policy() :: policy()
   def configured_policy do
-    :cadence_data
+    :cadence_mission_runtime
     |> Application.get_env(:protocol_record_archive, [])
     |> policy()
   end

@@ -15,7 +15,7 @@ defmodule Cadence.MissionRuntime.Engine.RelayHandoff do
   **A partition that can't take them.** Each attempt has its own timeout and its deadline travels
   with the request (a partition that was busy or blocked answers `:relay_handoff_expired` instead
   of applying a request nobody waits for). A failed attempt is retried with backoff inside a
-  window (`config :cadence_data, :relay_handoff`, 5 minutes by default). When the window ends, that
+  window (`config :cadence_mission_runtime, :relay_handoff`, 5 minutes by default). When the window ends, that
   origin craft's packets in the evidence are **refused**: a `relay_origin_unavailable` protocol
   anomaly (counted by `[:cadence, :protocol, :relay, :refused]`, in the anomaly feed) and the rest
   of the evidence (the relay's own packets, the other crafts') proceeds and is acknowledged. The
@@ -57,7 +57,7 @@ defmodule Cadence.MissionRuntime.Engine.RelayHandoff do
 
       packets ->
         settings =
-          Keyword.merge(@defaults, Application.get_env(:cadence_data, :relay_handoff, []))
+          Keyword.merge(@defaults, Application.get_env(:cadence_mission_runtime, :relay_handoff, []))
 
         outcomes =
           packets

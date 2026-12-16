@@ -465,7 +465,7 @@ defmodule Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem do
   end
 
   defp configured_backend_opts do
-    :cadence_data
+    :cadence_mission_runtime
     |> Application.get_env(:protocol_record_archive, [])
     |> Keyword.delete(:module)
   end

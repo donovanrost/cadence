@@ -18,8 +18,8 @@ defmodule Cadence.MissionRuntime.Engine.PluginsTest do
   end
 
   setup do
-    original = Application.fetch_env!(:cadence_data, :runtime_plugins)
-    on_exit(fn -> Application.put_env(:cadence_data, :runtime_plugins, original) end)
+    original = Application.fetch_env!(:cadence_mission_runtime, :runtime_plugins)
+    on_exit(fn -> Application.put_env(:cadence_mission_runtime, :runtime_plugins, original) end)
     :ok
   end
 
@@ -37,18 +37,18 @@ defmodule Cadence.MissionRuntime.Engine.PluginsTest do
   end
 
   test "families merge in configured order; a plug-in may provide none" do
-    Application.put_env(:cadence_data, :runtime_plugins, [NoFamilies, FamiliesA])
+    Application.put_env(:cadence_mission_runtime, :runtime_plugins, [NoFamilies, FamiliesA])
     assert Plugins.families() == %{alpha: FamiliesA}
     assert Plugins.all() == [NoFamilies, FamiliesA]
   end
 
   test "a family key provided twice raises" do
-    Application.put_env(:cadence_data, :runtime_plugins, [FamiliesA, FamiliesB])
+    Application.put_env(:cadence_mission_runtime, :runtime_plugins, [FamiliesA, FamiliesB])
     assert_raise ArgumentError, ~r/provided twice/, fn -> Plugins.families() end
   end
 
   test "a plug-in that is not a module raises" do
-    Application.put_env(:cadence_data, :runtime_plugins, [Cadence.Data.NoSuchPlugin])
+    Application.put_env(:cadence_mission_runtime, :runtime_plugins, [Cadence.Data.NoSuchPlugin])
     assert_raise ArgumentError, ~r/not a loaded module/, fn -> Plugins.all() end
   end
 end

@@ -29,11 +29,11 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
     policy = RecordArchive.policy(config)
     start_supervised!(RecordArchive.child_spec(policy))
 
-    previous = Application.get_env(:cadence_data, :protocol_record_archive)
-    Application.put_env(:cadence_data, :protocol_record_archive, config)
+    previous = Application.get_env(:cadence_mission_runtime, :protocol_record_archive)
+    Application.put_env(:cadence_mission_runtime, :protocol_record_archive, config)
 
     on_exit(fn ->
-      Application.put_env(:cadence_data, :protocol_record_archive, previous)
+      Application.put_env(:cadence_mission_runtime, :protocol_record_archive, previous)
     end)
 
     org = "org-quarantine-attention-#{System.unique_integer([:positive])}"

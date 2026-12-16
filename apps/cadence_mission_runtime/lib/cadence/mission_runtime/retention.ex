@@ -4,9 +4,10 @@ defmodule Cadence.MissionRuntime.Retention do
   stream can still be replayed from.
 
   The settings come from `Cadence.Platform.Retention.settings/0` (`config :cadence_platform, :retention`)
-  and from Data's own keys: `:telemetry_observation_retention`'s `retention_days` (30, the same
-  setting QuestDB's day-partition retention uses) and `:ingress_journal`'s
-  `completed_stream_retention_ms` (72 h). The archives' windows default to the observation
+  and from the runtime's own keys: the observation retention a runtime plug-in's store gives
+  (`Cadence.MissionRuntime.Engine.Plugins.observation_days/0`; 30 when none does, the same setting
+  QuestDB's day-partition retention uses) and `:ingress_journal`'s `completed_stream_retention_ms`
+  (72 h). The archives' windows default to the observation
   retention, so the stores can't drift apart.
 
   **The replay horizon** is the longest window a journal stream can still be replayed from: the
@@ -20,6 +21,7 @@ defmodule Cadence.MissionRuntime.Retention do
   composition root passes them (`Cadence.Platform.Retention.children/3`).
   """
 
+  alias Cadence.MissionRuntime.Engine.Plugins
   alias Cadence.Platform.Retention
 
   @default_observation_days 30
@@ -29,9 +31,7 @@ defmodule Cadence.MissionRuntime.Retention do
   @doc "How long the observation store keeps observations: the one retention the others follow."
   @spec observation_days() :: pos_integer()
   def observation_days do
-    :cadence_data
-    |> Application.get_env(:telemetry_observation_retention, [])
-    |> Keyword.get(:retention_days, @default_observation_days)
+    Plugins.observation_days() || @default_observation_days
   end
 
   @doc "The settings Data decides that Platform's rules follow, to pass to `Retention.children/3`."
@@ -67,7 +67,7 @@ defmodule Cadence.MissionRuntime.Retention do
   @doc "How long the journal keeps a settled stream, in milliseconds."
   @spec journal_retention_ms() :: pos_integer()
   def journal_retention_ms do
-    :cadence_data
+    :cadence_mission_runtime
     |> Application.get_env(:ingress_journal, [])
     |> Map.new()
     |> Map.get(:completed_stream_retention_ms, @default_journal_ms)

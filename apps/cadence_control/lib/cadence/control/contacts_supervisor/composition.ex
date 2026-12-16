@@ -61,7 +61,7 @@ defmodule Cadence.Control.ContactsSupervisor.Composition do
     [
       uplink_session_policy:
         Application.get_env(
-          :cadence_data,
+          :cadence_mission_runtime,
           :uplink_session_policy,
           Cadence.MissionRuntime.Engine.Contracts.SessionQualification
         ),

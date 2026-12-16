@@ -33,14 +33,14 @@ defmodule Cadence.Data.Telemetry.Storage.IdentityStateRetentionTest do
     saved =
       for {app, key} <- [
             {:cadence_data, :telemetry_observation_retention},
-            {:cadence_data, :ingress_journal},
+            {:cadence_mission_runtime, :ingress_journal},
             {:cadence_platform, :retention}
           ],
           do: {{app, key}, Application.get_env(app, key)}
 
     Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 2)
 
-    Application.put_env(:cadence_data, :ingress_journal,
+    Application.put_env(:cadence_mission_runtime, :ingress_journal,
       completed_stream_retention_ms: 72 * @hour * 1_000
     )
 

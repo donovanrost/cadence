@@ -40,15 +40,15 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
   setup do
     # The test env's telemetry writer is OutageTelemetryWriter (config/test.exs): the runtime
     # takes its storage policy at boot.
-    projector = Application.get_env(:cadence_data, :ingress_persistence_projector)
+    projector = Application.get_env(:cadence_mission_runtime, :ingress_persistence_projector)
     settlement = Application.get_env(:cadence_control, :contact_settlement)
 
-    Application.put_env(:cadence_data, :ingress_persistence_projector, retry_max_ms: 200)
+    Application.put_env(:cadence_mission_runtime, :ingress_persistence_projector, retry_max_ms: 200)
     OutageTelemetryWriter.outage(false)
 
     on_exit(fn ->
       OutageTelemetryWriter.outage(false)
-      restore(:cadence_data, :ingress_persistence_projector, projector)
+      restore(:cadence_mission_runtime, :ingress_persistence_projector, projector)
       restore(:cadence_control, :contact_settlement, settlement)
     end)
 

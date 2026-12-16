@@ -25,10 +25,10 @@ defmodule Cadence.Control.Settlement.JournalReclaimTest do
   setup %{tmp_dir: base_path} do
     persist_mission_scope(@org, @mission)
 
-    previous = Application.get_env(:cadence_data, :ingress_journal)
+    previous = Application.get_env(:cadence_mission_runtime, :ingress_journal)
 
     Application.put_env(
-      :cadence_data,
+      :cadence_mission_runtime,
       :ingress_journal,
       Keyword.merge(previous || [], enabled?: true, base_path: base_path)
     )
@@ -39,7 +39,7 @@ defmodule Cadence.Control.Settlement.JournalReclaimTest do
       do: start_supervised!(SemanticSnapshotNotifier)
 
     on_exit(fn ->
-      Application.put_env(:cadence_data, :ingress_journal, previous)
+      Application.put_env(:cadence_mission_runtime, :ingress_journal, previous)
       JournalReclaim.reset_pressure()
     end)
 

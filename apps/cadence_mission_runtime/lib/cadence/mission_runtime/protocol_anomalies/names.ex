@@ -1,13 +1,18 @@
 defmodule Cadence.MissionRuntime.ProtocolAnomalies.Names do
   @moduledoc """
   The names a protocol-anomaly read puts beside its ids: name + SCID for a spacecraft, label for a
-  source endpoint, from the fleet directory (`Cadence.Management.FleetDirectory`), archived craft
+  source endpoint, from the fleet directory's views (ADR-026 section 4: the one read another area
+  makes of Fleet's tables, in its own statement, with no dependency on Fleet), archived craft
   included. Loaded once per read for exactly the ids the read shows: at most two statements however
   many rows. An id with no match is still returned, with `name`/`label` and `scid` `nil`: the console
   never shows an id in a name's place (ux U25), it drops that part.
   """
 
-  alias Cadence.Management.FleetDirectory
+  import Ecto.Query
+
+  alias Cadence.Platform.Repo
+
+  @batch 500
 
   @type t :: %{spacecraft: map(), endpoints: map()}
 
@@ -39,16 +44,38 @@ defmodule Cadence.MissionRuntime.ProtocolAnomalies.Names do
   defp spacecraft(_organization_id, _mission_id, []), do: %{}
 
   defp spacecraft(organization_id, mission_id, ids) do
-    case FleetDirectory.spacecraft_by_ids(organization_id, mission_id, ids) do
-      {:ok, found} -> found
-      {:error, _reason} -> %{}
-    end
+    ids
+    |> Enum.chunk_every(@batch)
+    |> Enum.flat_map(fn chunk ->
+      from(row in "fleet_spacecraft_directory",
+        prefix: "management",
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.spacecraft_id in ^chunk,
+        select: %{id: row.spacecraft_id, display_name: row.display_name, scid: row.scid}
+      )
+      |> Repo.all()
+    end)
+    |> Map.new(&{&1.id, &1})
   end
 
   defp endpoints(_organization_id, _mission_id, []), do: %{}
 
-  defp endpoints(organization_id, mission_id, ids),
-    do: FleetDirectory.source_endpoints_by_ids(organization_id, mission_id, ids)
+  defp endpoints(organization_id, mission_id, ids) do
+    ids
+    |> Enum.chunk_every(@batch)
+    |> Enum.flat_map(fn chunk ->
+      from(row in "fleet_source_endpoint_directory",
+        prefix: "management",
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.id in ^chunk,
+        select: %{id: row.id, display_name: row.display_name}
+      )
+      |> Repo.all()
+    end)
+    |> Map.new(&{&1.id, &1})
+  end
 
   defp ids(ids), do: ids |> Enum.filter(&(is_binary(&1) and &1 != "")) |> Enum.uniq()
 

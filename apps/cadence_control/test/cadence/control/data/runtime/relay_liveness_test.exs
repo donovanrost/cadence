@@ -29,9 +29,9 @@ defmodule Cadence.MissionRuntime.Engine.RelayLivenessTest do
   @stream "relay-liveness-stream"
 
   setup do
-    previous = Application.get_env(:cadence_data, :relay_handoff)
+    previous = Application.get_env(:cadence_mission_runtime, :relay_handoff)
 
-    Application.put_env(:cadence_data, :relay_handoff,
+    Application.put_env(:cadence_mission_runtime, :relay_handoff,
       attempt_timeout_ms: 150,
       window_ms: 500,
       backoff_initial_ms: 50,
@@ -39,7 +39,7 @@ defmodule Cadence.MissionRuntime.Engine.RelayLivenessTest do
       cooldown_ms: 700
     )
 
-    on_exit(fn -> Application.put_env(:cadence_data, :relay_handoff, previous) end)
+    on_exit(fn -> Application.put_env(:cadence_mission_runtime, :relay_handoff, previous) end)
     Mission.setup!()
   end
 
@@ -199,10 +199,10 @@ defmodule Cadence.MissionRuntime.Engine.RelayLivenessTest do
     # The breaker is half-open, so this hand-off is one attempt, and the 150 ms attempt timeout
     # the suite sets to make hung partitions fail fast is too tight for a healthy partition's
     # first pass on a loaded machine: a late answer reads as a refusal (BUG-ORCH-1).
-    settings = Application.fetch_env!(:cadence_data, :relay_handoff)
+    settings = Application.fetch_env!(:cadence_mission_runtime, :relay_handoff)
 
     Application.put_env(
-      :cadence_data,
+      :cadence_mission_runtime,
       :relay_handoff,
       Keyword.put(settings, :attempt_timeout_ms, 5_000)
     )

@@ -123,7 +123,8 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
         read_source: DependencyBoundary.source_reader(repo_root),
         table_owners: SqlTables.owners(Map.values(modules)),
         schema_map: SqlTables.schema_map(repo_root),
-        read_features: read_features(repo_root),
+        read_features: role_features(repo_root, :read),
+        runtime_features: role_features(repo_root, :runtime),
         config_allowed: config_allowed(repo_root),
         config_values: ConfigInversion.config_values(config_sources(repo_root))
       )
@@ -138,10 +139,10 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     report.failures ++ areas(repo_root, graph, modules, opts) ++ library_purity(repo_root, opts)
   end
 
-  # Features the area map gives the `read` role (Reads, and screen queries moved into areas).
-  defp read_features(repo_root) do
+  # Features the area map gives a role: `read` (Reads, and screen queries moved into areas) or `runtime`.
+  defp role_features(repo_root, role) do
     for {key, entry} <- AreaMap.load!(repo_root),
-        elem(entry, 1) == :read,
+        elem(entry, 1) == role,
         into: MapSet.new(),
         do: key
   end
