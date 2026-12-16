@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.ActorDocumentsTest do
+defmodule Cadence.GroundNetwork.GroundStations.ActorDocumentsTest do
   @moduledoc """
   #468 C (#146; security checklist 12): stored actor documents are named at read time through
   `Cadence.Platform.Accounts.Contracts.ActorRef`, never by the name stored in them, and the writers store no email.

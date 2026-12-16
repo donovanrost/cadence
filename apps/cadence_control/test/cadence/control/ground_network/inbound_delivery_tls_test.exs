@@ -1,5 +1,4 @@
-# planes:home root
-defmodule Cadence.Integration.InboundDeliveryTLSTest do
+defmodule Cadence.GroundNetwork.Comms.InboundDeliveryTLSTest do
   @moduledoc """
   Inbound mTLS delivery across planes: management issues and revokes credentials and versions
   transports, control derives the listener authorization, data's adapters accept or refuse peers.

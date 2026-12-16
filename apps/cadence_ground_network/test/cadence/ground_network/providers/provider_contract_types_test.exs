@@ -1,4 +1,4 @@
-defmodule Cadence.Control.GroundNetworks.ProviderContractTypesTest do
+defmodule Cadence.GroundNetwork.Providers.ProviderContractTypesTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Platform.RedactedJson

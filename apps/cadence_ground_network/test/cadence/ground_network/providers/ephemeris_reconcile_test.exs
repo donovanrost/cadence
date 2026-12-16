@@ -1,4 +1,3 @@
-# planes:home root
 defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
   @moduledoc """
   The ephemeris reconcile and buckets (#968): pairs follow the provider version the transport

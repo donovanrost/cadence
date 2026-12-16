@@ -1,4 +1,4 @@
-defmodule Cadence.Integration.Configuration.StationGeometryTest do
+defmodule Cadence.GroundNetwork.GroundStations.StationGeometryTest do
   @moduledoc """
   A ground station's location and elevation mask (#890, slice 2 of #732): the mission's own
   location goes through the `ground_station` change-set kind; a provider's reported location is

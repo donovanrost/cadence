@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.PassReviewStationsTest do
+defmodule Cadence.GroundNetwork.GroundStations.PassReviewStationsTest do
   @moduledoc "Station identity in pass review resolves by id, code or provider ref (as /passes)."
   use Cadence.DataCase, async: false
 

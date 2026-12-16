@@ -1,4 +1,4 @@
-defmodule Cadence.Management.GroundNetworks.PredictedPassesScaleTest do
+defmodule Cadence.GroundNetwork.GroundStations.PredictedPassesScaleTest do
   @moduledoc """
   What predicted passes cost at 500 and 1,000 spacecraft × 15 stations × 7 days (#891): a full
   run, a one-spacecraft recompute and the prune. Excluded by default (`--include scale`); it

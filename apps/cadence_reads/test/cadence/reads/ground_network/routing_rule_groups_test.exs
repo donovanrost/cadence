@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.RoutingRuleGroupsTest do
+defmodule Cadence.GroundNetwork.Comms.RoutingRuleGroupsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
