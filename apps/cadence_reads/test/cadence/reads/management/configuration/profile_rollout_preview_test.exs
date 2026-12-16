@@ -6,15 +6,15 @@ defmodule Cadence.Fleet.ChangeSets.ProfileRolloutPreviewTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationGenerations.Receipts
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationGenerations.Receipts
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.Catalog.CompositionPins
   alias Cadence.Models.MissionModels

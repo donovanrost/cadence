@@ -256,7 +256,7 @@ Cadence now has the first durable operational-event spine slice:
   lifecycle rows into dashboard operational-event kinds such as
   `:dashboard_published`.
 - `Cadence.Platform.OperationalEvents` persists and reads operational events.
-- `Cadence.Control.ActivationGenerations.activate_binding_set/5` persists the operational event
+- `Cadence.Fleet.ActivationGenerations.activate_binding_set/5` persists the operational event
   in the same transaction that records activation/current state and then
   projects the operator-facing `mission_events` row.
 - `Cadence.Reads.MissionEvents.Projection.rebuild/1` reads persisted operational

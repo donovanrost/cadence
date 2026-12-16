@@ -787,7 +787,7 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
 
     :ok =
       Reconciler.reconcile(
-        Cadence.Control.FleetSupervisor.ProcessNamespace.default(),
+        Cadence.Fleet.ProcessNamespace.default(),
         ctx.mission
       )
   end

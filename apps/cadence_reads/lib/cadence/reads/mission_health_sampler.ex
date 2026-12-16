@@ -9,10 +9,10 @@ defmodule Cadence.Reads.MissionHealthSampler do
   use GenServer
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Missions
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.TelemetryQuery
+  alias Cadence.Fleet.MissionControl
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Observability
 
@@ -71,7 +71,7 @@ defmodule Cadence.Reads.MissionHealthSampler do
   # can't admit its generation alerts (devops: desired - applied != 0 for 2 min). Its own mission
   # list, not the running ones: a mission whose runtime isn't running is the case to see.
   defp sample_runtime_generations(state) do
-    for gauge <- Missions.runtime_gauges() do
+    for gauge <- MissionControl.runtime_gauges() do
       attributes = %{"cadence.mission.id" => gauge.mission_id}
       record(state, "cadence.mission_runtime.desired_generation", gauge.desired, attributes)
       record(state, "cadence.mission_runtime.applied_generation", gauge.applied, attributes)

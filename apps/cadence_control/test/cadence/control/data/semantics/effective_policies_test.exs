@@ -1,3 +1,5 @@
+# planes:home control
+# Compiles monitoring plans through Fleet's activation generations, which Data cannot see.
 defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
   @moduledoc """
   A spacecraft's monitoring policies from the compiled plan's entries (#451 T2, the 12-01 shape),

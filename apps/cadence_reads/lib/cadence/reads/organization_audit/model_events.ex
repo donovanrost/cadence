@@ -13,9 +13,9 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
 
   @behaviour Cadence.Contribution.Audit.Source
 
+  alias Cadence.Fleet.MissionModelApprovals.RevisionRows
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
-  alias Cadence.Reads.MissionModelApprovals.RevisionRows
 
   @replay %{
     "not_run" => "replay not run",

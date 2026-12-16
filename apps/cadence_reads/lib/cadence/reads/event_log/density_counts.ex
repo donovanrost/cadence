@@ -7,7 +7,8 @@ defmodule Cadence.Reads.EventLog.DensityCounts do
   """
 
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Reads.{ConfigRevisionEvents, EventDensity, EventLog, OffPlanBookingEvents}
+  alias Cadence.Fleet.ConfigRevisionEvents
+  alias Cadence.Reads.{EventDensity, EventLog, OffPlanBookingEvents}
   alias Cadence.Reads.EventLog.RawKinds
 
   @spec density(binary(), binary(), map()) :: map()

@@ -1,30 +1,56 @@
 defmodule Cadence.Fleet.BootTest do
   @moduledoc """
-  The Fleet area boots with Platform and Models alone (X0 design 5.4): no other area and no plane
-  app. Until E4b brings the orchestration half it runs no process of its own (no application
-  callback): what it holds is the authoring of spacecraft, types, change sets and activation.
+  The Fleet area boots with Platform, the Mission runtime, Attention and Models alone (X0 design
+  5.4): no other area and no plane app. Its application starts the registry every per-mission
+  process registers in and the mission supervisor, and nothing else: mission recovery is the root's.
   """
 
   use ExUnit.Case, async: false
 
+  alias Cadence.Fleet.Composition
+  alias Cadence.Fleet.Supervisor, as: FleetSupervisor
   alias Cadence.TestSupport.NotRunning
 
-  @higher_apps ~w(cadence_mission_runtime cadence_attention cadence_data cadence_management cadence_control cadence_reads cadence cadence_web)a
+  @higher_apps ~w(cadence_data cadence_management cadence_control cadence_reads cadence cadence_web)a
 
-  test "the Fleet app is started after Platform and Models, with no app above it" do
+  test "the Fleet app is started after the areas below it, with no app above it" do
     started = Enum.map(Application.started_applications(), &elem(&1, 0))
 
-    assert :cadence_platform in started
-    assert :cadence_models in started
-    assert :cadence_fleet in started
+    for app <-
+          ~w(cadence_platform cadence_mission_runtime cadence_attention cadence_models cadence_fleet)a do
+      assert app in started
+    end
+
     assert Enum.filter(@higher_apps, &(&1 in started)) == []
 
     declared = Application.spec(:cadence_fleet, :applications)
-    assert :cadence_platform in declared
-    assert :cadence_models in declared
-    assert Enum.filter(@higher_apps, &(&1 in declared)) == []
 
-    assert Application.spec(:cadence_fleet, :mod) in [nil, []]
+    for app <- ~w(cadence_platform cadence_mission_runtime cadence_attention cadence_models)a do
+      assert app in declared
+    end
+
+    assert Enum.filter(@higher_apps, &(&1 in declared)) == []
+    assert {Cadence.Fleet.Application, []} = Application.spec(:cadence_fleet, :mod)
+  end
+
+  test "the Fleet application runs the registry and the mission supervisor, and no mission recovery" do
+    namespace = Composition.from_application().process_namespace
+
+    assert is_pid(Process.whereis(FleetSupervisor.name()))
+    assert is_pid(Process.whereis(namespace.registry))
+    assert is_pid(Process.whereis(namespace.mission_supervisor))
+
+    children =
+      FleetSupervisor.name()
+      |> Supervisor.which_children()
+      |> Map.new(fn {id, pid, _type, _modules} -> {id, pid} end)
+
+    assert children[FleetSupervisor.mission_supervisor_id()] ==
+             Process.whereis(namespace.mission_supervisor)
+
+    assert children[namespace.registry] == Process.whereis(namespace.registry)
+
+    refute Process.whereis(namespace.mission_recovery)
   end
 
   test "the area's own registrations are its change-set participant, and no higher supervisor runs" do
@@ -33,7 +59,6 @@ defmodule Cadence.Fleet.BootTest do
            ]
 
     NotRunning.assert_not_running([
-      "Cadence.MissionRuntime.Supervisor",
       "Cadence.Control.Supervisor",
       "Cadence.Reads.Supervisor"
     ])

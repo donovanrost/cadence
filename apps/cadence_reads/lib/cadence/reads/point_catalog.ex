@@ -19,10 +19,11 @@ defmodule Cadence.Reads.PointCatalog do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Capability.Dispatch.CapabilityInstance
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Fleet.Governance
-  alias Cadence.Reads.{DerivedPoints, RevisionsInUse}
+  alias Cadence.Fleet.RevisionsInUse
+  alias Cadence.Reads.DerivedPoints
   alias Cadence.Telemetry.PacketDefinition
 
   @type point_info :: %{

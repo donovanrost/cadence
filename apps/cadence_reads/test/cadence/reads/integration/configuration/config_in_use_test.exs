@@ -21,8 +21,8 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
   alias Cadence.Management.Contacts.{PathTemplateStore, ProfileStore}
   alias Cadence.Reads.ContactStartAttention
 
-  alias Cadence.Control.Configuration
   alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.Configuration
   alias Cadence.ProviderChangeFixtures
 
   setup do

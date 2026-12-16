@@ -16,12 +16,12 @@ defmodule CadenceWeb.CatalogActorExposureAPITest do
   import Ecto.Query
 
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: CatalogFixtures
+  alias Cadence.Fleet.MissionModelApprovals
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.MissionModelApprovals
   alias CadenceWeb.TestFixtures
 
   setup %{conn: conn} do

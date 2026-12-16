@@ -2,8 +2,8 @@ defmodule Cadence.MissionRuntime.Ingress.ProfilerTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Ingress, as: ControlIngress
   alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Ingress, as: ControlIngress
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore

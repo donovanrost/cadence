@@ -100,7 +100,7 @@ defmodule CadenceWeb.Console.ConfigErrorsTest do
   end
 
   test "U63 sentences name up to three spacecraft in full" do
-    alias Cadence.Reads.TelemetryApplyRefusals, as: Words
+    alias Cadence.Fleet.TelemetryApplyRefusals, as: Words
 
     assert Words.sentence(:telemetry_packet_inputs_required, ["EARENDIL-312"]) ==
              "Not applied: telemetry can't be turned on for EARENDIL-312 until its packet inputs are set up."
@@ -194,7 +194,7 @@ defmodule CadenceWeb.Console.ConfigErrorsTest do
              }
            } = json_response(conn, 409)
 
-    alias Cadence.Reads.ModelApplyRefusals, as: Words
+    alias Cadence.Fleet.ModelApplyRefusals, as: Words
 
     assert Words.sentence(:mission_model_revision_not_approved, [4]) ==
              "Not applied: catalog rev 4 isn't approved yet."

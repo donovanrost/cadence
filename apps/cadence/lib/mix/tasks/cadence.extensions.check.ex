@@ -16,7 +16,7 @@ defmodule Mix.Tasks.Cadence.Extensions.Check do
   use Mix.Task
 
   alias Cadence.ExtensionCatalog
-  alias Cadence.Reads.Applications, as: ApplicationReads
+  alias Cadence.Fleet.ApplicationViews, as: ApplicationReads
 
   @shortdoc "Validate the compiled extension host contract"
 

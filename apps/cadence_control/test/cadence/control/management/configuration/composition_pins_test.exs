@@ -10,10 +10,10 @@ defmodule Cadence.Fleet.ChangeSets.CompositionPinsTest do
   import Ecto.Query
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.Configuration
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Fleet.ChangeSets.OpRow
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Models.MissionModels.Compositions
 

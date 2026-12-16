@@ -10,7 +10,7 @@ defmodule Cadence.Reads.MissionModelWithdrawnGroupsTest do
   import Cadence.CommandGroupFixtures
 
   alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Reads.MissionModelApprovals
+  alias Cadence.Fleet.MissionModelApprovals
 
   @craft 7
 

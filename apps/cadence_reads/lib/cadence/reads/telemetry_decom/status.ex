@@ -1,13 +1,13 @@
 defmodule Cadence.Reads.TelemetryDecom.Status do
   @moduledoc "Composes Telemetry Decom configuration and active-runtime status for a spacecraft context."
 
-  @behaviour Cadence.Reads.Applications.StatusProvider
+  @behaviour Cadence.Fleet.ApplicationViews.StatusProvider
 
-  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
+  alias Cadence.Fleet.AppStatus.Status
   alias Cadence.Management.TelemetryDecom
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Reads.AppStatus.Status
   alias Cadence.Reads.TelemetryDecom.Configs
 
   @impl true

@@ -7,11 +7,12 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.Commanding.{CommandRequestRow, Dispatcher, DispatchSupervisor}
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.Control.Commanding.{ProcessNamespace, VerifierScheduler}
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
-  alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
-  alias Cadence.Control.Missions.Reconciler
+  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Fleet.MissionControl, as: ControlMissions
+  alias Cadence.Fleet.MissionControl.Reconciler
+  alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.Path, as: ContactPath
   alias Cadence.MissionRuntime.Composition, as: DataComposition
@@ -104,6 +105,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     refute Process.alive?(alpha_roots.platform)
     refute Process.alive?(alpha_roots.runtime)
     refute Process.alive?(alpha_roots.control)
+    refute Process.alive?(alpha_roots.fleet)
     refute Process.alive?(alpha_roots.projections)
     refute Process.alive?(alpha_journal_pid)
     refute Process.alive?(alpha_scheduler)
@@ -112,6 +114,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     assert Process.alive?(bravo_roots.platform)
     assert Process.alive?(bravo_roots.runtime)
     assert Process.alive?(bravo_roots.control)
+    assert Process.alive?(bravo_roots.fleet)
     assert Process.alive?(bravo_roots.projections)
     assert Process.alive?(bravo_journal_pid)
 
@@ -155,6 +158,18 @@ defmodule Cadence.Platform.RootLifecycleTest do
              ingress_journal_policy: FileSystem.policy(enabled?: false)
            ]}
         ),
+      fleet:
+        start_supervised!(
+          Supervisor.child_spec(
+            {Cadence.Fleet.Supervisor,
+             composition: composition.fleet,
+             name: nil,
+             mission_runtime_opts:
+               [reconciler_opts: [reconcile_on_start?: false, safety_poll?: false]] ++
+                 ContactsComposition.mission_process_opts(composition.contacts)},
+            id: {Cadence.Fleet.Supervisor, composition.fleet.process_namespace.registry}
+          )
+        ),
       control:
         start_supervised!(
           {Cadence.Control.Supervisor,
@@ -162,12 +177,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
            data_connections: composition.data_connections,
            ground_network: composition.ground_network,
            contacts: composition.contacts,
-           commanding: composition.commanding,
-           start_mission_recovery?: false,
-           mission_runtime_opts: [
-             start_contact_scheduler?: false,
-             reconciler_opts: [reconcile_on_start?: false, safety_poll?: false]
-           ]}
+           commanding: composition.commanding}
         ),
       projections:
         start_supervised!(
@@ -314,9 +324,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
              Reconciler.snapshot(control_namespace, mission_id)
 
     scheduler =
-      GenServer.whereis(
-        ControlMissionRuntime.contact_scheduler_name(control_namespace, mission_id)
-      )
+      GenServer.whereis(Schedule.scheduler_name(control_namespace, mission_id))
 
     assert is_pid(scheduler)
 
@@ -431,7 +439,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert ^scheduler =
              GenServer.whereis(
-               ControlMissionRuntime.contact_scheduler_name(
+               Schedule.scheduler_name(
                  composition.fleet.process_namespace,
                  mission_id
                )
@@ -798,6 +806,12 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   defp stop_root_set(composition) do
     assert :ok = stop_supervised(composition.fleet.process_namespace.root_supervisor)
+
+    assert :ok =
+             stop_supervised(
+               {Cadence.Fleet.Supervisor, composition.fleet.process_namespace.registry}
+             )
+
     assert :ok = stop_supervised(composition.workspace.dashboards_supervisor_name)
     assert :ok = stop_supervised(composition.workspace.projections_supervisor_name)
 

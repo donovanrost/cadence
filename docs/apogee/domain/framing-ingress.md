@@ -91,7 +91,7 @@ wait behind a flag until fe-setup's review page shows the HOLD?
     `spacecraft_override` on those paths, report `:generation`. With the flag off they behave as
     in P1 (no activation), and the preview says so.
   - **Inside the apply transaction:** an injected composition builder
-    (`Cadence.Control.Configuration.Generation`) builds the affected spacecraft's entries from
+    (`Cadence.Fleet.Configuration.Generation`) builds the affected spacecraft's entries from
     effective config, marked `framing_authority: profile`. It stores the fleet, composes and
     persists the binding set, and creates the activation request **pre-approved by the change
     set**. That only happens when the set satisfied the activation policy: direct, or reviewed by

@@ -2,7 +2,7 @@ defmodule Cadence.Platform.Observability.Metrics.MissionRuntimeMetrics do
   @moduledoc """
   The mission runtime's admission gauges (director 11-17, after the calibration incident; U91),
   recorded by `MissionHealthSampler` per active mission on its fixed interval from
-  `Cadence.Control.Missions.RuntimeGauges`. Exported as `cadence_mission_runtime_*` with the label
+  `Cadence.Fleet.MissionControl.RuntimeGauges`. Exported as `cadence_mission_runtime_*` with the label
   `cadence_mission_id`; devops alerts on desired - applied != 0 for 2 min and on a missing
   applied series.
   """

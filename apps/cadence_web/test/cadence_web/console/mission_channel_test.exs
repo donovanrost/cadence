@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.MissionChannelTest do
   import Phoenix.ChannelTest, except: [connect: 2, connect: 3]
   require Phoenix.ChannelTest
 
-  alias Cadence.Control.Configuration
+  alias Cadence.Fleet.Configuration
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias CadenceWeb.Console.{LimitTransitions, MissionChannel}

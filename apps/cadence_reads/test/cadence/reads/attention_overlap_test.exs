@@ -5,7 +5,8 @@ defmodule Cadence.Reads.AttentionOverlapTest do
   alias Cadence.Attention.Issues
   alias Cadence.Attention.Issues.Contracts.Query
   alias Cadence.Attention.Issues.Merge
-  alias Cadence.Reads.{ActivationApplyAttention, AttentionIssue, MissionRuntimeAttention}
+  alias Cadence.Fleet.ActivationApplyAttention
+  alias Cadence.Reads.{AttentionIssue, MissionRuntimeAttention}
   alias Cadence.Reads.PassReleaseAttention
 
   @now ~U[2026-11-09 18:00:00Z]

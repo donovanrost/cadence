@@ -1,9 +1,10 @@
 defmodule Cadence.Control.Application do
   @moduledoc """
   The Control layer's OTP application (ADR-025 section 2, S0 design 2.2): it starts
-  `Cadence.Control.Supervisor` (Control's root, which starts the five area supervisors from the
+  `Cadence.Control.Supervisor` (Control's root, which starts the four area supervisors from the
   areas' own compositions) and Ground network's two maintenance sweepers, after
-  `:cadence_platform`, `:cadence_management` and `:cadence_data` and before any layer above.
+  `:cadence_platform`, `:cadence_fleet`, `:cadence_management` and `:cadence_data` and before any
+  layer above.
 
   The application knows no layer above it. A malformed or too-wide provider outbound allowlist
   stops the node here, not on each call. The sweepers (the daily predicted-pass extension, #891,
@@ -23,11 +24,8 @@ defmodule Cadence.Control.Application do
   def start(_type, _args) do
     :ok = GroundNetworkSupervisor.boot_check!()
 
-    control_supervisor_opts = Application.get_env(:cadence_control, :control_supervisor, [])
-
     children =
-      [{Cadence.Control.Supervisor, control_supervisor_opts}] ++
-        GroundNetworkSupervisor.maintenance_children()
+      [Cadence.Control.Supervisor] ++ GroundNetworkSupervisor.maintenance_children()
 
     Supervisor.start_link(children, strategy: :one_for_one, name: @supervisor)
   end

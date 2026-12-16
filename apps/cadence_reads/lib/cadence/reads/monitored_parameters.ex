@@ -14,8 +14,8 @@ defmodule Cadence.Reads.MonitoredParameters do
   decodes the plan again, however many spacecraft or reads.
   """
 
+  alias Cadence.Fleet.RevisionsInUse
   alias Cadence.Models.RevisionPlans
-  alias Cadence.Reads.RevisionsInUse
   alias Cadence.Semantics.MonitoringPlan
 
   @typedoc "`mission`: monitored on every craft; `craft`: per spacecraft, what its own entries add (`on`) or turn off (`off`)."

@@ -1,10 +1,10 @@
 defmodule Cadence.Reads.TelemetryDecom.Configs do
   @moduledoc "Projects desired decom configuration and applied evidence without copying either."
 
+  alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.SpacecraftAssignments
   alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
-  alias Cadence.Reads.MissionModels.ActiveBasis
 
   @doc "The configuration of one spacecraft, or `{:error, :not_configured}`."
   @spec fetch(binary(), binary(), binary()) ::

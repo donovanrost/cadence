@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.TelemetryLatestAPITest do
   @moduledoc "Compose B2's Now column: latest values for a few points across many spacecraft."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}

@@ -1,17 +1,17 @@
 defmodule Cadence.Integration.Configuration.FramingGenerationTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.Rollback
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Configuration
+  alias Cadence.Fleet.Configuration.Rollback
   alias Cadence.Fleet.ConfigurationSettings
   alias Cadence.Fleet.{RequestSpacecraft, Snapshot}
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Management.Comms.Contracts.RoutingRule
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}

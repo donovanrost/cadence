@@ -3,14 +3,15 @@ defmodule Cadence.Control.Schedule.SchedulerBootPolicyTest do
 
   @moduletag :runtime
 
-  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
-  alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.Missions.MissionRuntime
+  alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.Schedule.Scheduler
   alias Cadence.Control.Supervisor, as: ControlSupervisor
+  alias Cadence.Fleet.Composition, as: FleetComposition
+  alias Cadence.Fleet.MissionControl, as: ControlMissions
+  alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
+  alias Cadence.Fleet.Supervisor, as: FleetSupervisor
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.MissionRuntime.Engine
 
@@ -43,22 +44,33 @@ defmodule Cadence.Control.Schedule.SchedulerBootPolicyTest do
 
     process_namespace = legacy_control_process_namespace()
 
+    fleet = FleetComposition.new!(fleet_process_namespace: process_namespace)
+    contacts = ContactsComposition.from_application(mission_process_namespace: process_namespace)
+
+    # Scheduler settings are captured when the tree starts: the contacts composition's values
+    # reach the mission processes through the mission supervisor's options.
+    start_supervised!(
+      {FleetSupervisor,
+       composition: fleet,
+       name: nil,
+       mission_runtime_opts:
+         [reconciler_opts: [reconcile_on_start?: false, safety_poll?: false]] ++
+           ContactsComposition.mission_process_opts(contacts)}
+    )
+
     start_supervised!(
       {ControlSupervisor,
-       fleet: FleetComposition.new!(fleet_process_namespace: process_namespace),
-       start_mission_recovery?: false,
+       fleet: fleet,
+       contacts: contacts,
        start_fact_consumers?: false,
-       start_shared_resources?: false,
-       mission_runtime_opts: [
-         reconciler_opts: [reconcile_on_start?: false, safety_poll?: false]
-       ]}
+       start_shared_resources?: false}
     )
 
     Application.put_env(:cadence_control, :contact_scheduler, enabled: false)
 
     assert {:ok, _mission_control} = ControlMissions.ensure_started(process_namespace, mission_id)
 
-    scheduler = MissionRuntime.contact_scheduler_name(process_namespace, mission_id)
+    scheduler = Schedule.scheduler_name(process_namespace, mission_id)
     assert is_pid(GenServer.whereis(scheduler))
     refute GenServer.whereis(Scheduler)
 

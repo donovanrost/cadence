@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.ConfigController do
   @moduledoc """
   Mission change sets and configuration revisions under
   `/api/v1/missions/:mission_id/config`: a thin pass-through of
-  `Cadence.Control.Configuration`. Contract: docs/apogee/api/changes.md.
+  `Cadence.Fleet.Configuration`. Contract: docs/apogee/api/changes.md.
   """
 
   use CadenceWeb, :controller
@@ -10,9 +10,10 @@ defmodule CadenceWeb.Console.ConfigController do
   alias Cadence.Fleet.ChangeSets, as: ManagedConfiguration
   alias Cadence.Fleet.ConfigurationAccess
 
-  alias Cadence.Control.{ActivationExecution, Configuration}
+  alias Cadence.Fleet.{ActivationExecution, Configuration}
 
-  alias Cadence.Reads.{ChangeSetOutcome, ChangeSetViewer, ConfigKindSchema, ConfigLabels}
+  alias Cadence.Fleet.{ChangeSetViewer, ConfigKindSchema, ConfigLabels}
+  alias Cadence.Reads.ChangeSetOutcome
   alias CadenceWeb.Console.{ConfigJSON, ConfigParams, Problem}
 
   # `?lane=` picks the staged bar (ADR-020 P3, #451): configuration by default, so today's

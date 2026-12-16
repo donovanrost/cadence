@@ -14,14 +14,14 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.CatalogCompatibility do
   - `model_approval_withdrawn` (E2, #546): touched spacecraft run a revision whose approval was
     withdrawn. Blocking, whatever else changes: move them to an approved composition first.
 
-  Never staged. The configured generation builder decides what changes, as for framing.
+  Never staged. The generation builder decides what changes, as for framing.
   """
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Boundary.Modules
   alias Cadence.Fleet.ActivationParticipants
   alias Cadence.Fleet.ActivationParticipants.Contracts.FleetDelta
+  alias Cadence.Fleet.Configuration.Generation
   alias Cadence.Fleet.ConfigurationSettings
   alias Cadence.Platform.ConfigFields, as: F
 
@@ -59,18 +59,16 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.CatalogCompatibility do
       |> Enum.uniq()
 
     with [_ | _] <- touched,
-         true <- ConfigurationSettings.profile_framing_generations?(organization_id, mission_id),
-         builder when builder != nil <-
-           Application.get_env(:cadence_fleet, :configuration_generation) do
-      catalog_items(builder, organization_id, mission_id, touched) ++
-        withdrawn_items(builder, organization_id, mission_id, touched)
+         true <- ConfigurationSettings.profile_framing_generations?(organization_id, mission_id) do
+      catalog_items(organization_id, mission_id, touched) ++
+        withdrawn_items(organization_id, mission_id, touched)
     else
       _nothing -> []
     end
   end
 
-  defp catalog_items(builder, organization_id, mission_id, touched) do
-    case builder.catalog_impact(organization_id, mission_id, touched) do
+  defp catalog_items(organization_id, mission_id, touched) do
+    case Generation.catalog_impact(organization_id, mission_id, touched) do
       %{changes: changes} = impact when map_size(changes) > 0 ->
         change_items(changes, Map.get(impact, :labels, %{})) ++
           participant_items(organization_id, mission_id, impact.delta) ++
@@ -84,20 +82,16 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.CatalogCompatibility do
 
   # E2 (#546; U109): craft on a revision whose approval was withdrawn can't take a new
   # configuration (the gate refuses it at apply), whatever else changes. Blocking.
-  defp withdrawn_items(builder, organization_id, mission_id, touched) do
-    if Modules.exports?(builder, :withdrawn_impact, 3) do
-      for target <- builder.withdrawn_impact(organization_id, mission_id, touched) do
-        item(:model_approval_withdrawn, target.spacecraft_ids, true, %{
-          details:
-            Map.take(target, [:revision_id, :composition_id, :catalog_revision_number, :decision]),
-          sentence:
-            "#{count(target.spacecraft_ids)} #{on(target)}, which is no longer approved, so " <>
-              "it can't take a new configuration that uses it. Move it to an approved " <>
-              "composition first."
-        })
-      end
-    else
-      []
+  defp withdrawn_items(organization_id, mission_id, touched) do
+    for target <- Generation.withdrawn_impact(organization_id, mission_id, touched) do
+      item(:model_approval_withdrawn, target.spacecraft_ids, true, %{
+        details:
+          Map.take(target, [:revision_id, :composition_id, :catalog_revision_number, :decision]),
+        sentence:
+          "#{count(target.spacecraft_ids)} #{on(target)}, which is no longer approved, so " <>
+            "it can't take a new configuration that uses it. Move it to an approved " <>
+            "composition first."
+      })
     end
   end
 

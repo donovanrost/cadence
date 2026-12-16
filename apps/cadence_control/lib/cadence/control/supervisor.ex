@@ -1,20 +1,20 @@
 defmodule Cadence.Control.Supervisor do
   @moduledoc """
-  Control's root until the area apps own their roots: it starts the five area supervisors in
-  dependency order, then Fleet's mission recovery, which comes after every area's processes.
+  Control's root until the area apps own their roots: it starts the four area supervisors that are
+  not yet apps, in dependency order.
 
-  Start order: `FleetSupervisor` (the registry and mission supervisor), `DataConnectionsSupervisor`,
-  `GroundNetworkSupervisor`, `ContactsSupervisor`, `CommandingSupervisor`, then
-  `Cadence.Control.Missions.Recovery`. The drain stops them in the reverse order
-  (`Cadence.RootComposition.drain_order/1`).
+  Fleet's registry and mission supervisor start before it, in the Fleet application
+  (`Cadence.Fleet.Application`), and mission recovery starts after it, under the root application
+  (`Cadence.Application`), so the order of the processes is unchanged: Fleet (the registry and
+  mission supervisor), `DataConnectionsSupervisor`, `GroundNetworkSupervisor`,
+  `ContactsSupervisor`, `CommandingSupervisor`, then `Cadence.Fleet.MissionControl.Recovery`. The
+  drain stops them in the reverse order (`Cadence.RootComposition.drain_order/1`).
 
   Each area takes its own composition (`:fleet`, `:data_connections`, `:ground_network`,
   `:contacts`, `:commanding`); one that is not given is captured from application config, from the
   values the other areas already agree on. The root's name is Fleet's `root_supervisor`.
 
-  Options: `:mission_runtime_opts` (what mission trees start with; the contact scheduler's come
-  from the Contacts composition), `:start_mission_recovery?`, `:start_fact_consumers?` and
-  `:start_shared_resources?` (each defaults to true).
+  Options: `:start_fact_consumers?` and `:start_shared_resources?` (each defaults to true).
   """
 
   use Supervisor
@@ -25,10 +25,9 @@ defmodule Cadence.Control.Supervisor do
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Control.DataConnectionsSupervisor
   alias Cadence.Control.DataConnectionsSupervisor.Composition, as: DataConnectionsComposition
-  alias Cadence.Control.FleetSupervisor
-  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
   alias Cadence.Control.GroundNetworkSupervisor
   alias Cadence.Control.GroundNetworkSupervisor.Composition, as: GroundNetworkComposition
+  alias Cadence.Fleet.Composition, as: FleetComposition
 
   def child_spec(opts) do
     %{
@@ -42,42 +41,23 @@ defmodule Cadence.Control.Supervisor do
     Supervisor.start_link(__MODULE__, opts, name: fleet(opts).process_namespace.root_supervisor)
   end
 
-  @doc "The child ids of the supervisors `init/1` starts, in start order."
-  @spec area_supervisors() :: [module()]
-  def area_supervisors do
-    [
-      FleetSupervisor,
-      DataConnectionsSupervisor,
-      GroundNetworkSupervisor,
-      ContactsSupervisor,
-      CommandingSupervisor
-    ]
-  end
-
   @impl true
   def init(opts) do
     fleet = fleet(opts)
     contacts = contacts(opts, fleet)
     shared = Keyword.take(opts, [:start_shared_resources?])
 
-    mission_runtime_opts =
-      opts
-      |> Keyword.get(:mission_runtime_opts, [])
-      |> Keyword.merge(ContactsComposition.mission_process_opts(contacts))
-
-    children =
-      [
-        {FleetSupervisor, composition: fleet, mission_runtime_opts: mission_runtime_opts},
-        {DataConnectionsSupervisor,
-         [composition: composition(opts, :data_connections, DataConnectionsComposition)] ++
-           shared},
-        {GroundNetworkSupervisor,
-         [composition: composition(opts, :ground_network, GroundNetworkComposition)] ++ shared},
-        {ContactsSupervisor, [composition: contacts] ++ shared},
-        {CommandingSupervisor,
-         [composition: composition(opts, :commanding, CommandingComposition)] ++
-           Keyword.take(opts, [:start_fact_consumers?]) ++ shared}
-      ] ++ FleetSupervisor.recovery_children(fleet, opts)
+    children = [
+      {DataConnectionsSupervisor,
+       [composition: composition(opts, :data_connections, DataConnectionsComposition)] ++
+         shared},
+      {GroundNetworkSupervisor,
+       [composition: composition(opts, :ground_network, GroundNetworkComposition)] ++ shared},
+      {ContactsSupervisor, [composition: contacts] ++ shared},
+      {CommandingSupervisor,
+       [composition: composition(opts, :commanding, CommandingComposition)] ++
+         Keyword.take(opts, [:start_fact_consumers?]) ++ shared}
+    ]
 
     Supervisor.init(children, strategy: :one_for_one)
   end

@@ -15,10 +15,10 @@ defmodule Cadence.Reads.CommandCatalog do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Control.Commanding
+  alias Cadence.Fleet.CatalogDeclarations
   alias Cadence.Management.Commanding.Contracts.CommandPolicy
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
-  alias Cadence.Reads.CatalogDeclarations
   alias Cadence.Reads.PointCatalog
 
   @default_limit 100

@@ -18,7 +18,7 @@ defmodule Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Control.Configuration.MonitoringGeneration
+  alias Cadence.Fleet.Configuration
 
   alias Cadence.Models.AuthoredLayer
   alias Cadence.Models.MissionModels
@@ -217,7 +217,7 @@ defmodule Cadence.Control.Monitoring.ConfigKinds.MonitoringPolicy do
   ## Reads
 
   defp in_use(organization_id, mission_id),
-    do: MonitoringGeneration.compositions_in_use(organization_id, mission_id)
+    do: Configuration.compositions_in_use(organization_id, mission_id)
 
   defp bases(organization_id, mission_id) do
     for composition_id <- in_use(organization_id, mission_id),

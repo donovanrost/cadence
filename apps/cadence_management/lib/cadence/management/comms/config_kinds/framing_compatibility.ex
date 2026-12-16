@@ -9,7 +9,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.FramingCompatibility do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Fleet.ChangeSets
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.ConfigurationSettings
   alias Cadence.Management.Comms.FramingDrift
   alias Cadence.Platform.ConfigFields, as: F
@@ -60,13 +60,12 @@ defmodule Cadence.Management.Comms.ConfigKinds.FramingCompatibility do
     end
   end
 
-  # Only spacecraft whose runtime framing the apply would change, as the configured generation
-  # builder decides (the same one that builds the activation), so a routing-only edit doesn't
-  # hold. No builder configured means no framing generation, so nothing to hold.
+  # Only spacecraft whose runtime framing the apply would change, as the generation builder
+  # decides (the same one that builds the activation), so a routing-only edit doesn't hold.
   defp framing_changes([], _organization_id, _mission_id), do: []
 
   defp framing_changes(ids, organization_id, mission_id),
-    do: ChangeSets.changed_spacecraft(organization_id, mission_id, ids)
+    do: Configuration.changed_spacecraft(organization_id, mission_id, ids)
 
   # DECISIONS #40: fail closed when the transport framing can't be determined.
   defp unverified_item(%{profile: profile, cause: cause, spacecraft_count: count}) do

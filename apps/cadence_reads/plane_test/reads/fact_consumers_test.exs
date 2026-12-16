@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.FactConsumersTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
+  alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.FactConsumers.{Domain, Runtime}
@@ -59,7 +59,7 @@ defmodule Cadence.Reads.FactConsumersTest do
         binding_set_version: 1
       })
 
-    assert :ok = Cadence.Control.ActivationGenerations.Contracts.Facts.publish(activation)
+    assert :ok = Cadence.Fleet.ActivationGenerations.Contracts.Facts.publish(activation)
     assert_receive {:domain_fact, ^activation}
 
     assert Process.whereis(Cadence.Control.Supervisor) == nil

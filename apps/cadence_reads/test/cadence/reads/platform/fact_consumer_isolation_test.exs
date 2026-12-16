@@ -1,12 +1,12 @@
 defmodule Cadence.Platform.FactConsumerIsolationTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.Commanding.ContactFactConsumer
   alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
   alias Cadence.Data.Telemetry.FactConsumer
+  alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.MissionRuntime.Engine.Contracts.DownlinkRecordsPersisted
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.MissionRuntime.Engine.Contracts.ManagedRecordsPersisted
@@ -278,7 +278,7 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
       })
 
     assert :ok =
-             Cadence.Control.ActivationGenerations.Contracts.Facts.publish(event_bus, activation)
+             Cadence.Fleet.ActivationGenerations.Contracts.Facts.publish(event_bus, activation)
 
     assert_received {:consumed, ^set, :domain, ^activation_id}
 

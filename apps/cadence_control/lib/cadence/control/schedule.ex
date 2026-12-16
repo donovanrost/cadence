@@ -18,7 +18,20 @@ defmodule Cadence.Control.Schedule do
   }
 
   alias Cadence.Control.Schedule.Contracts.{ContactAction, RealizedContact, ScheduledContact}
+  alias Cadence.Fleet.ProcessNamespace
   alias Cadence.Platform.Missions
+
+  @doc """
+  The registered name of a mission's contact scheduler, in the mission control registry of the
+  process namespace (Fleet's, `Cadence.Fleet.ProcessNamespace`; the default one without it).
+  """
+  @spec scheduler_name(ProcessNamespace.t(), binary()) :: {:via, Registry, {atom(), term()}}
+  def scheduler_name(%ProcessNamespace{} = process_namespace, mission_id),
+    do: ProcessNamespace.via(process_namespace, {:contact_scheduler, mission_id})
+
+  @spec scheduler_name(binary()) :: {:via, Registry, {atom(), term()}}
+  def scheduler_name(mission_id) when is_binary(mission_id),
+    do: scheduler_name(ProcessNamespace.default(), mission_id)
 
   @doc "Waits for in-flight contact scheduling before mission shutdown or reconfiguration."
   @spec await_scheduler_settled(GenServer.server()) :: {:ok, term()} | {:error, :noproc}

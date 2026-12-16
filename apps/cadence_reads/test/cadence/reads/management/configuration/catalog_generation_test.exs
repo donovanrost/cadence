@@ -2,8 +2,8 @@ defmodule Cadence.Fleet.ChangeSets.CatalogGenerationTest do
   @moduledoc "Catalog-path generations (DECISIONS #36/#65)."
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ActivationGenerations.Receipts
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations.Receipts
   alias Cadence.Fleet.Applications.ApplicationInstallations
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
   alias Cadence.Fleet.Governance
@@ -12,18 +12,18 @@ defmodule Cadence.Fleet.ChangeSets.CatalogGenerationTest do
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Missions
 
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
 
   alias Cadence.Fleet.{CatalogAuthority, SpacecraftAssignments, SpacecraftDrafts}
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.Configuration
-  alias Cadence.Control.Configuration.Rollback
-  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
-  alias Cadence.Control.ModelPromotion.ApprovalGate
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Configuration
+  alias Cadence.Fleet.Configuration.Rollback
+  alias Cadence.Fleet.MissionControl.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Fleet.ModelPromotion.ApprovalGate
   alias Cadence.Fleet.Snapshot
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput

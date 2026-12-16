@@ -9,9 +9,9 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ModelPromotion
+  alias Cadence.Fleet.MissionModelApprovals
+  alias Cadence.Fleet.ModelPromotion
   alias Cadence.Fleet.ModelRevisionDecisions
-  alias Cadence.Reads.MissionModelApprovals
   alias CadenceWeb.Console.Problem
 
   @statuses ~w(candidate approved rejected retired)

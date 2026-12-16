@@ -5,7 +5,7 @@ Conventions: [README.md](README.md). Requested shapes: `docs/apogee/plans/setup-
 | Ask | Endpoint | Status |
 | --- | --- | --- |
 | S | `GET /missions/:mission_id/spacecraft` | **implemented** |
-| SN | `GET /missions/:mission_id/spacecraft/names` | **implemented** (#847, `Cadence.Reads.SpacecraftNames`) |
+| SN | `GET /missions/:mission_id/spacecraft/names` | **implemented** (#847, `Cadence.Fleet.SpacecraftNames`) |
 | R | `GET /missions/:mission_id/readiness` | **implemented** (v1, `Cadence.Reads.Readiness`; domain extends it for change-set preview) |
 | P | `GET /missions/:mission_id/profiles` | **implemented** |
 | SD | `GET /missions/:mission_id/spacecraft/:spacecraft_id` | **implemented** |
@@ -25,7 +25,7 @@ Conventions: [README.md](README.md). Requested shapes: `docs/apogee/plans/setup-
 | kind schema | `GET /missions/:mission_id/config/kinds/:kind/schema` | **implemented** |
 | catalog APIDs | `GET /missions/:mission_id/catalog/revisions/:revision_id/apids` | **implemented** (L17) |
 | catalog systems | `GET /missions/:mission_id/catalog/revisions/:revision_id/systems` | **implemented** (P5, #1078) |
-| revision spacecraft | `GET /missions/:mission_id/catalog/revisions/:revision_id/spacecraft` | **implemented** (#678, `Cadence.Reads.CatalogRevisionSpacecraft`) |
+| revision spacecraft | `GET /missions/:mission_id/catalog/revisions/:revision_id/spacecraft` | **implemented** (#678, `Cadence.Fleet.CatalogRevisionSpacecraft`) |
 | change-set lanes | `GET /missions/:mission_id/config?lane=configuration\|monitoring` | **implemented** (#451 slice L; see below) |
 
 ## `GET /api/v1/missions/:mission_id/config?lane=`

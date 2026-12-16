@@ -2,13 +2,12 @@ defmodule Cadence.Control.Schedule.MissionProcess do
   @moduledoc """
   The contact scheduler as a mission process: one scheduler per mission, unless the mission
   supervisor was started without it (`:start_contact_scheduler?`). Registered in
-  `config :cadence_control, :mission_processes`; its options come from `:contact_scheduler_opts`,
+  `config :cadence_fleet, :mission_processes`; its options come from `:contact_scheduler_opts`,
   over `config :cadence_control, :contact_scheduler`.
   """
 
-  @behaviour Cadence.Control.Missions.Contracts.MissionProcess
+  @behaviour Cadence.Fleet.MissionControl.Contracts.MissionProcess
 
-  alias Cadence.Control.Missions.MissionRuntime
   alias Cadence.Control.Schedule
 
   @impl true
@@ -26,7 +25,7 @@ defmodule Cadence.Control.Schedule.MissionProcess do
        |> Keyword.put(:process_namespace, ctx.process_namespace)
        |> Keyword.put(
          :name,
-         MissionRuntime.contact_scheduler_name(ctx.process_namespace, mission_id)
+         Schedule.scheduler_name(ctx.process_namespace, mission_id)
        )}
     end
   end
@@ -34,7 +33,7 @@ defmodule Cadence.Control.Schedule.MissionProcess do
   @impl true
   def await_settled(ctx, mission_id) do
     ctx.process_namespace
-    |> MissionRuntime.contact_scheduler_name(mission_id)
+    |> Schedule.scheduler_name(mission_id)
     |> Schedule.await_scheduler_settled()
   end
 

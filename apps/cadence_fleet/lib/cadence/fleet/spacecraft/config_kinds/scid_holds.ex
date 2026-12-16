@@ -6,7 +6,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ScidHolds do
   SCID, so they can't tell the two spacecraft's uplinks apart. Never across organizations.
 
   The kind doesn't know who is looking, so it raises ONE folded item per spacecraft that names no
-  mission: `mission` nil, `mission_count` the number of missions. `Cadence.Control.Configuration`
+  mission: `mission` nil, `mission_count` the number of missions. `Cadence.Fleet.Configuration`
   splits out a named item for each mission the viewer can open (`for_viewer/4`), so no other
   mission's id or name leaves through any other path.
 

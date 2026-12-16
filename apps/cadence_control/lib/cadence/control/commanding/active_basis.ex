@@ -9,9 +9,8 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   exposes no activation mutation or runtime process operation.
   """
 
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ModelPromotion
-  alias Cadence.Control.ModelPromotion.SpacecraftBindings
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.ModelPromotion
   alias Cadence.Fleet.Snapshot
   alias Cadence.Management.Commanding.Contracts.AuthoringIdentity
   alias Cadence.Semantics.MissionModelPlanDecoder
@@ -80,7 +79,7 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   defp command_runtime_basis(activation, source) do
     case Snapshot.entry_for_source(activation.metadata, source) do
       {:ok, %{"commanding_enabled" => true}} ->
-        SpacecraftBindings.runtime_basis(activation, source)
+        ModelPromotion.source_runtime_basis(activation, source)
 
       _ ->
         {:error, :spacecraft_commanding_not_active}
@@ -96,7 +95,7 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
     ids = Enum.map(targets, & &1.source_endpoint_id)
 
     if Snapshot.fleet?(metadata) do
-      bases = SpacecraftBindings.command_bases(activation, ids)
+      bases = ModelPromotion.command_bases(activation, ids)
 
       catalogs =
         bases

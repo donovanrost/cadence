@@ -1,3 +1,5 @@
+# planes:home control
+# The derived_telemetry change-set kind is registered in Control's config.
 defmodule Cadence.Fleet.ChangeSets.DerivedTelemetryKindTest do
   @moduledoc """
   Derived telemetry points through change sets (DECISIONS #77, stage 1): create, edit and retire
@@ -11,7 +13,7 @@ defmodule Cadence.Fleet.ChangeSets.DerivedTelemetryKindTest do
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
   import Ecto.Query
 
-  alias Cadence.Control.Configuration
+  alias Cadence.Fleet.Configuration
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Governance.GovernedDerivedTelemetryDefinitionRow
   alias Cadence.Management.DerivedTelemetryKind, as: ConfigKind

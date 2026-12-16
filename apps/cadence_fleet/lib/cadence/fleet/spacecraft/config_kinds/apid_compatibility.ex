@@ -9,11 +9,12 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ApidCompatibility do
     decoding;
   - `handled_apids_not_in_catalog` (blocking): a list names APIDs the catalog doesn't define.
 
-  Never staged. The configured generation builder reads what would change.
+  Never staged. The generation builder reads what would change.
   """
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Fleet.Configuration.Generation
   alias Cadence.Fleet.ConfigurationSettings
   alias Cadence.Platform.ConfigFields, as: F
 
@@ -51,10 +52,8 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ApidCompatibility do
       |> Enum.uniq()
 
     with [_ | _] <- touched,
-         true <- ConfigurationSettings.profile_framing_generations?(organization_id, mission_id),
-         builder when builder != nil <-
-           Application.get_env(:cadence_fleet, :configuration_generation) do
-      impact = builder.apid_impact(organization_id, mission_id, touched)
+         true <- ConfigurationSettings.profile_framing_generations?(organization_id, mission_id) do
+      impact = Generation.apid_impact(organization_id, mission_id, touched)
       {stray, moved} = Enum.split_with(impact.changes, fn {_id, change} -> change.stray != [] end)
       stray_items(stray, impact) ++ change_items(moved, impact)
     else

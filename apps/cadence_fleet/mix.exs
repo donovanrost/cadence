@@ -23,9 +23,13 @@ defmodule CadenceFleet.MixProject do
   end
 
   # The Fleet area (ADR-026): the spacecraft, their types and configuration change sets, activation
-  # and governance. Until E4b brings the orchestration half it has no processes: no `mod:`.
+  # and governance, and the per-mission control tree. `Cadence.Fleet.Application` starts its
+  # supervisor (the registry and the mission supervisor).
   def application do
-    [extra_applications: [:logger, :ssl, :crypto]]
+    [
+      extra_applications: [:logger, :ssl, :crypto],
+      mod: {Cadence.Fleet.Application, []}
+    ]
   end
 
   defp elixirc_paths(:test), do: ["lib", "test/support"]
@@ -38,16 +42,18 @@ defmodule CadenceFleet.MixProject do
     ]
   end
 
-  # Platform, the Models area and the libraries. The Fleet row of X0 design 2.3 also allows Mission
-  # runtime and Attention; E4b adds them with the features that use them. Nothing from a plane app.
+  # Platform, the Mission runtime, Attention and Models areas and the libraries (the Fleet row of
+  # X0 design 2.3). Nothing from a plane app.
   defp deps do
     [
+      {:cadence_attention, path: "../cadence_attention", env: Mix.env()},
       {:cadence_boundary, path: "../../packages/cadence_boundary"},
       {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
       {:cadence_contributions, path: "../../packages/cadence_contributions"},
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
       {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
       {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
+      {:cadence_mission_runtime, path: "../cadence_mission_runtime", env: Mix.env()},
       {:cadence_models, path: "../cadence_models", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_semantics, path: "../../packages/cadence_semantics"},

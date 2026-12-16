@@ -4,8 +4,6 @@ config :cadence_control,
        :opportunity_capability_secret,
        "cadence-test-opportunity-capability-secret-2026"
 
-config :cadence_control, control_supervisor: [start_mission_recovery?: false]
-
 config :cadence_control, contact_scheduler: [enabled: false]
 config :cadence_control, contact_scheduler_global_safety: [enabled: false]
 config :cadence_control, provider_reservation_reconciler: [enabled: false]
@@ -41,16 +39,30 @@ config :cadence_mission_runtime, :runtime_plugins, [
 ]
 
 # What the mission reconciler tells when a generation is applied, in order
-# (Cadence.Control.Missions.GenerationObservers); the root's config names the same list.
-config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+# (Cadence.Fleet.MissionControl.GenerationObservers); the root's config names the same list.
+config :cadence_fleet, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+
+# The processes other areas run inside each mission's control tree, in start order
+# (Cadence.Fleet.MissionControl.Contracts.MissionProcess): the delivery listeners, then the contact
+# scheduler. Fleet's mission supervisor names neither; the root's config names the same list.
+config :cadence_fleet, :mission_processes, [
+  Cadence.Control.DeliveryListeners.MissionProcess,
+  Cadence.Control.Schedule.MissionProcess
+]
+
+# The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
+# `status_query_id` of the application definition that declares them: Telemetry's.
+config :cadence_fleet,
+  application_status_providers: %{
+    "cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status
+  }
 
 # The Mission runtime reads the session policy and Management reads five values whose modules Control owns.
 config :cadence_mission_runtime,
        :uplink_session_policy,
        Cadence.Control.UplinkQualification.Session
 
-config :cadence_models, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
-config :cadence_fleet, :configuration_generation, Cadence.Control.Configuration.Generation
+config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.WithdrawnPins
 
 # Contacts announces a settled or lost booking to the listeners registered here.
 config :cadence_control,
@@ -82,7 +94,7 @@ config :cadence_platform,
     Cadence.Data.SourceState.Contracts.SourceStateEvents,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
-    Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
+    Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,
     Cadence.Management.DataSources.Contracts.OperationalEvents,

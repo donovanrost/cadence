@@ -297,7 +297,7 @@ about 10 s (`posture.stale` changes with time).
   open "needs acknowledgment" items (pass-resolution conflicts for now). It feeds Now's queue header
   and the mobile Now badge, not a rail count. Refetch on `invalidate` with `attention`.
 - `runtime` (ux U38, the mission-wide banner): whether the mission's runtime has applied its active
-  generation, from `Cadence.Reads.MissionRuntimeStatus` (the same record as the `mission_runtime`
+  generation, from `Cadence.Fleet.MissionRuntimeStatus` (the same record as the `mission_runtime`
   attention item; a recorded lookup, never a call into the runtime).
   - `null`: nothing to say (no active generation yet, or the server just started). No banner.
   - `state: "applied"`: running the active generation. `since` is `null`; `applied_at` is when it

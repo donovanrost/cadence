@@ -7,9 +7,9 @@ defmodule Cadence.Control.Replay do
   data plane's `Replay` reads only that.
   """
 
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ScidRoutes
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.ScidRoutes
   alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
   alias Cadence.MissionRuntime.MissionGenerations
   alias Cadence.MissionRuntime.Protocol.Contracts.ScidRoutesBasis

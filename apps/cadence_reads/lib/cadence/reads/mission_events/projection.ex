@@ -10,11 +10,11 @@ defmodule Cadence.Reads.MissionEvents.Projection do
   alias Ecto.Changeset
 
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
-  alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.Control.Schedule.Contracts.ContactAction
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
+  alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
+  alias Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.MissionRuntime.Engine.Contracts.{CombinedDownlinkRecord, DownlinkDiagnostic}
   alias Cadence.MissionRuntime.MissionRecords
   alias Cadence.Platform.Jobs

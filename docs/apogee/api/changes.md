@@ -1,6 +1,6 @@
 # Change sets and configuration revisions
 
-Status: **implemented** (P1). This is a thin pass-through of `Cadence.Control.Configuration`. The
+Status: **implemented** (P1). This is a thin pass-through of `Cadence.Fleet.Configuration`. The
 semantics and shapes live in [domain.md](domain.md); the HTTP mapping is fe-setup's
 setup-shapes.md §K, adopted as is. Conventions: [README.md](README.md).
 

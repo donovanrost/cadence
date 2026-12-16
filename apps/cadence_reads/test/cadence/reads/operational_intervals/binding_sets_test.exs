@@ -3,7 +3,7 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSetsTest do
 
   import Cadence.OperationalEventsFixtures
 
-  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Governance
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.Reads.OperationalIntervals.BindingSets

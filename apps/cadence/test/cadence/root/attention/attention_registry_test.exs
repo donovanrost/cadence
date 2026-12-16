@@ -11,7 +11,14 @@ defmodule Cadence.Attention.RegistryCompositionTest do
   alias Cadence.Attention.Issues.Registry
 
   defp implementations(behaviour) do
-    [:cadence_management, :cadence_data, :cadence_control, :cadence_reads, :cadence]
+    [
+      :cadence_fleet,
+      :cadence_management,
+      :cadence_data,
+      :cadence_control,
+      :cadence_reads,
+      :cadence
+    ]
     |> Enum.flat_map(&Application.spec(&1, :modules))
     |> Enum.filter(fn module ->
       Code.ensure_loaded?(module) and

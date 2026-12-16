@@ -25,16 +25,19 @@ defmodule Cadence.RootComposition do
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Control.DataConnectionsSupervisor
   alias Cadence.Control.DataConnectionsSupervisor.Composition, as: DataConnectionsComposition
-  alias Cadence.Control.FleetSupervisor
-  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
   alias Cadence.Control.GroundNetworkSupervisor
   alias Cadence.Control.GroundNetworkSupervisor.Composition, as: GroundNetworkComposition
-  alias Cadence.Control.Missions.Recovery
   alias Cadence.Data.Telemetry, as: DataTelemetry
+  alias Cadence.Fleet.Composition, as: FleetComposition
+  alias Cadence.Fleet.MissionControl.Recovery
+  alias Cadence.Fleet.Supervisor, as: FleetSupervisor
   alias Cadence.MissionRuntime.Composition, as: MissionRuntimeComposition
   alias Cadence.Platform.Composition, as: PlatformComposition
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Reads.Composition, as: WorkspaceComposition
+
+  # The name of the root application's supervisor (`Cadence.Application`), which runs mission recovery.
+  @root_supervisor Cadence.Supervisor
 
   # The apps that declare durable job handlers (`config <app>, :job_handlers`), in dependency
   # order. An extracted area app adds one entry.
@@ -97,21 +100,22 @@ defmodule Cadence.RootComposition do
 
   @doc """
   What drain stops, in order: `{supervisor, child id}` pairs for `Supervisor.terminate_child/2`.
-  Mission recovery stops first (it only starts missions), then each area's supervisor in reverse
-  start order: Commanding, Contacts, Ground network, Data connections, Fleet. Reads and Platform
-  are not drained, and the mission runtime drains after them (`Cadence.MissionRuntime.Engine.drain/1`).
+  Mission recovery stops first (it only starts missions; the root application's supervisor runs it),
+  then each area's supervisor in reverse start order: Commanding, Contacts, Ground network, Data
+  connections (under Control's root), then Fleet's mission supervisor. Reads and Platform are not
+  drained, and the mission runtime drains after them (`Cadence.MissionRuntime.Engine.drain/1`).
   """
   @spec drain_order(t()) :: [{Supervisor.supervisor(), term()}]
   def drain_order(%__MODULE__{fleet: %FleetComposition{} = fleet}) do
     root = fleet.process_namespace.root_supervisor
 
     [
-      {root, Recovery},
+      {@root_supervisor, Recovery},
       {root, CommandingSupervisor},
       {root, ContactsSupervisor},
       {root, GroundNetworkSupervisor},
       {root, DataConnectionsSupervisor},
-      {root, FleetSupervisor}
+      {FleetSupervisor.name(), FleetSupervisor.mission_supervisor_id()}
     ]
   end
 

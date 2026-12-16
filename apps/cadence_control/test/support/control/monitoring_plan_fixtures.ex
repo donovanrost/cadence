@@ -1,3 +1,5 @@
+# planes:home control
+# Compiles monitoring plans through Fleet's activation generations, which Data cannot see.
 defmodule Cadence.MonitoringPlanFixtures do
   @moduledoc """
   A mission's monitoring plan through the real compiler (ADR-020 P3, #451, `MonitoringLowering`):
@@ -11,8 +13,8 @@ defmodule Cadence.MonitoringPlanFixtures do
   """
 
   alias Cadence.Catalog.MissionModel.{Declaration, Layer}
-  alias Cadence.Control.ActivationGenerations
   alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo

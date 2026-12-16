@@ -8,12 +8,12 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.SpacecraftConfiguration.{Active, Authors, Review}
   alias Cadence.Fleet.{SpacecraftAssignments, SpacecraftDrafts}
+  alias Cadence.Fleet.SpacecraftConfiguration.{Active, Authors, Review}
 
   alias Cadence.Platform.Missions
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures

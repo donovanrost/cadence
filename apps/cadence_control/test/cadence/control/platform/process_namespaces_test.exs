@@ -3,7 +3,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: Commanding
   alias Cadence.Control.ContactsSupervisor.ProcessNamespace, as: ContactsNamespace
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: Control
+  alias Cadence.Fleet.ProcessNamespace, as: Control
   alias Cadence.MissionRuntime.ProcessNamespace, as: Runtime
 
   test "default names are the production names, byte for byte" do
@@ -11,7 +11,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
              root_supervisor: Cadence.Control.Supervisor,
              registry: Cadence.Control.Registry,
              mission_supervisor: Cadence.Control.MissionSupervisor,
-             mission_recovery: Cadence.Control.Missions.Recovery
+             mission_recovery: Cadence.Fleet.MissionControl.Recovery
            }
 
     assert Map.from_struct(ContactsNamespace.default()) == %{

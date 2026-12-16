@@ -16,7 +16,7 @@ defmodule Cadence.Control.Commanding.WithdrawnAtGo do
     its member's row (`Commanding.release_command_queue_entry/6`, `unattended: true`).
   """
 
-  alias Cadence.Control.ModelPromotion.WithdrawnPins
+  alias Cadence.Fleet.ModelPromotion
 
   @key "model_approval_withdrawn"
 
@@ -28,13 +28,13 @@ defmodule Cadence.Control.Commanding.WithdrawnAtGo do
   @spec seen(binary(), binary(), [binary()], [map()], map() | nil) ::
           {:ok, %{binary() => binary()}} | {:error, :withdrawal_not_acknowledged}
   def seen(organization_id, mission_id, spacecraft_ids, acks, activation \\ nil) do
-    pins = WithdrawnPins.for_spacecraft(organization_id, mission_id, spacecraft_ids, activation)
+    pins = ModelPromotion.withdrawn_pins(organization_id, mission_id, spacecraft_ids, activation)
 
     cond do
       pins == %{} ->
         {:ok, %{}}
 
-      acknowledged?(acks, WithdrawnPins.basis(pins)) ->
+      acknowledged?(acks, ModelPromotion.withdrawn_basis(pins)) ->
         {:ok, Map.new(pins, fn {id, pin} -> {id, pin.hold_basis} end)}
 
       true ->

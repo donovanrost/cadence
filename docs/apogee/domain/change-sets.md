@@ -9,7 +9,7 @@ Facade contract: `docs/apogee/api/domain.md`.
 **Built:**
 - Migration `20261108100000`: heads, revisions, entries, change sets, changes, ops, reviews.
 - `Cadence.Configuration.*` is the core.
-- `Cadence.Control.Configuration` is the facade, a composition root.
+- `Cadence.Fleet.Configuration` is the facade, a composition root.
 - `Cadence.Platform.ConfigKind` is the contract.
 - Kinds: `ground_station`, `transport` (comms) and `spacecraft`, `spacecraft_profile` (spacecraft).
 - Tests: `test/cadence/configuration/` (20).

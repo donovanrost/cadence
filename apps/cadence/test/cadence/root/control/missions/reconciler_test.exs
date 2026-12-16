@@ -1,18 +1,18 @@
 # planes:home root
-defmodule Cadence.Control.Missions.ReconcilerTest do
+defmodule Cadence.Fleet.MissionControl.ReconcilerTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ActivationGenerations.ActiveBindingSetRow
-  alias Cadence.Control.Missions.{Reconciler, RuntimeStatus}
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.MissionControl.{Reconciler, RuntimeStatus}
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.MissionGenerations

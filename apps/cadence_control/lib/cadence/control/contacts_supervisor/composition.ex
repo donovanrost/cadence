@@ -12,7 +12,7 @@ defmodule Cadence.Control.ContactsSupervisor.Composition do
   """
 
   alias Cadence.Control.ContactsSupervisor.ProcessNamespace
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: FleetProcessNamespace
+  alias Cadence.Fleet.ProcessNamespace, as: FleetProcessNamespace
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
 
   @enforce_keys [

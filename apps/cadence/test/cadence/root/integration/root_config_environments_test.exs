@@ -23,13 +23,13 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_control, :reservation_listener}, Cadence.Control.Bookings.ProviderEvents},
     {{:cadence_control, :archive_listener},
      Cadence.Control.Execution.ProviderArchiveReservations},
-    {{:cadence_control, :mission_processes},
+    {{:cadence_fleet, :mission_processes},
      [
        Cadence.Control.DeliveryListeners.MissionProcess,
        Cadence.Control.Schedule.MissionProcess
      ]},
     {{:cadence_control, :questdb_schema}, Cadence.Control.TelemetryProbes.QuestDBSchema},
-    {{:cadence_models, :withdrawn_decisions}, Cadence.Control.ModelPromotion.WithdrawnPins},
+    {{:cadence_models, :withdrawn_decisions}, Cadence.Fleet.ModelPromotion.WithdrawnPins},
     {{:cadence_attention, :attention_directory}, Cadence.Reads.FleetStatus.Members},
     {{:cadence_control, :switch_guard}, Cadence.Control.PlatformBindings},
     {{:cadence_mission_runtime, :uplink_session_policy},
@@ -44,11 +44,10 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      ]},
     {{:cadence_mission_runtime, :runtime_activity_outcomes},
      Cadence.Reads.CommandObservables.RuntimeActivityOutcomes},
-    {{:cadence_control, :generation_observers}, [Cadence.Control.Alarms.GenerationObserver]},
+    {{:cadence_fleet, :generation_observers}, [Cadence.Control.Alarms.GenerationObserver]},
     {{:cadence_control, :ephemeris_pairs}, Cadence.Reads.Ephemeris.Pairs},
     {{:cadence_management, :provider_delivery_generations},
      Cadence.Reads.ProviderDeliveryGenerations},
-    {{:cadence_fleet, :configuration_generation}, Cadence.Control.Configuration.Generation},
     {{:cadence_fleet, :activation_participants},
      [
        Cadence.Management.Comms.ActivationParticipant,
@@ -64,7 +63,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_fleet, :application_input_sources}, [Cadence.Management.PacketBindingInputs]},
     {{:cadence_reads, :pass_contributions},
      [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]},
-    {{:cadence_reads, :application_status_providers},
+    {{:cadence_fleet, :application_status_providers},
      %{"cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status}}
   ]
 

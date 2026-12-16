@@ -18,3 +18,14 @@ config :cadence_platform, :extension_ports, Cadence.Platform.TestPorts
 # The hook a tightening of the approval setting runs: Contact planning suspends automation grants
 # (registered where that feature is), so this app's tests name a double that suspends nothing.
 config :cadence_fleet, :approval_tightening, Cadence.TestSupport.ApprovalTighteningDouble
+
+# Boot recovery of missions never runs in the test tree (the root application starts it, after
+# every area's processes).
+config :cadence_fleet, :mission_control, start_mission_recovery?: false
+
+# The Fleet area's own operational event vocabularies (Cadence.Platform.OperationalEvents.Contracts.Vocabulary).
+config :cadence_platform,
+  operational_event_vocabularies: [
+    Cadence.Models.Catalog.Contracts.OperationalEvents,
+    Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents
+  ]

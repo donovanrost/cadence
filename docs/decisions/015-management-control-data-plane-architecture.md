@@ -215,10 +215,10 @@ Cadence.Fleet.Activations
 Cadence.Management.ContactPlanning
 Cadence.Management.Commanding
 
-Cadence.Control.ActivationExecution
+Cadence.Fleet.ActivationExecution
 Cadence.Control.Contacts
 Cadence.Control.Commanding
-Cadence.Control.Missions
+Cadence.Fleet.MissionControl
 
 Cadence.Data.Contacts
 Cadence.MissionRuntime.Engine.Transports

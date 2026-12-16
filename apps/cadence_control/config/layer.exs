@@ -18,14 +18,6 @@ config :cadence_control, :job_handlers, %{
   ephemeris_upload: {Cadence.Control.Providers.EphemerisUploads, :execute_enqueued_run}
 }
 
-# The processes other areas run inside each mission's control tree, in start order
-# (Cadence.Control.Missions.Contracts.MissionProcess): the delivery listeners, then the contact
-# scheduler. Fleet's mission supervisor names neither.
-config :cadence_control, :mission_processes, [
-  Cadence.Control.DeliveryListeners.MissionProcess,
-  Cadence.Control.Schedule.MissionProcess
-]
-
 # Who guards a switch of a platform-wide data binding
 # (Cadence.Control.DataSourceWrites.Contracts.SwitchGuard): the Workspace's blast-radius check.
 config :cadence_control, :switch_guard, Cadence.Control.PlatformBindings

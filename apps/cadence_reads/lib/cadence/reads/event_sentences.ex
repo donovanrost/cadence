@@ -18,8 +18,9 @@ defmodule Cadence.Reads.EventSentences do
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 
+  alias Cadence.Fleet.ConfigRevisionEvents
+
   alias Cadence.Reads.{
-    ConfigRevisionEvents,
     ContactEndingEvents,
     OffPlanBookingEvents,
     ScidMismatchEvents,

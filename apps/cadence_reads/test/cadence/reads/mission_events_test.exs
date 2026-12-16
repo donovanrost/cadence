@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.MissionEventsTest do
   use Cadence.DataCase, async: true
 
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ActivationGenerations.BindingSetActivationRow
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations.BindingSetActivationRow
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.Missions
 

@@ -15,6 +15,7 @@ defmodule Cadence.Fleet.ChangeSets.Submission do
 
   require Logger
 
+  alias Cadence.Fleet.Configuration.Generation
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
 
   alias Cadence.Fleet.ChangeSets.{
@@ -259,14 +260,8 @@ defmodule Cadence.Fleet.ChangeSets.Submission do
     end
   end
 
-  # The composition layer (configured, so this context has no compile-time edge to it) builds
-  # a runtime activation for profile-framed applies; it runs inside this transaction.
-  defp generation(input) do
-    case Application.get_env(:cadence_fleet, :configuration_generation) do
-      nil -> {:ok, nil}
-      module -> module.build(input)
-    end
-  end
+  # The runtime activation of a profile-framed apply is built inside this transaction.
+  defp generation(input), do: Generation.build(input)
 
   defp record(
          head,

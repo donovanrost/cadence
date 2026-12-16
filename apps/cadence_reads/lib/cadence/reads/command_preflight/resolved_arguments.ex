@@ -16,7 +16,7 @@ defmodule Cadence.Reads.CommandPreflight.ResolvedArguments do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Control.Commanding
-  alias Cadence.Reads.CatalogDeclarations
+  alias Cadence.Fleet.CatalogDeclarations
 
   @type row :: %{
           name: binary(),

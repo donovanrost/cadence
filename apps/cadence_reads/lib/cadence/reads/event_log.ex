@@ -11,7 +11,7 @@ defmodule Cadence.Reads.EventLog do
     is kept as `raw_kind`). `flight_event` is reserved for what the spacecraft itself
     reports (docs/apogee/domain/flight-events.md); no timeline entry is one yet. Ground
     health entries are `data`; limit-definition lifecycle entries and applied configuration
-    revisions (`Cadence.Reads.ConfigRevisionEvents`) are `config`.
+    revisions (`Cadence.Fleet.ConfigRevisionEvents`) are `config`.
   - `severity`: `critical | caution | nominal | info` (timeline `critical`/`error`
     → critical, `warning` → caution, cleared/resolved statuses and a source's health
     recovering → nominal).
@@ -22,13 +22,8 @@ defmodule Cadence.Reads.EventLog do
   alias Cadence.Reads.EventLog.{ById, Classify, Context, RawKinds}
   alias Cadence.Reads.EventLog.DensityCounts, as: EventDensityCounts
 
-  alias Cadence.Reads.{
-    EventContacts,
-    EventSentences,
-    MissionTimeline,
-    OffPlanBookingEvents,
-    SpacecraftMetadata
-  }
+  alias Cadence.Fleet.SpacecraftMetadata
+  alias Cadence.Reads.{EventContacts, EventSentences, MissionTimeline, OffPlanBookingEvents}
 
   alias Cadence.Fleet.Spacecraft
 

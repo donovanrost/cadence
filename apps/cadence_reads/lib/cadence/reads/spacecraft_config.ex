@@ -17,6 +17,7 @@ defmodule Cadence.Reads.SpacecraftConfig do
 
   alias Cadence.Fleet.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Fleet.ChangeSets
+  alias Cadence.Fleet.ConfigLabels
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Management.Comms
@@ -24,7 +25,7 @@ defmodule Cadence.Reads.SpacecraftConfig do
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Models.Catalog
   alias Cadence.Models.CatalogCompositions
-  alias Cadence.Reads.{ConfigLabels, ProfileRouting, SpacecraftDetail}
+  alias Cadence.Reads.{ProfileRouting, SpacecraftDetail}
 
   @recent 5
   @entity_kinds ~w(spacecraft spacecraft_override spacecraft_routes)

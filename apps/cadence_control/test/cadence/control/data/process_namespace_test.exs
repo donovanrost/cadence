@@ -4,12 +4,13 @@ defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
   @moduletag :ingest_journal_matrix
 
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
-  alias Cadence.Control.FleetSupervisor.Composition, as: FleetComposition
-  alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: ControlProcessNamespace
-  alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
-  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.Supervisor, as: ControlSupervisor
+  alias Cadence.Fleet.Composition, as: FleetComposition
+  alias Cadence.Fleet.MissionControl, as: ControlMissions
+  alias Cadence.Fleet.MissionControl.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Fleet.MissionControl.Reconciler
+  alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
+  alias Cadence.Fleet.Supervisor, as: FleetSupervisor
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.CapabilityRegistry
   alias Cadence.MissionRuntime.Engine.Contracts.RealizedContactRuntimeSpec
@@ -34,7 +35,7 @@ defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
                root_supervisor: Cadence.Control.Supervisor,
                registry: Cadence.Control.Registry,
                mission_supervisor: Cadence.Control.MissionSupervisor,
-               mission_recovery: Cadence.Control.Missions.Recovery
+               mission_recovery: Cadence.Fleet.MissionControl.Recovery
              )
 
     assert MissionRuntime.runtime_name(@mission_id) ==
@@ -204,6 +205,7 @@ defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
              Reconciler.snapshot(control_bravo, @mission_id)
 
     assert :ok = stop_supervised(control_alpha.root_supervisor)
+    assert :ok = stop_supervised({FleetSupervisor, control_alpha.registry})
     assert :ok = stop_supervised(runtime_alpha.root_supervisor)
 
     refute Process.alive?(control_alpha_mission)
@@ -281,25 +283,37 @@ defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
   end
 
   defp start_control_root(process_namespace, runtime_process_namespace) do
+    fleet =
+      FleetComposition.new!(
+        fleet_process_namespace: process_namespace,
+        runtime_process_namespace: runtime_process_namespace
+      )
+
+    contacts =
+      ContactsComposition.new!(
+        mission_process_namespace: process_namespace,
+        runtime_process_namespace: runtime_process_namespace,
+        contact_scheduler_config: [enabled: false]
+      )
+
+    start_supervised!(
+      Supervisor.child_spec(
+        {FleetSupervisor,
+         composition: fleet,
+         name: nil,
+         mission_runtime_opts:
+           [reconciler_opts: [reconcile_on_start?: false, safety_poll?: false]] ++
+             ContactsComposition.mission_process_opts(contacts)},
+        id: {FleetSupervisor, process_namespace.registry}
+      )
+    )
+
     start_supervised!(
       {ControlSupervisor,
-       fleet:
-         FleetComposition.new!(
-           fleet_process_namespace: process_namespace,
-           runtime_process_namespace: runtime_process_namespace
-         ),
-       contacts:
-         ContactsComposition.new!(
-           mission_process_namespace: process_namespace,
-           runtime_process_namespace: runtime_process_namespace,
-           contact_scheduler_config: [enabled: false]
-         ),
-       start_mission_recovery?: false,
+       fleet: fleet,
+       contacts: contacts,
        start_fact_consumers?: false,
-       start_shared_resources?: false,
-       mission_runtime_opts: [
-         reconciler_opts: [reconcile_on_start?: false, safety_poll?: false]
-       ]}
+       start_shared_resources?: false}
     )
   end
 

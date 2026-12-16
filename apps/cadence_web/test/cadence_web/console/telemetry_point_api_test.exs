@@ -2,8 +2,8 @@ defmodule CadenceWeb.Console.TelemetryPointAPITest do
   @moduledoc "M23 point search."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.ActivationGenerations
   alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Fleet.ActivationGenerations
   alias Cadence.MonitoringPlanFixtures
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 

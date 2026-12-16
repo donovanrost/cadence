@@ -7,12 +7,12 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Fleet.ActivationExecution, as: ControlActivations
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions

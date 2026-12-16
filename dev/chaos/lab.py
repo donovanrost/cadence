@@ -245,7 +245,7 @@ def warm_pod(pod, capture=False):
         end
         loop.(loop, snapshot.())
       end)
-      {{:ok, _}} = Cadence.Control.Missions.ensure_started("{MISSION}")
+      {{:ok, _}} = Cadence.Fleet.MissionControl.ensure_started("{MISSION}")
       for scid <- 1..10 do
         source = "spacecraft_runtime:spacecraft-earendil-" <> String.pad_leading(to_string(scid), 3, "0")
         partition = %Cadence.MissionRuntime.Engine.Contracts.PartitionKey{{affinity: :source_endpoint, value: source}}

@@ -10,8 +10,8 @@ defmodule CadenceWeb.Console.SpacecraftAppController do
 
   alias Cadence.Fleet.Applications
   alias Cadence.Fleet.Applications.Contracts.ConsoleContext
+  alias Cadence.Fleet.MissionApps
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Reads.MissionApps
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, %{"spacecraft_id" => spacecraft_id}) do

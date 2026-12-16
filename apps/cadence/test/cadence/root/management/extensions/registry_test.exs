@@ -6,10 +6,10 @@ defmodule Cadence.Platform.Extensions.RegistryTest do
   alias Cadence.Control.Providers.Clients.Registry, as: ProviderConnectorRegistry
   alias Cadence.ExtensionCatalog
   alias Cadence.Fleet.Applications.Registry, as: ApplicationRegistry
+  alias Cadence.Fleet.ApplicationViews, as: ApplicationReads
   alias Cadence.Flight.DataSources.AdapterRegistry
   alias Cadence.Management.Comms.TransportKind
   alias Cadence.Management.Dashboards.Contracts.WidgetRegistry
-  alias Cadence.Reads.Applications, as: ApplicationReads
 
   alias Cadence.Platform.Extensions.{
     ApplicationContribution,

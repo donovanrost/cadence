@@ -9,13 +9,13 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Control.ActivationRequests.Refusals
-  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.ActivationRequests.Refusals
   alias Cadence.Fleet.Activations, as: ManagementActivations
   alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftConfiguration.Review
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope

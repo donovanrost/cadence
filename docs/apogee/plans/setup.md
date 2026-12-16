@@ -114,7 +114,7 @@ Reuse the profile page layout: identity (name, SCID, NORAD?), pinned profile/ver
 (active vs draft, catalog revision, review status, approvals), routing rules, overrides.
 **Data:** `Reads.Spacecraft.Configuration` (document, active version, review, approval permissions),
 `list_routing_rules_for_spacecraft`, readiness. Actions: save draft, request activation, approve
-(existing `Cadence.Control.SpacecraftConfiguration.submit/decide`). **Gap:** JSON + action endpoints.
+(existing `Cadence.Fleet.SpacecraftConfiguration.submit/decide`). **Gap:** JSON + action endpoints.
 
 ---
 

@@ -1,0 +1,4 @@
+# Fleet's process namespace and composition are features of their own, like the Mission runtime's:
+# other areas build their names and compositions from them, through the public surface.
+Cadence.Fleet.Supervisor.ProcessNamespace -> Cadence.Fleet.ProcessNamespace
+Cadence.Fleet.Supervisor.Composition -> Cadence.Fleet.Composition
