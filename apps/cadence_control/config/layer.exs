@@ -30,6 +30,14 @@ config :cadence_control, :mission_processes, [
   Cadence.Control.Contacts.MissionProcess
 ]
 
+# Who guards a switch of a platform-wide data binding
+# (Cadence.Control.DataSourceWrites.Contracts.SwitchGuard): the Workspace's blast-radius check.
+config :cadence_control, :switch_guard, Cadence.Control.PlatformBindings
+
+# The QuestDB schema a managed QuestDB source is provisioned with
+# (Cadence.Control.DataSources.Contracts.QuestDBSchema): the telemetry store's.
+config :cadence_control, :questdb_schema, Cadence.Control.TelemetryProbes.QuestDBSchema
+
 config :cadence_control,
   data_source_probe_scheduler: [
     enabled?: true,
