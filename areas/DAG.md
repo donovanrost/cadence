@@ -50,8 +50,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 25 | E3 ■ Models app | E2 | merged |
 | 26 | E4a ■ Fleet app (Management.*) | E3 | merged |
 | 27 | E4b ■ Fleet app (Control.*, Reads.*) | E4a | merged |
-| 28 | E5 ■ Data connections app | E4b | running |
-| 29 | E6a ■ Ground network app (Management.*) | E5 | todo |
+| 28 | E5 ■ Data connections app | E4b | merged |
+| 29 | E6a ■ Ground network app (Management.*) | E5 | running |
 | 30 | E6b ■ Ground network app (Control.*, Reads.*) | E6a | todo |
 | 31 | E7 ■ Contacts app | E6b | todo |
 | 32 | E8 ■ Contact planning app | E7 | todo |
@@ -377,6 +377,12 @@ they differ.** The changes:
 - the names in §3 and `X0-targets.tsv`.
 
 Every pre-node and E node reads the design sections for its row.
+
+**Audit sources (since E5, DEC-ORCH-25).** Each E node also moves its area's organization-audit
+sources (`Reads.OrganizationAudit.*` modules registered in `:organization_audit_sources`) into the
+area, as `<Area>.AuditSources.*`, keeping the registration. E5 did this; E1–E4 did not. E11 moves
+any still left in Reads (Fleet's, Models', Mission runtime's) to their areas, because Workspace
+may not read other areas' tables.
 
 
 Each extraction moves an area's modules **and** files in one step: from `Cadence.<Layer>.<Feature>`

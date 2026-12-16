@@ -680,3 +680,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-E5-4: test homes
 - Moved by the tool: 6 tests (source health read windows, source state and data source contracts, watermark coalescer and retention). Homed by `check_test_homes` or by hand: the managed QuestDB provisioning tests (Control), three credential and binding tests (Management and Reads paths) into the area (renamed `DataSources.BindingPlatformInvariantTest`, `DataSourceCredentials.SecretCompatibilityTest`, `DataSourceCredentials.CredentialsTest`, manifest `moves-3-tests.txt`); `FactPublicationIsolationTest` (needs the telemetry store) to `cadence_data`; `OperationalEventsFixtures` (no longer needs Control) to `cadence_management`. The probe scheduler and data source write tests stay in Reads (they need Reads fixtures) under their `Cadence.DataConnections.*` names.
+
+## DEC-ORCH-25: E5 review
+- DEC-E5-1..4 are accepted. There is no bootstrap delegate; the root calls the owner.
+- Audit sources move with their areas from now on (DAG note). E11 picks up the ones E1–E4 left in
+  Reads.
