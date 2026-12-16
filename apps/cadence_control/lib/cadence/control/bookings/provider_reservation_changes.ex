@@ -8,8 +8,8 @@ defmodule Cadence.Control.Bookings.ProviderReservationChanges do
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.ProviderChangeApproval
   alias Cadence.Control.Bookings.ProviderReservationChange
-  alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.ContactChanges
+  alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.ContactAction
 
   alias Cadence.Platform.RedactedJson

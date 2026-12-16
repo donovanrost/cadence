@@ -7,8 +7,8 @@ defmodule Cadence.Control.Execution do
 
   @behaviour Cadence.Control.Schedule.Contracts.Reconciler
 
-  alias Cadence.Control.Schedule
   alias Cadence.Control.Execution.{CommandWindow, ContactLifecycle}
+  alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
 
   @doc """

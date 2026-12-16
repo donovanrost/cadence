@@ -14,7 +14,6 @@ defmodule Cadence.Control.Settlement.AttentionActions do
 
   @behaviour Cadence.Platform.Attention.Contracts.Actor
 
-
   alias Cadence.Control.Bookings.BookingResolutions
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Settlement.ContactSettlement

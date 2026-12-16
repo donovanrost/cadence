@@ -16,8 +16,8 @@ defmodule Cadence.Control.Schedule.ContactStore do
   alias Cadence.Control.Schedule.Contracts.OperationalEvents, as: ContactEvents
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.Control.Schedule.ScheduledContactRevisions
   alias Cadence.Control.Schedule.OpenContacts
+  alias Cadence.Control.Schedule.ScheduledContactRevisions
   alias Cadence.Control.Schedule.Scheduler
   alias Cadence.Control.Schedule.SchedulerReadModel
   alias Cadence.Control.Schedule.Validation

@@ -6,8 +6,8 @@ defmodule Cadence.Control.Bookings do
 
   alias Cadence.Control.Bookings.{
     BookingResolutions,
-    ProviderBooking,
     ProviderArchives,
+    ProviderBooking,
     ProviderChangeApprovals,
     ProviderReservationChanges,
     ProviderReservationReconciler,

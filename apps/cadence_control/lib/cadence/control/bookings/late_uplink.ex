@@ -12,8 +12,8 @@ defmodule Cadence.Control.Bookings.LateUplink do
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.UplinkLegs
-  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.Schedule.ContactChanges
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
 
   @doc """
   `{:ok, :revised | :after_aos | :not_applicable}`. `:not_applicable` when the confirmation
