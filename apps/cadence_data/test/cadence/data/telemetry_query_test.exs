@@ -2,7 +2,7 @@ defmodule Cadence.Data.TelemetryQueryTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Data.Telemetry.HistoryStore
-  alias Cadence.Data.TelemetryQuery
+  alias Cadence.Data.TelemetryQuery, as: TelemetryQuery
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Result, SampleQuery, Target}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.TestSupport.PhysicalSampleFixtures
