@@ -34,26 +34,38 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 10 | S7a Platform flight features home | S1 | merged |
 | 11 | S7b settings sections + Applications split | S1c, S7a | merged |
 | 12 | MS1 milestone | BS, S1–S7b, S4b | merged |
-| 13 | X0 ◆ extraction design + checker transition | MS1 | running |
-| 14 | E1 ■ Mission runtime app | X0 | todo |
-| 15 | E2 ■ Attention app | E1 | todo |
-| 16 | E3 ■ Models app | E2 | todo |
-| 17 | E4 ■ Fleet app | E3 | todo |
-| 18 | E5 ■ Data connections app | E4 | todo |
-| 19 | E6 ■ Ground network app | E5 | todo |
-| 20 | E7 ■ Contacts app (four sub-features) | E6 | todo |
-| 21 | E8 ■ Contact planning app | E7 | todo |
-| 22 | E9 ■ Commanding app | E8 | todo |
-| 23 | E10 ■ Telemetry & monitoring app | E9 | todo |
-| 24 | E11 ■ Workspace app | E10 | todo |
-| 25 | E12 ■ dissolve the plane apps | E11 | todo |
-| 26 | DB ■ per-area schemas + baselines | E12 | todo |
-| 27 | AZ enforcement final | DB, BS | todo |
-| 28 | W1 web by area | E12 | todo |
-| 29 | CI per-area suites + CI | DB | todo |
-| 30 | DOC docs | AZ, W1, CI | todo |
-| 31 | MS2 milestone | DOC | todo |
-| 32 | X2 remove areas/ + land | MS2 | todo |
+| 13 | X0 ◆ extraction design (+ X0i: map targets, checker transition) | MS1 | running |
+| 14 | X1 tooling, test infrastructure, Platform homecoming | X0 | todo |
+| 15 | W1 Control wiring split per area (in place) | X1 | todo |
+| 16 | D1 ◆ `packages/cadence_contributions` | X1 | todo |
+| 17 | T1 telemetry freshness, ProtocolAnomalies names | X1 | todo |
+| 18 | F1a ◆ Models independent of Fleet | W1, D1, T1 | todo |
+| 19 | G1a Data connections inbound fixes | W1, D1, T1 | todo |
+| 20 | G1b Ground network → Contacts listeners | W1, D1, T1 | todo |
+| 21 | F1b ◆ Fleet outbound fixes | F1a | todo |
+| 22 | C1 ◆ Control.Contacts four-way split in place; pass contributions | G1b | todo |
+| 23 | E1 ■ Mission runtime app | F1b, C1, G1a | todo |
+| 24 | E2 ■ Attention app | E1 | todo |
+| 25 | E3 ■ Models app | E2 | todo |
+| 26 | E4a ■ Fleet app (Management.*) | E3 | todo |
+| 27 | E4b ■ Fleet app (Control.*, Reads.*) | E4a | todo |
+| 28 | E5 ■ Data connections app | E4b | todo |
+| 29 | E6a ■ Ground network app (Management.*) | E5 | todo |
+| 30 | E6b ■ Ground network app (Control.*, Reads.*) | E6a | todo |
+| 31 | E7 ■ Contacts app | E6b | todo |
+| 32 | E8 ■ Contact planning app | E7 | todo |
+| 33 | E9 ■ Telemetry & monitoring app | E8 | todo |
+| 34 | E10 ■ Commanding app | E9 | todo |
+| 35 | E11a ■ Workspace app (dashboards) | E10 | todo |
+| 36 | E11b ■ Workspace app (rest) | E11a | todo |
+| 37 | E12 ■ dissolve the plane apps | E11b | todo |
+| 38 | DB ■ per-area schemas + baselines | E12 | todo |
+| 39 | AZ enforcement final | DB | todo |
+| 40 | WB web by area | E12 | todo |
+| 41 | CI per-area suites + CI | DB | todo |
+| 42 | DOC docs | AZ, WB, CI | todo |
+| 43 | MS2 milestone | DOC | todo |
+| 44 | X2 remove areas/ + land | MS2 | todo |
 
 States: `todo`, `running`, `design` (waiting for review), `merged`, `blocked`.
 
@@ -91,18 +103,20 @@ Size: **S** less than half a session · **M** about one session · **L** a long 
 ```mermaid
 flowchart TD
   AM1 --> BS & S1 & S2 & S3 & S4 & S5a & S6
-  S5a --> S5b
-  S1 --> S1b & S1c
+  S1 --> S1b & S1c & S7a
   S3 --> S3b --> S3c
-  S1 --> S7a --> S7b
-  S1c --> S7b
   S4 --> S4b
+  S5a --> S5b
+  S7a & S1c --> S7b
   BS & S1b & S1c & S2 & S3c & S4b & S5b & S6 & S7b --> MS1([MS1])
-  MS1 --> X0 --> E1 --> E2 --> E3 --> E4 --> E5 --> E6 --> E7 --> E8 --> E9 --> E10 --> E11 --> E12
+  MS1 --> X0 --> X1 --> W1 & D1 & T1
+  W1 & D1 & T1 --> F1a & G1a & G1b
+  F1a --> F1b
+  G1b --> C1
+  F1b & C1 & G1a --> E1 --> E2 --> E3 --> E4a --> E4b --> E5 --> E6a --> E6b --> E7 --> E8 --> E9 --> E10 --> E11a --> E11b --> E12
   E12 --> DB --> AZ & CI
-  E12 --> W1
-  BS --> AZ
-  AZ & W1 & CI --> DOC --> MS2([MS2]) --> X2
+  E12 --> WB
+  AZ & WB & CI --> DOC --> MS2([MS2]) --> X2
 ```
 
 ## Phase 0
@@ -352,6 +366,16 @@ ADR-026 §4, `research/activation.md` §4.
 
 ## Phases 2 and 3: extraction (ADR-026 §7)
 
+**X0's design (`nodes/X0-design.md`, approved, DEC-X0-1..10) supersedes the E-node text below where
+they differ.** The changes:
+- the pre-extraction nodes X1, W1, D1, T1, F1a, G1a, G1b, F1b and C1 (section 9 of the design);
+- E4, E6 and E11 split into halves; Telemetry (E9) before Commanding (E10);
+- the per-node checklist in §10.2 and the specifics in §10.3;
+- the names in §3 and `X0-targets.tsv`.
+
+Every pre-node and E node reads the design sections for its row.
+
+
 Each extraction moves an area's modules **and** files in one step: from `Cadence.<Layer>.<Feature>`
 in the plane apps to `Cadence.<Area>.<Feature>` in a new app `apps/cadence_<area>`. Every file moves
 once.
@@ -445,7 +469,7 @@ As ADR-025's DB node, using `scripts/db/`:
 - Report same-area sibling-internal references as an informational count; not blocking.
 - Update the runtime plug-in exemption to `Cadence.<Area>.Runtime.*` (DEC-ORCH-3).
 
-### 28 W1 Web by area · M · deps: E12
+### 40 WB Web by area · M · deps: E12
 
 Group `cadence_web` controllers and channel handlers by area (`CadenceWeb.Console.<Area>.*`). The
 routes are unchanged.
@@ -457,7 +481,7 @@ routes are unchanged.
 - `scripts/ci/run_scale_tests.py` selection over the new apps.
 - `scripts/architecture/check_test_homes.exs` updated for the apps.
 
-### 30 DOC Docs · M · deps: AZ, W1, CI
+### 42 DOC Docs · M · deps: AZ, WB, CI
 
 - `CLAUDE.md` architecture quick reference.
 - `docs/developer-architecture-guide.md` and `docs/architecture/context-dependency-policy.md`.

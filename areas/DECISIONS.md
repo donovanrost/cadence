@@ -334,3 +334,11 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   - packages: boundary 6, capabilities 7, catalog 89, semantics 25, ccsds 295, sgp4 20, xtce 11.
 - Area findings at MS1: 112 cross-area edges, 1 role edge, 1 cycle, 0 unmapped. X0 assigns the
   remaining edges to E nodes.
+
+## DEC-ORCH-13: X0 review
+- D-1 to D-10 are approved as written: names, the two direction amendments with E9/E10 swapped, the
+  26 re-homes, the per-feature plug-in namespace, a full test database until DB, Fleet owning the
+  mission process tree, the `cadence_contributions` package, C1 in place, the strict ratchet with the
+  `:wiring` pseudo-area, and the pre-nodes and order.
+- BUG-X0-1 was fixed by the orchestrator as BF-2. X1 adds a prod-like root-config test.
+- The DAG's web node is renamed WB (W1 is now X0's Control wiring node).
