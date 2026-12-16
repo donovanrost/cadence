@@ -5,8 +5,8 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
   alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications
   alias Cadence.Management.ApplicationInputs
+  alias Cadence.Management.Applications
   alias Cadence.Management.Catalog
   alias Cadence.Management.CatalogAuthority
   alias Cadence.Management.ConfigurationLock

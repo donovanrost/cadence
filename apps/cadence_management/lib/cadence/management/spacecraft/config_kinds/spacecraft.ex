@@ -20,8 +20,14 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.Spacecraft do
   @behaviour Cadence.Platform.ConfigKind
 
   alias Cadence.Management.Spacecraft, as: SpacecraftAsset
-  alias Cadence.Management.Spacecraft.ConfigKinds.SpacecraftSchema
-  alias Cadence.Management.Spacecraft.ConfigKinds.{ArchiveHolds, ScidHolds, SpacecraftChecks}
+
+  alias Cadence.Management.Spacecraft.ConfigKinds.{
+    ArchiveHolds,
+    ScidHolds,
+    SpacecraftChecks,
+    SpacecraftSchema
+  }
+
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Bulk
   alias Cadence.Management.Spacecraft.StagedScids

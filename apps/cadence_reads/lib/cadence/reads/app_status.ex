@@ -84,10 +84,14 @@ defmodule Cadence.Reads.AppStatus do
   # `requests_activation` (telemetry decom today). At a spacecraft
   # (L19), only a request that touches it counts: one naming that spacecraft, or naming none
   # (a mission-wide composition).
-  defp pending_request(scope, %ApplicationDefinition{requests_activation: requests?}, %ConsoleContext{
-         mission_id: mission_id,
-         spacecraft_id: spacecraft_id
-       })
+  defp pending_request(
+         scope,
+         %ApplicationDefinition{requests_activation: requests?},
+         %ConsoleContext{
+           mission_id: mission_id,
+           spacecraft_id: spacecraft_id
+         }
+       )
        when is_binary(mission_id) do
     with true <- requests?,
          {:ok, requests} <-

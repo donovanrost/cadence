@@ -6,9 +6,9 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications
   alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.Governance
-  alias Cadence.Management.Applications
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures

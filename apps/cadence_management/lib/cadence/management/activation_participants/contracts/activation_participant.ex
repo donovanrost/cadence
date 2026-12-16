@@ -80,7 +80,11 @@ defmodule Cadence.Management.ActivationParticipants.Contracts.ActivationParticip
           telemetry: map() | nil
         }
   @typedoc "Anything with `capability_instances` and `rules` (a struct or a map)."
-  @type contribution :: %{required(:capability_instances) => [struct()], required(:rules) => [struct()], optional(atom()) => term()}
+  @type contribution :: %{
+          required(:capability_instances) => [struct()],
+          required(:rules) => [struct()],
+          optional(atom()) => term()
+        }
   @type after_stage :: :committed | :announced | :converged
 
   @callback key() :: atom()

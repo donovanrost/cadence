@@ -227,19 +227,20 @@ defmodule Cadence.Reads.ConfigLabels do
 
       # The edit schema wins where it has the path; the fallback keeps paths it doesn't edit
       # (a spacecraft's metadata.norad_id) and display hints such as `format`.
-      case ConfigKindSchema.fields(kind, organization_id, mission_id) do
-        {:ok, fields} ->
-          schema = Map.new(fields, &{&1.path, &1})
-
-          labels =
-            Map.merge(fallback(kind), schema, fn _path, hint, field -> Map.merge(hint, field) end)
-
-          {kind, %{labels: labels, module: module}}
-
-        _none ->
-          {kind, %{labels: fallback(kind), module: module}}
-      end
+      labels = kind |> fallback() |> with_schema(kind, organization_id, mission_id)
+      {kind, %{labels: labels, module: module}}
     end)
+  end
+
+  defp with_schema(fallback, kind, organization_id, mission_id) do
+    case ConfigKindSchema.fields(kind, organization_id, mission_id) do
+      {:ok, fields} ->
+        schema = Map.new(fields, &{&1.path, &1})
+        Map.merge(fallback, schema, fn _path, hint, field -> Map.merge(hint, field) end)
+
+      _none ->
+        fallback
+    end
   end
 
   defp kind_module(kind) do
