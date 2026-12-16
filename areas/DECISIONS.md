@@ -479,3 +479,11 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - Context: grant revocation answers a count (`{:ok, n}`), archive `prepare/3` answers the ids and contacts to settle, and the provider event answers the inbox outcome. A list of listeners (the booking-outcome shape) would need a merge rule for each answer.
 - Choice: one module per port, `config :cadence_control, :grant_revocation_listener | :reservation_listener | :archive_listener`, read with `Application.fetch_env!` at the call site, so an unregistered port fails loudly instead of silently doing nothing. Registered in the root config and Control's `test.exs`; pinned by the root composition and config-environments tests.
 - Consequence: E6 moves the three behaviours with Ground network; Contacts keeps the implementations (`ProviderGrants`, `ProviderEvents`, `ProviderArchiveReservations`). C1 keeps the config keys when it re-homes them under Bookings.
+
+## DEC-ORCH-16: G1a, G1b and F1a reviews
+- G1a: DEC-G1a-1 (the extra `QuestDBSchema` contract that took the last `DataSources` → telemetry
+  edge to 0) is accepted. So is DEC-G1a-3: a direct `sweep_chunk/3` call without `:observation_days`
+  defaults to 30 days; running nodes always pass it. The job-handler capture moves at E5.
+- G1b: DEC-G1b-1 is accepted: one registered module per port, read with `fetch_env!`, registered in
+  the root block and in the prod-like root config test. E6 and C1 keep the keys.
+- F1a design: approved with `PacketDefinitions.DefinitionRow`/`FieldRow` and short decision names.
