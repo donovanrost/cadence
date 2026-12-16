@@ -86,6 +86,45 @@ defmodule Cadence.Control.Execution.ReleaseCandidatesTest do
     refute Enum.any?(batch(c, c.at), &String.ends_with?(&1, "_hand"))
   end
 
+  test "the by-id path agrees with the batch and keeps its error shapes", c do
+    open = mixed(c)
+    %{starts_at: starts_at, ends_at: ends_at} = c.reservation
+    org = c.organization_id
+    mission = c.mission_id
+
+    assert {:ok, %RealizedContact{}} =
+             Execution.fetch_releasable_contact(org, mission, open.realized_contact_id, c.at)
+
+    assert {:error, {:realized_contact_not_releasable, ended_id, :completed}} =
+             Execution.fetch_releasable_contact(
+               org,
+               mission,
+               "#{c.reservation.scheduled_contact_id}_ended",
+               c.at
+             )
+
+    assert ended_id == "#{c.reservation.scheduled_contact_id}_ended"
+
+    assert {:error, {:command_window_closed, _id, :outside_pass}} =
+             Execution.fetch_releasable_contact(
+               org,
+               mission,
+               open.realized_contact_id,
+               DateTime.add(ends_at, 1)
+             )
+
+    assert {:error, _not_found} = Execution.fetch_releasable_contact(org, mission, "nope", c.at)
+
+    for at <- [DateTime.add(starts_at, -1), c.at, ends_at] do
+      by_id =
+        for id <- batch(c, at) ++ ["#{c.reservation.scheduled_contact_id}_ended"],
+            match?({:ok, _}, Execution.fetch_releasable_contact(org, mission, id, at)),
+            do: id
+
+      assert Enum.sort(by_id) == batch(c, at)
+    end
+  end
+
   test "a dropped uplink leg closes the window for the batch as it does for one contact", c do
     open = mixed(c)
     assert open.realized_contact_id in batch(c, c.at)

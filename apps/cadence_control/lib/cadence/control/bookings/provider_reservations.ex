@@ -10,7 +10,6 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
 
   require Logger
 
-  alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
   alias Cadence.Management.Comms
   alias Ecto.Changeset
@@ -26,12 +25,10 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
     UplinkLegs
   }
 
-  alias Cadence.Control.Schedule.ContactStore
-
   alias Cadence.Control.Schedule.Contracts.KnownAtom
 
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
-  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
 
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Management.Providers
@@ -1369,26 +1366,22 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
   # (director 11-14), so its contact stays and the next poll rechecks it.
   defp apply_loss_side_effect(%ProviderReservation{lifecycle_state: state} = reservation)
        when state in [:canceled, :failed] do
-    if lost?(reservation), do: release_contact(reservation, state), else: :ok
+    if lost?(reservation), do: release_contact(reservation), else: :ok
   end
 
   defp apply_loss_side_effect(%ProviderReservation{lifecycle_state: :rejected} = reservation) do
     # A booking the provider rejects once its contact exists is lost like a canceled one (#53).
-    if lost?(reservation) do
-      with :ok <- cancel_scheduled_contact(reservation, :rejected),
-           :ok <- BookingOutcomes.lost(reservation) do
-        BookingOutcomes.settled(reservation)
-      end
-    else
-      BookingOutcomes.settled(reservation)
-    end
+    if lost?(reservation),
+      do: release_contact(reservation),
+      else: BookingOutcomes.settled(reservation)
   end
 
   defp apply_loss_side_effect(_reservation), do: :ok
 
-  defp release_contact(reservation, state) do
-    with :ok <- cancel_scheduled_contact(reservation, state),
-         :ok <- BookingOutcomes.lost(reservation) do
+  # The lost listeners cancel the reservation's contact (`Execution.LostBookingContacts`) and fail its
+  # plan item, in registration order; then the booking is settled.
+  defp release_contact(reservation) do
+    with :ok <- BookingOutcomes.lost(reservation) do
       BookingOutcomes.settled(reservation)
     end
   end
@@ -1420,88 +1413,6 @@ defmodule Cadence.Control.Bookings.ProviderReservations do
       do: true
 
   def configuration_failure?(%ProviderReservation{}), do: false
-
-  # Cancels the contact while nothing runs on it: still 'scheduled', or realized but not started
-  # (:defined, which is also where a failed start stays; its realized contact closes with it). Any
-  # other realized state (active, or already stopped or completed) is left as it is: a running one
-  # keeps running to its LOS and settles normally, so data already arriving isn't cut (director
-  # 11-14), and an ended one has nothing to close.
-  defp cancel_scheduled_contact(reservation, state) do
-    case Schedule.fetch_scheduled_contact(
-           reservation.organization_id,
-           reservation.mission_id,
-           reservation.scheduled_contact_id
-         ) do
-      {:ok, %ScheduledContact{lifecycle_state: :scheduled}} ->
-        cancel_for_provider(reservation, state)
-
-      {:ok, %ScheduledContact{lifecycle_state: :realized} = scheduled} ->
-        if realized_running?(scheduled),
-          do: :ok,
-          else: cancel_for_provider(reservation, state)
-
-      {:ok, _ended_or_canceled} ->
-        :ok
-
-      {:error, :scheduled_contact_not_found} ->
-        :ok
-    end
-  end
-
-  defp cancel_for_provider(reservation, state) do
-    case Execution.cancel_scheduled_contact(
-           reservation.organization_id,
-           reservation.mission_id,
-           reservation.scheduled_contact_id,
-           actor: %{"kind" => "system", "id" => "provider_reservation_reconciler"},
-           reason: "provider_#{state}",
-           # ux U56: the history line quotes the provider's own words, or words a known code.
-           metadata:
-             Map.merge(
-               %{
-                 "cause" => "provider_#{state}",
-                 "provider_reservation_id" => reservation.provider_reservation_id
-               },
-               provider_reason(reservation)
-             )
-         ) do
-      {:ok, _contact} -> :ok
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp realized_running?(%ScheduledContact{realized_contact_id: nil}), do: false
-
-  defp realized_running?(%ScheduledContact{} = scheduled) do
-    case ContactStore.fetch_realized(
-           scheduled.organization_id,
-           scheduled.mission_id,
-           scheduled.realized_contact_id
-         ) do
-      {:ok, %RealizedContact{lifecycle_state: :defined}} -> false
-      {:ok, %RealizedContact{}} -> true
-      {:error, _not_found} -> false
-    end
-  end
-
-  # Split for ux U56 so the console never guesses whether a string is quotable:
-  # provider_reason is the provider's own words (a status_reason detail) or nil, and
-  # provider_reason_code a code (the status category, or Cadence's validation reason) or nil.
-  defp provider_reason(%ProviderReservation{last_error_document: error}) when is_map(error) do
-    case error["reason"] do
-      %{} = reason ->
-        %{"provider_reason" => reason["detail"], "provider_reason_code" => reason["category"]}
-
-      code when is_binary(code) ->
-        %{"provider_reason" => nil, "provider_reason_code" => code}
-
-      _none ->
-        %{"provider_reason" => nil, "provider_reason_code" => error["category"]}
-    end
-  end
-
-  defp provider_reason(_reservation),
-    do: %{"provider_reason" => nil, "provider_reason_code" => nil}
 
   defp validate_documents(reservation) do
     with :ok <- validate_document(reservation.request_document, :request_document),

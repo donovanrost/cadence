@@ -116,4 +116,59 @@ defmodule Cadence.Control.Bookings.BookingOutcomesTest do
     assert {:error, :boom} = confirm(c, c.first)
     assert state(c, c.first) == :uncertain
   end
+
+  test "the composition registers the contact cancel ahead of the plan listener" do
+    assert [
+             Cadence.Control.Execution.LostBookingContacts,
+             BookingOutcomeListener
+           ] ==
+             Enum.filter(
+               Application.fetch_env!(:cadence_control, :booking_outcome_listeners),
+               &(&1 != Probe)
+             )
+  end
+
+  defmodule Recorder do
+    @moduledoc false
+    @behaviour Cadence.Control.Bookings.Contracts.BookingOutcomeListener
+
+    def booking_settled(_reservation), do: :ok
+
+    def booking_lost(_reservation) do
+      send(self(), {:lost, :recorder})
+      Application.get_env(:cadence_control, :recorder_lost_result, :ok)
+    end
+  end
+
+  defmodule Second do
+    @moduledoc false
+    @behaviour Cadence.Control.Bookings.Contracts.BookingOutcomeListener
+
+    def booking_settled(_reservation), do: :ok
+
+    def booking_lost(_reservation) do
+      send(self(), {:lost, :second})
+      :ok
+    end
+  end
+
+  test "lost reaches the listeners in registration order and an error stops the rest", c do
+    {:ok, reservation} =
+      ProviderReservations.fetch(c.organization_id, c.mission_id, c.first.provider_reservation_id)
+
+    registered = Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
+    Application.put_env(:cadence_control, :booking_outcome_listeners, [Recorder, Second])
+    on_exit(fn -> Application.delete_env(:cadence_control, :recorder_lost_result) end)
+
+    assert :ok = Cadence.Control.Bookings.BookingOutcomes.lost(reservation)
+    assert_received {:lost, :recorder}
+    assert_received {:lost, :second}
+
+    Application.put_env(:cadence_control, :recorder_lost_result, {:error, :cancel_failed})
+    assert {:error, :cancel_failed} = Cadence.Control.Bookings.BookingOutcomes.lost(reservation)
+    assert_received {:lost, :recorder}
+    refute_received {:lost, :second}
+
+    Application.put_env(:cadence_control, :booking_outcome_listeners, registered)
+  end
 end

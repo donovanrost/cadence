@@ -2,6 +2,7 @@ defmodule Cadence.Control.Bookings.SingleBookingsOverlapTest do
   @moduledoc "Book a pass: which live booking an offer overlaps, and why (DECISIONS #78)."
   use ExUnit.Case, async: true
 
+  alias Cadence.Control.Bookings.SingleBookings
   alias Cadence.Control.Bookings.SingleBookings.Occupancy
 
   @t ~U[2026-11-15 10:00:00Z]

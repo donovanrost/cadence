@@ -225,4 +225,26 @@ defmodule Cadence.Control.Bookings.Contracts.ProviderReservation do
        do: provider_request
 
   defp requested_snapshot(request_document), do: request_document
+
+  @doc """
+  Split for ux U56 so the console never guesses whether a string is quotable: `provider_reason` is
+  the provider's own words (a status_reason detail) or nil, and `provider_reason_code` a code (the
+  status category, or Cadence's validation reason) or nil.
+  """
+  @spec provider_reason(t() | term()) :: %{binary() => binary() | nil}
+  def provider_reason(%__MODULE__{last_error_document: error}) when is_map(error) do
+    case error["reason"] do
+      %{} = reason ->
+        %{"provider_reason" => reason["detail"], "provider_reason_code" => reason["category"]}
+
+      code when is_binary(code) ->
+        %{"provider_reason" => nil, "provider_reason_code" => code}
+
+      _none ->
+        %{"provider_reason" => nil, "provider_reason_code" => error["category"]}
+    end
+  end
+
+  def provider_reason(_reservation),
+    do: %{"provider_reason" => nil, "provider_reason_code" => nil}
 end

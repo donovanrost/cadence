@@ -18,9 +18,17 @@ defmodule Cadence.Integration.RootCompositionTest do
     end
   end
 
-  test "the composition registers Contact planning to hear Contacts' booking outcomes" do
-    assert [Cadence.Control.ContactPlanning.BookingOutcomeListener] ==
+  test "the composition registers Execution then Contact planning to hear a lost booking, in that order" do
+    assert [
+             Cadence.Control.Execution.LostBookingContacts,
+             Cadence.Control.ContactPlanning.BookingOutcomeListener
+           ] ==
              Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
+  end
+
+  test "the composition registers Execution as the contact scheduler's reconciler" do
+    assert Cadence.Control.Execution ==
+             Application.fetch_env!(:cadence_control, :contact_reconciler)
   end
 
   test "the composition registers Contacts for Ground network's three ports" do

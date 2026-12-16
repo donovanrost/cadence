@@ -5,10 +5,7 @@ defmodule Cadence.Control.Schedule.Runtime do
   contact's runtime in data.
   """
 
-  alias Cadence.Control.Bookings.Contracts.ProviderReservation
-  alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Control.Settlement.ListenerRefusals
 
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Data.IngressJournal
@@ -19,13 +16,23 @@ defmodule Cadence.Control.Schedule.Runtime do
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
 
-  @spec start_realized_contact(RealizedContact.t()) :: {:ok, pid()} | {:error, term()}
-  def start_realized_contact(%RealizedContact{} = realized_contact) do
+  @typedoc """
+  Asked, lazily, for the station of the booking behind a contact whose own metadata names none
+  (`Cadence.Control.Bookings.booked_ground_station_ref/1`). The caller above Schedule passes it:
+  the runtime handoff reads no reservation itself.
+  """
+  @type station_ref_fun :: (RealizedContact.t() -> binary() | nil)
+
+  @spec start_realized_contact(RealizedContact.t(), station_ref_fun()) ::
+          {:ok, pid()} | {:error, term()}
+  def start_realized_contact(%RealizedContact{} = realized_contact, station_ref_fun)
+      when is_function(station_ref_fun, 1) do
     # SAFETY: a listen host:port is one mission's (ListenClaims). A pass whose pinned listener
     # another mission also claims doesn't start, so neither mission's listener can take the
     # other's peer (fail closed).
     with :ok <- Comms.check_listen_paths(realized_contact.mission_id, realized_contact.paths),
-         {:ok, %RealizedContactRuntimeSpec{} = spec} <- runtime_spec(realized_contact) do
+         {:ok, %RealizedContactRuntimeSpec{} = spec} <-
+           runtime_spec(realized_contact, station_ref_fun: station_ref_fun) do
       DataRuntime.start_realized_contact(spec)
     end
   end
@@ -92,19 +99,6 @@ defmodule Cadence.Control.Schedule.Runtime do
   def listener_refusals(mission_id, realized_contact_id),
     do: DataRuntime.listener_refusals(mission_id, realized_contact_id)
 
-  @doc """
-  Second connections refused for a contact (ux U50 Technical details): live while it runs, else
-  what its settler recorded at LOS, else nil.
-  """
-  @spec second_connections_refused(binary(), binary(), binary()) :: non_neg_integer() | nil
-  def second_connections_refused(organization_id, mission_id, realized_contact_id),
-    do:
-      ListenerRefusals.second_connections_refused(
-        organization_id,
-        mission_id,
-        realized_contact_id
-      )
-
   @spec ingress_journal_open?(binary(), binary()) :: boolean()
   def ingress_journal_open?(mission_id, realized_contact_id),
     do: IngressJournal.open?(mission_id, realized_contact_id)
@@ -128,7 +122,7 @@ defmodule Cadence.Control.Schedule.Runtime do
   def realized_contact_snapshot(mission_id, realized_contact_id),
     do: DataRuntime.realized_contact_snapshot(mission_id, realized_contact_id)
 
-  defp runtime_spec(realized_contact, opts \\ []) do
+  defp runtime_spec(realized_contact, opts) do
     RealizedContactRuntimeSpec.new(%{
       intake?: Keyword.get(opts, :intake?, true),
       runtime_spec_id: "realized_contact_runtime:#{realized_contact.realized_contact_id}",
@@ -166,7 +160,8 @@ defmodule Cadence.Control.Schedule.Runtime do
        when is_binary(org) do
     with true <- Keyword.get(opts, :intake?, true),
          true <- materialized_tcp_path?(contact.paths),
-         ref when is_binary(ref) <- metadata["ground_station_ref"] || booked_station_ref(contact),
+         ref when is_binary(ref) <-
+           metadata["ground_station_ref"] || station_ref_fun(contact, opts),
          %{id: id} when is_binary(id) <-
            StationRefs.resolve(ref, GroundStations.station_ref_index(org, mission)) do
       Map.put(metadata, "ground_station_id", id)
@@ -186,25 +181,12 @@ defmodule Cadence.Control.Schedule.Runtime do
     end)
   end
 
-  defp booked_station_ref(%RealizedContact{
-         organization_id: org,
-         mission_id: mission,
-         scheduled_contact_id: scheduled_id,
-         metadata: %{"provider_reservation_id" => reservation_id}
-       })
-       when is_binary(scheduled_id) and is_binary(reservation_id) do
-    case ProviderReservations.fetch(org, mission, reservation_id) do
-      {:ok, %ProviderReservation{scheduled_contact_id: ^scheduled_id} = booking} ->
-        (booking.cadence_accepted_snapshot_document || %{})["ground_station_ref"] ||
-          (booking.provider_confirmed_snapshot_document || %{})["ground_station_ref"] ||
-          booking.metadata["ground_station_ref"]
-
-      _missing ->
-        nil
+  defp station_ref_fun(contact, opts) do
+    case Keyword.fetch(opts, :station_ref_fun) do
+      {:ok, fun} -> fun.(contact)
+      :error -> nil
     end
   end
-
-  defp booked_station_ref(_contact), do: nil
 
   defp runtime_path(realized_contact, path) do
     source_endpoint_ref =

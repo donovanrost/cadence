@@ -5,7 +5,6 @@ defmodule Cadence.Control.Schedule.Scheduler do
 
   use GenServer
 
-  alias Cadence.Control.Execution
   alias Cadence.Control.Missions
   alias Cadence.Control.Missions.MissionRuntime
   alias Cadence.Control.Schedule
@@ -265,18 +264,18 @@ defmodule Cadence.Control.Schedule.Scheduler do
   end
 
   defp reconcile_scope(%{mission_id: nil}, reference_time) do
-    Execution.reconcile(reference_time)
+    reconciler().reconcile(reference_time)
   end
 
   defp reconcile_scope(%{mission_id: mission_id}, reference_time) when is_binary(mission_id) do
-    Execution.reconcile(mission_id, reference_time)
+    reconciler().reconcile(mission_id, reference_time)
   end
 
   defp reconcile_mission(state, mission_id) do
     reference_time = resolve_reference_time(state)
 
     {{:ok, summary}, measurements} =
-      timed(fn -> Execution.reconcile(mission_id, reference_time) end)
+      timed(fn -> reconciler().reconcile(mission_id, reference_time) end)
 
     state =
       state
@@ -618,4 +617,7 @@ defmodule Cadence.Control.Schedule.Scheduler do
 
   defp scheduler_mode(%{mission_id: nil}), do: :global_safety
   defp scheduler_mode(%{mission_id: mission_id}) when is_binary(mission_id), do: :mission
+
+  # The engine above Schedule, registered (Contracts.Reconciler); an unregistered port fails loudly.
+  defp reconciler, do: Application.fetch_env!(:cadence_control, :contact_reconciler)
 end

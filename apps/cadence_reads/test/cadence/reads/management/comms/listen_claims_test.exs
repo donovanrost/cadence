@@ -6,6 +6,7 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Control.Bookings
   alias Cadence.Control.Schedule.Runtime
   alias Ecto.Adapters.SQL.Sandbox
 
@@ -293,7 +294,7 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
       }
 
       assert {:error, {:listen_endpoint_claimed, claim} = error} =
-               Runtime.start_realized_contact(contact)
+               Runtime.start_realized_contact(contact, &Bookings.booked_ground_station_ref/1)
 
       assert claim == %{
                host: "127.0.0.1",

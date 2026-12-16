@@ -97,13 +97,19 @@ config :cadence_platform,
   ],
   attention_directory: Cadence.Reads.FleetStatus.Members
 
-# Who hears a provider booking's late outcome (Cadence.Control.Bookings.Contracts.BookingOutcomeListener):
-# Contact planning moves the plan item an uncertain or lost booking belongs to. Contacts names no
-# listener; without this line a settled or lost booking never reaches its plan. Ground network's
+# Who hears a provider booking's late outcome (Cadence.Control.Bookings.Contracts.BookingOutcomeListener),
+# in this order: Execution cancels the lost booking's contact, then Contact planning moves the plan
+# item an uncertain or lost booking belongs to. Bookings names no listener; without this line a lost
+# booking leaves its contact open and never reaches its plan. The contact scheduler's reconciler
+# (Cadence.Control.Schedule.Contracts.Reconciler) is Execution; the scheduler fails loudly without it. Ground network's
 # three ports (grant revocation, provider events, mission provider archive) are implemented by
 # Contacts, which owns the reservations they touch; the calls fail loudly when one is missing.
 config :cadence_control,
-  booking_outcome_listeners: [Cadence.Control.ContactPlanning.BookingOutcomeListener],
+  booking_outcome_listeners: [
+    Cadence.Control.Execution.LostBookingContacts,
+    Cadence.Control.ContactPlanning.BookingOutcomeListener
+  ],
+  contact_reconciler: Cadence.Control.Execution,
   grant_revocation_listener: Cadence.Control.Bookings.ProviderGrants,
   reservation_listener: Cadence.Control.Bookings.ProviderEvents,
   archive_listener: Cadence.Control.Execution.ProviderArchiveReservations

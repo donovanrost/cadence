@@ -5,6 +5,7 @@ defmodule Cadence.Control.Execution.ContactLifecycle do
 
   require Logger
 
+  alias Cadence.Control.Bookings
   alias Cadence.Control.Execution.RealizationFailure
   alias Cadence.Control.Execution.StartFailures
   alias Cadence.Control.Schedule.ContactRuntimeConfig
@@ -629,7 +630,7 @@ defmodule Cadence.Control.Execution.ContactLifecycle do
 
   # ux U45: a failed start is kept on the contact, so the reconcile retries it and Now shows it.
   defp start_runtime(%RealizedContact{} = realized_contact) do
-    case Runtime.start_realized_contact(realized_contact) do
+    case Runtime.start_realized_contact(realized_contact, &Bookings.booked_ground_station_ref/1) do
       {:ok, pid} ->
         {:ok, pid}
 
