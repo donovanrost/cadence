@@ -31,18 +31,6 @@ config :cadence_data,
     module: Cadence.Data.Telemetry.HistoryStore.QuestDB,
     realm: :flight,
     data_source_id: "managed_questdb_primary"
-  ],
-  data_source_health_events: [
-    enabled?: true,
-    freshness: [
-      default_max_age_ms: 300_000,
-      managed_tsdb: [questdb: 60_000],
-      byo_tsdb: [questdb: 300_000],
-      projection: [postgres_projection: 300_000]
-    ]
-  ],
-  data_source_watermark_events: [
-    enabled?: true
   ]
 
 # No prod.exs: production values are runtime config (the web project's runtime.exs).

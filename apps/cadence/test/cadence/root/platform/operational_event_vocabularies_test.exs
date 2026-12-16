@@ -18,6 +18,7 @@ defmodule Cadence.Platform.OperationalEvents.VocabulariesTest do
         :cadence_mission_runtime,
         :cadence_models,
         :cadence_fleet,
+        :cadence_data_connections,
         :cadence_management,
         :cadence_data,
         :cadence_control,

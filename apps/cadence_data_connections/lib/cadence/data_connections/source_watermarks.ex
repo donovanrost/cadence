@@ -366,7 +366,7 @@ defmodule Cadence.DataConnections.SourceWatermarks do
   defp enum_string(value), do: value
 
   defp data_source_watermark_events_enabled? do
-    :cadence_data
+    :cadence_data_connections
     |> Application.get_env(:data_source_watermark_events, [])
     |> Keyword.get(:enabled?, true)
   end

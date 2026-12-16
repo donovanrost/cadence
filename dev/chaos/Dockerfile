@@ -12,6 +12,7 @@ RUN mix local.hex --force && mix local.rebar --force
 FROM source AS server-build
 COPY apps/cadence_platform /workspace/apps/cadence_platform
 COPY apps/cadence_fleet /workspace/apps/cadence_fleet
+COPY apps/cadence_data_connections /workspace/apps/cadence_data_connections
 COPY apps/cadence_data /workspace/apps/cadence_data
 COPY apps/cadence_management /workspace/apps/cadence_management
 COPY apps/cadence_control /workspace/apps/cadence_control

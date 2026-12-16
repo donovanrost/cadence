@@ -195,8 +195,8 @@ defmodule Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisionin
       Keyword.get(opts, :migrations_path, schema().migrations_path())
   end
 
-  # The registered QuestDB schema (`config :cadence_control, :questdb_schema`): Telemetry's.
-  defp schema, do: Application.fetch_env!(:cadence_control, :questdb_schema)
+  # The registered QuestDB schema (`config :cadence_data_connections, :questdb_schema`): Telemetry's.
+  defp schema, do: Application.fetch_env!(:cadence_data_connections, :questdb_schema)
 
   defp hostname(attrs, opts) do
     get_attr(attrs, :hostname) || get_attr(attrs, :host) || Keyword.get(opts, :hostname)

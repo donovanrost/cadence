@@ -54,6 +54,7 @@ defmodule Cadence.MixProject do
       {:cadence_mission_runtime, path: "../cadence_mission_runtime", env: Mix.env()},
       {:cadence_models, path: "../cadence_models", env: Mix.env()},
       {:cadence_fleet, path: "../cadence_fleet", env: Mix.env()},
+      {:cadence_data_connections, path: "../cadence_data_connections", env: Mix.env()},
       {:cadence_data, path: "../cadence_data", env: Mix.env()},
       {:cadence_management, path: "../cadence_management", env: Mix.env()},
       {:cadence_reads, path: "../cadence_reads", env: Mix.env()},

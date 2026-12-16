@@ -140,9 +140,9 @@ defmodule Cadence.Reads.Dashboards.RuntimeComposition do
     cache_config = Application.get_env(:cadence_reads, :dashboard_runtime_cache, [])
     invalidation_config = Application.get_env(:cadence_reads, :dashboard_runtime_invalidation, [])
     circuit_config = Application.get_env(:cadence_reads, :dashboard_source_circuit_breaker, [])
-    health_config = Application.get_env(:cadence_data, :data_source_health_events, [])
-    watermark_config = Application.get_env(:cadence_data, :data_source_watermark_events, [])
-    data_sources_config = Application.get_env(:cadence_reads, :data_sources, [])
+    health_config = Application.get_env(:cadence_data_connections, :data_source_health_events, [])
+    watermark_config = Application.get_env(:cadence_data_connections, :data_source_watermark_events, [])
+    data_sources_config = Application.get_env(:cadence_data_connections, :data_sources, [])
 
     current_value_store_policy =
       :cadence_data

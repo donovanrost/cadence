@@ -53,7 +53,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert %Cadence.Platform.Composition{} = composition.platform
     assert %Cadence.MissionRuntime.Composition{} = composition.mission_runtime
     assert %Cadence.Fleet.Composition{} = composition.fleet
-    assert %Cadence.DataConnections.Supervisor.Composition{} = composition.data_connections
+    assert %Cadence.DataConnections.Composition{} = composition.data_connections
     assert %Cadence.Control.GroundNetworkSupervisor.Composition{} = composition.ground_network
     assert %Cadence.Control.ContactsSupervisor.Composition{} = composition.contacts
     assert %Cadence.Control.CommandingSupervisor.Composition{} = composition.commanding

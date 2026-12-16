@@ -1,4 +1,4 @@
-defmodule Cadence.DataConnections.Supervisor.Composition do
+defmodule Cadence.DataConnections.Composition do
   @moduledoc """
   What `Cadence.DataConnections.Supervisor` needs to start: the data source probe
   scheduler's settings.
@@ -26,7 +26,7 @@ defmodule Cadence.DataConnections.Supervisor.Composition do
   def from_application(opts \\ []) when is_list(opts) do
     [
       data_source_probe_scheduler_config:
-        Application.get_env(:cadence_control, :data_source_probe_scheduler, [])
+        Application.get_env(:cadence_data_connections, :data_source_probe_scheduler, [])
     ]
     |> Keyword.merge(opts)
     |> new!()

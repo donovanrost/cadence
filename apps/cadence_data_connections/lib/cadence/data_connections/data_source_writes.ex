@@ -440,7 +440,7 @@ defmodule Cadence.DataConnections.DataSourceWrites do
 
   # The registered `Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard`: the Workspace decides
   # who a platform-wide switch moves; this write names no implementation.
-  defp switch_guard, do: Application.fetch_env!(:cadence_control, :switch_guard)
+  defp switch_guard, do: Application.fetch_env!(:cadence_data_connections, :switch_guard)
 
   defp change_binding(
          scope,

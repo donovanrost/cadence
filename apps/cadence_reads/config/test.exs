@@ -9,8 +9,6 @@ config :cadence_reads, organization_audit_ttl_ms: 0
 # ... and reads the whole history again (an overlap of ten years): tests insert rows at any time.
 config :cadence_reads, organization_audit_overlap_ms: 315_360_000_000
 
-config :cadence_reads, data_sources: [persisted?: false, bootstrap_defaults?: false]
-
 config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]
 
 # Ports and composition values a layer below reads but Reads implements (DEC-SP-4): this app's

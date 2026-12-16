@@ -66,10 +66,6 @@ config :cadence_reads,
       }
     ]
   ],
-  data_sources: [
-    persisted?: true,
-    bootstrap_defaults?: true
-  ],
   dashboard_source_circuit_breaker: [
     enabled?: true,
     failure_threshold: 3,

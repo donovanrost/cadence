@@ -7,9 +7,45 @@ defmodule Cadence.DataConnections.DataSourceOperations do
   authoritative outside the management plane.
   """
 
+  alias Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningJobs
   alias Cadence.DataConnections.DataSourceOperations.SourceOperations
+  alias Cadence.DataConnections.DataSourceOperations.TSDBBackendLifecycleJobs
   alias Cadence.DataConnections.DataSources
   alias Cadence.DataConnections.DataSources.Contracts.SourceProbe
+
+  # The two durable job types whose handler runs with a policy captured at boot: the job module and
+  # the key of its settings under `config :cadence_data_connections`.
+  @captured_policies [
+    {:managed_questdb_provisioning, ManagedQuestDBProvisioningJobs,
+     :managed_questdb_provisioning},
+    {:tsdb_backend_lifecycle, TSDBBackendLifecycleJobs, :tsdb_backend_lifecycle}
+  ]
+
+  @doc """
+  The job handlers the node runs, given the registered ones (`config :cadence_data_connections,
+  :job_handlers`, merged by `Cadence.RootComposition.job_handlers/0`): the managed QuestDB
+  provisioning and TSDB backend lifecycle handlers, when they are the registered `{module,
+  :execute_enqueued_run}` entries, are replaced by handlers that run with the policy captured from
+  the area's settings now, so a run does not reread global configuration. A handler registered any
+  other way (a test double) is left as it is.
+  """
+  @spec job_handlers(%{optional(atom()) => term()}) :: %{optional(atom()) => term()}
+  def job_handlers(handlers) when is_map(handlers) do
+    Enum.reduce(@captured_policies, handlers, fn {job_type, module, config_key}, acc ->
+      case Map.get(acc, job_type) do
+        {^module, :execute_enqueued_run} ->
+          policy =
+            :cadence_data_connections
+            |> Application.get_env(config_key, [])
+            |> module.policy()
+
+          Map.put(acc, job_type, module.handler(policy))
+
+        _custom_or_missing_handler ->
+          acc
+      end
+    end)
+  end
 
   @spec probe(binary(), map(), keyword()) :: term()
   def probe(data_source_id, attrs \\ %{}, opts \\ [])

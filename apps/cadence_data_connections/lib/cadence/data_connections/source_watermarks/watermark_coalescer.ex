@@ -115,7 +115,7 @@ defmodule Cadence.DataConnections.SourceWatermarks.WatermarkCoalescer do
   defp schedule(state), do: state
 
   defp configured_interval do
-    :cadence_data
+    :cadence_data_connections
     |> Application.get_env(:source_watermark_coalescing, [])
     |> Keyword.get(:interval_ms, @default_interval_ms)
   end

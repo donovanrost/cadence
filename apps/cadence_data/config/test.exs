@@ -27,15 +27,9 @@ config :cadence_data,
 config :cadence_data,
   telemetry_history_store: [module: Cadence.Data.Telemetry.HistoryStore.Postgres]
 
-config :cadence_data, data_source_health_events: [enabled?: false]
-config :cadence_data, data_source_watermark_events: [enabled?: false]
 
 # No QuestDB in tests: the retention job is exercised with an injected `exec_fun`.
 config :cadence_data, :telemetry_observation_retention, enabled?: false
-
-# The watermark coalescer's own timer cannot use a test's sandbox connection: tests flush through
-# a watermark read or `WatermarkCoalescer.flush/0`.
-config :cadence_data, :source_watermark_coalescing, interval_ms: :infinity
 
 # Ports a layer reads but a higher layer implements (DEC-SP-4): this app's tests name test doubles.
 # The root's config names the real catalog and the full vocabulary list after this one.

@@ -5,8 +5,7 @@ defmodule Cadence.Application do
 
   use Application
 
-  alias Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningJobs
-  alias Cadence.DataConnections.DataSourceOperations.TSDBBackendLifecycleJobs
+  alias Cadence.DataConnections.DataSourceOperations
   alias Cadence.DataConnections.DataSources
   alias Cadence.Fleet.Supervisor, as: Fleet
   alias Cadence.MissionRuntime.Engine
@@ -86,7 +85,7 @@ defmodule Cadence.Application do
   end
 
   defp maybe_bootstrap_data_sources do
-    data_sources_config = Application.get_env(:cadence_reads, :data_sources, [])
+    data_sources_config = Application.get_env(:cadence_data_connections, :data_sources, [])
 
     if Keyword.get(data_sources_config, :bootstrap_defaults?, false) do
       _ = DataSources.ensure_default_managed_sources!()
@@ -121,7 +120,7 @@ defmodule Cadence.Application do
     if Application.get_env(:cadence_platform, :start_background_jobs, true) do
       job_runner =
         RootComposition.job_handlers()
-        |> capture_data_source_job_policies()
+        |> DataSourceOperations.job_handlers()
         |> JobRunner.new()
 
       background_job_opts =
@@ -132,35 +131,6 @@ defmodule Cadence.Application do
       [{Cadence.Platform.Jobs.Supervisor, background_job_opts}]
     else
       []
-    end
-  end
-
-  defp capture_data_source_job_policies(handlers) do
-    handlers
-    |> capture_data_source_job_policy(
-      :managed_questdb_provisioning,
-      ManagedQuestDBProvisioningJobs,
-      :managed_questdb_provisioning
-    )
-    |> capture_data_source_job_policy(
-      :tsdb_backend_lifecycle,
-      TSDBBackendLifecycleJobs,
-      :tsdb_backend_lifecycle
-    )
-  end
-
-  defp capture_data_source_job_policy(handlers, job_type, module, config_key) do
-    case Map.get(handlers, job_type) do
-      {^module, :execute_enqueued_run} ->
-        policy =
-          :cadence_control
-          |> Application.get_env(config_key, [])
-          |> module.policy()
-
-        Map.put(handlers, job_type, module.handler(policy))
-
-      _custom_or_missing_handler ->
-        handlers
     end
   end
 end

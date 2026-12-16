@@ -10,7 +10,6 @@ config :cadence_control, provider_reservation_reconciler: [enabled: false]
 config :cadence_control, provider_event_ingestion: [enabled: false]
 config :cadence_control, command_dispatcher: [enabled: false]
 config :cadence_control, command_verifier_scheduler: [enabled: false]
-config :cadence_control, data_source_probe_scheduler: [enabled?: false]
 
 # Provider HTTP calls refuse private and reserved networks (OutboundGuard, api-ops 11-15); this
 # environment allows loopback only, for the local simulator. Production allows nothing extra.

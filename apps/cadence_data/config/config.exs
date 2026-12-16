@@ -6,4 +6,5 @@ import Config
 # `layer.exs`.
 import_config "../../cadence_platform/config/config.exs"
 import_config "../../cadence_mission_runtime/config/layer.exs"
+import_config "../../cadence_data_connections/config/layer.exs"
 import_config "layer.exs"

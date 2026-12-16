@@ -1,0 +1,3 @@
+# The Data connections composition is a feature of its own, like Fleet's and the Mission runtime's:
+# other areas build their compositions from it, through the public surface.
+Cadence.DataConnections.Supervisor.Composition -> Cadence.DataConnections.Composition

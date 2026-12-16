@@ -252,8 +252,8 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
     Application.put_env(:cadence_control, :provider_reservation_reconciler, enabled: false)
     Application.put_env(:cadence_control, :command_dispatcher, enabled: false)
     Application.put_env(:cadence_control, :command_verifier_scheduler, enabled: false)
-    Application.put_env(:cadence_control, :data_source_probe_scheduler, enabled?: false)
-    Application.put_env(:cadence_data, :data_source_watermark_events, enabled?: false)
+    Application.put_env(:cadence_data_connections, :data_source_probe_scheduler, enabled?: false)
+    Application.put_env(:cadence_data_connections, :data_source_watermark_events, enabled?: false)
 
     Application.put_env(:cadence_mission_runtime, :ingress_archive,
       module: EphemeralIngressArchive
