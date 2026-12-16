@@ -4,9 +4,9 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
   """
 
   alias Cadence.Boundary.Modules
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.Telemetry.Storage
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @default_backend Cadence.Data.Telemetry.HistoryStore.Noop
 

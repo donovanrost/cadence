@@ -11,9 +11,9 @@ defmodule Cadence.ReplayDiff do
 
   import Ecto.Query
 
-  alias Cadence.Data.Replay.Store, as: ReplayStore
-  alias Cadence.Data.Replay.Store.ReplayTelemetrySampleRow
   alias Cadence.Data.Telemetry.SampleRecords
+  alias Cadence.MissionRuntime.Replay.Store, as: ReplayStore
+  alias Cadence.MissionRuntime.Replay.Store.ReplayTelemetrySampleRow
   alias Cadence.Platform.Repo
 
   @type report :: %{

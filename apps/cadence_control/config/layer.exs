@@ -18,10 +18,6 @@ config :cadence_control, :job_handlers, %{
   ephemeris_upload: {Cadence.Control.Providers.EphemerisUploads, :execute_enqueued_run}
 }
 
-# What the mission reconciler tells when a generation is applied, in order
-# (Cadence.Control.Missions.GenerationObservers).
-config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
-
 # The processes other areas run inside each mission's control tree, in start order
 # (Cadence.Control.Missions.Contracts.MissionProcess): the delivery listeners, then the contact
 # scheduler. Fleet's mission supervisor names neither.

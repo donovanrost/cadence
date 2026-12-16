@@ -13,7 +13,7 @@ defmodule Cadence.Control.ContactsSupervisor.Composition do
 
   alias Cadence.Control.ContactsSupervisor.ProcessNamespace
   alias Cadence.Control.FleetSupervisor.ProcessNamespace, as: FleetProcessNamespace
-  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
 
   @enforce_keys [
     :process_namespace,
@@ -42,7 +42,7 @@ defmodule Cadence.Control.ContactsSupervisor.Composition do
         Keyword.get(
           opts,
           :uplink_session_policy,
-          Cadence.Data.Runtime.Contracts.SessionQualification
+          Cadence.MissionRuntime.Engine.Contracts.SessionQualification
         ),
       contact_scheduler_config: Keyword.get(opts, :contact_scheduler_config, []),
       contact_scheduler_global_safety_config:
@@ -61,9 +61,9 @@ defmodule Cadence.Control.ContactsSupervisor.Composition do
     [
       uplink_session_policy:
         Application.get_env(
-          :cadence_data,
+          :cadence_mission_runtime,
           :uplink_session_policy,
-          Cadence.Data.Runtime.Contracts.SessionQualification
+          Cadence.MissionRuntime.Engine.Contracts.SessionQualification
         ),
       contact_scheduler_config: Application.get_env(:cadence_control, :contact_scheduler, []),
       contact_scheduler_global_safety_config:

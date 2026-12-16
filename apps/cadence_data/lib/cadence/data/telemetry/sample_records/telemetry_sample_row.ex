@@ -5,7 +5,7 @@ defmodule Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

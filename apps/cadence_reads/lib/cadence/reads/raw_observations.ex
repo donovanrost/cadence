@@ -20,9 +20,9 @@ defmodule Cadence.Reads.RawObservations do
   """
 
   alias Cadence.Contribution.Dashboards.ExplorationSampleValue
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.EffectiveSelection
   alias Cadence.Data.TelemetryQuery
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.EntityNames
 
   @default_limit 100

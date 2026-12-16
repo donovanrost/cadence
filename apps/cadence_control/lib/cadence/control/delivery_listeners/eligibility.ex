@@ -9,7 +9,7 @@ defmodule Cadence.Control.DeliveryListeners.Eligibility do
   passes them in. The answer is the `ListenerAuthorization` data applies.
   """
 
-  alias Cadence.Data.ProviderAdapters.Contracts.{
+  alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{
     ListenerAuthorization,
     ListenerBinding,
     ListenerLeaf

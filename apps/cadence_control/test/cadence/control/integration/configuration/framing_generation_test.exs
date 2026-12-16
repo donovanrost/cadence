@@ -6,8 +6,6 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Data.MissionGenerations
-  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
@@ -17,6 +15,8 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
   alias Cadence.Management.{FleetSnapshot, RequestSpacecraft}
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
+  alias Cadence.MissionRuntime.MissionGenerations
   alias Cadence.Platform.Missions
 
   setup do

@@ -7,7 +7,7 @@ defmodule Cadence.Data.SourceWatermarks.Runtime.OutputSink do
   is always merged before the observation facts that announce its samples.
   """
 
-  @behaviour Cadence.Data.Runtime.Contracts.OutputSink
+  @behaviour Cadence.MissionRuntime.Engine.Contracts.OutputSink
 
   alias Cadence.Data.SourceWatermarks
 

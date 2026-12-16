@@ -28,12 +28,12 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
   # Telemetry's #686 list: singletons and per-mission processes on the ingest path.
   @default_modules [
     # The archive writers, one per mission since #733 (FileSystem.Writer is only the front).
-    Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.Mission,
+    Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.Writer.Mission,
     Cadence.Platform.EventBus,
     Cadence.Reads.Dashboards.RuntimeFactConsumer,
     Cadence.Reads.Dashboards.RuntimeCache,
-    Cadence.Data.Runtime.CapabilityRegistry,
-    Cadence.Data.Runtime.MissionCoordinator
+    Cadence.MissionRuntime.Engine.CapabilityRegistry,
+    Cadence.MissionRuntime.Engine.MissionCoordinator
   ]
 
   @doc "The mailbox modules watched by default (telemetry's #686 list)."
@@ -212,7 +212,13 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
 
   # The ingress journal is Data's setting; the node it records is the one being sampled.
   defp journal_settings(node) do
-    case :rpc.call(node, Application, :get_env, [:cadence_data, :ingress_journal, []], 60_000) do
+    case :rpc.call(
+           node,
+           Application,
+           :get_env,
+           [:cadence_mission_runtime, :ingress_journal, []],
+           60_000
+         ) do
       {:badrpc, reason} ->
         Mix.raise("Could not read the journal settings on #{node}: #{inspect(reason)}")
 

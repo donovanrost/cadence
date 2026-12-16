@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.FrameBuilder do
   alias Cadence.Contribution.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest}
   alias Cadence.Reads.Dashboards.{SourceActions, TelemetryActions}
 
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext
 
   @spec latest(

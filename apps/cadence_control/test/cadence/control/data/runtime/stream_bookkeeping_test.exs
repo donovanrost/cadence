@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.StreamBookkeepingTest do
+defmodule Cadence.MissionRuntime.Engine.StreamBookkeepingTest do
   @moduledoc """
   #1078 P5 slice E1b-2: what a partition keeps per journal stream. A partition serves every stream
   of its endpoint, so (1) one stream's evidence must not make another's retry look like a rewind,
@@ -11,9 +11,9 @@ defmodule Cadence.Data.Runtime.StreamBookkeepingTest do
   import Ecto.Query
 
   alias Cadence.Data.Alarms.EpisodeRow
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Runtime.{PartitionOwner, Persistence, SemanticSnapshotNotifier}
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
+  alias Cadence.MissionRuntime.Engine.{PartitionOwner, Persistence, SemanticSnapshotNotifier}
   alias Cadence.RelayMissionFixture, as: Mission
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation

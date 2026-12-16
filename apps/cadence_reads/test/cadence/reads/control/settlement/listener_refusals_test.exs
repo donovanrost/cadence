@@ -11,7 +11,7 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
 
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule.Runtime, as: ContactsRuntime
-  alias Cadence.Data.Runtime
+  alias Cadence.MissionRuntime.Engine
 
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Settlement.{ContactSettlement, ListenerRefusals}
@@ -19,7 +19,7 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
   alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.Reads.ListenerRefusalAttention
 
-  alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
 
   setup do
     ctx = fixture!()
@@ -52,7 +52,7 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
 
     on_exit(fn ->
       for pass <- [alpha, bravo],
-          do: Runtime.terminate_realized_contact(ctx.mission_id, run_id(pass))
+          do: Engine.terminate_realized_contact(ctx.mission_id, run_id(pass))
     end)
 
     Map.merge(ctx, %{alpha: alpha, bravo: bravo, port: port, since: DateTime.add(now, -1)})
@@ -131,7 +131,7 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
     profile = ctx.profile_id
     item_id = "#{id}:#{profile}"
     assert {:ok, %{errors: []}} = Execution.reconcile(ctx.mission_id, now)
-    on_exit(fn -> Runtime.terminate_realized_contact(ctx.mission_id, id) end)
+    on_exit(fn -> Engine.terminate_realized_contact(ctx.mission_id, id) end)
 
     adapter = adapter(ctx, holder)
     peer = connect!(port, frame(3))
@@ -174,7 +174,7 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
     {:ok, contact} = ContactStore.fetch_realized(ctx.organization_id, ctx.mission_id, id)
     adapters = ContactsRuntime.listener_refusals(ctx.mission_id, id)
     document = ListenerRefusals.settlement_document(adapters, DateTime.utc_now())
-    :ok = Runtime.terminate_realized_contact(ctx.mission_id, id)
+    :ok = Engine.terminate_realized_contact(ctx.mission_id, id)
     assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
 
     assert [%{id: ^item_id, action: "ended", resolved_by: "system"}] =
@@ -263,7 +263,7 @@ defmodule Cadence.Control.Settlement.ListenerRefusalsTest do
         DateTime.utc_now()
       )
 
-    :ok = Runtime.terminate_realized_contact(ctx.mission_id, bravo)
+    :ok = Engine.terminate_realized_contact(ctx.mission_id, bravo)
     assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
 
     assert [%{realized_contact_id: ^alpha}] =

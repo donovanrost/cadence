@@ -11,11 +11,11 @@ defmodule CadenceWeb.Console.ArchiveQuarantineAPITest do
 
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
-  alias Cadence.Data.Protocol.RecordArchive
-  alias Cadence.Data.Protocol.RecordArchive.FileSystem
-  alias Cadence.Data.Protocol.RecordArchive.FileSystem.IdentityRow
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Protocol.Contracts.TransferFrameRecord
+  alias Cadence.MissionRuntime.Protocol.RecordArchive
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.IdentityRow
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias CadenceWeb.TestFixtures
@@ -30,11 +30,11 @@ defmodule CadenceWeb.Console.ArchiveQuarantineAPITest do
 
     policy = RecordArchive.policy(config)
     start_supervised!(RecordArchive.child_spec(policy))
-    previous = Application.get_env(:cadence_data, :protocol_record_archive)
-    Application.put_env(:cadence_data, :protocol_record_archive, config)
+    previous = Application.get_env(:cadence_mission_runtime, :protocol_record_archive)
+    Application.put_env(:cadence_mission_runtime, :protocol_record_archive, config)
 
     on_exit(fn ->
-      Application.put_env(:cadence_data, :protocol_record_archive, previous)
+      Application.put_env(:cadence_mission_runtime, :protocol_record_archive, previous)
     end)
 
     booked = ProviderChangeFixtures.setup_contact()

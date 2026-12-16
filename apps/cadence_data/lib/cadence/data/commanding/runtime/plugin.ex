@@ -5,7 +5,7 @@ defmodule Cadence.Data.Commanding.Runtime.Plugin do
   Commanding's, the checkpoint envelope is the runtime's).
   """
 
-  @behaviour Cadence.Data.Runtime.Contracts.Plugin
+  @behaviour Cadence.MissionRuntime.Engine.Contracts.Plugin
 
   alias Cadence.Data.Commanding.Runtime.UplinkGateway
 

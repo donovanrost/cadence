@@ -6,7 +6,7 @@ defmodule Cadence.Control.DeliveryListeners.ReconcilerTest do
   alias Cadence.Control.DeliveryListeners.Reconciler
   alias Cadence.Control.FleetSupervisor.ProcessNamespace
 
-  alias Cadence.Data.ProviderAdapters.Contracts.{
+  alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{
     ListenerAuthorizationApplied,
     ListenerAuthorizationStatus,
     ListenerBinding,

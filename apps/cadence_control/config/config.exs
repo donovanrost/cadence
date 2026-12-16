@@ -5,6 +5,7 @@ import Config
 # that runs several layers imports Platform's once and each layer's `layer.exs`. Control runs on
 # Data and Management, so a project that runs it alone imports their `layer.exs` between the two.
 import_config "../../cadence_platform/config/config.exs"
+import_config "../../cadence_mission_runtime/config/layer.exs"
 import_config "../../cadence_data/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "layer.exs"

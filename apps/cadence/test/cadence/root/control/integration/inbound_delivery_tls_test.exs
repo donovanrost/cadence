@@ -13,13 +13,6 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   alias Cadence.Boundary.Ids
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Control.DeliveryListeners.Reconciler
-  alias Cadence.Data.IngressJournal.FileSystem, as: Journal
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.ProviderAdapters
-  alias Cadence.Data.ProviderAdapters.TCPSocket
-  alias Cadence.Data.Runtime, as: DataRuntime
-  alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.Data.Runtime.{ProfileAcceptor, ProviderIngressExecutor}
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.Management.Comms
   alias Cadence.Management.Comms.Contracts.Transport
@@ -29,6 +22,13 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   alias Cadence.Management.ProviderCredentials
   alias Cadence.Management.ProviderDeliveryCredentials
   alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration
+  alias Cadence.MissionRuntime.Engine, as: DataRuntime
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
+  alias Cadence.MissionRuntime.Engine.{ProfileAcceptor, ProviderIngressExecutor}
+  alias Cadence.MissionRuntime.IngressJournal.FileSystem, as: Journal
+  alias Cadence.MissionRuntime.ProcessNamespace
+  alias Cadence.MissionRuntime.ProviderAdapters
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

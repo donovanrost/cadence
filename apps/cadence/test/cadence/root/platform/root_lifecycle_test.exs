@@ -12,31 +12,35 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Composition, as: DataComposition
-  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.Facts
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.Path, as: ContactPath
+  alias Cadence.MissionRuntime.Composition, as: DataComposition
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.Facts
+  alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Reads.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
   alias Cadence.Reads.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
 
-  alias Cadence.Data.Runtime.Contracts.{ManagedRecordsPersisted, TransportActionRequest}
-  alias Cadence.Data.Runtime.IngressArchiveConsumer
+  alias Cadence.MissionRuntime.Engine.Contracts.{ManagedRecordsPersisted, TransportActionRequest}
+  alias Cadence.MissionRuntime.Engine.IngressArchiveConsumer
 
-  alias Cadence.Data.Runtime.Contracts.{ProcessingResultsPersisted, RealizedContactRuntimeSpec}
-  alias Cadence.Data.Runtime.MissionRuntime
+  alias Cadence.MissionRuntime.Engine.Contracts.{
+    ProcessingResultsPersisted,
+    RealizedContactRuntimeSpec
+  }
 
-  alias Cadence.Data.Ingress.Profiler
-  alias Cadence.Data.IngressArchive
-  alias Cadence.Data.IngressJournal.{FileSystem, Identity}
-  alias Cadence.Data.Protocol.RecordArchive
-  alias Cadence.Data.Runtime.Contracts.Sample
-  alias Cadence.Data.Runtime.Contracts.TransportRecordsPersisted
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
+
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.Data.Telemetry.Runtime.Plugin, as: TelemetryPlugin
   alias Cadence.Data.Telemetry.RuntimeHealth
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.TransportRecordsPersisted
+  alias Cadence.MissionRuntime.Ingress.Profiler
+  alias Cadence.MissionRuntime.IngressArchive
+  alias Cadence.MissionRuntime.IngressJournal.{FileSystem, Identity}
+  alias Cadence.MissionRuntime.Protocol.RecordArchive
   alias Cadence.Platform.Repo
   alias Cadence.RootComposition
 
@@ -141,7 +145,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         ),
       runtime:
         start_supervised!(
-          {Cadence.Data.Runtime.Supervisor,
+          {Cadence.MissionRuntime.Engine.Supervisor,
            composition: composition.mission_runtime,
            process_namespace: RuntimeProcessNamespace.default(),
            persistence_policy: %{event_bus: Cadence.Platform.EventBus},
@@ -303,7 +307,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     runtime_namespace = instance.composition.mission_runtime.runtime_process_namespace
     control_namespace = instance.composition.fleet.process_namespace
 
-    assert {:ok, runtime} = Runtime.ensure_mission_started(runtime_namespace, mission_id)
+    assert {:ok, runtime} = Engine.ensure_mission_started(runtime_namespace, mission_id)
     assert {:ok, control} = ControlMissions.ensure_started(control_namespace, mission_id)
 
     assert %{mission_id: ^mission_id, safety_timer_scheduled?: false} =
@@ -341,7 +345,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   defp start_and_append_path(instance, mission_id, payload) do
     namespace = instance.composition.mission_runtime.runtime_process_namespace
     assert {:ok, spec} = realized_contact_spec(mission_id)
-    assert {:ok, _contact} = Runtime.start_realized_contact(namespace, spec)
+    assert {:ok, _contact} = Engine.start_realized_contact(namespace, spec)
 
     journal =
       MissionRuntime.provider_ingress_journal_name(
@@ -414,7 +418,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     assert Process.whereis(composition.platform.event_bus) |> Process.alive?()
 
     assert {:ok, ^runtime} =
-             Runtime.ensure_mission_started(
+             Engine.ensure_mission_started(
                composition.mission_runtime.runtime_process_namespace,
                mission_id
              )
@@ -495,7 +499,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         projections_supervisor_name: addresses.projections_supervisor,
         dashboards_supervisor_name: addresses.dashboards_supervisor,
         ingress_archive_config: [
-          module: Cadence.Data.IngressArchive.FileSystem,
+          module: Cadence.MissionRuntime.IngressArchive.FileSystem,
           name: addresses.ingress_writer,
           instance_id: "root-lifecycle-#{owner}-#{mission_id}",
           base_path: ingress_root,
@@ -504,7 +508,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
           flush_count: 100
         ],
         record_archive_config: [
-          module: Cadence.Data.Protocol.RecordArchive.FileSystem,
+          module: Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem,
           name: addresses.record_writer,
           instance_id: "root-lifecycle-records-#{owner}-#{mission_id}",
           base_path: record_root,

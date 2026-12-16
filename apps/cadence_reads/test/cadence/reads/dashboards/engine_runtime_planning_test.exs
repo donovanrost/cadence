@@ -13,7 +13,7 @@ defmodule Cadence.Reads.Dashboards.EngineRuntimePlanningTest do
 
   alias Cadence.Flight.DataSources.DataBinding
 
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   test "runtime context overrides are typed and participate in batching" do
     document = load_fixture!("value_tile_latest.v1.json")

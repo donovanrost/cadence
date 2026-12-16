@@ -6,13 +6,13 @@ defmodule Cadence.Data.Telemetry.Runtime.CurrentValueSeedTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Runtime.Contracts.Sample
-  alias Cadence.Data.Runtime.Sinks
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Sinks
 
   @mission "mission-seed-start"
   @org "org-seed-start"

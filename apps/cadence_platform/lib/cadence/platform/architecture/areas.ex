@@ -217,18 +217,10 @@ defmodule Cadence.Platform.Architecture.Areas do
   end
 
   defp area_allowed_by_matrix?(%{sink_area: :mission_runtime} = edge) do
-    plug_in?(edge.source_module) or :mission_runtime in AreaMap.allowed(edge.source_area)
+    Layer.plug_in?(edge.source_module) or :mission_runtime in AreaMap.allowed(edge.source_area)
   end
 
   defp area_allowed_by_matrix?(edge), do: edge.sink_area in AreaMap.allowed(edge.source_area)
-
-  # A runtime plug-in: a module with a `Runtime` segment under its feature.
-  defp plug_in?(module) do
-    case String.split(module, ".") do
-      ["Cadence", _layer, _feature, "Runtime" | _] -> true
-      _ -> false
-    end
-  end
 
   defp role_edges(edges) do
     for(

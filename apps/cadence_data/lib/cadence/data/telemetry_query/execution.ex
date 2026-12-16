@@ -4,11 +4,11 @@ defmodule Cadence.Data.TelemetryQuery.Execution do
   # for latest and history one batch read of the observation identity states on the samples.
   # Reads wraps every call in its own timeout and circuit breaker; nothing here spawns a process.
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore}
   alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Result, Target}
   alias Cadence.Data.TelemetryQuery.StoreOptions
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @spec run(Query.t(), Target.t()) :: {:ok, Result.t()} | {:error, Result.failure()}
   def run(%Query{organization_id: organization_id}, %Target{})

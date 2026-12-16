@@ -9,7 +9,7 @@ defmodule Cadence.Data.Semantics.Runtime.OutputSink do
   partition's monitoring seed from the latest alarm states.
   """
 
-  @behaviour Cadence.Data.Runtime.Contracts.OutputSink
+  @behaviour Cadence.MissionRuntime.Engine.Contracts.OutputSink
 
   alias Cadence.Data.Semantics.{AlarmRules, Observations}
 

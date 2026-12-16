@@ -1,8 +1,8 @@
 defmodule Cadence.CommandHistoryFixtures do
   @moduledoc false
   alias Cadence.Boundary.Ids
-  alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Data.Telemetry.SampleRecords
+  alias Cadence.MissionRuntime.Engine.TransportRecords
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.DataLinkResolverFixtures, as: DataFixtures
   alias Cadence.Reads.Telemetry

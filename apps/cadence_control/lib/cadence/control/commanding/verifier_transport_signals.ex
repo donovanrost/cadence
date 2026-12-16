@@ -3,7 +3,11 @@ defmodule Cadence.Control.Commanding.VerifierTransportSignals do
   Normalizes transport runtime evidence into command-verifier input signals.
   """
 
-  alias Cadence.Data.Runtime.Contracts.{TransportActionRequest, TransportCapabilityRecord}
+  alias Cadence.MissionRuntime.Engine.Contracts.{
+    TransportActionRequest,
+    TransportCapabilityRecord
+  }
+
   alias Cadence.Platform.JsonDocument
 
   @spec build([TransportCapabilityRecord.t()], [TransportActionRequest.t()]) :: [map()]

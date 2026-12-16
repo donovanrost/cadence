@@ -4,10 +4,10 @@ defmodule Cadence.Control.ActivationGenerationsTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ActivationGenerations.Contracts.Facts, as: ActivationFacts
-  alias Cadence.Data.MissionGenerations, as: RuntimeMissions
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Management.Governance
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.MissionGenerations, as: RuntimeMissions
   alias Cadence.Platform.EventBus
   alias Cadence.Telemetry.PacketDefinition
 
@@ -20,7 +20,7 @@ defmodule Cadence.Control.ActivationGenerationsTest do
     assert :ok = ActivationFacts.subscribe(event_bus, self())
 
     on_exit(fn ->
-      Runtime.stop_mission(binding_set.mission_id)
+      Engine.stop_mission(binding_set.mission_id)
     end)
 
     assert {:error, :no_active_binding_set} =

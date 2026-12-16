@@ -4,7 +4,7 @@ defmodule Cadence.Data.Semantics.Runtime.Plugin do
   observations (and, in their transaction, the alarm episodes) of a batch.
   """
 
-  @behaviour Cadence.Data.Runtime.Contracts.Plugin
+  @behaviour Cadence.MissionRuntime.Engine.Contracts.Plugin
 
   alias Cadence.Data.Semantics.Runtime.OutputSink
 

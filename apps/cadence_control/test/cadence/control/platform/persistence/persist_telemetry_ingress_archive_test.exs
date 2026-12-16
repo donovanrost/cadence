@@ -1,18 +1,21 @@
 defmodule Cadence.Platform.Persistence.PersistTelemetryIngressArchiveTest do
   use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
+  alias Cadence.MissionRuntime.Engine.Persistence, as: RuntimePersistence
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Data.IngressArchive
-  alias Cadence.Data.IngressArchive.FileSystem, as: IngressArchiveFileSystem
-  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.RecordArchive
-  alias Cadence.Data.Protocol.RecordArchive.FileSystem, as: ProtocolRecordArchiveFileSystem
-  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.IngressArchive
+  alias Cadence.MissionRuntime.IngressArchive.FileSystem, as: IngressArchiveFileSystem
+  alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.MissionRuntime.Protocol.RecordArchive
+
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem,
+    as: ProtocolRecordArchiveFileSystem
+
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Platform.EventBus
 
   @tag :tmp_dir
@@ -49,7 +52,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressArchiveTest do
     assert result.outputs == []
     # Completion is the journal processing acknowledgement boundary. Files and
     # index rows must already exist before the periodic writer timer fires.
-    [entry] = Repo.all(Cadence.Data.Protocol.RecordArchive.FileSystem.SegmentRow)
+    [entry] = Repo.all(Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.SegmentRow)
     assert File.regular?(Path.join(protocol_base_path, entry.object_key))
 
     assert RecordArchive.stats(persistence_policy.record_archive, raw_evidence.mission_id).queue_depth ==
@@ -92,7 +95,11 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressArchiveTest do
     assert {:error, {:archive_segment_write_failed, _, _}} =
              RuntimePersistence.persist_semantic_processing_results(policy, [result], [])
 
-    assert Repo.aggregate(Cadence.Data.Protocol.RecordArchive.FileSystem.SegmentRow, :count) == 0
+    assert Repo.aggregate(
+             Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.SegmentRow,
+             :count
+           ) == 0
+
     assert RecordArchive.stats(policy.record_archive, evidence.mission_id).queue_depth > 0
   end
 

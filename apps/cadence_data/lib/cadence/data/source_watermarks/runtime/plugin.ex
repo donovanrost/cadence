@@ -5,7 +5,7 @@ defmodule Cadence.Data.SourceWatermarks.Runtime.Plugin do
   and the last to stop, #690), and the retention of the watermark tables.
   """
 
-  @behaviour Cadence.Data.Runtime.Contracts.Plugin
+  @behaviour Cadence.MissionRuntime.Engine.Contracts.Plugin
 
   alias Cadence.Data.SourceWatermarks.Runtime.OutputSink
   alias Cadence.Data.SourceWatermarks.WatermarkCoalescer

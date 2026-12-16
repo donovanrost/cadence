@@ -11,8 +11,8 @@ defmodule Cadence.Control.Schedule.SchedulerBootPolicyTest do
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.Schedule.Scheduler
   alias Cadence.Control.Supervisor, as: ControlSupervisor
-  alias Cadence.Data.Runtime
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
+  alias Cadence.MissionRuntime.Engine
 
   setup do
     mission_id =
@@ -88,7 +88,7 @@ defmodule Cadence.Control.Schedule.SchedulerBootPolicyTest do
               contact_scheduler: %{status: :settled}
             }} = ControlMissions.await_settled(process_namespace, mission_id)
 
-    assert :ok = Runtime.stop_mission(mission_id)
+    assert :ok = Engine.stop_mission(mission_id)
     assert is_pid(GenServer.whereis(scheduler))
 
     assert :ok = ControlMissions.stop(process_namespace, mission_id)

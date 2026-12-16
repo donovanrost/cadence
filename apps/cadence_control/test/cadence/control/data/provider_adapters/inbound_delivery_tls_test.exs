@@ -1,4 +1,4 @@
-defmodule Cadence.Data.ProviderAdapters.InboundDeliveryTLSTest do
+defmodule Cadence.MissionRuntime.ProviderAdapters.InboundDeliveryTLSTest do
   @moduledoc """
   A listening adapter started from an exact authorization, with no management row: the spec says
   who may connect, a push changes it, and the lease fails closed.
@@ -7,12 +7,17 @@ defmodule Cadence.Data.ProviderAdapters.InboundDeliveryTLSTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Data.IngressJournal.FileSystem, as: Journal
-  alias Cadence.Data.ProviderAdapters
-  alias Cadence.Data.ProviderAdapters.Contracts.{ListenerAuthorizationStatus, ListenerStarted}
-  alias Cadence.Data.ProviderAdapters.TCPSocket
-  alias Cadence.Data.Runtime.{MissionRuntime, ProviderIngressExecutor}
   alias Cadence.DataFixtures.ListenerAuthorizations, as: Fixtures
+  alias Cadence.MissionRuntime.Engine.{MissionRuntime, ProviderIngressExecutor}
+  alias Cadence.MissionRuntime.IngressJournal.FileSystem, as: Journal
+  alias Cadence.MissionRuntime.ProviderAdapters
+
+  alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{
+    ListenerAuthorizationStatus,
+    ListenerStarted
+  }
+
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
   alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias Cadence.SharedListenerFixtures
 

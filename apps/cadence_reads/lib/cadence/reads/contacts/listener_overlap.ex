@@ -30,10 +30,10 @@ defmodule Cadence.Reads.Contacts.ListenerOverlap do
 
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
-  alias Cadence.Data.ProviderAdapters
   alias Cadence.Flight.Comms.ListenEndpoint
   alias Cadence.Management.Comms
   alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.MissionRuntime.ProviderAdapters
 
   @type listener :: %{host: binary(), port: pos_integer(), direction: :uplink | :downlink}
   @type pass :: %{

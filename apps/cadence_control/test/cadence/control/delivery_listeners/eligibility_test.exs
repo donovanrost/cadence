@@ -3,7 +3,7 @@ defmodule Cadence.Control.DeliveryListeners.EligibilityTest do
 
   alias Cadence.Control.DeliveryListeners.Eligibility
 
-  alias Cadence.Data.ProviderAdapters.Contracts.{
+  alias Cadence.MissionRuntime.ProviderAdapters.Contracts.{
     ListenerAuthorization,
     ListenerBinding,
     ListenerLeaf

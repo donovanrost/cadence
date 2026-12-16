@@ -8,13 +8,13 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Protocol
-  alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
-  alias Cadence.Data.Protocol.RecordArchive
-  alias Cadence.Data.Protocol.RecordArchive.FileSystem
-  alias Cadence.Data.Protocol.RecordArchive.FileSystem.IdentityRow
-  alias Cadence.Data.Protocol.RecordArchive.Quarantine
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Protocol
+  alias Cadence.MissionRuntime.Protocol.Contracts.TransferFrameRecord
+  alias Cadence.MissionRuntime.Protocol.RecordArchive
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem.IdentityRow
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.ArchiveQuarantineAttention, as: Attention
 
@@ -29,11 +29,11 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
     policy = RecordArchive.policy(config)
     start_supervised!(RecordArchive.child_spec(policy))
 
-    previous = Application.get_env(:cadence_data, :protocol_record_archive)
-    Application.put_env(:cadence_data, :protocol_record_archive, config)
+    previous = Application.get_env(:cadence_mission_runtime, :protocol_record_archive)
+    Application.put_env(:cadence_mission_runtime, :protocol_record_archive, config)
 
     on_exit(fn ->
-      Application.put_env(:cadence_data, :protocol_record_archive, previous)
+      Application.put_env(:cadence_mission_runtime, :protocol_record_archive, previous)
     end)
 
     org = "org-quarantine-attention-#{System.unique_integer([:positive])}"

@@ -13,7 +13,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Protocol, as: DataProtocol
+  alias Cadence.MissionRuntime.Protocol, as: DataProtocol
   alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Issue
   alias Cadence.Platform.Attention.Contracts.Query

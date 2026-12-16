@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   use Cadence.UnitCase, async: false
 
-  # Every layer is its own application (Cadence.Platform.Application, Cadence.Data.Application,
+  # Every layer is its own application (Cadence.Platform.Application, Cadence.MissionRuntime.Application,
   # Cadence.Control.Application, Cadence.Reads.Application), so no layer's supervisor is a child of
   # another's. Data's runtime root is a child of Data's own supervisor, Control's root of the
   # Control application's, Reads' two supervisors of the Reads application's.
@@ -18,7 +18,11 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
       )
 
       ensure_child_started!(Cadence.Control.ApplicationSupervisor, Cadence.Control.Supervisor)
-      ensure_child_started!(Cadence.Data.Supervisor, Cadence.Data.Runtime.Supervisor)
+
+      ensure_child_started!(
+        Cadence.MissionRuntime.Supervisor,
+        Cadence.MissionRuntime.Engine.Supervisor
+      )
     end)
 
     :ok
@@ -31,7 +35,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
       |> Enum.map(fn {id, _pid, _type, _modules} -> id end)
 
     data_child_ids =
-      Cadence.Data.Supervisor
+      Cadence.MissionRuntime.Supervisor
       |> Supervisor.which_children()
       |> Enum.map(fn {id, _pid, _type, _modules} -> id end)
 
@@ -41,18 +45,18 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
       |> Enum.map(fn {id, _pid, _type, _modules} -> id end)
 
     assert Enum.all?(@root_supervisors, &(&1 in child_ids))
-    assert Cadence.Data.Runtime.Supervisor in data_child_ids
+    assert Cadence.MissionRuntime.Engine.Supervisor in data_child_ids
     assert Cadence.Control.Supervisor in control_child_ids
     refute Cadence.Control.Supervisor in child_ids
     refute Cadence.Platform.Supervisor in child_ids
-    refute Cadence.Data.Supervisor in child_ids
-    refute Cadence.Data.Runtime.Supervisor in child_ids
+    refute Cadence.MissionRuntime.Supervisor in child_ids
+    refute Cadence.MissionRuntime.Engine.Supervisor in child_ids
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
-    assert is_pid(Process.whereis(Cadence.Data.Supervisor))
+    assert is_pid(Process.whereis(Cadence.MissionRuntime.Supervisor))
   end
 
   test "control and data supervisors restart independently" do
-    runtime_pid = Process.whereis(Cadence.Data.Runtime.Supervisor)
+    runtime_pid = Process.whereis(Cadence.MissionRuntime.Engine.Supervisor)
     control_pid = Process.whereis(Cadence.Control.Supervisor)
     platform_pid = Process.whereis(Cadence.Platform.Supervisor)
     projections_pid = Process.whereis(Cadence.Reads.Supervisor)
@@ -67,7 +71,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
              )
 
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == runtime_pid
+    assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == runtime_pid
     assert Process.whereis(Cadence.Platform.Supervisor) == platform_pid
     assert Process.whereis(Cadence.Reads.Supervisor) == projections_pid
 
@@ -77,15 +81,18 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     assert restarted_control_pid != control_pid
 
     assert :ok =
-             Supervisor.terminate_child(Cadence.Data.Supervisor, Cadence.Data.Runtime.Supervisor)
+             Supervisor.terminate_child(
+               Cadence.MissionRuntime.Supervisor,
+               Cadence.MissionRuntime.Engine.Supervisor
+             )
 
-    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == restarted_control_pid
     assert Process.whereis(Cadence.Platform.Supervisor) == platform_pid
     assert Process.whereis(Cadence.Reads.Supervisor) == projections_pid
 
     restarted_runtime_pid =
-      restart_child!(Cadence.Data.Supervisor, Cadence.Data.Runtime.Supervisor)
+      restart_child!(Cadence.MissionRuntime.Supervisor, Cadence.MissionRuntime.Engine.Supervisor)
 
     assert restarted_runtime_pid != runtime_pid
   end

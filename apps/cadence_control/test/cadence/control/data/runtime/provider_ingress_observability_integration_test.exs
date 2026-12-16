@@ -1,15 +1,15 @@
-defmodule Cadence.Data.Runtime.ProviderIngressObservabilityIntegrationTest do
+defmodule Cadence.MissionRuntime.Engine.ProviderIngressObservabilityIntegrationTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   @moduletag :integration
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
 
-  alias Cadence.Data.Runtime.{IngressPersistenceProjector, ProviderIngressExecutor}
+  alias Cadence.MissionRuntime.Engine.{IngressPersistenceProjector, ProviderIngressExecutor}
 
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
@@ -21,7 +21,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressObservabilityIntegrationTest do
     mission_id = "mission-provider-ingress-trace-" <> suffix
     source_ref = "provider/station-trace-" <> suffix
 
-    on_exit(fn -> Runtime.stop_mission(mission_id) end)
+    on_exit(fn -> Engine.stop_mission(mission_id) end)
 
     spacecraft =
       Spacecraft.new(%{

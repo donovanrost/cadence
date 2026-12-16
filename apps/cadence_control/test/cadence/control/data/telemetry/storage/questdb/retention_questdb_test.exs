@@ -11,9 +11,9 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.RetentionQuestDBTest do
 
   import Cadence.TestSupport.QuestDBCase
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
   alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, Retention}
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @moduletag :questdb
 

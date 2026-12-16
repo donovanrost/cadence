@@ -15,7 +15,7 @@ defmodule Cadence.Control.Missions.Contracts.MissionProcess do
   """
 
   alias Cadence.Control.FleetSupervisor.ProcessNamespace
-  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
 
   @type ctx :: %{
           process_namespace: ProcessNamespace.t(),

@@ -8,14 +8,14 @@ defmodule Cadence.Reads.TestPorts do
   Reads owns the logical sources' modules, so this double answers with the deployment's real
   source-adapter policy (`config :cadence_reads, :data_source_adapters`) and one definition per
   configured source. Data's registries behind the provider adapter and transport family keys are
-  `Cadence.Data.TestPorts`'. The real catalog (`Cadence.ExtensionCatalog`) lives in the root, so a
+  `Cadence.MissionRuntime.TestPorts`'. The real catalog (`Cadence.ExtensionCatalog`) lives in the root, so a
   test that needs installed applications, transport kinds or registered algorithms is a root test.
   """
 
   @behaviour Cadence.Platform.ExtensionPorts
 
-  alias Cadence.Data.TestPorts, as: DataPorts
   alias Cadence.Flight.DataSources.AdapterRegistry
+  alias Cadence.MissionRuntime.TestPorts, as: DataPorts
 
   @impl true
   defdelegate registered_algorithms, to: DataPorts

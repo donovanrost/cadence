@@ -19,7 +19,7 @@ defmodule Cadence.Reads.Dashboards.EngineLiveResolutionTest do
   alias Cadence.Flight.DataSources.DataSource
 
   alias Cadence.Data.Limits.Contracts.Event
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   test "live tick resolves poll-latest source requests" do
     document = mixed_latest_and_history_document()

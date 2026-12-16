@@ -20,7 +20,7 @@ A provider integration can touch three independent layers:
 | --- | --- | --- |
 | Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.Control.Providers.Client` |
 | Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.Management.Comms.TransportKind` |
-| Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.Data.ProviderAdapters.Adapter` |
+| Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.MissionRuntime.ProviderAdapters.Adapter` |
 
 Do not collapse these layers. A REST reservation API does not imply that
 telemetry travels over HTTP, and a TCP runtime does not make an internal runtime
@@ -201,12 +201,12 @@ identity.
 ## 8. Add a runtime adapter when byte I/O is new
 
 Runtime adapters implement
-[`Cadence.Data.ProviderAdapters.Adapter`](../../apps/cadence/lib/cadence/data/provider_adapters/adapter.ex)
+[`Cadence.MissionRuntime.ProviderAdapters.Adapter`](../../apps/cadence/lib/cadence/data/provider_adapters/adapter.ex)
 under `apps/cadence/lib/cadence/data/provider_adapters/` and are registered in
-[`Cadence.Data.ProviderAdapters.Registry`](../../apps/cadence/lib/cadence/data/provider_adapters/registry.ex).
+[`Cadence.MissionRuntime.ProviderAdapters.Registry`](../../apps/cadence/lib/cadence/data/provider_adapters/registry.ex).
 
 The reference implementation is
-[`Cadence.Data.ProviderAdapters.TCPSocket`](../../apps/cadence/lib/cadence/data/provider_adapters/tcp_socket.ex).
+[`Cadence.MissionRuntime.ProviderAdapters.TCPSocket`](../../apps/cadence/lib/cadence/data/provider_adapters/tcp_socket.ex).
 
 A runtime adapter owns:
 
@@ -220,9 +220,9 @@ It does not own spacecraft interpretation, telemetry extraction, dispatch,
 archive persistence, opportunity search, or Contact booking.
 
 Runtime adapters hand received units to
-[`Cadence.Data.Runtime.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/data/runtime/provider_ingress_executor.ex)
+[`Cadence.MissionRuntime.Engine.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/data/runtime/provider_ingress_executor.ex)
 using its ordered enqueue APIs. Runtime startup remains path-local under
-`Cadence.Data.Runtime.PathCoordinator`.
+`Cadence.MissionRuntime.Engine.PathCoordinator`.
 
 ## 9. Keep the product journeys shared
 

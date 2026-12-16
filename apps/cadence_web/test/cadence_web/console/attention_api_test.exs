@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.AttentionAPITest do
   alias Cadence.Control.Bookings.BookingResolutions.Row
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Protocol.RecordArchive.Quarantine
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine
   alias Cadence.Platform.Attention
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures

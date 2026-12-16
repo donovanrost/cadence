@@ -1,4 +1,4 @@
-defmodule Cadence.Data.ProcessNamespaceTest do
+defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
   use ExUnit.Case, async: false
 
   @moduletag :ingest_journal_matrix
@@ -10,23 +10,23 @@ defmodule Cadence.Data.ProcessNamespaceTest do
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.Supervisor, as: ControlSupervisor
-  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.CapabilityRegistry
-  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
-  alias Cadence.Data.Runtime.MissionCoordinator
-  alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.Data.Runtime.Supervisor, as: RuntimeSupervisor
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.CapabilityRegistry
+  alias Cadence.MissionRuntime.Engine.Contracts.RealizedContactRuntimeSpec
+  alias Cadence.MissionRuntime.Engine.MissionCoordinator
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
+  alias Cadence.MissionRuntime.Engine.Supervisor, as: RuntimeSupervisor
+  alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
 
   @mission_id "shared-mission"
 
   test "default namespaces preserve production names and compatibility constructors" do
     assert RuntimeProcessNamespace.default() ==
              RuntimeProcessNamespace.new!(
-               root_supervisor: Cadence.Data.Runtime.Supervisor,
-               registry: Cadence.Data.Runtime.Registry,
-               mission_supervisor: Cadence.Data.Runtime.MissionSupervisor,
-               capability_registry: Cadence.Data.Runtime.CapabilityRegistry
+               root_supervisor: Cadence.MissionRuntime.Engine.Supervisor,
+               registry: Cadence.MissionRuntime.Engine.Registry,
+               mission_supervisor: Cadence.MissionRuntime.Engine.MissionSupervisor,
+               capability_registry: Cadence.MissionRuntime.Engine.CapabilityRegistry
              )
 
     assert ControlProcessNamespace.default() ==
@@ -38,7 +38,8 @@ defmodule Cadence.Data.ProcessNamespaceTest do
              )
 
     assert MissionRuntime.runtime_name(@mission_id) ==
-             {:via, Registry, {Cadence.Data.Runtime.Registry, {:mission_runtime, @mission_id}}}
+             {:via, Registry,
+              {Cadence.MissionRuntime.Engine.Registry, {:mission_runtime, @mission_id}}}
 
     assert ControlMissionRuntime.runtime_name(@mission_id) ==
              {:via, Registry, {Cadence.Control.Registry, {:mission_control_runtime, @mission_id}}}
@@ -85,10 +86,10 @@ defmodule Cadence.Data.ProcessNamespaceTest do
       )
 
     assert {:ok, runtime_alpha_mission} =
-             Runtime.ensure_mission_started(runtime_alpha, @mission_id)
+             Engine.ensure_mission_started(runtime_alpha, @mission_id)
 
     assert {:ok, runtime_bravo_mission} =
-             Runtime.ensure_mission_started(runtime_bravo, @mission_id)
+             Engine.ensure_mission_started(runtime_bravo, @mission_id)
 
     assert runtime_alpha_mission != runtime_bravo_mission
 
@@ -123,10 +124,10 @@ defmodule Cadence.Data.ProcessNamespaceTest do
     assert {:ok, realized_contact} = realized_contact_spec()
 
     assert {:ok, runtime_alpha_contact} =
-             Runtime.start_realized_contact(runtime_alpha, realized_contact)
+             Engine.start_realized_contact(runtime_alpha, realized_contact)
 
     assert {:ok, runtime_bravo_contact} =
-             Runtime.start_realized_contact(runtime_bravo, realized_contact)
+             Engine.start_realized_contact(runtime_bravo, realized_contact)
 
     assert runtime_alpha_contact != runtime_bravo_contact
 
@@ -215,7 +216,7 @@ defmodule Cadence.Data.ProcessNamespaceTest do
     refute Process.alive?(control_alpha_registry)
     refute Process.alive?(control_alpha_mission_supervisor)
     assert [] = ControlMissions.running_mission_ids(control_alpha)
-    assert [] = Runtime.running_mission_ids(runtime_alpha)
+    assert [] = Engine.running_mission_ids(runtime_alpha)
 
     assert Process.alive?(control_bravo_root)
     assert Process.alive?(runtime_bravo_root)
@@ -233,10 +234,10 @@ defmodule Cadence.Data.ProcessNamespaceTest do
              ControlMissions.ensure_started(control_bravo, @mission_id)
 
     assert {:ok, ^runtime_bravo_mission} =
-             Runtime.ensure_mission_started(runtime_bravo, @mission_id)
+             Engine.ensure_mission_started(runtime_bravo, @mission_id)
 
     assert [@mission_id] = ControlMissions.running_mission_ids(control_bravo)
-    assert [@mission_id] = Runtime.running_mission_ids(runtime_bravo)
+    assert [@mission_id] = Engine.running_mission_ids(runtime_bravo)
 
     assert {:ok, %{status: :settled, mission_id: @mission_id}} =
              ControlMissions.await_settled(control_bravo, @mission_id)
@@ -245,7 +246,7 @@ defmodule Cadence.Data.ProcessNamespaceTest do
              MissionCoordinator.active_spec(runtime_bravo, @mission_id)
 
     assert {:ok, %{transport_runtime_count: 1}} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                runtime_bravo,
                @mission_id,
                realized_contact.realized_contact_id,
@@ -304,39 +305,45 @@ defmodule Cadence.Data.ProcessNamespaceTest do
 
   defp runtime_namespace(:alpha) do
     RuntimeProcessNamespace.new!(
-      root_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.RuntimeAlphaSupervisor,
-      registry: Cadence.Data.Runtime.ProcessNamespaceTest.RuntimeAlphaRegistry,
-      mission_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.RuntimeAlphaMissionSupervisor,
+      root_supervisor: Cadence.MissionRuntime.Engine.ProcessNamespaceTest.RuntimeAlphaSupervisor,
+      registry: Cadence.MissionRuntime.Engine.ProcessNamespaceTest.RuntimeAlphaRegistry,
+      mission_supervisor:
+        Cadence.MissionRuntime.Engine.ProcessNamespaceTest.RuntimeAlphaMissionSupervisor,
       capability_registry:
-        Cadence.Data.Runtime.ProcessNamespaceTest.RuntimeAlphaCapabilityRegistry
+        Cadence.MissionRuntime.Engine.ProcessNamespaceTest.RuntimeAlphaCapabilityRegistry
     )
   end
 
   defp runtime_namespace(:bravo) do
     RuntimeProcessNamespace.new!(
-      root_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.RuntimeBravoSupervisor,
-      registry: Cadence.Data.Runtime.ProcessNamespaceTest.RuntimeBravoRegistry,
-      mission_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.RuntimeBravoMissionSupervisor,
+      root_supervisor: Cadence.MissionRuntime.Engine.ProcessNamespaceTest.RuntimeBravoSupervisor,
+      registry: Cadence.MissionRuntime.Engine.ProcessNamespaceTest.RuntimeBravoRegistry,
+      mission_supervisor:
+        Cadence.MissionRuntime.Engine.ProcessNamespaceTest.RuntimeBravoMissionSupervisor,
       capability_registry:
-        Cadence.Data.Runtime.ProcessNamespaceTest.RuntimeBravoCapabilityRegistry
+        Cadence.MissionRuntime.Engine.ProcessNamespaceTest.RuntimeBravoCapabilityRegistry
     )
   end
 
   defp control_namespace(:alpha) do
     ControlProcessNamespace.new!(
-      root_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaSupervisor,
-      registry: Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaRegistry,
-      mission_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaMissionSupervisor,
-      mission_recovery: Cadence.Data.Runtime.ProcessNamespaceTest.ControlAlphaMissionRecovery
+      root_supervisor: Cadence.MissionRuntime.Engine.ProcessNamespaceTest.ControlAlphaSupervisor,
+      registry: Cadence.MissionRuntime.Engine.ProcessNamespaceTest.ControlAlphaRegistry,
+      mission_supervisor:
+        Cadence.MissionRuntime.Engine.ProcessNamespaceTest.ControlAlphaMissionSupervisor,
+      mission_recovery:
+        Cadence.MissionRuntime.Engine.ProcessNamespaceTest.ControlAlphaMissionRecovery
     )
   end
 
   defp control_namespace(:bravo) do
     ControlProcessNamespace.new!(
-      root_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoSupervisor,
-      registry: Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoRegistry,
-      mission_supervisor: Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoMissionSupervisor,
-      mission_recovery: Cadence.Data.Runtime.ProcessNamespaceTest.ControlBravoMissionRecovery
+      root_supervisor: Cadence.MissionRuntime.Engine.ProcessNamespaceTest.ControlBravoSupervisor,
+      registry: Cadence.MissionRuntime.Engine.ProcessNamespaceTest.ControlBravoRegistry,
+      mission_supervisor:
+        Cadence.MissionRuntime.Engine.ProcessNamespaceTest.ControlBravoMissionSupervisor,
+      mission_recovery:
+        Cadence.MissionRuntime.Engine.ProcessNamespaceTest.ControlBravoMissionRecovery
     )
   end
 

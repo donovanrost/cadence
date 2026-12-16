@@ -1,10 +1,12 @@
 defmodule Cadence.Data.BootTest do
   @moduledoc """
-  Data boots with Platform, without Management, Control or Reads (S0 design 2.2).
+  Data boots with Platform and the Mission runtime, without Management, Control or Reads (S0 design
+  2.2, X0 design 5.4).
 
   `mix test` in this app starts only what the app declares: `Application.started_applications/0`
-  holds `:cadence_data` with `:cadence_platform` below it and none of the apps above, and the
-  processes Data owns are up while no higher layer's supervisor is.
+  holds `:cadence_data` with `:cadence_platform` and `:cadence_mission_runtime` below it and none of
+  the apps above, and the processes Data's plug-ins run under the Mission runtime's supervisor are up
+  while no higher layer's supervisor is.
   """
 
   use ExUnit.Case, async: false
@@ -17,18 +19,20 @@ defmodule Cadence.Data.BootTest do
     started = Enum.map(Application.started_applications(), &elem(&1, 0))
 
     assert :cadence_platform in started
+    assert :cadence_mission_runtime in started
     assert :cadence_data in started
     assert Enum.filter(@higher_apps, &(&1 in started)) == []
 
     declared = Application.spec(:cadence_data, :applications)
     assert :cadence_platform in declared
+    assert :cadence_mission_runtime in declared
     assert Enum.filter(@higher_apps, &(&1 in declared)) == []
   end
 
   test "starts Data with Platform, without Management, Control or Reads" do
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
-    assert is_pid(Process.whereis(Cadence.Data.Supervisor))
-    assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))
+    assert is_pid(Process.whereis(Cadence.MissionRuntime.Supervisor))
+    assert is_pid(Process.whereis(Cadence.MissionRuntime.Engine.Supervisor))
 
     NotRunning.assert_not_running([
       "Cadence.Control.Supervisor",
@@ -36,25 +40,25 @@ defmodule Cadence.Data.BootTest do
       "Cadence.Reads.Dashboards.Supervisor"
     ])
 
-    # Data's tree, in start order (DEC-AD-2): the node-wide processes, then the runtime root.
+    # The runtime's tree, in start order (DEC-AD-2): the plug-ins' node-wide processes, then the runtime root.
     ids =
-      Cadence.Data.Supervisor
+      Cadence.MissionRuntime.Supervisor
       |> Supervisor.which_children()
       |> Enum.map(&elem(&1, 0))
       |> Enum.reverse()
 
     assert Enum.take(ids, 4) == [
              Cadence.Data.SourceWatermarks.WatermarkCoalescer,
-             Cadence.Data.Runtime.SemanticSnapshotNotifier,
-             Cadence.Data.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
-             Cadence.Data.Runtime.Supervisor
+             Cadence.MissionRuntime.Engine.SemanticSnapshotNotifier,
+             Cadence.MissionRuntime.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
+             Cadence.MissionRuntime.Engine.Supervisor
            ]
 
     for name <- [
           Cadence.Data.SourceWatermarks.WatermarkCoalescer,
-          Cadence.Data.Runtime.CapabilityRegistry,
-          Cadence.Data.Runtime.Registry,
-          Cadence.Data.Runtime.MissionSupervisor,
+          Cadence.MissionRuntime.Engine.CapabilityRegistry,
+          Cadence.MissionRuntime.Engine.Registry,
+          Cadence.MissionRuntime.Engine.MissionSupervisor,
           Cadence.Data.Telemetry.RuntimeHealth,
           Cadence.Data.Telemetry.FactConsumer
         ] do

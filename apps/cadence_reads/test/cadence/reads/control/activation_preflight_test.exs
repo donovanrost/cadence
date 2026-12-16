@@ -14,7 +14,6 @@ defmodule Cadence.Control.ActivationPreflightTest do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationRequests
   alias Cadence.Control.Missions
-  alias Cadence.Data.Runtime
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
   alias Cadence.Management.Governance
@@ -23,6 +22,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument
@@ -38,7 +38,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
     on_exit(fn ->
       Application.put_env(:cadence_management, :activation_governance, previous)
       Missions.stop(mission_id)
-      Runtime.stop_mission(mission_id)
+      Engine.stop_mission(mission_id)
     end)
 
     binding_set = persist_binding_set(mission_id)

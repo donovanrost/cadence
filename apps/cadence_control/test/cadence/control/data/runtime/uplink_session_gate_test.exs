@@ -1,21 +1,21 @@
-defmodule Cadence.Data.Runtime.UplinkSessionGateTest do
+defmodule Cadence.MissionRuntime.Engine.UplinkSessionGateTest do
   use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
   alias Cadence.Control.Commanding.VerifierTransportSignals
-  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
-  alias Cadence.Data.ActionRequests.ProviderRequest
-  alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.MissionRuntime.ActionRequests.Contracts.UplinkRequest
+  alias Cadence.MissionRuntime.ActionRequests.ProviderRequest
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
 
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
 
-  alias Cadence.Data.Runtime.{
+  alias Cadence.MissionRuntime.Engine.{
     MissionRuntime,
     RecoveryExchange,
     SessionReadiness,
     TransportRuntime
   }
 
-  alias Cadence.Data.Runtime.TransportRecords
-  alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
+  alias Cadence.MissionRuntime.Engine.TransportRecords
+  alias Cadence.MissionRuntime.Engine.TransportRecords.TransportActionRequestRow
   alias Cadence.SessionTestSupport
   alias CCSDS.Transport.COP1.CLCW
 

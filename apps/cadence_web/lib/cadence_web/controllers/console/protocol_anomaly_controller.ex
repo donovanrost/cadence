@@ -8,8 +8,8 @@ defmodule CadenceWeb.Console.ProtocolAnomalyController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Data.Protocol.Contracts.ProtocolAnomaly
-  alias Cadence.Reads.ProtocolAnomalies
+  alias Cadence.MissionRuntime.Protocol.Contracts.ProtocolAnomaly
+  alias Cadence.MissionRuntime.ProtocolAnomalies
   alias Cadence.Reads.RelayRefusalAttention.OpenRefusals
   alias CadenceWeb.Console.{Problem, ProtocolAnomalyJSON, WindowParams}
 

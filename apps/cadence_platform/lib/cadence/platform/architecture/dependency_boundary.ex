@@ -47,6 +47,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
           config_values: %{{atom(), atom()} => [String.t()]},
           describe: (String.t() -> ConfigInversion.described() | nil),
           read_features: MapSet.t(String.t()),
+          runtime_features: MapSet.t(String.t()),
           config_allowed: (map(), map() -> boolean()),
           schema_map: %{String.t() => String.t()}
         ]
@@ -58,7 +59,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   def analyze(graph, modules, opts) do
     read_source = Keyword.get(opts, :read_source, fn _path -> nil end)
     read_features = Keyword.get(opts, :read_features, MapSet.new())
-    info = file_info(graph, modules, read_source, read_features)
+    runtime_features = Keyword.get(opts, :runtime_features, MapSet.new())
+    info = file_info(graph, modules, read_source, {read_features, runtime_features})
     edges = for {source, sinks} <- graph, {sink, label} <- sinks, do: {source, sink, label}
 
     edge_findings =
@@ -83,7 +85,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   @spec format_finding(finding()) :: String.t()
   defdelegate format_finding(finding), to: Finding, as: :format
 
-  defp file_info(graph, modules, read_source, read_features) do
+  defp file_info(graph, modules, read_source, {read_features, runtime_features}) do
     paths = graph |> Enum.flat_map(fn {s, sinks} -> [s | Map.keys(sinks)] end) |> Enum.uniq()
 
     Map.new(paths, fn path ->
@@ -100,6 +102,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
            module != nil and
              (Layer.classify(module) == :reads or
                 MapSet.member?(read_features, Layer.feature_key(module))),
+         # A runtime-role feature (the area map): the part of an area that runs inside the Mission runtime.
+         runtime?: module != nil and MapSet.member?(runtime_features, Layer.feature_key(module)),
          schema?: module != nil and schema?(read_source.(path))
        }}
     end)
@@ -125,7 +129,15 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   defp surface_candidate?(source, sink) do
     source.layer != sink.layer and Layer.surface_sink?(sink.layer) and sink.feature != nil and
       not Layer.public_surface?(sink.module) and not sink.read? and
-      not (source.read? and sink.schema?)
+      not (source.read? and sink.schema?) and not uses_substrate?(source, sink)
+  end
+
+  # The runtime role of any area, and a runtime plug-in, build on the Mission runtime's own parts
+  # (the `runtime_reach` rule of `Cadence.Platform.Architecture.Areas`): they are the mission
+  # runtime's extension points, so its internals are not sealed against them.
+  defp uses_substrate?(source, sink) do
+    sink.layer == :area and String.starts_with?(sink.module, "Cadence.MissionRuntime.") and
+      (source.runtime? or Layer.plug_in?(source.module))
   end
 
   defp schema_findings(source, sink, label) do

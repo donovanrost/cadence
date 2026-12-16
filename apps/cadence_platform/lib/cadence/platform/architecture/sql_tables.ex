@@ -22,15 +22,16 @@ defmodule Cadence.Platform.Architecture.SqlTables do
       keyword joins of a `from`);
     * `Repo.insert_all("table", ...)`.
 
-  Rule: a table owned by another feature is a finding, except that Reads may *read* any table
-  (a Reads write verb on another layer's table is a finding). Same-layer tables of Reads' own
-  schemas are free.
+  Rule: a table owned by another feature is a finding, except that Reads, and any feature the area
+  map gives the `read` role, may *read* any table (a write verb on a table of a non-read feature is a
+  finding), and that any feature may read the fleet directory's views (ADR-026 section 4). Same-layer
+  tables of Reads' own schemas are free.
 
   Known gaps (text, not data flow): a table name built by interpolation, a comma-joined `FROM a, b`
   list past its first table, and SQL assembled across several literals.
   """
 
-  alias Cadence.Platform.Architecture.{Finding, Layer}
+  alias Cadence.Platform.Architecture.{AreaMap, Finding, Layer}
 
   @layer_schemas ~w(platform management data control reads)
   @qualified ~S|(?:ONLY\s+)?(?:"?([a-z_][a-z0-9_]*)"?\.)?"?([a-z_][a-z0-9_]*)"?|
@@ -246,10 +247,16 @@ defmodule Cadence.Platform.Architecture.SqlTables do
   defp foreign?(file, owner, access) do
     cond do
       file.feature == owner.feature and file.layer == owner.layer -> false
-      file.layer == :reads -> access == :write and owner.layer != :reads
+      access == :read and directory?(owner) -> false
+      reader?(file) -> access == :write and not reader?(owner)
       true -> true
     end
   end
+
+  # Reads, and a feature the area map gives the `read` role: they may read any table.
+  defp reader?(file), do: file.layer == :reads or Map.get(file, :read?, false)
+
+  defp directory?(owner), do: AreaMap.directory_feature?(owner.feature)
 
   @doc """
   The `{qualifier, table, access}` triples a source file names, deduplicated; writes win over

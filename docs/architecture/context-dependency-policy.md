@@ -105,7 +105,7 @@ triggers is the console's call to the owning plane; Reads builds the items.
 Data may call a behaviour that another layer implements only when: the behaviour module lives in data;
 the data call site names only the behaviour, never the implementing module; and any config key that
 holds a module of another layer is documented in the behaviour's moduledoc. The one case is
-`Data.Runtime.SessionQualification` (`:uplink_session_policy`). Everything else flows as specs, pushes
+`MissionRuntime.Engine.Contracts.SessionQualification` (`:uplink_session_policy`, `config :cadence_mission_runtime`). Everything else flows as specs, pushes
 and leases built by control.
 
 The checker states this as the **config inversion** rule (DEC-SP-4): a `config :cadence_<layer>, :key, Module`

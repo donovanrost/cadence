@@ -8,13 +8,13 @@ defmodule Cadence.Management.MissionModelsTest do
   alias Cadence.Control.Missions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Data.Runtime
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -29,7 +29,7 @@ defmodule Cadence.Management.MissionModelsTest do
     on_exit(fn ->
       Application.put_env(:cadence_management, :activation_governance, previous_governance)
       Missions.stop(mission_id)
-      Runtime.stop_mission(mission_id)
+      Engine.stop_mission(mission_id)
     end)
 
     %{mission_id: mission_id}

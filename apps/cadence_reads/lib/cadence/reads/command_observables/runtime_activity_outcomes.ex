@@ -1,11 +1,11 @@
 defmodule Cadence.Reads.CommandObservables.RuntimeActivityOutcomes do
   @moduledoc """
   The command verifier outcomes of the runtime activity dashboard: Commanding's answer to
-  `Cadence.Contribution.RuntimeActivityOutcomes`, registered in
+  `Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes`, registered in
   `config :cadence_reads, :runtime_activity_outcomes`.
   """
 
-  @behaviour Cadence.Contribution.RuntimeActivityOutcomes
+  @behaviour Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes
 
   alias Cadence.Control.Commanding
 

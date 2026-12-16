@@ -13,9 +13,9 @@ defmodule Cadence.Control.Settlement.JournalReclaimTest do
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Settlement.JournalReclaim
-  alias Cadence.Data.IngressJournal.FileSystem
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.SemanticSnapshotNotifier
+  alias Cadence.MissionRuntime.Engine.SemanticSnapshotNotifier
+  alias Cadence.MissionRuntime.IngressJournal.FileSystem
+  alias Cadence.MissionRuntime.ProcessNamespace
 
   @org "org-journal-reclaim"
   @mission "mission-journal-reclaim"
@@ -25,10 +25,10 @@ defmodule Cadence.Control.Settlement.JournalReclaimTest do
   setup %{tmp_dir: base_path} do
     persist_mission_scope(@org, @mission)
 
-    previous = Application.get_env(:cadence_data, :ingress_journal)
+    previous = Application.get_env(:cadence_mission_runtime, :ingress_journal)
 
     Application.put_env(
-      :cadence_data,
+      :cadence_mission_runtime,
       :ingress_journal,
       Keyword.merge(previous || [], enabled?: true, base_path: base_path)
     )
@@ -39,7 +39,7 @@ defmodule Cadence.Control.Settlement.JournalReclaimTest do
       do: start_supervised!(SemanticSnapshotNotifier)
 
     on_exit(fn ->
-      Application.put_env(:cadence_data, :ingress_journal, previous)
+      Application.put_env(:cadence_mission_runtime, :ingress_journal, previous)
       JournalReclaim.reset_pressure()
     end)
 
@@ -133,7 +133,7 @@ defmodule Cadence.Control.Settlement.JournalReclaimTest do
 
     remote = spawn(fn -> Process.sleep(:infinity) end)
     key = {:provider_ingress_journal, @mission, contact.realized_contact_id, "path-a", "remote"}
-    name = {Cadence.Data.Runtime.Cluster, "reclaim-test", registry, key}
+    name = {Cadence.MissionRuntime.Engine.Cluster, "reclaim-test", registry, key}
     :yes = :global.register_name(name, remote)
     on_exit(fn -> :global.unregister_name(name) end)
 

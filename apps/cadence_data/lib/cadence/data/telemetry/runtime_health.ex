@@ -9,7 +9,7 @@ defmodule Cadence.Data.Telemetry.RuntimeHealth do
 
   use GenServer
 
-  alias Cadence.Data.Ingress.Profiler
+  alias Cadence.MissionRuntime.Ingress.Profiler
 
   @default_recent_limit 50
   @client_tag {__MODULE__, :client}

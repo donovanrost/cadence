@@ -21,8 +21,6 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   alias Cadence.Control.Configuration.Rollback
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.ModelPromotion.ApprovalGate
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
@@ -32,6 +30,8 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.TelemetryProjection
   alias Cadence.MissionModelApproval
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Engine.MissionCoordinator
   alias Cadence.Reads.Readiness
   alias Cadence.Reads.TelemetryDecom.Configs
   alias Cadence.Semantics.MissionModelPlanDecoder

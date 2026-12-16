@@ -24,7 +24,7 @@ config :cadence_platform, Cadence.Platform.Repo, database: "cadence_test_#{stack
 
 # The ingress journal is Data's: only the projects that run Data get a path.
 if app not in [:cadence_platform, :cadence_management] do
-  config :cadence_data, :ingress_journal,
+  config :cadence_mission_runtime, :ingress_journal,
     base_path:
       Path.join(
         System.tmp_dir!(),

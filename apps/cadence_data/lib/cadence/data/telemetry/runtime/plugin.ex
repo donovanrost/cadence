@@ -10,7 +10,7 @@ defmodule Cadence.Data.Telemetry.Runtime.Plugin do
   that is not Postgres.
   """
 
-  @behaviour Cadence.Data.Runtime.Contracts.Plugin
+  @behaviour Cadence.MissionRuntime.Engine.Contracts.Plugin
 
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandler
@@ -24,6 +24,25 @@ defmodule Cadence.Data.Telemetry.Runtime.Plugin do
 
   @impl true
   def retention_rules, do: [Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention]
+
+  # What `Composition.from_application/1` captures for this plug-in: the telemetry stores' own keys.
+  @impl true
+  def application_options do
+    [
+      current_value_store_config:
+        Application.get_env(:cadence_data, :telemetry_current_value_store, []),
+      telemetry_storage_config: Application.get_env(:cadence_data, :telemetry_storage, []),
+      history_store_config: Application.get_env(:cadence_data, :telemetry_history_store, [])
+    ]
+  end
+
+  # The observation store's retention is the one the runtime's archives follow.
+  @impl true
+  def observation_days do
+    :cadence_data
+    |> Application.get_env(:telemetry_observation_retention, [])
+    |> Keyword.get(:retention_days)
+  end
 
   @impl true
   def compose(opts, %{event_bus: event_bus, record_archive_policy: record_archive_policy}) do
@@ -119,12 +138,12 @@ defmodule Cadence.Data.Telemetry.Runtime.Plugin do
          %{backend: Cadence.Data.Telemetry.CurrentValueStore.Postgres},
          %{backend: backend}
        )
-       when backend != Cadence.Data.Protocol.RecordArchive.Postgres do
+       when backend != Cadence.MissionRuntime.Protocol.RecordArchive.Postgres do
     raise ArgumentError,
           "the Postgres telemetry current value store needs the Postgres protocol record " <>
             "archive (got #{inspect(backend)}): latest values reference protocol_packet_records. " <>
             "Use the ETS current value store, or set protocol_record_archive to " <>
-            "Cadence.Data.Protocol.RecordArchive.Postgres."
+            "Cadence.MissionRuntime.Protocol.RecordArchive.Postgres."
   end
 
   defp ensure_current_values_have_packet_records!(_current_values, _record_archive), do: :ok

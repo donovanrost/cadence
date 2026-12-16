@@ -21,9 +21,9 @@ defmodule Cadence.Data.Telemetry.StorageTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.Storage
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   setup do
     current_value_store_policy = current_value_store_policy()

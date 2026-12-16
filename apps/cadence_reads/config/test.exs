@@ -19,6 +19,22 @@ config :cadence_reads, dashboard_source_circuit_breaker: [enabled?: false]
 config :cadence_management, :derived_point_catalog, Cadence.Reads.PointCatalog
 config :cadence_control, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 
+# The runtime plug-ins the Mission runtime runs with (Cadence.MissionRuntime.Engine.Contracts.Plugin), in
+# sink order: this layer's tests run a real runtime, so they name the same list as the root's config.
+config :cadence_mission_runtime, :runtime_plugins, [
+  Cadence.MissionRuntime.Capabilities.BuiltIns,
+  Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Data.SourceWatermarks.Runtime.Plugin,
+  Cadence.Data.Semantics.Runtime.Plugin,
+  Cadence.Data.Commanding.Runtime.Plugin
+]
+
+# The module that answers the runtime activity dashboard's command outcome columns
+# (Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes), as the root composes it.
+config :cadence_mission_runtime,
+       :runtime_activity_outcomes,
+       Cadence.Reads.CommandObservables.RuntimeActivityOutcomes
+
 # What other areas add to a pass, as the root composes it (apps/cadence/config/config.exs).
 config :cadence_reads,
   pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]

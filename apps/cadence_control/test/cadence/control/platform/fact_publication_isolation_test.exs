@@ -2,21 +2,21 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
   use Cadence.DataCase, async: true
   use GenServer
 
-  alias Cadence.Data.Runtime.Contracts.ManagedRecordsPersisted
-  alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.SourceHealth, as: SourceHealth
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources, as: DataSourceStore
   alias Cadence.Management.DataSources.Contracts.DataSourceEvent
+  alias Cadence.MissionRuntime.Engine.Contracts.ManagedRecordsPersisted
+  alias Cadence.MissionRuntime.Engine.Persistence
   alias Cadence.Platform.EventBus
 
   alias Cadence.Data.SourceWatermarks.WatermarkCoalescer
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.ObservationsCommitted
   alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   test "committed transitions for one source identity publish only to their selected bus" do
     suffix = System.unique_integer([:positive])
@@ -112,7 +112,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
       Cadence.Data.Telemetry.Contracts.Facts,
       Cadence.Management.DataSources.Contracts.Facts,
       Cadence.Data.SourceState.Contracts.Facts,
-      Cadence.Data.Runtime.Contracts.Facts
+      Cadence.MissionRuntime.Engine.Contracts.Facts
     ]
 
     start_fact_forwarder(:bus_a, bus_a, fact_facades)

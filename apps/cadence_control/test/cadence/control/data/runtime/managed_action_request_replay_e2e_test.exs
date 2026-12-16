@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
+defmodule Cadence.MissionRuntime.Engine.ManagedActionRequestReplayE2ETest do
   @moduledoc """
   DECISIONS #99 for managed action requests, end to end (lead 11-17, R3). A live partition runs a
   packet counter that asks for a flush timer on the first packet it handles. The same journal
@@ -23,13 +23,18 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
 
   alias Cadence.Management.Governance
 
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Runtime.ManagedRecords.{ManagedActionRequestRow, ManagedCapabilityRecordRow}
-  alias Cadence.Data.Runtime.PartitionOwner
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
+
+  alias Cadence.MissionRuntime.Engine.ManagedRecords.{
+    ManagedActionRequestRow,
+    ManagedCapabilityRecordRow
+  }
+
+  alias Cadence.MissionRuntime.Engine.PartitionOwner
   alias Cadence.Platform.ReplayId
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
@@ -40,7 +45,7 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
     mission_id =
       "mission-request-replay-" <> Integer.to_string(System.unique_integer([:positive]))
 
-    on_exit(fn -> Runtime.stop_mission(mission_id) end)
+    on_exit(fn -> Engine.stop_mission(mission_id) end)
 
     endpoint = persist_source_endpoint(mission_id)
     binding_set = packet_counter_binding_set(mission_id, endpoint.source_endpoint_id)

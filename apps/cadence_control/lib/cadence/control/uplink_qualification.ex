@@ -16,8 +16,8 @@ defmodule Cadence.Control.UplinkQualification do
 
   alias Cadence.Control.UplinkQualification.Booking
   alias Cadence.Control.UplinkReadiness
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.UplinkSessions
+  alias Cadence.MissionRuntime.ProcessNamespace
+  alias Cadence.MissionRuntime.UplinkSessions
 
   @tick_ms 15_000
   @requalify_after_ms 180_000

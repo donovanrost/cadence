@@ -7,17 +7,17 @@ defmodule Cadence.IngressTestSupport do
   alias Cadence.ActivationFixtures
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.Ingress, as: ControlIngress
-  alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.MissionRuntime.Engine
 
   @spec process_telemetry_ingress(RawEvidence.t()) ::
-          {:ok, Runtime.processing_result()} | {:error, term()}
+          {:ok, Engine.processing_result()} | {:error, term()}
   def process_telemetry_ingress(%RawEvidence{} = raw_evidence) do
     with {:ok, %RawEvidence{} = resolved_raw_evidence} <-
            SourceEndpoints.resolve_raw_evidence(raw_evidence) do
-      Runtime.process_telemetry_ingress(resolved_raw_evidence)
+      Engine.process_telemetry_ingress(resolved_raw_evidence)
     end
   end
 
@@ -26,7 +26,7 @@ defmodule Cadence.IngressTestSupport do
   the activation configures. The activation, not the caller, decides the dispatch.
   """
   @spec process_telemetry_ingress_under(RawEvidence.t(), BindingSet.t()) ::
-          {:ok, Runtime.processing_result()} | {:error, term()}
+          {:ok, Engine.processing_result()} | {:error, term()}
   def process_telemetry_ingress_under(%RawEvidence{} = raw_evidence, %BindingSet{} = binding_set) do
     with {:ok, _activation} <- persist_and_activate(binding_set) do
       process_telemetry_ingress(raw_evidence)
@@ -34,7 +34,7 @@ defmodule Cadence.IngressTestSupport do
   end
 
   @spec process_and_persist_telemetry_ingress(RawEvidence.t()) ::
-          {:ok, Runtime.processing_result()} | {:error, term()}
+          {:ok, Engine.processing_result()} | {:error, term()}
   def process_and_persist_telemetry_ingress(%RawEvidence{} = raw_evidence) do
     ControlIngress.process_and_persist(raw_evidence)
   end

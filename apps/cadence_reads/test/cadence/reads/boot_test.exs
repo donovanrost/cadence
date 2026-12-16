@@ -30,7 +30,7 @@ defmodule Cadence.Reads.BootTest do
 
   test "starts Reads with every layer below it, and owns no plane's process" do
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
-    assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))
+    assert is_pid(Process.whereis(Cadence.MissionRuntime.Engine.Supervisor))
     assert is_pid(Process.whereis(Cadence.Control.Supervisor))
     assert is_pid(Process.whereis(Cadence.Reads.ApplicationSupervisor))
     assert is_pid(Process.whereis(Cadence.Reads.Supervisor))

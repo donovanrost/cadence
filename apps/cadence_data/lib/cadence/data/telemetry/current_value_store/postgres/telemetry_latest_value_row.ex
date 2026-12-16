@@ -5,8 +5,8 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValue
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.SourceFilters
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

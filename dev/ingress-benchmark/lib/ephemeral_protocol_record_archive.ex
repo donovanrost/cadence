@@ -1,12 +1,12 @@
 defmodule Cadence.IngressBenchmark.EphemeralProtocolRecordArchive do
   @moduledoc false
 
-  alias Cadence.Data.Protocol.Contracts.{PacketRecord, TransferFrameRecord}
-  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Protocol.Contracts.{PacketRecord, TransferFrameRecord}
+  alias Cadence.MissionRuntime.Replay.Contracts.Scope
   alias Ecto.Multi
 
-  @behaviour Cadence.Data.Protocol.RecordArchive
+  @behaviour Cadence.MissionRuntime.Protocol.RecordArchive
   @counter_key {__MODULE__, :counters}
   @evidence_count 1
   @frame_count 2

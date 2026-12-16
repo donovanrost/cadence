@@ -124,12 +124,12 @@ defmodule Cadence.Platform.Architecture.AreasTest do
     files = [
       p: "Cadence.Data.Limits.Runtime.Sink",
       q: "Cadence.Data.Limits",
-      m: "Cadence.Data.Runtime"
+      m: "Cadence.MissionRuntime.Engine"
     ]
 
     map = %{
       "Data.Limits" => {:attention, :runtime},
-      "Data.Runtime" => {:mission_runtime, :runtime}
+      "MissionRuntime.Engine" => {:mission_runtime, :runtime}
     }
 
     assert run(map, [p: :m], files).area_edge == []

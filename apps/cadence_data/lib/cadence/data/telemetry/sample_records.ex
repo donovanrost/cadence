@@ -9,8 +9,8 @@ defmodule Cadence.Data.Telemetry.SampleRecords do
 
   import Ecto.Query
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Platform.Repo
 
   @spec persist_samples([Sample.t()]) :: :ok | {:error, term()}

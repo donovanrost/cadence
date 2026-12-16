@@ -21,13 +21,13 @@ defmodule Cadence.Data.TelemetryQuery do
   and `Result` do not change.
   """
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, PointLatest, SampleRecords}
   alias Cadence.Data.Telemetry.{SpacecraftReceipts, Storage}
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Result, SampleQuery, Target}
   alias Cadence.Data.TelemetryQuery.Execution
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @doc "Runs a series query against a resolved target."
   @spec run(Query.t(), Target.t()) :: {:ok, Result.t()} | {:error, Result.failure()}

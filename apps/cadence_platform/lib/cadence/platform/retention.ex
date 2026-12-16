@@ -17,7 +17,7 @@ defmodule Cadence.Platform.Retention do
       `interval_ms` (600,000): between sweeps;
     * `ingress_archive_days`, `protocol_archive_days`, `protocol_anomaly_days` and
       `watermark_event_days`: how long the archives keep what they index and how long the
-      watermark history is kept (`Cadence.Data.Retention` decides them; they default to the
+      watermark history is kept (`Cadence.MissionRuntime.Retention` decides them; they default to the
       observation retention, so the stores can't drift apart);
     * `operational_event_runtime_days`, `operational_event_watermark_days`,
       `operational_event_settled_days` (90), `operational_event_health_days` (90),
@@ -27,7 +27,7 @@ defmodule Cadence.Platform.Retention do
     * `quarantine_review_days` (7) and `quarantine_resolution_days` (30): how long a quarantined
       protocol-archive entry outlives the archive's retention for an operator to review it, and how
       long the record of a resolved item is kept
-      (`Cadence.Data.Protocol.RecordArchive.Quarantine.Retention`);
+      (`Cadence.MissionRuntime.Protocol.RecordArchive.Quarantine.Retention`);
     * `stream_key_margin_days` (7): added to the replay horizon below;
     * `identity_state_settlement_allowance_hours` (24) and `identity_state_interval_ms` (1 h): the
       identity-state rule (`Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention`);
@@ -36,9 +36,9 @@ defmodule Cadence.Platform.Retention do
 
   **What Data decides.** The observation retention (`:telemetry_observation_retention`'s
   `retention_days`, 30, the same setting QuestDB's day-partition retention uses), the archives' and
-  the journal's windows and the replay horizon are Data's settings; `Cadence.Data.Retention`
+  the journal's windows and the replay horizon are Data's settings; `Cadence.MissionRuntime.Retention`
   computes them. Platform reads none of Data's keys: the composition root passes
-  `Cadence.Data.Retention.platform_settings/0` to `children/3`, and each sweeper merges it over
+  `Cadence.MissionRuntime.Retention.platform_settings/0` to `children/3`, and each sweeper merges it over
   `settings/0`, so the Platform rules (`operational_event_days/3`) follow the same number the
   stores do. A caller that passes none gets the platform default (30 days).
   """
@@ -111,7 +111,7 @@ defmodule Cadence.Platform.Retention do
   belong to their own planes, so the composition root names them (`Cadence.Application`).
 
   `passed` is what other layers decide and Platform must not read for itself (the observation
-  retention, `Cadence.Data.Retention.platform_settings/0`): it is merged over `settings` for
+  retention, `Cadence.MissionRuntime.Retention.platform_settings/0`): it is merged over `settings` for
   `enabled?/1` and handed to each sweeper, which merges it over `settings/0` for every sweep.
   """
   @spec children([module()], keyword(), keyword()) :: [Supervisor.child_spec()]

@@ -105,15 +105,8 @@ config :cadence_reads, :operational_observable_kinds, [
   Cadence.Reads.CommandObservables.CommandQueueDepth,
   Cadence.Reads.TelemetryObservables.IngressProcessingLatency,
   Cadence.Reads.GroundNetworkObservables.TransportExecutionState,
-  Cadence.Reads.RuntimeObservables.RuntimeActivity
+  Cadence.MissionRuntime.RuntimeObservables.RuntimeActivity
 ]
-
-# The module that answers the runtime activity dashboard's command outcome columns
-# (Cadence.Contribution.RuntimeActivityOutcomes). Commanding implements it; a deployment without
-# Commanding leaves it unset.
-config :cadence_reads,
-       :runtime_activity_outcomes,
-       Cadence.Reads.CommandObservables.RuntimeActivityOutcomes
 
 # The organization audit's sources, in the order the log merges them (a mission's sources in turn,
 # then the organization's own). Each lives with the area that owns its records and implements

@@ -23,10 +23,15 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Contacts.Contracts.Path
 
-  alias Cadence.Data.Runtime.Contracts.{TransportActionRequest, TransportCapabilityRecord}
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+
+  alias Cadence.MissionRuntime.Engine.Contracts.{
+    TransportActionRequest,
+    TransportCapabilityRecord
+  }
+
   alias Cadence.Platform.Repo
   alias Cadence.Telemetry.PacketDefinition
 

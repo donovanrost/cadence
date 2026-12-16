@@ -16,12 +16,12 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   alias Cadence.Control.Commanding.{Dispatcher, DispatchSupervisor, ProcessNamespace}
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.Engine.TransportRecords.TransportActionRequestRow
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
 

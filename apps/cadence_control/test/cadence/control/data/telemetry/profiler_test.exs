@@ -1,14 +1,14 @@
-defmodule Cadence.Data.Ingress.ProfilerTest do
+defmodule Cadence.MissionRuntime.Ingress.ProfilerTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Ingress, as: ControlIngress
-  alias Cadence.Data.Ingress.Profiler
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Ingress.Profiler
   alias Cadence.Telemetry.PacketDefinition
 
   test "captures resolve, runtime, persistence, and query stats for active ingress" do

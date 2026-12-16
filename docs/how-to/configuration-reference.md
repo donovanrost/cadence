@@ -35,7 +35,7 @@ Important keys:
 
 Default:
 
-- `Cadence.Data.IngressArchive.FileSystem`
+- `Cadence.MissionRuntime.IngressArchive.FileSystem`
 
 Default options:
 
@@ -47,7 +47,7 @@ Default options:
 
 Default:
 
-- `Cadence.Data.Protocol.RecordArchive.FileSystem`
+- `Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem`
 
 Default options:
 
@@ -90,7 +90,7 @@ These are controlled through:
 - `:start_background_jobs`
 
 `:contact_scheduler` controls mission-scoped schedulers started under
-`Cadence.Data.Runtime.MissionRuntime`.
+`Cadence.MissionRuntime.Engine.MissionRuntime`.
 
 Mission schedulers emit `[:cadence, :contacts, :scheduler, event]` telemetry
 for `:notification`, `:projection_rebuild`, `:timer_scheduled`,

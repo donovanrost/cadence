@@ -7,13 +7,13 @@ defmodule CadenceSimulator.CoordinatorTest do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
-  alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceSimulator.Coordinator
   alias CadenceSimulator.Providers.DatabaseDynamics
@@ -156,7 +156,7 @@ defmodule CadenceSimulator.CoordinatorTest do
              )
 
     assert {:ok, path_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "sim-downlink-path"
@@ -177,7 +177,7 @@ defmodule CadenceSimulator.CoordinatorTest do
 
     on_exit(fn ->
       :ok =
-        Runtime.stop_realized_contact_sync(
+        Engine.stop_realized_contact_sync(
           mission_id,
           realized_contact.realized_contact_id
         )
@@ -199,7 +199,7 @@ defmodule CadenceSimulator.CoordinatorTest do
              |> Repo.one()
 
     assert :ok =
-             Runtime.stop_realized_contact_sync(
+             Engine.stop_realized_contact_sync(
                mission_id,
                realized_contact.realized_contact_id
              )

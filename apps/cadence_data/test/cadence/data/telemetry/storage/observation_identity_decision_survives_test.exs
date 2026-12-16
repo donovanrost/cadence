@@ -9,9 +9,9 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityDecisionSurvivesTest
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.EffectiveSelection
   alias Cadence.Data.Telemetry.Storage
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,

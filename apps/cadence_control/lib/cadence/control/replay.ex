@@ -3,20 +3,20 @@ defmodule Cadence.Control.Replay do
   Starts and runs replays on behalf of the console and the job queue. Control resolves what a
   replay needs from governed configuration (the binding set of the requested version and the hash
   recorded when that version was activated, and the SCID routes of the mission's source endpoints
-  as they are now, built as for the live runtime) into a `Data.Replay.Contracts.ReplaySpec`; the
+  as they are now, built as for the live runtime) into a `MissionRuntime.Replay.Contracts.ReplaySpec`; the
   data plane's `Replay` reads only that.
   """
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ScidRoutes
-  alias Cadence.Data.MissionGenerations
-  alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
-  alias Cadence.Data.Replay
-  alias Cadence.Data.Replay.Contracts.ReplaySpec
-  alias Cadence.Data.Replay.Contracts.Run
-  alias Cadence.Data.Replay.Contracts.Scope
-  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Management.Governance
+  alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
+  alias Cadence.MissionRuntime.MissionGenerations
+  alias Cadence.MissionRuntime.Protocol.Contracts.ScidRoutesBasis
+  alias Cadence.MissionRuntime.Replay
+  alias Cadence.MissionRuntime.Replay.Contracts.ReplaySpec
+  alias Cadence.MissionRuntime.Replay.Contracts.Run
+  alias Cadence.MissionRuntime.Replay.Contracts.Scope
 
   @doc "Replays the named raw evidence under one binding-set version, synchronously."
   @spec replay_telemetry_evidence(binary(), binary() | [binary()], binary(), pos_integer()) ::

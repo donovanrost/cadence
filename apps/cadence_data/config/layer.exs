@@ -16,64 +16,7 @@ config :cadence_data, :job_handlers, %{
   telemetry_latest_limit_state_rebuild: {Cadence.Data.Limits.LatestStates, :execute_enqueued_run}
 }
 
-# The runtime plug-ins (Cadence.Data.Runtime.Contracts.Plugin): what each area contributes to the
-# Mission runtime. The deployment supplies the list; the engine names no family. The order is the
-# order the output sinks run in: telemetry storage, source watermarks, semantic observations. After the
-# extraction the root's composition block supplies it.
-config :cadence_data, :runtime_plugins, [
-  Cadence.Data.Capabilities.BuiltIns,
-  Cadence.Data.Telemetry.Runtime.Plugin,
-  Cadence.Data.SourceWatermarks.Runtime.Plugin,
-  Cadence.Data.Semantics.Runtime.Plugin,
-  Cadence.Data.Commanding.Runtime.Plugin
-]
-
-# os_mon runs for disksup only: the ingress journal reads its own disk on demand
-# (Cadence.Data.IngressJournal.Volume, ux U66). No cpu/mem/os supervisors; its periodic check is
-# hourly and its almost-full alarm threshold is 100 %, so it never raises alarms of its own.
-config :os_mon,
-  start_cpu_sup: false,
-  start_memsup: false,
-  start_os_sup: false,
-  start_disksup: true,
-  disk_space_check_interval: 60,
-  disk_almost_full_threshold: 1.0
-
 config :cadence_data,
-  # On by default (DECISIONS #95): received bytes are journaled before processing. The off path
-  # stays supported and tested (the :ingest_journal_matrix tag, CADENCE_TEST_INGRESS_JOURNAL=off).
-  ingress_journal: [
-    enabled?: true,
-    base_path: Path.expand("../../../var/ingress_journal", __DIR__),
-    max_bytes: 8 * 1_024 * 1_024 * 1_024,
-    segment_bytes: 256 * 1_024 * 1_024,
-    capture_record_bytes: 256 * 1_024,
-    processing_max_batch_entries: 8,
-    processing_max_batch_bytes: 2 * 1_024 * 1_024,
-    durability: :sync,
-    checkpoint_interval_ms: 250,
-    consumers: [:processing, :archive]
-  ],
-  ingress_archive: [
-    module: Cadence.Data.IngressArchive.FileSystem,
-    base_path: Path.expand("../../../var/ingress_archive", __DIR__),
-    flush_interval_ms: 250,
-    flush_count: 100
-  ],
-  ingress_archive_consumer: [
-    required_completion: :durable,
-    max_batch_entries: 128,
-    max_batch_bytes: 8 * 1_024 * 1_024,
-    max_dwell_ms: 25,
-    retry_initial_ms: 50,
-    retry_max_ms: 5_000
-  ],
-  protocol_record_archive: [
-    module: Cadence.Data.Protocol.RecordArchive.FileSystem,
-    base_path: Path.expand("../../../var/protocol_record_archive", __DIR__),
-    flush_interval_ms: 250,
-    flush_count: 250
-  ],
   telemetry_current_value_store: [module: Cadence.Data.Telemetry.CurrentValueStore.ETS],
   # QuestDB day-partition retention (#693; Cadence.Data.Telemetry.Storage.QuestDB.Retention): partitions
   # wholly older than `retention_days` are dropped. One platform setting: the table is shared.

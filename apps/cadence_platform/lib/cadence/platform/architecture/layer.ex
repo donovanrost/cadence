@@ -132,6 +132,15 @@ defmodule Cadence.Platform.Architecture.Layer do
     end
   end
 
+  @doc "A runtime plug-in: a module with a `Runtime` segment under its feature (`Cadence.<Area>.<Feature>.Runtime...`)."
+  @spec plug_in?(String.t()) :: boolean()
+  def plug_in?(module) do
+    case String.split(module, ".") do
+      ["Cadence", layer, _feature, "Runtime" | _] -> known?(layer)
+      _ -> false
+    end
+  end
+
   @doc "A module under a feature's `Contracts` namespace (`Cadence.<Layer>.<Feature>.Contracts...`)."
   @spec contracts?(String.t()) :: boolean()
   def contracts?(module) do

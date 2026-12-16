@@ -121,7 +121,9 @@ defmodule Mix.Tasks.Cadence.Profile do
   defp maybe_reset_profiler(%{reset?: false}), do: :ok
 
   defp maybe_reset_profiler(config) do
-    case rpc_call(config.node, Cadence.Data.Ingress.Profiler, :reset, [config.mission_id]) do
+    case rpc_call(config.node, Cadence.MissionRuntime.Ingress.Profiler, :reset, [
+           config.mission_id
+         ]) do
       :ok ->
         Mix.shell().info("Reset profiler counters for #{config.mission_id}.\n")
 
@@ -242,7 +244,9 @@ defmodule Mix.Tasks.Cadence.Profile do
   end
 
   defp fetch_snapshot!(config) do
-    case rpc_call(config.node, Cadence.Data.Ingress.Profiler, :snapshot, [config.mission_id]) do
+    case rpc_call(config.node, Cadence.MissionRuntime.Ingress.Profiler, :snapshot, [
+           config.mission_id
+         ]) do
       {:badrpc, reason} ->
         Mix.raise("Profiler RPC failed: #{inspect(reason)}")
 

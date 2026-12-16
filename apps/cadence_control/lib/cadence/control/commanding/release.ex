@@ -51,10 +51,15 @@ defmodule Cadence.Control.Commanding.Release do
 
   alias Cadence.Data.Commanding, as: DataCommanding
   alias Cadence.Data.Commanding.Contracts.TransmitCommand
-  alias Cadence.Data.Runtime.Contracts.{TransportActionRequest, TransportCapabilityRecord}
+
+  alias Cadence.MissionRuntime.Engine.Contracts.{
+    TransportActionRequest,
+    TransportCapabilityRecord
+  }
+
   alias Cadence.Semantics.MissionModelPlanDecoder
 
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates

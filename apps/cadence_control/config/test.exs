@@ -28,10 +28,27 @@ config :cadence_control, :ephemeris_upload_retries, enabled?: false
 # Ports and composition values a layer reads but a higher layer implements (DEC-SP-4): this app's
 # tests name Control's modules or a test double (Data's registries behind Platform's). The root's config names the real catalog and the
 # full vocabulary list after this one.
-config :cadence_platform, :extension_ports, Cadence.Data.TestPorts
+config :cadence_platform, :extension_ports, Cadence.MissionRuntime.TestPorts
 
-# Data reads the session policy and Management reads five values whose modules Control owns.
-config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
+# The runtime plug-ins the Mission runtime runs with (Cadence.MissionRuntime.Engine.Contracts.Plugin), in
+# sink order: this layer's tests run a real runtime, so they name the same list as the root's config.
+config :cadence_mission_runtime, :runtime_plugins, [
+  Cadence.MissionRuntime.Capabilities.BuiltIns,
+  Cadence.Data.Telemetry.Runtime.Plugin,
+  Cadence.Data.SourceWatermarks.Runtime.Plugin,
+  Cadence.Data.Semantics.Runtime.Plugin,
+  Cadence.Data.Commanding.Runtime.Plugin
+]
+
+# What the mission reconciler tells when a generation is applied, in order
+# (Cadence.Control.Missions.GenerationObservers); the root's config names the same list.
+config :cadence_control, :generation_observers, [Cadence.Control.Alarms.GenerationObserver]
+
+# The Mission runtime reads the session policy and Management reads five values whose modules Control owns.
+config :cadence_mission_runtime,
+       :uplink_session_policy,
+       Cadence.Control.UplinkQualification.Session
+
 config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 config :cadence_management, :configuration_generation, Cadence.Control.Configuration.Generation
 
@@ -60,11 +77,11 @@ config :cadence_management,
 # (Cadence.Platform.OperationalEvents.Contracts.Vocabulary).
 config :cadence_platform,
   operational_event_vocabularies: [
-    Cadence.Data.Runtime.Contracts.OperationalEvents,
-    Cadence.Data.Runtime.Contracts.ManagedOperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
     Cadence.Data.SourceState.Contracts.SourceStateEvents,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
-    Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Management.Catalog.Contracts.OperationalEvents,
     Cadence.Control.Schedule.Contracts.OperationalEvents,

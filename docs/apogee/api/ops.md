@@ -487,13 +487,13 @@ commanding, workspace, fleet and contacts) assigns its own priority.
       oldest first (`JournalReclaim`, marked `reclaimed_early`). The only action is Open pass on a
       holder; the disk's size is deployment config. Read every minute from the OS (disksup);
       `refusing` is checked every 5 s from the journals' own append errors (`enospc`). The
-      thresholds are deployment config under `:cadence_data, :ingress_journal` (ratios: `disk_caution`
+      thresholds are deployment config under `:cadence_mission_runtime, :ingress_journal` (ratios: `disk_caution`
       0.70, `disk_critical` 0.90, `disk_clear` 0.60, `early_reclaim_at` 0.80, `early_reclaim_to`
       0.70) plus `disk_emergency_free_bytes` (nil): with a floor set, critical and early reclaim
       also need free space below it. Dev (the host's shared disk): 0.95 / 0.97 / 0.93, reclaim
       0.97 -> 0.95, floor 10 GiB. The row always carries the shared keys (`contact_id`, `station`,
       `provider`, `starts_at`, `provider_message`, `acknowledged_by`), null here.
-    - The state is in the node's memory (`Cadence.Data.Runtime.IngressBackpressureMonitor`, sampled every
+    - The state is in the node's memory (`Cadence.MissionRuntime.Engine.IngressBackpressureMonitor`, sampled every
       5 s): a node restart clears it, along with the backlog itself. Opening and clearing
       publish `invalidate` with `attention`.
   - **`provider_ephemeris`** (#972, pass prediction #732): a provider that can't use some
@@ -1185,7 +1185,7 @@ days by default) from `recorded_at` and then swept, every kind alike. The reads 
 kept, so a window reaching back past it (the longest a read takes is 31 days) returns less; inside
 retention nothing changes.
 
-**`kind` is a closed vocabulary** (`Cadence.Data.Protocol.Contracts.ProtocolAnomaly.kinds/0`; decode it with a
+**`kind` is a closed vocabulary** (`Cadence.MissionRuntime.Protocol.Contracts.ProtocolAnomaly.kinds/0`; decode it with a
 `known` reader and handle every member): `frame_decode_dropped`, `frame_reassembly_error`,
 `frame_sequence_discontinuity`, `master_channel_frame_count_discontinuity`,
 `partial_packet_on_frame_count_discontinuity`, `orphan_packet_continuation`,

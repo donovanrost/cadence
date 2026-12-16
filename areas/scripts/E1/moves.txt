@@ -1,0 +1,24 @@
+Cadence.Data.ActionRequests.* -> Cadence.MissionRuntime.ActionRequests.* @ cadence_mission_runtime
+Cadence.Data.Application.* -> Cadence.MissionRuntime.Application.* @ cadence_mission_runtime
+Cadence.Data.Capabilities.* -> Cadence.MissionRuntime.Capabilities.* @ cadence_mission_runtime
+Cadence.Data.Cfdp.* -> Cadence.MissionRuntime.Cfdp.* @ cadence_mission_runtime
+Cadence.Data.Composition.* -> Cadence.MissionRuntime.Composition.* @ cadence_mission_runtime
+Cadence.Data.Dispatch.* -> Cadence.MissionRuntime.Dispatch.* @ cadence_mission_runtime
+Cadence.Data.Ingress.* -> Cadence.MissionRuntime.Ingress.* @ cadence_mission_runtime
+Cadence.Data.IngressArchive.* -> Cadence.MissionRuntime.IngressArchive.* @ cadence_mission_runtime
+Cadence.Data.IngressJournal.* -> Cadence.MissionRuntime.IngressJournal.* @ cadence_mission_runtime
+Cadence.Data.MissionGenerations.* -> Cadence.MissionRuntime.MissionGenerations.* @ cadence_mission_runtime
+Cadence.Data.MissionRecords.* -> Cadence.MissionRuntime.MissionRecords.* @ cadence_mission_runtime
+Cadence.Data.ProcessNamespace.* -> Cadence.MissionRuntime.ProcessNamespace.* @ cadence_mission_runtime
+Cadence.Data.Protocol.* -> Cadence.MissionRuntime.Protocol.* @ cadence_mission_runtime
+Cadence.Data.ProviderAdapters.* -> Cadence.MissionRuntime.ProviderAdapters.* @ cadence_mission_runtime
+Cadence.Data.Replay.* -> Cadence.MissionRuntime.Replay.* @ cadence_mission_runtime
+Cadence.Data.Retention.* -> Cadence.MissionRuntime.Retention.* @ cadence_mission_runtime
+Cadence.Data.Runtime.* -> Cadence.MissionRuntime.Engine.* @ cadence_mission_runtime
+Cadence.Data.SemanticRuntime.* -> Cadence.MissionRuntime.SemanticRuntime.* @ cadence_mission_runtime
+Cadence.Data.Supervisor.* -> Cadence.MissionRuntime.Supervisor.* @ cadence_mission_runtime
+Cadence.Data.UplinkSessions.* -> Cadence.MissionRuntime.UplinkSessions.* @ cadence_mission_runtime
+Cadence.Reads.ProtocolAnomalies.* -> Cadence.MissionRuntime.ProtocolAnomalies.* @ cadence_mission_runtime
+Cadence.Reads.RuntimeObservables.* -> Cadence.MissionRuntime.RuntimeObservables.* @ cadence_mission_runtime
+# Support modules named by the layer (appendix C): the rest of them move by file with git mv.
+Cadence.Data.TestPorts -> Cadence.MissionRuntime.TestPorts @ cadence_mission_runtime

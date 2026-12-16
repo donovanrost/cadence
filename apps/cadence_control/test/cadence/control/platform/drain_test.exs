@@ -4,9 +4,9 @@ defmodule Cadence.Platform.DrainTest do
   @moduletag :ingest_journal_matrix
 
   alias Cadence.Control.Missions
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.RealizedContactRuntimeSpec
+  alias Cadence.MissionRuntime.ProcessNamespace
   alias Cadence.Platform.Drain
 
   setup do
@@ -95,11 +95,11 @@ defmodule Cadence.Platform.DrainTest do
     {:ok, _} =
       Registry.register(namespace.registry, {:mission_runtime, "existing-during-drain"}, nil)
 
-    assert {:ok, pid} = Runtime.ensure_mission_started(namespace, "existing-during-drain")
+    assert {:ok, pid} = Engine.ensure_mission_started(namespace, "existing-during-drain")
     assert pid == self()
 
     assert {:error, :cadence_draining} =
-             Runtime.ensure_mission_started("new-during-drain")
+             Engine.ensure_mission_started("new-during-drain")
 
     assert {:error, :cadence_draining} =
              Missions.ensure_started("new-during-drain")
@@ -111,6 +111,6 @@ defmodule Cadence.Platform.DrainTest do
         paths: [%{path_id: "downlink", direction: :downlink}]
       })
 
-    assert {:error, :cadence_draining} = Runtime.start_realized_contact(contact)
+    assert {:error, :cadence_draining} = Engine.start_realized_contact(contact)
   end
 end

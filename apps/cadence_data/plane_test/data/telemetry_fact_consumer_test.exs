@@ -6,7 +6,7 @@ defmodule Cadence.Data.TelemetryFactConsumerTest do
   alias Cadence.Platform.EventBus
 
   test "refreshes the latest value of the point whose identity selection changed" do
-    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
 
     start_supervised!(EventBus)

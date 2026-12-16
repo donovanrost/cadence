@@ -1,9 +1,11 @@
+# planes:home reads
+# Imports Cadence.OperationalEventsFixtures, a Control support module (it builds Control rows).
 defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
   use Cadence.DataCase, async: true
 
   import Cadence.OperationalEventsFixtures
 
-  alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents
   alias Cadence.Platform.ObservableIntervals
   alias Cadence.Platform.ObservableMetricSamples
   alias Cadence.Platform.OperationalEvents

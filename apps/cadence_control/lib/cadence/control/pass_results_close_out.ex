@@ -10,8 +10,8 @@ defmodule Cadence.Control.PassResultsCloseOut do
   require Logger
 
   alias Cadence.Control.Settlement
-  alias Cadence.Data.IngressArchive
-  alias Cadence.Data.Protocol, as: DataProtocol
+  alias Cadence.MissionRuntime.IngressArchive
+  alias Cadence.MissionRuntime.Protocol, as: DataProtocol
   alias Cadence.Platform.Organizations
 
   @tick_ms 60_000

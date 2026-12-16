@@ -10,9 +10,9 @@ defmodule Cadence.Control.UplinkReadinessTest do
   alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
-  alias Cadence.Data.ProcessNamespace
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.MissionRuntime.ProcessNamespace
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.GroupPasses
   alias Cadence.Reads.UplinkBlockedAttention

@@ -8,21 +8,21 @@ defmodule Cadence.Data.Commanding.Runtime.UplinkGateway do
   - COP-1 FOP-1B with a sliding window, CLCW processing, and one T1 timer per VC
   """
 
-  @behaviour Cadence.Data.Capabilities.Family
-  @behaviour Cadence.Data.Capabilities.TransportExtension
+  @behaviour Cadence.MissionRuntime.Capabilities.Family
+  @behaviour Cadence.MissionRuntime.Capabilities.TransportExtension
 
   alias Cadence.Capability.Definitions.UplinkGateway, as: Definition
   alias Cadence.Capability.TransportExtensions.UplinkGateway.Configuration
-  alias Cadence.Data.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer}
-  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
   alias Cadence.Data.Commanding.Runtime.UplinkGateway.Checkpoint
+  alias Cadence.MissionRuntime.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer}
+  alias Cadence.MissionRuntime.ActionRequests.Contracts.UplinkRequest
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SpacePacket
   alias CCSDS.SpacePacket.{Codec, Sequence}
   alias CCSDS.TC.{FrameCodec, Segmentation}
   alias CCSDS.Transport.COP1.{CLCW, FOP}
 
-  alias Cadence.Data.Capabilities.{ExecutionContext, ExecutionResult}
+  alias Cadence.MissionRuntime.Capabilities.{ExecutionContext, ExecutionResult}
 
   @cop1_timeout_timer_prefix "cop1:timeout:"
   @cop1_t1_timer_prefix "cop1:t1:"

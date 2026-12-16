@@ -1,8 +1,8 @@
 defmodule Cadence.Data.Telemetry.Storage.ObservationEnvelopeTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   alias Cadence.Data.Telemetry.Storage.QuestDB.{
     ObservationProvenance,

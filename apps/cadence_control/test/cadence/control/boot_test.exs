@@ -29,7 +29,7 @@ defmodule Cadence.Control.BootTest do
 
   test "starts Control with Platform, Management and Data, without Reads" do
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
-    assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))
+    assert is_pid(Process.whereis(Cadence.MissionRuntime.Engine.Supervisor))
     assert is_pid(Process.whereis(Cadence.Control.ApplicationSupervisor))
     assert is_pid(Process.whereis(Cadence.Control.Supervisor))
 

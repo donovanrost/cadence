@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PointHistory.States do
   what a status step must show, so the window's oldest end is what goes.
   """
 
-  alias Cadence.Data.Runtime.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Telemetry, as: TelemetryReads
 
   @raw_sample_limit 20_000

@@ -9,8 +9,8 @@ defmodule Cadence.Reads.MissionEventsTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
 
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Data.Runtime.Contracts.{CombinedDownlinkRecord, DownlinkDiagnostic}
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Engine.Contracts.{CombinedDownlinkRecord, DownlinkDiagnostic}
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo

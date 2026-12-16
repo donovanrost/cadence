@@ -11,12 +11,12 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry do
 
   alias Cadence.Contribution.Dashboards.DataContext
   alias Cadence.Contribution.Dashboards.PlannedSourceRequest
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.TelemetryQuery
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Result, SampleQuery}
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.{ResolveWarning, SourceFacts, SourceResult}
 
   alias Cadence.Reads.Dashboards.Sources.Telemetry.{

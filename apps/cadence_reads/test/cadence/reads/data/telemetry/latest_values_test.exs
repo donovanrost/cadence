@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Telemetry.LatestValuesTest do
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage
   alias Cadence.Management.Governance
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.LayerJobRunner
 
@@ -11,11 +11,11 @@ defmodule Cadence.Data.Telemetry.LatestValuesTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.Contracts.PacketRecord
-  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.MissionRuntime.Protocol.Contracts.PacketRecord
+  alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest-value projection from canonical telemetry samples" do

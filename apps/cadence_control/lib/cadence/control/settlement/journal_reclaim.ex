@@ -30,7 +30,7 @@ defmodule Cadence.Control.Settlement.JournalReclaim do
   alias Cadence.Control.Schedule.ContactStore
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Schedule.Runtime
-  alias Cadence.Data.IngressJournal
+  alias Cadence.MissionRuntime.IngressJournal
 
   @default_retention_ms 72 * 60 * 60 * 1000
   @pressure_key {__MODULE__, :volume_pressure}
@@ -38,7 +38,7 @@ defmodule Cadence.Control.Settlement.JournalReclaim do
   @doc "How long a settled contact's journal stays on disk."
   @spec retention_ms() :: pos_integer()
   def retention_ms do
-    :cadence_data
+    :cadence_mission_runtime
     |> Application.get_env(:ingress_journal, [])
     |> Enum.into(%{})
     |> Map.get(:completed_stream_retention_ms, @default_retention_ms)

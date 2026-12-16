@@ -6,6 +6,7 @@ import Config
 # Reads runs on Data, Management and Control, so a project that runs it alone imports their
 # `layer.exs` between Platform's config and its own.
 import_config "../../cadence_platform/config/config.exs"
+import_config "../../cadence_mission_runtime/config/layer.exs"
 import_config "../../cadence_data/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"

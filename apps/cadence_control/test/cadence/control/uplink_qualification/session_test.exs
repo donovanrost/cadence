@@ -4,7 +4,7 @@ defmodule Cadence.Control.UplinkQualification.SessionTest do
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.UplinkQualification.Session, as: Policy
-  alias Cadence.Data.Runtime.SessionReadiness
+  alias Cadence.MissionRuntime.Engine.SessionReadiness
   alias Cadence.ProviderChangeFixtures
   alias Ecto.Adapters.SQL.Sandbox
 

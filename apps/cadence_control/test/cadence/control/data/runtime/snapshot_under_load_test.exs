@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.SnapshotUnderLoadTest do
+defmodule Cadence.MissionRuntime.Engine.SnapshotUnderLoadTest do
   @moduledoc """
   #334: a read-only path snapshot under load must never terminate a live runtime. The TCP
   provider's `:snapshot` called its ingress executor's and projector's snapshots with the default
@@ -12,8 +12,8 @@ defmodule Cadence.Data.Runtime.SnapshotUnderLoadTest do
 
   import Cadence.TestSupport.TCPContactFixture
 
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.MissionRuntime
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
 
   test "a busy projector doesn't terminate the provider: the snapshot returns, naming the unavailable part" do
     c = start_tcp_contact!()
@@ -46,7 +46,7 @@ defmodule Cadence.Data.Runtime.SnapshotUnderLoadTest do
 
     {micros, result} =
       :timer.tc(fn ->
-        Runtime.path_runtime_snapshot(
+        Engine.path_runtime_snapshot(
           c.mission_id,
           c.realized_contact_id,
           c.path_id
@@ -83,7 +83,7 @@ defmodule Cadence.Data.Runtime.SnapshotUnderLoadTest do
     on_exit(fn -> if Process.alive?(combiner), do: :sys.resume(combiner) end)
 
     {micros, result} =
-      :timer.tc(fn -> Runtime.realized_contact_snapshot(c.mission_id, c.realized_contact_id) end)
+      :timer.tc(fn -> Engine.realized_contact_snapshot(c.mission_id, c.realized_contact_id) end)
 
     assert {:error, :snapshot_timeout} = result
     assert micros < 5_000_000

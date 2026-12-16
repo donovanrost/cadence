@@ -12,9 +12,9 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
-  alias Cadence.Data.Runtime
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
@@ -42,12 +42,12 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
 
-  alias Cadence.Data.Runtime.Contracts.Sample
-  alias Cadence.Data.Runtime.TransportRecords
-  alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.MissionRuntime.Engine.TransportRecords
+  alias Cadence.MissionRuntime.Engine.TransportRecords.TransportActionRequestRow
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
   alias Cadence.SessionTestSupport
@@ -373,7 +373,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert {:error, :timeout} = :gen_tcp.recv(socket, 0, 25)
 
     assert :ok =
-             Runtime.stop_realized_contact_sync(@mission_id, contact.realized_contact_id)
+             Engine.stop_realized_contact_sync(@mission_id, contact.realized_contact_id)
   end
 
   test "delivers framed uplink bytes through the configured tcp provider adapter", %{
@@ -436,7 +436,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
 
     on_exit(fn ->
       :ok =
-        Runtime.stop_realized_contact_sync(
+        Engine.stop_realized_contact_sync(
           realized_contact.mission_id,
           realized_contact.realized_contact_id
         )
@@ -485,7 +485,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert provider_request_row.request_document["payload_count"] == 1
 
     assert :ok =
-             Runtime.stop_realized_contact_sync(
+             Engine.stop_realized_contact_sync(
                realized_contact.mission_id,
                realized_contact.realized_contact_id
              )
@@ -552,7 +552,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
 
     on_exit(fn ->
       :ok =
-        Runtime.stop_realized_contact_sync(
+        Engine.stop_realized_contact_sync(
           realized_contact.mission_id,
           realized_contact.realized_contact_id
         )
@@ -987,7 +987,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert request_after_start.verification_state == :pending
 
     assert {:ok, []} =
-             Runtime.handle_path_transport_event(
+             Engine.handle_path_transport_event(
                @mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha",
@@ -1066,7 +1066,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
              )
 
     assert :ok =
-             Runtime.advance_realized_contact_time(
+             Engine.advance_realized_contact_time(
                @mission_id,
                realized_contact.realized_contact_id,
                DateTime.add(attempted_at, 100, :millisecond)
@@ -1503,7 +1503,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
 
   defp clcw_33(c, clcw),
     do:
-      Runtime.handle_path_transport_event(
+      Engine.handle_path_transport_event(
         @mission_id,
         c.contact.realized_contact_id,
         "uplink-path-alpha",

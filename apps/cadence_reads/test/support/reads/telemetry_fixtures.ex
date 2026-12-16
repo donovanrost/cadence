@@ -6,8 +6,8 @@ defmodule Cadence.Reads.Dashboards.Sources.TelemetryFixtures do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataBindingInterval, DataSource}
 
-  alias Cadence.Data.Runtime.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentityState
+  alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Telemetry
 
   def source_request(overrides) do

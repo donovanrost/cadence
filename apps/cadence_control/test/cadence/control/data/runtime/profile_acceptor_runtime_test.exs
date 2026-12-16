@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
+defmodule Cadence.MissionRuntime.Engine.ProfileAcceptorRuntimeTest do
   @moduledoc """
   DECISIONS #87 (A), through real contacts: two overlapping passes for two spacecraft on ONE
   listen-mode profile with "listener" => "shared" both run (no :eaddrinuse), and each receives its
@@ -9,10 +9,10 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
   import Cadence.SharedListenerFixtures
 
   alias Cadence.Control.Execution
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.ProviderAdapters.TCPSocket
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.ProfileAcceptor
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.ProfileAcceptor
+  alias Cadence.MissionRuntime.ProcessNamespace
+  alias Cadence.MissionRuntime.ProviderAdapters.TCPSocket
 
   setup do
     settlement = Application.get_env(:cadence_control, :contact_settlement)
@@ -78,7 +78,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
     assert_eventually(fn -> received(ctx, second) > later end)
 
     for scheduled <- [first, second],
-        do: :ok = Runtime.terminate_realized_contact(ctx.mission_id, run_id(scheduled))
+        do: :ok = Engine.terminate_realized_contact(ctx.mission_id, run_id(scheduled))
   end
 
   test "a failed re-registration keeps the live session and retries until it registers", ctx do
@@ -130,7 +130,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
       400
     )
 
-    :ok = Runtime.terminate_realized_contact(ctx.mission_id, run_id(pass))
+    :ok = Engine.terminate_realized_contact(ctx.mission_id, run_id(pass))
   end
 
   # ux U50: a second connection identified as this pass's is counted; it opens the refusal
@@ -150,7 +150,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
       assert snapshot.peers_refused == 1
       assert snapshot.connected?
 
-      :ok = Runtime.terminate_realized_contact(ctx.mission_id, run_id(pass))
+      :ok = Engine.terminate_realized_contact(ctx.mission_id, run_id(pass))
     end
 
     test "after its own connection went quiet opens the window, with when it went quiet", ctx do
@@ -174,7 +174,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
       assert DateTime.diff(refused_after, quiet_since, :millisecond) >= 100
       assert snapshot!(adapter).connected?
 
-      :ok = Runtime.terminate_realized_contact(ctx.mission_id, run_id(pass))
+      :ok = Engine.terminate_realized_contact(ctx.mission_id, run_id(pass))
     end
   end
 
@@ -216,7 +216,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
       30
     )
 
-    :ok = Runtime.terminate_realized_contact(ctx.mission_id, run_id(pass))
+    :ok = Engine.terminate_realized_contact(ctx.mission_id, run_id(pass))
   end
 
   defp start_pass!(ctx, configuration) do

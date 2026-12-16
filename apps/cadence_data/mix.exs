@@ -22,14 +22,11 @@ defmodule CadenceData.MixProject do
     [preferred_envs: ["db.setup.test": :test]]
   end
 
-  # The Data layer starts after Platform and needs nothing above it (ADR-025 section 2).
-  # :os_mon is for disksup only (the ingress journal's disk, ux U66); config.exs starts nothing
-  # else of it and keeps its own disk alarms quiet.
+  # The Data layer starts after Platform and the Mission runtime and needs nothing above it
+  # (ADR-025 section 2). It has no supervisor of its own: its processes are the runtime plug-ins'
+  # children, started under `Cadence.MissionRuntime.Supervisor`.
   def application do
-    [
-      extra_applications: [:logger, :os_mon, :ssl, :crypto],
-      mod: {Cadence.Data.Application, []}
-    ]
+    [extra_applications: [:logger, :ssl, :crypto]]
   end
 
   defp elixirc_paths(:test), do: ["lib", "test/support"]
@@ -50,6 +47,7 @@ defmodule CadenceData.MixProject do
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
       {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
       {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
+      {:cadence_mission_runtime, path: "../cadence_mission_runtime", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_semantics, path: "../../packages/cadence_semantics"},
       {:ccsds, path: "../../packages/ccsds"},

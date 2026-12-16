@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.ReplaySessionRelayTest do
+defmodule Cadence.MissionRuntime.Engine.ReplaySessionRelayTest do
   @moduledoc """
   #1188: a replay of a relay's stream hands the origin craft's packets to that craft's partition,
   as live does. The session hosts the origin partition like any other (the replay clock, no
@@ -8,13 +8,13 @@ defmodule Cadence.Data.Runtime.ReplaySessionRelayTest do
   """
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Data.Protocol.Contracts.ScidRoutes
-  alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.MissionRuntime.Protocol.Contracts.ScidRoutes
+  alias Cadence.MissionRuntime.Protocol.Contracts.ScidRoutesBasis
   alias Cadence.RelayMissionFixture, as: Mission
 
-  alias Cadence.Data.Runtime.Contracts.{MissionRuntimeSpec, SourceRuntimeBases}
-  alias Cadence.Data.Runtime.{MissionCoordinator, ReplaySession}
+  alias Cadence.MissionRuntime.Engine.Contracts.{MissionRuntimeSpec, SourceRuntimeBases}
+  alias Cadence.MissionRuntime.Engine.{MissionCoordinator, ReplaySession}
 
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation

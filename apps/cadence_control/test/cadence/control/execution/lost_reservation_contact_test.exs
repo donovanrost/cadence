@@ -13,7 +13,7 @@ defmodule Cadence.Control.Execution.LostReservationContactTest do
 
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
-  alias Cadence.Data.Runtime
+  alias Cadence.MissionRuntime.Engine
 
   alias Cadence.Control.Bookings.{
     ProviderReservationReconciler,
@@ -240,7 +240,7 @@ defmodule Cadence.Control.Execution.LostReservationContactTest do
         []
       )
 
-    _ = Runtime.terminate_realized_contact(c.mission_id, realized.realized_contact_id)
+    _ = Engine.terminate_realized_contact(c.mission_id, realized.realized_contact_id)
     {:ok, realized} = ContactStore.update_realized_lifecycle(realized, state, %{})
     realized
   end

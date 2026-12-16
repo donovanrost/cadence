@@ -155,6 +155,13 @@ defmodule Cadence.Platform.Architecture.AreaMap do
     end
   end
 
+  @doc "Whether `feature` (`Layer.Feature`) is the fleet directory, whose views any area may read in SQL."
+  @spec directory_feature?(String.t() | nil) :: boolean()
+  def directory_feature?(feature) when is_binary(feature),
+    do: ("Cadence." <> feature) in @directory_features
+
+  def directory_feature?(_feature), do: false
+
   @doc "Whether `module` is the fleet directory's top module or one of its `Contracts`."
   @spec directory_module?(String.t()) :: boolean()
   def directory_module?(module) when is_binary(module) do
