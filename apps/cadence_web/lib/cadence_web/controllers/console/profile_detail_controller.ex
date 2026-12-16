@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.ProfileDetailController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.ProfileDetail
+  alias Cadence.Workspace.ProfileDetail
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def show(conn, %{"profile_id" => profile_id}) do

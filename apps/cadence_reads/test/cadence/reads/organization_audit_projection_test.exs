@@ -13,15 +13,16 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
   alias Cadence.Platform.Accounts.{MembershipAdministration, OrganizationMembershipRow, UserRow}
   alias Cadence.Platform.PlatformAudit
   alias Cadence.Platform.ScopedSettings.RevisionRow
-  alias Cadence.Reads.OrganizationAudit
+  alias Cadence.Workspace.OrganizationAudit
 
-  alias Cadence.Reads.OrganizationAudit.{
+  alias Cadence.Fleet.AuditSources.RevisionEvents
+
+  alias Cadence.Workspace.OrganizationAudit.{
     BuildRow,
     Contracts,
     EntryRow,
     PlatformEvents,
     Projection,
-    RevisionEvents,
     Sources
   }
 

@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.ContactStartAttention.StartFieldsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Contacts.{AttentionIssue, AttentionObject, ContactStartAttention}
-  alias Cadence.Reads.FleetStatus.Members
+  alias Cadence.Workspace.FleetStatus.Members
 
   @now ~U[2026-11-14 01:30:00Z]
 

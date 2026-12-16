@@ -8,21 +8,21 @@ import Config
 # then the organization's own). Each lives with the area that owns its records and implements
 # Cadence.Contribution.Audit.Source; a deployment without an area leaves its source out.
 config :cadence_reads, :organization_audit_sources, [
-  Cadence.Reads.OrganizationAudit.RevisionEvents,
-  Cadence.Reads.OrganizationAudit.SettingsEvents,
+  Cadence.Fleet.AuditSources.RevisionEvents,
+  Cadence.Workspace.OrganizationAudit.SettingsEvents,
   Cadence.Commanding.AuditSources.CommandEvents,
   Cadence.Telemetry.AuditSources.AlarmEvents,
   Cadence.ContactPlanning.AuditSources.PlanEvents,
   Cadence.ContactPlanning.AuditSources.PolicyEvents,
   Cadence.Contacts.AuditSources.ContactEvents,
-  Cadence.Reads.OrganizationAudit.ModelEvents,
+  Cadence.Fleet.AuditSources.ModelEvents,
   Cadence.DataConnections.AuditSources.DataSourceEvents,
-  Cadence.Reads.OrganizationAudit.DashboardEvents,
-  Cadence.Reads.OrganizationAudit.DashboardConfigEvents,
-  Cadence.Reads.OrganizationAudit.AccessEvents,
+  Cadence.Workspace.OrganizationAudit.DashboardEvents,
+  Cadence.Workspace.OrganizationAudit.DashboardConfigEvents,
+  Cadence.Workspace.OrganizationAudit.AccessEvents,
   Cadence.GroundNetwork.AuditSources.ProviderAccountEvents,
-  Cadence.Reads.OrganizationAudit.AccountEvents,
-  Cadence.Reads.OrganizationAudit.PlatformEvents
+  Cadence.Workspace.OrganizationAudit.AccountEvents,
+  Cadence.Workspace.OrganizationAudit.PlatformEvents
 ]
 
 # No dev.exs or prod.exs: production values are runtime config (the web project's runtime.exs).

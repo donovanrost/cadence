@@ -7,7 +7,7 @@ defmodule Cadence.RootComposition do
   `platform` (`Cadence.Platform.Composition`), `mission_runtime` (`Cadence.MissionRuntime.Composition`),
   `fleet` (`Cadence.Fleet.Composition`), `data_connections` (`Cadence.DataConnections.Composition`),
   `ground_network` (`Cadence.GroundNetwork.Composition`), `contacts` (`Cadence.Contacts.Composition`),
-  `commanding` (`Cadence.Commanding.Composition`) and `workspace` (`Cadence.Reads.Composition`).
+  `commanding` (`Cadence.Commanding.Composition`) and `workspace` (`Cadence.Workspace.Composition`).
   This module builds them in dependency order and passes what an area needs from the ones below:
   the event bus from Platform to all, the runtime's process namespace (and, to Contacts, its
   uplink session policy) from Mission runtime to Fleet and Contacts, Fleet's process namespace to
@@ -36,8 +36,8 @@ defmodule Cadence.RootComposition do
   alias Cadence.MissionRuntime.Composition, as: MissionRuntimeComposition
   alias Cadence.Platform.Composition, as: PlatformComposition
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
-  alias Cadence.Reads.Composition, as: WorkspaceComposition
   alias Cadence.Telemetry.Storage, as: DataTelemetry
+  alias Cadence.Workspace.Composition, as: WorkspaceComposition
 
   # The name of the root application's supervisor (`Cadence.Application`), which runs mission recovery.
   @root_supervisor Cadence.Supervisor

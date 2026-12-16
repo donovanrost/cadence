@@ -6,9 +6,9 @@ defmodule CadenceWeb.Console.DataSourceBindingsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.PlatformBindings
   alias Cadence.DataConnections.DataSources
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Workspace.PlatformBindings
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @doc "The mission's own bindings first, then the platform ones it falls back to."

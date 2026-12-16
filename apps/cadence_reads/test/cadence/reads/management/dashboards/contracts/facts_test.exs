@@ -1,7 +1,7 @@
 defmodule Cadence.Workspace.DashboardDefinitions.Contracts.FactsTest do
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Reads.Composition
+  alias Cadence.Workspace.Composition
   alias Cadence.Workspace.DashboardDefinitions.Contracts.Facts
   alias Cadence.Workspace.Dashboards.{RuntimeCache, RuntimeComposition, RuntimeFactConsumer}
   alias Cadence.Workspace.Dashboards.RuntimeInvalidation

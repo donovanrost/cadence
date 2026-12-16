@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.SpacecraftDetailController do
 
   alias Cadence.Fleet.SpacecraftSwitches
   alias Cadence.GroundNetwork.SpacecraftRouteDocument
-  alias Cadence.Reads.SpacecraftDetail
+  alias Cadence.Workspace.SpacecraftDetail
   alias CadenceWeb.Console.Problem
 
   def show(conn, %{"spacecraft_id" => spacecraft_id}) do

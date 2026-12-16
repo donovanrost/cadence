@@ -69,7 +69,7 @@ defmodule Cadence.Contacts.BootTest do
 
     NotRunning.assert_not_running([
       "Cadence.Control.Supervisor",
-      "Cadence.Reads.Supervisor"
+      "Cadence.Workspace.Supervisor"
     ])
   end
 end

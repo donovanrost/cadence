@@ -4,7 +4,7 @@ defmodule Cadence.Fleet.ConfigRevisionEventsTest do
 
   alias Cadence.Fleet.ChangeSets.{Ledger, RevisionRow}
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.{EventLog, MissionTimeline}
+  alias Cadence.Workspace.{EventLog, MissionTimeline}
 
   @org "org-config-revision-events"
   @mission "mission-config-revision-events"

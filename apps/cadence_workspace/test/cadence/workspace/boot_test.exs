@@ -2,7 +2,7 @@ defmodule Cadence.Workspace.BootTest do
   @moduledoc """
   The Workspace area boots with Platform and the areas below it alone (X0 design 5.4): no plane app and
   nothing above it. It has no application of its own until E11b (DEC-E11a-2): the dashboards'
-  processes are started by `Cadence.Reads.Application`, so none runs here.
+  processes are started by `Cadence.Workspace.Application`, so none runs here.
   """
 
   use ExUnit.Case, async: false
@@ -37,7 +37,7 @@ defmodule Cadence.Workspace.BootTest do
       inspect(Supervisor),
       inspect(RuntimeCache),
       "Cadence.Control.Supervisor",
-      "Cadence.Reads.Supervisor"
+      "Cadence.Workspace.Supervisor"
     ])
   end
 

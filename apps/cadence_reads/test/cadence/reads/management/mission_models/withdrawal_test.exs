@@ -36,7 +36,7 @@ defmodule Cadence.Models.MissionModels.WithdrawalTest do
   alias Cadence.Fleet.WithdrawnApprovalAttention
   alias Cadence.Models.MissionModels
   alias Cadence.Models.MissionModels.{Compositions, RevisionRow, Selection}
-  alias Cadence.Reads.SpacecraftDirectory
+  alias Cadence.Workspace.SpacecraftDirectory
 
   setup do
     org = "org-withdraw-#{System.unique_integer([:positive])}"

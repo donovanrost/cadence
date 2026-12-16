@@ -2,10 +2,10 @@ defmodule Cadence.Fleet.ConfigRevisionEvents do
   @moduledoc """
   Applied configuration revisions as mission timeline entries (Timeline `config` events,
   BACKLOG §8 8d): "Applied r6 · 2 changes", or "Rolled back to r4" for a rollback revision.
-  The same facts the organization Audit read lists (`Cadence.Reads.OrganizationAudit`), less
+  The same facts the organization Audit read lists (`Cadence.Workspace.OrganizationAudit`), less
   the baseline revision.
 
-  Revisions aren't projected into the mission-events table, so `Cadence.Reads.MissionTimeline`
+  Revisions aren't projected into the mission-events table, so `Cadence.Workspace.MissionTimeline`
   merges these in when asked (`config_revisions: true`). They're mission-wide: no spacecraft.
   """
 

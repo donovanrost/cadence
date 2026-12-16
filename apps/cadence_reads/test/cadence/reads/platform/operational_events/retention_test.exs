@@ -10,7 +10,7 @@ defmodule Cadence.Platform.OperationalEvents.RetentionTest do
   alias Cadence.Platform.OperationalEvents.Retention
   alias Cadence.Platform.Retention, as: Settings
   alias Cadence.Platform.Retention.Sweeper
-  alias Cadence.Reads.EventLog
+  alias Cadence.Workspace.EventLog
 
   @now ~U[2026-11-28 12:00:00Z]
 

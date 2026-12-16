@@ -2,11 +2,11 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   use Cadence.UnitCase, async: false
 
   # Every layer is its own application (Cadence.Platform.Application, Cadence.MissionRuntime.Application,
-  # Cadence.Control.Application, Cadence.Reads.Application), so no layer's supervisor is a child of
+  # Cadence.Control.Application, Cadence.Workspace.Application), so no layer's supervisor is a child of
   # another's. Data's runtime root is a child of Data's own supervisor, Control's root of the
   # Control application's, Reads' two supervisors of the Reads application's.
   @root_supervisors [
-    Cadence.Reads.Supervisor,
+    Cadence.Workspace.Supervisor,
     Cadence.Workspace.Dashboards.Supervisor
   ]
 
@@ -59,7 +59,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     runtime_pid = Process.whereis(Cadence.MissionRuntime.Engine.Supervisor)
     control_pid = Process.whereis(Cadence.Control.Supervisor)
     platform_pid = Process.whereis(Cadence.Platform.Supervisor)
-    projections_pid = Process.whereis(Cadence.Reads.Supervisor)
+    projections_pid = Process.whereis(Cadence.Workspace.Supervisor)
 
     assert is_pid(runtime_pid)
     assert is_pid(control_pid)
@@ -73,7 +73,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == runtime_pid
     assert Process.whereis(Cadence.Platform.Supervisor) == platform_pid
-    assert Process.whereis(Cadence.Reads.Supervisor) == projections_pid
+    assert Process.whereis(Cadence.Workspace.Supervisor) == projections_pid
 
     restarted_control_pid =
       restart_child!(Cadence.Control.ApplicationSupervisor, Cadence.Control.Supervisor)
@@ -89,7 +89,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == restarted_control_pid
     assert Process.whereis(Cadence.Platform.Supervisor) == platform_pid
-    assert Process.whereis(Cadence.Reads.Supervisor) == projections_pid
+    assert Process.whereis(Cadence.Workspace.Supervisor) == projections_pid
 
     restarted_runtime_pid =
       restart_child!(Cadence.MissionRuntime.Supervisor, Cadence.MissionRuntime.Engine.Supervisor)

@@ -15,11 +15,11 @@ defmodule Cadence.Reads.FleetStatusScaleTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.FleetStatus
   alias Cadence.Telemetry.Limits.Store.{FleetSummary, LatestStateRow}
   alias Cadence.Telemetry.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Telemetry.Storage.CurrentValueStore
   alias Cadence.Telemetry.Storage.CurrentValueStore.ETS
+  alias Cadence.Workspace.FleetStatus
 
   @org "org-fleet-scale"
   @mission "mission-fleet-scale"

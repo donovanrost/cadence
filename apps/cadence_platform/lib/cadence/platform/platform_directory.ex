@@ -2,7 +2,7 @@ defmodule Cadence.Platform.PlatformDirectory do
   @moduledoc """
   Cross-organization listing and search reads for the platform admin area (console L7):
   organizations, members, invitations, missions and service identities, each listing one
-  statement. No authorization here: callers (`Cadence.Reads.Administration.Console*`) admit
+  statement. No authorization here: callers (`Cadence.Workspace.Administration.Console*`) admit
   a platform administrator in admin mode first.
   """
 

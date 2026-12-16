@@ -45,6 +45,6 @@ defmodule Cadence.ContactPlanning.BootTest do
              :attention_sources
            )
 
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Reads.Supervisor"])
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Workspace.Supervisor"])
   end
 end

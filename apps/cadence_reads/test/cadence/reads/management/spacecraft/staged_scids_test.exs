@@ -17,7 +17,7 @@ defmodule Cadence.Fleet.Spacecraft.StagedScidsTest do
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.Spacecraft.StagedScids
-  alias Cadence.Reads.SpacecraftDirectory
+  alias Cadence.Workspace.SpacecraftDirectory
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("s9")

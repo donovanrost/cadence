@@ -10,10 +10,10 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
   alias Cadence.MissionRuntime.Engine.Contracts.ManagedRecordsPersisted
   alias Cadence.MissionRuntime.Engine.Contracts.ProcessingResultsPersisted
   alias Cadence.Platform.EventBus
-  alias Cadence.Reads.FactConsumers.Domain
-  alias Cadence.Reads.FactConsumers.Runtime, as: ProjectionsRuntimeFactConsumer
   alias Cadence.Telemetry.Storage.Contracts.ObservationIdentitySelectionChanged
   alias Cadence.Telemetry.Storage.FactConsumer
+  alias Cadence.Workspace.FactConsumers.Domain
+  alias Cadence.Workspace.FactConsumers.Runtime, as: ProjectionsRuntimeFactConsumer
 
   @bus_names %{
     a: __MODULE__.BusA,

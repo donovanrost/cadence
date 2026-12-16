@@ -7,7 +7,7 @@ defmodule Cadence.GroundNetwork.Comms.FramingDriftTest do
 
   alias Cadence.Fleet.Configuration
   alias Cadence.GroundNetwork.Comms.FramingDrift
-  alias Cadence.Reads.Readiness
+  alias Cadence.Workspace.Readiness
 
   setup do
     on_exit(with_approval_required(false))

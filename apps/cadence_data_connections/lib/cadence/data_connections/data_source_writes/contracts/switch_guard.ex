@@ -6,7 +6,7 @@ defmodule Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard do
   A platform-wide binding (no organization) is the default every mission reads for its logical
   source, so a switch moves every mission that falls back to it. Data connections owns the write;
   the guard decides who a switch would move and what must be confirmed and recorded, and the
-  Workspace implements it (`Cadence.Control.PlatformBindings`). The write asks the guard and names
+  Workspace implements it (`Cadence.Workspace.PlatformBindings`). The write asks the guard and names
   no implementation.
 
     * `shared?/1`: whether the binding is platform-wide, so a switch needs the guard.

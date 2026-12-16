@@ -3,8 +3,8 @@ defmodule Cadence.Reads.FleetStatusDegradedTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Reads.FleetStatus
   alias Cadence.Telemetry.TelemetryReceipts
+  alias Cadence.Workspace.FleetStatus
 
   setup do
     previous = Application.get_env(:cadence_telemetry, :durable_receipts_timeout_ms)

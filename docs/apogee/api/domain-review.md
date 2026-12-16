@@ -27,7 +27,7 @@ layer stays thin:
    `step = %{key, label, state: :pending | :running | :done | :failed, at}`. I'll expose it as a
    `change_set:<id>` channel. A `current/2` call that includes the last known steps lets a
    reconnecting client catch up.
-7. **Readiness.** Agreed: back `/readiness` with `Cadence.Reads.Readiness.mission(scope, mission_id)`.
+7. **Readiness.** Agreed: back `/readiness` with `Cadence.Workspace.Readiness.mission(scope, mission_id)`.
    Return plain maps close to setup-shapes.md R (areas[6], findings grouped by cause with
    `fix: %{kind, id}`, severities `blocker | caution | stale | not_set_up | optional`). I'll do
    the JSON encoding. It must work on unstaged ops in the sandbox, as you said.

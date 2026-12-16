@@ -16,10 +16,10 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   alias Cadence.MissionRuntime.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.ConsoleSample
   alias Cadence.Telemetry.Storage.Contracts.PhysicalSampleQuery
   alias Cadence.Telemetry.Storage.HistoryStore
   alias Cadence.TestSupport.PhysicalSampleFixtures
+  alias Cadence.Workspace.ConsoleSample
   alias Cadence.Workspace.Dashboards.ResolutionContext
   alias Cadence.Workspace.Dashboards.Sources.Telemetry
   alias CadenceWeb.TestFixtures

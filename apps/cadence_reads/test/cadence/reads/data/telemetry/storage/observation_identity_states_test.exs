@@ -1,5 +1,5 @@
 # planes:home reads
-# Pinned: it needs the dashboards' runtime invalidation consumer, which Cadence.Reads.Application starts until
+# Pinned: it needs the dashboards' runtime invalidation consumer, which Cadence.Workspace.Application starts until
 # the Workspace wiring moves (E11b).
 defmodule Cadence.Telemetry.Storage.Storage.ObservationIdentityStatesTest do
   use Cadence.DataCase, async: false

@@ -1,7 +1,7 @@
-defmodule Cadence.Reads.Readiness.RulesTest do
+defmodule Cadence.Workspace.Readiness.RulesTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Reads.Readiness.Rules
+  alias Cadence.Workspace.Readiness.Rules
 
   defp facts(overrides) do
     Map.merge(

@@ -8,8 +8,8 @@ defmodule Cadence.Reads.MissionTimelinePagingTest do
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.OperationalEvents.EventRow
-  alias Cadence.Reads.MissionTimeline
   alias Cadence.Workspace.MissionEvents.Projection, as: Projection
+  alias Cadence.Workspace.MissionTimeline
   @org "org-timeline-pages"
   @mission "mission-timeline-pages"
   @at ~U[2026-09-01 00:00:00.000000Z]

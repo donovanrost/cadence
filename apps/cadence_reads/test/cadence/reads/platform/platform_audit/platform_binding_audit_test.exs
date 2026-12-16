@@ -3,7 +3,7 @@ defmodule Cadence.Platform.PlatformAudit.PlatformBindingAuditTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Platform.PlatformAudit, as: AuditEvents
-  alias Cadence.Reads.Administration.PlatformAudit
+  alias Cadence.Workspace.Administration.PlatformAudit
 
   test "the line, singular and plural, and a count that wasn't recorded is left out" do
     from = %{"id" => "managed", "display_name" => "Cadence managed store"}

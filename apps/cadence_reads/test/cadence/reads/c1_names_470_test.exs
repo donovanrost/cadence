@@ -22,11 +22,11 @@ defmodule Cadence.Reads.C1Names470Test do
   alias Cadence.Commanding.CommandRequestHistory
   alias Cadence.Fleet.ActivationRequests.Rows
   alias Cadence.Fleet.Activations
-  alias Cadence.Management.Settings.History
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedSettings
   alias Cadence.Platform.ScopedSettings.RevisionRow
   alias Cadence.Platform.SettingsAccess
+  alias Cadence.Workspace.Settings.History
 
   @org "org-470-c1"
   @mission "mission-470-c1"

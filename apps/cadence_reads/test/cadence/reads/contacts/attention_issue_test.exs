@@ -5,7 +5,7 @@ defmodule Cadence.Contacts.AttentionIssueTest do
   alias Cadence.Attention.Issues.Contracts.{Query, Resolution}
   alias Cadence.Attention.Issues.{Merge, Registry}
   alias Cadence.Contacts.{AttentionIssue, AttentionObject}
-  alias Cadence.Reads.FleetStatus.Members
+  alias Cadence.Workspace.FleetStatus.Members
 
   @now ~U[2026-11-09 18:00:00Z]
 

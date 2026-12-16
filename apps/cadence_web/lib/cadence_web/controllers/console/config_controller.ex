@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.ConfigController do
   alias Cadence.Fleet.{ActivationExecution, Configuration}
 
   alias Cadence.Fleet.{ChangeSetViewer, ConfigKindSchema, ConfigLabels}
-  alias Cadence.Reads.ChangeSetOutcome
+  alias Cadence.Workspace.ChangeSetOutcome
   alias CadenceWeb.Console.{ConfigJSON, ConfigParams, Problem}
 
   # `?lane=` picks the staged bar (ADR-020 P3, #451): configuration by default, so today's

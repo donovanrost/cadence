@@ -7,7 +7,7 @@ defmodule Cadence.Reads.ChangeSetOutcomeKindsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Fleet.ChangeSets.Kinds
-  alias Cadence.Reads.ChangeSetOutcome
+  alias Cadence.Workspace.ChangeSetOutcome
 
   test "every registered kind is in exactly one list" do
     registered = Kinds.all() |> Enum.map(& &1.kind()) |> MapSet.new()

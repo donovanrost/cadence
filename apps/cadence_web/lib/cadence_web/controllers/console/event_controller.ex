@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.EventController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.EventLog
-  alias Cadence.Reads.EventLog.RawKinds
+  alias Cadence.Workspace.EventLog
+  alias Cadence.Workspace.EventLog.RawKinds
   alias CadenceWeb.Console.{ConfigJSON, Problem, WindowParams}
 
   @day_s 86_400

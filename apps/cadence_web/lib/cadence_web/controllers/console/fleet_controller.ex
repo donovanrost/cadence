@@ -4,8 +4,8 @@ defmodule CadenceWeb.Console.FleetController do
   use CadenceWeb, :controller
 
   alias Cadence.Commanding.CommandCounts
-  alias Cadence.Reads.FleetStatus
   alias Cadence.Telemetry.MonitoredParameters
+  alias Cadence.Workspace.FleetStatus
   alias CadenceWeb.Console.FleetJSON
 
   def show(conn, _params) do

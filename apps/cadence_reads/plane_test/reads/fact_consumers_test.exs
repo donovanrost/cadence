@@ -1,10 +1,10 @@
-defmodule Cadence.Reads.FactConsumersTest do
+defmodule Cadence.Workspace.FactConsumersTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.Platform.EventBus
-  alias Cadence.Reads.FactConsumers.{Domain, Runtime}
+  alias Cadence.Workspace.FactConsumers.{Domain, Runtime}
 
   alias Cadence.Telemetry.Storage.Contracts.ObservationIdentitySelectionChanged
 

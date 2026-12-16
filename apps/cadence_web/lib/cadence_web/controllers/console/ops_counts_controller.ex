@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.OpsCountsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.OpsCounts
+  alias Cadence.Workspace.OpsCounts
 
   def show(conn, _params) do
     counts = OpsCounts.load(conn.assigns.current_scope, conn.assigns.current_mission.mission_id)

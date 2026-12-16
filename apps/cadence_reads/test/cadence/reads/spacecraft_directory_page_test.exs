@@ -14,7 +14,7 @@ defmodule Cadence.Reads.SpacecraftDirectoryPageTest do
   alias Cadence.GroundNetwork.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.GroundNetwork.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.SpacecraftDirectory
+  alias Cadence.Workspace.SpacecraftDirectory
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("dirpage")

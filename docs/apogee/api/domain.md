@@ -196,7 +196,7 @@ from `current/2` (the set is closed and the head moved). Persisted step history 
   transport, wrong direction), the run is a NO-GO with a validation item of kind
   `"spacecraft_routes"`.
 
-**Reads (`Cadence.Reads.ProfileRouting`, callers authorize first)**
+**Reads (`Cadence.Workspace.ProfileRouting`, callers authorize first)**
 ```elixir
 rules(org_id, mission_id, %SpacecraftType{}) :: [%{id, label, name_template, enabled,
   stations: [%{id, code, name, transport_id}], legs: [%{direction, role}],
@@ -204,7 +204,7 @@ rules(org_id, mission_id, %SpacecraftType{}) :: [%{id, label, name_template, ena
 overrides(org_id, mission_id, %SpacecraftType{}) :: [%{spacecraft: %{id, name}, section,
   path, profile_value, spacecraft_value, reason, since_revision | nil, set_at, actor, redundant}]
 ```
-These fill the `rules` / `overrides` placeholders in `Cadence.Reads.ProfileDetail`. When
+These fill the `rules` / `overrides` placeholders in `Cadence.Workspace.ProfileDetail`. When
 present, `routing_model` becomes `:profile`.
 
 Not yet: lifting legacy per-spacecraft rules into profile rules (a reviewable change set), and

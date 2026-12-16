@@ -25,7 +25,7 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.PlatformAudit
   alias Cadence.Platform.ScopedSettings.RevisionRow
-  alias Cadence.Reads.OrganizationAudit
+  alias Cadence.Workspace.OrganizationAudit
 
   @org "org-470"
   @other "org-470-other"

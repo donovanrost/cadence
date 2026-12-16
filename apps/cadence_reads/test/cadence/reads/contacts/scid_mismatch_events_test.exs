@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.ScidMismatchEventsTest do
 
   alias Cadence.Contacts.ScidMismatchEvents
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Reads.EventSentences
+  alias Cadence.Workspace.EventSentences
 
   @ctx %{
     spacecraft: %{"sc-312" => {"EARENDIL-312", 1}, "sc-nameless" => {nil, 5}},

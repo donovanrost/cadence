@@ -22,12 +22,12 @@ defmodule CadenceReads.MixProject do
     [preferred_envs: ["db.setup.test": :test]]
   end
 
-  # Reads starts after every layer below it (ADR-025 section 2): `Cadence.Reads.Application` starts
+  # Reads starts after every layer below it (ADR-025 section 2): `Cadence.Workspace.Application` starts
   # the layer's caches and its two supervisors.
   def application do
     [
       extra_applications: [:logger],
-      mod: {Cadence.Reads.Application, []}
+      mod: {Cadence.Workspace.Application, []}
     ]
   end
 

@@ -57,10 +57,10 @@ config :cadence_attention,
     Cadence.Contacts.ProviderArchiveAttention,
     Cadence.Telemetry.RelayRefusalAttention,
     Cadence.Telemetry.AlarmEpisodes.QueueSource,
-    Cadence.Reads.FleetStatus.QueueSource,
+    Cadence.Workspace.FleetStatus.QueueSource,
     Cadence.Telemetry.MonitoredParameters.QueueSource,
     Cadence.Commanding.Commands.QueueSource,
-    Cadence.Reads.Readiness.QueueSource,
+    Cadence.Workspace.Readiness.QueueSource,
     Cadence.Fleet.ChangeSetViewer.QueueSource,
     Cadence.Contacts.ContactStations.QueueSource
   ],
@@ -69,7 +69,7 @@ config :cadence_attention,
     Cadence.Contacts.Execution.RuntimeAttentionActions,
     Cadence.Commanding.CommandGroups.AttentionActions
   ],
-  attention_directory: Cadence.Reads.FleetStatus.Members
+  attention_directory: Cadence.Workspace.FleetStatus.Members
 
 # The Workspace area owns the logical sources, so Reads' tests resolve them from the real adapter
 # policy; the Mission runtime's registries sit behind the same double.

@@ -15,7 +15,7 @@ defmodule Cadence.Control.FactConsumersTest do
 
   test "reacts to committed runtime and contact facts without starting other planes" do
     assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
-    NotRunning.assert_not_running(["Cadence.Reads.Supervisor", "Cadence.Platform.Repo"])
+    NotRunning.assert_not_running(["Cadence.Workspace.Supervisor", "Cadence.Platform.Repo"])
 
     start_supervised!(EventBus)
     test_pid = self()
@@ -65,6 +65,6 @@ defmodule Cadence.Control.FactConsumersTest do
     assert_receive {:contact, ^contact}
 
     assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
-    NotRunning.assert_not_running(["Cadence.Reads.Supervisor", "Cadence.Platform.Repo"])
+    NotRunning.assert_not_running(["Cadence.Workspace.Supervisor", "Cadence.Platform.Repo"])
   end
 end

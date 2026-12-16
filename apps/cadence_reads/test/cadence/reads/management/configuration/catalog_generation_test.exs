@@ -32,10 +32,10 @@ defmodule Cadence.Fleet.ChangeSets.CatalogGenerationTest do
   alias Cadence.MissionRuntime.Engine.MissionCoordinator
   alias Cadence.Models.Catalog.CompositionPins
   alias Cadence.Models.TelemetryProjection
-  alias Cadence.Reads.Readiness
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.Telemetry.TelemetryDecomViews.Configs
+  alias Cadence.Workspace.Readiness
 
   setup do
     org = "org-catalog-gen-#{System.unique_integer([:positive])}"

@@ -7,7 +7,7 @@ import Config
 # Who guards a switch of a platform-wide data binding
 # (Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard): the Workspace's blast-radius check.
 # The registration names a Control module, so it is set here, not in the area's own `layer.exs`.
-config :cadence_data_connections, :switch_guard, Cadence.Control.PlatformBindings
+config :cadence_data_connections, :switch_guard, Cadence.Workspace.PlatformBindings
 
 # No prod.exs: production values are runtime config (the web project's runtime.exs).
 if config_env() == :test, do: import_config("test.exs")

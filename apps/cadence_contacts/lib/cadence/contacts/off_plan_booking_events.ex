@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.OffPlanBookingEvents do
   Off-plan bookings as mission timeline entries (L15, DECISIONS #78): a `contact` event
   "EARENDIL-312 · SVA 03:10Z booked outside a plan by Mira K." with the booker as actor and the
   note in the event's `detail`. Reservations aren't projected into the mission-events table, so
-  `Cadence.Reads.MissionTimeline` merges these in when asked (`off_plan_bookings: true`).
+  `Cadence.Workspace.MissionTimeline` merges these in when asked (`off_plan_bookings: true`).
   """
 
   import Ecto.Query

@@ -14,8 +14,8 @@ defmodule Cadence.Reads.EventLogContextNamesTest do
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity
-  alias Cadence.Reads.EventLog.Context
-  alias Cadence.Reads.EventSentences
+  alias Cadence.Workspace.EventLog.Context
+  alias Cadence.Workspace.EventSentences
 
   @org "org-472-log"
   @mission "mission-472-log"

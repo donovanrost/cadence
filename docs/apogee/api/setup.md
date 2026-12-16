@@ -6,7 +6,7 @@ Conventions: [README.md](README.md). Requested shapes: `docs/apogee/plans/setup-
 | --- | --- | --- |
 | S | `GET /missions/:mission_id/spacecraft` | **implemented** |
 | SN | `GET /missions/:mission_id/spacecraft/names` | **implemented** (#847, `Cadence.Fleet.SpacecraftNames`) |
-| R | `GET /missions/:mission_id/readiness` | **implemented** (v1, `Cadence.Reads.Readiness`; domain extends it for change-set preview) |
+| R | `GET /missions/:mission_id/readiness` | **implemented** (v1, `Cadence.Workspace.Readiness`; domain extends it for change-set preview) |
 | P | `GET /missions/:mission_id/profiles` | **implemented** |
 | SD | `GET /missions/:mission_id/spacecraft/:spacecraft_id` | **implemented** |
 | PD | `GET /missions/:mission_id/profiles/:profile_id` | **implemented** |

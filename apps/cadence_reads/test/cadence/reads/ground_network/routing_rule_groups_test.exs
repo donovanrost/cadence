@@ -3,7 +3,7 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleGroupsTest do
 
   alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
   alias Cadence.GroundNetwork.CommsDirectory
-  alias Cadence.Reads.OrganizationMissions
+  alias Cadence.Workspace.OrganizationMissions
 
   defp rule(id, spacecraft, transport, opts \\ []) do
     %RoutingRule{

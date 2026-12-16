@@ -57,7 +57,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert %Cadence.GroundNetwork.Composition{} = composition.ground_network
     assert %Cadence.Contacts.Composition{} = composition.contacts
     assert %Cadence.Commanding.Composition{} = composition.commanding
-    assert %Cadence.Reads.Composition{} = composition.workspace
+    assert %Cadence.Workspace.Composition{} = composition.workspace
 
     assert composition.fleet.runtime_process_namespace ==
              composition.mission_runtime.runtime_process_namespace

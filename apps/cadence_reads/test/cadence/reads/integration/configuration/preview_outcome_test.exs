@@ -16,7 +16,7 @@ defmodule Cadence.Integration.Configuration.PreviewOutcomeTest do
 
   alias Cadence.Fleet.ChangeSets.{Ledger, Preview, Staging}
   alias Cadence.Fleet.Configuration
-  alias Cadence.Reads.ChangeSetOutcome
+  alias Cadence.Workspace.ChangeSetOutcome
 
   setup do
     on_exit(with_approval_required(false))

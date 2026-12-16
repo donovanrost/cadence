@@ -33,11 +33,11 @@ defmodule Cadence.Reads.BootTest do
     assert is_pid(Process.whereis(Cadence.MissionRuntime.Engine.Supervisor))
     assert is_pid(Process.whereis(Cadence.Control.Supervisor))
     assert is_pid(Process.whereis(Cadence.Reads.ApplicationSupervisor))
-    assert is_pid(Process.whereis(Cadence.Reads.Supervisor))
+    assert is_pid(Process.whereis(Cadence.Workspace.Supervisor))
     assert is_pid(Process.whereis(Cadence.Workspace.Dashboards.Supervisor))
 
     reads_children =
-      Cadence.Reads.Supervisor |> Supervisor.which_children() |> Enum.map(&elem(&1, 0))
+      Cadence.Workspace.Supervisor |> Supervisor.which_children() |> Enum.map(&elem(&1, 0))
 
     for plane_process <- [
           Cadence.Telemetry.Storage.RuntimeHealth,
@@ -62,7 +62,7 @@ defmodule Cadence.Reads.BootTest do
     # The per-revision plan cache is the Models area's (Cadence.Models.Application).
     assert is_pid(Process.whereis(Cadence.Models.RevisionPlans))
 
-    assert ids == [Cadence.Reads.Supervisor, Cadence.Workspace.Dashboards.Supervisor]
+    assert ids == [Cadence.Workspace.Supervisor, Cadence.Workspace.Dashboards.Supervisor]
 
     assert is_pid(Process.whereis(Cadence.Telemetry.DurableReceiptCache))
     assert is_pid(Process.whereis(Cadence.Telemetry.PointParameters))

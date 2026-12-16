@@ -25,7 +25,7 @@ defmodule CadenceWorkspace.MixProject do
   # The Workspace area (ADR-026): what the console shows and composes from the other areas. This first
   # half holds the dashboards (their definitions, the Reads engine, operational evidence and
   # intervals, source telemetry) and the mission events they read. It has no application of its own
-  # yet: the dashboards' processes are started by `Cadence.Reads.Application` until E11b moves the
+  # yet: the dashboards' processes are started by `Cadence.Workspace.Application` until E11b moves the
   # wiring here (DEC-E11a-2).
   def application do
     [extra_applications: [:logger, :ssl, :crypto]]

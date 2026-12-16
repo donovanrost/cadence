@@ -141,10 +141,10 @@ config :cadence_attention,
     Cadence.Contacts.ProviderArchiveAttention,
     Cadence.Telemetry.RelayRefusalAttention,
     Cadence.Telemetry.AlarmEpisodes.QueueSource,
-    Cadence.Reads.FleetStatus.QueueSource,
+    Cadence.Workspace.FleetStatus.QueueSource,
     Cadence.Telemetry.MonitoredParameters.QueueSource,
     Cadence.Commanding.Commands.QueueSource,
-    Cadence.Reads.Readiness.QueueSource,
+    Cadence.Workspace.Readiness.QueueSource,
     Cadence.Fleet.ChangeSetViewer.QueueSource,
     Cadence.Contacts.ContactStations.QueueSource
   ],
@@ -153,7 +153,7 @@ config :cadence_attention,
     Cadence.Contacts.Execution.RuntimeAttentionActions,
     Cadence.Commanding.CommandGroups.AttentionActions
   ],
-  attention_directory: Cadence.Reads.FleetStatus.Members
+  attention_directory: Cadence.Workspace.FleetStatus.Members
 
 # Who hears a provider booking's late outcome (Cadence.Contacts.Bookings.Contracts.BookingOutcomeListener),
 # in this order: Execution cancels the lost booking's contact, then Contact planning moves the plan

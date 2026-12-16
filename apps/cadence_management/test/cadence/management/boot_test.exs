@@ -35,7 +35,7 @@ defmodule Cadence.Management.BootTest do
     NotRunning.assert_not_running([
       "Cadence.Management.Supervisor",
       "Cadence.Control.Supervisor",
-      "Cadence.Reads.Supervisor",
+      "Cadence.Workspace.Supervisor",
       "Cadence.Workspace.Dashboards.Supervisor"
     ])
 

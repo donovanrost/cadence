@@ -8,8 +8,8 @@ defmodule Cadence.Reads.FleetStatusLiveAlarmsTest do
 
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
-  alias Cadence.Reads.FleetStatus
   alias Cadence.Telemetry.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
+  alias Cadence.Workspace.FleetStatus
 
   @org "org-fleet-live"
   @mission "mission-fleet-live"
