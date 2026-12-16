@@ -44,7 +44,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 20 | G1b Ground network → Contacts listeners | W1, D1, T1 | merged |
 | 21 | F1b ◆ Fleet outbound fixes | F1a | merged |
 | 22 | C1 ◆ Control.Contacts four-way split in place (C1a: Control) | G1b | merged |
-| 22b | C1b pass contributions: Reads and web | C1 | running |
+| 22b | C1b pass contributions: Reads and web | C1 | merged |
 | 23 | E1 ■ Mission runtime app | F1b, C1b, G1a | todo |
 | 24 | E2 ■ Attention app | E1 | todo |
 | 25 | E3 ■ Models app | E2 | todo |
