@@ -27,9 +27,9 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
 
   import Ecto.Query
 
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Ingress, as: RuntimeIngress
   alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query

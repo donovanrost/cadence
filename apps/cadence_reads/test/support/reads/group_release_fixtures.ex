@@ -16,7 +16,7 @@ defmodule Cadence.GroupReleaseFixtures do
   alias Cadence.CommandMemberFixtures
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint

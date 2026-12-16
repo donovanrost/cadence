@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.BookingResolutionsTest do
+defmodule Cadence.Control.Bookings.BookingResolutionsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
@@ -7,14 +7,10 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
   alias Cadence.Control.Contacts
   alias Cadence.Management.ContactPlanning.ContactPlans
 
-  alias Cadence.Control.Contacts.{
-    BookingResolutions,
-    LateUplink,
-    ProviderReservations,
-    ScheduledContactRevisions
-  }
+  alias Cadence.Control.Bookings.{BookingResolutions, LateUplink, ProviderReservations}
+  alias Cadence.Control.Schedule.ScheduledContactRevisions
 
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Platform.Attention, as: AttentionRead
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.PassResolutionAttention, as: Attention

@@ -1,7 +1,7 @@
 defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
   @moduledoc "Continuous local downlinks for Earendil demos and scale runs."
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.SemanticRuntime.Terms

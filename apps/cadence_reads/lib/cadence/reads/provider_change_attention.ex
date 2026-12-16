@@ -19,8 +19,8 @@ defmodule Cadence.Reads.ProviderChangeAttention do
 
   import Ecto.Query
 
+  alias Cadence.Control.Bookings.Store.{ProviderReservationChangeRow, ProviderReservationRow}
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.JsonDocument

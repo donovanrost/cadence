@@ -6,7 +6,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Flight.Ingress.RawEvidence

@@ -6,8 +6,8 @@ defmodule Cadence.Reads.Contacts.OpenContacts do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.Repo
 
   @spec latest_for_scheduled(binary(), binary(), binary() | nil) :: RealizedContact.t() | nil

@@ -24,13 +24,13 @@ defmodule Cadence.Integration.RootCompositionTest do
   end
 
   test "the composition registers Contacts for Ground network's three ports" do
-    assert Cadence.Control.Contacts.ProviderGrants ==
+    assert Cadence.Control.Bookings.ProviderGrants ==
              Application.fetch_env!(:cadence_control, :grant_revocation_listener)
 
-    assert Cadence.Control.Contacts.ProviderEvents ==
+    assert Cadence.Control.Bookings.ProviderEvents ==
              Application.fetch_env!(:cadence_control, :reservation_listener)
 
-    assert Cadence.Control.Contacts.ProviderArchiveReservations ==
+    assert Cadence.Control.Execution.ProviderArchiveReservations ==
              Application.fetch_env!(:cadence_control, :archive_listener)
   end
 

@@ -6,13 +6,13 @@ defmodule Cadence.Control.ContactsSupervisor do
   policy is configured, #44 D2) and the pass-results close-out.
 
   The per-mission contact scheduler is not started here: it is a registered mission process
-  (`Cadence.Control.Contacts.MissionProcess`) inside Fleet's mission control tree.
+  (`Cadence.Control.Schedule.MissionProcess`) inside Fleet's mission control tree.
   """
 
   use Supervisor
 
-  alias Cadence.Control.Contacts.ContactSettler
   alias Cadence.Control.ContactsSupervisor.Composition
+  alias Cadence.Control.Settlement.ContactSettler
 
   @spec start_link(keyword()) :: Supervisor.on_start()
   def start_link(opts), do: Supervisor.start_link(__MODULE__, opts)
@@ -46,7 +46,7 @@ defmodule Cadence.Control.ContactsSupervisor do
     config = composition.contact_scheduler_global_safety_config
 
     if Keyword.get(config, :enabled, false) do
-      [{Cadence.Control.Contacts.Scheduler, config}]
+      [{Cadence.Control.Schedule.Scheduler, config}]
     else
       []
     end
@@ -56,7 +56,7 @@ defmodule Cadence.Control.ContactsSupervisor do
     config = composition.provider_reservation_reconciler_config
 
     if Keyword.get(config, :enabled, true) do
-      [{Cadence.Control.Contacts.ProviderReservationReconciler, Keyword.delete(config, :enabled)}]
+      [{Cadence.Control.Bookings.ProviderReservationReconciler, Keyword.delete(config, :enabled)}]
     else
       []
     end

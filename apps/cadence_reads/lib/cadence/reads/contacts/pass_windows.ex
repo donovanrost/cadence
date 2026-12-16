@@ -17,9 +17,10 @@ defmodule Cadence.Reads.Contacts.PassWindows do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.Contracts.{ProviderReservation, RealizedContact}
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.Contracts.ProviderReservation
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
+  alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.Repo
 
   @default_limit 500

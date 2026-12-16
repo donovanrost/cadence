@@ -29,7 +29,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
   alias Cadence.Reads.{Passes, PlanCoverageAttention}
 
-  alias Cadence.Control.Contacts.{ProviderBooking, ProviderReservations}
+  alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider

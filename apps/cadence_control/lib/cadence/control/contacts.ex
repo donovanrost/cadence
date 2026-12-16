@@ -4,42 +4,42 @@ defmodule Cadence.Control.Contacts do
   reconciler's wakeups and provider reservation resolution.
 
   What control runs against, the exact runtime spec handed to data, is
-  `Cadence.Control.Contacts.Runtime`.
+  `Cadence.Control.Schedule.Runtime`.
   """
 
-  alias Cadence.Control.Contacts.{
-    AttentionActions,
+  alias Cadence.Control.Bookings.{
     BookingResolutions,
-    CommandWindow,
-    ContactLifecycle,
-    ContactRuntimeConfig,
-    ContactStore,
-    JournalReclaim,
-    ListenerRefusals,
-    OpenContacts,
-    ProviderArchiveReservations,
     ProviderBooking,
     ProviderChangeApprovals,
     ProviderReservationChanges,
     ProviderReservationReconciler,
     ProviderReservations,
-    Runtime,
     ScheduleCommands,
-    ScheduledContactRevisions,
-    Scheduler,
-    SchedulerReadModel,
-    ScidMismatch,
     SingleBookings,
     UplinkLegs
   }
 
-  alias Cadence.Control.Contacts.Contracts.{
-    BookingResolution,
-    ContactAction,
-    ProviderReservation,
-    RealizedContact,
-    ScheduledContact
+  alias Cadence.Control.Execution.{CommandWindow, ContactLifecycle, ProviderArchiveReservations}
+
+  alias Cadence.Control.Schedule.{
+    ContactRuntimeConfig,
+    ContactStore,
+    OpenContacts,
+    Runtime,
+    ScheduledContactRevisions,
+    Scheduler,
+    SchedulerReadModel
   }
+
+  alias Cadence.Control.Settlement.{
+    AttentionActions,
+    JournalReclaim,
+    ListenerRefusals,
+    ScidMismatch
+  }
+
+  alias Cadence.Control.Bookings.Contracts.{BookingResolution, ProviderReservation}
+  alias Cadence.Control.Schedule.Contracts.{ContactAction, RealizedContact, ScheduledContact}
 
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions

@@ -1,16 +1,17 @@
-defmodule Cadence.Control.Contacts.RealizationFailureTest do
+defmodule Cadence.Control.Execution.RealizationFailureTest do
   # U45 (lead 11-17, option A): a pass that couldn't be realized is kept on its scheduled contact
   # and shown on contact_start, anchored on the booking, until it's realized or marked as seen.
   use Cadence.DataCase, async: false
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Control.Contacts.AttentionActions
+  alias Cadence.Control.Settlement.AttentionActions
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Platform.Repo
 
-  alias Cadence.Control.Contacts.{ContactStore, RealizationFailure}
-  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Control.Execution.RealizationFailure
+  alias Cadence.Control.Schedule.ContactStore
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Reads.ContactStartAttention
 
   setup do
@@ -144,7 +145,7 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
     import Ecto.Query
 
     {1, _} =
-      Cadence.Control.Contacts.ContactStore.ScheduledContactRow
+      Cadence.Control.Schedule.ContactStore.ScheduledContactRow
       |> where([row], row.scheduled_contact_id == ^contact.scheduled_contact_id)
       |> Repo.update_all(set: [realized_contact_id: contact.realized_contact_id])
   end

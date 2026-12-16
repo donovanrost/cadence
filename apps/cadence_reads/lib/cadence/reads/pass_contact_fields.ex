@@ -16,7 +16,7 @@ defmodule Cadence.Reads.PassContactFields do
   alias Cadence.Control.Commanding
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.ContactAction
+  alias Cadence.Control.Schedule.Contracts.ContactAction
   alias Cadence.Management.GroundStations
   alias Cadence.Reads.Contacts.OpenContacts
   alias Cadence.Reads.Contacts.PassContacts

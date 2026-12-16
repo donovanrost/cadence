@@ -11,8 +11,8 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
 
   @behaviour Cadence.Platform.Attention.Contracts.Source
 
+  alias Cadence.Control.Bookings.ScheduleOperation
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.ScheduleOperation
   alias Cadence.Management.Providers
   alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query

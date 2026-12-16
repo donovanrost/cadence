@@ -28,8 +28,8 @@ defmodule Cadence.Control.Commanding do
   alias Cadence.Control.Commanding.RequestQueueStore
   alias Cadence.Control.Commanding.RequestStore
   alias Cadence.Control.Commanding.VerifierStore
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.ProviderEvents.EvidenceStore
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Commanding, as: DataCommanding
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Platform.Auth.Contracts.Scope

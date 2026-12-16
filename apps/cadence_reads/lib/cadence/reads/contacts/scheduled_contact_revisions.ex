@@ -7,7 +7,7 @@ defmodule Cadence.Reads.Contacts.ScheduledContactRevisions do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
+  alias Cadence.Control.Schedule.Store.ScheduledContactRevisionRow
   alias Cadence.Platform.Repo
 
   @doc "Fetch one revision inside an explicit organization and mission."

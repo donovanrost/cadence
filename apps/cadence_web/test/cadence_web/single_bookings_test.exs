@@ -3,8 +3,8 @@ defmodule CadenceWeb.SingleBookingsTest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.ContactScheduleFixtures, as: Fixtures
-  alias Cadence.Control.Contacts.OpportunityCapability
-  alias Cadence.Control.Contacts.{ProviderReservations, SingleBookings}
+  alias Cadence.Control.Bookings.OpportunityCapability
+  alias Cadence.Control.Bookings.{ProviderReservations, SingleBookings}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner

@@ -3,8 +3,8 @@ defmodule Cadence.ControlRuntimeTestSupport do
   # Control's runtime preparation: the missions and contact settlers Control runs, then Data's
   # (`Cadence.RuntimeTestSupport`). Control tests pass it as `support:` to the runtime cases.
 
-  alias Cadence.Control.Contacts.ContactSettler
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Control.Settlement.ContactSettler
   alias Cadence.RuntimeTestSupport
 
   def prepare_default_runtime do

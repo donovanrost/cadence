@@ -25,12 +25,12 @@ defmodule Cadence.Control.ContactPlanning do
   internal.
   """
 
+  alias Cadence.Control.Bookings.SingleBookings
   alias Cadence.Control.ContactPlanning.PlanApproval
   alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Control.ContactPlanning.PlanResubmission
   alias Cadence.Control.ContactPlanning.PlanSubmissions
   alias Cadence.Control.ContactPlanning.UnconfirmedBookings
-  alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
   alias Cadence.Management.ContactPlanning, as: PlanRecords

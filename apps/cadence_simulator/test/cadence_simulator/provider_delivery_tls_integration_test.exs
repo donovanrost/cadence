@@ -6,8 +6,8 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   import CadenceSimulator.ContactSchedulingFixtures
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Control.Bookings.ProviderBooking
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.ProviderBooking
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Clients.SimulatorHTTP
   alias Cadence.Control.Providers.Scheduling

@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.PassReservationAPITest do
   @moduledoc "L14 / A11 + A13: the routes answer in the console envelope (the reads' tests cover rows)."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Contacts.ProviderReservationChanges
+  alias Cadence.Control.Bookings.ProviderReservationChanges
   alias Cadence.ProviderChangeFixtures
   alias CadenceWeb.TestFixtures
 

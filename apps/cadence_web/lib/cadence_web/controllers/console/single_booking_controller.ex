@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
   §11 L15 single bookings (fe-ops' docs/apogee/plans/single-bookings.md; contract contacts.md
   §Book a pass): search one spacecraft's offers across its ready routes, and book one outside any
   plan. Release is the passes read's `POST /passes/:id/release` (the booker, else
-  manage_missions). `Cadence.Control.Contacts.SingleBookings` does the work; route keys and evidence stay
+  manage_missions). `Cadence.Control.Bookings.SingleBookings` does the work; route keys and evidence stay
   inside the signed token.
   """
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ProviderBookingTest do
+defmodule Cadence.Control.Bookings.ProviderBookingTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.Contacts, as: ControlContacts
@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.ProviderBookingTest do
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
 
-  alias Cadence.Control.Contacts.{ProviderBooking, ProviderReservations}
+  alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Contacts.Contracts.PathTemplate

@@ -2,7 +2,7 @@ defmodule Cadence.Control.UplinkQualification.SessionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.UplinkQualification.Session, as: Policy
   alias Cadence.Data.Runtime.SessionReadiness
   alias Cadence.ProviderChangeFixtures

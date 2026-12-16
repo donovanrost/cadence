@@ -11,7 +11,7 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
 
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Management.Contacts
 
   alias Cadence.Management.Contacts.Contracts.{

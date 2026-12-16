@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.PassReleaseAPITest do
 
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Ingress.ReceiveBackpressure
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: BackpressureMonitor
   alias CadenceWeb.TestFixtures

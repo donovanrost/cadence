@@ -2,8 +2,8 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
   @moduledoc "§11 L14: provider changes waiting for a decision, as attention items."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.ProviderChangeApprovals
-  alias Cadence.Control.Contacts.{ProviderReservationChanges, ProviderReservationReconciler}
+  alias Cadence.Control.Bookings.ProviderChangeApprovals
+  alias Cadence.Control.Bookings.{ProviderReservationChanges, ProviderReservationReconciler}
   alias Cadence.Reads.ProviderChangeAttention
 
   alias Cadence.Management.ProviderAudit

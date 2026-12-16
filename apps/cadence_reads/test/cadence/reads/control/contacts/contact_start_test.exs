@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ContactStartTest do
+defmodule Cadence.Control.Execution.ContactStartTest do
   @moduledoc """
   ux U45: a pass whose runtime can't start is retried while its window is open and shown on Now,
   never lost silently. P9CS night (11-14): EARENDIL-006's pass on the Santiago listen profile held
@@ -12,9 +12,9 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.AttentionActions
-  alias Cadence.Control.Contacts.{ContactStore, Scheduler}
-  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Control.Schedule.{ContactStore, Scheduler}
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
+  alias Cadence.Control.Settlement.AttentionActions
   alias Cadence.Data.Runtime
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}

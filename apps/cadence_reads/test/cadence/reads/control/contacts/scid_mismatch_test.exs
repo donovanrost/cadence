@@ -1,12 +1,13 @@
-defmodule Cadence.Control.Contacts.ScidMismatchTest do
+defmodule Cadence.Control.Settlement.ScidMismatchTest do
   @moduledoc "The frame-SCID cross-check on the contact record (DECISIONS #102, ux U81 §2)."
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.Contacts.AttentionActions
-  alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, ScidMismatch}
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.ContactStore
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Control.Settlement.AttentionActions
+  alias Cadence.Control.Settlement.{ContactSettlement, ScidMismatch}
   alias Cadence.Reads.ScidMismatchAttention
 
   alias Cadence.Platform.OperationalEvents.EventRow

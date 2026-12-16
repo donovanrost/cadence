@@ -12,7 +12,7 @@ defmodule Cadence.Reads.MissionEvents.Projection do
   alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
-  alias Cadence.Control.Contacts.Contracts.ContactAction
+  alias Cadence.Control.Schedule.Contracts.ContactAction
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Data.MissionRecords

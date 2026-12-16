@@ -11,7 +11,7 @@ defmodule Cadence.Reads.PassResolutionAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.BookingResolutions.Row
+  alias Cadence.Control.Bookings.BookingResolutions.Row
   alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo

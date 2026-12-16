@@ -24,7 +24,7 @@ defmodule Cadence.ContactPlanExecutionFixtures do
 
   alias Cadence.Control.ContactPlanning
 
-  alias Cadence.Control.Contacts.ProviderBooking
+  alias Cadence.Control.Bookings.ProviderBooking
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft

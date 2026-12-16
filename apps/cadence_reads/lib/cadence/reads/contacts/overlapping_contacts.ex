@@ -6,8 +6,8 @@ defmodule Cadence.Reads.Contacts.OverlappingContacts do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
-  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Platform.Repo
 
   @spec list(binary(), binary(), DateTime.t(), DateTime.t(), pos_integer()) ::

@@ -2,8 +2,8 @@ defmodule Cadence.Control.FactConsumersTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Control.Commanding.ContactFactConsumer
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.RuntimeFactConsumer
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Runtime.Contracts.Facts
   alias Cadence.Platform.EventBus
   alias Cadence.TestSupport.NotRunning
@@ -58,7 +58,7 @@ defmodule Cadence.Control.FactConsumersTest do
         mission_id: "mission-1"
       })
 
-    assert :ok = Cadence.Control.Contacts.Contracts.Facts.publish(contact)
+    assert :ok = Cadence.Control.Schedule.Contracts.Facts.publish(contact)
     assert_receive {:contact, ^contact}
 
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil

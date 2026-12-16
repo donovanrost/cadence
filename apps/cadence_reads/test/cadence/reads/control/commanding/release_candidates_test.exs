@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ReleaseCandidatesTest do
+defmodule Cadence.Control.Execution.ReleaseCandidatesTest do
   @moduledoc """
   `Contacts.release_candidates/3` answers what asking `Contacts.command_window/4` about every
   booked, releasable contact answers, from a fixed number of reads however many contacts there are.
@@ -7,10 +7,10 @@ defmodule Cadence.Control.Contacts.ReleaseCandidatesTest do
 
   import Ecto.Query
 
+  alias Cadence.Control.Bookings.ProviderChangeApprovals
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
-  alias Cadence.Control.Contacts.ProviderChangeApprovals
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures

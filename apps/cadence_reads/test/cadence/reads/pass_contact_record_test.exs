@@ -2,7 +2,7 @@ defmodule Cadence.Reads.PassContactRecordTest do
   @moduledoc "L14 / A13: a pass's contact record, from either side of the pair."
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  alias Cadence.Control.Contacts.ProviderReservations
+  alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.ProviderChangeFixtures, as: Fixtures
   alias Cadence.Reads.PassContactRecord
 

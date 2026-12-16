@@ -20,7 +20,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.Contacts.{
+  alias Cadence.Control.Bookings.{
     ProviderBooking,
     ProviderReservationChanges,
     ProviderReservationReconciler,
@@ -29,7 +29,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
   alias Cadence.Control.Providers.Scheduling
 
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Control.Providers.Clients.SimulatorHTTP
   alias Cadence.Management.Comms.Transports
 

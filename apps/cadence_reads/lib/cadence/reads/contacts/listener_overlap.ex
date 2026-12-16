@@ -29,7 +29,7 @@ defmodule Cadence.Reads.Contacts.ListenerOverlap do
   """
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Data.ProviderAdapters
   alias Cadence.Flight.Comms.ListenEndpoint
   alias Cadence.Management.Comms

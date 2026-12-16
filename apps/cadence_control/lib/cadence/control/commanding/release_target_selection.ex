@@ -5,8 +5,8 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
 
   alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.CommandWindow
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Execution.CommandWindow
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
 

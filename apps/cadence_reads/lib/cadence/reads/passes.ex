@@ -15,8 +15,9 @@ defmodule Cadence.Reads.Passes do
   need a live provider search per spacecraft.
   """
 
+  alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.{ProviderReservation, RealizedContact}
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft

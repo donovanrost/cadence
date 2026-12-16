@@ -34,10 +34,15 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
     assert {:ok, mission_runtime} = Runtime.ensure_mission_started(mission_id)
 
     refute Enum.any?(Supervisor.which_children(mission_runtime), fn
-             {_id, _pid, _type, modules} -> Module.concat(["Cadence.Control.Contacts.Scheduler"]) in modules
+             {_id, _pid, _type, modules} ->
+               Module.concat(["Cadence", "Control", "Schedule", "Scheduler"]) in modules
            end)
 
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Control.Registry", "Cadence.Platform.Repo"])
+    NotRunning.assert_not_running([
+      "Cadence.Control.Supervisor",
+      "Cadence.Control.Registry",
+      "Cadence.Platform.Repo"
+    ])
   end
 
   defp runtime_spec(mission_id, binding_set_id, version, generation, activation_id) do

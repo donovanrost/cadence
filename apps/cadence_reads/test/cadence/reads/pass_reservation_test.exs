@@ -2,7 +2,7 @@ defmodule Cadence.Reads.PassReservationTest do
   @moduledoc "L14 / A11: a pass's reservation links, provider values and audit."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Platform.JsonDocument
   alias Cadence.ProviderChangeFixtures, as: Fixtures
   alias Cadence.Reads.PassReservation

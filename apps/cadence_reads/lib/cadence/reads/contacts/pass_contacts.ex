@@ -10,9 +10,9 @@ defmodule Cadence.Reads.Contacts.PassContacts do
   import Ecto.Query
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.ContactAction
+  alias Cadence.Control.Schedule.Contracts.ContactAction
 
-  alias Cadence.Control.Contacts.ContactStore.{
+  alias Cadence.Control.Schedule.ContactStore.{
     ContactActionRow,
     RealizedContactRow,
     ScheduledContactRow

@@ -9,7 +9,7 @@ defmodule Cadence.Reads.OffPlanBookingEvents do
   import Ecto.Query
 
   alias Cadence.Contribution.MissionEvents.Entry
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Passes
 
