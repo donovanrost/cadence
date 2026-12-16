@@ -269,9 +269,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   @doc "Reads source text for a graph path, from whichever project holds it."
   @spec source_reader(Path.t()) :: (String.t() -> String.t() | nil)
   def source_reader(root) do
-    fn path ->
-      Enum.find_value(CompiledGraph.project_roots(), &read_file(root, &1, path))
-    end
+    roots = CompiledGraph.project_roots(root)
+    fn path -> Enum.find_value(roots, &read_file(root, &1, path)) end
   end
 
   defp read_file(root, app, path) do

@@ -10,23 +10,54 @@ defmodule Cadence.Platform.Architecture.CompiledGraph do
 
   import Mix.Compilers.Elixir, only: [read_manifest: 1, source: 2]
 
-  # Every project whose production sources the graph covers: the layer apps in dependency order,
-  # the root and the edge. Each extraction node adds its app.
-  @projects [
-    {:cadence_platform, "apps/cadence_platform"},
-    {:cadence_data, "apps/cadence_data"},
-    {:cadence_management, "apps/cadence_management"},
-    {:cadence_control, "apps/cadence_control"},
-    {:cadence_reads, "apps/cadence_reads"},
-    {:cadence, "apps/cadence"},
-    {:cadence_web, "apps/cadence_web"}
-  ]
   @labels ~w(runtime export compile)
 
-  def projects, do: @projects
+  # The simulator is an edge tool, outside the production policy.
+  @excluded [:cadence_simulator]
+
+  @doc """
+  Every project whose production sources the graph covers, `{app, relative root}`: the apps under
+  `apps/` (each layer and area app, the root, web), read from their `mix.exs`, in dependency order
+  (an app after the apps it depends on; ties by name). An extraction node adds nothing here.
+  """
+  @spec projects(Path.t()) :: [{atom(), Path.t()}]
+  def projects(root) do
+    apps =
+      for mix <- root |> Path.join("apps/*/mix.exs") |> Path.wildcard() |> Enum.sort(),
+          text = File.read!(mix),
+          [_, name] <- [Regex.run(~r/\bapp:\s*:(\w+)/, text)],
+          app = String.to_atom(name),
+          app not in @excluded,
+          do: {app, Path.join("apps", mix |> Path.dirname() |> Path.basename()), path_deps(text)}
+
+    names = Enum.map(apps, &elem(&1, 0))
+
+    apps
+    |> Enum.map(fn {app, dir, deps} -> {app, dir, Enum.filter(deps, &(&1 in names))} end)
+    |> dependency_order([])
+  end
 
   @doc "The projects' directories relative to the repository root."
-  def project_roots, do: Enum.map(@projects, &elem(&1, 1))
+  @spec project_roots(Path.t()) :: [Path.t()]
+  def project_roots(root), do: Enum.map(projects(root), &elem(&1, 1))
+
+  defp path_deps(text) do
+    ~r/\{:(\w+),\s*path:\s*"\.\.\//
+    |> Regex.scan(text)
+    |> Enum.map(fn [_, name] -> String.to_atom(name) end)
+  end
+
+  defp dependency_order([], done), do: Enum.reverse(done)
+
+  defp dependency_order(pending, done) do
+    emitted = Enum.map(done, &elem(&1, 0))
+    {ready, blocked} = Enum.split_with(pending, fn {_, _, deps} -> deps -- emitted == [] end)
+
+    if ready == [], do: invalid!("cyclic dependency between the apps: #{inspect(pending)}")
+
+    {app, dir, _} = hd(ready)
+    dependency_order(tl(ready) ++ blocked, [{app, dir} | done])
+  end
 
   def load!(root, build_path) do
     {graph, _modules} = load_with_modules!(root, build_path)
@@ -40,7 +71,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraph do
   """
   @spec load_with_modules!(Path.t(), Path.t()) :: {map(), %{String.t() => String.t()}}
   def load_with_modules!(root, build_path) do
-    entries = Enum.flat_map(@projects, &project_entries!(&1, root, build_path))
+    entries = Enum.flat_map(projects(root), &project_entries!(&1, root, build_path))
     graph = from_entries!(entries)
     Enum.each(entries, &assert_current!/1)
     {graph, Map.new(entries, &{&1.path, primary_module(&1)})}
