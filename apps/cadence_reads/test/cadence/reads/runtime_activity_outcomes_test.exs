@@ -6,7 +6,7 @@ defmodule Cadence.Reads.RuntimeActivityOutcomesTest do
   alias Cadence.Reads.CommandObservables.RuntimeActivityOutcomes, as: CommandingOutcomes
 
   defmodule Outcomes do
-    @behaviour Cadence.Contribution.RuntimeActivityOutcomes
+    @behaviour Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes
 
     @impl true
     def outcomes(organization_id, mission_id, ids) do

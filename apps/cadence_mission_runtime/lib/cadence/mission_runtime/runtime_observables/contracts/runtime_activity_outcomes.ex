@@ -1,4 +1,4 @@
-defmodule Cadence.Contribution.RuntimeActivityOutcomes do
+defmodule Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes do
   @moduledoc """
   The command outcomes the runtime activity dashboard attaches to its transport rows.
 

@@ -37,7 +37,7 @@ config :cadence_mission_runtime,
        Cadence.Control.UplinkQualification.Session
 
 # The module that answers the runtime activity dashboard's command outcome columns
-# (Cadence.Contribution.RuntimeActivityOutcomes). Commanding implements it; a deployment without
+# (Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes). Commanding implements it; a deployment without
 # Commanding leaves it unset.
 config :cadence_mission_runtime,
        :runtime_activity_outcomes,

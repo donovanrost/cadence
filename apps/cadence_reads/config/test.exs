@@ -30,7 +30,7 @@ config :cadence_mission_runtime, :runtime_plugins, [
 ]
 
 # The module that answers the runtime activity dashboard's command outcome columns
-# (Cadence.Contribution.RuntimeActivityOutcomes), as the root composes it.
+# (Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes), as the root composes it.
 config :cadence_mission_runtime,
        :runtime_activity_outcomes,
        Cadence.Reads.CommandObservables.RuntimeActivityOutcomes

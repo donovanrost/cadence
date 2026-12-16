@@ -475,7 +475,7 @@ defmodule Cadence.MissionRuntime.RuntimeObservables.RuntimeActivity do
 
   @doc """
   The command verifier instances of `:command_release_attempt_ids` (in `opts`), from the module registered in
-  `config :cadence_mission_runtime, :runtime_activity_outcomes` (`Cadence.Contribution.RuntimeActivityOutcomes`); none
+  `config :cadence_mission_runtime, :runtime_activity_outcomes` (`Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes`); none
   when no ids are given or nothing is registered. The default of the `:command_verifier_instances_fun` option.
   """
   @spec default_command_verifier_instances(binary(), binary(), keyword()) :: [struct() | map()]
