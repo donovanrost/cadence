@@ -38,7 +38,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 14 | X1 tooling, test infrastructure, Platform homecoming | X0 | merged |
 | 15 | W1 Control wiring split per area (in place) | X1 | running |
 | 16 | D1 ◆ `packages/cadence_contributions` | X1 | running |
-| 17 | T1 telemetry freshness, ProtocolAnomalies names | X1 | running |
+| 17 | T1 telemetry freshness, ProtocolAnomalies names | X1 | merged |
 | 18 | F1a ◆ Models independent of Fleet | W1, D1, T1 | todo |
 | 19 | G1a Data connections inbound fixes | W1, D1, T1 | todo |
 | 20 | G1b Ground network → Contacts listeners | W1, D1, T1 | todo |
