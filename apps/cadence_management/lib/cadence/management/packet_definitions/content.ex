@@ -2,7 +2,7 @@ defmodule Cadence.Management.PacketDefinitions.Content do
   @moduledoc """
   What a governed packet definition IS, for #534's rule that it never changes under
   `(mission, packet_definition_id, version)`: the one function both version resolution
-  (`Governance.resolve_packet_definition_versions/4`) and persist's check use (api-ops' condition 1).
+  (`PacketDefinitions.resolve_versions/4`) and persist's check use (api-ops' condition 1).
 
   The content columns are derived from the two row schemas, minus an explicit exclusion list: keys,
   row ids, timestamps, and DECISIONS #73's field identity (`parameter_id`, `qualified_name`), which

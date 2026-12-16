@@ -8,8 +8,8 @@ defmodule Cadence.Management.TelemetryProjection do
 
   alias Cadence.Catalog.MissionModel.{Revision, RuntimePlan}
   alias Cadence.Management.Catalog.Contracts.Revision, as: CatalogRevision
-  alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.PacketDefinitions
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Telemetry.PacketDefinition
 
@@ -49,7 +49,7 @@ defmodule Cadence.Management.TelemetryProjection do
         acc \\ %{}
       ) do
     {:ok, resolved, acc} =
-      Governance.resolve_packet_definition_versions(organization_id, mission_id, definitions, acc)
+      PacketDefinitions.resolve_versions(organization_id, mission_id, definitions, acc)
 
     {:ok, %{telemetry | packet_definitions: resolved}, acc}
   end

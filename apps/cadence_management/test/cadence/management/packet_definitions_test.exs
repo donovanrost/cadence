@@ -13,6 +13,7 @@ defmodule Cadence.Management.PacketDefinitionsTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Management.Governance
 
+  alias Cadence.Management.PacketDefinitions
   alias Cadence.Management.PacketDefinitions.{Content, DefinitionRow, FieldRow}
 
   alias Cadence.Telemetry.PacketDefinition
@@ -198,7 +199,7 @@ defmodule Cadence.Management.PacketDefinitionsTest do
   ## Fixtures
 
   defp resolve(definitions, acc \\ %{}),
-    do: Governance.resolve_packet_definition_versions(@org, @mission, definitions, acc)
+    do: PacketDefinitions.resolve_versions(@org, @mission, definitions, acc)
 
   defp health(names, opts \\ []) do
     identity? = Keyword.get(opts, :identity, false)
