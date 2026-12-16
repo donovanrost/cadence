@@ -18,7 +18,7 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | # | Node | Deps | State |
 |---|---|---|---|
 | 01 | AM1 area map + checker | — | merged |
-| 02 | BS ◆ Boundary spike | AM1 | running |
+| 02 | BS ◆ Boundary spike | AM1 | merged |
 | 03 | S1 ◆ activation participants (S1a: framework + commanding) | AM1 | merged |
 | 03b | S1b participants: contacts + ground network | S1 | merged |
 | 03c | S1c participants: telemetry | S1 | merged |
