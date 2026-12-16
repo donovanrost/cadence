@@ -10,8 +10,8 @@ defmodule Cadence.Management.Comms.FramingDrift do
   """
 
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Fleet.SpacecraftTypes
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
 
   @fields [

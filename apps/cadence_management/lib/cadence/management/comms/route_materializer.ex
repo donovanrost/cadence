@@ -8,8 +8,8 @@ defmodule Cadence.Management.Comms.RouteMaterializer do
   """
 
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Fleet.SpacecraftTypes
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Management.Comms.{RoutePlan, RoutingRuleStore, TransportStore}
   alias Cadence.Management.GroundStations.GroundStationStore
 
