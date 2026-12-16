@@ -13,6 +13,7 @@ import_config "../../cadence_fleet/config/layer.exs"
 import_config "../../cadence_data_connections/config/layer.exs"
 import_config "../../cadence_ground_network/config/layer.exs"
 import_config "../../cadence_contacts/config/layer.exs"
+import_config "../../cadence_contact_planning/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -60,6 +61,11 @@ config :cadence_fleet, :mission_processes, [
   Cadence.GroundNetwork.DeliveryListeners.MissionProcess,
   Cadence.Contacts.Schedule.MissionProcess
 ]
+
+# #499: a tightening of a mission's approval setting suspends grants approved by one person
+# (Contact planning's `PlanningPolicies.GrantSuspension` implements Fleet's port).
+config :cadence_fleet,
+  approval_tightening: Cadence.ContactPlanning.PlanningPolicies.GrantSuspension
 
 # The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
 # `status_query_id` of the application definition that declares them: Telemetry's decommutation
@@ -117,7 +123,7 @@ config :cadence_attention,
     Cadence.Contacts.JobOutcomeUnknownAttention,
     Cadence.Contacts.ListenerRefusalAttention,
     Cadence.Reads.ExpiredGroupAttention,
-    Cadence.Reads.PlanCoverageAttention,
+    Cadence.ContactPlanning.PlanCoverageAttention,
     Cadence.Contacts.ScidMismatchAttention,
     Cadence.Fleet.WithdrawnApprovalAttention,
     Cadence.GroundNetwork.ProviderEphemerisAttention,
@@ -146,7 +152,7 @@ config :cadence_attention,
 config :cadence_contacts,
   booking_outcome_listeners: [
     Cadence.Contacts.Execution.LostBookingContacts,
-    Cadence.Control.ContactPlanning.BookingOutcomeListener
+    Cadence.ContactPlanning.Planner.BookingOutcomeListener
   ],
   contact_reconciler: Cadence.Contacts.Execution
 
@@ -162,7 +168,7 @@ config :cadence_ground_network,
 # readiness and queued commands, then Contact planning's plan and requirement names. Contacts' pass
 # read names neither; a deployment without one leaves it out and the fields are absent.
 config :cadence_contacts,
-  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]
+  pass_contributions: [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]
 
 # The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase

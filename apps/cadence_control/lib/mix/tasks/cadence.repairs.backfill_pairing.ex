@@ -5,13 +5,13 @@ defmodule Mix.Tasks.Cadence.Repairs.BackfillPairing do
 
   Repairs applied before the repair-chain model (qa #30) have no persisted pairing, so the lost
   bookings they re-booked still read as lost. This pairs them the same way a repair does at
-  creation (`Cadence.Control.ContactPlanning.RepairChain.backfill/2`) and prints the runs it filled.
+  creation (`Cadence.ContactPlanning.Planner.RepairChain.backfill/2`) and prints the runs it filled.
   It only touches runs without a pairing, so a rerun does nothing.
   """
 
   use Mix.Task
 
-  alias Cadence.Control.ContactPlanning.RepairChain
+  alias Cadence.ContactPlanning.Planner.RepairChain
 
   @impl Mix.Task
   def run([organization_id, mission_id]) do

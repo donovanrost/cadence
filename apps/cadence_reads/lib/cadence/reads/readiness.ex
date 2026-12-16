@@ -21,10 +21,10 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
 
+  alias Cadence.ContactPlanning.PlanningSetup
   alias Cadence.DataConnections.SourceHealth
   alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthStatus
   alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Reads.PlanningSetup
   alias Cadence.Reads.Readiness.Rules
   alias Cadence.Reads.TelemetryDecom.Configs
 

@@ -2,7 +2,7 @@ defmodule Cadence.Contacts.Bookings.BookingResolutions do
   @moduledoc """
   The ledger of operators' resolutions of unconfirmed bookings (DECISIONS #53) and the conflicts a
   later provider answer can raise against one (#54). Contact planning decides the resolution
-  (`Cadence.Control.ContactPlanning.UnconfirmedBookings`) and records it here with `record/3`;
+  (`Cadence.ContactPlanning.Planner.UnconfirmedBookings`) and records it here with `record/3`;
   this module keeps what follows from the provider's side.
 
   Later provider answers are checked by `provider_answered/1` (from `ProviderReservations`):

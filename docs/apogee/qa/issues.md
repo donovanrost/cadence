@@ -373,8 +373,8 @@ Status: `open` → `fixed` (owner says so) → `verified` (qa re-tested).
 
 - Repro (2026-11-13 08:34Z in the §6 sweep, again by API at 08:47Z, :4011 booted 07:30Z):
   `GET /api/v1/missions/mission-earendil-demo/contact-planning/requirements?page=1&limit=50&source=one_off`
-  → 500 `ArgumentError` at `Cadence.Management.ContactRequirements.PlanningRequirements.choice/3`
-  (lib/cadence/management/contact_requirements/planning_requirements.ex:303) ← `filters/1` :284 ← `list/3` :40 ←
+  → 500 `ArgumentError` at `Cadence.ContactPlanning.ContactRequirements.PlanningRequirements.choice/3`
+  (lib/cadence/contact_planning/contact_requirements/planning_requirements.ex:303) ← `filters/1` :284 ← `list/3` :40 ←
   `ContactRequirementController.index/2`.
 - Cause: `choice/3` converts a value from the fixed `@sources ~w(one_off template)` with
   `String.to_existing_atom/1`. The only other place `:one_off` appears is a pattern in

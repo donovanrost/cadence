@@ -16,7 +16,7 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
     {{:cadence_contacts, :booking_outcome_listeners},
      [
        Cadence.Contacts.Execution.LostBookingContacts,
-       Cadence.Control.ContactPlanning.BookingOutcomeListener
+       Cadence.ContactPlanning.Planner.BookingOutcomeListener
      ]},
     {{:cadence_contacts, :contact_reconciler}, Cadence.Contacts.Execution},
     {{:cadence_ground_network, :grant_revocation_listener},
@@ -57,13 +57,14 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.Control.Commanding.ActivationParticipant,
        Cadence.Control.Monitoring.ActivationParticipant
      ]},
-    {{:cadence_fleet, :approval_tightening}, Cadence.Management.PlanningPolicies.GrantSuspension},
+    {{:cadence_fleet, :approval_tightening},
+     Cadence.ContactPlanning.PlanningPolicies.GrantSuspension},
     {{:cadence_fleet, :spacecraft_archive_listeners},
      [Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener]},
     {{:cadence_fleet, :application_definitions}, [Cadence.Management.TelemetryDecom]},
     {{:cadence_fleet, :application_input_sources}, [Cadence.Management.PacketBindingInputs]},
     {{:cadence_contacts, :pass_contributions},
-     [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking]},
+     [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking]},
     {{:cadence_fleet, :application_status_providers},
      %{"cadence.telemetry_decom.status" => Cadence.Reads.TelemetryDecom.Status}}
   ]

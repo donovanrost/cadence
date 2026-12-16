@@ -2,8 +2,8 @@ defmodule CadenceWeb.Console.ContactGrantAPITest do
   @moduledoc "§11 L3: automation grants for the console Policy tab."
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies
   alias Cadence.FleetStartFixtures
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.PolicyReviewer

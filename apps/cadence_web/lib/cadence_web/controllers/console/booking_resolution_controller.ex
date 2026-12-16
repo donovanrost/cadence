@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.BookingResolutionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ContactPlanning
+  alias Cadence.ContactPlanning.Planner
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @actions %{"booked" => :booked, "not_booked" => :not_booked}
@@ -18,9 +18,9 @@ defmodule CadenceWeb.Console.BookingResolutionController do
 
     with {:ok, action} <- action(params["action"]),
          {:ok, item} <-
-           ContactPlanning.booking_item(scope.organization_id, mission_id, plan_id, snapshot_id),
+           Planner.booking_item(scope.organization_id, mission_id, plan_id, snapshot_id),
          {:ok, result} <-
-           ContactPlanning.resolve_booking(
+           Planner.resolve_booking(
              scope,
              mission_id,
              item.contact_plan_execution_item_id,

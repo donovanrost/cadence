@@ -48,7 +48,7 @@ config :cadence_models, :withdrawn_decisions, Cadence.Fleet.ModelPromotion.Withd
 config :cadence_contacts,
   booking_outcome_listeners: [
     Cadence.Contacts.Execution.LostBookingContacts,
-    Cadence.Control.ContactPlanning.BookingOutcomeListener
+    Cadence.ContactPlanning.Planner.BookingOutcomeListener
   ],
   contact_reconciler: Cadence.Contacts.Execution
 

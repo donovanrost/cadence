@@ -6,11 +6,11 @@ defmodule CadenceWeb.Console.ContactPlanController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
-  alias Cadence.Management.ContactRequirements
+  alias Cadence.ContactPlanning.{ContactPlanOverview, PlanAlternatives, PlanningSetup}
+  alias Cadence.ContactPlanning.ContactRequirements
+  alias Cadence.ContactPlanning.Planner
+  alias Cadence.ContactPlanning.Plans.Contracts.ContactPlan
   alias Cadence.Platform.Policy
-  alias Cadence.Reads.{ContactPlanOverview, PlanAlternatives, PlanningSetup}
   alias CadenceWeb.Console.{ConfigJSON, ContactPlanWrites, PlanDetail, Problem}
 
   @states Map.new(ContactPlan.states(), &{Atom.to_string(&1), &1})
@@ -73,7 +73,7 @@ defmodule CadenceWeb.Console.ContactPlanController do
 
   # null when there's nothing to count (no active template) or no estimate.
   defp estimate(conn, day) do
-    case ContactPlanning.draft_template_estimate(
+    case Planner.draft_template_estimate(
            conn.assigns.current_scope,
            mission_id(conn),
            day
@@ -132,7 +132,7 @@ defmodule CadenceWeb.Console.ContactPlanController do
          {:ok, add} <- ids(params["add"], :add),
          {:ok, remove} <- ids(params["remove"], :remove),
          {:ok, _plan, new_version} <-
-           ContactPlanning.edit_plan(scope(conn), mission_id(conn), plan_id, version, add, remove),
+           Planner.edit_plan(scope(conn), mission_id(conn), plan_id, version, add, remove),
          {:ok, plan} <-
            ContactPlanOverview.plan(org_id(conn), mission_id(conn), plan_id, new_version.version) do
       json(conn, %{data: ConfigJSON.encode(PlanDetail.build(conn, plan))})
@@ -184,7 +184,7 @@ defmodule CadenceWeb.Console.ContactPlanController do
   def submit(conn, %{"plan_id" => plan_id} = params) do
     with {:ok, submit} <- ContactPlanWrites.submit_params(params),
          {:ok, {kind, answer}} <-
-           ContactPlanning.submit_plan(
+           Planner.submit_plan(
              scope(conn),
              mission_id(conn),
              plan_id,
@@ -207,7 +207,7 @@ defmodule CadenceWeb.Console.ContactPlanController do
            PlanDetail.effective_state(conn, plan).state in [:interrupted, :approved] or
              :not_resumable,
          {:ok, version, sha} <-
-           ContactPlanning.approved_version(org_id(conn), mission_id(conn), plan_id) do
+           Planner.approved_version(org_id(conn), mission_id(conn), plan_id) do
       ContactPlanWrites.start_execution(conn, plan_id, version, sha)
       conn |> put_status(:accepted) |> json(%{data: %{plan_id: plan_id, state: :executing}})
     else

@@ -1,15 +1,15 @@
 defmodule CadenceWeb.Console.ContactPlanDaysController do
   @moduledoc """
   DECISIONS #100: `GET /contact-plans/days?from=YYYY-MM-DD&to=YYYY-MM-DD` (≤ 14 days), K1's day
-  strip in one read. The days and plans come from `Cadence.Reads.ContactPlanDays`; here, as the
+  strip in one read. The days and plans come from `Cadence.ContactPlanning.ContactPlanDays`; here, as the
   plan list does, each plan's state gains the derived words (interrupted, unconfirmed) and its
   execution counts. Contract: docs/apogee/api/scheduling.md.
   """
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ContactPlanning
-  alias Cadence.Reads.ContactPlanDays
+  alias Cadence.ContactPlanning.ContactPlanDays
+  alias Cadence.ContactPlanning.Planner
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, params) do
@@ -35,13 +35,13 @@ defmodule CadenceWeb.Console.ContactPlanDaysController do
       })
 
   defp day(%{plan: plan} = day, org, mission) do
-    execution = ContactPlanning.confirmation_detail(org, mission, plan.id).execution || %{}
+    execution = Planner.confirmation_detail(org, mission, plan.id).execution || %{}
 
     Map.merge(day, %{
       plan: %{
         id: plan.id,
         version: plan.version,
-        state: ContactPlanning.plan_state(org, mission, plan.id, plan.state)
+        state: Planner.plan_state(org, mission, plan.id, plan.state)
       },
       # Plan detail's execution counts (passes): confirmed, uncertain (unconfirmed), requested.
       booked_count: execution[:confirmed],

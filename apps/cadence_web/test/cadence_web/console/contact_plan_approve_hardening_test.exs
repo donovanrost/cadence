@@ -10,9 +10,9 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.ContactPlanning
-  alias Cadence.Control.ContactPlanning.Store.PlanOperationRow
-  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
+  alias Cadence.ContactPlanning.Planner
+  alias Cadence.ContactPlanning.Planner.Store.PlanOperationRow
+  alias Cadence.ContactPlanning.Plans.{ContactPlanApprovals, ContactPlans}
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
@@ -90,7 +90,7 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
       params = %{operation_id: "op-approve", expected_version: 1}
 
       assert {:ok, {:approved, _answer, 1, _sha}} =
-               ContactPlanning.approve_plan(
+               Planner.approve_plan(
                  admin_scope(c),
                  c.mission.mission_id,
                  c.plan_id,
@@ -103,7 +103,7 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
       settle()
 
       assert {:ok, {:replayed, _answer}} =
-               ContactPlanning.approve_plan(
+               Planner.approve_plan(
                  admin_scope(c),
                  c.mission.mission_id,
                  c.plan_id,

@@ -11,11 +11,11 @@ defmodule CadenceWeb.Console.ContactPlanApproveTest do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
+  alias Cadence.ContactPlanning.Plans.ContactPlanApprovals
 
-  alias Cadence.Control.ContactPlanning.Store.PlanOperationRow
+  alias Cadence.ContactPlanning.Planner.Store.PlanOperationRow
 
-  alias Cadence.Management.ContactPlanning.Store.{
+  alias Cadence.ContactPlanning.Plans.Store.{
     ContactOpportunitySnapshotRow,
     ContactPlanApprovalRow
   }

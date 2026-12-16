@@ -21,13 +21,13 @@ defmodule Cadence.Integration.RootCompositionTest do
   test "the composition registers Execution then Contact planning to hear a lost booking, in that order" do
     assert [
              Cadence.Contacts.Execution.LostBookingContacts,
-             Cadence.Control.ContactPlanning.BookingOutcomeListener
+             Cadence.ContactPlanning.Planner.BookingOutcomeListener
            ] ==
              Application.fetch_env!(:cadence_contacts, :booking_outcome_listeners)
   end
 
   test "the composition registers Commanding's then Contact planning's pass contributions" do
-    assert [Cadence.Reads.PassUplink.Contribution, Cadence.Reads.PassBooking] ==
+    assert [Cadence.Reads.PassUplink.Contribution, Cadence.ContactPlanning.PassBooking] ==
              Application.fetch_env!(:cadence_contacts, :pass_contributions)
   end
 

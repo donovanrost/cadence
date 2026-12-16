@@ -9,11 +9,11 @@ defmodule CadenceWeb.ContactPlanningFixtures do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.ContactPlanning.Planner
+  alias Cadence.ContactPlanning.Planner.Planner
 
-  alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactRequirements.ContactRequirements
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.ContactPlanning.Plans.ContactPlans
 
   alias Cadence.PolicyReviewer
 

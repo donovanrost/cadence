@@ -107,7 +107,7 @@ defmodule Cadence.Fleet.Governance.DecisionRecordRetentionTest do
   @allowed %{
     # `retire` is a fleet planning policy's lifecycle state (a retired policy), not row deletion;
     # the file only reads its approvals (undecided/2) and inserts them.
-    "apps/cadence_management/lib/cadence/management/planning_policies/fleet_planning_policies.ex" =>
+    "apps/cadence_contact_planning/lib/cadence/contact_planning/planning_policies/fleet_planning_policies.ex" =>
       "FleetPlanningPolicyApprovalRow"
   }
 

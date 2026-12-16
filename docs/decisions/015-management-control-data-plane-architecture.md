@@ -212,7 +212,7 @@ plane. For example:
 
 ```text
 Cadence.Fleet.Activations
-Cadence.Management.ContactPlanning
+Cadence.ContactPlanning.Plans
 Cadence.Management.Commanding
 
 Cadence.Fleet.ActivationExecution

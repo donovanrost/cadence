@@ -368,6 +368,10 @@ jobs:
       - name: Contacts app, mix test --partitions 2
         working-directory: apps/cadence_contacts
         run: mix test --partitions 2 --slowest-modules 10
+      # The Contact planning app's own suite, on cadence_test_contact_planning_<partition>.
+      - name: Contact planning app, mix test --partitions 2
+        working-directory: apps/cadence_contact_planning
+        run: mix test --partitions 2 --slowest-modules 10
       # The Data app's own suite, on cadence_test_data_<partition>.
       # Its few no-start tests run in the "Plane tests" step (mix test.planes).
       - name: Data app, mix test --partitions 2

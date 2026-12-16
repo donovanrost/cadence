@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.ContactPlanReviewTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.ContactPlanning.PlanSubmissions
+  alias Cadence.ContactPlanning.Planner.PlanSubmissions
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.Platform.Repo
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
