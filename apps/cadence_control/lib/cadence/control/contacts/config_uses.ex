@@ -15,10 +15,10 @@ defmodule Cadence.Control.Contacts.ConfigUses do
   alias Cadence.Control.Contacts.{OpenContacts, ReservationActivity}
   alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Comms
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
 
   @spec transport_uses(binary(), binary(), [binary()]) :: %{binary() => map()}
   def transport_uses(org, mission, transport_ids) do
@@ -81,7 +81,7 @@ defmodule Cadence.Control.Contacts.ConfigUses do
       stations:
         Map.new(GroundStations.list_ground_stations(org, mission), &{&1.ground_station_id, &1}),
       station_index: GroundStations.station_ref_index(org, mission),
-      spacecraft: Map.new(Spacecraft.list_spacecraft(org, mission), &{&1.spacecraft_id, &1})
+      spacecraft: Map.new(FleetDirectory.spacecraft(org, mission), &{&1.spacecraft_id, &1})
     }
   end
 

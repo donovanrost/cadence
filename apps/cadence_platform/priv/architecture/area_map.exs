@@ -110,6 +110,7 @@
   "Management.DataSources" => {:data_connections, :authoring},
   "Management.Extensions" => {:platform, :authoring},
   "Management.FleetSnapshot" => {:fleet, :authoring},
+  "Management.FleetDirectory" => {:fleet, :authoring},
   "Management.Governance" => {:fleet, :authoring},
   "Management.GroundStations" => {:ground_network, :authoring},
   "Management.ManagedResources" => {:data_connections, :authoring},

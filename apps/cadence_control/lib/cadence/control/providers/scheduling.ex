@@ -18,7 +18,7 @@ defmodule Cadence.Control.Providers.Scheduling do
   alias Cadence.Control.Providers, as: ProviderControl
 
   alias Cadence.Control.Providers.{Opportunity, ProviderContext}
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Platform.RedactedJson
 
   alias Cadence.Management.SourceEndpoints
@@ -74,7 +74,7 @@ defmodule Cadence.Control.Providers.Scheduling do
   @doc false
   def list_ready_downlink_routes_for_fleet(organization_id, mission_id, spacecraft_ids) do
     with {:ok, spacecraft} <-
-           Spacecraft.fetch_spacecrafts_in_batches(
+           FleetDirectory.spacecraft_by_ids(
              organization_id,
              mission_id,
              spacecraft_ids

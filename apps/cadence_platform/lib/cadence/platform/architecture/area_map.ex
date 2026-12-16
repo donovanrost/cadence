@@ -46,6 +46,15 @@ defmodule Cadence.Platform.Architecture.AreaMap do
   @type role :: :authoring | :orchestration | :runtime | :read | :platform
   @type t :: %{String.t() => {area(), role()}}
 
+  # The fleet directory (ADR-026 section 4): the sanctioned cross-area read. Its top module and
+  # `Contracts` may be referenced from any area, and its two views are the only fleet tables other
+  # areas' SQL may read. The DB node enforces the views side from `directory_views/0`.
+  @directory_feature "Cadence.Management.FleetDirectory"
+  @directory_views [
+    {"management", "fleet_spacecraft_directory"},
+    {"management", "fleet_source_endpoint_directory"}
+  ]
+
   @relative_path "apps/cadence_platform/priv/architecture/area_map.exs"
 
   @spec areas() :: [area()]
@@ -57,6 +66,20 @@ defmodule Cadence.Platform.Architecture.AreaMap do
   @doc "The areas `area` may depend on, besides itself, by the section 2 matrix."
   @spec allowed(area()) :: [area()]
   def allowed(area), do: Map.fetch!(@allowed, area)
+
+  @doc "Whether `module` is the fleet directory's top module or one of its `Contracts`."
+  @spec directory_module?(String.t()) :: boolean()
+  def directory_module?(module) when is_binary(module) do
+    module == @directory_feature or
+      String.starts_with?(module, @directory_feature <> ".Contracts.")
+  end
+
+  @doc """
+  The fleet directory's views as `{schema, view}`: the only fleet tables an area other than Fleet
+  may read in SQL (ADR-026 section 4).
+  """
+  @spec directory_views() :: [{String.t(), String.t()}]
+  def directory_views, do: @directory_views
 
   @doc "The map's path under the repository root."
   @spec path(Path.t()) :: Path.t()
