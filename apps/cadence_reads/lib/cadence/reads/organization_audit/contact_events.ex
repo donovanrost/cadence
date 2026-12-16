@@ -4,16 +4,22 @@ defmodule Cadence.Reads.OrganizationAudit.ContactEvents do
   U55): "Canceled the 13:04Z contact" / "Ended the 13:04Z contact early", the operator's reason
   as `reason`; Cadence's cancels of a contact whose reservation won't fly read "Canceled the
   13:04Z contact (provider_failed)" with no person. Target `{kind: "contact", id, label}`.
-  The latest 200.
+  Every action; the projection drops the ones before `since`.
   """
+
+  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
 
   alias Cadence.Control.Contacts
 
-  @spec list(binary(), binary()) :: [map()]
-  def list(organization_id, mission_id) do
+  @impl true
+  def entries_since(organization_id, {:mission, mission_id}, _since),
+    do: list(organization_id, mission_id)
+
+  def entries_since(_organization_id, :organization, _since), do: []
+
+  defp list(organization_id, mission_id) do
     organization_id
     |> Contacts.list_contact_actions(mission_id, [])
-    |> Enum.take(-200)
     |> Enum.map(&event/1)
   end
 

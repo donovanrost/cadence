@@ -32,7 +32,7 @@ defmodule Cadence.Data.Alarms.Queries do
   hand off, note), newest first, for the audit log. Raises, escalations and clears are the
   system's, so they're left out.
   """
-  @spec list_actions(String.t(), DateTime.t(), DateTime.t(), pos_integer()) :: [map()]
+  @spec list_actions(String.t(), DateTime.t(), DateTime.t(), pos_integer() | :all) :: [map()]
   def list_actions(mission_id, from, to, limit \\ 500) do
     EpisodeEventRow
     |> join(:inner, [event], episode in EpisodeRow, on: episode.episode_id == event.episode_id)
@@ -42,7 +42,7 @@ defmodule Cadence.Data.Alarms.Queries do
         event.at < ^to
     )
     |> order_by([event], desc: event.at, desc: event.event_id)
-    |> limit(^min(limit, 1_000))
+    |> capped(limit)
     |> select([event, episode], %{
       kind: event.kind,
       actor: event.actor,
@@ -54,6 +54,11 @@ defmodule Cadence.Data.Alarms.Queries do
     })
     |> Repo.all()
   end
+
+  # `:all` is every action in the window (the organization audit holds all of them); a number is at
+  # most that many, never more than 1,000.
+  defp capped(query, :all), do: query
+  defp capped(query, limit), do: limit(query, ^min(limit, 1_000))
 
   @spec list(String.t(), filters()) :: [map()]
   def list(mission_id, filters \\ %{}), do: page(mission_id, filters).episodes

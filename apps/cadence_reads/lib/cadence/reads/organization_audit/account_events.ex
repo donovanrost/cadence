@@ -7,18 +7,23 @@ defmodule Cadence.Reads.OrganizationAudit.AccountEvents do
   the action says only what changed.
   """
 
+  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+
   alias Cadence.Platform.Accounts
 
-  @limit 500
+  @all 2_000_000_000
 
-  @spec list(binary()) :: [map()]
-  def list(organization_id) do
+  @impl true
+  def entries_since(organization_id, :organization, _since), do: list(organization_id)
+  def entries_since(_organization_id, {:mission, _mission_id}, _since), do: []
+
+  defp list(organization_id) do
     %{memberships: memberships} = Accounts.access_history(organization_id)
 
     memberships
     |> Enum.map(& &1.user_id)
     |> Enum.uniq()
-    |> then(&Accounts.list_account_events(&1, @limit))
+    |> then(&Accounts.list_account_events(&1, @all))
     |> Enum.map(&event/1)
   end
 

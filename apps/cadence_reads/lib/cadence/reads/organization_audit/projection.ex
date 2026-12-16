@@ -2,13 +2,22 @@ defmodule Cadence.Reads.OrganizationAudit.Projection do
   @moduledoc """
   The organization audit's Workspace-owned table (`reads.organization_audit_entries`).
 
-  `rebuild/1` runs `OrganizationAudit.Sources` for one organization and replaces its entries in one
-  transaction, each event keeping its position in the merge (`ordinal`) so ties order as the merge
-  did. `page/2` is the screen's one statement: window, actor, kinds and mission filters, order and
-  paging all happen in SQL. `ensure_fresh/1` is the backfill and the staleness bound: an
-  organization with no build row is built by its first read, and entries older than
-  `config :cadence_reads, :organization_audit_ttl_ms` are built again, so a record no area
-  publishes for yet still reaches the log within that bound (0 builds on every read).
+  The table holds every entry of every registered source (`Contracts.Source`), never a capped
+  window. `refresh/1` is the build: the first one for an organization reads everything (the
+  backfill, run by its first read), a later one asks each source only for entries since the
+  organization's watermark less an overlap (`:organization_audit_overlap_ms`, 60 s, for late
+  commits and clock skew) and upserts them by their stable entry key, so an entry read twice is one
+  row. Entries each keep their place in the merge (`mission_pos`, `source_pos`, `seq`), so events at
+  one instant read in the order the merge always gave them. `page/2` is the screen's one statement:
+  window, actor, kinds and mission filters, order and paging all happen in SQL.
+
+  `ensure_fresh/1` bounds staleness: entries last built longer ago than
+  `config :cadence_reads, :organization_audit_ttl_ms` are refreshed by the next read (0 refreshes on
+  every read). What an incremental refresh does not do, and a full `rebuild/1` does: drop an entry
+  whose source row was deleted, re-word an old sentence that bakes in a name (a spacecraft, a
+  mission's name inside an approval-setting line) after the name changed, and fold a command
+  group's cancels that arrived after the first build into the one entry per group and reason. Fact
+  driven refresh, one writer at a time, is the follow-up that removes the bound.
   """
 
   import Ecto.Query
@@ -17,35 +26,40 @@ defmodule Cadence.Reads.OrganizationAudit.Projection do
   alias Cadence.Reads.OrganizationAudit.{BuildRow, EntryRow, Sources}
 
   @default_ttl_ms 5_000
+  @default_overlap_ms 60_000
   @chunk 1_000
   @keys ~w(kind id name label)a
   @fields ~w(id at actor kind action target mission reason)a
 
-  @doc "Builds the organization's entries when it has none yet or they are older than the bound."
+  @doc "Refreshes the organization's entries when it has none yet or they are older than the bound."
   @spec ensure_fresh(binary()) :: :ok
   def ensure_fresh(organization_id) do
-    built_at =
-      Repo.one(
-        from(b in BuildRow, where: b.organization_id == ^organization_id, select: b.built_at)
-      )
+    built_at = built_at(organization_id)
 
     if built_at && DateTime.diff(DateTime.utc_now(), built_at, :millisecond) < ttl_ms(),
       do: :ok,
-      else: rebuild(organization_id)
+      else: refresh(organization_id)
   end
 
-  @doc "Replaces the organization's entries with what its sources hold now."
-  @spec rebuild(binary()) :: :ok
-  def rebuild(organization_id) do
-    built_at = DateTime.utc_now()
+  @doc "Builds the organization's entries: everything the first time, then what is new."
+  @spec refresh(binary()) :: :ok
+  def refresh(organization_id) do
+    case built_at(organization_id) do
+      nil ->
+        rebuild(organization_id)
 
-    rows =
-      organization_id
-      |> Sources.collect(%{})
-      |> Enum.with_index()
-      |> Enum.map(fn {{scope_mission_id, event}, ordinal} ->
-        row(organization_id, scope_mission_id, event, ordinal)
-      end)
+      built_at ->
+        write(organization_id, DateTime.add(built_at, -overlap_ms(), :millisecond), false)
+    end
+  end
+
+  @doc "Replaces the organization's entries with everything its sources hold now."
+  @spec rebuild(binary()) :: :ok
+  def rebuild(organization_id), do: write(organization_id, nil, true)
+
+  defp write(organization_id, since, replace?) do
+    built_at = DateTime.utc_now()
+    rows = organization_id |> Sources.collect(since) |> Enum.map(&row(organization_id, &1))
 
     {:ok, :ok} =
       Repo.transaction(fn ->
@@ -53,11 +67,17 @@ defmodule Cadence.Reads.OrganizationAudit.Projection do
           "organization_audit:" <> organization_id
         ])
 
-        Repo.delete_all(from(e in EntryRow, where: e.organization_id == ^organization_id))
+        if replace?,
+          do: Repo.delete_all(from(e in EntryRow, where: e.organization_id == ^organization_id))
 
         rows
         |> Enum.chunk_every(@chunk)
-        |> Enum.each(&Repo.insert_all(EntryRow, &1))
+        |> Enum.each(
+          &Repo.insert_all(EntryRow, &1,
+            on_conflict: {:replace_all_except, [:organization_id, :entry_key]},
+            conflict_target: [:organization_id, :entry_key]
+          )
+        )
 
         Repo.insert_all(BuildRow, [%{organization_id: organization_id, built_at: built_at}],
           on_conflict: [set: [built_at: built_at]],
@@ -70,6 +90,12 @@ defmodule Cadence.Reads.OrganizationAudit.Projection do
     :ok
   end
 
+  defp built_at(organization_id) do
+    Repo.one(
+      from(b in BuildRow, where: b.organization_id == ^organization_id, select: b.built_at)
+    )
+  end
+
   @doc """
   One page, newest first (`{events, more?}`), as unnamed events. A mission-scoped event carries
   `mission_live?: true`: its mission's name is the organization's current one, read by the caller.
@@ -79,7 +105,7 @@ defmodule Cadence.Reads.OrganizationAudit.Projection do
     rows =
       from(e in EntryRow,
         where: e.organization_id == ^organization_id,
-        order_by: [desc: e.at, asc: e.ordinal],
+        order_by: [desc: e.at, asc: e.mission_pos, asc: e.source_pos, asc: e.seq],
         offset: ^opts.offset,
         limit: ^(opts.limit + 1)
       )
@@ -118,10 +144,10 @@ defmodule Cadence.Reads.OrganizationAudit.Projection do
   defp where_kinds(query, kinds) when kinds in [nil, []], do: query
   defp where_kinds(query, kinds), do: where(query, [e], e.kind in ^kinds)
 
-  defp row(organization_id, scope_mission_id, event, ordinal) do
+  defp row(organization_id, %{event: event} = entry) do
     %{
       organization_id: organization_id,
-      ordinal: ordinal,
+      entry_key: entry.key,
       entry_id: event.id,
       at: event.at,
       kind: event.kind,
@@ -131,7 +157,10 @@ defmodule Cadence.Reads.OrganizationAudit.Projection do
       target: json(event.target),
       mission: json(event.mission),
       extra: extra(event),
-      scope_mission_id: scope_mission_id
+      scope_mission_id: entry.scope_mission_id,
+      mission_pos: entry.mission_pos,
+      source_pos: entry.source_pos,
+      seq: entry.seq
     }
   end
 
@@ -173,4 +202,7 @@ defmodule Cadence.Reads.OrganizationAudit.Projection do
 
   defp ttl_ms,
     do: Application.get_env(:cadence_reads, :organization_audit_ttl_ms, @default_ttl_ms)
+
+  defp overlap_ms,
+    do: Application.get_env(:cadence_reads, :organization_audit_overlap_ms, @default_overlap_ms)
 end

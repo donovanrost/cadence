@@ -7,7 +7,7 @@ defmodule Cadence.Reads.OrganizationAudit.EntryRow do
   @schema_prefix "reads"
   schema "organization_audit_entries" do
     field(:organization_id, :string, primary_key: true)
-    field(:ordinal, :integer, primary_key: true)
+    field(:entry_key, :string, primary_key: true)
     field(:entry_id, :string)
     field(:at, :utc_datetime_usec)
     field(:kind, :string)
@@ -18,5 +18,8 @@ defmodule Cadence.Reads.OrganizationAudit.EntryRow do
     field(:mission, :map)
     field(:extra, :binary)
     field(:scope_mission_id, :string)
+    field(:mission_pos, :integer)
+    field(:source_pos, :integer)
+    field(:seq, :integer)
   end
 end

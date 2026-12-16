@@ -118,10 +118,110 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
     assert length(list(%{})) == count + 1
   end
 
+  describe "the table holds every entry" do
+    test "more account events than the old 500 cap: an old window gets exactly the old ones" do
+      base = ~U[2026-02-01 00:00:00.000000Z]
+
+      for n <- 0..519 do
+        Repo.insert!(%Cadence.Platform.Accounts.AccountEventRow{
+          account_event_id: "acev-s5b-#{n}",
+          user_id: "mira-s5b",
+          actor_id: "mira-s5b",
+          action: "password_changed",
+          details: %{},
+          occurred_at: DateTime.add(base, n, :second)
+        })
+      end
+
+      window = %{kinds: ["account"], from: base, to: DateTime.add(base, 20, :second), limit: 200}
+      events = OrganizationAudit.list(@org, Map.put(window, :offset, 0)).events
+
+      assert length(events) == 20
+      assert Enum.map(events, & &1.at) |> Enum.min(DateTime) == base
+
+      all = OrganizationAudit.list(@org, %{kinds: ["account"], offset: 0, limit: 1_000})
+      assert length(all.events) == 521
+      assert all.next_offset == nil
+    end
+
+    test "more settings revisions than the old ten: the oldest are there" do
+      for version <- 3..14, do: settings!("cadence.pass_review", version, "kit-s5b", version)
+
+      window = %{
+        kinds: ["config"],
+        from: ~U[2026-01-01 00:02:30Z],
+        to: ~U[2026-01-01 00:20:00Z],
+        offset: 0,
+        limit: 200
+      }
+
+      events = OrganizationAudit.list(@org, window).events
+
+      assert length(events) == 12
+      assert events |> Enum.map(& &1.at) |> Enum.min(DateTime) == ~U[2026-01-01 00:03:00.000000Z]
+    end
+  end
+
+  describe "refresh asks for what is new" do
+    setup do
+      Application.put_env(:cadence_reads, :organization_audit_overlap_ms, 1_000)
+
+      on_exit(fn ->
+        Application.put_env(:cadence_reads, :organization_audit_overlap_ms, 315_360_000_000)
+      end)
+    end
+
+    test "a new entry arrives once; an unchanged one stays one row; an entry older than the watermark waits for a rebuild" do
+      count = length(list(%{}))
+      rows = Repo.aggregate(Cadence.Reads.OrganizationAudit.EntryRow, :count)
+      assert rows == count
+
+      AccountEvents.record("mira-s5b", "mira-s5b", "password_changed", %{})
+      assert length(list(%{})) == count + 1
+      assert length(list(%{})) == count + 1
+      assert Repo.aggregate(Cadence.Reads.OrganizationAudit.EntryRow, :count) == rows + 1
+
+      settings!("cadence.pass_review", 9, "kit-s5b", 9)
+      assert length(list(%{})) == count + 1
+
+      :ok = Projection.rebuild(@org)
+      assert length(list(%{})) == count + 2
+    end
+
+    test "a refresh reads each source only for what is since the watermark" do
+      _ = list(%{})
+      since = DateTime.add(DateTime.utc_now(), -1, :second)
+
+      assert [] =
+               Cadence.Reads.OrganizationAudit.Sources.collect(
+                 @org,
+                 DateTime.add(since, 3_600, :second)
+               )
+
+      assert length(Cadence.Reads.OrganizationAudit.Sources.collect(@org, nil)) >= 8
+    end
+  end
+
+  test "the registered sources implement the contract, in the merge's order" do
+    modules = Cadence.Reads.OrganizationAudit.Sources.modules()
+    assert length(modules) == 15
+
+    for module <- modules do
+      assert Cadence.Reads.OrganizationAudit.Contracts.Source in (module.module_info(:attributes)
+                                                                  |> Keyword.get_values(
+                                                                    :behaviour
+                                                                  )
+                                                                  |> List.flatten())
+    end
+
+    assert hd(modules) == Cadence.Reads.OrganizationAudit.RevisionEvents
+    assert List.last(modules) == Cadence.Reads.OrganizationAudit.PlatformEvents
+  end
+
   defp list(filter),
     do: OrganizationAudit.list(@org, Map.merge(%{offset: 0, limit: 200}, filter)).events
 
-  defp settings!(section, minute, actor) do
+  defp settings!(section, minute, actor, version \\ nil) do
     at = DateTime.add(~U[2026-01-01 00:00:00.000000Z], minute * 60, :second)
 
     Repo.insert!(
@@ -130,7 +230,7 @@ defmodule Cadence.Reads.OrganizationAuditProjectionTest do
         organization_id: @org,
         scope_key: "organization",
         section_id: section,
-        version: minute,
+        version: version || minute,
         document: %{"value" => %{}, "allow_override" => true},
         actor_id: actor,
         actor_name: "x"

@@ -5,16 +5,23 @@ defmodule Cadence.Reads.OrganizationAudit.DashboardEvents do
   the dashboard's current name; the actor is whoever made the change.
   """
 
+  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.LifecycleEvent
   @types [:published, :archived, :restored]
-  @limit 200
+  @all 2_000_000_000
 
-  @spec list(binary(), binary()) :: [map()]
-  def list(organization_id, mission_id) do
+  @impl true
+  def entries_since(organization_id, {:mission, mission_id}, _since),
+    do: list(organization_id, mission_id)
+
+  def entries_since(_organization_id, :organization, _since), do: []
+
+  defp list(organization_id, mission_id) do
     events =
       organization_id
-      |> Dashboards.list_mission_lifecycle_events(mission_id, @types, @limit)
+      |> Dashboards.list_mission_lifecycle_events(mission_id, @types, @all)
       |> Enum.filter(&shown?/1)
 
     names = names(organization_id, mission_id, events)

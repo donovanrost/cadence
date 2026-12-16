@@ -101,5 +101,26 @@ config :cadence_reads, :operational_observable_kinds, [
   Cadence.Reads.RuntimeObservables.RuntimeActivity
 ]
 
+# The organization audit's sources, in the order the log merges them (a mission's sources in turn,
+# then the organization's own). Each lives with the area that owns its records and implements
+# Cadence.Reads.OrganizationAudit.Contracts.Source; a deployment without an area leaves its source out.
+config :cadence_reads, :organization_audit_sources, [
+  Cadence.Reads.OrganizationAudit.RevisionEvents,
+  Cadence.Reads.OrganizationAudit.SettingsEvents,
+  Cadence.Reads.OrganizationAudit.CommandEvents,
+  Cadence.Reads.OrganizationAudit.AlarmEvents,
+  Cadence.Reads.OrganizationAudit.PlanEvents,
+  Cadence.Reads.OrganizationAudit.PolicyEvents,
+  Cadence.Reads.OrganizationAudit.ContactEvents,
+  Cadence.Reads.OrganizationAudit.ModelEvents,
+  Cadence.Reads.OrganizationAudit.DataSourceEvents,
+  Cadence.Reads.OrganizationAudit.DashboardEvents,
+  Cadence.Reads.OrganizationAudit.DashboardConfigEvents,
+  Cadence.Reads.OrganizationAudit.AccessEvents,
+  Cadence.Reads.OrganizationAudit.ProviderAccountEvents,
+  Cadence.Reads.OrganizationAudit.AccountEvents,
+  Cadence.Reads.OrganizationAudit.PlatformEvents
+]
+
 # No dev.exs or prod.exs: production values are runtime config (the web project's runtime.exs).
 if config_env() == :test, do: import_config("test.exs")

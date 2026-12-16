@@ -12,8 +12,8 @@ defmodule Cadence.Reads.CommandGroups.AuditRecords do
     * `requests`, `approvals`, `cancels`: standalone requests (no group), their approval
       decisions and their cancels (operator or Cadence), one row each.
 
-  Each query is bounded by the page's window (`from`/`to`) and a cap, so a group of thousands of
-  members gives a handful of rows, never one per member.
+  Each query is bounded by the window (`from`/`to`) and holds every row in it: a group of thousands
+  of members still gives a handful of rows (folded per group and reason), never one per member.
   """
 
   import Ecto.Query
@@ -25,7 +25,6 @@ defmodule Cadence.Reads.CommandGroups.AuditRecords do
 
   @group_kinds ~w(submitted approved approved_with_exclusions sent_back rejected aborted
                   released_on_contact hold_acknowledged member_canceled)
-  @cap 200
 
   @type window :: %{optional(:from) => DateTime.t() | nil, optional(:to) => DateTime.t() | nil}
 
@@ -86,7 +85,6 @@ defmodule Cadence.Reads.CommandGroups.AuditRecords do
     )
     |> in_window(:at, window)
     |> order_by([e], desc: e.at, desc: e.event_id)
-    |> limit(^@cap)
     |> select([e], {e.command_group_id, e})
     |> Repo.all()
     |> Enum.map(fn {id, row} ->
@@ -122,7 +120,6 @@ defmodule Cadence.Reads.CommandGroups.AuditRecords do
       at: max(fragment("(?->'value'->'cancellation'->>'at')::timestamptz", r.metadata_document)),
       endpoints: fragment("array_agg(DISTINCT ?)", r.source_endpoint_ref)
     })
-    |> limit(^@cap)
     |> Repo.all()
     |> then(fn rows ->
       groups = groups(org, mission, rows |> Enum.map(& &1.command_group_id) |> Enum.uniq())
@@ -135,7 +132,6 @@ defmodule Cadence.Reads.CommandGroups.AuditRecords do
     |> where([r], not is_nil(r.requested_at))
     |> in_window(:requested_at, window)
     |> order_by([r], desc: r.requested_at)
-    |> limit(^@cap)
     |> Repo.all()
     |> Enum.map(&CommandRequestRow.to_domain/1)
   end
@@ -152,7 +148,6 @@ defmodule Cadence.Reads.CommandGroups.AuditRecords do
     )
     |> in_window(:decided_at, window)
     |> order_by([a], desc: a.decided_at)
-    |> limit(^@cap)
     |> select([a, r], {a, r})
     |> Repo.all()
     |> Enum.map(fn {approval, request} ->
@@ -167,7 +162,6 @@ defmodule Cadence.Reads.CommandGroups.AuditRecords do
     standalone(org, mission)
     |> where([r], r.lifecycle_state == "canceled")
     |> canceled_in_window(window)
-    |> limit(^@cap)
     |> Repo.all()
     |> Enum.map(&CommandRequestRow.to_domain/1)
   end

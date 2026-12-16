@@ -11,6 +11,8 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
   nothing new is written.
   """
 
+  @behaviour Cadence.Reads.OrganizationAudit.Contracts.Source
+
   alias Cadence.Management.Catalog
   alias Cadence.Management.MissionModels
   alias Cadence.Reads.MissionModelApprovals.RevisionRows
@@ -22,8 +24,13 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
     "failed" => "replay failed"
   }
 
-  @spec list(binary(), binary()) :: [map()]
-  def list(organization_id, mission_id) do
+  @impl true
+  def entries_since(organization_id, {:mission, mission_id}, _since),
+    do: list(organization_id, mission_id)
+
+  def entries_since(_organization_id, :organization, _since), do: []
+
+  defp list(organization_id, mission_id) do
     decisions = MissionModels.list_model_decisions(organization_id, mission_id)
 
     reports =

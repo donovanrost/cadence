@@ -68,7 +68,7 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
 
       assert callers == [
                "cadence/reads/organization_audit.ex",
-               "cadence/reads/organization_audit/sources.ex"
+               "cadence/reads/organization_audit/access_events.ex"
              ]
     end
   end
