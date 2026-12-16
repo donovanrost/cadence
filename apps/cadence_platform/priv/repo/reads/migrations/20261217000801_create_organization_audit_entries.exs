@@ -1,7 +1,7 @@
 defmodule Cadence.Repo.Migrations.CreateOrganizationAuditEntries do
   @moduledoc """
   The Workspace's own organization audit table (S5b): one row per audit event of an organization,
-  built by `Cadence.Reads.OrganizationAudit.Projection` from the registered sources, plus one build
+  built by `Cadence.Workspace.OrganizationAudit.Projection` from the registered sources, plus one build
   row per organization holding the watermark of its last build. An organization with no build row
   is backfilled by its first read, so the migration needs no data step.
   """

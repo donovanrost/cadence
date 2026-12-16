@@ -254,7 +254,7 @@ Cadence.Supervisor
 |       provider delivery adapters, transport runtimes, ingress executor and projector
 +-- Cadence.Control.Supervisor         mission control owners, reconcilers (missions, SCID routes,
 |       delivery listeners, provider reservations), contact scheduler, command dispatch
-+-- Cadence.Reads.Supervisor           durable projectors, fact consumers, health projections
++-- Cadence.Workspace.Supervisor           durable projectors, fact consumers, health projections
 +-- Cadence.Workspace.Dashboards.Supervisor   dashboard frame cache, source breaker, fact consumer
 ```
 

@@ -1,0 +1,29 @@
+# The organization audit sources that read Fleet's records (the change-set ledger; the mission model
+# approval revision rows) are Fleet's, as the other areas' are theirs (DAG note, DEC-ORCH-25).
+Cadence.Reads.OrganizationAudit.RevisionEvents -> Cadence.Fleet.AuditSources.RevisionEvents @ cadence_fleet
+Cadence.Reads.OrganizationAudit.ModelEvents -> Cadence.Fleet.AuditSources.ModelEvents @ cadence_fleet
+Cadence.Control.PlatformBindings.* -> Cadence.Workspace.PlatformBindings.* @ cadence_workspace
+Cadence.Management.Settings.* -> Cadence.Workspace.Settings.* @ cadence_workspace
+Cadence.Reads.Administration.* -> Cadence.Workspace.Administration.* @ cadence_workspace
+Cadence.Reads.Application.* -> Cadence.Workspace.Application.* @ cadence_workspace
+Cadence.Reads.ChangeSetOutcome.* -> Cadence.Workspace.ChangeSetOutcome.* @ cadence_workspace
+Cadence.Reads.Composition.* -> Cadence.Workspace.Composition.* @ cadence_workspace
+Cadence.Reads.ConsoleSample.* -> Cadence.Workspace.ConsoleSample.* @ cadence_workspace
+Cadence.Reads.EventDensity.* -> Cadence.Workspace.EventDensity.* @ cadence_workspace
+Cadence.Reads.EventLog.* -> Cadence.Workspace.EventLog.* @ cadence_workspace
+Cadence.Reads.EventSentences.* -> Cadence.Workspace.EventSentences.* @ cadence_workspace
+Cadence.Reads.FactConsumers.* -> Cadence.Workspace.FactConsumers.* @ cadence_workspace
+Cadence.Reads.FleetStatus.* -> Cadence.Workspace.FleetStatus.* @ cadence_workspace
+Cadence.Reads.MissionHealthSampler.* -> Cadence.Workspace.MissionHealthSampler.* @ cadence_workspace
+Cadence.Reads.MissionTimeline.* -> Cadence.Workspace.MissionTimeline.* @ cadence_workspace
+Cadence.Reads.OpsCounts.* -> Cadence.Workspace.OpsCounts.* @ cadence_workspace
+Cadence.Reads.OrganizationAudit.* -> Cadence.Workspace.OrganizationAudit.* @ cadence_workspace
+Cadence.Reads.OrganizationMissions.* -> Cadence.Workspace.OrganizationMissions.* @ cadence_workspace
+Cadence.Reads.ProfileDetail.* -> Cadence.Workspace.ProfileDetail.* @ cadence_workspace
+Cadence.Reads.ProfileRouting.* -> Cadence.Workspace.ProfileRouting.* @ cadence_workspace
+Cadence.Reads.Readiness.* -> Cadence.Workspace.Readiness.* @ cadence_workspace
+Cadence.Reads.SpacecraftConfig.* -> Cadence.Workspace.SpacecraftConfig.* @ cadence_workspace
+Cadence.Reads.SpacecraftDetail.* -> Cadence.Workspace.SpacecraftDetail.* @ cadence_workspace
+Cadence.Reads.SpacecraftDirectory.* -> Cadence.Workspace.SpacecraftDirectory.* @ cadence_workspace
+Cadence.Reads.SpacecraftPasses.* -> Cadence.Workspace.SpacecraftPasses.* @ cadence_workspace
+Cadence.Reads.Supervisor.* -> Cadence.Workspace.Supervisor.* @ cadence_workspace

@@ -1,11 +1,5 @@
 import Config
 
-# The organization audit builds its entries on every read in tests (the bound is tested on its own).
-config :cadence_reads, organization_audit_ttl_ms: 0
-
-# ... and reads the whole history again (an overlap of ten years): tests insert rows at any time.
-config :cadence_reads, organization_audit_overlap_ms: 315_360_000_000
-
 # Ports and composition values a layer below reads but Reads implements (DEC-SP-4): this app's
 # tests name Reads' own modules. The layers below set their own doubles and values first; the
 # root's config names the real catalog after this one.
@@ -57,10 +51,10 @@ config :cadence_attention,
     Cadence.Contacts.ProviderArchiveAttention,
     Cadence.Telemetry.RelayRefusalAttention,
     Cadence.Telemetry.AlarmEpisodes.QueueSource,
-    Cadence.Reads.FleetStatus.QueueSource,
+    Cadence.Workspace.FleetStatus.QueueSource,
     Cadence.Telemetry.MonitoredParameters.QueueSource,
     Cadence.Commanding.Commands.QueueSource,
-    Cadence.Reads.Readiness.QueueSource,
+    Cadence.Workspace.Readiness.QueueSource,
     Cadence.Fleet.ChangeSetViewer.QueueSource,
     Cadence.Contacts.ContactStations.QueueSource
   ],
@@ -69,7 +63,7 @@ config :cadence_attention,
     Cadence.Contacts.Execution.RuntimeAttentionActions,
     Cadence.Commanding.CommandGroups.AttentionActions
   ],
-  attention_directory: Cadence.Reads.FleetStatus.Members
+  attention_directory: Cadence.Workspace.FleetStatus.Members
 
 # The Workspace area owns the logical sources, so Reads' tests resolve them from the real adapter
 # policy; the Mission runtime's registries sit behind the same double.

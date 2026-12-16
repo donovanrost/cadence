@@ -27,11 +27,11 @@ defmodule CadenceMonorepo.MixProject do
       "test/cadence/telemetry/mission_runtime/engine/provider_ingress_executor_test.exs"
     ],
     commanding: ["plane_test/commanding"],
-    workspace: [],
+    workspace: ["plane_test/workspace"],
     data: [],
     management: ["plane_test/management"],
     control: [],
-    reads: ["plane_test/reads"]
+    reads: []
   ]
 
   # The apps that are not layer or area apps, with their directories, after the area apps.

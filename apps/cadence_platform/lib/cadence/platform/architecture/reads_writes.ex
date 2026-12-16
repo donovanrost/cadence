@@ -55,7 +55,8 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
       {"Cadence.Workspace.Dashboards.LimitSelectedClockAudit",
        "Cadence.Platform.OperationalEvents", :persist_event},
       {"Cadence.Workspace.MissionEvents.Projection", "Cadence.Platform.Jobs", :enqueue},
-      {"Cadence.Reads.MissionHealthSampler", "Cadence.Platform.Observability", :record_metric},
+      {"Cadence.Workspace.MissionHealthSampler", "Cadence.Platform.Observability",
+       :record_metric},
       {:any, "Cadence.Platform.ScopedReadUpdates", :publish}
     ]
   end

@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.OrganizationController do
   use CadenceWeb, :controller
 
   alias Cadence.Platform.Policy
-  alias Cadence.Reads.{OrganizationAudit, OrganizationMissions}
+  alias Cadence.Workspace.{OrganizationAudit, OrganizationMissions}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @default_window_s 7 * 86_400

@@ -13,7 +13,7 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
   alias Cadence.MissionRuntime.Engine.IngressBackpressureMonitor, as: Monitor
   alias Cadence.MissionRuntime.ProcessNamespace
-  alias Cadence.Reads.FleetStatus.Members
+  alias Cadence.Workspace.FleetStatus.Members
 
   defmodule FakeJournal do
     @moduledoc false

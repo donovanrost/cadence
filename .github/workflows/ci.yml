@@ -124,7 +124,7 @@ jobs:
               - "dev/reflect_orbital/{fixture,configuration,activation,live_contacts}.exs"
               - "dev/seed/**"
               - "dev/catalogs/demo_spacecraft.yaml"
-              - "apps/cadence_reads/lib/cadence/reads/{fleet_status,passes}.ex"
+              - "apps/cadence_workspace/lib/cadence/workspace/{fleet_status,spacecraft_passes}.ex"
               - "apps/cadence_web/lib/cadence_web/controllers/console/{spa_controller,fleet_controller,fleet_json,pass_controller,pass_json}.ex"
               - "apps/cadence_web/lib/cadence_web/console/{shell,pass_list_params,window_page_params,window_params}.ex"
               - "apps/cadence_web/lib/cadence_web/channels/console_socket.ex"

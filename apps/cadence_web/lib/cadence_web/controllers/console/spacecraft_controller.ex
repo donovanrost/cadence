@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.SpacecraftController do
   use CadenceWeb, :controller
 
   alias Cadence.Fleet.SpacecraftNames
-  alias Cadence.Reads.SpacecraftDirectory
+  alias Cadence.Workspace.SpacecraftDirectory
   alias CadenceWeb.Console.Problem
 
   @doc """

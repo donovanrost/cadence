@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.ReadinessController do
 
   alias Cadence.Fleet.Configuration
   alias Cadence.Models.CatalogUpload
-  alias Cadence.Reads.Readiness
+  alias Cadence.Workspace.Readiness
   alias CadenceWeb.Console.Problem
 
   def show(conn, _params) do

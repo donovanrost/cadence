@@ -197,7 +197,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         ),
       projections:
         start_supervised!(
-          {Cadence.Reads.Supervisor,
+          {Cadence.Workspace.Supervisor,
            composition: composition.workspace,
            dashboard_runtime_composition: RuntimeComposition.new!(),
            runtime_fact_consumer_opts: [event_bus: Cadence.Platform.EventBus]}
@@ -205,7 +205,10 @@ defmodule Cadence.Platform.RootLifecycleTest do
       dashboards:
         start_supervised!(
           {Cadence.Workspace.Dashboards.Supervisor,
-           Cadence.Reads.Composition.dashboards_supervisor_opts(composition.workspace)}
+           name: composition.workspace.dashboards_supervisor_name,
+           runtime: composition.workspace.dashboard_runtime_composition,
+           event_bus: composition.workspace.event_bus,
+           fact_consumer_opts: composition.workspace.dashboard_runtime_fact_consumer_opts}
         )
     }
   end

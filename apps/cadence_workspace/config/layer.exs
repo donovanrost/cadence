@@ -97,5 +97,36 @@ config :cadence_workspace, :operational_observable_kinds, [
   Cadence.MissionRuntime.RuntimeObservables.RuntimeActivity
 ]
 
+# The organization audit's sources, in the order the log merges them (a mission's sources in turn,
+# then the organization's own). Each lives with the area that owns its records and implements
+# Cadence.Contribution.Audit.Source; a deployment without an area leaves its source out. The
+# projection reads them in this order (Cadence.Workspace.OrganizationAudit.Sources).
+config :cadence_workspace, :organization_audit_sources, [
+  Cadence.Fleet.AuditSources.RevisionEvents,
+  Cadence.Workspace.OrganizationAudit.SettingsEvents,
+  Cadence.Commanding.AuditSources.CommandEvents,
+  Cadence.Telemetry.AuditSources.AlarmEvents,
+  Cadence.ContactPlanning.AuditSources.PlanEvents,
+  Cadence.ContactPlanning.AuditSources.PolicyEvents,
+  Cadence.Contacts.AuditSources.ContactEvents,
+  Cadence.Fleet.AuditSources.ModelEvents,
+  Cadence.DataConnections.AuditSources.DataSourceEvents,
+  Cadence.Workspace.OrganizationAudit.DashboardEvents,
+  Cadence.Workspace.OrganizationAudit.DashboardConfigEvents,
+  Cadence.Workspace.OrganizationAudit.AccessEvents,
+  Cadence.GroundNetwork.AuditSources.ProviderAccountEvents,
+  Cadence.Workspace.OrganizationAudit.AccountEvents,
+  Cadence.Workspace.OrganizationAudit.PlatformEvents
+]
+
+# The settings sections each area registers (Cadence.Contribution.Settings.SectionSource), in the
+# order Cadence.Workspace.Settings lists them: governance, pass review, then the unlisted
+# configuration section.
+config :cadence_workspace, :settings_sections, [
+  Cadence.Fleet.ActivationPolicy.SettingsSections,
+  Cadence.Contacts.PassReviewSettings.SettingsSections,
+  Cadence.Fleet.ConfigurationSettings.SettingsSections
+]
+
 # No prod.exs: production values are runtime config (the web project's runtime.exs).
 if config_env() == :test, do: import_config("test.exs")

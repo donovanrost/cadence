@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.SettingsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Settings
+  alias Cadence.Workspace.Settings
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def show(conn, _params) do

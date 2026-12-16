@@ -70,7 +70,7 @@ defmodule Cadence.Platform.Architecture.ReadsWritesTest do
 
     test "the allow-list passes the reviewed calls only" do
       source = """
-      defmodule Cadence.Reads.MissionHealthSampler do
+      defmodule Cadence.Workspace.MissionHealthSampler do
         alias Cadence.Platform.Observability, as: Obs
 
         def sample(r), do: Obs.record_metric(r, "m", 1, %{})
@@ -79,7 +79,7 @@ defmodule Cadence.Platform.Architecture.ReadsWritesTest do
       """
 
       assert ReadsWrites.written_calls(
-               "Cadence.Reads.MissionHealthSampler",
+               "Cadence.Workspace.MissionHealthSampler",
                source,
                MapSet.new(["Cadence.Platform.Observability"])
              ) == [{"Cadence.Platform.Observability", :persist_event}]

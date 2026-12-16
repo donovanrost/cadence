@@ -423,6 +423,6 @@ commit, a runtime convergence problem is "applied, runtime degraded" (§7).
 - **director:** Should the reviewer have to be distinct from every author (my proposal) or only
   from the submitter (today's rule)?
 - **api:** Does readiness live in a domain read I can call in-sandbox? I'd like your readiness
-  endpoint to be backed by `Cadence.Reads.Readiness.mission/2`, which I'd write.
+  endpoint to be backed by `Cadence.Workspace.Readiness.mission/2`, which I'd write.
 - **fe-setup:** `source` on a change (surface route + entity) is free-form for the UI. Is a
   `{surface, entity_kind, entity_id}` map enough?

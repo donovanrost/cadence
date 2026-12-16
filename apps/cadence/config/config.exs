@@ -19,7 +19,6 @@ import_config "../../cadence_commanding/config/layer.exs"
 import_config "../../cadence_workspace/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
-import_config "../../cadence_reads/config/layer.exs"
 
 # Composition (the root's config): the values a lower layer reads through a documented port
 # (DEC-SP-4, `Inversion (DEC-SP-4): config <app>, :<key>` in the port's moduledoc) but whose
@@ -81,6 +80,10 @@ config :cadence_fleet,
 # (Cadence.DataConnections.DataSourceOperations.Contracts.QuestDBSchema): the telemetry store's.
 config :cadence_data_connections, :questdb_schema, Cadence.Telemetry.Probes.QuestDBSchema
 
+# Who guards a switch of a platform-wide data binding
+# (Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard): the Workspace's blast-radius check.
+config :cadence_data_connections, :switch_guard, Cadence.Workspace.PlatformBindings
+
 # The application status providers (Cadence.Fleet.ApplicationViews.StatusProvider), by the
 # `status_query_id` of the application definition that declares them: Telemetry's decommutation
 # status.
@@ -141,10 +144,10 @@ config :cadence_attention,
     Cadence.Contacts.ProviderArchiveAttention,
     Cadence.Telemetry.RelayRefusalAttention,
     Cadence.Telemetry.AlarmEpisodes.QueueSource,
-    Cadence.Reads.FleetStatus.QueueSource,
+    Cadence.Workspace.FleetStatus.QueueSource,
     Cadence.Telemetry.MonitoredParameters.QueueSource,
     Cadence.Commanding.Commands.QueueSource,
-    Cadence.Reads.Readiness.QueueSource,
+    Cadence.Workspace.Readiness.QueueSource,
     Cadence.Fleet.ChangeSetViewer.QueueSource,
     Cadence.Contacts.ContactStations.QueueSource
   ],
@@ -153,7 +156,7 @@ config :cadence_attention,
     Cadence.Contacts.Execution.RuntimeAttentionActions,
     Cadence.Commanding.CommandGroups.AttentionActions
   ],
-  attention_directory: Cadence.Reads.FleetStatus.Members
+  attention_directory: Cadence.Workspace.FleetStatus.Members
 
 # Who hears a provider booking's late outcome (Cadence.Contacts.Bookings.Contracts.BookingOutcomeListener),
 # in this order: Execution cancels the lost booking's contact, then Contact planning moves the plan

@@ -27,8 +27,8 @@ defmodule Cadence.Application do
       |> Application.get_env(:environment_admin, [])
       |> EnvironmentAdminPolicy.from_config()
 
-    # The layers below start with their own applications (Reads' caches and supervisors in
-    # `Cadence.Reads.Application`); the root's own processes follow them.
+    # The layers below start with their own applications (Workspace's supervisors in
+    # `Cadence.Workspace.Application`); the root's own processes follow them.
     children =
       background_job_children() ++
         retention_children() ++

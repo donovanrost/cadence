@@ -9,13 +9,13 @@ defmodule CadenceWeb.Console.AdminController do
 
   alias Cadence.Platform.PlatformAdmins
 
-  alias Cadence.Reads.Administration.{
+  alias Cadence.Workspace.Administration.{
     ConsoleOrganizations,
     ConsoleServiceIdentities,
     PlatformAudit
   }
 
-  alias Cadence.Reads.Administration.ConsoleRuntime
+  alias Cadence.Workspace.Administration.ConsoleRuntime
 
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

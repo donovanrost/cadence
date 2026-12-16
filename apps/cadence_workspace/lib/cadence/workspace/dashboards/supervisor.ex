@@ -4,11 +4,11 @@ defmodule Cadence.Workspace.Dashboards.Supervisor do
   fact consumer that invalidates both when a dashboard version changes.
 
   These processes hold plans and frames derived from cross-area reads, so they are Workspace state
-  (DEC-ORCH-12.2). The supervisor is an Application sibling of `Cadence.Reads.Supervisor`, with
+  (DEC-ORCH-12.2). The supervisor is an Application sibling of `Cadence.Workspace.Supervisor`, with
   its own restart domain: a crash here never restarts the projection consumers, and the other way
   round. It is given everything it starts from (`:name`, `:runtime`, `:event_bus`,
   `:fact_consumer_opts`) and reads no composition of its own: until E11b moves the wiring into
-  this app, `Cadence.Reads.Composition.dashboards_supervisor_opts/1` builds the options
+  this app, `Cadence.Workspace.Composition.dashboards_supervisor_opts/1` builds the options
   (DEC-E11a-2).
 
   The fact consumer starts whenever runtime invalidation is on, with the cache off too, because

@@ -31,8 +31,8 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
      ]},
     {{:cadence_data_connections, :questdb_schema}, Cadence.Telemetry.Probes.QuestDBSchema},
     {{:cadence_models, :withdrawn_decisions}, Cadence.Fleet.ModelPromotion.WithdrawnPins},
-    {{:cadence_attention, :attention_directory}, Cadence.Reads.FleetStatus.Members},
-    {{:cadence_data_connections, :switch_guard}, Cadence.Control.PlatformBindings},
+    {{:cadence_attention, :attention_directory}, Cadence.Workspace.FleetStatus.Members},
+    {{:cadence_data_connections, :switch_guard}, Cadence.Workspace.PlatformBindings},
     {{:cadence_mission_runtime, :uplink_session_policy},
      Cadence.Contacts.UplinkQualification.Session},
     {{:cadence_mission_runtime, :runtime_plugins},
@@ -128,6 +128,24 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
 
       assert [_ | _] = get_in(config, [:cadence_workspace, :dashboard_source_execution])
       assert [_ | _] = get_in(config, [:cadence_workspace, :dashboard_source_readiness_policy])
+    end
+
+    test "#{env}: the organization audit's sources are the registered list, in merge order" do
+      sources = get_in(read(unquote(env)), [:cadence_workspace, :organization_audit_sources])
+
+      assert length(sources) == 15
+      assert hd(sources) == Cadence.Fleet.AuditSources.RevisionEvents
+      assert List.last(sources) == Cadence.Workspace.OrganizationAudit.PlatformEvents
+      assert Cadence.Commanding.AuditSources.CommandEvents in sources
+      assert Cadence.Fleet.AuditSources.ModelEvents in sources
+    end
+
+    test "#{env}: the settings sections the areas register are set" do
+      assert [
+               Cadence.Fleet.ActivationPolicy.SettingsSections,
+               Cadence.Contacts.PassReviewSettings.SettingsSections,
+               Cadence.Fleet.ConfigurationSettings.SettingsSections
+             ] == get_in(read(unquote(env)), [:cadence_workspace, :settings_sections])
     end
   end
 

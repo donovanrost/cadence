@@ -34,7 +34,7 @@ defmodule Cadence.MissionRuntime.BootTest do
 
     NotRunning.assert_not_running([
       "Cadence.Control.Supervisor",
-      "Cadence.Reads.Supervisor",
+      "Cadence.Workspace.Supervisor",
       "Cadence.Workspace.Dashboards.Supervisor"
     ])
 

@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.TelemetrySampleController do
   @moduledoc """
   `GET /api/v1/missions/:mission_id/telemetry/samples/:sample_id` (§11c(D) D1): one
-  telemetry sample for Investigate's Sample aside (`Cadence.Reads.ConsoleSample`). Query:
+  telemetry sample for Investigate's Sample aside (`Cadence.Workspace.ConsoleSample`). Query:
   `point_id` and `spacecraft_id` (required), `receipt_time` (ISO-8601, optional: the exact match),
   `at` (ISO-8601, optional: the sample's generation time, bounding the search to ±60 s).
   Answers `{data: {status, sample}}`. Contract: docs/apogee/api/ops.md §One sample.
@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.TelemetrySampleController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.ConsoleSample
+  alias Cadence.Workspace.ConsoleSample
   alias CadenceWeb.Console.Problem
 
   def show(conn, %{"sample_id" => sample_id} = params) do

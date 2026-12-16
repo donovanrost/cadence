@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.SpacecraftAPITest do
   alias Cadence.GroundNetwork.Comms.RoutingRuleRow
   alias Cadence.Models.Catalog.Contracts.Revision
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.ProfileDetail
+  alias Cadence.Workspace.ProfileDetail
   alias CadenceWeb.TestFixtures
 
   setup do
