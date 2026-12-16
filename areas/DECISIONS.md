@@ -299,3 +299,20 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - S6: DEC-S6-1 (`Management.FleetDirectory` as its own feature) and DEC-S6-3 (the protocol-family
   literals in `TCPSocket.Configuration`, behaviour unchanged) are accepted. The directory views are in
   a migration, not the baselines; DB moves them to the fleet schema.
+
+## DEC-BS-1: keep the checker for direction and sealing; do not adopt Boundary
+- Context: ADR-026 section 8 asked whether Boundary should replace the checker's direction and sealing rules. The spike
+  (branch `areas/BS-spike`, evidence in `areas/nodes/BS-design.md`) declared 298 feature boundaries on today's tree and
+  compared Fleet and Contacts.
+- Options: (a) adopt Boundary for direction and sealing in AZ; (b) keep the checker and turn `--areas-strict` on.
+- Choice: (b). Boundary reports the identical 82 Fleet and Contacts area edges as the checker, after `aliases: true` and
+  declaring Platform-area features in plane apps, and finds no cross-area edge the checker misses. It needs 30,287
+  generated dep entries (per-feature boundaries, because an area spans several namespaces), cannot be cyclic between
+  features of one area (264 legal cycles), cannot express roles or the plug-in exemption or the Reads schema carve-out,
+  turns cross-app sealing silently off when more than one app runs the compiler, and adds 18% CPU on a forced compile
+  and 1.2 to 3 s to every compile, no-op included.
+- Accepted 12-15. AZ: strict areas, the surface rule applies across areas (another area may reference only a feature's top module and Contracts), and same-area sibling-internal references are an informational count, not blocking.
+- Consequence: AZ turns `--areas-strict` on. No Boundary dependency enters `areas/integration`. A later sealing-only
+  adoption (one boundary per area app, generated exports, compiler gated to one app) is possible after DB if
+  same-feature sealing becomes a need. Finding for X0 or AZ: the checker's surface rule is cross-layer only; 48 Fleet and
+  Contacts feature pairs reach another feature's internals inside one layer.
