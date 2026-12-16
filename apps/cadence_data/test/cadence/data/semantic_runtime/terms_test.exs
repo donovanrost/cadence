@@ -1,7 +1,7 @@
-defmodule Cadence.Data.Semantics.TermsTest do
+defmodule Cadence.Data.SemanticRuntime.TermsTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Data.Semantics.Terms
+  alias Cadence.Data.SemanticRuntime.Terms
 
   # Built at runtime so this test module doesn't create the atom by mentioning it.
   @field_name "semantic_runtime_probe_" <> "field_q7x"

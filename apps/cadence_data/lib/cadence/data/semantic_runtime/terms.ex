@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Semantics.Terms do
+defmodule Cadence.Data.SemanticRuntime.Terms do
   @moduledoc """
   Safe decoding of persisted semantic runtime terms (snapshots).
 

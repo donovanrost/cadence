@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Semantics.Writer do
+defmodule Cadence.Data.SemanticRuntime.Writer do
   @moduledoc """
   A durable ownership epoch: the holder of a partition's semantic runtime. A snapshot is written
   only by the current holder (`Store.snapshot/5`); a holder that was superseded is fenced.

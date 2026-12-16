@@ -9,7 +9,7 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCacheTest do
   alias Cadence.Catalog.MissionModel.{Expression, RuntimePlan}
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.MonitoringPlanCache
-  alias Cadence.Data.Semantics.CachedPlan
+  alias Cadence.Data.SemanticRuntime.CachedPlan
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics
   alias Cadence.Semantics.{PlanDecoder, PlanIndex, PlanSource, State, Update}

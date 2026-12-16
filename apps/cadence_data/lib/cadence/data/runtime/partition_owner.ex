@@ -13,7 +13,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Data.Runtime.AdmittedFraming
   alias Cadence.Data.Runtime.Cluster
   alias Cadence.Data.Runtime.PartitionOwner.SemanticSnapshots
-  alias Cadence.Data.Semantics.Writer
+  alias Cadence.Data.SemanticRuntime.Writer
   alias Cadence.Platform.ExtensionPorts
 
   alias Cadence.Capability.Dispatch.{BindingSet, CapabilityInstance}
@@ -52,7 +52,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Semantics
 
   alias Cadence.Data.Runtime.Sinks
-  alias Cadence.Data.Semantics.{Carry, Store}
+  alias Cadence.Data.SemanticRuntime.{Carry, Store}
   alias Cadence.Semantics.{PlanDecoder, PlanSource, Result, Scope, State, Update}
 
   alias Cadence.Platform.ReplayId

@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Semantics.Carry do
+defmodule Cadence.Data.SemanticRuntime.Carry do
   @moduledoc """
   What a partition's state keeps across a runtime basis change (#443, DECISIONS #92 phase 1b).
 

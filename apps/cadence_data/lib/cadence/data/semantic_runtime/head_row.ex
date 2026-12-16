@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Semantics.HeadRow do
+defmodule Cadence.Data.SemanticRuntime.HeadRow do
   @moduledoc false
   use Ecto.Schema
 

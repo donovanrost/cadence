@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Semantics.CachedPlan do
+defmodule Cadence.Data.SemanticRuntime.CachedPlan do
   @moduledoc """
   A node's compiled plan as the semantic runtime asks for it: a plan id and the node's
   `MonitoringPlanCache` table (#451 T1). It is the `Cadence.Semantics.PlanSource` a partition
@@ -67,7 +67,7 @@ defmodule Cadence.Data.Semantics.CachedPlan do
   end
 
   defimpl PlanSource do
-    alias Cadence.Data.Semantics.CachedPlan
+    alias Cadence.Data.SemanticRuntime.CachedPlan
 
     # From the cache this is one or two reads and no resolution: the cache stores, per parameter,
     # `{plan, :monitoring, parameter_id, :mission}` (the mission entries, which is what every craft
