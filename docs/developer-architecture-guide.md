@@ -127,8 +127,8 @@ From the repo root, `mix test.platform`, `mix test.data`, `mix test.management`,
 runs everything. Tests tagged `:scale` and `:questdb` are excluded by default; see
 `scripts/ci/run_scale_tests.py` for the scale selection, which spans every app.
 
-Migrations are per layer: each app's `priv/repo/<layer>/` holds that layer's baseline and later
-migrations, and every table lives in its layer's Postgres schema (`platform`, `management`, `data`,
+Migrations are per layer: `apps/cadence_platform/priv/repo/<layer>/` holds that layer's baseline and
+later migrations (until the DB node gives each area its own), and every table lives in its layer's Postgres schema (`platform`, `management`, `data`,
 `control`, `reads`). `mix cadence.db.migrate` (from any app) runs all five directories, lowest layer
 first; `mix db.setup.test` creates and migrates the test database.
 
