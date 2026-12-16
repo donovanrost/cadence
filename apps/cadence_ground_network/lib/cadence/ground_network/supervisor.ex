@@ -7,8 +7,8 @@ defmodule Cadence.GroundNetwork.Supervisor do
 
   use Supervisor
 
+  alias Cadence.GroundNetwork.Composition
   alias Cadence.GroundNetwork.Providers.Clients.OutboundGuard
-  alias Cadence.GroundNetwork.Supervisor.Composition
 
   @spec start_link(keyword()) :: Supervisor.on_start()
   def start_link(opts), do: Supervisor.start_link(__MODULE__, opts)

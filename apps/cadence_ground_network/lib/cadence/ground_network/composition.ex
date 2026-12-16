@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetwork.Supervisor.Composition do
+defmodule Cadence.GroundNetwork.Composition do
   @moduledoc """
   What `Cadence.GroundNetwork.Supervisor` needs to start: the provider event ingestion's
   settings.

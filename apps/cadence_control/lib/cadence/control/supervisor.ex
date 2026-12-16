@@ -25,8 +25,8 @@ defmodule Cadence.Control.Supervisor do
   alias Cadence.Control.ContactsSupervisor
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Fleet.Composition, as: FleetComposition
+  alias Cadence.GroundNetwork.Composition, as: GroundNetworkComposition
   alias Cadence.GroundNetwork.Supervisor
-  alias Cadence.GroundNetwork.Supervisor.Composition, as: GroundNetworkComposition
 
   def child_spec(opts) do
     %{

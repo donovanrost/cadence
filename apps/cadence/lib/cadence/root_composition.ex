@@ -30,8 +30,8 @@ defmodule Cadence.RootComposition do
   alias Cadence.Fleet.Composition, as: FleetComposition
   alias Cadence.Fleet.MissionControl.Recovery
   alias Cadence.Fleet.Supervisor, as: FleetSupervisor
+  alias Cadence.GroundNetwork.Composition, as: GroundNetworkComposition
   alias Cadence.GroundNetwork.Supervisor
-  alias Cadence.GroundNetwork.Supervisor.Composition, as: GroundNetworkComposition
   alias Cadence.MissionRuntime.Composition, as: MissionRuntimeComposition
   alias Cadence.Platform.Composition, as: PlatformComposition
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
