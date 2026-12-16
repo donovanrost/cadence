@@ -99,9 +99,14 @@ config :cadence_platform,
 
 # Who hears a provider booking's late outcome (Cadence.Control.Contacts.Contracts.BookingOutcomeListener):
 # Contact planning moves the plan item an uncertain or lost booking belongs to. Contacts names no
-# listener; without this line a settled or lost booking never reaches its plan.
+# listener; without this line a settled or lost booking never reaches its plan. Ground network's
+# three ports (grant revocation, provider events, mission provider archive) are implemented by
+# Contacts, which owns the reservations they touch; the calls fail loudly when one is missing.
 config :cadence_control,
-  booking_outcome_listeners: [Cadence.Control.ContactPlanning.BookingOutcomeListener]
+  booking_outcome_listeners: [Cadence.Control.ContactPlanning.BookingOutcomeListener],
+  grant_revocation_listener: Cadence.Control.Contacts.ProviderGrants,
+  reservation_listener: Cadence.Control.Contacts.ProviderEvents,
+  archive_listener: Cadence.Control.Contacts.ProviderArchiveReservations
 
 # The activation participants (Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase

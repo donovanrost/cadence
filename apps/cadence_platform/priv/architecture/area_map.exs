@@ -52,6 +52,7 @@
   "Control.ScidRoutes" => {:fleet, :orchestration, "Fleet.ScidRoutes"},
   "Control.SpacecraftConfiguration" => {:fleet, :orchestration, "Fleet.SpacecraftConfiguration"},
   "Control.Supervisor" => {:wiring, :orchestration, :dissolve},
+  "Control.TelemetryProbes" => {:telemetry, :orchestration, "Telemetry.Probes"},
   "Control.UplinkQualification" => {:contacts, :orchestration, "Contacts.UplinkQualification"},
   "Control.UplinkReadiness" => {:contacts, :orchestration, "Contacts.UplinkReadiness"},
   "Data.ActionRequests" => {:mission_runtime, :runtime, "MissionRuntime.ActionRequests"},

@@ -462,3 +462,28 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - DEC-D1-6 is accepted: the moved interval modules are four sealed Platform top modules
   (`ObservableIntervals`, `TransportIntervals`, `ObservableMetricSamples`, `IntervalSnapshots`) plus
   two Contracts. E11 revisits the flight-named functions in `ObservableIntervals`.
+
+## DEC-G1a-1: both telemetry probes move to `Control.TelemetryProbes`, and the QuestDB schema is a registered contract
+- Context: the design moves `Probes.Telemetry` only. `Probes.QuestDB` (reached by it) also reads `Data.Telemetry`, and `ManagedQuestDBProvisioning` applies the telemetry store's QuestDB migrations; both were the "2 files" of the `Control.DataSources -> Data.Telemetry` edge.
+- Choice: `Probes.*` (both modules) moves to the feature `Control.TelemetryProbes` (area map `Telemetry.Probes`; E9 manifest gets the rule). The probe stays registered through the existing `probe_module` of the `telemetry` source adapter (`AdapterRegistry` already is the `Probe` seam; no new behaviour). Provisioning asks a registered `Control.DataSources.Contracts.QuestDBSchema` (`config :cadence_control, :questdb_schema`, implemented by `Control.TelemetryProbes.QuestDBSchema`) for `migrations_path/0` and `apply_migrations/1`.
+- Consequence: E5 moves the contract with `DataSources`; E9 moves `TelemetryProbes` (schema module included). The `:questdb_schema` and `:switch_guard` keys are registered in Control's `layer.exs` (as `:mission_processes` is) until Workspace and Telemetry are apps, then move to the root block.
+
+## DEC-G1a-2: `SwitchGuard` carries the five calls the write makes on `PlatformBindings`
+- Choice: `Control.DataSourceWrites.Contracts.SwitchGuard` has `shared?/1`, `check_switch/2`, `source_ref/1`, `payload/4`, `audit/5`, the exact functions and arities `DataSourceWrites` called; `PlatformBindings` implements them with unchanged bodies (`config :cadence_control, :switch_guard`). The write names no implementation.
+- Consequence: E5 renames the contract to `DataConnections.DataSourceWrites.Contracts.SwitchGuard`; E11 (Workspace) keeps the implementation.
+
+## DEC-G1a-3: the watermark retention horizon is `Retention.operational_event_days(settings, :watermark)`
+- Choice: `Data.SourceWatermarks.Retention` computes the cutoff from the rule's `settings`, which the Data tree already fills with `observation_days` (`Data.Retention.platform_settings/0`) for every rule. `Data.Retention.watermark_event_days/1` had no other caller and is deleted. The result is the same in a running node; a direct `sweep_chunk/3` call with settings that lack `:observation_days` falls back to Platform's default of 30 days instead of Data's configured value.
+
+## DEC-G1b-1: Ground network's three Contacts ports are single-module registrations, not lists
+- Context: grant revocation answers a count (`{:ok, n}`), archive `prepare/3` answers the ids and contacts to settle, and the provider event answers the inbox outcome. A list of listeners (the booking-outcome shape) would need a merge rule for each answer.
+- Choice: one module per port, `config :cadence_control, :grant_revocation_listener | :reservation_listener | :archive_listener`, read with `Application.fetch_env!` at the call site, so an unregistered port fails loudly instead of silently doing nothing. Registered in the root config and Control's `test.exs`; pinned by the root composition and config-environments tests.
+- Consequence: E6 moves the three behaviours with Ground network; Contacts keeps the implementations (`ProviderGrants`, `ProviderEvents`, `ProviderArchiveReservations`). C1 keeps the config keys when it re-homes them under Bookings.
+
+## DEC-ORCH-16: G1a, G1b and F1a reviews
+- G1a: DEC-G1a-1 (the extra `QuestDBSchema` contract that took the last `DataSources` → telemetry
+  edge to 0) is accepted. So is DEC-G1a-3: a direct `sweep_chunk/3` call without `:observation_days`
+  defaults to 30 days; running nodes always pass it. The job-handler capture moves at E5.
+- G1b: DEC-G1b-1 is accepted: one registered module per port, read with `fetch_env!`, registered in
+  the root block and in the prod-like root config test. E6 and C1 keep the keys.
+- F1a design: approved with `PacketDefinitions.DefinitionRow`/`FieldRow` and short decision names.

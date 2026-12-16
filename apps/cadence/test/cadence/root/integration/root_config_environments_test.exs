@@ -15,11 +15,16 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
   @registrations [
     {{:cadence_control, :booking_outcome_listeners},
      [Cadence.Control.ContactPlanning.BookingOutcomeListener]},
+    {{:cadence_control, :grant_revocation_listener}, Cadence.Control.Contacts.ProviderGrants},
+    {{:cadence_control, :reservation_listener}, Cadence.Control.Contacts.ProviderEvents},
+    {{:cadence_control, :archive_listener}, Cadence.Control.Contacts.ProviderArchiveReservations},
     {{:cadence_control, :mission_processes},
      [
        Cadence.Control.DeliveryListeners.MissionProcess,
        Cadence.Control.Contacts.MissionProcess
      ]},
+    {{:cadence_control, :questdb_schema}, Cadence.Control.TelemetryProbes.QuestDBSchema},
+    {{:cadence_control, :switch_guard}, Cadence.Control.PlatformBindings},
     {{:cadence_data, :uplink_session_policy}, Cadence.Control.UplinkQualification.Session},
     {{:cadence_control, :ephemeris_pairs}, Cadence.Reads.Ephemeris.Pairs},
     {{:cadence_management, :provider_delivery_generations},

@@ -1,5 +1,8 @@
 defmodule Cadence.Control.Contacts.ProviderArchiveReservations do
-  @moduledoc "Live reservation checks and local abandonment for mission provider archives."
+  @moduledoc "Live reservation checks and local abandonment for mission provider archives.
+  Registered as the `MissionProviders.Contracts.ArchiveListener`."
+
+  @behaviour Cadence.Control.MissionProviders.Contracts.ArchiveListener
 
   import Ecto.Query
 
@@ -14,6 +17,7 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservations do
   @provisional_sources ~w(provider_reservation_validation provider_reservation_reconciler attempt_resolution)
 
   @doc "Inspects or abandons live reservations while holding the provider's exclusive archive lock."
+  @impl true
   def prepare(provider, false, audit) do
     sample =
       provider
@@ -84,6 +88,7 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservations do
   end
 
   @doc "Notifies the scheduler and hands stopped contacts to settlement after the archive commits."
+  @impl true
   def contacts_archived(contacts) do
     Enum.each(contacts, fn {contact, action} ->
       ContactStore.publish_action(action)

@@ -11,7 +11,6 @@ defmodule Cadence.Control.DataSourceWrites do
 
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.ManagedResources
-  alias Cadence.Control.PlatformBindings
   alias Cadence.Flight.DataSources.{AdapterRegistry, DataBinding, DataSource}
   alias Cadence.Management.DataSourceCredentials
   alias Cadence.Management.DataSources
@@ -439,6 +438,10 @@ defmodule Cadence.Control.DataSourceWrites do
     end
   end
 
+  # The registered `Cadence.Control.DataSourceWrites.Contracts.SwitchGuard`: the Workspace decides
+  # who a platform-wide switch moves; this write names no implementation.
+  defp switch_guard, do: Application.fetch_env!(:cadence_control, :switch_guard)
+
   defp change_binding(
          scope,
          mission_id,
@@ -456,7 +459,7 @@ defmodule Cadence.Control.DataSourceWrites do
          {:ok, source} <- scoped_source(organization_id, mission_id, data_source_id),
          :ok <- compatible_source?(source, binding),
          :ok <- shared_target?(source, binding) do
-      if PlatformBindings.shared?(binding),
+      if switch_guard().shared?(binding),
         do: switch_shared_binding(scope, action_id, binding, source, shared_switch),
         else: persist_switch(scope, action_id, binding, data_source_id, %{})
     end
@@ -466,14 +469,16 @@ defmodule Cadence.Control.DataSourceWrites do
   # server recounts the blast radius, requires the reason, records both in the binding's event
   # and the platform audit, and refuses when the radius changed under the confirmation.
   defp switch_shared_binding(scope, action_id, binding, source, shared_switch) do
-    with {:ok, checked} <- PlatformBindings.check_switch(binding, shared_switch) do
-      from = PlatformBindings.source_ref(binding.data_source_id)
-      to = PlatformBindings.source_ref(source)
-      extra = PlatformBindings.payload(from, to, checked.reason, checked.radius)
+    guard = switch_guard()
+
+    with {:ok, checked} <- guard.check_switch(binding, shared_switch) do
+      from = guard.source_ref(binding.data_source_id)
+      to = guard.source_ref(source)
+      extra = guard.payload(from, to, checked.reason, checked.radius)
 
       with {:ok, persisted} <-
              persist_switch(scope, action_id, binding, source.data_source_id, extra) do
-        :ok = PlatformBindings.audit(persisted, from, to, checked, actor_id(scope))
+        :ok = guard.audit(persisted, from, to, checked, actor_id(scope))
 
         {:ok,
          %{
@@ -772,7 +777,7 @@ defmodule Cadence.Control.DataSourceWrites do
   # own binding may use either.
   defp shared_target?(%DataSource{} = source, %DataBinding{} = binding) do
     cond do
-      not PlatformBindings.shared?(binding) -> :ok
+      not switch_guard().shared?(binding) -> :ok
       platform_source?(source) -> :ok
       true -> {:error, :platform_target_required}
     end
