@@ -1,5 +1,11 @@
 defmodule Cadence.Management.PacketBindingInputs do
-  @moduledoc "Adapts spacecraft drafts to desired application inputs without confusing applied stamps with edits."
+  @moduledoc """
+  Telemetry's application inputs for a spacecraft draft: the packet bindings of the decommutation
+  application, their content basis and their sync when a draft is saved or a change set applies.
+  Registered as an input source (`Cadence.Management.ApplicationInputs`).
+  """
+
+  @behaviour Cadence.Management.Applications.Contracts.InputSource
 
   alias Cadence.Management.Catalog
   alias Cadence.Management.TelemetryProjection
@@ -73,6 +79,7 @@ defmodule Cadence.Management.PacketBindingInputs do
   `basis/2` for many spacecraft in a fixed number of queries (`%{spacecraft_id => basis}`), so a
   fleet activation doesn't reload the mission's bindings once per spacecraft.
   """
+  @impl true
   def bases(_mission, []), do: %{}
 
   def bases(mission, spacecraft_ids) when is_list(spacecraft_ids) do
@@ -143,6 +150,7 @@ defmodule Cadence.Management.PacketBindingInputs do
   defp basis_value(list) when is_list(list), do: Enum.map(list, &basis_value/1)
   defp basis_value(other), do: other
 
+  @impl true
   def persist(scope, mission, spacecraft, document, nil) do
     with :ok <- disable_packets(scope, mission, spacecraft) do
       {:ok,

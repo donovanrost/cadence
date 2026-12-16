@@ -12,7 +12,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.PacketBindingInputs
+  alias Cadence.Management.ApplicationInputs
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
@@ -133,7 +133,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
       mission: mission,
       spacecraft: spacecraft,
       saved: ConfigurationDrafts.latest_many(org, mid, ids),
-      bases: PacketBindingInputs.bases(mission, ids),
+      bases: ApplicationInputs.bases(mission, ids),
       catalogs: CatalogAuthority.effective_many(mission, spacecraft),
       endpoints: SourceEndpoints.list_source_endpoints_for_spacecrafts(org, mid, ids)
     }

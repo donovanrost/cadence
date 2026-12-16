@@ -33,6 +33,8 @@ config :cadence_management,
     Cadence.Management.PassReviewSettings.SettingsSections,
     Cadence.Management.ConfigurationSettings.SettingsSections
   ],
+  # Application inputs (Cadence.Management.Applications.Contracts.InputSource): the packet bindings are Telemetry's.
+  application_input_sources: [Cadence.Management.PacketBindingInputs],
   # Catalog revision lookup for profile/override catalog changes (#36/#65), configured so the
   # spacecraft kinds have no compile-time edge to the catalog context.
   catalog_revisions: Cadence.Management.Catalog,

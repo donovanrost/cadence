@@ -31,7 +31,7 @@ defmodule Cadence.Control.Configuration.Generation do
 
   alias Cadence.Management.{
     CatalogAuthority,
-    PacketBindingInputs,
+    ApplicationInputs,
     SpacecraftAssignments,
     SpacecraftDrafts
   }
@@ -513,7 +513,7 @@ defmodule Cadence.Control.Configuration.Generation do
              delta,
              %{mission: mission, rows: rows, inputs_by_catalog: inputs_by_catalog(cache)}
            ) do
-      bases = PacketBindingInputs.bases(mission, ids)
+      bases = ApplicationInputs.bases(mission, ids)
 
       SpacecraftAssignments.append(
         Enum.map(rows, &%{&1 | application_basis: Map.fetch!(bases, &1.spacecraft_id)})
