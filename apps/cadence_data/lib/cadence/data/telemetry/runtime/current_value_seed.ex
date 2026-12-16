@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed do
+defmodule Cadence.Data.Telemetry.Runtime.CurrentValueSeed do
   @moduledoc """
   Seeds the ETS current-value store from the durable history when a partition starts (DECISIONS #96,
   #831). After a node restart the store is empty until each spacecraft's next frame, and at 500+

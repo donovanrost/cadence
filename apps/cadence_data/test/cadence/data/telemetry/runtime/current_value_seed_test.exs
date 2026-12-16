@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeedTest do
+defmodule Cadence.Data.Telemetry.Runtime.CurrentValueSeedTest do
   @moduledoc """
   A starting partition seeds the ETS current-value store from QuestDB's latest values for its source
   endpoint (#831). QuestDB is replaced here by the reader's `exec_fun`; the statement it is sent and
@@ -8,9 +8,9 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeedTest do
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.Contracts.Sample
-  alias Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
+  alias Cadence.Data.Telemetry.Runtime.CurrentValueSeed
   alias Cadence.Data.Telemetry.Runtime.OutputSink, as: TelemetrySink
   alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
 

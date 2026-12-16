@@ -58,7 +58,6 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Platform.ReplayId
 
   alias Cadence.Data.Runtime.PartitionOwner.{
-    CurrentValueSeed,
     DerivedSamples,
     DispatchCache,
     EffectIds,
@@ -69,6 +68,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
     SemanticTimerSchedule,
     StreamMarks
   }
+
+  alias Cadence.Data.Telemetry.Runtime.CurrentValueSeed
 
   @max_async_outputs 20
 
