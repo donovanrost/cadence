@@ -563,3 +563,29 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
     root 150;
   - all packages.
 - Area findings: 4 cross-area edges (the attention edges, E2's), 1 role edge, 1 cycle.
+
+## DEC-E1-1: runtime plug-ins capture their own configuration; the retention follows the plug-in that has an observation store
+- Context: `Data.Composition.from_application/1` read Telemetry's three store keys (`telemetry_current_value_store`, `telemetry_storage`, `telemetry_history_store`) and `Data.Retention.observation_days/0` read `telemetry_observation_retention`. In `cadence_mission_runtime` that would be a read of a downstream area's keys.
+- Choice: two optional callbacks on `Engine.Contracts.Plugin`: `application_options/0` (keyword merged into `Composition.from_application/1` before the explicit options; `Plugins.application_options/0`) and `observation_days/0` (first non-nil answer, default 30; `Plugins.observation_days/0`, read by `MissionRuntime.Retention`). The telemetry plug-in implements both with the same values as before.
+- Consequence: no mission runtime module reads a `:cadence_data` key. E9 moves the keys with the plug-in. `retention_test` builds a plug-in that answers `observation_days/0`.
+
+## DEC-E1-2: the mission runtime reads spacecraft and endpoint names from the fleet directory's views, not from the Fleet module
+- Context: `ProtocolAnomalies.Names` (T1) called `Management.FleetDirectory`; Fleet may depend on `mission_runtime` (matrix), so `mission_runtime` cannot depend on the Fleet app at E4. ADR-026 section 4 gives the directory as views so another area's query can read identity in its own statement.
+- Choice: `Names` runs two schemaless view queries (`management.fleet_spacecraft_directory`, `fleet_source_endpoint_directory`, `prefix: "management"`), the same statements and columns the directory module read, batches of 500.
+- Consequence: the SQL checker lets any feature read the directory views (`AreaMap.directory_feature?/1`), writes still fail.
+
+## DEC-E1-3: the checker's surface and SQL rules know roles; runtime plug-ins and runtime-role features may use the mission runtime's internals
+- Context: the surface rule was keyed on layer, so `Data.Telemetry`, `Data.Commanding` and their `Runtime.*` plug-ins (other layer than the `:area` app) became "sealed" violations (17), and `ProtocolAnomalies` (a `read` feature of the area) reading `protocol_anomalies` was a SQL-table violation.
+- Choice: `surface_candidate?/2` exempts a source that is a runtime plug-in (`Cadence.<Area>.<Feature>.Runtime.*`, now `Layer.plug_in?/1`, also used by the area rule) or a runtime-role feature when the sink is a `Cadence.MissionRuntime.*` module (the same reason as `runtime_reach`: the runtime role builds on the substrate). `SqlTables.foreign?/3` treats any `read`-role feature like Reads (reads any table, writes only a read feature's) and lets everyone read the directory views.
+- Consequence: this is the checker form of X0 11.2 for `mission_runtime`; AZ may tighten the surface exemption to the plug-in pattern alone once `Data.Commanding`'s gateway calls (`admit`, `transmit`, `TransportRecords`) sit in `Commanding.Uplink.Runtime.*` (E10).
+
+## DEC-E1-4: registrations, test config and the shared plug-in list
+- `:cadence_mission_runtime, :runtime_plugins` (`Capabilities.BuiltIns` by default in the area's `layer.exs`), `:uplink_session_policy`, `:runtime_activity_outcomes` and `:cadence_control, :generation_observers` are set in the root's composition block and pinned by `root_config_environments_test` (they are set outside test config, BUG-X0-1). Apps that run a real runtime in their tests (`cadence_data`, `cadence_control`, `cadence_reads`) name the same plug-in list in their `config/test.exs` (the doubles pattern); `cadence_control` also names the generation observer, `cadence_reads` the outcomes module.
+- `Cadence.Contribution.RuntimeActivityOutcomes` moved from the contribution package to `Cadence.MissionRuntime.RuntimeObservables.Contracts.RuntimeActivityOutcomes` (the checker reads documented ports from the app graph, which has no library modules); `config :cadence_reads, :runtime_activity_outcomes` became `:cadence_mission_runtime` (DEC-D1-4 anticipated the key rename).
+- `:cadence_reads, :relay_refusal_open_window_s` stays: its reader, `OpenRefusals`, is a Telemetry feature since T1 (the design table predates that).
+
+## DEC-E1-5: `cadence_data` has no application callback
+- Its remaining processes are the plug-ins' children under `MissionRuntime.Supervisor`; `Data.Application` moved with the Data wiring (design 5.3). Its mix.exs keeps `ssl` and `crypto`, and `:os_mon` moved to the new app.
+
+## DEC-E1-6: tests that need Data (telemetry, commanding) stay in `cadence_data` under `test/cadence/data/mission_runtime/`
+- `check_test_homes` found 22 moved files (and 5 support modules) that need Data: engine tests on the sinks, the COP-1 gateway, the persistence policy, the file archives with telemetry fixtures, and the support (`RuntimeCase`, `RuntimeTestSupport`, `ConfigCase`, `ProcessDataCase`, `ReplayDiff`). They keep their `MissionRuntime` module names and sit in `apps/cadence_data/test/cadence/data/mission_runtime/<path>` so E9 and E10 can move them. Three files pinned with `planes:home` (a test that only reads plug-in config the app's test config registers: `definition_registry_test`, `mission_model_semantic_runtime_test`; `binding_set_storage_test` in Control needs Management, which has no mission runtime dependency).

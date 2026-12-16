@@ -339,6 +339,11 @@ jobs:
       - name: Platform app, mix test --partitions 2
         working-directory: apps/cadence_platform
         run: mix test --partitions 2 --slowest-modules 10
+      # The Mission runtime app's own suite, on cadence_test_mission_runtime_<partition>.
+      # Its few no-start tests run in the "Plane tests" step (mix test.planes).
+      - name: Mission runtime app, mix test --partitions 2
+        working-directory: apps/cadence_mission_runtime
+        run: mix test --partitions 2 --slowest-modules 10
       # The Data app's own suite, on cadence_test_data_<partition>.
       # Its few no-start tests run in the "Plane tests" step (mix test.planes).
       - name: Data app, mix test --partitions 2
