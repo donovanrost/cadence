@@ -39,12 +39,13 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 15 | W1 Control wiring split per area (in place) | X1 | merged |
 | 16 | D1 ◆ `packages/cadence_contributions` | X1 | merged |
 | 17 | T1 telemetry freshness, ProtocolAnomalies names | X1 | merged |
-| 18 | F1a ◆ Models independent of Fleet | W1, D1, T1 | running |
+| 18 | F1a ◆ Models independent of Fleet | W1, D1, T1 | merged |
 | 19 | G1a Data connections inbound fixes | W1, D1, T1 | merged |
 | 20 | G1b Ground network → Contacts listeners | W1, D1, T1 | merged |
-| 21 | F1b ◆ Fleet outbound fixes | F1a | todo |
-| 22 | C1 ◆ Control.Contacts four-way split in place; pass contributions | G1b | running |
-| 23 | E1 ■ Mission runtime app | F1b, C1, G1a | todo |
+| 21 | F1b ◆ Fleet outbound fixes | F1a | running |
+| 22 | C1 ◆ Control.Contacts four-way split in place (C1a: Control) | G1b | running |
+| 22b | C1b pass contributions: Reads and web | C1 | todo |
+| 23 | E1 ■ Mission runtime app | F1b, C1b, G1a | todo |
 | 24 | E2 ■ Attention app | E1 | todo |
 | 25 | E3 ■ Models app | E2 | todo |
 | 26 | E4a ■ Fleet app (Management.*) | E3 | todo |
@@ -114,8 +115,8 @@ flowchart TD
   MS1 --> X0 --> X1 --> W1 & D1 & T1
   W1 & D1 & T1 --> F1a & G1a & G1b
   F1a --> F1b
-  G1b --> C1
-  F1b & C1 & G1a --> E1 --> E2 --> E3 --> E4a --> E4b --> E5 --> E6a --> E6b --> E7 --> E8 --> E9 --> E10 --> E11a --> E11b --> E12
+  G1b --> C1 --> C1b
+  F1b & C1b & G1a --> E1 --> E2 --> E3 --> E4a --> E4b --> E5 --> E6a --> E6b --> E7 --> E8 --> E9 --> E10 --> E11a --> E11b --> E12
   E12 --> DB --> AZ & CI
   E12 --> WB
   AZ & WB & CI --> DOC --> MS2([MS2]) --> X2

@@ -496,3 +496,10 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-F1a-2: packet-definition rows are private to `Management.PacketDefinitions`
 - Choice: `Governance` persists and loads packet definitions through `PacketDefinitions.persist/2`, `persist_all/2`, `fetch/1`, `fetch_all/1`; `Governance.resolve_packet_definition_versions/4` is deleted for `PacketDefinitions.resolve_versions/4`. Row modules renamed `DefinitionRow`, `FieldRow`.
+
+## DEC-ORCH-17: C1 design review
+- Approved: `Cadence.Contribution.PassContribution` in the package; Schedule as the contact ledger,
+  ordered Schedule < Bookings < Settlement < Execution; the `:contact_reconciler` port and
+  `Execution.LostBookingContacts` as the first booking-outcome listener (root block plus the
+  prod-like test); Planning's calls through new top functions.
+- Split: C1 (C1a: Control) then C1b (pass contributions in Reads and web).
