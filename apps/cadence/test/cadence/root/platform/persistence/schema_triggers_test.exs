@@ -1,54 +1,63 @@
+# planes:home root
 defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
   @moduledoc """
-  The trigger families still fire after every table moved into its layer's schema (DB node,
-  DEC-ORCH-25.8). The thirteen trigger functions live in `platform` (shared) and `management`
-  (the governed and mission-model guards); no function is left in `public`; a function body that
-  names a table names it with its schema, because no `search_path` resolves it.
+  The trigger families still fire after every table moved into its area's schema (DB node,
+  DEC-ORCH-25.8, DEC-DB-3). The thirteen trigger functions live in `platform` (shared) and in the
+  area of the tables they guard (`models`, `fleet`, `ground_network`); no function is left in
+  `public`; a function body that names a table names it with its schema, because no `search_path`
+  resolves it.
 
   Two kinds of check:
 
-    * the catalog: which function serves which table, per layer, frozen at the counts the squash
+    * the catalog: which function serves which table, per area schema, frozen at the counts the squash
       produced, so a trigger lost in a move or a migration shows up here;
     * behaviour: each family runs on a temp probe table that carries the real function, so the
       function body itself (its qualified table names, its messages) is what is exercised. The
       real tables are covered by the feature tests (binding sets, packet definitions, compositions,
       decision records, delivery credentials).
 
-  The test needs every layer's schema, so it is pinned to the highest app.
+  The test needs every area's schema, so it is pinned to the root.
   """
   use Cadence.DataCase, async: false
 
   # {function, schema of the function, schema of the table, triggers}
   @expected [
-    {"cadence_authored_version_applied", "management", "management", 1},
-    {"cadence_decision_record_append_only", "platform", "control", 8},
-    {"cadence_decision_record_append_only", "platform", "management", 26},
+    {"cadence_authored_version_applied", "models", "models", 1},
+    {"cadence_decision_record_append_only", "platform", "commanding", 2},
+    {"cadence_decision_record_append_only", "platform", "contact_planning", 8},
+    {"cadence_decision_record_append_only", "platform", "contacts", 2},
+    {"cadence_decision_record_append_only", "platform", "fleet", 20},
+    {"cadence_decision_record_append_only", "platform", "models", 2},
     {"cadence_decision_record_append_only", "platform", "platform", 2},
     {"cadence_mission_scope_immutable", "platform", "platform", 1},
-    {"cadence_model_revision_withdrawn_terminal", "management", "management", 1},
-    {"cadence_provider_delivery_terminal", "management", "management", 6},
-    {"cadence_sync_organization_id_from_mission", "platform", "control", 11},
-    {"cadence_sync_organization_id_from_mission", "platform", "data", 32},
-    {"cadence_sync_organization_id_from_mission", "platform", "management", 30},
+    {"cadence_model_revision_withdrawn_terminal", "models", "models", 1},
+    {"cadence_provider_delivery_terminal", "ground_network", "ground_network", 6},
+    {"cadence_sync_organization_id_from_mission", "platform", "commanding", 5},
+    {"cadence_sync_organization_id_from_mission", "platform", "contacts", 3},
+    {"cadence_sync_organization_id_from_mission", "platform", "fleet", 14},
+    {"cadence_sync_organization_id_from_mission", "platform", "ground_network", 9},
+    {"cadence_sync_organization_id_from_mission", "platform", "mission_runtime", 18},
+    {"cadence_sync_organization_id_from_mission", "platform", "models", 1},
     {"cadence_sync_organization_id_from_mission", "platform", "platform", 1},
-    {"cadence_sync_organization_id_from_mission", "platform", "reads", 2},
-    {"governed_binding_insert_only", "management", "management", 2},
-    {"governed_binding_set_storage_immutable", "management", "management", 1},
-    {"governed_packet_definition_field_fill_only", "management", "management", 1},
-    {"governed_packet_definition_immutable", "management", "management", 2},
-    {"governed_packet_definition_no_truncate", "management", "management", 2},
-    {"mission_model_composition_immutable", "management", "management", 8}
+    {"cadence_sync_organization_id_from_mission", "platform", "telemetry", 14},
+    {"cadence_sync_organization_id_from_mission", "platform", "workspace", 11},
+    {"governed_binding_insert_only", "fleet", "fleet", 2},
+    {"governed_binding_set_storage_immutable", "fleet", "fleet", 1},
+    {"governed_packet_definition_field_fill_only", "models", "models", 1},
+    {"governed_packet_definition_immutable", "models", "models", 2},
+    {"governed_packet_definition_no_truncate", "models", "models", 2},
+    {"mission_model_composition_immutable", "models", "models", 8}
   ]
 
   describe "the catalog" do
-    test "the thirteen functions are in platform and management, none in public" do
+    test "the thirteen functions are in platform, models, fleet and ground network, none in public" do
       %{rows: rows} =
         Repo.query!("""
         SELECT n.nspname, count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') GROUP BY n.nspname ORDER BY 1
         """)
 
-      assert rows == [["management", 9], ["platform", 4]]
+      assert rows == [["fleet", 2], ["ground_network", 1], ["models", 6], ["platform", 4]]
     end
 
     test "every trigger is where the squash left it" do
@@ -68,7 +77,7 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
       assert rows == expected
     end
 
-    test "a platform trigger on a table of every layer resolves its function" do
+    test "a platform trigger on a table of every area with a table that has an org id resolves its function" do
       %{rows: rows} =
         Repo.query!("""
         SELECT DISTINCT tn.nspname FROM pg_trigger t
@@ -77,7 +86,8 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
         WHERE p.proname = 'cadence_sync_organization_id_from_mission' ORDER BY 1
         """)
 
-      assert List.flatten(rows) == ~w(control data management platform reads)
+      assert List.flatten(rows) ==
+               ~w(commanding contacts fleet ground_network mission_runtime models platform telemetry workspace)
     end
   end
 
@@ -135,7 +145,7 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
                )
     end
 
-    test "a real decision table carries it, in platform, management and control" do
+    test "a real decision table carries it, in platform, fleet and commanding" do
       for table <-
             ~w(platform.service_identity_accountables fleet.activation_decisions commanding.command_approvals) do
         %{rows: [[count]]} =

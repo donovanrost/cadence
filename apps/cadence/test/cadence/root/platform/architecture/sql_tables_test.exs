@@ -154,7 +154,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
   test "a qualified table nobody owns fails; a CTE or function name does not" do
     assert [%{kind: :sql_table, label: label}] =
              run("Cadence.Control.Contacts", :control, ~S|
-               def q, do: Repo.query!("SELECT 1 FROM control.mystery")
+               def q, do: Repo.query!("SELECT 1 FROM contacts.mystery")
              |)
 
     assert label =~ "no owning schema module"
@@ -298,7 +298,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
         "organizations" => {"Cadence.Platform.Organizations.OrganizationRow", "platform"}
       }
 
-      thing = area_file("Cadence.Contacts.Thing", "contacts")
+      thing = "Cadence.Contacts.Thing" |> area_file("contacts") |> Map.put(:read?, true)
 
       files = [
         thing,
@@ -311,7 +311,7 @@ defmodule Cadence.Platform.Architecture.SqlTablesTest do
         def o, do: Repo.query!("SELECT 1 FROM platform.organizations")
       |
 
-      assert [] == SqlTables.findings(files, owners, fn _ -> code end)
+      assert [] == SqlTables.findings(files, owners, &if(&1 == thing.path, do: code))
     end
   end
 end
