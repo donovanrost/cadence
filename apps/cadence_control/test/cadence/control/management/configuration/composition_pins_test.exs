@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.Fleet.ChangeSets.CompositionPinsTest do
   @moduledoc """
   D3 (#544; design §3): profiles and per-craft overrides pin a mission composition, through change

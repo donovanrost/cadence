@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.TestSupport.QuestDBCase do
   @moduledoc """
   Shared setup for the `:questdb` suite (P1, docs/ci/questdb-integration.md): tests that need a

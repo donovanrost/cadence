@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.Control.ActivationResumeTest do
   @moduledoc """
   Resume an approved activation whose apply failed or stalled (L10; director, 2026-11-13): a

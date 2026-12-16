@@ -1,3 +1,4 @@
+# planes:home reads
 defmodule Cadence.Contacts.PassContactRecordTest do
   @moduledoc "L14 / A13: a pass's contact record, from either side of the pair."
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport

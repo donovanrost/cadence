@@ -1,3 +1,4 @@
+# planes:home control
 defmodule Cadence.Fleet.CatalogRevisionSpacecraftTest do
   @moduledoc """
   #678: the spacecraft that use a catalog revision, whose latest saved configuration names it,

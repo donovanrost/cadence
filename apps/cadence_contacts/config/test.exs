@@ -12,10 +12,39 @@ config :cadence_contacts, provider_reservation_reconciler: [enabled: false]
 # after the ones the areas below it register.
 config :cadence_platform,
   operational_event_vocabularies: [
-    Cadence.Models.Catalog.Contracts.OperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
+    Cadence.DataConnections.SourceState.Contracts.SourceStateEvents,
+    Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
-    Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents,
-    Cadence.Contacts.Schedule.Contracts.OperationalEvents
+    Cadence.Models.Catalog.Contracts.OperationalEvents,
+    Cadence.Contacts.Schedule.Contracts.OperationalEvents,
+    Cadence.DataConnections.DataSources.Contracts.OperationalEvents,
+    Cadence.GroundNetwork.ProviderAudit.Contracts.OperationalEvents
+  ]
+
+# The attention sources this area owns and the actors that perform their operator actions, as the
+# root composes them (apps/cadence/config/config.exs) without the other areas' sources: this app's
+# tests drive them through Cadence.Attention.Issues.
+config :cadence_attention,
+  attention_sources: [
+    Cadence.Contacts.PassResolutionAttention,
+    Cadence.Contacts.PassReleaseAttention,
+    Cadence.Contacts.ContactSettlementAttention,
+    Cadence.Contacts.ContactStartAttention,
+    Cadence.Contacts.MissionRuntimeAttention,
+    Cadence.Contacts.ProviderChangeAttention,
+    Cadence.Contacts.IngressBackpressureAttention,
+    Cadence.Contacts.ArchiveQuarantineAttention,
+    Cadence.Contacts.JobOutcomeUnknownAttention,
+    Cadence.Contacts.ListenerRefusalAttention,
+    Cadence.Contacts.ScidMismatchAttention,
+    Cadence.Contacts.ProviderArchiveAttention,
+    Cadence.Contacts.ContactStations.QueueSource
+  ],
+  attention_actors: [
+    Cadence.Contacts.Settlement.AttentionActions,
+    Cadence.Contacts.Execution.RuntimeAttentionActions
   ]
 
 # Contacts announces a settled or lost booking to the listeners registered here. Contact planning's
