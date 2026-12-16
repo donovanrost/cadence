@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
   alias Cadence.Management.Activations
   alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.Governance
-  alias Cadence.Management.TelemetryDecom
+  alias Cadence.Management.Applications
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
@@ -76,7 +76,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
       BindingSet.new(%{
         organization_id: c.org.organization_id,
         mission_id: c.mission.mission_id,
-        binding_set_id: TelemetryDecom.binding_set_id(c.mission.mission_id),
+        binding_set_id: Applications.mission_binding_set_id(c.mission.mission_id),
         version: 1
       })
 
@@ -138,7 +138,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
       BindingSet.new(%{
         organization_id: c.org.organization_id,
         mission_id: c.mission.mission_id,
-        binding_set_id: TelemetryDecom.binding_set_id(c.mission.mission_id),
+        binding_set_id: Applications.mission_binding_set_id(c.mission.mission_id),
         version: 1
       })
 

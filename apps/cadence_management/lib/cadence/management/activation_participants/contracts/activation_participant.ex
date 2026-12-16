@@ -30,7 +30,10 @@ defmodule Cadence.Management.ActivationParticipants.Contracts.ActivationParticip
     * `uses/4`: "is this still used?": `%{id => %{use_key => value}}` for a subject
       `{:transport | :ground_station | :spacecraft | :scid, [id]}`. Options: `except:` (what the
       same stage deletes beside it) and `want:` (the use keys asked for, so a caller that needs
-      one read does not pay for the other).
+      one read does not pay for the other). Subjects also include `{:revision, [revision_id]}`.
+    * `review_contribution/3`: what the area adds to a spacecraft's configuration review, as a
+      contribution with `capability_instances` and `rules` (telemetry's decommutation binding
+      rules). The review merges the contributions in registration order and a refusal stops it.
 
   ## Deviations from the ADR's callback list, and why
 
@@ -65,8 +68,19 @@ defmodule Cadence.Management.ActivationParticipants.Contracts.ActivationParticip
   @type phase :: :entity | :derived | :holds
   @type id :: String.t()
   @type subject ::
-          {:transport | :ground_station | :spacecraft | :scid, [id() | non_neg_integer()]}
+          {:transport | :ground_station | :spacecraft | :scid | :revision,
+           [id() | non_neg_integer()]}
   @type on_apply_stage :: :configurations_compiled | :before_activation
+  @typedoc "One spacecraft's saved configuration under review; `telemetry` is the catalog's projection."
+  @type review :: %{
+          spacecraft_id: id(),
+          configuration_version: pos_integer(),
+          catalog_revision_id: id(),
+          document: map(),
+          telemetry: map() | nil
+        }
+  @typedoc "Anything with `capability_instances` and `rules` (a struct or a map)."
+  @type contribution :: %{required(:capability_instances) => [struct()], required(:rules) => [struct()], optional(atom()) => term()}
   @type after_stage :: :committed | :announced | :converged
 
   @callback key() :: atom()
@@ -76,6 +90,11 @@ defmodule Cadence.Management.ActivationParticipants.Contracts.ActivationParticip
               :ok | {:ok, term()} | {:error, term()}
   @callback after_activation(id(), id(), applied :: map()) :: :ok | {:error, term()}
   @callback uses(id(), id(), subject(), keyword()) :: %{term() => %{atom() => term()}}
+  @callback review_contribution(id(), id(), review()) :: {:ok, contribution()} | {:error, term()}
 
-  @optional_callbacks assess: 3, on_apply: 5, after_activation: 3, uses: 4
+  @optional_callbacks assess: 3,
+                      on_apply: 5,
+                      after_activation: 3,
+                      uses: 4,
+                      review_contribution: 3
 end

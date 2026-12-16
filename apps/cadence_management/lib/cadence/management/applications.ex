@@ -9,6 +9,7 @@ defmodule Cadence.Management.Applications do
   """
 
   alias Cadence.Management.Applications.ApplicationInstallations
+  alias Cadence.Management.Applications.MissionBindingComposer
   alias Cadence.Management.Applications.Registry
 
   # Installations
@@ -58,4 +59,7 @@ defmodule Cadence.Management.Applications do
   @doc "An available application definition by key and version."
   def fetch_available(application_key, version \\ :latest),
     do: Registry.fetch_available(application_key, version)
+
+  @doc "The one mission binding set every application's contribution applies to."
+  def mission_binding_set_id(mission_id), do: MissionBindingComposer.binding_set_id(mission_id)
 end

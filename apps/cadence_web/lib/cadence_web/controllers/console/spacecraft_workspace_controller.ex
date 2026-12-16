@@ -18,7 +18,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
   alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Reads.ModelApplyRefusals
   alias Cadence.Reads.Spacecraft.Configuration
-  alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
+  alias Cadence.Reads.TelemetryDecom.Packets
   alias CadenceWeb.Console.{Problem, SpacecraftWorkspaceJSON, SpacecraftWorkspaceWords}
 
   @switch_words "Change this with a change set, from the spacecraft's Operation panel."
@@ -121,7 +121,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
   defp selection(_params), do: :error
 
   def packets(conn, %{"spacecraft_id" => id, "catalog_revision_id" => catalog_id}) do
-    case ConfigurationCatalogs.packets(scope(conn), mission_id(conn), id, catalog_id) do
+    case Packets.packets(scope(conn), mission_id(conn), id, catalog_id) do
       {:ok, choices} ->
         json(conn, %{data: SpacecraftWorkspaceJSON.packets(choices)})
 

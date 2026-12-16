@@ -15,6 +15,8 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   - `after_activation(:announced)` announces what was canceled (`:commanding_changed`) and settles
     the command groups of the canceled requests, once the revision has committed.
 
+  - `uses/4` for a mission model revision says which armed command groups still wait for their
+    contact on a craft that runs it (`waiting_groups`, `GoUnreleased`), for a withdrawn approval.
   - `uses/4` for a spacecraft says whether a command was ever requested on its source endpoints
     (`commanded`) and how many wait to release (`waiting_requests`), for the archive HOLDs.
 
@@ -25,6 +27,7 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
 
   alias Cadence.Control.Commanding.Cancellation
+  alias Cadence.Control.Commanding.GoUnreleased
   alias Cadence.Control.Commanding.Groups.Timeline
   alias Cadence.Control.Commanding.RequestActivity
   alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
@@ -137,6 +140,12 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
          commanded: Enum.any?(refs, &MapSet.member?(commanded, &1)),
          waiting_requests: refs |> Enum.map(&Map.get(waiting, &1, 0)) |> Enum.sum()
        }}
+    end)
+  end
+
+  def uses(org, mission, {:revision, ids}, opts) do
+    Map.new(ids, fn id ->
+      {id, %{waiting_groups: GoUnreleased.read(org, mission, id, Keyword.take(opts, [:limit]))}}
     end)
   end
 

@@ -44,17 +44,6 @@ defmodule Cadence.Reads.CommandGroups do
   end
 
   @doc """
-  The armed groups with a member still waiting for its contact on a craft that runs `revision_id`
-  (a withdrawn model approval's reach; E2, #546): `%{groups, total}`, newest GO first, `limit`
-  50 by default (at most 200). See `CommandGroups.GoUnreleased`.
-  """
-  @spec go_unreleased(binary(), binary(), binary(), keyword()) ::
-          %{groups: [map()], total: non_neg_integer()}
-  defdelegate go_unreleased(org, mission, revision_id, opts \\ []),
-    to: Cadence.Control.Commanding.GoUnreleased,
-    as: :read
-
-  @doc """
   U69 A5: the Commands list, searched and paged (`CommandGroups.Search`): `{:ok, %{groups,
   next_cursor}}` or `{:error, :invalid_cursor}`.
   """

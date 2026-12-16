@@ -11,6 +11,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
 
   alias Cadence.Control.ActivationExecution
   alias Cadence.Control.ModelPromotion
+  alias Cadence.Management.ActivationParticipants
   alias Cadence.Management.Catalog
   alias Cadence.Management.MissionModels
   alias Cadence.Management.ModelRevisionDecisions
@@ -23,7 +24,6 @@ defmodule Cadence.Reads.MissionModelApprovals do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Reads.Catalog.RevisionBase
-  alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
   @spec list(Scope.t(), binary(), binary()) :: [map()]
@@ -301,12 +301,14 @@ defmodule Cadence.Reads.MissionModelApprovals do
   @group_sample 5
 
   # The CTO's addition (#546): the GO'd, unreleased command groups the withdrawal reaches, so the
-  # person withdrawing can ask for an abort right away. At most 50 groups (go_unreleased/4's
+  # person withdrawing can ask for an abort right away. At most 50 groups (`GoUnreleased`'s
   # default), newest GO first. Each names at most 5 of its affected craft (by name) and counts them
   # all. All the groups' craft are named in one query, so neither the queries nor the payload grow
   # with the fleet.
   defp affected_groups(org, mission_id, revision_id) do
-    %{groups: groups, total: total} = CommandGroups.go_unreleased(org, mission_id, revision_id)
+    %{^revision_id => %{waiting_groups: %{groups: groups, total: total}}} =
+      ActivationParticipants.uses(org, mission_id, {:revision, [revision_id]})
+
     ids = groups |> Enum.flat_map(& &1.spacecraft_ids) |> Enum.uniq()
 
     {named, _count} =

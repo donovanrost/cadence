@@ -104,6 +104,26 @@ defmodule Cadence.Management.ActivationParticipants do
     |> Enum.find(:ok, &(&1 != :ok))
   end
 
+  @doc """
+  What the participants add to one spacecraft's configuration review, in registration order:
+  `{:ok, [contribution]}` (empty when none takes part) or the first participant's `{:error, reason}`.
+  """
+  @spec review_contribution(String.t(), String.t(), map()) :: {:ok, [map()]} | {:error, term()}
+  def review_contribution(organization_id, mission_id, review) do
+    all()
+    |> Enum.filter(&Modules.exports?(&1, :review_contribution, 3))
+    |> Enum.reduce_while({:ok, []}, fn participant, {:ok, acc} ->
+      case participant.review_contribution(organization_id, mission_id, review) do
+        {:ok, contribution} -> {:cont, {:ok, [contribution | acc]}}
+        {:error, reason} -> {:halt, {:error, reason}}
+      end
+    end)
+    |> case do
+      {:ok, contributions} -> {:ok, Enum.reverse(contributions)}
+      error -> error
+    end
+  end
+
   @listed 3
 
   @doc """
@@ -121,13 +141,15 @@ defmodule Cadence.Management.ActivationParticipants do
   @doc """
   What uses `subject`, merged over the participants: `%{id => %{use_key => value}}`. For a transport
   or a ground station the five uses are always present. Subjects: `{:transport | :ground_station |
-  :spacecraft | :scid, [id]}`; options: `except:` (what the same stage deletes beside it, as
+  :spacecraft | :scid | :revision, [id]}`; options: `except:` (what the same stage deletes beside it, as
   `{kind, entity_id}`).
 
   Per subject the participants answer: a transport or station, `routes`, `profile_routes` and
   `transports` (ground network) and `booked_passes` and `listening_now` (contacts); a spacecraft,
   `reserved`, `booked_passes` and `earliest_pass_at` (contacts) and `commanded` and
-  `waiting_requests` (commanding); a SCID, `shared` (ground network).
+  `waiting_requests` (commanding); a SCID, `shared` (ground network); a mission model revision
+  (`{:revision, ids}`), `waiting_groups` (commanding: the armed groups still waiting for a
+  contact on a craft that runs it; option `limit:`).
   """
   @spec uses(String.t(), String.t(), tuple(), keyword()) :: %{term() => %{atom() => term()}}
   def uses(organization_id, mission_id, {kind, ids} = subject, opts \\ []) do
