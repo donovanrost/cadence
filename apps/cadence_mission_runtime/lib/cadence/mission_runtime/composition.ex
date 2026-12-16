@@ -156,7 +156,8 @@ defmodule Cadence.MissionRuntime.Composition do
           Cadence.MissionRuntime.Engine.Contracts.SessionQualification
         ),
       ingress_archive_config: Application.get_env(:cadence_mission_runtime, :ingress_archive, []),
-      record_archive_config: Application.get_env(:cadence_mission_runtime, :protocol_record_archive, []),
+      record_archive_config:
+        Application.get_env(:cadence_mission_runtime, :protocol_record_archive, []),
       ingress_archive_consumer_config:
         Application.get_env(:cadence_mission_runtime, :ingress_archive_consumer, []),
       ingress_journal_policy: ingress_journal_policy

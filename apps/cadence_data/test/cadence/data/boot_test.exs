@@ -1,10 +1,12 @@
 defmodule Cadence.Data.BootTest do
   @moduledoc """
-  Data boots with Platform, without Management, Control or Reads (S0 design 2.2).
+  Data boots with Platform and the Mission runtime, without Management, Control or Reads (S0 design
+  2.2, X0 design 5.4).
 
   `mix test` in this app starts only what the app declares: `Application.started_applications/0`
-  holds `:cadence_data` with `:cadence_platform` below it and none of the apps above, and the
-  processes Data owns are up while no higher layer's supervisor is.
+  holds `:cadence_data` with `:cadence_platform` and `:cadence_mission_runtime` below it and none of
+  the apps above, and the processes Data's plug-ins run under the Mission runtime's supervisor are up
+  while no higher layer's supervisor is.
   """
 
   use ExUnit.Case, async: false
@@ -17,11 +19,13 @@ defmodule Cadence.Data.BootTest do
     started = Enum.map(Application.started_applications(), &elem(&1, 0))
 
     assert :cadence_platform in started
+    assert :cadence_mission_runtime in started
     assert :cadence_data in started
     assert Enum.filter(@higher_apps, &(&1 in started)) == []
 
     declared = Application.spec(:cadence_data, :applications)
     assert :cadence_platform in declared
+    assert :cadence_mission_runtime in declared
     assert Enum.filter(@higher_apps, &(&1 in declared)) == []
   end
 
@@ -36,7 +40,7 @@ defmodule Cadence.Data.BootTest do
       "Cadence.Reads.Dashboards.Supervisor"
     ])
 
-    # Data's tree, in start order (DEC-AD-2): the node-wide processes, then the runtime root.
+    # The runtime's tree, in start order (DEC-AD-2): the plug-ins' node-wide processes, then the runtime root.
     ids =
       Cadence.MissionRuntime.Supervisor
       |> Supervisor.which_children()

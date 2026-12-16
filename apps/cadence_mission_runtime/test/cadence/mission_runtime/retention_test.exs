@@ -3,9 +3,24 @@ defmodule Cadence.MissionRuntime.RetentionTest do
 
   alias Cadence.MissionRuntime.Retention
 
+  # A plug-in whose observation store keeps observations as long as the test says
+  # (`Plugin.observation_days/0`): Telemetry's plug-in answers from its own configuration.
+  defmodule ObservationStore do
+    @moduledoc false
+    @behaviour Cadence.MissionRuntime.Engine.Contracts.Plugin
+
+    @impl true
+    def observation_days do
+      :cadence_mission_runtime
+      |> Application.get_env(:test_observation_store, [])
+      |> Keyword.get(:retention_days)
+    end
+  end
+
   @keys [
     {:cadence_platform, :retention},
-    {:cadence_data, :telemetry_observation_retention},
+    {:cadence_mission_runtime, :test_observation_store},
+    {:cadence_mission_runtime, :runtime_plugins},
     {:cadence_mission_runtime, :ingress_journal}
   ]
 
@@ -22,11 +37,13 @@ defmodule Cadence.MissionRuntime.RetentionTest do
       end
     end)
 
+    Application.put_env(:cadence_mission_runtime, :runtime_plugins, [ObservationStore])
+
     :ok
   end
 
   test "the archives follow the observation retention unless set" do
-    Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 45)
+    Application.put_env(:cadence_mission_runtime, :test_observation_store, retention_days: 45)
     Application.delete_env(:cadence_platform, :retention)
 
     assert Retention.observation_days() == 45
@@ -39,7 +56,7 @@ defmodule Cadence.MissionRuntime.RetentionTest do
   end
 
   test "the replay horizon is the longest window a stream can be replayed from, plus the margin" do
-    Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 30)
+    Application.put_env(:cadence_mission_runtime, :test_observation_store, retention_days: 30)
 
     Application.put_env(:cadence_mission_runtime, :ingress_journal,
       completed_stream_retention_ms: 72 * 3_600_000
@@ -78,8 +95,8 @@ defmodule Cadence.MissionRuntime.RetentionTest do
     assert Retention.replay_horizon_days() == 21 + 7
   end
 
-  test "the observation retention is what Data passes to Platform's rules" do
-    Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 12)
+  test "the observation retention is what the runtime passes to Platform's rules" do
+    Application.put_env(:cadence_mission_runtime, :test_observation_store, retention_days: 12)
 
     assert Retention.platform_settings() == [observation_days: 12]
   end

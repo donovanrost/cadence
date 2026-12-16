@@ -57,7 +57,10 @@ defmodule Cadence.MissionRuntime.Engine.RelayHandoff do
 
       packets ->
         settings =
-          Keyword.merge(@defaults, Application.get_env(:cadence_mission_runtime, :relay_handoff, []))
+          Keyword.merge(
+            @defaults,
+            Application.get_env(:cadence_mission_runtime, :relay_handoff, [])
+          )
 
         outcomes =
           packets
