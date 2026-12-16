@@ -1,7 +1,7 @@
 defmodule Cadence.Fleet.MissionControl do
   @moduledoc "Public Control-plane lifecycle boundary for mission control owners."
 
-  alias Cadence.Fleet.Supervisor.ProcessNamespace
+  alias Cadence.Fleet.ProcessNamespace
 
   alias Cadence.Fleet.MissionControl.{
     MissionProcesses,

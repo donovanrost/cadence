@@ -3,7 +3,7 @@ defmodule Cadence.Integration.RootCompositionTest do
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Data.Telemetry.Runtime.Plugin, as: TelemetryPlugin
-  alias Cadence.Fleet.Supervisor.ProcessNamespace, as: ControlProcessNamespace
+  alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.MissionRuntime.Composition, as: DataComposition
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition}
@@ -52,7 +52,7 @@ defmodule Cadence.Integration.RootCompositionTest do
 
     assert %Cadence.Platform.Composition{} = composition.platform
     assert %Cadence.MissionRuntime.Composition{} = composition.mission_runtime
-    assert %Cadence.Fleet.Supervisor.Composition{} = composition.fleet
+    assert %Cadence.Fleet.Composition{} = composition.fleet
     assert %Cadence.Control.DataConnectionsSupervisor.Composition{} = composition.data_connections
     assert %Cadence.Control.GroundNetworkSupervisor.Composition{} = composition.ground_network
     assert %Cadence.Control.ContactsSupervisor.Composition{} = composition.contacts

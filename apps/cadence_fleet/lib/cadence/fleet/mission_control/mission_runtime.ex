@@ -7,7 +7,7 @@ defmodule Cadence.Fleet.MissionControl.MissionRuntime do
   use Supervisor
 
   alias Cadence.Fleet.MissionControl.MissionProcesses
-  alias Cadence.Fleet.Supervisor.ProcessNamespace
+  alias Cadence.Fleet.ProcessNamespace
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
 
   def start_link(mission_id) when is_binary(mission_id) do

@@ -3,7 +3,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: Commanding
   alias Cadence.Control.ContactsSupervisor.ProcessNamespace, as: ContactsNamespace
-  alias Cadence.Fleet.Supervisor.ProcessNamespace, as: Control
+  alias Cadence.Fleet.ProcessNamespace, as: Control
   alias Cadence.MissionRuntime.ProcessNamespace, as: Runtime
 
   test "default names are the production names, byte for byte" do

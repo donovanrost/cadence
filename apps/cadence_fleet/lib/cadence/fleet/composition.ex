@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.Supervisor.Composition do
+defmodule Cadence.Fleet.Composition do
   @moduledoc """
   What `Cadence.Fleet.Supervisor` needs to start: the process namespace of the mission
   control tree and the runtime's namespace that mission trees push work into.
@@ -8,7 +8,7 @@ defmodule Cadence.Fleet.Supervisor.Composition do
   mission runtime's composition and is passed in by the root composition.
   """
 
-  alias Cadence.Fleet.Supervisor.ProcessNamespace
+  alias Cadence.Fleet.ProcessNamespace
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
 
   @enforce_keys [:process_namespace, :runtime_process_namespace]

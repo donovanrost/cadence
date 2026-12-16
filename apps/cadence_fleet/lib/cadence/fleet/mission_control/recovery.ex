@@ -5,7 +5,7 @@ defmodule Cadence.Fleet.MissionControl.Recovery do
 
   alias Cadence.Fleet.ActivationExecution
   alias Cadence.Fleet.MissionControl
-  alias Cadence.Fleet.Supervisor.ProcessNamespace
+  alias Cadence.Fleet.ProcessNamespace
 
   @default_interval_ms 60_000
 

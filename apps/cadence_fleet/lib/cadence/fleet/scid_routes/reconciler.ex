@@ -22,8 +22,8 @@ defmodule Cadence.Fleet.ScidRoutes.Reconciler do
   require Logger
 
   alias Cadence.Fleet.MissionControl.MissionRuntime
+  alias Cadence.Fleet.ProcessNamespace
   alias Cadence.Fleet.ScidRoutes, as: Builder
-  alias Cadence.Fleet.Supervisor.ProcessNamespace
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases

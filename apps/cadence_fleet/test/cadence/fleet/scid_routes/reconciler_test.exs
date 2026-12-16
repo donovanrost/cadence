@@ -9,8 +9,8 @@ defmodule Cadence.Fleet.ScidRoutes.ReconcilerTest do
 
   @moduletag :capture_log
 
+  alias Cadence.Fleet.ProcessNamespace
   alias Cadence.Fleet.ScidRoutes.Reconciler
-  alias Cadence.Fleet.Supervisor.ProcessNamespace
   alias Cadence.MissionRuntime.Engine.Contracts.Facts
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases

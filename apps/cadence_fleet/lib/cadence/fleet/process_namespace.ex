@@ -1,4 +1,4 @@
-defmodule Cadence.Fleet.Supervisor.ProcessNamespace do
+defmodule Cadence.Fleet.ProcessNamespace do
   @moduledoc """
   Explicit process addresses owned by one Fleet mission-control tree.
 

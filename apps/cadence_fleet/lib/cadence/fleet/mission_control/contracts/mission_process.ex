@@ -14,7 +14,7 @@ defmodule Cadence.Fleet.MissionControl.Contracts.MissionProcess do
   `await_settled/2` is given only the `:process_namespace`.
   """
 
-  alias Cadence.Fleet.Supervisor.ProcessNamespace
+  alias Cadence.Fleet.ProcessNamespace
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
 
   @type ctx :: %{

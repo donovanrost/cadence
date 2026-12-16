@@ -18,8 +18,8 @@ defmodule Cadence.Fleet.MissionControl.Reconciler do
   alias Cadence.Fleet.MissionControl.Reconciler.AdmissionLog
   alias Cadence.Fleet.MissionControl.RuntimeStatus
   alias Cadence.Fleet.ModelPromotion
+  alias Cadence.Fleet.ProcessNamespace
   alias Cadence.Fleet.ScidRoutes.Reconciler, as: ScidRoutesReconciler
-  alias Cadence.Fleet.Supervisor.ProcessNamespace
   alias Cadence.MissionRuntime.Engine.Contracts.GenerationApplied
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.MissionGenerations, as: RuntimeMissions

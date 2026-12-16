@@ -28,9 +28,9 @@ defmodule Cadence.RootComposition do
   alias Cadence.Control.GroundNetworkSupervisor
   alias Cadence.Control.GroundNetworkSupervisor.Composition, as: GroundNetworkComposition
   alias Cadence.Data.Telemetry, as: DataTelemetry
+  alias Cadence.Fleet.Composition, as: FleetComposition
   alias Cadence.Fleet.MissionControl.Recovery
   alias Cadence.Fleet.Supervisor, as: FleetSupervisor
-  alias Cadence.Fleet.Supervisor.Composition, as: FleetComposition
   alias Cadence.MissionRuntime.Composition, as: MissionRuntimeComposition
   alias Cadence.Platform.Composition, as: PlatformComposition
   alias Cadence.Platform.Jobs.Runner, as: JobRunner

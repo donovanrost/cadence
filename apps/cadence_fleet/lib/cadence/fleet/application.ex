@@ -2,7 +2,7 @@ defmodule Cadence.Fleet.Application do
   @moduledoc """
   The Fleet area's OTP application (ADR-026 section 3, X0 design 5.3): it starts
   `Cadence.Fleet.Supervisor` (the registry every per-mission process registers in and the mission
-  supervisor) from the area's own `Cadence.Fleet.Supervisor.Composition`, after `:cadence_platform`,
+  supervisor) from the area's own `Cadence.Fleet.Composition`, after `:cadence_platform`,
   the Mission runtime and Models and before any area or layer that runs processes inside a mission.
 
   The application knows nothing above it. The processes other areas run in each mission's control
@@ -13,8 +13,8 @@ defmodule Cadence.Fleet.Application do
 
   use Application
 
+  alias Cadence.Fleet.Composition
   alias Cadence.Fleet.Supervisor
-  alias Cadence.Fleet.Supervisor.Composition
 
   @impl true
   def start(_type, _args) do

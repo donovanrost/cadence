@@ -15,8 +15,8 @@ defmodule Cadence.Fleet.Supervisor do
 
   use Supervisor
 
+  alias Cadence.Fleet.Composition
   alias Cadence.Fleet.MissionControl.Recovery
-  alias Cadence.Fleet.Supervisor.Composition
 
   # The child id of the mission supervisor, which drain stops (`Cadence.RootComposition.drain_order/1`).
   @mission_supervisor_id :mission_supervisor
@@ -42,7 +42,7 @@ defmodule Cadence.Fleet.Supervisor do
   end
 
   @doc """
-  Starts the tree. Options: `:composition` (a `Cadence.Fleet.Supervisor.Composition`),
+  Starts the tree. Options: `:composition` (a `Cadence.Fleet.Composition`),
   `:mission_runtime_opts` and `:name` (default `#{inspect(__MODULE__)}`; `nil` starts it unnamed).
   """
   @spec start_link(keyword()) :: Supervisor.on_start()

@@ -5,11 +5,11 @@ defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
 
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Control.Supervisor, as: ControlSupervisor
+  alias Cadence.Fleet.Composition, as: FleetComposition
   alias Cadence.Fleet.MissionControl, as: ControlMissions
   alias Cadence.Fleet.MissionControl.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Fleet.MissionControl.Reconciler
-  alias Cadence.Fleet.Supervisor.Composition, as: FleetComposition
-  alias Cadence.Fleet.Supervisor.ProcessNamespace, as: ControlProcessNamespace
+  alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.CapabilityRegistry
   alias Cadence.MissionRuntime.Engine.Contracts.RealizedContactRuntimeSpec

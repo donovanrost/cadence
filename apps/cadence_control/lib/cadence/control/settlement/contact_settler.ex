@@ -35,7 +35,7 @@ defmodule Cadence.Control.Settlement.ContactSettler do
   alias Cadence.Control.Settlement.ContactSettlement
   alias Cadence.Control.Settlement.ListenerRefusals
   alias Cadence.Data.SourceWatermarks
-  alias Cadence.Fleet.Supervisor.ProcessNamespace
+  alias Cadence.Fleet.ProcessNamespace
 
   @doc "The settlers' supervisor, a child of the control root supervisor."
   @spec supervisor_name(ProcessNamespace.t()) :: GenServer.name()
