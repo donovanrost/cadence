@@ -18,8 +18,8 @@ defmodule Cadence.Reads.UplinkContacts do
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.CommandGroups.Waiting
-  alias Cadence.Reads.Contacts.GroupPasses
   alias Cadence.Reads.ContactStart
+  alias Cadence.Reads.GroupPasses
 
   @spec load(binary(), binary(), [binary()]) :: map()
   def load(org, mission, spacecraft_ids) do

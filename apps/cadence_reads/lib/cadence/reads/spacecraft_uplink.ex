@@ -17,8 +17,8 @@ defmodule Cadence.Reads.SpacecraftUplink do
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{CommandGroups, Commands, PassUplink}
-  alias Cadence.Reads.Contacts.UplinkPasses
   alias Cadence.Reads.UplinkBlockedAttention, as: UplinkBlocked
+  alias Cadence.Reads.UplinkPasses
 
   @horizon_s 24 * 3_600
   @next_passes 3

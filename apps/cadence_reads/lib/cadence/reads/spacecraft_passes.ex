@@ -17,7 +17,7 @@ defmodule Cadence.Reads.SpacecraftPasses do
   alias Cadence.Management.ContactRequirements
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{CommandGroups, Passes}
-  alias Cadence.Reads.Contacts.GroupPasses
+  alias Cadence.Reads.GroupPasses
 
   @day_s 86_400
   @horizon_s @day_s

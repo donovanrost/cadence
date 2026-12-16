@@ -14,9 +14,9 @@ defmodule Cadence.Control.UplinkReadinessTest do
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Reads.Contacts.GroupPasses
-  alias Cadence.Reads.Contacts.UplinkPasses
+  alias Cadence.Reads.GroupPasses
   alias Cadence.Reads.UplinkBlockedAttention
+  alias Cadence.Reads.UplinkPasses
 
   defmodule FakeDriver do
     @moduledoc false
