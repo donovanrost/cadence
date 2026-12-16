@@ -8,8 +8,9 @@ defmodule Cadence.Management.ModelRevisionDecisionsTest do
 
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.ModelRevisionDecisions
+  alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
+  alias Cadence.Management.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
@@ -314,7 +315,7 @@ defmodule Cadence.Management.ModelRevisionDecisionsTest do
                evidence: evidence
              }
            ] =
-             ModelRevisionDecisions.list_decisions(c.org, c.mid)
+             MissionModels.list_model_decisions(c.org, c.mid)
 
     assert evidence["replay"] == "not_run"
     assert evidence["retroactive"] == false
@@ -330,7 +331,7 @@ defmodule Cadence.Management.ModelRevisionDecisionsTest do
       )
 
     assert [%{evidence: %{"retroactive" => true}}] =
-             ModelRevisionDecisions.list_decisions(c.org, c.mid)
+             MissionModels.list_model_decisions(c.org, c.mid)
   end
 
   defp import!(c, opts \\ []) do

@@ -7,14 +7,14 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
     * "Approved catalog rev 1 (not compared: no earlier configuration; replay not run)" (ux U90)
     * "Rejected catalog rev 4", with the reason in the reason column.
 
-  From `ModelRevisionDecisions.list_decisions/2` (people only, with the evidence they decided on);
+  From `MissionModels.list_model_decisions/2` (people only, with the evidence they decided on);
   nothing new is written.
   """
 
   @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.ModelRevisionDecisions
+  alias Cadence.Management.MissionModels
   alias Cadence.Reads.MissionModelApprovals.RevisionRows
 
   @replay %{
@@ -31,7 +31,7 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
   def entries_since(_organization_id, :organization, _since), do: []
 
   defp list(organization_id, mission_id) do
-    decisions = ModelRevisionDecisions.list_decisions(organization_id, mission_id)
+    decisions = MissionModels.list_model_decisions(organization_id, mission_id)
 
     reports =
       decisions
