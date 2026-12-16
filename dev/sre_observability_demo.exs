@@ -17,10 +17,11 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Commanding.Queue.CommandQueueEntryRow
+  alias Cadence.Commanding.Queue.CommandRequestRow
+  alias Cadence.Commanding.Queue.Contracts.CommandQueueEntry
+  alias Cadence.Commanding.Requests.Contracts.CommandRequest
   alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Control.Commanding.CommandQueueEntryRow
-  alias Cadence.Control.Commanding.CommandRequestRow
-  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.DataConnections.DataSources
   alias Cadence.DataConnections.SourceHealth
   alias Cadence.Fleet.ActiveModelBasis.ActiveBasis
@@ -28,7 +29,6 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
-  alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Ingress.Profiler

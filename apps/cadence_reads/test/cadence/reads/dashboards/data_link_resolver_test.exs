@@ -3,7 +3,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
   alias Cadence.Telemetry.LimitViews, as: LimitReads
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
-  import Cadence.Reads.Dashboards.DataLinkResolverFixtures
+  import Cadence.DataLinkResolverFixtures
 
   alias Cadence.GroundNetwork.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.GroundNetwork.GroundStations.GroundStationStore

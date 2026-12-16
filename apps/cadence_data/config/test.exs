@@ -7,8 +7,7 @@ config :cadence_mission_runtime, :runtime_plugins, [
   Cadence.MissionRuntime.Capabilities.BuiltIns,
   Cadence.Telemetry.Storage.Runtime.Plugin,
   Cadence.DataConnections.SourceWatermarks.Runtime.Plugin,
-  Cadence.Telemetry.Semantics.Runtime.Plugin,
-  Cadence.Commanding.Uplink.Runtime.Plugin
+  Cadence.Telemetry.Semantics.Runtime.Plugin
 ]
 
 # Ports a layer reads but a higher layer implements (DEC-SP-4): this app's tests name test doubles.

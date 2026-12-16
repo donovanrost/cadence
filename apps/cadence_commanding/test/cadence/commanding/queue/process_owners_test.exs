@@ -1,12 +1,13 @@
 defmodule Cadence.Commanding.Queue.ProcessOwnersTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Commanding.ProcessNamespace
+
   alias Cadence.Commanding.Queue.{
     CommandVerifierInstance,
     Dispatcher,
     DispatchSupervisor,
     LaneDispatcher,
-    ProcessNamespace,
     VerifierScheduler
   }
 

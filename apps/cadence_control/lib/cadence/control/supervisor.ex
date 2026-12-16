@@ -1,27 +1,23 @@
 defmodule Cadence.Control.Supervisor do
   @moduledoc """
-  Control's root until the Commanding app owns its root: it starts the one area supervisor that is
-  not yet an app, `CommandingSupervisor`.
+  Control's root, which no longer has a child: every area's processes start in the area's own
+  application. It stays as the name Fleet's `root_supervisor` gives and goes with the plane apps
+  (E12).
 
   Fleet's registry and mission supervisor start before it, in the Fleet application
-  (`Cadence.Fleet.Application`), the Data connections, Ground network and Contacts supervisors too
-  (`Cadence.DataConnections.Application`, `Cadence.GroundNetwork.Application`,
-  `Cadence.Contacts.Application`), and mission recovery starts after it, under the root application
-  (`Cadence.Application`), so the order of the processes is unchanged: Fleet (the registry and
-  mission supervisor), Data connections, Ground network, Contacts, `CommandingSupervisor`, then
-  `Cadence.Fleet.MissionControl.Recovery`. The drain stops them in the reverse order
-  (`Cadence.RootComposition.drain_order/1`).
+  (`Cadence.Fleet.Application`), the Data connections, Ground network, Contacts and Commanding
+  supervisors too (`Cadence.DataConnections.Application`, `Cadence.GroundNetwork.Application`,
+  `Cadence.Contacts.Application`, `Cadence.Commanding.Application`), and mission recovery starts
+  after it, under the root application (`Cadence.Application`), so the order of the processes is
+  unchanged: Fleet (the registry and mission supervisor), Data connections, Ground network,
+  Contacts, Commanding, then `Cadence.Fleet.MissionControl.Recovery`. The drain stops them in the
+  reverse order (`Cadence.RootComposition.drain_order/1`).
 
-  Commanding takes its own composition (`:commanding`); one that is not given is captured from
-  application config. The root's name is Fleet's `root_supervisor`.
-
-  Options: `:start_fact_consumers?` and `:start_shared_resources?` (each defaults to true).
+  The root's name is Fleet's `root_supervisor`.
   """
 
   use Supervisor
 
-  alias Cadence.Commanding.Supervisor
-  alias Cadence.Commanding.Supervisor.Composition, as: CommandingComposition
   alias Cadence.Fleet.Composition, as: FleetComposition
 
   def child_spec(opts) do
@@ -37,24 +33,12 @@ defmodule Cadence.Control.Supervisor do
   end
 
   @impl true
-  def init(opts) do
-    shared = Keyword.take(opts, [:start_shared_resources?])
+  def init(_opts), do: Supervisor.init([], strategy: :one_for_one)
 
-    children = [
-      {Supervisor,
-       [composition: composition(opts, :commanding, CommandingComposition)] ++
-         Keyword.take(opts, [:start_fact_consumers?]) ++ shared}
-    ]
-
-    Supervisor.init(children, strategy: :one_for_one)
-  end
-
-  defp fleet(opts), do: composition(opts, :fleet, FleetComposition)
-
-  defp composition(opts, key, module) do
-    case Keyword.fetch(opts, key) do
-      {:ok, %{__struct__: ^module} = composition} -> composition
-      :error -> module.from_application()
+  defp fleet(opts) do
+    case Keyword.fetch(opts, :fleet) do
+      {:ok, %FleetComposition{} = composition} -> composition
+      :error -> FleetComposition.from_application()
     end
   end
 end

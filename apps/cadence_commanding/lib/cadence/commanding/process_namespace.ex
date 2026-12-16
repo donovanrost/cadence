@@ -1,4 +1,4 @@
-defmodule Cadence.Commanding.Queue.ProcessNamespace do
+defmodule Cadence.Commanding.ProcessNamespace do
   @moduledoc """
   Explicit process addresses owned by one Commanding supervision root: the dispatch tree, the
   verifier scheduler and the two fact consumers that feed command verification.

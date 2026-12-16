@@ -18,13 +18,13 @@ defmodule Cadence.Commanding.Requests do
 
   @doc """
   The group size at which a second operator's GO is required (DECISIONS #31):
-  `config :cadence_management, :command_group_fleet_reach_threshold` (default 10).
+  `config :cadence_commanding, :command_group_fleet_reach_threshold` (default 10).
   """
   @spec fleet_reach_threshold() :: pos_integer()
   def fleet_reach_threshold,
     do:
       Application.get_env(
-        :cadence_management,
+        :cadence_commanding,
         :command_group_fleet_reach_threshold,
         @default_fleet_reach_threshold
       )

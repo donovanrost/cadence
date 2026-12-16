@@ -3,7 +3,7 @@ defmodule Cadence.Commanding.Commands.QueueSource do
   Command issues of the operator's queue (an attention source of the commanding area; ux U11).
 
     * `command_failed`: **P1**, state `critical`. Commands whose verification failed or whose
-      release is uncertain, inside the failure lookback (`config :cadence_reads,
+      release is uncertain, inside the failure lookback (`config :cadence_attention,
       :action_queue_failure_lookback_s`, a day by default), grouped by `{command, outcome}`. The
       craft are the commands' targets.
     * `approval`: **P2**, state `caution`. One issue for the command groups awaiting the viewer's

@@ -1,4 +1,4 @@
-defmodule Cadence.Commanding.Supervisor.Composition do
+defmodule Cadence.Commanding.Composition do
   @moduledoc """
   What `Cadence.Commanding.Supervisor` needs to start: Commanding's process namespace (the
   dispatch tree, the verifier scheduler and the two fact consumers), the fact consumers' options
@@ -9,7 +9,7 @@ defmodule Cadence.Commanding.Supervisor.Composition do
   comes from Platform and is passed in by the root composition.
   """
 
-  alias Cadence.Commanding.Queue.ProcessNamespace
+  alias Cadence.Commanding.ProcessNamespace
 
   @enforce_keys [
     :event_bus,
@@ -100,9 +100,10 @@ defmodule Cadence.Commanding.Supervisor.Composition do
   @spec from_application(keyword()) :: t()
   def from_application(opts \\ []) when is_list(opts) do
     [
-      command_dispatcher_config: Application.get_env(:cadence_control, :command_dispatcher, []),
+      command_dispatcher_config:
+        Application.get_env(:cadence_commanding, :command_dispatcher, []),
       command_verifier_scheduler_config:
-        Application.get_env(:cadence_control, :command_verifier_scheduler, [])
+        Application.get_env(:cadence_commanding, :command_verifier_scheduler, [])
     ]
     |> Keyword.merge(opts)
     |> new!()

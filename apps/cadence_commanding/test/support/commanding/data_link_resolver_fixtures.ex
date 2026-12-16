@@ -1,6 +1,4 @@
-# planes:home reads
-# Needs Commanding, which is Control.Commanding until E10 extracts it.
-defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
+defmodule Cadence.DataLinkResolverFixtures do
   alias Cadence.Contacts.Schedule
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.Spacecraft.SpacecraftStore

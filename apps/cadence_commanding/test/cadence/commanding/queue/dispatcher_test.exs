@@ -12,8 +12,9 @@ defmodule Cadence.Commanding.Queue.DispatcherTest do
   alias Cadence.TestSupport.LayerJobRunner
   alias Cadence.TestSupport.MissionModelBuilders
 
+  alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Commanding.Queue.ContactFactConsumer
-  alias Cadence.Commanding.Queue.{Dispatcher, DispatchSupervisor, ProcessNamespace}
+  alias Cadence.Commanding.Queue.{Dispatcher, DispatchSupervisor}
   alias Cadence.Commanding.Requests.Contracts.CommandRequest
   alias Cadence.Contacts.Schedule.ContactStore
   alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}

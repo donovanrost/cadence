@@ -9,8 +9,9 @@ defmodule Cadence.Commanding.CommandGroups.GroupAbort do
   """
 
   alias Cadence.Commanding.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Commanding.Queue
-  alias Cadence.Commanding.Queue.{Cancellation, Dispatcher, ProcessNamespace}
+  alias Cadence.Commanding.Queue.{Cancellation, Dispatcher}
   alias Cadence.Commanding.Queue.Groups.{GroupStore, Timeline}
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope

@@ -3,7 +3,8 @@ defmodule Cadence.Commanding.Queue.DispatchSupervisor do
 
   use Supervisor
 
-  alias Cadence.Commanding.Queue.{LaneDispatcher, ProcessNamespace}
+  alias Cadence.Commanding.ProcessNamespace
+  alias Cadence.Commanding.Queue.LaneDispatcher
 
   @spec child_spec(keyword()) :: Supervisor.child_spec()
   def child_spec(opts) when is_list(opts) do

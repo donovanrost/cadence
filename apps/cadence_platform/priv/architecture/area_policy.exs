@@ -11,6 +11,7 @@
     :ground_network,
     :contacts,
     :contact_planning,
-    :telemetry
+    :telemetry,
+    :commanding
   ]
 }

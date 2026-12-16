@@ -7,7 +7,7 @@ defmodule Cadence.Commanding.Supervisor do
 
   use Supervisor
 
-  alias Cadence.Commanding.Supervisor.Composition
+  alias Cadence.Commanding.Composition
 
   @spec start_link(keyword()) :: Supervisor.on_start()
   def start_link(opts), do: Supervisor.start_link(__MODULE__, opts)

@@ -13,13 +13,8 @@ defmodule Cadence.CommandMemberFixtures do
 
   import Ecto.Query, only: [from: 2]
 
-  alias Cadence.Commanding.Queue.{
-    CommandRequestRow,
-    Dispatcher,
-    ProcessNamespace,
-    RequestDigest,
-    RequestStore
-  }
+  alias Cadence.Commanding.ProcessNamespace
+  alias Cadence.Commanding.Queue.{CommandRequestRow, Dispatcher, RequestDigest, RequestStore}
 
   alias Cadence.Commanding.Queue.ActiveBasis
   alias Cadence.Commanding.Requests, as: ManagementCommanding

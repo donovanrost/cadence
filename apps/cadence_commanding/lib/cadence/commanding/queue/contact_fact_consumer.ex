@@ -3,8 +3,8 @@ defmodule Cadence.Commanding.Queue.ContactFactConsumer do
 
   use GenServer
 
+  alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Commanding.Queue
-  alias Cadence.Commanding.Queue.ProcessNamespace
   alias Cadence.Contacts.Schedule.Contracts.Facts
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.EventBus

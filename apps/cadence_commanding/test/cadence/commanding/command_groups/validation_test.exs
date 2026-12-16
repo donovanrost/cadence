@@ -108,8 +108,8 @@ defmodule Cadence.Commanding.CommandGroups.ValidationTest do
   end
 
   test "a deployment's bounds replace the defaults", c do
-    Application.put_env(:cadence_control, :command_group_bounds, max_targets: 1)
-    on_exit(fn -> Application.delete_env(:cadence_control, :command_group_bounds) end)
+    Application.put_env(:cadence_commanding, :command_group_bounds, max_targets: 1)
+    on_exit(fn -> Application.delete_env(:cadence_commanding, :command_group_bounds) end)
 
     assert {:error, {:command_group_too_large, %{max_targets: 1, targets: 2}}} =
              Validation.check_size(draft(~w(sc-a sc-b), [cmd(c, "SET_SIGNED", %{})]))

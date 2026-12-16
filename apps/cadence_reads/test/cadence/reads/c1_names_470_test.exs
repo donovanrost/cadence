@@ -1,3 +1,5 @@
+# planes:home reads
+# Needs the Management settings history and the Commanding request history together.
 defmodule Cadence.Reads.C1Names470Test do
   @moduledoc """
   #470 (#462, #146 rule C1): the activation request rows, a command's resolution, and the

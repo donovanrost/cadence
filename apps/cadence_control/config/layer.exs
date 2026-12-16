@@ -9,13 +9,5 @@ import Config
 # The registration names a Control module, so it is set here, not in the area's own `layer.exs`.
 config :cadence_data_connections, :switch_guard, Cadence.Control.PlatformBindings
 
-config :cadence_control,
-  command_dispatcher: [
-    enabled: true,
-    safety_poll_interval_ms: 60_000,
-    lane_safety_poll_interval_ms: 60_000
-  ],
-  command_verifier_scheduler: [enabled: true, safety_poll_interval_ms: 60_000]
-
 # No prod.exs: production values are runtime config (the web project's runtime.exs).
 if config_env() == :test, do: import_config("test.exs")

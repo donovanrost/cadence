@@ -1,5 +1,5 @@
 # planes:home control
-# Needs Commanding, which is Control.Commanding until E10 extracts it.
+# Needs Control's ControlRuntimeTestSupport and the Telemetry runtime case, which no area app sees together (E12).
 defmodule Cadence.Telemetry.DerivedTelemetry.LatestValuesTest do
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner

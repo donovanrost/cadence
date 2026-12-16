@@ -5,7 +5,8 @@ defmodule Cadence.Commanding.Queue.VerifierScheduler do
 
   use GenServer
 
-  alias Cadence.Commanding.Queue.{CommandVerifierInstance, ProcessNamespace, Release}
+  alias Cadence.Commanding.ProcessNamespace
+  alias Cadence.Commanding.Queue.{CommandVerifierInstance, Release}
 
   @default_safety_poll_interval_ms 60_000
   @max_timer_ms 2_147_483_647

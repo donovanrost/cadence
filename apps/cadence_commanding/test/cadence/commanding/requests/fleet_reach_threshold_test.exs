@@ -8,16 +8,16 @@ defmodule Cadence.Commanding.Requests.FleetReachThresholdTest do
   end
 
   test "the configured threshold wins" do
-    previous = Application.fetch_env(:cadence_management, :command_group_fleet_reach_threshold)
-    Application.put_env(:cadence_management, :command_group_fleet_reach_threshold, 25)
+    previous = Application.fetch_env(:cadence_commanding, :command_group_fleet_reach_threshold)
+    Application.put_env(:cadence_commanding, :command_group_fleet_reach_threshold, 25)
 
     on_exit(fn ->
       case previous do
         {:ok, value} ->
-          Application.put_env(:cadence_management, :command_group_fleet_reach_threshold, value)
+          Application.put_env(:cadence_commanding, :command_group_fleet_reach_threshold, value)
 
         :error ->
-          Application.delete_env(:cadence_management, :command_group_fleet_reach_threshold)
+          Application.delete_env(:cadence_commanding, :command_group_fleet_reach_threshold)
       end
     end)
 

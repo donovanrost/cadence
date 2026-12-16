@@ -1,8 +1,5 @@
 import Config
 
-config :cadence_control, command_dispatcher: [enabled: false]
-config :cadence_control, command_verifier_scheduler: [enabled: false]
-
 # Ports and composition values a layer reads but a higher layer implements (DEC-SP-4): this app's
 # tests name Control's modules or a test double (Data's registries behind Platform's). The root's config names the real catalog and the
 # full vocabulary list after this one.

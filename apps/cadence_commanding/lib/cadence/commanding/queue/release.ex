@@ -13,6 +13,8 @@ defmodule Cadence.Commanding.Queue.Release do
   alias Cadence.Contacts.Execution
   alias Ecto.Multi
 
+  alias Cadence.Commanding.ProcessNamespace
+
   alias Cadence.Commanding.Queue.{
     Cancellation,
     CommandQueueEntryRow,
@@ -23,7 +25,6 @@ defmodule Cadence.Commanding.Queue.Release do
     Dispatcher,
     DispatchSupervisor,
     LifecyclePolicy,
-    ProcessNamespace,
     ReleaseArtifacts,
     ReleaseAttemptLock,
     ReleaseResolution,

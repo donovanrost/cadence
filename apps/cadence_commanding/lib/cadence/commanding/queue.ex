@@ -18,8 +18,8 @@ defmodule Cadence.Commanding.Queue do
   alias Cadence.Commanding.Queue.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
 
   alias Cadence.Commanding.CommandGroups.GroupRelease
+  alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Commanding.Queue.EncodingPreview
-  alias Cadence.Commanding.Queue.ProcessNamespace
   alias Cadence.Commanding.Queue.Release
   alias Cadence.Commanding.Queue.ReleaseResolution
   alias Cadence.Commanding.Queue.ReleaseStore

@@ -3,7 +3,8 @@ defmodule Cadence.Commanding.Queue.Dispatcher do
 
   use GenServer
 
-  alias Cadence.Commanding.Queue.{DispatchSupervisor, LaneDispatcher, ProcessNamespace}
+  alias Cadence.Commanding.ProcessNamespace
+  alias Cadence.Commanding.Queue.{DispatchSupervisor, LaneDispatcher}
   alias Cadence.Commanding.Queue.Release
 
   @default_safety_poll_interval_ms 60_000

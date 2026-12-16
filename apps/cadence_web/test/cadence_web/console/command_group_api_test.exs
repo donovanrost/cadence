@@ -704,8 +704,8 @@ defmodule CadenceWeb.Console.CommandGroupAPITest do
     assert [%{"spacecraft_id" => ^id, "endpoints" => [%{"id" => ^endpoint}]}] =
              data["spacecraft"]
 
-    Application.put_env(:cadence_control, :command_group_bounds, max_targets: 2)
-    on_exit(fn -> Application.delete_env(:cadence_control, :command_group_bounds) end)
+    Application.put_env(:cadence_commanding, :command_group_bounds, max_targets: 2)
+    on_exit(fn -> Application.delete_env(:cadence_commanding, :command_group_bounds) end)
 
     assert %{
              "error" => %{

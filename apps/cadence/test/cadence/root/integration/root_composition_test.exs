@@ -1,7 +1,7 @@
 defmodule Cadence.Integration.RootCompositionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Commanding.Queue.ProcessNamespace, as: CommandProcessNamespace
+  alias Cadence.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.MissionRuntime.Composition, as: DataComposition
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
@@ -56,7 +56,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     assert %Cadence.DataConnections.Composition{} = composition.data_connections
     assert %Cadence.GroundNetwork.Composition{} = composition.ground_network
     assert %Cadence.Contacts.Composition{} = composition.contacts
-    assert %Cadence.Commanding.Supervisor.Composition{} = composition.commanding
+    assert %Cadence.Commanding.Composition{} = composition.commanding
     assert %Cadence.Reads.Composition{} = composition.workspace
 
     assert composition.fleet.runtime_process_namespace ==

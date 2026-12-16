@@ -2,12 +2,8 @@ defmodule Cadence.Commanding.Queue.DispatcherLaneStatusTest do
   @moduledoc "#38: reconcile_now reports each pending lane's last result and next timer."
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Commanding.Queue.{
-    Dispatcher,
-    DispatchSupervisor,
-    LaneDispatcher,
-    ProcessNamespace
-  }
+  alias Cadence.Commanding.ProcessNamespace
+  alias Cadence.Commanding.Queue.{Dispatcher, DispatchSupervisor, LaneDispatcher}
 
   @organization_id "status-organization"
   @mission_id "status-mission"

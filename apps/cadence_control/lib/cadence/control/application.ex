@@ -1,8 +1,7 @@
 defmodule Cadence.Control.Application do
   @moduledoc """
   The Control layer's OTP application (ADR-025 section 2, S0 design 2.2): it starts
-  `Cadence.Control.Supervisor` (Control's root, which starts the Contacts and Commanding
-  supervisors from the areas' own compositions) after `:cadence_platform`, `:cadence_fleet`,
+  `Cadence.Control.Supervisor` (Control's root, which has no child left) after `:cadence_platform`, `:cadence_fleet`,
   `:cadence_ground_network`, `:cadence_management` and `:cadence_data` and before any layer above.
 
   The application knows no layer above it. The root application drains Control's area

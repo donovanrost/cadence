@@ -12,8 +12,9 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecision do
   submit the group must be resubmitted.
   """
 
+  alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Commanding.Queue.ActiveBasis
-  alias Cadence.Commanding.Queue.{Dispatcher, ProcessNamespace, RequestDigest}
+  alias Cadence.Commanding.Queue.{Dispatcher, RequestDigest}
   alias Cadence.Commanding.Requests.Contracts.{AuthoringIdentity, CommandApproval}
 
   alias Cadence.Platform.Auth.Contracts.Scope

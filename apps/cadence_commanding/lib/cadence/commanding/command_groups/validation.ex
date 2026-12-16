@@ -27,7 +27,7 @@ defmodule Cadence.Commanding.CommandGroups.Validation do
   # member; the scale test (`group_size_scale_test.exs`) measured 5,000 targets x 4 commands
   # (20,000 members) at 3.3 s and 6 s, and 500 x 16 at 1.7 s and 2.7 s. 20,000 members leaves
   # more than 2x headroom under the 15 s transaction timeout. A deployment sets
-  # `config :cadence_control, :command_group_bounds`; past about 50,000 members it also needs the Repo's
+  # `config :cadence_commanding, :command_group_bounds`; past about 50,000 members it also needs the Repo's
   # transaction timeout raised.
   @default_bounds %{max_targets: 5_000, max_commands: 16, max_members: 20_000}
   @payload_keys [
@@ -44,13 +44,13 @@ defmodule Cadence.Commanding.CommandGroups.Validation do
     :expires_at
   ]
 
-  @doc "Group size bounds (`config :cadence_control, :command_group_bounds`)."
+  @doc "Group size bounds (`config :cadence_commanding, :command_group_bounds`)."
   @spec bounds() :: map()
   def bounds,
     do:
       Map.merge(
         @default_bounds,
-        Map.new(Application.get_env(:cadence_control, :command_group_bounds, []))
+        Map.new(Application.get_env(:cadence_commanding, :command_group_bounds, []))
       )
 
   @spec validate(binary(), binary(), map(), map()) :: {:ok, map()} | {:error, term()}

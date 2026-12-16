@@ -26,6 +26,7 @@ defmodule CadenceWorkspace.MixProject do
       "test/cadence/telemetry/mission_runtime/engine/ingress_persistence_projector_test.exs",
       "test/cadence/telemetry/mission_runtime/engine/provider_ingress_executor_test.exs"
     ],
+    commanding: ["plane_test/commanding"],
     data: ["plane_test/data"],
     management: ["plane_test/management"],
     control: ["plane_test/control"],

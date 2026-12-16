@@ -3,10 +3,11 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   @moduletag :ingest_journal_matrix
 
+  alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Commanding.Queue.CommandQueueEntryRow
   alias Cadence.Commanding.Queue.{CommandRequestRow, Dispatcher, DispatchSupervisor}
   alias Cadence.Commanding.Queue.Contracts.CommandQueueEntry
-  alias Cadence.Commanding.Queue.{ProcessNamespace, VerifierScheduler}
+  alias Cadence.Commanding.Queue.VerifierScheduler
   alias Cadence.Commanding.Requests.Contracts.CommandRequest
   alias Cadence.Contacts.Composition, as: ContactsComposition
   alias Cadence.Contacts.Schedule

@@ -5,8 +5,8 @@ defmodule Cadence.Commanding.Queue.LaneDispatcher do
 
   require Logger
 
+  alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Commanding.Queue.LaneDispatcher.Summary
-  alias Cadence.Commanding.Queue.ProcessNamespace
   alias Cadence.Commanding.Queue.Release
 
   @default_safety_poll_interval_ms 60_000

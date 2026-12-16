@@ -12,8 +12,9 @@ defmodule Cadence.Commanding.CommandGroups.GroupSubmission do
 
   require Logger
 
+  alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Commanding.Queue.ActiveBasis
-  alias Cadence.Commanding.Queue.{Dispatcher, Drafts, ProcessNamespace, RequestDigest}
+  alias Cadence.Commanding.Queue.{Dispatcher, Drafts, RequestDigest}
   alias Cadence.Commanding.Requests.Contracts.CommandApproval
 
   alias Cadence.Platform.Auth.Contracts.Scope
