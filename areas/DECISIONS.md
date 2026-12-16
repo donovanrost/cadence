@@ -374,3 +374,21 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-X0-10: new nodes and order (approved)
 - Pre-extraction nodes `X0i`, `X1`, `W1`, `D1`, `T1`, `F1a`, `G1a`, `G1b`, `F1b`, `C1` in three waves before E1; E4, E6, E11 in two halves; E9 Telemetry before E10 Commanding. The web node is renamed WB (the orchestrator edits `DAG.md`).
+
+## DEC-X1-1: the test homes come from `.workspace.exs`
+- Context: `check_test_homes.exs` had a fixed order `platform < management, data < control < reads < root`; X0 section 5.7 asks for a partial order over area apps.
+- Options: a second copy of the matrix in the script; read `AreaMap.allowed/1`; read the Mix boundary checks of `.workspace.exs`.
+- Choice: the script evaluates `.workspace.exs` and takes each home's direct dependencies from its `EnforceBoundaries` check (areas: the allowed `{:area, _}` tags and Platform; plane apps: the planes below, Platform and every area; root: everything). The home of a file is the join of what it references: among the apps whose reachable set holds all of them, the smallest set, areas before planes before root (so two incomparable areas give `workspace`). A file is `too_high` when its home may use the needed home, otherwise `too_low`. A module of an area namespace counts as that area only when it is not a library's (`Cadence.Telemetry.PacketDefinition` is the catalog package's).
+- Consequence: an E node adds its area's tag in `.workspace.exs` and a line in the root `@area_apps`; the home check follows. The one area matrix that tooling reads is `.workspace.exs` (Mix's direction), which carries the design 2.3 table including `attention` and `mission_runtime` for every area that lists them.
+
+## DEC-X1-2: test databases are `cadence_test_<app>_<p>` with every schema; migrations are read from Platform
+- Context: X0 5.8 option B, DEC-X0-5.
+- Choice: the four plane baseline directories moved with `git mv` to `apps/cadence_platform/priv/repo/<layer>/` (versions and files unchanged); `Repo.migration_paths/0` reads only Platform's priv, lowest layer first; `config/test_partition.exs` names the database after the app without `cadence_` (`full` for the root, web, simulator), so the plane apps keep their names and an extracted area gets its own with no edit. `scripts/db/generate_baselines.sh` and `verify_baselines.sh` write and read the new directory. Existing local test databases of the plane apps are migrated up on the next run (the other layers' schemas are added to them).
+- Consequence: new migrations go in `apps/cadence_platform/priv/repo/<layer>/migrations/` until the DB node (AGENT_GUIDE rule 8 says so). The CI version check's glob `apps/*/priv/repo/*/migrations` already covers it.
+
+## DEC-X1-3: `CompiledGraph.projects/1` is derived
+- Choice: the projects of the production graph are the apps under `apps/` with a `mix.exs` (except the simulator), read from `app:` and the sibling path dependencies, in dependency order. `projects/0` and `project_roots/0` became `projects/1` and `project_roots/1` (take the repository root). `ConfigInversion` also recognises `config :cadence_<area>` for every area of the map.
+- Consequence: an E node does not edit `CompiledGraph`.
+
+## DEC-X1-4: the move tool rekeys the area map by feature, and re-sorts the entries
+- Choice: after a non-dry run, an entry whose feature (`Layer.Feature`) moved whole to one new feature takes the new key and loses its string target; `:split` entries are an error; a feature moved in part or into several features is a note. The entry block is re-sorted by key (two pre-existing out-of-order keys moved: `Management.FleetDirectory` and `Reads.TelemetryLatest`).

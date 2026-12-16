@@ -142,6 +142,16 @@ conventional path (not moved), files not moved for lack of a conventional path.
 - Dynamic module names (`Module.concat(__MODULE__, x)`, `String.to_existing_atom`) are invisible
   to it.
 
+## The test inventory
+
+`mise exec -- elixir scripts/refactor/tests_of.exs <area>` lists the test files of the layer apps
+and the root that no move rule reaches (their first module is neither a feature's module, nor
+under it, nor `<module>Test`) and whose most-named feature, from the area map, belongs to `<area>`.
+It prints each file with the features it names, then a suggested rule per file
+(`<old> -> <Area>.<Feature>.<Name> @ cadence_<area>`) to review and paste into the node's manifest.
+It changes nothing. Web and simulator tests are not listed: they do not move, their references are
+rewritten by the tool.
+
 ## Replaying
 
 `move.exs` on an already-applied manifest changes nothing and exits 0. After a merge conflict,
