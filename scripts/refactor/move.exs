@@ -12,6 +12,9 @@
 #   Cadence.Runtime.ProcessNamespace -> Cadence.Data.ProcessNamespace   exact: only that module
 #   Cadence.Notifications.*          -> Cadence.Platform.Notifications.*  prefix: that module and
 #                                                                          every module under it
+#   Cadence.Data.Foo.*  -> Cadence.MissionRuntime.Foo.* @ cadence_mission_runtime
+#                                    a rule may end with `@ <app>`: the files land in apps/<app>
+#                                    (the app must exist) and the area map entry is rekeyed
 #
 # Both sides of a rule must be of the same kind (both `.*` or neither). The longest matching rule
 # wins; at equal length an exact rule beats a prefix rule. `<Old>Test` -> `<New>Test` is derived
@@ -43,7 +46,7 @@ defmodule Planes.Move.Rules do
 
   @name ~r/^[A-Z][A-Za-z0-9_]*(\.[A-Z][A-Za-z0-9_]*)*$/
 
-  defstruct exact: %{}, prefix: %{}, rules: [], skip: MapSet.new()
+  defstruct exact: %{}, prefix: %{}, apps: %{}, rules: [], skip: MapSet.new()
 
   @doc "Parse manifest text. Returns {:ok, rules} or {:error, [message]}."
   def parse(text) do
@@ -69,8 +72,10 @@ defmodule Planes.Move.Rules do
     end
   end
 
+  # `old -> new` or `old -> new @ <app>`: the app (a directory under apps/) receives the moved files.
   defp parse_line(line) do
     line = line |> String.replace(~r/#.*$/, "") |> String.trim()
+    {line, app} = split_app(line)
 
     cond do
       line == "" ->
@@ -78,9 +83,16 @@ defmodule Planes.Move.Rules do
 
       true ->
         case String.split(line, ~r/\s*(?:→|->)\s*/) do
-          [old, new] -> parse_pair(old, new)
-          _ -> {:error, "expected `old -> new`, got: #{line}"}
+          [old, new] -> with {:ok, rule} <- parse_pair(old, new), do: {:ok, Map.put(rule, :app, app)}
+          _ -> {:error, "expected `old -> new` or `old -> new @ app`, got: #{line}"}
         end
+    end
+  end
+
+  defp split_app(line) do
+    case Regex.run(~r/^(.*?)\s+@\s+([a-z][a-z0-9_]*)$/, line) do
+      [_, rest, app] -> {rest, app}
+      _ -> {line, nil}
     end
   end
 
@@ -130,7 +142,15 @@ defmodule Planes.Move.Rules do
         Map.put_new(e, key, List.update_at(r.new, -1, &(&1 <> "Test")))
       end)
 
-    built = %__MODULE__{exact: exact, prefix: prefix, rules: rules}
+    # The target app of every rule key, the derived test keys included.
+    apps =
+      Enum.reduce(rules, %{}, fn r, acc ->
+        acc = Map.put(acc, {r.old, r.prefix?}, r.app)
+        test_key = List.update_at(r.old, -1, &(&1 <> "Test"))
+        Map.put_new(acc, {test_key, false}, r.app)
+      end)
+
+    built = %__MODULE__{exact: exact, prefix: prefix, apps: apps, rules: rules}
 
     chain_errors =
       for r <- rules, resolve(built, r.new) != nil do
@@ -149,21 +169,34 @@ defmodule Planes.Move.Rules do
     if skipped?(r, segs), do: nil, else: resolve_raw(r, segs)
   end
 
-  def resolve_raw(%__MODULE__{exact: e, prefix: p}, segs) do
+  def resolve_raw(%__MODULE__{} = r, segs) do
+    case match(r, segs) do
+      {found, _app} when found != segs -> found
+      _ -> nil
+    end
+  end
+
+  @doc "The target app (a name under apps/) of the rule that moves `segs`, or nil when it has none."
+  def app_of(%__MODULE__{} = r, segs) do
+    case match(r, segs) do
+      {_, app} -> app
+      nil -> nil
+    end
+  end
+
+  # {new segments, target app} of the longest matching rule, or nil.
+  defp match(%__MODULE__{exact: e, prefix: p, apps: apps}, segs) do
     len = length(segs)
 
-    found =
-      Enum.find_value(len..1//-1, fn n ->
-        {head, tail} = Enum.split(segs, n)
+    Enum.find_value(len..1//-1, fn n ->
+      {head, tail} = Enum.split(segs, n)
 
-        cond do
-          n == len and Map.has_key?(e, head) -> Map.fetch!(e, head)
-          Map.has_key?(p, head) -> Map.fetch!(p, head) ++ tail
-          true -> nil
-        end
-      end)
-
-    if found == segs, do: nil, else: found
+      cond do
+        n == len and Map.has_key?(e, head) -> {Map.fetch!(e, head), Map.get(apps, {head, false})}
+        Map.has_key?(p, head) -> {Map.fetch!(p, head) ++ tail, Map.get(apps, {head, true})}
+        true -> nil
+      end
+    end)
   end
 
   defp skipped?(%__MODULE__{skip: skip}, segs) do
@@ -1245,6 +1278,92 @@ defmodule Planes.Move.AliasSort do
   end
 end
 
+defmodule Planes.Move.MapRekey do
+  @moduledoc false
+  # After a move, the area map (`apps/cadence_platform/priv/architecture/area_map.exs`) is rekeyed:
+  # an entry whose feature (`Layer.Feature`, the first two segments after `Cadence`) was moved whole
+  # to one new feature gets the new key, and loses its third element (the target it was waiting for).
+  # `:split` entries are rejected (their moves are written by hand); a feature that is moved in part,
+  # or into several features, is a note: the entry needs a decision.
+  alias Planes.Move.Rules
+
+  @entry ~r/^  "([^"]+)" => (\{.*\}),?$/
+
+  @doc """
+  `modules` are the `lib` modules (segment lists) before the move. Returns `{new_text, issues}`.
+  """
+  def run(text, modules, %Rules{} = rules) do
+    groups = modules |> Enum.group_by(&feature_of/1) |> Map.delete(nil)
+    lines = String.split(text, "\n")
+
+    {lines, issues} =
+      Enum.map_reduce(lines, [], fn line, issues ->
+        case Regex.run(@entry, line) do
+          [_, key, value] -> entry(line, key, value, Map.get(groups, key, []), rules, issues)
+          _ -> {line, issues}
+        end
+      end)
+
+    lines = sort_entries(lines)
+    {Enum.join(lines, "\n"), duplicate_issues(lines) ++ Enum.reverse(issues)}
+  end
+
+  defp entry(line, _key, _value, [], _rules, issues), do: {line, issues}
+
+  defp entry(line, key, value, mods, rules, issues) do
+    news = for m <- mods, do: Rules.resolve(rules, m)
+    moved = Enum.reject(news, &is_nil/1)
+
+    cond do
+      moved == [] ->
+        {line, issues}
+
+      String.ends_with?(value, ":split}") ->
+        msg = "area map entry #{key} is :split; the map is edited by hand for a split feature"
+        {line, [{:error, "area_map.exs", nil, msg} | issues]}
+
+      length(moved) < length(news) or (moved |> Enum.map(&feature_of/1) |> Enum.uniq() |> length()) != 1 ->
+        msg =
+          "feature #{key} is moved in part or into several features; update its area map entry by hand"
+
+        {line, [{:note, "area_map.exs", nil, msg} | issues]}
+
+      true ->
+        new_key = feature_of(hd(moved))
+        value = Regex.replace(~r/^\{(:\w+), (:\w+), "([^"]*)"\}$/, value, "{\\1, \\2}")
+        issues = target_note(issues, key, new_key, Regex.run(~r/"([^"]*)"\}$/, line))
+        {~s(  "#{new_key}" => #{value},), issues}
+    end
+  end
+
+  defp target_note(issues, _key, _new, nil), do: issues
+  defp target_note(issues, _key, new, [_, new]), do: issues
+
+  defp target_note(issues, key, new, [_, target]) do
+    msg = "area map target of #{key} was #{target}, the move gives #{new}; the entry now says #{new}"
+    [{:note, "area_map.exs", nil, msg} | issues]
+  end
+
+  defp feature_of(["Cadence", a, b | _]), do: a <> "." <> b
+  defp feature_of(_), do: nil
+
+  # the contiguous block of entry lines, sorted by key
+  defp sort_entries(lines) do
+    {before, rest} = Enum.split_while(lines, &(not Regex.match?(@entry, &1)))
+    {block, tail} = Enum.split_while(rest, &Regex.match?(@entry, &1))
+    key = fn l -> l |> then(&Regex.run(@entry, &1)) |> Enum.at(1) end
+    before ++ Enum.sort_by(block, key) ++ tail
+  end
+
+  defp duplicate_issues(lines) do
+    keys = for l <- lines, [_, k, _] <- [Regex.run(@entry, l)], do: k
+
+    for {k, n} <- Enum.frequencies(keys), n > 1 do
+      {:error, "area_map.exs", nil, "duplicate area map key #{k} after the rekey"}
+    end
+  end
+end
+
 defmodule Planes.Move do
   @moduledoc false
   alias Planes.Move.{Inventory, Names, Rewrite, Rules}
@@ -1266,6 +1385,7 @@ defmodule Planes.Move do
           no_format: :boolean,
           no_hoist: :boolean,
           quiet: :boolean,
+          map: :string,
           root: :string
         ]
       )
@@ -1304,10 +1424,11 @@ defmodule Planes.Move do
     print_plan(plan, dry?, opts[:quiet])
     moved_modules = count_moved_modules(inv, rules)
 
+    issues = issues ++ app_issues(rules, root)
     unless dry?, do: execute_moves(plan, root)
 
     {rewritten, rissues, changed_ex} = rewrite_all(root, plan, rules, dry?)
-    issues = issues ++ rissues
+    issues = issues ++ rissues ++ rekey_map(root, inv, rules, opts[:map], dry?)
 
     format_failures = if dry? or opts[:no_format], do: [], else: format(root, changed_ex)
 
@@ -1322,10 +1443,33 @@ defmodule Planes.Move do
     })
   end
 
+  # Every `@ app` of the manifest names a directory under apps/.
+  defp app_issues(rules, root) do
+    for app <- rules.rules |> Enum.map(& &1.app) |> Enum.reject(&is_nil/1) |> Enum.uniq(),
+        not File.dir?(Path.join([root, "apps", app])) do
+      {:error, "apps/#{app}", nil, "manifest names a target app that does not exist: #{app}"}
+    end
+  end
+
+  # The area map follows the moved features (a non-dry run only; a dry run reports what it would say).
+  defp rekey_map(root, inv, rules, map_opt, dry?) do
+    path = map_opt || Path.join(root, "apps/cadence_platform/priv/architecture/area_map.exs")
+
+    if File.regular?(path) do
+      text = File.read!(path)
+      modules = for f <- inv, f.kind == :lib, m <- f.modules, do: m.segs
+      {new_text, issues} = Planes.Move.MapRekey.run(text, modules, rules)
+      if not dry? and new_text != text, do: File.write!(path, new_text)
+      issues
+    else
+      []
+    end
+  end
+
   defp usage do
     IO.puts(
       :stderr,
-      "usage: elixir scripts/refactor/move.exs [--dry-run] [--no-format] [--no-hoist] [--quiet] <manifest>"
+      "usage: elixir scripts/refactor/move.exs [--dry-run] [--no-format] [--no-hoist] [--quiet] [--map <area_map.exs>] <manifest>"
     )
 
     System.halt(2)
@@ -1343,7 +1487,7 @@ defmodule Planes.Move do
       Enum.reduce(inv, {[], []}, fn f, {moves, notes} ->
         with %{primary: p} when p != nil <- f,
              new when new != nil <- Rules.resolve(rules, p) do
-          case target_path(f, p, new) do
+          case target_path(f, p, new, project_for(f, rules, p)) do
             {:ok, target} when target == f.path ->
               {moves, notes}
 
@@ -1413,11 +1557,20 @@ defmodule Planes.Move do
            "defines #{Names.join(m.segs)} (-> #{Names.join(new)}) but its first module does not move; file stays"}
   end
 
-  # {:ok, path} | {:note, msg}
-  defp target_path(%{kind: :lib} = f, _old, new),
-    do: {:ok, "#{f.proj}/lib/#{Names.underscore(new)}#{f.ext}"}
+  # The project that receives a moved file: the rule's `@ app`, else the file's own project.
+  defp project_for(f, rules, old) do
+    case Rules.app_of(rules, old) do
+      nil -> f.proj
+      app -> "apps/#{app}"
+    end
+  end
 
-  defp target_path(%{kind: :test} = f, old, new) do
+  # {:ok, path} | {:note, msg}
+  @doc false
+  def target_path(%{kind: :lib} = f, _old, new, proj),
+    do: {:ok, "#{proj}/lib/#{Names.underscore(new)}#{f.ext}"}
+
+  def target_path(%{kind: :test} = f, old, new, proj) do
     rootless = Path.rootname(f.rest)
 
     cond do
@@ -1426,10 +1579,10 @@ defmodule Planes.Move do
 
         cond do
           sub == Names.underscore(old) ->
-            {:ok, "#{f.proj}/#{f.dir}/support/#{Names.underscore(new)}#{f.ext}"}
+            {:ok, "#{proj}/#{f.dir}/support/#{Names.underscore(new)}#{f.ext}"}
 
           sub == Macro.underscore(Names.last(old)) ->
-            {:ok, "#{f.proj}/#{f.dir}/support/#{Macro.underscore(Names.last(new))}#{f.ext}"}
+            {:ok, "#{proj}/#{f.dir}/support/#{Macro.underscore(Names.last(new))}#{f.ext}"}
 
           true ->
             {:note,
@@ -1437,7 +1590,7 @@ defmodule Planes.Move do
         end
 
       rootless == Names.underscore(old) ->
-        {:ok, "#{f.proj}/#{f.dir}/#{Names.underscore(new)}#{f.ext}"}
+        {:ok, "#{proj}/#{f.dir}/#{Names.underscore(new)}#{f.ext}"}
 
       true ->
         {:note, "#{Names.join(old)} is not at its conventional path; file not moved"}
