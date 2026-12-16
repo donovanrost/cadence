@@ -1,7 +1,6 @@
 defmodule Cadence.Control.MissionProviders.Archive do
   @moduledoc "Archives a mission provider and deals with its Cadence reservations atomically."
 
-  alias Cadence.Control.Contacts.ProviderArchiveReservations
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -22,11 +21,13 @@ defmodule Cadence.Control.MissionProviders.Archive do
          audit = %{actor: Scope.audit_actor(scope), reason: reason},
          {:ok, {archived, reservations, contacts}} <-
            Repo.transact(fn -> archive_locked(org, mission, provider_id, leave_live?, audit) end) do
-      ProviderArchiveReservations.contacts_archived(contacts)
+      listener().contacts_archived(contacts)
       if reservations != [], do: ScopedReadUpdates.publish(:contacts_changed, org, mission)
       {:ok, archived}
     end
   end
+
+  defp listener, do: Application.fetch_env!(:cadence_control, :archive_listener)
 
   defp archive_locked(org, mission, provider_id, leave_live?, audit) do
     :ok = Providers.lock_archive(org, mission, provider_id, :exclusive)
@@ -34,7 +35,7 @@ defmodule Cadence.Control.MissionProviders.Archive do
 
     with {:ok, provider} <- Providers.fetch_provider(org, mission, provider_id),
          {:ok, {ids, contacts}} <-
-           ProviderArchiveReservations.prepare(provider, leave_live?, audit),
+           listener().prepare(provider, leave_live?, audit),
          {:ok, archived} <-
            Providers.archive_provider(org, mission, provider_id, audit.reason),
          :ok <- audit_abandonment(archived, ids, audit) do

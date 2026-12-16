@@ -15,6 +15,9 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
   @registrations [
     {{:cadence_control, :booking_outcome_listeners},
      [Cadence.Control.ContactPlanning.BookingOutcomeListener]},
+    {{:cadence_control, :grant_revocation_listener}, Cadence.Control.Contacts.ProviderGrants},
+    {{:cadence_control, :reservation_listener}, Cadence.Control.Contacts.ProviderEvents},
+    {{:cadence_control, :archive_listener}, Cadence.Control.Contacts.ProviderArchiveReservations},
     {{:cadence_control, :mission_processes},
      [
        Cadence.Control.DeliveryListeners.MissionProcess,

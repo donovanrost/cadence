@@ -23,6 +23,17 @@ defmodule Cadence.Integration.RootCompositionTest do
              Application.fetch_env!(:cadence_control, :booking_outcome_listeners)
   end
 
+  test "the composition registers Contacts for Ground network's three ports" do
+    assert Cadence.Control.Contacts.ProviderGrants ==
+             Application.fetch_env!(:cadence_control, :grant_revocation_listener)
+
+    assert Cadence.Control.Contacts.ProviderEvents ==
+             Application.fetch_env!(:cadence_control, :reservation_listener)
+
+    assert Cadence.Control.Contacts.ProviderArchiveReservations ==
+             Application.fetch_env!(:cadence_control, :archive_listener)
+  end
+
   test "the root builds one composition per area and passes the lower areas' values up" do
     composition = composition(:alpha)
 

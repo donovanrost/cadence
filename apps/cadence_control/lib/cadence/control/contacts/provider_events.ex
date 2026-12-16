@@ -3,19 +3,18 @@ defmodule Cadence.Control.Contacts.ProviderEvents do
   Control-plane handoff from provider events to authoritative Contact state.
 
   Ground Networks owns durable event delivery. This service owns correlation to
-  a provider reservation and reconciliation of the resulting Contacts state.
+  a provider reservation and reconciliation of the resulting Contacts state. Registered as the
+  `ProviderEvents.Contracts.ReservationListener`.
   """
+
+  @behaviour Cadence.Control.ProviderEvents.Contracts.ReservationListener
 
   alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Control.Contacts.{ProviderReservationReconciler, ProviderReservations}
 
-  @type outcome ::
-          {:ok, map()}
-          | {:quarantine, term()}
-          | {:retry, term()}
-          | {:error, term()}
+  @type outcome :: Cadence.Control.ProviderEvents.Contracts.ReservationListener.outcome()
 
-  @spec reconcile_provider_event(map(), keyword()) :: outcome()
+  @impl true
   def reconcile_provider_event(entry, opts \\ []) when is_map(entry) and is_list(opts) do
     with {:ok, reservation} <- correlate(entry) do
       reconcile(entry, reservation, opts)

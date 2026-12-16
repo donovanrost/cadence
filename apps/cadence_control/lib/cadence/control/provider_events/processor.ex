@@ -3,7 +3,6 @@ defmodule Cadence.Control.ProviderEvents.Processor do
 
   use GenServer
 
-  alias Cadence.Control.Contacts.ProviderEvents
   alias Cadence.Control.ProviderEvents, as: Inbox
   alias Cadence.Control.ProviderEvents.InboxEntry
 
@@ -80,7 +79,7 @@ defmodule Cadence.Control.ProviderEvents.Processor do
 
   defp process_claimed(%InboxEntry{resource_type: resource_type} = entry, opts)
        when resource_type in ["contact", "delivery"] do
-    with {:ok, resolution} <- ProviderEvents.reconcile_provider_event(entry, opts),
+    with {:ok, resolution} <- listener().reconcile_provider_event(entry, opts),
          {:ok, processed} <-
            Inbox.complete(entry, resolution, now: now(opts)) do
       {:ok, processed}
@@ -148,6 +147,8 @@ defmodule Cadence.Control.ProviderEvents.Processor do
     do: "provider-event-processor:#{System.unique_integer([:positive])}"
 
   defp schedule_process(interval), do: Process.send_after(self(), :process, interval)
+
+  defp listener, do: Application.fetch_env!(:cadence_control, :reservation_listener)
 
   defp now(opts),
     do: opts |> Keyword.get(:now, DateTime.utc_now()) |> DateTime.truncate(:microsecond)
