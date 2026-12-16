@@ -220,7 +220,7 @@ Writes are idempotent on a client `operation_id` (stored on the group / event), 
 - `L/commanding/command_group.ex` (struct), `command_group_row.ex`, `group_store.ex` (Repo),
   `command_policy.ex` (pure), `L/control/commanding/group_submission.ex` (submit / decide / abort,
   following `WorkspaceSubmission`), `L/reads/command_groups.ex`, `L/reads/command_preflight.ex`.
-  Web: `CadenceWeb.Console.CommandGroupController` + JSON. All in commanding / control / reads;
+  Web: `CadenceWeb.Console.Commanding.CommandGroupController` + JSON. All in commanding / control / reads;
   no cross-context row access (`mix cadence.architecture.check`).
 - Migrations: create `command_groups`, `command_group_events`; add the three nullable columns +
   index to `command_requests` (mission trigger fills `organization_id` like other mission tables).

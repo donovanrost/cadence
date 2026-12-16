@@ -17,12 +17,12 @@ defmodule CadenceWeb.Application do
 
     children = [
       {Phoenix.PubSub, name: CadenceWeb.PubSub},
-      CadenceWeb.Console.LimitTransitions,
+      CadenceWeb.Console.Telemetry.LimitTransitions,
       {Task.Supervisor, name: CadenceWeb.Console.TaskSupervisor},
       # The live fleet push reads each mission once, not once per socket (#797).
       {Registry, keys: :unique, name: CadenceWeb.Console.FleetSources},
       {DynamicSupervisor, name: CadenceWeb.Console.FleetSourceSupervisor, strategy: :one_for_one},
-      CadenceWeb.Console.ContactChanges,
+      CadenceWeb.Console.Contacts.ContactChanges,
       CadenceWeb.Endpoint
     ]
 

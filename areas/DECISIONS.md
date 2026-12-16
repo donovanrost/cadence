@@ -936,3 +936,33 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   `models.mission_model_authored_versions` → fleet ×2). The later area's baseline adds them. Removing
   them is a design change for a future node.
 - X2 merges `areas/integration` without squashing, so DB's `OLD_REF` stays reachable.
+
+## DEC-WB-1: Console modules are grouped by area by the console feature they serve
+- Context: ADR-026 §7 groups the web by area. Every `CadenceWeb.Console.*` controller, JSON view, params
+  module, channel and test module moved to `CadenceWeb.Console.<Area>.*` (files under
+  `lib/cadence_web/console/<area>/`, the path the move tool derives from the name; the old
+  `controllers/console` and `channels/console` folders are gone). Routes, paths, JSON shapes, plugs and
+  pipelines are unchanged.
+- Rule: the area of the console feature (reads.md §4), else the area of the module the controller
+  calls. Ambiguous cases, decided:
+  - `ActionQueueController`, `AttentionController` (and their tests): Attention, the area that owns
+    "what needs an operator" (the lead's brief said Workspace; the Attention area exists).
+  - `CatalogController`, `CatalogImportController`: Models (reads.md lists "catalog" under Fleet, the
+    code calls `Cadence.Models`).
+  - `MissionModelRevisionController`: Fleet (it calls `Fleet.MissionModelApprovals`, `ModelPromotion`).
+  - `ReadinessController`, `ProfileController`, `ProfileDetailController`: Fleet (console feature),
+    though the reads live in Workspace today.
+  - `SourceTelemetryController`: Telemetry (feature). `TelemetrySampleController`,
+    `SpacecraftPassesController`: Workspace (Investigate).
+  - `SettingsController`: Platform (feature "settings"). `MissionController`: Platform.
+  - `DevIngestController`: Fleet (it calls `Fleet.Ingress`).
+  - `ProtocolAnomalyController`: Telemetry (feature "protocol").
+  - `MissionChannel`, `DashboardChannel`: Workspace; `SpacecraftChannel`, `ConfigLive`, `FleetPush`,
+    `FleetSource`: Fleet; `CommandGroupChannel`: Commanding.
+- Stays at `CadenceWeb.Console.*` (edge infrastructure, not one area's): `SPAController`,
+  `NotFoundController`, `Access`, `ServiceAccess`, `Capabilities`, `ChannelAccess`, `Problem`, `Shell`,
+  `WireValue`, `WindowParams`, `WindowPageParams`, `DevIngestRoutes`, `Plugs.*`; and `CadenceWeb.API.*`,
+  `HealthController`, `ConsoleSocket`.
+- Consequence for downstream: DOC may cite the new names; `scripts/refactor/move.exs` replays the
+  manifest `areas/scripts/WB/moves.txt`, but the router's bare controller aliases and
+  `DevIngestRoutes`' quoted route lines are hand edits (see `areas/nodes/WB.md`).
