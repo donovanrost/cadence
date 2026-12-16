@@ -108,6 +108,12 @@ backend() {
   step "backend: dev scripts compile" \
     in_dir apps/cadence_simulator mx run --no-start --no-compile ../../scripts/ci/check_dev_scripts.exs
   local dir
+  # The test homes of every app that holds tests (mirrors the CI "Test homes" step).
+  for dir in apps/cadence apps/cadence_*; do
+    case "$dir" in apps/cadence_web | apps/cadence_simulator) continue ;; esac
+    [ -d "$dir/test" ] || continue
+    step "backend: test homes ($dir)" in_dir "$dir" mx run --no-start ../../scripts/architecture/check_test_homes.exs --quiet
+  done
   # Every app and every package: a new area app joins the gate by existing.
   for dir in apps/* packages/*; do
     step "backend: test files compile ($dir)" compile_tests "$dir"

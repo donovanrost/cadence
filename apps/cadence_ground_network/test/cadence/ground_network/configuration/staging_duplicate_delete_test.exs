@@ -1,3 +1,4 @@
+# planes:home ground_network
 # The ground station kind this test stages is registered in Ground network's config.
 defmodule Cadence.Fleet.Configuration.StagingDuplicateDeleteTest do
   @moduledoc "A delete its author already staged adds nothing (fe-setup, qa: a double-submitted Archive)."
