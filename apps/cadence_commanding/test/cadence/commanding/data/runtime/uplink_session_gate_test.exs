@@ -1,5 +1,5 @@
 defmodule Cadence.MissionRuntime.Engine.UplinkSessionGateTest do
-  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.ProcessDataCase, async: false, support: Cadence.RunningMissionsTestSupport
   alias Cadence.Commanding.Queue.VerifierTransportSignals
   alias Cadence.MissionRuntime.ActionRequests.Contracts.UplinkRequest
   alias Cadence.MissionRuntime.ActionRequests.ProviderRequest

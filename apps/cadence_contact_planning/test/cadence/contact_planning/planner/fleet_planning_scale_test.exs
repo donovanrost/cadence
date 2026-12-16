@@ -44,13 +44,13 @@ defmodule Cadence.ContactPlanning.Planner.FleetPlanningScaleTest do
                )
     end
 
-    previous = Application.get_env(:cadence_management, :fleet_planning_requirement_limit)
-    Application.put_env(:cadence_management, :fleet_planning_requirement_limit, 3)
+    previous = Application.get_env(:cadence_contact_planning, :fleet_planning_requirement_limit)
+    Application.put_env(:cadence_contact_planning, :fleet_planning_requirement_limit, 3)
 
     on_exit(fn ->
       if previous,
-        do: Application.put_env(:cadence_management, :fleet_planning_requirement_limit, previous),
-        else: Application.delete_env(:cadence_management, :fleet_planning_requirement_limit)
+        do: Application.put_env(:cadence_contact_planning, :fleet_planning_requirement_limit, previous),
+        else: Application.delete_env(:cadence_contact_planning, :fleet_planning_requirement_limit)
     end)
 
     assert {:error, :fleet_planning_run_requirement_limit_exceeded} =

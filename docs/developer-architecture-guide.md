@@ -144,7 +144,7 @@ checks it from the compiled graph (run it in an app under `MIX_ENV=test`) and mu
 
 Cases: `Cadence.DataCase` (Platform: the sandbox), `Cadence.RuntimeCase`, `Cadence.ConfigCase` and
 `Cadence.ProcessDataCase` (the mission runtime; Data's). A Control, Reads or root test passes
-`support: Cadence.ControlRuntimeTestSupport` so the case also stops Control's missions and settlers.
+`support: Cadence.RunningMissionsTestSupport` so the case also stops Control's missions and settlers.
 `mix test` starts the app under test and the layers below it. A layer's no-start `plane_test` files
 start its supervisors by hand with the application down and assert no higher layer came up.
 

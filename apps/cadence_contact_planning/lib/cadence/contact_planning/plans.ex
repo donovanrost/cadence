@@ -183,13 +183,13 @@ defmodule Cadence.ContactPlanning.Plans do
 
   @doc """
   How long a placed booking may wait for its provider's answer (DECISIONS #52), in milliseconds:
-  `config :cadence_management, :provider_confirmation_window_ms` (default 10 minutes).
+  `config :cadence_contact_planning, :provider_confirmation_window_ms` (default 10 minutes).
   """
   @spec confirmation_window_ms() :: pos_integer()
   def confirmation_window_ms,
     do:
       Application.get_env(
-        :cadence_management,
+        :cadence_contact_planning,
         :provider_confirmation_window_ms,
         :timer.minutes(10)
       )

@@ -1,5 +1,5 @@
 defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
-  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.ConfigCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Contribution.Dashboards.Frame
   alias Cadence.Workspace.DashboardDefinitions.Contracts.Document

@@ -1,5 +1,5 @@
 defmodule Cadence.Commanding.Queue.ReleaseTest do
-  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.ConfigCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   @moduletag :ingest_journal_matrix
 

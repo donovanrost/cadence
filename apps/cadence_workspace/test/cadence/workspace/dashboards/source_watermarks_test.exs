@@ -1,5 +1,5 @@
 defmodule Cadence.Workspace.Dashboards.SourceWatermarksTest do
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.TestSupport.TelemetryStub
 

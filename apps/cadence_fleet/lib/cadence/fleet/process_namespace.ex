@@ -5,8 +5,8 @@ defmodule Cadence.Fleet.ProcessNamespace do
   `registry` is the one registry every per-mission process of every area registers in (the
   mission control tree, the contact scheduler, the delivery listeners, the settlers); the
   `mission_supervisor` starts the per-mission trees and `mission_recovery` is the process that
-  restarts the missions with an active generation. `root_supervisor` names the Control root that
-  starts the area supervisors (until the area apps own their roots).
+  restarts the missions with an active generation. `root_supervisor` names Fleet's own supervisor (`Cadence.Fleet.Supervisor`), the root of the tree
+  the registry and the mission supervisor run in.
 
   Callers provide existing atoms so constructing a namespace never creates atoms dynamically. The
   default value preserves Cadence's production process names.
@@ -27,9 +27,9 @@ defmodule Cadence.Fleet.ProcessNamespace do
   @spec default() :: t()
   def default do
     %__MODULE__{
-      root_supervisor: Cadence.Control.Supervisor,
-      registry: Cadence.Control.Registry,
-      mission_supervisor: Cadence.Control.MissionSupervisor,
+      root_supervisor: Cadence.Fleet.Supervisor,
+      registry: Cadence.Fleet.Registry,
+      mission_supervisor: Cadence.Fleet.MissionSupervisor,
       mission_recovery: Cadence.Fleet.MissionControl.Recovery
     }
   end

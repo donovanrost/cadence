@@ -1,7 +1,7 @@
 defmodule CadenceMonorepo.MixProject do
   use Mix.Project
 
-  # The layer and area apps, in dependency order (ADR-025 section 2, ADR-026 section 1). One entry
+  # The area apps, in dependency order (ADR-026 section 1). One entry
   # per app: its name (the app is `:cadence_<name>`, its suite folder `test/cadence/<name>/`) and the
   # paths of its no-start tests, which run with the application down (empty for none). An extraction
   # node adds its area's line here; `test.<name>`, `test.planes`, `format.all` and the project paths
@@ -19,7 +19,7 @@ defmodule CadenceMonorepo.MixProject do
     fleet: ["plane_test/fleet"],
     data_connections: [],
     ground_network: [],
-    contacts: [],
+    contacts: ["plane_test/contacts"],
     contact_planning: [],
     telemetry: [
       "plane_test/telemetry",
@@ -27,11 +27,7 @@ defmodule CadenceMonorepo.MixProject do
       "test/cadence/telemetry/mission_runtime/engine/provider_ingress_executor_test.exs"
     ],
     commanding: ["plane_test/commanding"],
-    workspace: ["plane_test/workspace"],
-    data: [],
-    management: ["plane_test/management"],
-    control: [],
-    reads: []
+    workspace: ["plane_test/workspace"]
   ]
 
   # The apps that are not layer or area apps, with their directories, after the area apps.

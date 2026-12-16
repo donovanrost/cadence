@@ -1,5 +1,5 @@
 defmodule Cadence.Reads.MissionEventsRuntimeTest do
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Contacts.Execution
   alias Cadence.Contacts.Schedule

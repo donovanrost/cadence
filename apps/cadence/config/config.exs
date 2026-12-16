@@ -2,12 +2,11 @@ import Config
 
 # The layers' own configuration (ADR-021 section 5: a dependency's config is not loaded, so every
 # project that runs a layer imports it through this chain). A file can be imported once per load
-# (DEC-AM-2): Platform's config comes first, then each layer's own `layer.exs`, which never imports
-# the layer below. Management and Data are siblings, Control sits on both and Reads on all three, so this file imports all four. A layer's own
-# `config.exs` is Platform's config plus its `layer.exs`.
+# (DEC-AM-2): Platform's config comes first, then each area's own `layer.exs`, which never imports
+# another's, in dependency order. An area's own `config.exs` is Platform's config, the areas it runs
+# on and its `layer.exs`.
 import_config "../../cadence_platform/config/config.exs"
 import_config "../../cadence_mission_runtime/config/layer.exs"
-import_config "../../cadence_data/config/layer.exs"
 import_config "../../cadence_models/config/layer.exs"
 import_config "../../cadence_fleet/config/layer.exs"
 import_config "../../cadence_data_connections/config/layer.exs"
@@ -17,8 +16,6 @@ import_config "../../cadence_contact_planning/config/layer.exs"
 import_config "../../cadence_telemetry/config/layer.exs"
 import_config "../../cadence_commanding/config/layer.exs"
 import_config "../../cadence_workspace/config/layer.exs"
-import_config "../../cadence_management/config/layer.exs"
-import_config "../../cadence_control/config/layer.exs"
 
 # Composition (the root's config): the values a lower layer reads through a documented port
 # (DEC-SP-4, `Inversion (DEC-SP-4): config <app>, :<key>` in the port's moduledoc) but whose

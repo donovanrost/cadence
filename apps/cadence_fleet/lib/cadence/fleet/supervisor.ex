@@ -43,11 +43,14 @@ defmodule Cadence.Fleet.Supervisor do
 
   @doc """
   Starts the tree. Options: `:composition` (a `Cadence.Fleet.Composition`),
-  `:mission_runtime_opts` and `:name` (default `#{inspect(__MODULE__)}`; `nil` starts it unnamed).
+  `:mission_runtime_opts` and `:name` (default the composition's `process_namespace.root_supervisor`,
+  `#{inspect(__MODULE__)}` for the default namespace; `nil` starts it unnamed).
   """
   @spec start_link(keyword()) :: Supervisor.on_start()
   def start_link(opts) do
-    case Keyword.get(opts, :name, name()) do
+    default_name = Keyword.fetch!(opts, :composition).process_namespace.root_supervisor
+
+    case Keyword.get(opts, :name, default_name) do
       nil -> Supervisor.start_link(__MODULE__, opts)
       name -> Supervisor.start_link(__MODULE__, opts, name: name)
     end

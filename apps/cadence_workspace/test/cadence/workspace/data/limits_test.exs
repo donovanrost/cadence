@@ -5,7 +5,7 @@ defmodule Cadence.Telemetry.LimitsTest do
   alias Cadence.Platform.Jobs
   alias Cadence.Telemetry.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Telemetry.DerivedTelemetryHandoff, as: DerivedTelemetryService
-  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.ConfigCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
 

@@ -11,7 +11,7 @@ defmodule Cadence.Telemetry.BootTest do
 
   alias Cadence.TestSupport.NotRunning
 
-  @higher_apps ~w(cadence_data cadence_management cadence_control cadence_reads cadence cadence_web)a
+  @higher_apps ~w(cadence cadence_web)a
 
   test "the Telemetry app is started after the areas below it, with no app above it" do
     started = Enum.map(Application.started_applications(), &elem(&1, 0))
@@ -52,7 +52,6 @@ defmodule Cadence.Telemetry.BootTest do
     end
 
     NotRunning.assert_not_running([
-      "Cadence.Control.Supervisor",
       "Cadence.Workspace.Supervisor",
       "Cadence.Workspace.Dashboards.Supervisor"
     ])

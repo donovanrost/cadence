@@ -9,7 +9,7 @@ defmodule Cadence.Workspace.BootTest do
 
   alias Cadence.TestSupport.NotRunning
 
-  @higher_apps ~w(cadence_data cadence_management cadence_control cadence_reads cadence cadence_web)a
+  @higher_apps ~w(cadence cadence_web)a
 
   test "the Workspace app is started after the areas below it, with no app above it" do
     started = Enum.map(Application.started_applications(), &elem(&1, 0))
@@ -66,7 +66,6 @@ defmodule Cadence.Workspace.BootTest do
     assert is_pid(Process.whereis(Cadence.Telemetry.DurableReceiptCache))
     assert is_pid(Process.whereis(Cadence.Telemetry.PointParameters))
 
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor"])
   end
 
   test "the area's registrations are its own configuration" do

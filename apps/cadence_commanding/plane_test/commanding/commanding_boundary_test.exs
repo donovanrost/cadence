@@ -7,7 +7,7 @@ defmodule Cadence.Commanding.Uplink.BoundaryTest do
   alias Cadence.TestSupport.NotRunning
 
   test "encodes an immutable command definition without Control or Repo" do
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
+    NotRunning.assert_not_running(["Cadence.Platform.Repo"])
 
     definition =
       RuntimeDefinition.new(%{

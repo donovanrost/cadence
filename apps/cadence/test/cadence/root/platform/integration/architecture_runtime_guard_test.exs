@@ -147,7 +147,6 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
           "cadence_platform",
           "cadence_contacts",
           "cadence_commanding",
-          "cadence_control",
           "cadence_fleet"
         ],
         fn app ->

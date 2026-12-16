@@ -18,7 +18,7 @@ defmodule CadenceWeb.ConnCase do
 
   setup tags do
     if tags[:runtime] do
-      Cadence.ControlRuntimeTestSupport.prepare_default_runtime()
+      Cadence.RunningMissionsTestSupport.prepare_default_runtime()
     end
 
     MissionOrganizationCache.reset()
@@ -31,7 +31,7 @@ defmodule CadenceWeb.ConnCase do
 
     on_exit(fn ->
       if tags[:runtime] do
-        Cadence.ControlRuntimeTestSupport.cleanup_default_runtime()
+        Cadence.RunningMissionsTestSupport.cleanup_default_runtime()
       end
 
       Sandbox.stop_owner(owner)

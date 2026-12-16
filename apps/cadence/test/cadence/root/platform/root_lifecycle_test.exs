@@ -1,5 +1,5 @@
 defmodule Cadence.Platform.RootLifecycleTest do
-  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.ProcessDataCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   @moduletag :ingest_journal_matrix
 
@@ -105,7 +105,6 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     refute Process.alive?(alpha_roots.platform)
     refute Process.alive?(alpha_roots.runtime)
-    refute Process.alive?(alpha_roots.control)
     refute Process.alive?(alpha_roots.contacts)
     refute Process.alive?(alpha_roots.commanding)
     refute Process.alive?(alpha_roots.fleet)
@@ -116,7 +115,6 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert Process.alive?(bravo_roots.platform)
     assert Process.alive?(bravo_roots.runtime)
-    assert Process.alive?(bravo_roots.control)
     assert Process.alive?(bravo_roots.contacts)
     assert Process.alive?(bravo_roots.commanding)
     assert Process.alive?(bravo_roots.fleet)
@@ -189,11 +187,6 @@ defmodule Cadence.Platform.RootLifecycleTest do
             id:
               {Cadence.Commanding.Supervisor, composition.fleet.process_namespace.root_supervisor}
           )
-        ),
-      control:
-        start_supervised!(
-          {Cadence.Control.Supervisor,
-           fleet: composition.fleet, data_connections: composition.data_connections}
         ),
       projections:
         start_supervised!(
@@ -825,8 +818,6 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp stop_root_set(composition) do
-    assert :ok = stop_supervised(composition.fleet.process_namespace.root_supervisor)
-
     assert :ok =
              stop_supervised(
                {Cadence.Commanding.Supervisor,

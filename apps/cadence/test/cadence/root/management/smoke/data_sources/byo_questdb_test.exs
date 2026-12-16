@@ -1,5 +1,5 @@
 defmodule Cadence.Management.Smoke.DataSources.BYOQuestDBTest do
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Smoke.DataSources.BYOQuestDB
 

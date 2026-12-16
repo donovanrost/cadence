@@ -10,7 +10,7 @@ defmodule Cadence.MissionRuntime.Engine.MissionGenerationTest do
   alias Cadence.TestSupport.NotRunning
 
   test "applies exact generations idempotently without management, control, or Repo" do
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
+    NotRunning.assert_not_running(["Cadence.Fleet.Supervisor", "Cadence.Platform.Repo"])
 
     start_supervised!(Cadence.MissionRuntime.Engine.Supervisor)
 
@@ -39,8 +39,8 @@ defmodule Cadence.MissionRuntime.Engine.MissionGenerationTest do
            end)
 
     NotRunning.assert_not_running([
-      "Cadence.Control.Supervisor",
-      "Cadence.Control.Registry",
+      "Cadence.Fleet.Supervisor",
+      "Cadence.Fleet.Registry",
       "Cadence.Platform.Repo"
     ])
   end

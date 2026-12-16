@@ -17,7 +17,6 @@ defmodule Cadence.Workspace.FactConsumersTest do
   test "projects committed facts without starting authoritative plane services" do
     assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor"])
 
     start_supervised!(EventBus)
     test_pid = self()
@@ -65,6 +64,5 @@ defmodule Cadence.Workspace.FactConsumersTest do
 
     assert Process.whereis(Cadence.MissionRuntime.Engine.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor"])
   end
 end

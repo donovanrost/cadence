@@ -11,7 +11,7 @@ defmodule Cadence.Platform.BootTest do
 
   alias Cadence.TestSupport.NotRunning
 
-  @higher_apps ~w(cadence_management cadence_data cadence_control cadence_reads cadence cadence_web)a
+  @higher_apps ~w(cadence cadence_web)a
 
   test "the Platform app is started, with no app above it" do
     started = Enum.map(Application.started_applications(), &elem(&1, 0))
@@ -28,7 +28,7 @@ defmodule Cadence.Platform.BootTest do
 
     NotRunning.assert_not_running([
       "Cadence.MissionRuntime.Engine.Supervisor",
-      "Cadence.Control.Supervisor",
+      "Cadence.Fleet.Supervisor",
       "Cadence.Workspace.Supervisor",
       "Cadence.Workspace.Dashboards.Supervisor"
     ])

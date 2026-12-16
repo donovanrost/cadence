@@ -1,6 +1,6 @@
 defmodule Cadence.Fleet.ChangeSets.SwitchGenerationTest do
   @moduledoc "Commanding and telemetry switches as change-set fields (L22)."
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.Applications.ApplicationInstallations

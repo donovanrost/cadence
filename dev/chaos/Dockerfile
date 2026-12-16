@@ -19,10 +19,6 @@ COPY apps/cadence_contact_planning /workspace/apps/cadence_contact_planning
 COPY apps/cadence_telemetry /workspace/apps/cadence_telemetry
 COPY apps/cadence_commanding /workspace/apps/cadence_commanding
 COPY apps/cadence_workspace /workspace/apps/cadence_workspace
-COPY apps/cadence_data /workspace/apps/cadence_data
-COPY apps/cadence_management /workspace/apps/cadence_management
-COPY apps/cadence_control /workspace/apps/cadence_control
-COPY apps/cadence_reads /workspace/apps/cadence_reads
 COPY apps/cadence /workspace/apps/cadence
 COPY apps/cadence_web /workspace/apps/cadence_web
 COPY packages /workspace/packages

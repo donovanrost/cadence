@@ -36,7 +36,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.FleetStartInputs do
   def maximum_requirements,
     do:
       Application.get_env(
-        :cadence_management,
+        :cadence_contact_planning,
         :fleet_planning_requirement_limit,
         @maximum_requirements
       )
