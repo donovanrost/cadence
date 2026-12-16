@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservations do
   alias Cadence.Control.Contacts.{ContactLifecycle, ContactSettler, ContactStore}
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Platform.Repo
 
   @sample_size 10
@@ -219,7 +219,7 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservations do
 
   defp named_passes(org, mission, passes) do
     ids = Enum.map(passes, & &1.spacecraft_id)
-    {:ok, spacecraft} = Spacecraft.fetch_spacecrafts_in_batches(org, mission, ids)
+    {:ok, spacecraft} = FleetDirectory.spacecraft_by_ids(org, mission, ids)
 
     Enum.map(passes, fn pass ->
       craft = spacecraft[pass.spacecraft_id]

@@ -47,7 +47,8 @@ defmodule Cadence.Management.FleetDirectoryTest do
     {org, mission} = seed_mission()
     {other_org, other_mission} = seed_mission()
     one = craft(org, mission, "Alpha", %{scid: 11})
-    two = craft(org, mission, "Bravo", %{scid: 12, lifecycle_state: :archived})
+    two = craft(org, mission, "Bravo", %{scid: 12})
+    {:ok, _} = SpacecraftStore.archive_spacecraft(org, mission, two.spacecraft_id, %{})
     _elsewhere = craft(other_org, other_mission, "Elsewhere")
 
     assert [%SpacecraftRef{} = ref] = FleetDirectory.spacecraft(org, mission)

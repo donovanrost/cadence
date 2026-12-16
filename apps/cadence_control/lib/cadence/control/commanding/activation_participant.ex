@@ -28,7 +28,7 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   alias Cadence.Control.Commanding.Groups.Timeline
   alias Cadence.Control.Commanding.RequestActivity
   alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Platform.ScopedReadUpdates
 
   @impl true
@@ -120,13 +120,10 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   def uses(_org, _mission, {:spacecraft, []}, _opts), do: %{}
 
   def uses(org, mission, {:spacecraft, ids}, _opts) do
-    wanted = MapSet.new(ids)
-
     by_spacecraft =
       org
-      |> SourceEndpoints.list_source_endpoints(mission)
-      |> Enum.filter(&MapSet.member?(wanted, &1.spacecraft_id))
-      |> Enum.group_by(& &1.spacecraft_id, & &1.source_endpoint_id)
+      |> FleetDirectory.source_endpoints_by_spacecraft(mission, ids)
+      |> Map.new(fn {id, refs} -> {id, Enum.map(refs, & &1.id)} end)
 
     all = by_spacecraft |> Map.values() |> List.flatten()
     commanded = RequestActivity.endpoints_with_requests(org, mission, all)

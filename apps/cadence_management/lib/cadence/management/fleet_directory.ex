@@ -167,6 +167,15 @@ defmodule Cadence.Management.FleetDirectory do
     end
   end
 
+  @doc "The ids among `ids` that exist as the mission's source endpoints (one query)."
+  @spec existing_source_endpoint_ids(binary(), [binary()]) :: [binary()]
+  def existing_source_endpoint_ids(mission_id, ids) when is_binary(mission_id) and is_list(ids) do
+    SourceEndpointView
+    |> where([row], row.mission_id == ^mission_id and row.id in ^ids)
+    |> select([row], row.id)
+    |> Repo.all()
+  end
+
   @doc "The named source endpoints of a mission, keyed by id; unknown ids are absent."
   @spec source_endpoints_by_ids(binary(), binary(), [binary()]) ::
           %{optional(binary()) => SourceEndpointRef.t()}

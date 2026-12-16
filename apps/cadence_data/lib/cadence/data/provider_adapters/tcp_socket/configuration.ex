@@ -9,6 +9,7 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket.Configuration do
 
   # (ux U50) Default for quiet_connection_ms: our own connection read nothing for this long.
   @quiet_connection_ms 30_000
+  @protocol_families ~w(space_packet packet space_packet_stream tm tm_transfer_frame cop1_clcw)a
 
   @doc """
   Whether a provider configuration asks for the profile's shared listener (#87: `listener:
@@ -98,9 +99,14 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket.Configuration do
            configuration["ingress_protocol_family"]
          ) do
       family when is_atom(family) -> family
-      family when is_binary(family) -> String.to_existing_atom(family)
+      family when is_binary(family) -> known_family(family) || String.to_existing_atom(family)
     end
   end
+
+  # A persisted family is a string. The families the runtime decodes are literals here, so they
+  # exist as atoms however little of the system is loaded (a test VM loads modules lazily).
+  defp known_family(family),
+    do: Enum.find(@protocol_families, &(Atom.to_string(&1) == family))
 
   defp delivery_auth(configuration) do
     case Map.get(configuration, :delivery_auth, configuration["delivery_auth"]) do

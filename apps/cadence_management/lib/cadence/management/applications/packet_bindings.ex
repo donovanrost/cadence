@@ -34,8 +34,8 @@ defmodule Cadence.Management.Applications.PacketBindings do
   alias Cadence.Management.Applications.PacketBindings.{BindingRow, ConfigurationRow, ResourceRow}
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Contracts.Revision
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Management.FleetDirectory
+  alias Cadence.Management.FleetDirectory.Contracts.SourceEndpointRef
   alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
@@ -110,7 +110,7 @@ defmodule Cadence.Management.Applications.PacketBindings do
     installations = ApplicationInstallations.installed_by_ids(org, mission, installation_ids)
 
     source_ids = for {_, %{source_endpoint_ref: id}, _} <- replacements, is_binary(id), do: id
-    endpoints = SourceEndpoints.fetch_source_endpoints_by_ids(org, mission, Enum.uniq(source_ids))
+    endpoints = FleetDirectory.source_endpoints_by_ids(org, mission, Enum.uniq(source_ids))
 
     with {:ok, rows} <- resync_rows(mission, replacements, installations, endpoints) do
       persist_resync_rows(rows)
@@ -156,7 +156,7 @@ defmodule Cadence.Management.Applications.PacketBindings do
   defp resync_endpoint(context, id, endpoints) do
     with {:ok, endpoint} <- Map.fetch(endpoints, id),
          :ok <- endpoint_matches_context(endpoint, context) do
-      {:ok, endpoint.source_endpoint_id}
+      {:ok, endpoint.id}
     else
       :error -> {:error, :source_endpoint_not_found}
       {:error, reason} -> {:error, reason}
@@ -536,30 +536,33 @@ defmodule Cadence.Management.Applications.PacketBindings do
          source_endpoint_ref
        )
        when is_binary(source_endpoint_ref) and source_endpoint_ref != "" do
-    with {:ok, %SourceEndpoint{} = endpoint} <-
-           SourceEndpoints.fetch_source_endpoint(
+    with {:ok, %SourceEndpointRef{} = endpoint} <-
+           FleetDirectory.fetch_source_endpoint(
              organization_id,
              mission_id,
              source_endpoint_ref
            ),
          :ok <- endpoint_matches_context(endpoint, console_context) do
-      {:ok, endpoint.source_endpoint_id}
+      {:ok, endpoint.id}
     end
   end
 
   defp validate_source_endpoint(_organization_id, _mission_id, _console_context, _source),
     do: {:error, :packet_binding_source_endpoint_required}
 
-  defp endpoint_matches_context(%SourceEndpoint{}, %ConsoleContext{placement: :mission}), do: :ok
-  defp endpoint_matches_context(%SourceEndpoint{spacecraft_id: nil}, %ConsoleContext{}), do: :ok
+  defp endpoint_matches_context(%SourceEndpointRef{}, %ConsoleContext{placement: :mission}),
+    do: :ok
+
+  defp endpoint_matches_context(%SourceEndpointRef{spacecraft_id: nil}, %ConsoleContext{}),
+    do: :ok
 
   defp endpoint_matches_context(
-         %SourceEndpoint{spacecraft_id: spacecraft_id},
+         %SourceEndpointRef{spacecraft_id: spacecraft_id},
          %ConsoleContext{placement: :spacecraft, spacecraft_id: spacecraft_id}
        ),
        do: :ok
 
-  defp endpoint_matches_context(%SourceEndpoint{}, %ConsoleContext{}),
+  defp endpoint_matches_context(%SourceEndpointRef{}, %ConsoleContext{}),
     do: {:error, :source_endpoint_belongs_to_other_spacecraft}
 
   defp selected_packet_ids(attrs) do

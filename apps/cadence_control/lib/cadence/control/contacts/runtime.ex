@@ -13,10 +13,9 @@ defmodule Cadence.Control.Contacts.Runtime do
   alias Cadence.Data.Runtime, as: DataRuntime
   alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Management.Comms
+  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
 
   @spec start_realized_contact(RealizedContact.t()) :: {:ok, pid()} | {:error, term()}
   def start_realized_contact(%RealizedContact{} = realized_contact) do
@@ -230,10 +229,10 @@ defmodule Cadence.Control.Contacts.Runtime do
     fetched =
       case realized_contact.organization_id do
         org when is_binary(org) and org != "" ->
-          Spacecraft.fetch_spacecraft(org, realized_contact.mission_id, spacecraft_id)
+          FleetDirectory.fetch_spacecraft(org, realized_contact.mission_id, spacecraft_id)
 
         _none ->
-          Spacecraft.fetch_spacecraft(realized_contact.mission_id, spacecraft_id)
+          FleetDirectory.fetch_spacecraft(realized_contact.mission_id, spacecraft_id)
       end
 
     scid =
@@ -265,14 +264,14 @@ defmodule Cadence.Control.Contacts.Runtime do
     fetch_result =
       case realized_contact.organization_id do
         organization_id when is_binary(organization_id) and organization_id != "" ->
-          SourceEndpoints.fetch_source_endpoint(
+          FleetDirectory.fetch_source_endpoint(
             organization_id,
             realized_contact.mission_id,
             source_endpoint_ref
           )
 
         _other ->
-          SourceEndpoints.fetch_source_endpoint(realized_contact.mission_id, source_endpoint_ref)
+          FleetDirectory.fetch_source_endpoint(realized_contact.mission_id, source_endpoint_ref)
       end
 
     case fetch_result do
