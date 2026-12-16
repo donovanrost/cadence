@@ -1,6 +1,6 @@
 # planes:home commanding
 # Needs the telemetry plug-in's capability family and the uplink gateway's, which this app's test config registers.
-defmodule Cadence.Data.Capability.DefinitionRegistryTest do
+defmodule Cadence.Commanding.Capability.DefinitionRegistryTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Capability.{DefinitionRegistry, ValidationContext}

@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.MemberNamingTest do
+defmodule Cadence.Workspace.MemberNamingTest do
   @moduledoc """
   #469 (#146): Displays & Alarms name a person only while they hold an active membership in the
   organization being read, checked at read time, and never by email or id. Every dashboards read

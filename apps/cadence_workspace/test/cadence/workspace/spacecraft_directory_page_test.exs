@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.SpacecraftDirectoryPageTest do
+defmodule Cadence.Workspace.SpacecraftDirectoryPageTest do
   @moduledoc """
   The Setup directory a page at a time (#796): keyset paging by name then id, the server-side
   filter, the whole-mission summary and its one-query shape at 1,000 spacecraft.

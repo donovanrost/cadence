@@ -24,9 +24,6 @@ defmodule Cadence.Platform.OperationalEvents.VocabulariesTest do
         :cadence_telemetry,
         :cadence_commanding,
         :cadence_workspace,
-        :cadence_management,
-        :cadence_data,
-        :cadence_control,
         :cadence
       ]
       |> Enum.flat_map(&Application.spec(&1, :modules))

@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.PassesLoadAllTest do
+defmodule Cadence.Commanding.PassesLoadAllTest do
   @moduledoc """
   `Passes.load_all/6` (#1040): every pass matching the filters, paged by the keyset until the read
   is complete, or `{:error, :truncated}`, never a silently cut list.

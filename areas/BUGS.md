@@ -47,3 +47,7 @@ Bugs found while executing [DAG.md](DAG.md) (format in [AGENT_GUIDE.md](AGENT_GU
 - Node: E4b, seen once in a full `cadence_control` run (1039/1040). It passes alone.
 - Suspected cause: a fixed listen host/port shared with another test running at the same time.
 - Status: open (watch at MS2).
+
+## BUG-E12-1: a test restored the wrong config namespace
+- Node / area: E12 / contacts. `profile_acceptor_runtime_test` put `:contact_settlement` under `:cadence_contacts` and restored it under `:cadence_control`, so `deadline_ms: 2_000` leaked into later tests of the run. Fixed in the moved test (restore under `:cadence_contacts`).
+- Status: fixed.

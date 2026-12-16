@@ -1,7 +1,7 @@
 defmodule Cadence.ProcessDataCase do
   @moduledoc """
   Tests that hold process data (shared sandbox, no async). Cleanup stops the runtime's missions: a
-  Control test passes `support: Cadence.ControlRuntimeTestSupport` (see `Cadence.RuntimeCase`).
+  Control test passes `support: Cadence.RunningMissionsTestSupport` (see `Cadence.RuntimeCase`).
   """
 
   use ExUnit.CaseTemplate

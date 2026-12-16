@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.PassOverlapOptionTest do
+defmodule Cadence.Commanding.PassOverlapOptionTest do
   @moduledoc """
   #1051: reading a mission's passes decorates each with its listener overlap, which resolves the
   paths (path templates, provider and transport profiles) of every booked contact around the

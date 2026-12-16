@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.AttentionOverlapTest do
+defmodule Cadence.Contacts.AttentionOverlapTest do
   @moduledoc "One row for one cause: an open activation_apply issue hides the not-applied runtime."
   use ExUnit.Case, async: true
 

@@ -1,7 +1,7 @@
 defmodule Cadence.RuntimeTestSupport do
   @moduledoc false
   # Data's runtime preparation: before and after a test, stop the missions the Data runtime holds
-  # and reset the current-value store. `Cadence.ControlRuntimeTestSupport` does Control's part too.
+  # and reset the current-value store. `Cadence.RunningMissionsTestSupport` does Control's part too.
 
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Telemetry.Storage.CurrentValueStore

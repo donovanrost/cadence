@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.CommandTargetNamesTest do
+defmodule Cadence.Commanding.CommandTargetNamesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Commanding.Commands

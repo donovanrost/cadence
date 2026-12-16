@@ -7,7 +7,7 @@ defmodule Cadence.RuntimeCase do
   The case owns the sandbox in shared mode and, around each test, stops the missions the test
   started. What "the missions" are depends on the layer: the default `support:` is
   `Cadence.RuntimeTestSupport` (Data's runtime); a Control test passes
-  `support: Cadence.ControlRuntimeTestSupport`, which stops Control's missions and settlers as well.
+  `support: Cadence.RunningMissionsTestSupport`, which stops Control's missions and settlers as well.
   A case that needs two layers lives in the higher one and `use`s the lower (S0 design 7.2).
 
   `isolated: true` tags the test `runtime_case: :isolated`: it gets its own, non-shared sandbox

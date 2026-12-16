@@ -1,7 +1,7 @@
 defmodule Cadence.Workspace.Dashboards.DataLinkResolverTest do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.LimitViews, as: LimitReads
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   import Cadence.DataLinkResolverFixtures
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.DerivedPointsCompositionsTest do
+defmodule Cadence.Telemetry.DerivedPointsCompositionsTest do
   @moduledoc """
   Two compositions in one mission (#451, after M): craft A runs revision X, which derives
   `bus_volts`, craft B runs revision Y, which derives `bus_amps`. The point catalog for a craft

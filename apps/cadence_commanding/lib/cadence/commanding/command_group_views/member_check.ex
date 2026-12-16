@@ -7,7 +7,7 @@ defmodule Cadence.Commanding.CommandGroupViews.MemberCheck do
 
   It compares counts, not which commands, so its words say only that the commands changed.
   todo(#120): GroupDecision's private members_as_submitted/2 calls this once #280 lands; until
-  then Cadence.Reads.CommandGroupMembersChangedTest pins the two together.
+  then Cadence.Commanding.CommandGroupMembersChangedTest pins the two together.
   """
 
   alias Cadence.Commanding.CommandGroups.Contracts.CommandGroup

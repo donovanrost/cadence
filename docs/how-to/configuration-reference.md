@@ -20,11 +20,11 @@ Use this as a quick reference when you need to answer:
 
 ## 1. Runtime defaults in application-owned configuration
 
-Each layer app owns the keys it reads, under its own application name
-(`config :cadence_platform`, `:cadence_data`, `:cadence_management`, `:cadence_control`,
-`:cadence_reads`), in its `config/layer.exs`. The root
+Each app owns the keys it reads, under its own application name
+(`config :cadence_platform`, `:cadence_mission_runtime`, `:cadence_fleet`, `:cadence_telemetry`, and so
+on, one per area), in its `config/layer.exs`. The root
 [`apps/cadence/config/config.exs`](../../apps/cadence/config/config.exs) imports them in dependency
-order and adds the composition block (values a lower layer reads that name a higher layer's module).
+order and adds the composition block (values a lower area reads that name a higher area's module).
 
 The Phoenix composition root imports those core defaults and adds web policy in
 [`apps/cadence_web/config/config.exs`](../../apps/cadence_web/config/config.exs).

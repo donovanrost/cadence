@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.ChangeSetOutcomeKindsTest do
+defmodule Cadence.Workspace.ChangeSetOutcomeKindsTest do
   @moduledoc """
   #522 follow-up (domain): every registered configuration kind is classified for the preview's
   readiness read, either as read (`readiness_kinds/0`) or as not read (`not_read_kinds/0`).

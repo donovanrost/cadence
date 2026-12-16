@@ -11,7 +11,7 @@ defmodule Cadence.DataConnections.BootTest do
   alias Cadence.DataConnections.Supervisor, as: DataConnectionsSupervisor
   alias Cadence.TestSupport.NotRunning
 
-  @higher_apps ~w(cadence_data cadence_management cadence_control cadence_reads cadence cadence_web)a
+  @higher_apps ~w(cadence cadence_web)a
 
   test "the Data connections app is started after the areas below it, with no app above it" do
     started = Enum.map(Application.started_applications(), &elem(&1, 0))
@@ -52,7 +52,7 @@ defmodule Cadence.DataConnections.BootTest do
            } = Application.get_env(:cadence_data_connections, :job_handlers)
 
     NotRunning.assert_not_running([
-      "Cadence.Control.Supervisor",
+      "Cadence.Fleet.Supervisor",
       "Cadence.Workspace.Supervisor"
     ])
   end

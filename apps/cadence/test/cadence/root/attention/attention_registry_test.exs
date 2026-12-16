@@ -20,10 +20,6 @@ defmodule Cadence.Attention.RegistryCompositionTest do
       :cadence_telemetry,
       :cadence_commanding,
       :cadence_workspace,
-      :cadence_management,
-      :cadence_data,
-      :cadence_control,
-      :cadence_reads,
       :cadence
     ]
     |> Enum.flat_map(&Application.spec(&1, :modules))

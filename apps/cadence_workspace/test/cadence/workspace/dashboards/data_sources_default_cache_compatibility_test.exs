@@ -1,5 +1,5 @@
 defmodule Cadence.Workspace.Dashboards.DataSourcesDefaultCacheCompatibilityTest do
-  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.ConfigCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   import Cadence.DataSourcesFixtures
 

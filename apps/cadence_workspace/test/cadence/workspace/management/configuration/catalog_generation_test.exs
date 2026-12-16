@@ -1,6 +1,6 @@
 defmodule Cadence.Fleet.ChangeSets.CatalogGenerationTest do
   @moduledoc "Catalog-path generations (DECISIONS #36/#65)."
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Fleet.ActivationGenerations
   alias Cadence.Fleet.ActivationGenerations.Receipts

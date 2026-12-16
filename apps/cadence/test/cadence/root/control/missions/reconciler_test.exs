@@ -1,6 +1,6 @@
 # planes:home root
 defmodule Cadence.Fleet.MissionControl.ReconcilerTest do
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 

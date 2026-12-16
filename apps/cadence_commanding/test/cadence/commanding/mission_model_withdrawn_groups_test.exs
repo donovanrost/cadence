@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.MissionModelWithdrawnGroupsTest do
+defmodule Cadence.Commanding.MissionModelWithdrawnGroupsTest do
   @moduledoc """
   E2 (#546; the CTO's addition): the withdrawn revision's read, which is also the withdraw answer,
   lists the GO'd, unreleased command groups the withdrawal reaches (`affected_groups`, at most 50,

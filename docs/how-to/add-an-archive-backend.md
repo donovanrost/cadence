@@ -158,12 +158,12 @@ Backends are selected through application config.
 Current defaults in
 [`apps/cadence_mission_runtime/config/layer.exs`](../../apps/cadence_mission_runtime/config/layer.exs)
 (`config :cadence_mission_runtime`) and
-[`apps/cadence_data/config/layer.exs`](../../apps/cadence_data/config/layer.exs):
+[`apps/cadence_telemetry/config/layer.exs`](../../apps/cadence_telemetry/config/layer.exs):
 
 - `:ingress_archive` -> filesystem
 - `:protocol_record_archive` -> filesystem
-- `:telemetry_current_value_store` -> ETS (`config :cadence_data`)
-- `:telemetry_history_store` -> Noop (`config :cadence_data`)
+- `:telemetry_current_value_store` -> ETS (`config :cadence_telemetry`)
+- `:telemetry_history_store` -> Noop (`config :cadence_telemetry`)
 
 That means a new backend should be selectable with the same config pattern:
 
@@ -209,8 +209,8 @@ At minimum, cover:
 
 Reference tests:
 
-- [`ingress archive filesystem tests`](../../apps/cadence_data/test/cadence/data/mission_runtime/ingress_archive/file_system_test.exs)
-- [`protocol archive filesystem tests`](../../apps/cadence_data/test/cadence/data/mission_runtime/protocol/record_archive/file_system_test.exs)
+- [`ingress archive filesystem tests`](../../apps/cadence_telemetry/test/cadence/telemetry/mission_runtime/ingress_archive/file_system_test.exs)
+- [`protocol archive filesystem tests`](../../apps/cadence_telemetry/test/cadence/telemetry/mission_runtime/protocol/record_archive/file_system_test.exs)
 
 ## 10. Prefer archive + index over large OLTP tables
 

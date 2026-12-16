@@ -117,8 +117,6 @@
   "Contacts.WatermarkEvents" => {:contacts, :read},
   "Contacts.WindowCursor" => {:contacts, :read},
   "Contacts.WindowMoveEvents" => {:contacts, :read},
-  "Control.Application" => {:wiring, :orchestration, :dissolve},
-  "Control.Supervisor" => {:wiring, :orchestration, :dissolve},
   "DataConnections.Application" => {:data_connections, :orchestration},
   "DataConnections.AuditSources" => {:data_connections, :read},
   "DataConnections.Composition" => {:data_connections, :orchestration},

@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.EventLogContextNamesTest do
+defmodule Cadence.Workspace.EventLogContextNamesTest do
   @moduledoc """
   #472 (#462, #146 rule C1): the Timeline names a person only while they hold an active
   membership in the mission's organization, checked at read time. No email, ever.

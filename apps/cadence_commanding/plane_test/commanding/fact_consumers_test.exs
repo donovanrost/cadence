@@ -1,4 +1,4 @@
-defmodule Cadence.Control.FactConsumersTest do
+defmodule Cadence.Commanding.FactConsumersTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Commanding.Queue.ContactFactConsumer

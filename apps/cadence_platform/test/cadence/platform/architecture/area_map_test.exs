@@ -86,7 +86,7 @@ defmodule Cadence.Platform.Architecture.AreaMapTest do
       assert String.starts_with?(target, AreaMap.namespace(area) <> "."), key
     end
 
-    assert Enum.sort(AreaMap.wiring_features(map)) == ~w(Control.Application Control.Supervisor)
+    assert AreaMap.wiring_features(map) == []
   end
 
   test "the strict ratchet is read from the policy file" do

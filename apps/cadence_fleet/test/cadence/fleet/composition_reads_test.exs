@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.CompositionReadsTest do
+defmodule Cadence.Fleet.CompositionReadsTest do
   @moduledoc """
   D2 (#543; design `mission-composition-design.md` §6): the composition the reads show beside a
   revision's catalog revision. The per-mission number (mms-engineer's note 1), the layer's

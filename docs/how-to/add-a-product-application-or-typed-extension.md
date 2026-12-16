@@ -84,9 +84,9 @@ configuration, presentation, or behavior module is invalid.
 ## 3. Add one typed package contribution
 
 Add the appropriate contribution value under
-[`Cadence.Platform.Extensions`](../../apps/cadence_management/lib/cadence/management/extensions), then include
+[`Cadence.Platform.Extensions`](../../apps/cadence_platform/lib/cadence/platform/extensions), then include
 it in a compiled `ExtensionPackage` in
-[`Cadence.Platform.Extensions.Registry`](../../apps/cadence_management/lib/cadence/management/extensions/registry.ex).
+[`Cadence.Platform.Extensions.Registry`](../../apps/cadence_platform/lib/cadence/platform/extensions/registry.ex).
 
 Keep these identities separate:
 

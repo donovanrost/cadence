@@ -384,26 +384,6 @@ jobs:
       - name: Workspace app, mix test --partitions 2
         working-directory: apps/cadence_workspace
         run: mix test --partitions 2 --slowest-modules 10
-      # The Data app's own suite, on cadence_test_data_<partition>.
-      # Its few no-start tests run in the "Plane tests" step (mix test.planes).
-      - name: Data app, mix test --partitions 2
-        working-directory: apps/cadence_data
-        run: mix test --partitions 2 --slowest-modules 10
-      # The Management app's own suite, on cadence_test_management_<partition>.
-      # Its three no-start tests run in "Plane tests" (mix test.planes).
-      - name: Management app, mix test --partitions 2
-        working-directory: apps/cadence_management
-        run: mix test --partitions 2 --slowest-modules 10
-      # The Control app's own suite, on cadence_test_control_<partition>.
-      # Its no-start tests run in "Plane tests" (mix test.planes).
-      - name: Control app, mix test --partitions 2
-        working-directory: apps/cadence_control
-        run: mix test --partitions 2 --slowest-modules 10
-      # The Reads app's own suite, on cadence_test_reads_<partition>.
-      # Its no-start tests run in "Plane tests" (mix test.planes).
-      - name: Reads app, mix test --partitions 2
-        working-directory: apps/cadence_reads
-        run: mix test --partitions 2 --slowest-modules 10
       - name: mix test --partitions 2
         working-directory: apps/cadence
         run: mix test --partitions 2 --slowest-modules 10
@@ -902,7 +882,7 @@ jobs:
       # the first one exists this step only reports that; adding one needs no workflow change.
       - name: mix test --only questdb
         run: |
-          for app in apps/cadence_control apps/cadence_reads apps/cadence; do
+          for app in apps/cadence*; do
             if ! grep -rqE '@(module)?tag[[:space:]]+:questdb\b' "$app/test"; then
               echo "No :questdb-tagged tests in $app."
               continue
@@ -949,7 +929,7 @@ jobs:
         env:
           CADENCE_TEST_INGRESS_JOURNAL: "off"
         run: |
-          for app in apps/cadence_control apps/cadence_reads apps/cadence; do
+          for app in apps/cadence*; do
             if ! grep -rqE '@moduletag[[:space:]]+:ingest_journal_matrix\b' "$app/test"; then
               echo "No :ingest_journal_matrix tests in $app."
               continue

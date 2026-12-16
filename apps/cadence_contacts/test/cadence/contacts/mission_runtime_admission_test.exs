@@ -1,4 +1,4 @@
-defmodule Cadence.Control.MissionRuntimeAdmissionTest do
+defmodule Cadence.Contacts.MissionRuntimeAdmissionTest do
   @moduledoc """
   A runtime admission failure made loud (11-17 calibration incident; lead, director, U91). The
   reconciler held `{:mission_runtime_spec_mismatch, :binding_set_content_sha256}` from 14:04:18Z,

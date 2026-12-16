@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.FleetStatusLiveAlarmsTest do
+defmodule Cadence.Workspace.FleetStatusLiveAlarmsTest do
   @moduledoc """
   The fleet's condition is the LIVE catalog monitoring alarms (#871, DECISIONS #17; the ground
   limits no longer count, #451 T3d). A live critical alarm shows on Fleet, and the read stays a fixed

@@ -30,7 +30,7 @@ binding, runtime default, section, repeat, or override violates the compiled
 Dashboard Document contract.
 
 The machine-readable authoring contract is
-[`apps/cadence_management/priv/dashboard_document.schema.json`](../../apps/cadence_management/priv/dashboard_document.schema.json).
+[`apps/cadence_workspace/priv/dashboard_document.schema.json`](../../apps/cadence_workspace/priv/dashboard_document.schema.json).
 The compiled validator remains authoritative because it also checks registered
 widget types and domain-specific runtime semantics.
 

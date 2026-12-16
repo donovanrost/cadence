@@ -41,7 +41,6 @@ defmodule CadenceWeb.MixProject do
     [
       {:bandit, "~> 1.5"},
       {:cadence, path: "../cadence", env: Mix.env()},
-      {:cadence_control, path: "../cadence_control", env: Mix.env()},
       {:cadence_mission_runtime, path: "../cadence_mission_runtime", env: Mix.env()},
       {:cadence_models, path: "../cadence_models", env: Mix.env()},
       {:cadence_fleet, path: "../cadence_fleet", env: Mix.env()},
@@ -52,9 +51,6 @@ defmodule CadenceWeb.MixProject do
       {:cadence_telemetry, path: "../cadence_telemetry", env: Mix.env()},
       {:cadence_commanding, path: "../cadence_commanding", env: Mix.env()},
       {:cadence_workspace, path: "../cadence_workspace", env: Mix.env()},
-      {:cadence_data, path: "../cadence_data", env: Mix.env()},
-      {:cadence_management, path: "../cadence_management", env: Mix.env()},
-      {:cadence_reads, path: "../cadence_reads", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_attention, path: "../cadence_attention", env: Mix.env()},
       {:cadence_boundary, path: "../../packages/cadence_boundary"},

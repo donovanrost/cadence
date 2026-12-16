@@ -27,7 +27,6 @@ defmodule Cadence.Fleet.ActivationGovernanceTest do
 
   test "persists a distinct human approval without booting Control or Data" do
     NotRunning.assert_not_running([
-      "Cadence.Control.Supervisor",
       "Cadence.MissionRuntime.Engine.Supervisor"
     ])
 
@@ -77,7 +76,6 @@ defmodule Cadence.Fleet.ActivationGovernanceTest do
     assert {:ok, ^approved} = Activations.fetch_approved(request.activation_request_id)
 
     NotRunning.assert_not_running([
-      "Cadence.Control.Supervisor",
       "Cadence.MissionRuntime.Engine.Supervisor"
     ])
   end

@@ -365,7 +365,12 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementTemplate
   """
   @spec fan_out_limit() :: pos_integer()
   def fan_out_limit,
-    do: Application.get_env(:cadence_management, :template_fan_out_limit, @default_fan_out_limit)
+    do:
+      Application.get_env(
+        :cadence_contact_planning,
+        :template_fan_out_limit,
+        @default_fan_out_limit
+      )
 
   defp fan_out_bound(count) do
     if count > fan_out_limit(),

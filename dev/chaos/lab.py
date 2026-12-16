@@ -333,7 +333,7 @@ def renew_contacts():
     for pod in pods:
         print(f"Waiting for synthetic contact shutdown on {pod}", flush=True)
         rpc(pod, f'for id <- Jason.decode!({json.dumps(encoded)}), do: '
-                 f':ok = Cadence.Control.Contacts.stop_realized_contact_sync("{MISSION}", id)')
+                 f':ok = Cadence.MissionRuntime.Engine.stop_realized_contact_sync("{MISSION}", id)')
     print("Creating fresh synthetic contact identities", flush=True)
     rpc(pods[0], 'Code.eval_file("/lab/scripts/contacts.exs")')
     kube("scale", "deployment/traffic", "--replicas=1", capture=False)

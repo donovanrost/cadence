@@ -5,7 +5,7 @@ defmodule Cadence.DerivedTelemetryContractTest do
   alias Cadence.TestSupport.NotRunning
 
   test "data-plane evaluation requires an exact definition snapshot" do
-    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
+    NotRunning.assert_not_running(["Cadence.Platform.Repo"])
 
     assert {:error, :derived_definition_snapshot_required} =
              DerivedTelemetry.evaluate("mission-data-plane")

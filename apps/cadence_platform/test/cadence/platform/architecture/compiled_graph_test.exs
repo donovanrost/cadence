@@ -8,10 +8,10 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
     tmp_dir: root
   } do
     platform = Path.join(root, "apps/cadence_platform")
-    data = Path.join(root, "apps/cadence_data")
-    management = Path.join(root, "apps/cadence_management")
-    control = Path.join(root, "apps/cadence_control")
-    reads = Path.join(root, "apps/cadence_reads")
+    data = Path.join(root, "apps/cadence_mission_runtime")
+    management = Path.join(root, "apps/cadence_models")
+    control = Path.join(root, "apps/cadence_fleet")
+    reads = Path.join(root, "apps/cadence_workspace")
     domain = Path.join(root, "apps/cadence")
     web = Path.join(root, "apps/cadence_web")
 
@@ -31,7 +31,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
 
       def project,
         do: [
-          app: :cadence_data,
+          app: :cadence_mission_runtime,
           version: "0.1.0",
           deps: [{:cadence_platform, path: "../cadence_platform"}]
         ]
@@ -44,7 +44,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
 
       def project,
         do: [
-          app: :cadence_management,
+          app: :cadence_models,
           version: "0.1.0",
           deps: [{:cadence_platform, path: "../cadence_platform"}]
         ]
@@ -57,12 +57,12 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
 
       def project,
         do: [
-          app: :cadence_control,
+          app: :cadence_fleet,
           version: "0.1.0",
           deps: [
             {:cadence_platform, path: "../cadence_platform"},
-            {:cadence_data, path: "../cadence_data"},
-            {:cadence_management, path: "../cadence_management"}
+            {:cadence_mission_runtime, path: "../cadence_mission_runtime"},
+            {:cadence_models, path: "../cadence_models"}
           ]
         ]
     end
@@ -74,9 +74,9 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
 
       def project,
         do: [
-          app: :cadence_reads,
+          app: :cadence_workspace,
           version: "0.1.0",
-          deps: [{:cadence_control, path: "../cadence_control"}]
+          deps: [{:cadence_fleet, path: "../cadence_fleet"}]
         ]
     end
     """)
@@ -90,7 +90,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
           app: :cadence,
           version: "0.1.0",
           deps: [
-            {:cadence_reads, path: "../cadence_reads"}
+            {:cadence_workspace, path: "../cadence_workspace"}
           ]
         ]
     end

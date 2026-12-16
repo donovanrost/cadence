@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.OrganizationAuditProjectionTest do
+defmodule Cadence.Workspace.OrganizationAuditProjectionTest do
   @moduledoc """
   S5b: the organization audit reads its Workspace table, not each domain's records. Over one
   seeded organization (two missions, members who join, change role and leave, settings changes

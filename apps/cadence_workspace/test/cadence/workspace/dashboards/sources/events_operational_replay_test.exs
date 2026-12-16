@@ -1,5 +1,5 @@
 defmodule Cadence.Workspace.Dashboards.Sources.EventsOperationalReplayTest do
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Contribution.Dashboards.{Field, PlannedSourceRequest}
   alias Cadence.Workspace.Dashboards.{ResolvedSourceBinding, SourceResult}

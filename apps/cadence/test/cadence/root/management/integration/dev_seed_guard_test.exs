@@ -61,7 +61,7 @@ defmodule Cadence.Integration.DevSeedGuardTest do
     # The decision tables span the apps: Fleet's, Contacts', Contact planning's, Commanding's, Management's, Control's.
     modules =
       Enum.flat_map(
-        ~w(cadence_fleet cadence_contacts cadence_contact_planning cadence_commanding cadence_management cadence_control cadence)a,
+        ~w(cadence_fleet cadence_contacts cadence_contact_planning cadence_commanding cadence)a,
         &Application.spec(&1, :modules)
       )
 

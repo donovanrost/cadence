@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.OrganizationAuditNamesTest do
+defmodule Cadence.Workspace.OrganizationAuditNamesTest do
   @moduledoc """
   #470 (#462, #146 rule C1 and its exception for the organization's own Audit; OK'd by
   ca-security, ux and lead). One test per ca-security condition:

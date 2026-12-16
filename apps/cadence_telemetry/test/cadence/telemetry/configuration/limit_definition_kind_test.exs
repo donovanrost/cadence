@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Configuration.LimitDefinitionKindTest do
+defmodule Cadence.Telemetry.Configuration.LimitDefinitionKindTest do
   @moduledoc """
   Limits through change sets (DECISIONS #77, stage 2): create, edit and retire keep the point's
   versions under one id; thresholds and points are checked; limit facts are announced only after

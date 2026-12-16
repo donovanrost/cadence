@@ -1,7 +1,7 @@
 defmodule Cadence.ConfigCase do
   @moduledoc """
   Tests of configuration that may also run the mission runtime (`@moduletag :runtime`). Like
-  `Cadence.RuntimeCase`, a Control test passes `support: Cadence.ControlRuntimeTestSupport`.
+  `Cadence.RuntimeCase`, a Control test passes `support: Cadence.RunningMissionsTestSupport`.
   """
 
   use ExUnit.CaseTemplate

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.UplinkCLCWReadinessTest do
+defmodule Cadence.Contacts.UplinkCLCWReadinessTest do
   @moduledoc """
   #38 / DECISIONS #59 follow-up: a qualified uplink reads ready only while its CLCW stream is
   live. One lost first report used to leave the FOP waiting all pass while readiness said ready.

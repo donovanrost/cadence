@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.ScidMismatchTimelineTest do
+defmodule Cadence.Workspace.ScidMismatchTimelineTest do
   @moduledoc """
   ux U81 §2 (#102), end to end: domain's stored contact_scid_mismatch event reads back on the
   Timeline as a caution contact row with ux's title and secondary line, linked to the contact.

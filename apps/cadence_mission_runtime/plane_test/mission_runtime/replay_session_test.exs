@@ -10,7 +10,7 @@ defmodule Cadence.MissionRuntime.Engine.ReplaySessionTest do
 
   test "processes a bounded replay without management, control, projections, or Repo" do
     NotRunning.assert_not_running([
-      "Cadence.Control.Supervisor",
+      "Cadence.Fleet.Supervisor",
       "Cadence.Workspace.Supervisor",
       "Cadence.Platform.Repo"
     ])
@@ -60,7 +60,7 @@ defmodule Cadence.MissionRuntime.Engine.ReplaySessionTest do
            }
 
     NotRunning.assert_not_running([
-      "Cadence.Control.Supervisor",
+      "Cadence.Fleet.Supervisor",
       "Cadence.Workspace.Supervisor",
       "Cadence.Platform.Repo"
     ])

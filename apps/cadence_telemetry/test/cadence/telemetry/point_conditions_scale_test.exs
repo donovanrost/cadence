@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.PointConditionsScaleTest do
+defmodule Cadence.Telemetry.PointConditionsScaleTest do
   @moduledoc """
   A spacecraft's point conditions at 200 and 2,000 points per spacecraft, in a node whose
   current-value store also holds a 1,000-spacecraft fleet (200,000 values), as the fleet read is

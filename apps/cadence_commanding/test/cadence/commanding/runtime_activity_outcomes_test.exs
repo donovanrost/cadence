@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.RuntimeActivityOutcomesTest do
+defmodule Cadence.Commanding.RuntimeActivityOutcomesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Commanding.CommandObservables.RuntimeActivityOutcomes, as: CommandingOutcomes

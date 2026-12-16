@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.PointCatalogResolveTest do
+defmodule Cadence.Telemetry.PointCatalogResolveTest do
   @moduledoc """
   #73: a verifier subject resolves to the catalog point by point id (with or without
   `telemetry:`), the parameter's semantic id, or its qualified name. Compose's current value and

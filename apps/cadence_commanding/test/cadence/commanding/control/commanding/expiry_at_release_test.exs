@@ -9,7 +9,7 @@ defmodule Cadence.Commanding.Queue.ExpiryAtReleaseTest do
   member of its target expires at the same instant and ends `expired` itself, on both paths. The
   tests here expire a group the only way it can: all its unreleased members at once.
   """
-  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.ConfigCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   import Cadence.GroupReleaseFixtures
 

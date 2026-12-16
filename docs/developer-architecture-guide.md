@@ -43,12 +43,15 @@ state is the [plane target architecture](./architecture/management-control-data-
 
 At the Workspace project level:
 
-- Five layer apps hold the domain, one per layer below: `apps/cadence_platform`,
-  `apps/cadence_data`, `apps/cadence_management`, `apps/cadence_control` and `apps/cadence_reads`.
-  Each is its own OTP application with its own tests, migrations and config.
+- `apps/cadence_platform` holds tenancy, identity and infrastructure, and one app per product area holds
+  the domain: `cadence_mission_runtime`, `cadence_attention`, `cadence_models`, `cadence_fleet`,
+  `cadence_data_connections`, `cadence_ground_network`, `cadence_contacts`, `cadence_contact_planning`,
+  `cadence_telemetry`, `cadence_commanding` and `cadence_workspace` (ADR-026). Each is its own OTP
+  application with its own tests and config; inside an area the plane is the role of a feature
+  (authoring, orchestration, runtime, read).
 - `apps/cadence` is the composition root: `Cadence.Application`, `Cadence.RootComposition`,
   `Cadence.ExtensionCatalog`, the smoke checks, the Mix tasks that need the whole system, and the
-  integration tests that wire several layers together.
+  integration tests that wire several areas together.
 - `apps/cadence_web` contains the Phoenix API, the console socket and the console shell.
 - `apps/cadence_simulator` contains the independently runnable external ground
   network simulator.
@@ -65,19 +68,26 @@ At the Workspace project level:
   - `cadence_flight_types` (`Cadence.Flight`): data-source, raw-evidence, listen-endpoint and
     provider-response vocabulary.
 
-In a layer app every module is `Cadence.<Layer>.<Feature>...`:
+In an area app every module is `Cadence.<Area>.<Feature>...`:
 
-| Layer | Decides | Examples of features |
-| --- | --- | --- |
-| `Cadence.Management` | what is allowed and wanted: authoring, approval, policy | `Commanding`, `Contacts`, `ContactPlanning`, `Catalog`, `Governance`, `Dashboards`, `Providers`, `DataSources` |
-| `Cadence.Control` | what happens now or next: execution, scheduling, reconciliation, runtime specs | `Commanding`, `Contacts`, `ActivationGenerations`, `Providers`, `Replay`, `UplinkQualification` |
-| `Cadence.Data` | live execution | `Runtime`, `Ingress`, `Protocol`, `Telemetry`, `TelemetryQuery`, `Limits`, `Alarms`, `ProviderAdapters`, `Commanding`, `Replay` |
-| `Cadence.Platform` | tenancy, identity, infrastructure; no flight logic | `Accounts`, `Auth`, `Organizations`, `Missions`, `Repo`, `EventBus`, `OperationalEvents`, `Jobs`, `Secrets`, `Observability` |
-| `Cadence.Reads` | nothing: screen queries, projections, the dashboard engine | `FleetStatus`, `AlarmEpisodes`, `MissionEvents`, `Dashboards`, `Passes` |
+| Area | Owns |
+| --- | --- |
+| `Cadence.MissionRuntime` | the runtime substrate: engine, ingress, protocol, provider adapters, replay |
+| `Cadence.Attention` | what needs an operator: issues from registered sources and actors |
+| `Cadence.Models` | the catalog and the mission models authored over it |
+| `Cadence.Fleet` | spacecraft, configuration change sets, activation, governance, mission control |
+| `Cadence.DataConnections` | data sources, credentials, managed resources, source health |
+| `Cadence.GroundNetwork` | ground stations, providers, comms and link profiles, ephemeris, delivery listeners |
+| `Cadence.Contacts` | the contact ledger, scheduler, bookings, settlement, realized-contact execution |
+| `Cadence.ContactPlanning` | contact requirements, planning policies, plans, the planner |
+| `Cadence.Telemetry` | telemetry storage and query, semantics, limits, alarms, monitoring, derived telemetry |
+| `Cadence.Commanding` | command requests, the command queue, groups, the uplink gateway |
+| `Cadence.Workspace` | dashboards, the composed screens, settings, audit and the event log |
+| `Cadence.Platform` | tenancy, identity, infrastructure; no flight logic |
 
 Composition (`Cadence.Application`, `Cadence.RootComposition`, `Cadence.ExtensionCatalog`, smoke
-checks, Mix tasks) sits outside the layers, in `apps/cadence`. The web app is the transport edge: it parses
-requests and calls a plane's public surface, Platform, or `Cadence.Reads`.
+checks, Mix tasks) sits outside the areas, in `apps/cadence`. The web app is the transport edge: it parses
+requests and calls an area's public surface or Platform.
 
 The most important architectural rules:
 
@@ -93,20 +103,21 @@ The most important architectural rules:
 
 | From | May depend on |
 | --- | --- |
-| web | Reads, every plane's public surface, Platform, libraries |
-| Reads | Management, Control, Data (read-only), Platform, libraries |
-| Control | Management and Data public surfaces, Platform, libraries |
-| Management | Platform, libraries |
-| Data | Platform, libraries |
+| web | every area's public surface, Platform, libraries |
+| `workspace` | every other area, Platform, libraries |
+| `commanding` | models, fleet, ground network, contacts, telemetry, mission runtime, attention, Platform, libraries |
+| `contact_planning` | fleet, ground network, contacts, attention, Platform, libraries |
+| `telemetry` | models, fleet, data connections, mission runtime, attention, Platform, libraries |
+| `contacts` | fleet, ground network, data connections, mission runtime, attention, Platform, libraries |
+| `ground_network` | models, fleet, mission runtime, attention, Platform, libraries |
+| `fleet` | models, mission runtime, attention, Platform, libraries |
+| `data_connections` | mission runtime, Platform, libraries |
+| `mission_runtime`, `models`, `attention` | Platform, libraries |
 | Platform | libraries |
-| libraries | other libraries |
 
-Another layer reaches a feature only through its **top module** (for example
-`Cadence.Commanding.Queue`) or its **`Contracts.*`** types (for example
-`Cadence.Commanding.Requests.Contracts.ApprovedCommand`). A feature's Ecto schemas are private
-to it; only Reads reads another feature's tables, and never writes them.
+`.workspace.exs` is the source of this matrix.
 
-Mix enforces the direction: a layer app does not depend on a higher layer or on the root, so a
+Mix enforces the direction: an area app does not depend on an app above it or on the root, so a
 wrong-way reference fails `mix compile --warnings-as-errors`, and `mix workspace.check` refuses the
 dependency in `mix.exs`. `mix cadence.architecture.check` enforces what Mix cannot see (the surface,
 schema ownership, raw SQL tables, schema prefixes, config inversion, Reads writing nothing,
@@ -115,15 +126,13 @@ Contracts purity, library purity); `scripts/gate backend` runs it.
 ### 1.1a Running a layer's tests
 
 Run an app's tests from its own directory: `cd apps/cadence_platform && mix test`, likewise
-`cadence_data`, `cadence_management`, `cadence_control`, `cadence_reads`, and `apps/cadence` for the
+each area app, and `apps/cadence` for the
 root and integration tests (add test file paths relative to that app to narrow the run). `mix test`
 creates and migrates the app's own test database first. Each app's stack has its own database,
-`cadence_test_<stack>_<partition>`, where `<stack>` is `platform`, `data`, `management`, `control`
-or `reads` for that layer app (holding the schemas of that layer and those below it) and `full` for
-the root, web and simulator, which run the whole node. The partition is `MIX_TEST_PARTITION`.
-From the repo root, `mix test.platform`, `mix test.data`, `mix test.management`, `mix test.control`,
-`mix test.reads` and `mix test.root` run one app's suite (a layer's also runs its no-start
-`plane_test/<layer>/` files), `mix test.planes` runs the no-start suites alone, and a plain `mix test`
+`cadence_test_<stack>_<partition>`, where `<stack>` is the app's name without `cadence_` (`platform`,
+`fleet`, ...) and `full` for the root, web and simulator, which run the whole node. The partition is `MIX_TEST_PARTITION`.
+From the repo root, `mix test.platform`, `mix test.fleet`, ... (one per area) and `mix test.root` run
+one app's suite (an area's also runs its no-start `plane_test/<area>/` files), `mix test.planes` runs the no-start suites alone, and a plain `mix test`
 runs everything. Tests tagged `:scale` and `:questdb` are excluded by default; see
 `scripts/ci/run_scale_tests.py` for the scale selection, which spans every app.
 
@@ -133,20 +142,19 @@ later migrations (until the DB node gives each area its own), and every table li
 first; `mix db.setup.test` creates and migrates the test database.
 
 A test file lives in the lowest app that can compile it, because every module it references (and
-every support module it uses) lives in that app or below. Platform is below Management and Data,
-which are below Control, then Reads, then the root; Management and Data do not see each other, so a
-test that needs both is Control's. A test of a Data module that also sets up a mission through
-Management therefore sits in `apps/cadence_control/test/cadence/control/data/...` (the app, then the
-layer of the subject). Support modules follow the same rule. `scripts/architecture/check_test_homes.exs`
-checks it from the compiled graph (run it in an app under `MIX_ENV=test`) and must report 0. A test of a lower layer that must name a higher layer's module
+every support module it uses) lives in that app or below. A test that drives several areas, or
+needs several areas' test support (a runtime case with Commanding's `RunningMissionsTestSupport`),
+is an integration test in `apps/cadence/test/cadence/root/integration/`, and pins its home with
+`# planes:home root`. Support modules follow the same rule. `scripts/architecture/check_test_homes.exs`
+checks it from the compiled graph (run it in an app under `MIX_ENV=test`) and must report 0. A test of a lower area that must name a higher area's module
 (for example to assert its supervisor is not running) names it as a string
 (`Cadence.TestSupport.NotRunning`), because a module name is a compile-time reference.
 
 Cases: `Cadence.DataCase` (Platform: the sandbox), `Cadence.RuntimeCase`, `Cadence.ConfigCase` and
-`Cadence.ProcessDataCase` (the mission runtime; Data's). A Control, Reads or root test passes
-`support: Cadence.ControlRuntimeTestSupport` so the case also stops Control's missions and settlers.
-`mix test` starts the app under test and the layers below it. A layer's no-start `plane_test` files
-start its supervisors by hand with the application down and assert no higher layer came up.
+`Cadence.ProcessDataCase` (Telemetry's support, over the mission runtime). A test above Contacts passes
+`support: Cadence.RunningMissionsTestSupport` so the case also stops the running missions and contact
+settlers. `mix test` starts the app under test and the apps below it. An area's no-start `plane_test`
+files start its supervisors by hand with the application down and assert no higher area came up.
 
 ### 1.2 Where a new thing goes
 
@@ -561,9 +569,9 @@ When adding new code, these are the first places to look. Paths are under the la
 
 ### Runtime and supervision
 
-- Each layer app starts its own tree (`Cadence.Platform.Supervisor`, `Cadence.MissionRuntime.Supervisor`,
-  `Cadence.Control.ApplicationSupervisor`, `Cadence.Reads.ApplicationSupervisor`; Management starts
-  nothing), in OTP dependency order. `apps/cadence`'s `application.ex` then starts the job supervisor,
+- Each area app that runs processes starts its own tree (`Cadence.Platform.Supervisor`,
+  `Cadence.MissionRuntime.Supervisor`, `Cadence.Fleet.Supervisor`, `Cadence.Contacts.Supervisor`,
+  `Cadence.Commanding.Supervisor`, `Cadence.Workspace.Supervisor`, ...), in OTP dependency order. `apps/cadence`'s `application.ex` then starts the job supervisor,
   the post-start steps and the drain hook.
 - `data/runtime` for mission, contact and path workers.
 

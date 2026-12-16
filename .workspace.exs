@@ -1,7 +1,7 @@
 # Product areas (ADR-026 section 1; X0 design 2.3): the direction matrix between area apps, in
 # dependency order. An area app is tagged `{:layer, :area}` and `{:area, <name>}`; it may depend on the
 # areas listed here, Platform and the foundation libraries. An extraction node adds its area's tag
-# only: the allowed tags, the check and the planes' and composition's allowance come from this list.
+# only: the allowed tags, the check and the composition's allowance come from this list.
 area_deps = [
   mission_runtime: [],
   attention: [],
@@ -64,10 +64,6 @@ area_checks =
             [
               {:layer, :foundation},
               {:layer, :platform},
-              {:layer, :data},
-              {:layer, :management},
-              {:layer, :control},
-              {:layer, :reads},
               {:layer, :composition},
               {:layer, :application},
               {:layer, :area}
@@ -99,76 +95,17 @@ area_checks =
           allowed_tags: [{:layer, :foundation}]
         ]
       ],
-      [
-        id: :data_boundaries,
-        module: Workspace.Checks.EnforceBoundaries,
-        description:
-          "the Data layer only depends on Platform and foundation libraries (ADR-025 section 2)",
-        opts: [
-          tag: {:layer, :data},
-          allowed_tags: [{:layer, :platform}, {:layer, :foundation}, {:layer, :area}] ++ area_tags
-        ]
-      ],
-      [
-        id: :management_boundaries,
-        module: Workspace.Checks.EnforceBoundaries,
-        description:
-          "the Management layer only depends on Platform and foundation libraries, never on Data (ADR-025 section 2)",
-        opts: [
-          tag: {:layer, :management},
-          allowed_tags: [{:layer, :platform}, {:layer, :foundation}, {:layer, :area}] ++ area_tags
-        ]
-      ],
-      [
-        id: :control_boundaries,
-        module: Workspace.Checks.EnforceBoundaries,
-        description:
-          "the Control layer only depends on Management, Data, Platform and foundation libraries, never on Reads (ADR-025 section 2)",
-        opts: [
-          tag: {:layer, :control},
-          allowed_tags:
-            [
-              {:layer, :management},
-              {:layer, :data},
-              {:layer, :platform},
-              {:layer, :foundation},
-              {:layer, :area}
-            ] ++ area_tags
-        ]
-      ],
-      [
-        id: :reads_boundaries,
-        module: Workspace.Checks.EnforceBoundaries,
-        description:
-          "the Reads layer only depends on Control, Management, Data, Platform and foundation libraries (ADR-025 section 2)",
-        opts: [
-          tag: {:layer, :reads},
-          allowed_tags:
-            [
-              {:layer, :control},
-              {:layer, :management},
-              {:layer, :data},
-              {:layer, :platform},
-              {:layer, :foundation},
-              {:layer, :area}
-            ] ++ area_tags
-        ]
-      ],
-      # `apps/cadence`: the composition root. It wires the layer apps and is depended on by the
+      # `apps/cadence`: the composition root. It wires the area apps and is depended on by the
       # edge apps (web, simulator) only.
       [
         id: :composition_boundaries,
         module: Workspace.Checks.EnforceBoundaries,
         description:
-          "the composition root only depends on Reads, Control, Management, Data, Platform and foundation libraries",
+          "the composition root only depends on the areas, Platform and foundation libraries",
         opts: [
           tag: {:layer, :composition},
           allowed_tags:
             [
-              {:layer, :reads},
-              {:layer, :control},
-              {:layer, :management},
-              {:layer, :data},
               {:layer, :platform},
               {:layer, :foundation},
               {:layer, :area}
@@ -179,16 +116,12 @@ area_checks =
         id: :application_boundaries,
         module: Workspace.Checks.EnforceBoundaries,
         description:
-          "applications only depend on the composition root, the layers and foundation libraries",
+          "applications only depend on the composition root, the areas and foundation libraries",
         opts: [
           tag: {:layer, :application},
           allowed_tags:
             [
               {:layer, :composition},
-              {:layer, :reads},
-              {:layer, :control},
-              {:layer, :management},
-              {:layer, :data},
               {:layer, :platform},
               {:layer, :foundation},
               {:layer, :area}

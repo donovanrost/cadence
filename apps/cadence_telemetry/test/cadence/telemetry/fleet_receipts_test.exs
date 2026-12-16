@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.FleetReceiptsTest do
+defmodule Cadence.Telemetry.FleetReceiptsTest do
   @moduledoc """
   What the fleet read asks of the telemetry side (#798): each spacecraft's newest receipt from the
   current-value store without reading its values, and the durable history receipts from a cache.
