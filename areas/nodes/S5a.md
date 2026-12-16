@@ -17,7 +17,7 @@ Before 101 cross-area edges, 1 role edge, 1 cycle, 0 unmapped. After 111, 1, 1, 
 - Catalog order is exactly the old one: each kind product carries an `order` map (DEC-S5a-1) and `Kinds` sorts by it; `supported_products`, backed ids, the latest/state/raw contracts and the aggregate contracts' observable ids were dumped before and after and are byte-identical. `source_registry_test` and its fixture are untouched; the new kinds test pins the old catalog as ordered lists.
 
 ## Gate
-`GATE_BASE=areas/integration scripts/gate backend` after the alias-order fix: GREEN (every step exit 0, run at 4451bc70b, the report commit adds only this file). (First run was RED only on credo alias order in 13 touched files, fixed; credo --strict, format, forced compile, architecture check 0 new, test-file compiles all exit 0 on the re-run.)
+`GATE_BASE=areas/integration scripts/gate backend` after the alias-order fix: GREEN (every step exit 0, run at 81a1786a0, the order change; the report edit after it adds only docs). (First run was RED only on credo alias order in 13 touched files, fixed; credo --strict, format, forced compile, architecture check 0 new, test-file compiles all exit 0 on the re-run.)
 
 ## Targeted tests
 cadence_reads: `test/cadence/reads/dashboards`, `test/cadence/reads/management` and every test naming `OperationalIntervals`, `Snapshots`, `SourceTelemetry`, `ConsoleSample`, `CommsDirectory`, `SpacecraftDetail`, `EntityNames` (914, all pass after the order fix); `dashboards/sources`, `source_registry*`, `management` and the kinds test (409) re-run after the order change. cadence_web `dashboard_exploration_read_test`, `dashboard_authoring_api_test` 21 pass.
