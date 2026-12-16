@@ -24,9 +24,9 @@ defmodule Cadence.OperationalEventsFixtures do
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
   alias Cadence.Data.SourceState.Contracts.SourceStateEvents
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.PacketDefinition
 
   def transport_capability_record(

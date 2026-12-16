@@ -15,7 +15,7 @@ defmodule Cadence.Control.ModelPromotion do
     WithdrawnPins
   }
 
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.Snapshot
 
   alias Cadence.Catalog.MissionModel.{Revision, RuntimePlan}
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
@@ -26,7 +26,7 @@ defmodule Cadence.Control.ModelPromotion do
 
   @doc false
   def validate_activation_metadata(organization_id, mission_id, binding_set, metadata) do
-    if FleetSnapshot.fleet?(metadata),
+    if Snapshot.fleet?(metadata),
       do: validate_fleet(organization_id, mission_id, binding_set, metadata),
       else: validate_model_metadata(organization_id, mission_id, binding_set, metadata)
   end
@@ -35,7 +35,7 @@ defmodule Cadence.Control.ModelPromotion do
   # qualification (#92 a, director 11-15); a revision it introduces now needs both.
   defp validate_fleet(organization_id, mission_id, binding_set, metadata) do
     with :ok <- SpacecraftBindings.validate(organization_id, mission_id, metadata),
-         {:ok, entries} <- FleetSnapshot.entries(metadata) do
+         {:ok, entries} <- Snapshot.entries(metadata) do
       ApprovalGate.check(
         organization_id,
         mission_id,
@@ -129,7 +129,7 @@ defmodule Cadence.Control.ModelPromotion do
            }}
           | {:error, term()}
   def runtime_basis(%BindingSetActivation{} = activation) do
-    if FleetSnapshot.fleet?(activation.metadata),
+    if Snapshot.fleet?(activation.metadata),
       do: SpacecraftBindings.runtime_basis(activation),
       else: model_runtime_basis(activation)
   end
@@ -190,7 +190,7 @@ defmodule Cadence.Control.ModelPromotion do
 
   @doc false
   def command_authoring_basis(%BindingSetActivation{} = activation) do
-    if FleetSnapshot.fleet?(activation.metadata),
+    if Snapshot.fleet?(activation.metadata),
       do: SpacecraftBindings.command_basis(activation, nil),
       else: model_command_authoring_basis(activation)
   end

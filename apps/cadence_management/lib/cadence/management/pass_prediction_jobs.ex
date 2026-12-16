@@ -3,7 +3,7 @@ defmodule Cadence.Management.PassPredictionJobs do
   Ground network's staging of the durable `:pass_prediction` jobs (#891), where the work runs
   (`Cadence.Control.PassPrediction`). Station geometry stages it directly; fleet never names it:
   an archived spacecraft reaches it through `SpacecraftArchiveListener`, registered with
-  `Cadence.Management.Spacecraft.Contracts.ArchiveListener`:
+  `Cadence.Fleet.Spacecraft.Contracts.ArchiveListener`:
 
   - `"spacecraft"`: those spacecraft's passes from now on are recomputed; a spacecraft that is
     no longer active only loses them. Staged when an element set becomes current and when a

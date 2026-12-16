@@ -4,7 +4,7 @@ defmodule Cadence.ActivationFixtures do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer, Reference}
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.MissionModelApproval
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.MissionGenerations, as: RuntimeMissions

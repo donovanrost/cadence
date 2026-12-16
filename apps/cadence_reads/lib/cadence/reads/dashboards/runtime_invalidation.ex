@@ -163,7 +163,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeInvalidation do
       layers: [:plan, :source_result, :frame],
       default_cache_policy: nil,
       producer_status: :wired,
-      producer: "Cadence.Management.Governance",
+      producer: "Cadence.Fleet.Governance",
       notes: "Limit lifecycle changes default to the limits logical source."
     },
     %{

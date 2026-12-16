@@ -6,11 +6,11 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Control.Providers.Scheduling
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope

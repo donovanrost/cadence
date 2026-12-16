@@ -17,8 +17,8 @@ defmodule Cadence.Control.ScidRoutes do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.MissionRuntime.Protocol.Contracts.ScidRoutes
 
   @batch 1_000

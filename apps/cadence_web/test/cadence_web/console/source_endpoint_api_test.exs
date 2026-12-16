@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.SourceEndpointAPITest do
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Contracts.Organization
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}

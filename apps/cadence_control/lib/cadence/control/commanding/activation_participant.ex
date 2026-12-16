@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Commanding.ActivationParticipant do
   @moduledoc """
   Commanding's part in a configuration apply (ADR-026 S1,
-  `Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`). A catalog change (#65) or
+  `Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant`). A catalog change (#65) or
   commanding turned off (L22) on a spacecraft concerns the commands on its source endpoints:
 
   - `assess/3` in `:preview` words the HOLDs (`catalog_cancels_commands`,
@@ -24,14 +24,14 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   commanding's own tables.
   """
 
-  @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+  @behaviour Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant
 
   alias Cadence.Control.Commanding.Cancellation
   alias Cadence.Control.Commanding.GoUnreleased
   alias Cadence.Control.Commanding.Groups.Timeline
   alias Cadence.Control.Commanding.RequestActivity
-  alias Cadence.Management.ActivationParticipants.Contracts.FleetDelta
-  alias Cadence.Management.FleetDirectory
+  alias Cadence.Fleet.ActivationParticipants.Contracts.FleetDelta
+  alias Cadence.Fleet.Directory
   alias Cadence.Platform.ScopedReadUpdates
 
   @impl true
@@ -125,7 +125,7 @@ defmodule Cadence.Control.Commanding.ActivationParticipant do
   def uses(org, mission, {:spacecraft, ids}, _opts) do
     by_spacecraft =
       org
-      |> FleetDirectory.source_endpoints_by_spacecraft(mission, ids)
+      |> Directory.source_endpoints_by_spacecraft(mission, ids)
       |> Map.new(fn {id, refs} -> {id, Enum.map(refs, & &1.id)} end)
 
     all = by_spacecraft |> Map.values() |> List.flatten()

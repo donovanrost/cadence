@@ -10,7 +10,7 @@ defmodule Cadence.Reads.ChangeSetViewer.QueueSource do
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
   alias Cadence.Attention.Issues.Contracts.{Issue, Query}
-  alias Cadence.Management.Configuration
+  alias Cadence.Fleet.ChangeSets
 
   @source "change_set_staging"
   @stale_after_s 24 * 3_600
@@ -29,8 +29,7 @@ defmodule Cadence.Reads.ChangeSetViewer.QueueSource do
   # everyone who can see Setup. Cedar should decide whether Ops viewers see change-set authors.
   @impl true
   def issues(%Query{} = query),
-    do:
-      issues(Configuration.current(query.organization_id, query.mission_id).change_set, query.now)
+    do: issues(ChangeSets.current(query.organization_id, query.mission_id).change_set, query.now)
 
   @doc "Pure: the issues for `change_set` (`Configuration.current/2`'s view, or nil) at `now`."
   @spec issues(map() | nil, DateTime.t()) :: [Issue.t()]

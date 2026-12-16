@@ -15,9 +15,9 @@ defmodule Cadence.Reads.ContactFindings do
   console offers "Open in Plan".
   """
 
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Contacts.FindingWindows
   alias Cadence.Reads.WindowCursor
 

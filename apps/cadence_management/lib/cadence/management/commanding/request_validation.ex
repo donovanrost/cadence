@@ -8,10 +8,10 @@ defmodule Cadence.Management.Commanding.RequestValidation do
   """
 
   alias Cadence.Catalog.Command.{Invocation, WireEncoding}
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.Commanding.Contracts.AuthoringIdentity
   alias Cadence.Management.Commanding.Contracts.CommandPolicy
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.SourceEndpoints
   alias Cadence.Models.MissionModels
   alias Cadence.Semantics.MissionModelPlanDecoder
 

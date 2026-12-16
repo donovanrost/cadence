@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.TelemetryDecom.Configs do
   @moduledoc "Projects desired decom configuration and applied evidence without copying either."
 
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SpacecraftAssignments
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.SpacecraftAssignments
   alias Cadence.Management.TelemetryDecom.Contracts.TelemetryDecomConfig
   alias Cadence.Reads.MissionModels.ActiveBasis
 

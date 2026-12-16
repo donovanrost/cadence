@@ -11,8 +11,8 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoutes do
 
   @behaviour Cadence.Platform.ConfigKind
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.Comms.RouteMaterializer
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.ConfigFields, as: F
 
   @impl true

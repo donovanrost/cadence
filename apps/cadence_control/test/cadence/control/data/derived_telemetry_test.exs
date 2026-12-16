@@ -1,5 +1,5 @@
 defmodule Cadence.Data.DerivedTelemetryTest do
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.LayerJobRunner
 

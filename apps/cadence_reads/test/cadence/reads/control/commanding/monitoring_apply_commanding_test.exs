@@ -16,13 +16,13 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CommandCatalog

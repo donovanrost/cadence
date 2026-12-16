@@ -1,13 +1,13 @@
 defmodule Cadence.Management.PacketBindingsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Applications.ApplicationInstallations
-  alias Cadence.Management.Applications.Contracts.ConsoleContext
+  alias Cadence.Fleet.Applications.ApplicationInstallations
+  alias Cadence.Fleet.Applications.Contracts.ConsoleContext
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.PacketBindings
-  alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.Models.TelemetryProjection

@@ -8,8 +8,8 @@ defmodule Cadence.Control.Schedule.Runtime do
   alias Cadence.Control.Schedule.Contracts.RealizedContact
 
   alias Cadence.Control.DeliveryListeners
+  alias Cadence.Fleet.Directory
   alias Cadence.Management.Comms
-  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.MissionRuntime.Engine, as: DataRuntime
@@ -213,10 +213,10 @@ defmodule Cadence.Control.Schedule.Runtime do
     fetched =
       case realized_contact.organization_id do
         org when is_binary(org) and org != "" ->
-          FleetDirectory.fetch_spacecraft(org, realized_contact.mission_id, spacecraft_id)
+          Directory.fetch_spacecraft(org, realized_contact.mission_id, spacecraft_id)
 
         _none ->
-          FleetDirectory.fetch_spacecraft(realized_contact.mission_id, spacecraft_id)
+          Directory.fetch_spacecraft(realized_contact.mission_id, spacecraft_id)
       end
 
     scid =
@@ -248,14 +248,14 @@ defmodule Cadence.Control.Schedule.Runtime do
     fetch_result =
       case realized_contact.organization_id do
         organization_id when is_binary(organization_id) and organization_id != "" ->
-          FleetDirectory.fetch_source_endpoint(
+          Directory.fetch_source_endpoint(
             organization_id,
             realized_contact.mission_id,
             source_endpoint_ref
           )
 
         _other ->
-          FleetDirectory.fetch_source_endpoint(realized_contact.mission_id, source_endpoint_ref)
+          Directory.fetch_source_endpoint(realized_contact.mission_id, source_endpoint_ref)
       end
 
     case fetch_result do

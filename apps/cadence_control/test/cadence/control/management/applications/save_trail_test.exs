@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.SaveTrailTest do
+defmodule Cadence.Fleet.Applications.SaveTrailTest do
   @moduledoc """
   The limits and derived-telemetry save trail (director, 2026-11-16; sweep row 3): a change set's
   save records who applied it and that it came through a change set, and the trail is never
@@ -12,9 +12,9 @@ defmodule Cadence.Management.Applications.SaveTrailTest do
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Data.Limits.GovernedLimitDefinitionRow, as: LimitRow
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Governance.GovernedDerivedTelemetryDefinitionRow, as: DerivedRow
   alias Cadence.Management.DerivedTelemetryKind
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.GovernedDerivedTelemetryDefinitionRow, as: DerivedRow
   alias Cadence.Semantics.Derived.Definition, as: DerivedDefinition
 
   @org "org-save-trail"

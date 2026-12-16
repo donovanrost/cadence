@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PlanningSetup do
   alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
   alias Cadence.Management.ContactRequirements
 
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
 
   @spec setup(binary(), binary()) :: map()
   def setup(organization_id, mission_id) do

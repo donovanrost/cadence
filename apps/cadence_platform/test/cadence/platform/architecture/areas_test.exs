@@ -186,8 +186,8 @@ defmodule Cadence.Platform.Architecture.AreasTest do
   test "the fleet directory is the sanctioned cross-area read: no area edge, no cycle" do
     files = [
       a: "Cadence.Control.Alpha",
-      b: "Cadence.Management.FleetDirectory",
-      c: "Cadence.Management.FleetDirectory.Contracts.SpacecraftRef",
+      b: "Cadence.Fleet.Directory",
+      c: "Cadence.Fleet.Directory.Contracts.SpacecraftRef",
       d: "Cadence.Management.Delta"
     ]
 

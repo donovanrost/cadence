@@ -9,10 +9,10 @@ defmodule Cadence.Control.PassPredictionTest do
 
   alias Cadence.Control.{ElementSets, PassPrediction}
   alias Cadence.Control.PassPrediction.{PredictedPassRow, Store}
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationStore, StationLocations}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Jobs.BackgroundJobRow
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates

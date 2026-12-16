@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Comms.ConfigUses do
   @moduledoc """
   The ground network's share of what still uses a mission's transport or ground station
-  (director 11-16, ux U82), asked through `Cadence.Management.ActivationParticipants.uses/4`:
+  (director 11-16, ux U82), asked through `Cadence.Fleet.ActivationParticipants.uses/4`:
 
   - `routes`: active routing rules from profiles and extra routes on it; a rule without a
     station is at its transport's station.
@@ -13,11 +13,11 @@ defmodule Cadence.Management.Comms.ConfigUses do
   `count` is always the full number). Contacts adds `booked_passes` and `listening_now`.
   """
 
-  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.Directory
+  alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Management.Comms
-  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.SpacecraftTypes
 
   @doc "`except:` uses being deleted beside it, as `{kind, entity_id}` (Staging's `deleting`)."
   @spec transport_uses(binary(), binary(), [binary()], keyword()) :: %{binary() => map()}
@@ -71,7 +71,7 @@ defmodule Cadence.Management.Comms.ConfigUses do
     %{
       transports: transports,
       stations: Map.new(stations, &{&1.ground_station_id, &1}),
-      spacecraft: Map.new(FleetDirectory.spacecraft(org, mission), &{&1.spacecraft_id, &1}),
+      spacecraft: Map.new(Directory.spacecraft(org, mission), &{&1.spacecraft_id, &1}),
       rules: org |> Comms.list_routing_rules(mission) |> Enum.reject(&going?(&1, except)),
       profiles:
         org

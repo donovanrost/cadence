@@ -15,7 +15,7 @@ defmodule Cadence.Management.PlanningPolicies.FleetPlanningPolicies do
     FleetPlanningPolicyVersion
   }
 
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Platform.Missions
 
   alias Cadence.Management.PlanningPolicies.Store.{

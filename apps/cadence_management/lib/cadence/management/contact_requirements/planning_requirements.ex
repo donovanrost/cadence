@@ -19,9 +19,9 @@ defmodule Cadence.Management.ContactRequirements.PlanningRequirements do
 
   alias Cadence.Management.ContactRequirements.Contracts.ContactRequirementVersion
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.ContactRequirements.PlanningOperations
   alias Cadence.Management.ContactRequirements.PlanningRequirements.Schema
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
 
   # Explicit string -> atom maps, never String.to_existing_atom: an atom may not exist yet when its

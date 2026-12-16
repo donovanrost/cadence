@@ -14,13 +14,13 @@ defmodule Cadence.Models.MissionModels.FirstRevisionTest do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ModelPromotion
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.ModelRevisionDecisions
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ModelRevisionDecisions
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.Catalog.Actor
   alias Cadence.Platform.Missions
   alias Cadence.Reads.MissionModelApprovals
@@ -75,7 +75,7 @@ defmodule Cadence.Models.MissionModels.FirstRevisionTest do
     introduce!(c)
 
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mid)
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, c.craft.spacecraft_id)
     assert entry["catalog_revision_id"] == c.catalog
     assert entry["mission_model"]["revision_id"] == c.model
   end

@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Comms.RoutePlan do
   @moduledoc """
   Pure planning of one spacecraft's profile routes: from its effective routing rules
-  (`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective`), the mission's stations and transports, the routes it
+  (`Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective`), the mission's stations and transports, the routes it
   should have, or the reasons it can't.
 
   Each route is one rule × station × leg. Its id is deterministic, so re-planning the same
@@ -9,9 +9,9 @@ defmodule Cadence.Management.Comms.RoutePlan do
   station's single active transport that can carry the leg's direction.
   """
 
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.RoutingRule, as: ProfileRule
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.RoutingRule, as: ProfileRule
   alias Cadence.Platform.ContentHash
 
   @type context :: %{

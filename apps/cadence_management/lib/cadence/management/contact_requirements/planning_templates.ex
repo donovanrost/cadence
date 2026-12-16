@@ -22,10 +22,10 @@ defmodule Cadence.Management.ContactRequirements.PlanningTemplates do
     TemplateTargets
   }
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Management.ContactRequirements.PlanningOperations
   alias Cadence.Management.PlanningPolicies.PlanningPolicy
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @day 86_400
   # 31 days at the 60 s minimum interval.

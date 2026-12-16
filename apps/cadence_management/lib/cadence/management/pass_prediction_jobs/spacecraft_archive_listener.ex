@@ -5,7 +5,7 @@ defmodule Cadence.Management.PassPredictionJobs.SpacecraftArchiveListener do
   with `config :cadence_management, :spacecraft_archive_listeners`.
   """
 
-  @behaviour Cadence.Management.Spacecraft.Contracts.ArchiveListener
+  @behaviour Cadence.Fleet.Spacecraft.Contracts.ArchiveListener
 
   alias Cadence.Management.PassPredictionJobs
 

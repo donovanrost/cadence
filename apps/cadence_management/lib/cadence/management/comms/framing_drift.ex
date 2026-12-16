@@ -9,11 +9,11 @@ defmodule Cadence.Management.Comms.FramingDrift do
   fields.
   """
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.Overrides
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
+  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @fields [
     {"frame_size", nil},

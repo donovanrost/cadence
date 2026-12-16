@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
+defmodule Cadence.Fleet.Governance.PacketDefinitionPathsTest do
   @moduledoc """
   #534 (domain's note, amendments 1-2; api-ops' condition 2; lead's round-trip condition for 4a):
   every product path that makes a binding set names a packet definition version resolved by
@@ -18,17 +18,17 @@ defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Models.PacketDefinitions.{DefinitionRow, FieldRow}
 
-  alias Cadence.Management.Activations
+  alias Cadence.Fleet.Activations
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.Telemetry.PacketDefinition
 

@@ -1,8 +1,8 @@
 defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.ApprovedPlans
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -15,9 +15,9 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
   alias Cadence.Management.ContactRequirements.ContactRequirements
 
   alias Cadence.Control.ContactPlanning.PlanResubmission
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.ContactPlanning.Store.{ContactPlanApprovalRow, ContactPlanVersionRow}
-  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.JsonDocument
 
   @organization_id "org-contact-plan-approvals"

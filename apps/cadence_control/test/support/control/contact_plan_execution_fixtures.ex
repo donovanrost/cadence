@@ -7,11 +7,11 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   import ExUnit.Assertions
   import Cadence.DataCase, only: [persist_mission_scope: 2]
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
-  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
@@ -25,9 +25,9 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   alias Cadence.Control.ContactPlanning
 
   alias Cadence.Control.Bookings.ProviderBooking
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Management.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient
 
   @now ~U[2026-07-16 20:00:00.000000Z]

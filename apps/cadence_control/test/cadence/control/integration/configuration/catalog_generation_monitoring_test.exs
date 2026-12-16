@@ -11,11 +11,11 @@ defmodule Cadence.Integration.Configuration.CatalogGenerationMonitoringTest do
   alias Cadence.Control.Configuration
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.MissionRuntime.Engine.MissionCoordinator
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Platform.Missions

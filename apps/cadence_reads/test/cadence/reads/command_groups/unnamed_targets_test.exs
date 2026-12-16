@@ -10,8 +10,8 @@ defmodule Cadence.Reads.CommandGroups.UnnamedTargetsTest do
   import Ecto.Query
 
   alias Cadence.Control.CommandGroups.GroupSubmission
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.SourceEndpointRow
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints.SourceEndpointRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.CommandGroups.Page

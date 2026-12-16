@@ -5,8 +5,8 @@ defmodule Cadence.Control.CommandGroups.ValidationTest do
   alias Cadence.CommandReviewFixtures
   alias Cadence.Control.CommandGroups.Validation
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
 
   setup do
     c = CommandReviewFixtures.scope!()

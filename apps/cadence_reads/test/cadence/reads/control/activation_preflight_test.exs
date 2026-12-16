@@ -14,9 +14,9 @@ defmodule Cadence.Control.ActivationPreflightTest do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationRequests
   alias Cadence.Control.Missions
-  alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.Activations.{ActivationDecisionRow, ActivationRequestRow}
+  alias Cadence.Fleet.Governance
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures

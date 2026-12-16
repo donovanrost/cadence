@@ -10,12 +10,12 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
-  alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions

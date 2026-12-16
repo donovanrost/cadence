@@ -15,8 +15,8 @@ defmodule Cadence.Reads.UplinkContacts do
 
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.CommandGroups.Waiting
   alias Cadence.Reads.ContactStart
   alias Cadence.Reads.GroupPasses

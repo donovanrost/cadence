@@ -8,8 +8,8 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
 
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Schedule
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.Contacts
-  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Control.Schedule.ContactRuntimeConfig
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
@@ -26,8 +26,8 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
 
   alias Cadence.Management.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
 
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Reads.{Passes, PassListenerOverlap}
 
   @port 45_105

@@ -4,8 +4,8 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
   alias Cadence.Data.Limits
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Missions
   alias Cadence.TestSupport.LayerJobRunner
@@ -19,10 +19,10 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
 
   alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Contacts.Contracts.Path
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo

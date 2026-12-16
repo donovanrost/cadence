@@ -11,8 +11,8 @@ defmodule Cadence.Reads.DerivedPointsTest do
 
   alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.DerivedPointFixtures, as: Fixtures
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Models.RevisionPlans
   alias Cadence.Reads.Dashboards.DataLinkResolver
   alias Cadence.Reads.{DerivedPoints, PointInfo, PointSearch, SpacecraftLive}

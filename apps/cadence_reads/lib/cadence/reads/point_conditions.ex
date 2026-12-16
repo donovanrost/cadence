@@ -29,7 +29,7 @@ defmodule Cadence.Reads.PointConditions do
   alias Cadence.Data.Semantics
   alias Cadence.Data.Semantics.Contracts.AlarmLevel
   alias Cadence.Data.TelemetryQuery
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Reads.{DurableReceiptCache, MonitoredParameters, PointInfo, TelemetryLatest}
   alias Cadence.Reads.PointCatalog
 

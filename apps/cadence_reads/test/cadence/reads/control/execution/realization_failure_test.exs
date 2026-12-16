@@ -6,7 +6,7 @@ defmodule Cadence.Control.Execution.RealizationFailureTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Control.Settlement.AttentionActions
-  alias Cadence.Management.Applications.TelemetryDecomFixtures
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures
   alias Cadence.Platform.Repo
 
   alias Cadence.Control.Execution.RealizationFailure

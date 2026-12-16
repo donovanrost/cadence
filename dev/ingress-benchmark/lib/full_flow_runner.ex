@@ -7,11 +7,11 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Control.Schedule
   alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Control.Schedule.Runtime, as: ContactsRuntime
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Ingress.Profiler
@@ -254,7 +254,10 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
     Application.put_env(:cadence_control, :command_verifier_scheduler, enabled: false)
     Application.put_env(:cadence_control, :data_source_probe_scheduler, enabled?: false)
     Application.put_env(:cadence_data, :data_source_watermark_events, enabled?: false)
-    Application.put_env(:cadence_mission_runtime, :ingress_archive, module: EphemeralIngressArchive)
+
+    Application.put_env(:cadence_mission_runtime, :ingress_archive,
+      module: EphemeralIngressArchive
+    )
 
     Application.put_env(:cadence_mission_runtime, :ingress_archive_consumer,
       required_completion: :accepted,

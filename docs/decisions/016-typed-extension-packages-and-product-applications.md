@@ -95,7 +95,7 @@ The current implementation contains several independent extension mechanisms:
 
 - `Cadence.Platform.Extensions.Registry` publishes compiled, versioned first-party
   package envelopes and typed application and capability contributions;
-- `Cadence.Management.Applications.Registry` publishes product-facing application metadata;
+- `Cadence.Fleet.Applications.Registry` publishes product-facing application metadata;
 - `Cadence.MissionRuntime.Capabilities.Registry` publishes runtime capability families;
 - `Cadence.Management.Dashboards.Contracts.WidgetRegistry` publishes versioned renderer and data
   contracts;

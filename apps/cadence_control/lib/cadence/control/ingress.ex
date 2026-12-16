@@ -4,8 +4,8 @@ defmodule Cadence.Control.Ingress do
   ingress evidence.
   """
 
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.SourceEndpoints
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Ingress, as: RuntimeIngress
 

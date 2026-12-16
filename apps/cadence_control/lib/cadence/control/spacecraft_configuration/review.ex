@@ -3,18 +3,18 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
-  alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.Activations
-  alias Cadence.Management.ApplicationInputs
-  alias Cadence.Management.Applications
-  alias Cadence.Management.CatalogAuthority
-  alias Cadence.Management.ConfigurationLock
-  alias Cadence.Management.ConfigurationReviews
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.ApplicationInputs
+  alias Cadence.Fleet.Applications
+  alias Cadence.Fleet.CatalogAuthority
+  alias Cadence.Fleet.ConfigurationLock
+  alias Cadence.Fleet.ConfigurationReviews
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
   alias Cadence.Models.Catalog
   alias Cadence.Models.MissionModels
   alias Cadence.Models.TelemetryProjection
@@ -104,14 +104,14 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
          binding_set <- replace_contributions(mission, active, prepared),
          {:ok, _} <- Governance.persist_binding_set(scope.organization_id, binding_set),
          entries <- Map.merge(active.entries, Map.new(prepared, &{&1.id, &1.entry})),
-         {:ok, fleet} <- FleetSnapshot.store(mission_id, entries),
+         {:ok, fleet} <- Snapshot.store(mission_id, entries),
          {:ok, review} <-
            ConfigurationReviews.store(
              mission.organization_id,
              mission_id,
              Enum.map(prepared, & &1.review)
            ),
-         metadata <- FleetSnapshot.metadata(fleet, review_evidence(review, active)) do
+         metadata <- Snapshot.metadata(fleet, review_evidence(review, active)) do
       Activations.request(
         scope,
         mission_id,

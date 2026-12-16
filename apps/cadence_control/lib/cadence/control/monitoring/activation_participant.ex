@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Monitoring.ActivationParticipant do
   @moduledoc """
   Telemetry & monitoring's part in a configuration apply
-  (`Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`): the limit definition and
+  (`Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant`): the limit definition and
   monitoring policy kinds, the derived telemetry point kind, the packet-input resync, the decommutation hook and the decommutation
   contribution to a spacecraft's configuration review (`review_contribution/3`).
 
@@ -14,7 +14,7 @@ defmodule Cadence.Control.Monitoring.ActivationParticipant do
       activation's metadata) and `:fetch_active`, control's lookup of the active activation.
   """
 
-  @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+  @behaviour Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant
 
   alias Cadence.Management.PacketBindingInputs
   alias Cadence.Management.TelemetryDecom

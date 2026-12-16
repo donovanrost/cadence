@@ -3,7 +3,7 @@ defmodule Cadence.Management.Settings do
   require Logger
   alias Cadence.Boundary.Modules
   alias Cadence.Contribution.Settings.SectionDefinition
-  alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
+  alias Cadence.Fleet.Applications.{ApplicationInstallations, Registry}
   alias Cadence.Management.Settings.{ConsoleSettings, History}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.SettingsAccess

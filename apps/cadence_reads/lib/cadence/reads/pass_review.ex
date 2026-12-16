@@ -10,11 +10,11 @@ defmodule Cadence.Reads.PassReview do
   """
 
   alias Cadence.Control.ProviderCursors
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.PassReviewSettings
   alias Cadence.Management.Providers
-  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Reads.Contacts.PassResultsQueries

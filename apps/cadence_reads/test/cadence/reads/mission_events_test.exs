@@ -3,7 +3,7 @@ defmodule Cadence.Reads.MissionEventsTest do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ActivationGenerations.BindingSetActivationRow
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.Missions
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}

@@ -6,9 +6,9 @@ defmodule Cadence.Models.MissionModels.SeparationTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.ModelRevisionDecisions
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Models.Catalog.Actor
   alias Cadence.Models.MissionModels.{Comparison, RevisionRow}

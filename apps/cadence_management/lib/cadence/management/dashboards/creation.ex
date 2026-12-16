@@ -9,7 +9,7 @@ defmodule Cadence.Management.Dashboards.Creation do
   alias Cadence.Management.Dashboards.Contracts.{AuthoringDefaults, Document}
   alias Cadence.Management.Dashboards.{CurrentVersions, DocumentCodec, DocumentDiff, Documents}
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
 
   def authorize(

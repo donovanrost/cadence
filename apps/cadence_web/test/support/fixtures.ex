@@ -3,11 +3,11 @@ defmodule CadenceWeb.TestFixtures do
 
   import ExUnit.Assertions
 
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Management.Dashboards.Documents
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations

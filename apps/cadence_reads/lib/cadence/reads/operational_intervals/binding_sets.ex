@@ -10,7 +10,7 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSets do
   import Cadence.Platform.OperationalEvents.Contracts.IntervalFilters
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event

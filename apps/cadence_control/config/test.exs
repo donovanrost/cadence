@@ -67,7 +67,7 @@ config :cadence_control,
 config :cadence_management,
   activation_participants: [
     Cadence.Management.Comms.ActivationParticipant,
-    Cadence.Management.Configuration.FleetParticipant,
+    Cadence.Fleet.ChangeSets.FleetParticipant,
     Cadence.Control.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,
     Cadence.Control.Monitoring.ActivationParticipant

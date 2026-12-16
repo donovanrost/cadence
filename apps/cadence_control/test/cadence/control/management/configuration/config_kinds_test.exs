@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.ConfigKindsTest do
+defmodule Cadence.Fleet.ChangeSets.ConfigKindsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
@@ -7,14 +7,14 @@ defmodule Cadence.Management.Configuration.ConfigKindsTest do
   import Cadence.ReadyProviderFixtures
 
   alias Cadence.Control.Configuration
+  alias Cadence.Fleet.ConfigurationSettings
+  alias Cadence.Fleet.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.{Bulk, Overrides}
+  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Management.Comms.ConfigKinds.Transport, as: TransportConfigKind
   alias Cadence.Management.Comms.{ListenClaims, TransportStore}
   alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.ConfigurationSettings
-  alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.{Bulk, Overrides}
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   setup do
     on_exit(with_approval_required(false))
@@ -147,7 +147,7 @@ defmodule Cadence.Management.Configuration.ConfigKindsTest do
   describe "archiving spacecraft (#49/#50)" do
     defmodule BusyTraffic do
       @moduledoc false
-      @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+      @behaviour Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant
 
       @impl true
       def key, do: :busy_traffic

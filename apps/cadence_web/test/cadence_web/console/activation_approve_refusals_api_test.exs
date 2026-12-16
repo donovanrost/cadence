@@ -8,8 +8,8 @@ defmodule CadenceWeb.Console.ActivationApproveRefusalsAPITest do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.TestFixtures
 

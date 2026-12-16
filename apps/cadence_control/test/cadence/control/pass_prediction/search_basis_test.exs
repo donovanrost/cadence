@@ -10,9 +10,9 @@ defmodule Cadence.Control.PassPrediction.SearchBasisTest do
 
   alias Cadence.Control.{ElementSets, PassPrediction}
   alias Cadence.Control.PassPrediction.{Basis, Store}
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore}
-  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo
 
   @now ~U[2026-11-27 00:00:00.000000Z]

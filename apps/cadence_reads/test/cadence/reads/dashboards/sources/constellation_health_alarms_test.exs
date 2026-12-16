@@ -11,9 +11,9 @@ defmodule Cadence.Reads.Dashboards.Sources.ConstellationHealthAlarmsTest do
     only: [source_request: 0]
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Reads.TelemetryObservables.ConstellationHealth
 

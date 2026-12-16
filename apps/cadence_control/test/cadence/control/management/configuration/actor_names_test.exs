@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.ActorNamesTest do
+defmodule Cadence.Fleet.ChangeSets.ActorNamesTest do
   @moduledoc """
   #471: configuration reads (change sets, revisions, history) name a person only while an active
   member of the mission's organization, never by email; a service only when it belongs to the
@@ -14,8 +14,8 @@ defmodule Cadence.Management.Configuration.ActorNamesTest do
   import Ecto.Query
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Configuration.{ActorNames, RevisionRow}
-  alias Cadence.Management.ConfigurationAccess
+  alias Cadence.Fleet.ChangeSets.{ActorNames, RevisionRow}
+  alias Cadence.Fleet.ConfigurationAccess
   alias Cadence.Platform.Accounts.UserRow
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope

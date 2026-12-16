@@ -12,7 +12,7 @@ defmodule Cadence.Management.PlanningPolicies.GrantSeparation do
 
   import Ecto.Query
 
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Management.PlanningPolicies.Contracts.AutomationGrant
   alias Cadence.Management.PlanningPolicies.Store.AutomationGrantRow
   alias Cadence.Platform.Accountability

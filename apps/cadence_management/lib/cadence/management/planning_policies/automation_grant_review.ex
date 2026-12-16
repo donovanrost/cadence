@@ -24,7 +24,7 @@ defmodule Cadence.Management.PlanningPolicies.AutomationGrantReview do
   alias Cadence.Management.PlanningPolicies.{AutomationGrantDecisions, GrantNarrowing}
   alias Cadence.Management.PlanningPolicies.Contracts.AutomationGrant
 
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Management.PlanningPolicies.GrantSeparation
   alias Cadence.Management.PlanningPolicies.Store.AutomationGrantRow
   alias Cadence.Platform.Auth.Contracts.Scope

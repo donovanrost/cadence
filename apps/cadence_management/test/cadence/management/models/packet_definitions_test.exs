@@ -11,7 +11,7 @@ defmodule Cadence.Models.PacketDefinitionsTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
 
   alias Cadence.Models.PacketDefinitions
   alias Cadence.Models.PacketDefinitions.{Content, DefinitionRow, FieldRow}

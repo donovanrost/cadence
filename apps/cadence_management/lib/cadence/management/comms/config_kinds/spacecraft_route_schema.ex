@@ -5,9 +5,9 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRouteSchema do
   the kind maps them to legs), route name and purpose.
   """
 
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.ConfigFields, as: F
 
   @doc "The fields; the choices come from the mission's spacecraft, stations and transports."

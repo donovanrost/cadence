@@ -3,7 +3,7 @@ defmodule Cadence.Management.GroundStations.ConfigKinds.GroundStationSchema do
   The console's edit fields for the `ground_station` kind: name, code, provider (options from the
   mission's ground-network providers), region, the #890 location and elevation mask as numbers, and
   `metadata` (`type: :json`, an object, default `{}`; comms parity 4). Same field shape as
-  `Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`.
+  `Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema`.
   """
 
   alias Cadence.Management.Providers

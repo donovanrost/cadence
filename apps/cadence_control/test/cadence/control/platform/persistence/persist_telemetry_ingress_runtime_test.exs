@@ -4,14 +4,14 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Data.Telemetry.Storage
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine.Persistence, as: RuntimePersistence
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
   alias Cadence.MissionRuntime.IngressArchive
   alias Cadence.MissionRuntime.IngressArchive.FileSystem, as: IngressArchiveFileSystem
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow

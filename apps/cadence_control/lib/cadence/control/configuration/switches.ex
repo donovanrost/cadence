@@ -16,8 +16,8 @@ defmodule Cadence.Control.Configuration.Switches do
 
   alias Cadence.Control.Configuration.FleetDelta
   alias Cadence.Control.SpacecraftConfiguration.Active
-  alias Cadence.Management.Applications
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Applications
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Missions
 
   @keys ~w(commanding_enabled telemetry_enabled)

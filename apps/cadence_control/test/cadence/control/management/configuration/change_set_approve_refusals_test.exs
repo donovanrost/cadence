@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.ChangeSetApproveRefusalsTest do
+defmodule Cadence.Fleet.ChangeSets.ChangeSetApproveRefusalsTest do
   @moduledoc """
   #262: approving a change set in review answers every refusal its checks can give, never a
   CaseClauseError (a 500). A blocking hold that appeared after the submit answers `holds_blocking`
@@ -10,12 +10,12 @@ defmodule Cadence.Management.Configuration.ChangeSetApproveRefusalsTest do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Configuration.ChangeSetStore
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ChangeSets.ChangeSetStore
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
   setup do

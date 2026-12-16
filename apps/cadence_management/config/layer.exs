@@ -7,27 +7,27 @@ config :cadence_management,
   activation_governance: [approval_required: true],
   # #499: a tightening of a mission's approval setting suspends grants approved by one person.
   approval_tightening: Cadence.Management.PlanningPolicies.GrantSuspension,
-  # The activation participants (Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant) list
+  # The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant) list
   # the mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
   # Management's own; the root's config adds the other layers' participants.
   activation_participants: [
     Cadence.Management.Comms.ActivationParticipant,
-    Cadence.Management.Configuration.FleetParticipant
+    Cadence.Fleet.ChangeSets.FleetParticipant
   ],
-  # Spacecraft archive listeners (Cadence.Management.Spacecraft.Contracts.ArchiveListener): ground network
+  # Spacecraft archive listeners (Cadence.Fleet.Spacecraft.Contracts.ArchiveListener): ground network
   # recomputes the predicted passes of archived spacecraft.
   spacecraft_archive_listeners: [Cadence.Management.PassPredictionJobs.SpacecraftArchiveListener],
-  # Application definitions (Cadence.Management.Applications.Contracts.DefinitionSource): the telemetry
+  # Application definitions (Cadence.Fleet.Applications.Contracts.DefinitionSource): the telemetry
   # decommutation application is Telemetry's.
   application_definitions: [Cadence.Management.TelemetryDecom],
   # The settings sections each area registers (Cadence.Contribution.Settings.SectionSource), in
   # the order Settings lists them: governance, pass review, then the unlisted configuration section.
   settings_sections: [
-    Cadence.Management.ActivationPolicy.SettingsSections,
+    Cadence.Fleet.ActivationPolicy.SettingsSections,
     Cadence.Management.PassReviewSettings.SettingsSections,
-    Cadence.Management.ConfigurationSettings.SettingsSections
+    Cadence.Fleet.ConfigurationSettings.SettingsSections
   ],
-  # Application inputs (Cadence.Management.Applications.Contracts.InputSource): the packet bindings are Telemetry's.
+  # Application inputs (Cadence.Fleet.Applications.Contracts.InputSource): the packet bindings are Telemetry's.
   application_input_sources: [Cadence.Management.PacketBindingInputs],
   # Catalog revision lookup for profile/override catalog changes (#36/#65), configured so the
   # spacecraft kinds have no compile-time edge to the catalog context.

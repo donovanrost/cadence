@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.BatchedSpacecraftChangesTest do
+defmodule Cadence.Fleet.ChangeSets.BatchedSpacecraftChangesTest do
   @moduledoc """
   A change set's spacecraft changes cost the same however many there are (#1049): the checks read
   their context once, and creates, updates and archives are one statement each. The fleet approve
@@ -13,9 +13,9 @@ defmodule Cadence.Management.Configuration.BatchedSpacecraftChangesTest do
 
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Bulk
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.Bulk
 
   setup do
     on_exit(with_approval_required(false))

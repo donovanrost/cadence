@@ -6,13 +6,13 @@ defmodule Cadence.Control.Configuration.ParticipantsOrderTest do
   """
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Fleet.ChangeSets.Kinds
+  alias Cadence.Fleet.Spacecraft.ConfigKinds, as: Spacecraft
   alias Cadence.Management.Comms.ConfigKinds, as: Comms
-  alias Cadence.Management.Configuration.Kinds
-  alias Cadence.Management.Spacecraft.ConfigKinds, as: Spacecraft
 
   test "finalize runs the source endpoints kind, then the derived routes" do
     assert for(kind <- Kinds.all(), function_exported?(kind, :finalize, 3), do: kind) == [
-             Cadence.Management.SourceEndpoints.ConfigKind,
+             Cadence.Fleet.SourceEndpoints.ConfigKind,
              Comms.SpacecraftRoutes
            ]
   end

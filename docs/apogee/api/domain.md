@@ -212,7 +212,7 @@ profile framing feeding ingress (the next P2 steps).
 
 ## Framing generations (DECISIONS #33/#35/#36, commit `fbbeba63`, flag default off)
 
-- **Flag:** `Cadence.Management.ConfigurationSettings.profile_framing_generations?(org, mission)` /
+- **Flag:** `Cadence.Fleet.ConfigurationSettings.profile_framing_generations?(org, mission)` /
   `put_profile_framing_generations(org, mission, boolean, %{id, name})` (scoped settings
   section `cadence.configuration`). Keep it off until fe-setup shows the HOLD and qa verifies one
   framing change end to end on the simulator.

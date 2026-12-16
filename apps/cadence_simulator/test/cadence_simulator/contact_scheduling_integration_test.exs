@@ -8,10 +8,10 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   import Ecto.Query
 
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.Comms.TransportStore
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Repo
   alias CadenceSimulator.Provider.Contacts
@@ -46,7 +46,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Opportunity
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.MissionRuntime.IngressArchive.Postgres.RawEvidenceRow
   alias CadenceSimulator.Provider.{FleetScenarios, Orchestrator, Router, Store}
 

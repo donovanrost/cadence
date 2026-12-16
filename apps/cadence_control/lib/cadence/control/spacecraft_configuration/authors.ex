@@ -7,8 +7,8 @@ defmodule Cadence.Control.SpacecraftConfiguration.Authors do
   them count, as a change set's change authors do. Read from the immutable assignments.
   """
   alias Cadence.Control.SpacecraftConfiguration.Active
-  alias Cadence.Management.ConfigurationReviews
-  alias Cadence.Management.SpacecraftAssignments
+  alias Cadence.Fleet.ConfigurationReviews
+  alias Cadence.Fleet.SpacecraftAssignments
 
   @doc """
   `{:ok, %{spacecraft_id => [user ids]}}` for a review's metadata (`{:ok, %{}}` for a request that

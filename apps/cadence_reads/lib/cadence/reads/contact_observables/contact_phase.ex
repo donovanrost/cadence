@@ -13,7 +13,7 @@ defmodule Cadence.Reads.ContactObservables.ContactPhase do
 
   alias Cadence.Contribution.Dashboards.LatestFreshness
   alias Cadence.Control.Schedule
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
 
   @observable_id "contacts.phase"
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
+defmodule Cadence.Fleet.ChangeSets.ProfileRolloutPreviewTest do
   @moduledoc """
   A profile move's preview at fleet scale (director 11-14: step 4's preview, a catalog move on a
   profile with 'Also move the 499', ran past the 20 s checkout and returned 422 on a quiet DB).
@@ -10,12 +10,12 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
   alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.Catalog.CompositionPins
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Missions

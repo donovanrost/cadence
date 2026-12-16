@@ -1,7 +1,7 @@
-defmodule Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibilityTest do
+defmodule Cadence.Fleet.Spacecraft.ConfigKinds.ApidCompatibilityTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility
+  alias Cadence.Fleet.Spacecraft.ConfigKinds.ApidCompatibility
 
   describe "sentences (ux U40 (d)/(e))" do
     test "wider, narrower, both, several" do

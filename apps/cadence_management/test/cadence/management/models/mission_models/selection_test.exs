@@ -6,7 +6,7 @@ defmodule Cadence.Models.MissionModels.SelectionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Models.MissionModels
   alias Cadence.Models.MissionModels.{Compositions, RevisionRow, Selection}
   alias Cadence.Platform.ExtensionPorts

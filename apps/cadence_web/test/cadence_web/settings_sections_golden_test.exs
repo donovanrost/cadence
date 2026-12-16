@@ -8,7 +8,7 @@ defmodule CadenceWeb.SettingsSectionsGoldenTest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.Applications.Registry
+  alias Cadence.Fleet.Applications.Registry
   alias Cadence.Management.Settings
   alias Cadence.Management.Settings.ConsoleSettings
   alias Cadence.Platform.Auth.Contracts.Scope

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Governance.FieldIdentityTest do
+defmodule Cadence.Fleet.Governance.FieldIdentityTest do
   @moduledoc """
   DECISIONS #73: a telemetry field's semantic identity (`parameter_id`, `qualified_name`) is
   stored with the governed binding set, and the binding-set hash leaves it out, so a stored
@@ -9,7 +9,7 @@ defmodule Cadence.Management.Governance.FieldIdentityTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.Models.PacketDefinitions.FieldRow
   alias Cadence.Reads.PointCatalog
   alias Cadence.Telemetry.PacketDefinition

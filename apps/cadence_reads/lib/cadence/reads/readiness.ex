@@ -9,12 +9,12 @@ defmodule Cadence.Reads.Readiness do
   authorizes first.
   """
 
-  alias Cadence.Management.Applications
-  alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
+  alias Cadence.Fleet.Applications
+  alias Cadence.Fleet.{CatalogAuthority, SpacecraftDrafts}
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ExtensionPorts
@@ -23,7 +23,7 @@ defmodule Cadence.Reads.Readiness do
 
   alias Cadence.Data.SourceHealth
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthStatus
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Reads.PlanningSetup
   alias Cadence.Reads.Readiness.Rules
   alias Cadence.Reads.TelemetryDecom.Configs

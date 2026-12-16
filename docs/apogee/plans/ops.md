@@ -14,7 +14,7 @@ collected in [the ask list](#missing-data-ask-list-for-api) at the end.
   `plane` (1–20), `slot` (1–25) and `orbit{altitude_km, inclination_deg, eccentricity, raan_deg,
   mean_anomaly_deg, epoch}` (`dev/reflect_orbital/fixture.exs:33-60`). Note: the demo is
   **20 planes × 25**, not the canvas's 10 × 50, so the matrix and orbit views must be data-driven.
-  Nothing in the domain types these fields (`apps/cadence_management/lib/cadence/management/spacecraft.ex:8-28`).
+  Nothing in the domain types these fields (`apps/cadence_fleet/lib/cadence/fleet/spacecraft.ex:8-28`).
 - **Ground-station lat/lon exist only in the simulator scenario** (`fixture.exs:78-108`); the
   `ground_stations` struct has no location, antenna or mask fields and no JSON API
   (`apps/cadence_management/lib/cadence/management/ground_stations/contracts/ground_station.ex:13-33`).

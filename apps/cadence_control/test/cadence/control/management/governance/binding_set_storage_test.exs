@@ -1,5 +1,5 @@
 # planes:home control
-defmodule Cadence.Management.Governance.BindingSetStorageTest do
+defmodule Cadence.Fleet.Governance.BindingSetStorageTest do
   @moduledoc """
   #447 (phase 4a, config-materialization-model.md §4 step 1): a binding-set version is stored as
   one content-addressed artifact per distinct configuration plus a membership list, not as the
@@ -14,9 +14,9 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.{BindingSetRow, CapabilityInstanceRow}
-  alias Cadence.Management.Governance.Persistence, as: GovernancePersistence
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Governance.{BindingSetRow, CapabilityInstanceRow}
+  alias Cadence.Fleet.Governance.Persistence, as: GovernancePersistence
   alias Cadence.MissionRuntime.Engine.Contracts.{BindingSetIndex, PartitionKey}
   alias Cadence.Models.PacketDefinitions
   alias Cadence.Telemetry.PacketDefinition
@@ -233,7 +233,7 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
   end
 
   describe "the member digest (#450, commanding)" do
-    alias Cadence.Management.Governance.BindingSetStorage
+    alias Cadence.Fleet.Governance.BindingSetStorage
 
     test "a membership version stores its member count and members hash, a rows version neither" do
       assert {:ok, _} = Governance.persist_binding_set(@org, fleet("fleet", 1, 6))

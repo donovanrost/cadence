@@ -1,8 +1,8 @@
 defmodule Cadence.Management.SpacecraftFacadeTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations

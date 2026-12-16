@@ -22,7 +22,7 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
   alias Cadence.Reads.ContactStartAttention
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Fleet.ActivationParticipants
   alias Cadence.ProviderChangeFixtures
 
   setup do

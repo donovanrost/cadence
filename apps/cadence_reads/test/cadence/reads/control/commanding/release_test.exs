@@ -12,7 +12,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Jobs
@@ -42,9 +42,9 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
 
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.MissionRuntime.Engine.TransportRecords
   alias Cadence.MissionRuntime.Engine.TransportRecords.TransportActionRequestRow

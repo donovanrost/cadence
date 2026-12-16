@@ -1,12 +1,12 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Schedule
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.Dashboards.DocumentCodec
   alias Cadence.Management.Dashboards.Documents
   alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
-  alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Missions
@@ -26,11 +26,11 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Data.SourceHealth
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.Management.DataSources
-  alias Cadence.Management.Spacecraft
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Ingress.Profiler
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership

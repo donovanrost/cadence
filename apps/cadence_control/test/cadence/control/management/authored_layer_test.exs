@@ -7,7 +7,7 @@ defmodule Cadence.Models.AuthoredLayerTest do
 
   alias Cadence.Catalog.MissionModel.{Canonical, Declaration, Layer}
   alias Cadence.Control.ActivationGenerations.SpacecraftAdmission
-  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
+  alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger}
   alias Cadence.Models.AuthoredHead.VersionRow
   alias Cadence.Models.AuthoredLayer
   alias Cadence.Models.MissionModels

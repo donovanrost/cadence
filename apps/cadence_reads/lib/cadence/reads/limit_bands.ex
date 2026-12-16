@@ -22,7 +22,7 @@ defmodule Cadence.Reads.LimitBands do
   """
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Models.RevisionPlans
   alias Cadence.Reads.LimitBands.Bands
   alias Cadence.Reads.PointCatalog
@@ -109,11 +109,11 @@ defmodule Cadence.Reads.LimitBands do
   defp revisions(_org, _mission, [], _craft), do: %{}
 
   defp revisions(org, mission, shas, nil),
-    do: FleetSnapshot.distinct_revisions(org, mission, shas)
+    do: Snapshot.distinct_revisions(org, mission, shas)
 
   defp revisions(org, mission, shas, craft) do
     org
-    |> FleetSnapshot.revisions_of_fleets(mission, shas, craft)
+    |> Snapshot.revisions_of_fleets(mission, shas, craft)
     |> Map.new(fn {sha, by_craft} ->
       {sha, by_craft |> Map.values() |> Enum.reject(&is_nil/1)}
     end)

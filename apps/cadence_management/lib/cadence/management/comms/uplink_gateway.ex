@@ -12,10 +12,10 @@ defmodule Cadence.Management.Comms.UplinkGateway do
   Cadence and the provider frame alike; 32 bytes when the provider doesn't say.
   """
 
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Management.Contacts.Contracts.{ProviderProfile, TransportProfile}
   alias Cadence.Management.Contacts.ProfileStore
-  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.ContentHash
 
   @default_frame_size 32

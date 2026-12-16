@@ -10,7 +10,7 @@ defmodule Cadence.Reads.OpsCounts do
 
   alias Cadence.Attention.Issues
   alias Cadence.Control.Alarms
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Contacts.ProviderReservations
 

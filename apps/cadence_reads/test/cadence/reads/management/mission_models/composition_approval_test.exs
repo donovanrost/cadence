@@ -7,8 +7,8 @@ defmodule Cadence.Models.MissionModels.CompositionApprovalTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.ModelRevisionDecisions
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Models.Catalog.Actor
   alias Cadence.Models.MissionModels

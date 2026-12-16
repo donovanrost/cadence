@@ -1,25 +1,25 @@
-defmodule Cadence.Management.Configuration.SwitchGenerationTest do
+defmodule Cadence.Fleet.ChangeSets.SwitchGenerationTest do
   @moduledoc "Commanding and telemetry switches as change-set fields (L22)."
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.Applications.ApplicationInstallations
-  alias Cadence.Management.Applications.Contracts.ConsoleContext
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
+  alias Cadence.Fleet.Applications.ApplicationInstallations
+  alias Cadence.Fleet.Applications.Contracts.ConsoleContext
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Platform.Missions
 
-  alias Cadence.Management.{ChangeSetSpacecraft, FleetSnapshot, RequestSpacecraft}
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.{ChangeSetSpacecraft, RequestSpacecraft, Snapshot}
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Switches
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.JsonDocument
 
   setup do
@@ -142,7 +142,7 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
 
     assert [^id] = RequestSpacecraft.ids(c.org, c.mission.mission_id, active.metadata)
 
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, id)
     assert entry["commanding_enabled"] == false
     assert entry["document"]["commanding_enabled"] == false
     assert entry["document"]["telemetry_enabled"] == true
@@ -203,13 +203,13 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
 
     assert {:ok, %{state: :applied}} = submit(c, staged)
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, id)
     assert entry["telemetry_capability_ids"] == []
 
     {:ok, again} = stage(c, [switch_op(id, "telemetry_enabled", true)])
     assert {:ok, %{state: :applied}} = submit(c, again)
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, id)
     assert entry["telemetry_capability_ids"] != []
   end
 
@@ -244,7 +244,7 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
   end
 
   test "an edit that doesn't move a switch doesn't take it over" do
-    sc = %Cadence.Management.Spacecraft{
+    sc = %Cadence.Fleet.Spacecraft{
       spacecraft_id: "s",
       mission_id: "m",
       display_name: "S",

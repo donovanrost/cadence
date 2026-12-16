@@ -7,13 +7,13 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
 
   alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Configuration
-  alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.Spacecraft.ConfigKinds.ArchiveHolds
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.Spacecraft.ConfigKinds.ArchiveHolds
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
 
   defmodule AheadTraffic do
     @moduledoc false
-    @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+    @behaviour Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant
 
     @impl true
     def key, do: :ahead_traffic

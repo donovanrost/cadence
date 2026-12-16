@@ -1,8 +1,8 @@
 defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   @path "relay.origin_spacecraft_ids"

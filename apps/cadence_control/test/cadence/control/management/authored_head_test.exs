@@ -9,8 +9,8 @@ defmodule Cadence.Models.AuthoredHeadTest do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.Configuration.AuthoredVersions
   alias Cadence.Control.ModelPromotion.ApprovalGate
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Configuration.{ChangeSetRow, ChangeSetStore, Ledger, ReviewRow}
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ChangeSets.{ChangeSetRow, ChangeSetStore, Ledger, ReviewRow}
   alias Cadence.Models.MissionModels
 
   alias Cadence.Models.AuthoredHead

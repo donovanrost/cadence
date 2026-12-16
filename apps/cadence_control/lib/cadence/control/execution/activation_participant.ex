@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Execution.ActivationParticipant do
   @moduledoc """
   Contacts' part in a configuration apply
-  (`Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant`). It contributes no kinds.
+  (`Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant`). It contributes no kinds.
 
   - `after_activation(:committed)` kicks the contact scheduler when the apply's impacts include
     `:contacts` (a transport, station or route changed), before the kinds announce their changes.
@@ -9,7 +9,7 @@ defmodule Cadence.Control.Execution.ActivationParticipant do
     ahead, contacts open now) and against an archived spacecraft (its reservations).
   """
 
-  @behaviour Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant
+  @behaviour Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant
 
   alias Cadence.Control.Execution.ConfigUses
   alias Cadence.Control.Schedule.Scheduler

@@ -9,7 +9,7 @@ defmodule Cadence.Reads.C1Names470Test do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
 
   alias Cadence.Platform.Accounts.Contracts.User
 
@@ -18,7 +18,7 @@ defmodule Cadence.Reads.C1Names470Test do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.ActivationRequests.Rows
-  alias Cadence.Management.Activations
+  alias Cadence.Fleet.Activations
   alias Cadence.Management.Settings.History
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedSettings

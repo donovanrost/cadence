@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.ChangeSetsTest do
+defmodule Cadence.Fleet.ChangeSets.ChangeSetsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
@@ -6,8 +6,8 @@ defmodule Cadence.Management.Configuration.ChangeSetsTest do
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger, Submission}
-  alias Cadence.Management.ConfigurationAccess
+  alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger, Submission}
+  alias Cadence.Fleet.ConfigurationAccess
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore}
   alias Cadence.Platform.Auth
@@ -279,7 +279,7 @@ defmodule Cadence.Management.Configuration.ChangeSetsTest do
       assert {:ok, %{change_set: nil}} = Configuration.current(alice, mission)
 
       assert %{closed_at: %DateTime{}} =
-               Repo.get(Cadence.Management.Configuration.ChangeSetRow, a.change_set_id)
+               Repo.get(Cadence.Fleet.ChangeSets.ChangeSetRow, a.change_set_id)
 
       {:ok, c} = Configuration.stage(alice, mission, %{summary: "C"}, [station_op("C")])
       refute c.change_set_id == a.change_set_id

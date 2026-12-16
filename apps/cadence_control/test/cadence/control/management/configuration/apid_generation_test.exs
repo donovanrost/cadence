@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.ApidGenerationTest do
+defmodule Cadence.Fleet.ChangeSets.ApidGenerationTest do
   @moduledoc "Handled APIDs as a profile/override field (L22): nil = all of the catalog's APIDs."
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
@@ -7,12 +7,12 @@ defmodule Cadence.Management.Configuration.ApidGenerationTest do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
   @two_apids """
@@ -104,7 +104,7 @@ defmodule Cadence.Management.Configuration.ApidGenerationTest do
 
     assert {:ok, %{state: :applied}} = submit(c, staged)
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, c.craft.spacecraft_id)
     assert entry["document"]["handled_apids"] == [42, 43]
   end
 

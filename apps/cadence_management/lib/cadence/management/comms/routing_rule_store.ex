@@ -16,9 +16,9 @@ defmodule Cadence.Management.Comms.RoutingRuleStore do
   alias Cadence.Management.Contacts.Contracts.{LinkAssignment, PathTemplate}
   alias Cadence.Management.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
 
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.BulkLookup
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo

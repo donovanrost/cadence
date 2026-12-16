@@ -6,8 +6,8 @@ defmodule Cadence.Reads.EntityNames do
   place (ux U25), it drops that part.
   """
 
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft
 
   @type t :: %{spacecraft: map(), endpoints: map()}
 

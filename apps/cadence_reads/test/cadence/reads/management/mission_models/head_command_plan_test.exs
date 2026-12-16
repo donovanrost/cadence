@@ -12,7 +12,7 @@ defmodule Cadence.Models.MissionModels.HeadCommandPlanTest do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandReviewFixtures
   alias Cadence.ExactCommandAuthoringFixtures
-  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
+  alias Cadence.Fleet.ChangeSets.{ChangeSetStore, Ledger}
   alias Cadence.Models.AuthoredHead.VersionRow
   alias Cadence.Models.MissionModels
   alias Cadence.Models.MissionModels.{Compositions, RevisionRow}

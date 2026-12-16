@@ -1,10 +1,10 @@
-defmodule Cadence.Management.Applications.TelemetryDecomFixtures do
+defmodule Cadence.Fleet.Applications.TelemetryDecomFixtures do
   @moduledoc false
 
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval
   alias Cadence.Models.Catalog
   alias Cadence.Models.Catalog.Contracts.Artifact

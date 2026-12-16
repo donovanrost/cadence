@@ -21,8 +21,8 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
     GrantSuspension
   }
 
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Governance.ApprovalTightening
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Governance.ApprovalTightening
   alias Cadence.Management.PlanningPolicies.Store.AutomationGrantRow
   alias Cadence.Platform.ScopedSettings
   alias Ecto.Adapters.SQL.Sandbox
@@ -347,7 +347,7 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
 
   defmodule FailingTightening do
     @moduledoc false
-    @behaviour Cadence.Management.Governance.ApprovalTightening
+    @behaviour Cadence.Fleet.Governance.ApprovalTightening
 
     alias Cadence.Management.PlanningPolicies.GrantSuspension
 

@@ -20,8 +20,8 @@ defmodule Cadence.Control.ActivationGenerations do
   alias Cadence.Control.ActivationGenerations.Contracts.Facts
 
   alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
-  alias Cadence.Management.ActivationLocks
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.ActivationLocks
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Missions
   alias Cadence.Platform.OperationalEvents

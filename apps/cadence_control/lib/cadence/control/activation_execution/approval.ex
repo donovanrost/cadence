@@ -5,14 +5,14 @@ defmodule Cadence.Control.ActivationExecution.Approval do
   (through `Cadence.Control.ActivationExecution.approve/4`). An approval is recorded only for a request
   whose apply could run (`Cadence.Control.ActivationExecution.Preflight`), and nothing the preflight checked
   can change before the record: decidable, the preflight and the record run in one transaction
-  under the locks in `Cadence.Management.ActivationLocks`' order.
+  under the locks in `Cadence.Fleet.ActivationLocks`' order.
   """
   alias Cadence.Control.ActivationExecution.Preflight
   alias Cadence.Control.SpacecraftConfiguration.Authors
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.ConfigurationLock
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.ConfigurationLock
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Accountability
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -135,7 +135,7 @@ defmodule Cadence.Control.ActivationExecution.Approval do
   defp separation?(_request), do: true
 
   defp model_revision_ids(%{metadata: metadata}) do
-    from_fleet = if FleetSnapshot.fleet?(metadata), do: fleet_revision_ids(metadata), else: []
+    from_fleet = if Snapshot.fleet?(metadata), do: fleet_revision_ids(metadata), else: []
 
     [get_in(metadata, ["mission_model", "revision_id"]) | from_fleet]
     |> Enum.filter(&is_binary/1)
@@ -143,7 +143,7 @@ defmodule Cadence.Control.ActivationExecution.Approval do
   end
 
   defp fleet_revision_ids(metadata) do
-    case FleetSnapshot.entries(metadata) do
+    case Snapshot.entries(metadata) do
       {:ok, entries} ->
         Enum.map(entries, fn {_id, entry} -> get_in(entry, ["mission_model", "revision_id"]) end)
 

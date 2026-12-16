@@ -2,8 +2,8 @@ defmodule Cadence.Reads.FleetStatusTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Data.Limits.Contracts.Event
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.FleetStatus
 

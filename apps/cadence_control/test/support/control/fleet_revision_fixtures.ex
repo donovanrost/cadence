@@ -7,8 +7,8 @@ defmodule Cadence.FleetRevisionFixtures do
 
   alias Cadence.Control.ActivationGenerations.BindingSetActivationRow
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Repo
 
   @doc """
@@ -19,7 +19,7 @@ defmodule Cadence.FleetRevisionFixtures do
           BindingSetActivation.t()
   def assign!(organization_id, mission_id, generation, assignments, received_at) do
     entries = Map.new(assignments, fn {id, revision} -> {id, entry(id, revision)} end)
-    {:ok, fleet} = FleetSnapshot.store(mission_id, entries)
+    {:ok, fleet} = Snapshot.store(mission_id, entries)
 
     activation =
       %{
@@ -29,7 +29,7 @@ defmodule Cadence.FleetRevisionFixtures do
         binding_set_version: generation,
         activated_at: DateTime.add(received_at, -1, :microsecond),
         generation: generation,
-        metadata: FleetSnapshot.metadata(fleet, %{})
+        metadata: Snapshot.metadata(fleet, %{})
       }
       |> BindingSetActivation.new()
       |> BindingSetActivationRow.changeset()

@@ -14,9 +14,9 @@ defmodule Cadence.Reads.CatalogRollout do
   Callers authorize first.
   """
 
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftDrafts
-  alias Cadence.Management.SpacecraftTypes
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftDrafts
+  alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Models.Catalog
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :catalog_revision_not_found}

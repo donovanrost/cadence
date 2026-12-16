@@ -10,11 +10,11 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
   import Ecto.Query
 
   alias Cadence.Control.SpacecraftConfiguration.Active
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations.ActivationRequestRow
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations.ActivationRequestRow
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: CatalogFixtures
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

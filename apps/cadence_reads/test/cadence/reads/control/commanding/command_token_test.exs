@@ -15,7 +15,7 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
   alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.RequestBasis
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.Snapshot
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.CommandPreflight
 
@@ -44,12 +44,12 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
     entries = fleet_entries(metadata)
 
     {:ok, fleet} =
-      FleetSnapshot.store(c.mission, Map.new(entries, fn {id, e} -> {id, edit.(id, e)} end))
+      Snapshot.store(c.mission, Map.new(entries, fn {id, e} -> {id, edit.(id, e)} end))
 
     Repo.update!(
       Ecto.Changeset.change(row,
         generation: row.generation + 1,
-        metadata: JsonDocument.wrap_value(Map.merge(metadata, FleetSnapshot.metadata(fleet, nil)))
+        metadata: JsonDocument.wrap_value(Map.merge(metadata, Snapshot.metadata(fleet, nil)))
       )
     )
 
@@ -57,14 +57,14 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
   end
 
   defp fleet_entries(metadata) do
-    {:ok, entries} = FleetSnapshot.entries(metadata)
+    {:ok, entries} = Snapshot.entries(metadata)
     entries
   end
 
   # A fleet entry as `pin_fleet!/2` builds one, with `changes` on top.
   defp entry(c, id, changes) do
     {:ok, entries} =
-      FleetSnapshot.entries(
+      Snapshot.entries(
         JsonDocument.unwrap_value(Repo.get!(ActiveBindingSetRow, c.mission).metadata)
       )
 
@@ -126,14 +126,14 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
     test "a change to a craft's command plan changes the fleet's command digest", c do
       digest = fn manifest ->
         {:ok, fleet} =
-          FleetSnapshot.store(
+          Snapshot.store(
             c.mission,
             Map.new(c.spacecraft, fn id ->
               {id, entry(c, id, %{"mission_model" => manifest})}
             end)
           )
 
-        {:ok, digest} = FleetSnapshot.command_digest(FleetSnapshot.metadata(fleet, nil))
+        {:ok, digest} = Snapshot.command_digest(Snapshot.metadata(fleet, nil))
         digest
       end
 

@@ -17,9 +17,9 @@ defmodule Cadence.Management.ContactRequirements.TemplateTargets do
   spacecraft. `normalize/1` and `select/2` are pure.
   """
 
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.JsonDocument
 
   @max_ids 10_000

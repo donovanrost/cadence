@@ -6,8 +6,8 @@ defmodule Cadence.Control.MissionModels.RevisionHistoryTest do
   alias Cadence.Control.ActivationGenerations.BindingSetActivationRow
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.ActivationGenerations.Receipts
-  alias Cadence.Management.FleetSnapshot
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.Snapshot
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
 
   @activated_at ~U[2026-11-28 12:00:00.000000Z]
   @first_receipt ~U[2026-11-28 12:00:00.000001Z]
@@ -130,7 +130,7 @@ defmodule Cadence.Control.MissionModels.RevisionHistoryTest do
 
   defp activate(scope, generation, assignments) do
     entries = Map.new(assignments, fn {id, revision} -> {id, fleet_entry(id, revision)} end)
-    {:ok, fleet} = FleetSnapshot.store(scope.mission_id, entries)
+    {:ok, fleet} = Snapshot.store(scope.mission_id, entries)
 
     %{
       organization_id: scope.organization_id,
@@ -139,7 +139,7 @@ defmodule Cadence.Control.MissionModels.RevisionHistoryTest do
       binding_set_version: generation,
       activated_at: @activated_at,
       generation: generation,
-      metadata: FleetSnapshot.metadata(fleet, %{})
+      metadata: Snapshot.metadata(fleet, %{})
     }
     |> BindingSetActivation.new()
     |> BindingSetActivationRow.changeset()

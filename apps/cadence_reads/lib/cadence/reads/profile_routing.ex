@@ -12,12 +12,12 @@ defmodule Cadence.Reads.ProfileRouting do
     profile has of its own, one entry per route with its legs in the profile rules' words.
   """
 
+  alias Cadence.Fleet.ChangeSets
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Management.Comms
-  alias Cadence.Management.Configuration
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
 
   @samples 3
 
@@ -176,7 +176,7 @@ defmodule Cadence.Reads.ProfileRouting do
     key = String.replace(path, ".", "/")
 
     mission_id
-    |> Configuration.entity_entries("spacecraft_override", spacecraft_id)
+    |> ChangeSets.entity_entries("spacecraft_override", spacecraft_id)
     |> Enum.find(
       &(key in &1.paths or Enum.any?(&1.paths, fn p -> String.starts_with?(p, key <> ".") end))
     )

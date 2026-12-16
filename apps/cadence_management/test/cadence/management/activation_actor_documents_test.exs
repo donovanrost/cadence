@@ -6,9 +6,9 @@ defmodule Cadence.Management.ActivationActorDocumentsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Activations.{ActivationDecisionRow, ActivationRequestRow}
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument

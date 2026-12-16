@@ -21,14 +21,14 @@ defmodule Cadence.Management.Comms.ConfigKinds.Transport do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Fleet.ActivationParticipants
   alias Cadence.Management.Comms.ConfigKinds.TransportSchema
   alias Cadence.Management.Comms.Contracts.{ListenerChoice, Transport}
   alias Cadence.Management.Comms.{ListenClaims, RoutingRuleStore, TransportKind, TransportStore}
   alias Cadence.Management.GroundStations.GroundStationStore
 
+  alias Cadence.Fleet.ChangeSets.Document
   alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.Configuration.Document
   alias Cadence.Platform.ConfigFields, as: F
 
   @fields ~w(display_name origin transport_kind direction_capability configuration ground_station_id

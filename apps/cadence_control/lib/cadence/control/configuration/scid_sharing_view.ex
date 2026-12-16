@@ -4,12 +4,12 @@ defmodule Cadence.Control.Configuration.ScidSharingView do
   kind raises one folded item per spacecraft that names no mission; this names a mission item for
   each other mission the viewer can open and folds the rest, so no other mission's id or name
   leaves through any other path. Which missions share a SCID comes from the ground network
-  participant (`Cadence.Management.ActivationParticipants.uses/4`, `{:scid, scids}`).
+  participant (`Cadence.Fleet.ActivationParticipants.uses/4`, `{:scid, scids}`).
   """
 
-  alias Cadence.Management.ActivationParticipants
-  alias Cadence.Management.ConfigurationAccess
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.ConfigurationAccess
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions.Contracts.Mission
 

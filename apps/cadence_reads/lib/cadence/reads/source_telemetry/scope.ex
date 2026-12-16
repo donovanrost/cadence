@@ -5,10 +5,10 @@ defmodule Cadence.Reads.SourceTelemetry.Scope do
   event carried it. Archived ground stations and transports are not found (the stores' own rule).
   """
 
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.Comms
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.SourceEndpoints
 
   @spec verify(binary(), binary(), binary(), binary()) :: :ok | {:error, :source_not_found}
   def verify(organization_id, mission_id, kind, source_id) do

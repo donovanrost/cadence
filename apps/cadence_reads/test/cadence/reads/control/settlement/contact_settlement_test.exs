@@ -12,9 +12,9 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
   alias Cadence.Control.Execution
   alias Cadence.Control.Schedule
   alias Cadence.Control.Settlement.AttentionActions
-  alias Cadence.Management.Applications.TelemetryDecomFixtures
-  alias Cadence.Management.Governance
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine
 
   alias Cadence.Control.Schedule.ContactStore
@@ -27,8 +27,8 @@ defmodule Cadence.Control.Settlement.ContactSettlementTest do
   alias Cadence.Control.FleetSupervisor.ProcessNamespace
 
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.OutageTelemetryWriter
   alias Cadence.Telemetry.PacketDefinition
   alias CCSDS.Core.SDUOctets

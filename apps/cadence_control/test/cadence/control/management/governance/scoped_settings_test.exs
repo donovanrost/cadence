@@ -1,10 +1,10 @@
-defmodule Cadence.Management.Governance.ScopedSettingsTest do
+defmodule Cadence.Fleet.Governance.ScopedSettingsTest do
   use Cadence.DataCase, async: false
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Governance
   alias Cadence.Management.PassReviewSettings
   alias Cadence.Management.PassReviewSettings.Section
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership

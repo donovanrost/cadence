@@ -8,8 +8,8 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.Ephemeris.Contracts.Reasons
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Providers
-  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Ephemeris.Findings
   alias CadenceWeb.Console.Problem
 

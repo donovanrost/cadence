@@ -28,8 +28,8 @@ defmodule Cadence.Control.Commanding.Brief do
   alias Cadence.Control.Schedule
   alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
   alias Cadence.Data.TelemetryQuery
+  alias Cadence.Fleet.Directory
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Management.FleetDirectory
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -89,7 +89,7 @@ defmodule Cadence.Control.Commanding.Brief do
     refs = members |> Enum.map(& &1.source_endpoint_ref) |> Enum.uniq()
 
     spacecraft =
-      FleetDirectory.spacecraft_ids_of_source_endpoints(organization_id, mission_id, refs)
+      Directory.spacecraft_ids_of_source_endpoints(organization_id, mission_id, refs)
 
     bases =
       RequestBasis.resolve_keyed(

@@ -23,7 +23,7 @@ defmodule Cadence.Control.Monitoring.ConfigKinds.LimitDefinition do
   alias Cadence.Data.Alarms
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Definition
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.Management.PointCatalog
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.SaveTrail

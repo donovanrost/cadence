@@ -2,7 +2,7 @@ defmodule Cadence.Repo.Migrations.FleetDirectoryViews do
   @moduledoc """
   The fleet directory (ADR-026 section 4): two read-only views over the spacecraft and source
   endpoint tables, carrying only identity. They are the one read other areas may make across the
-  fleet's tables. The columns are the refs of `Cadence.Management.FleetDirectory.Contracts`, plus
+  fleet's tables. The columns are the refs of `Cadence.Fleet.Directory.Contracts`, plus
   the organization and mission each row is scoped to.
   """
   use Ecto.Migration

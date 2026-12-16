@@ -3,7 +3,7 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Attention.Issues
-  alias Cadence.Management.Applications.TelemetryDecomFixtures
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures
   alias Cadence.MissionRuntime.Engine.IngressBackpressureMonitor, as: BackpressureMonitor
   alias Cadence.MissionRuntime.Ingress.ReceiveBackpressure
   alias Cadence.MissionRuntime.IngressJournal.FileSystem, as: IngressJournal

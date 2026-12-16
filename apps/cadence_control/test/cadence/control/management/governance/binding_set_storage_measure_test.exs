@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Governance.BindingSetStorageMeasureTest do
+defmodule Cadence.Fleet.Governance.BindingSetStorageMeasureTest do
   @moduledoc """
   Before/after numbers for #447 (CTO condition 2): what one generation of N spacecraft costs in
   the binding-set tables, and what applying it costs. Excluded from the normal run (`:scale`);
@@ -18,11 +18,11 @@ defmodule Cadence.Management.Governance.BindingSetStorageMeasureTest do
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
   @tables ~w(management.governed_binding_sets management.governed_capability_instances

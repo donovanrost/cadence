@@ -1,7 +1,7 @@
 defmodule Cadence.Management.ContactRequirements.ContactRequirementTemplatesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -16,7 +16,7 @@ defmodule Cadence.Management.ContactRequirements.ContactRequirementTemplatesTest
 
   alias Cadence.Management.ContactRequirements.PlanningRequirements.Schema, as: RequirementSchema
 
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
 
   @organization_id "org-requirement-templates"
   @mission_id "mission-requirement-templates"

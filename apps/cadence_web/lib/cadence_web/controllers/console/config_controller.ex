@@ -7,8 +7,8 @@ defmodule CadenceWeb.Console.ConfigController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Configuration, as: ManagedConfiguration
-  alias Cadence.Management.ConfigurationAccess
+  alias Cadence.Fleet.ChangeSets, as: ManagedConfiguration
+  alias Cadence.Fleet.ConfigurationAccess
 
   alias Cadence.Control.{ActivationExecution, Configuration}
 

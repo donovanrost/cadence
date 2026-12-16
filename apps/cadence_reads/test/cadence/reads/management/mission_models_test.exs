@@ -8,8 +8,8 @@ defmodule Cadence.Models.MissionModelsTest do
   alias Cadence.Control.Missions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.Governance
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures

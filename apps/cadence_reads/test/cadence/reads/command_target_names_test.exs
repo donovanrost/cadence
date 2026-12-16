@@ -2,8 +2,8 @@ defmodule Cadence.Reads.CommandTargetNamesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandReviewFixtures, as: Fixtures
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Reads.Commands
 
   test "the command summary resolves scoped display names while retaining the exact target identity" do

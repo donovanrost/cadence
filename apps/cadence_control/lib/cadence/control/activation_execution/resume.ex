@@ -19,7 +19,7 @@ defmodule Cadence.Control.ActivationExecution.Resume do
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationExecution.ExecutionLock
-  alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Fleet.Activations, as: ManagementActivations
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event

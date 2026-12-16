@@ -14,10 +14,10 @@ defmodule Cadence.Management.SkippedPasses do
   times ISO-8601, so a stored (replayed) answer reads the same as a fresh one.
   """
 
+  alias Cadence.Fleet.Directory
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
-  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
 
@@ -97,7 +97,7 @@ defmodule Cadence.Management.SkippedPasses do
   defp spacecraft(organization_id, mission_id, snapshots) do
     ids = snapshots |> Enum.map(&spacecraft_id/1) |> Enum.reject(&is_nil/1) |> Enum.uniq()
 
-    case FleetDirectory.spacecraft_by_ids(organization_id, mission_id, ids) do
+    case Directory.spacecraft_by_ids(organization_id, mission_id, ids) do
       {:ok, found} ->
         Map.new(found, fn {id, craft} ->
           {id, %{"id" => id, "name" => craft.display_name, "scid" => craft.scid}}

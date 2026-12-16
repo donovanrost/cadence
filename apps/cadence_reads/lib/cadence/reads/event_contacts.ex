@@ -9,10 +9,10 @@ defmodule Cadence.Reads.EventContacts do
 
   alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Control.Schedule
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.SourceEndpoints
 
   @kinds ~w(scheduled_contact_canceled)
 

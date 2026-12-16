@@ -1,13 +1,13 @@
 defmodule Cadence.Management.Comms.RoutingRuleStoreTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Management.Contacts
-  alias Cadence.Management.Spacecraft.SpacecraftStore
 
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Management.Contacts.LinkAssignmentStore
-  alias Cadence.Management.Spacecraft
 
   setup do
     organization_id =

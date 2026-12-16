@@ -6,8 +6,8 @@ defmodule Cadence.Reads.ChangeSetViewer do
   needs approval).
   """
 
-  alias Cadence.Management.Configuration
-  alias Cadence.Management.ConfigurationAccess
+  alias Cadence.Fleet.ChangeSets
+  alias Cadence.Fleet.ConfigurationAccess
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @doc "The change set map with `viewer` added; nil stays nil."
@@ -16,7 +16,7 @@ defmodule Cadence.Reads.ChangeSetViewer do
 
   def annotate(%Scope{} = scope, mission_id, %{id: change_set_id} = change_set) do
     reason =
-      Configuration.review_blocked_reason(
+      ChangeSets.review_blocked_reason(
         scope.organization_id,
         mission_id,
         change_set_id,

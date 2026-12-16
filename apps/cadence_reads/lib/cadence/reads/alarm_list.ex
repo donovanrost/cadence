@@ -12,7 +12,7 @@ defmodule Cadence.Reads.AlarmList do
   """
 
   alias Cadence.Data.Semantics.Contracts.AlarmLevel
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Reads.AlarmList.StatePage
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{PointInfo, SpacecraftMetadata}

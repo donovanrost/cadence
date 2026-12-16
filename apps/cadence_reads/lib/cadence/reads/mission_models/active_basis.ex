@@ -6,7 +6,7 @@ defmodule Cadence.Reads.MissionModels.ActiveBasis do
   """
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.FleetSnapshot
+  alias Cadence.Fleet.Snapshot
 
   @doc "Reads the immutable active generation for saved-versus-active configuration comparison."
   def fetch_activation(organization_id, mission_id),
@@ -16,7 +16,7 @@ defmodule Cadence.Reads.MissionModels.ActiveBasis do
   def applied_fleet(organization_id, mission_id, spacecraft_ids) do
     with {activation, applied_at} <-
            ActivationGenerations.latest_receipt(organization_id, mission_id),
-         {:ok, entries} <- FleetSnapshot.entries_for(activation.metadata, spacecraft_ids) do
+         {:ok, entries} <- Snapshot.entries_for(activation.metadata, spacecraft_ids) do
       %{activation: activation, applied_at: applied_at, entries: entries}
     else
       _no_applied_fleet -> nil

@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ProfileDirectoryTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Reads.ProfileDirectory
 
   test "counts pinned spacecraft and those on older versions" do

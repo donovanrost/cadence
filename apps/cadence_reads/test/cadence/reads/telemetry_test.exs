@@ -1,5 +1,5 @@
 defmodule Cadence.Reads.TelemetryTest do
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.MissionRuntime.Engine.Persistence, as: RuntimePersistence
 
   alias Cadence.Reads.Telemetry, as: TelemetryReads

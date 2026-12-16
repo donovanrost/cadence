@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.CompositionPinsApplyTest do
+defmodule Cadence.Fleet.ChangeSets.CompositionPinsApplyTest do
   @moduledoc """
   D3 (#544; design §3): the submit records what it selected per pinned composition, and the apply
   selects again under the activation lock. A difference refuses `restage_needed` and writes
@@ -11,12 +11,12 @@ defmodule Cadence.Management.Configuration.CompositionPinsApplyTest do
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Selections
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Configuration.ChangeSetStore
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ChangeSets.ChangeSetStore
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.MissionModels.Compositions
   alias Cadence.Platform.Missions
 

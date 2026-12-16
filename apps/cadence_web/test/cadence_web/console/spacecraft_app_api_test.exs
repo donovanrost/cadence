@@ -5,10 +5,10 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications
-  alias Cadence.Management.ConfigurationReviews
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications
+  alias Cadence.Fleet.ConfigurationReviews
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures

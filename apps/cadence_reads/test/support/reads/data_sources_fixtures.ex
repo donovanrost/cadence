@@ -11,7 +11,7 @@ defmodule Cadence.DataSourcesFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
 
   alias Cadence.Models.Catalog.Contracts.Revision
 
@@ -33,8 +33,8 @@ defmodule Cadence.DataSourcesFixtures do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, ObservationRow}
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
 
   @fixture_dir Path.expand("../../../../cadence_management/test/fixtures/dashboards", __DIR__)

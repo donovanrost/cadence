@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ModelRevisionDecisionsTest do
+defmodule Cadence.Fleet.ModelRevisionDecisionsTest do
   @moduledoc """
   The approval a mission-model revision needs before a generation may introduce it (DECISIONS #92
   (a), director 11-15): an organization administrator, the comparison report they saw, and under
@@ -6,9 +6,9 @@ defmodule Cadence.Management.ModelRevisionDecisionsTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.ModelRevisionDecisions
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ModelRevisionDecisions
   alias Cadence.MissionModelFixtures
   alias Cadence.Models.MissionModels
   alias Cadence.Models.MissionModels.{Comparison, RevisionRow}

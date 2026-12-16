@@ -1,6 +1,6 @@
 defmodule Cadence.Data.Limits.LatestStatesTest do
   alias Cadence.Data.Limits
-  alias Cadence.Management.Governance
+  alias Cadence.Fleet.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.LayerJobRunner
 

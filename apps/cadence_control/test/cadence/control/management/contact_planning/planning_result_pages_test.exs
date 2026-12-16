@@ -1,7 +1,7 @@
 defmodule Cadence.Management.ContactPlanning.PlanningResultPagesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -16,8 +16,8 @@ defmodule Cadence.Management.ContactPlanning.PlanningResultPagesTest do
     ContactPlanningRun
   }
 
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.ContactPlanning.PlanningResults
-  alias Cadence.Management.Spacecraft
 
   @now ~U[2027-01-01 00:00:00Z]
   @hash String.duplicate("a", 64)

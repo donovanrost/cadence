@@ -25,9 +25,9 @@ defmodule Cadence.Reads.FleetStatus do
 
   alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Semantics.Contracts.AlarmLevel
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.SpacecraftTypes
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Reads.Contacts.ProviderReservations
   alias Cadence.Reads.SpacecraftMetadata

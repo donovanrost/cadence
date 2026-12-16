@@ -6,15 +6,15 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ConfigurationSettings
+  alias Cadence.Fleet.{RequestSpacecraft, Snapshot}
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Management.Comms.Contracts.RoutingRule
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
-  alias Cadence.Management.ConfigurationSettings
-  alias Cadence.Management.{FleetSnapshot, RequestSpacecraft}
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.MissionRuntime.Engine.Contracts.SourceRuntimeBases
   alias Cadence.MissionRuntime.MissionGenerations
   alias Cadence.Platform.Missions
@@ -52,7 +52,7 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
     assert runtime in [:applied, :degraded]
 
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, c.craft.spacecraft_id)
     assert entry["framing_authority"] == "profile"
     assert entry["framing"]["frame_size"] == 1279
     assert %{"change_set" => %{"count" => 1}} = active.metadata
@@ -100,7 +100,7 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
     assert generation == second + 1
 
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, c.craft.spacecraft_id)
     assert entry["framing"]["frame_size"] == 1279
 
     assert {:ok, %{kind: :rollback, rolls_back_to: ^on_first}} =
@@ -109,7 +109,7 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
 
   test "unpinning a profile-framed spacecraft hands framing back in a new generation", c do
     {:ok, before} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    {:ok, before_entry} = FleetSnapshot.entry(before.metadata, c.craft.spacecraft_id)
+    {:ok, before_entry} = Snapshot.entry(before.metadata, c.craft.spacecraft_id)
     {:ok, %{state: :applied}} = apply_framing_profile(c, 1279)
     {:ok, pinned} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
@@ -130,7 +130,7 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
     assert generation == pinned.generation + 1
 
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, c.craft.spacecraft_id)
     refute Map.has_key?(entry, "framing_authority")
     refute Map.has_key?(entry, "framing")
     # Back to the spacecraft's own configuration, exactly as before the pin.
@@ -152,7 +152,7 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
     assert generation == framed + 1
 
     {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
-    assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
+    assert {:ok, entry} = Snapshot.entry(active.metadata, c.craft.spacecraft_id)
     refute Map.has_key?(entry, "framing_authority")
   end
 

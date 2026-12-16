@@ -2,16 +2,16 @@ defmodule Cadence.Management.PacketBindingInputs do
   @moduledoc """
   Telemetry's application inputs for a spacecraft draft: the packet bindings of the decommutation
   application, their content basis and their sync when a draft is saved or a change set applies.
-  Registered as an input source (`Cadence.Management.ApplicationInputs`).
+  Registered as an input source (`Cadence.Fleet.ApplicationInputs`).
   """
 
-  @behaviour Cadence.Management.Applications.Contracts.InputSource
+  @behaviour Cadence.Fleet.Applications.Contracts.InputSource
 
   alias Cadence.Models.Catalog
   alias Cadence.Models.TelemetryProjection
 
-  alias Cadence.Management.Applications.ApplicationInstallations
-  alias Cadence.Management.Applications.Contracts.ConsoleContext
+  alias Cadence.Fleet.Applications.ApplicationInstallations
+  alias Cadence.Fleet.Applications.Contracts.ConsoleContext
 
   alias Cadence.Management.PacketBindings.Contracts.{
     PacketBinding,
@@ -23,7 +23,7 @@ defmodule Cadence.Management.PacketBindingInputs do
   alias Cadence.Management.TelemetryDecom
 
   alias Cadence.Boundary.ContentBasis
-  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Fleet.SourceEndpoints
 
   @basis_version 2
   @basis_fields %{

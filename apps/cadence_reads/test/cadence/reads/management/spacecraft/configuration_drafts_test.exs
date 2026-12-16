@@ -1,4 +1,4 @@
-defmodule Cadence.Management.SpacecraftDraftsTest do
+defmodule Cadence.Fleet.SpacecraftDraftsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.ActivationGenerations
@@ -6,9 +6,9 @@ defmodule Cadence.Management.SpacecraftDraftsTest do
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
   alias Cadence.Reads.TelemetryDecom.Packets
 
-  alias Cadence.Management.Applications.TelemetryDecomFixtures
-  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
-  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures
+  alias Cadence.Fleet.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Fleet.SpacecraftDrafts, as: ConfigurationDrafts
 
   setup do
     org = "org-spacecraft-config"

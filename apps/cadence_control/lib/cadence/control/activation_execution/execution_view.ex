@@ -7,8 +7,8 @@ defmodule Cadence.Control.ActivationExecution.ExecutionView do
   """
 
   alias Cadence.Control.ActivationExecution.{Description, ExecutionLock, Resume}
-  alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.JsonDocument
 
   @doc "Whether the execution failed, or stalled with no executor holding its lock."

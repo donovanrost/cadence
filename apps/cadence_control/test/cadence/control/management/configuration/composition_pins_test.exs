@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.CompositionPinsTest do
+defmodule Cadence.Fleet.ChangeSets.CompositionPinsTest do
   @moduledoc """
   D3 (#544; design §3): profiles and per-craft overrides pin a mission composition, through change
   sets only. The client pins the composition and Cadence derives its catalog revision at staging
@@ -11,10 +11,10 @@ defmodule Cadence.Management.Configuration.CompositionPinsTest do
 
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Configuration
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Configuration.OpRow
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Fleet.ChangeSets.OpRow
+  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Models.MissionModels.Compositions
 
   setup do

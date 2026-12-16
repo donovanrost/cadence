@@ -7,8 +7,8 @@ defmodule Cadence.Reads.FleetStatusLiveAlarmsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Reads.FleetStatus
 
   @org "org-fleet-live"

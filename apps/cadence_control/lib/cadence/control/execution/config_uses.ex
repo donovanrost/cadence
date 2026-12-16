@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Execution.ConfigUses do
   @moduledoc """
   Contacts' share of what still uses a mission's transport or ground station (director 11-16, ux
-  U82), asked through `Cadence.Management.ActivationParticipants.uses/4`, and of what is still
+  U82), asked through `Cadence.Fleet.ActivationParticipants.uses/4`, and of what is still
   ahead of a spacecraft that is archived (#49/#50, L22):
 
   - `booked_passes`: reservations still booked ahead (`ReservationActivity.booked_ahead/3`), as
@@ -14,12 +14,12 @@ defmodule Cadence.Control.Execution.ConfigUses do
 
   alias Cadence.Control.Bookings.ReservationActivity
   alias Cadence.Control.Schedule.OpenContacts
-  alias Cadence.Management.ActivationParticipants
+  alias Cadence.Fleet.ActivationParticipants
+  alias Cadence.Fleet.Directory
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.Comms
-  alias Cadence.Management.FleetDirectory
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.SourceEndpoints
 
   @spec transport_uses(binary(), binary(), [binary()]) :: %{binary() => map()}
   def transport_uses(org, mission, transport_ids) do
@@ -82,7 +82,7 @@ defmodule Cadence.Control.Execution.ConfigUses do
       stations:
         Map.new(GroundStations.list_ground_stations(org, mission), &{&1.ground_station_id, &1}),
       station_index: GroundStations.station_ref_index(org, mission),
-      spacecraft: Map.new(FleetDirectory.spacecraft(org, mission), &{&1.spacecraft_id, &1})
+      spacecraft: Map.new(Directory.spacecraft(org, mission), &{&1.spacecraft_id, &1})
     }
   end
 

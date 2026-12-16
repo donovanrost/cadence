@@ -8,8 +8,8 @@ defmodule Cadence.Control.CommandGroups.GroupDecisionTest do
   alias Cadence.Control.Commanding.{CommandApprovalRow, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.RequestDigest
+  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Management.Commanding.Contracts.ApprovedCommand
-  alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Reads.CommandGroups.Rows

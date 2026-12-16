@@ -1,9 +1,9 @@
 defmodule Cadence.Reads.Applications do
   @moduledoc "Host-standard read boundary for registered application status projections."
 
-  alias Cadence.Management.Applications, as: ManagedApplications
+  alias Cadence.Fleet.Applications, as: ManagedApplications
 
-  alias Cadence.Management.Applications.Contracts.{
+  alias Cadence.Fleet.Applications.Contracts.{
     ApplicationDefinition,
     ApplicationInstallation,
     ConsoleContext

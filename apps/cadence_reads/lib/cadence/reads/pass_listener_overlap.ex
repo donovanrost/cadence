@@ -19,8 +19,8 @@ defmodule Cadence.Reads.PassListenerOverlap do
   counts.
   """
 
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Contacts.{ListenerOverlap, OverlappingContacts, PassWindows}
   alias Cadence.Reads.EventContacts
 

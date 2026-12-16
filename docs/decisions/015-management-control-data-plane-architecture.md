@@ -211,7 +211,7 @@ The preferred logical namespace is plane-first and domain-focused within each
 plane. For example:
 
 ```text
-Cadence.Management.Activations
+Cadence.Fleet.Activations
 Cadence.Management.ContactPlanning
 Cadence.Management.Commanding
 
