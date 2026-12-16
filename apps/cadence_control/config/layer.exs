@@ -8,7 +8,7 @@ import Config
 # merges every layer's map in dependency order (Cadence.RootComposition.job_handlers/0).
 config :cadence_control, :job_handlers, %{
   contact_schedule_operation:
-    {Cadence.Control.Contacts.ScheduleOperations, :execute_enqueued_run},
+    {Cadence.Control.Bookings.ScheduleOperations, :execute_enqueued_run},
   replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run},
   managed_questdb_provisioning:
     {Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs, :execute_enqueued_run},
@@ -27,7 +27,7 @@ config :cadence_control, :generation_observers, [Cadence.Control.Alarms.Generati
 # scheduler. Fleet's mission supervisor names neither.
 config :cadence_control, :mission_processes, [
   Cadence.Control.DeliveryListeners.MissionProcess,
-  Cadence.Control.Contacts.MissionProcess
+  Cadence.Control.Schedule.MissionProcess
 ]
 
 # Who guards a switch of a platform-wide data binding

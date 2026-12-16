@@ -7,8 +7,8 @@ defmodule Cadence.Control.UplinkReadinessTest do
 
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.CommandRequestRow
-  alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
-  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Control.Schedule.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Management.ProviderAudit
@@ -389,7 +389,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
     id = reservation.provider_reservation_id
 
     row =
-      Repo.get_by!(Cadence.Control.Contacts.Store.ProviderReservationRow,
+      Repo.get_by!(Cadence.Control.Bookings.Store.ProviderReservationRow,
         provider_reservation_id: id
       )
 

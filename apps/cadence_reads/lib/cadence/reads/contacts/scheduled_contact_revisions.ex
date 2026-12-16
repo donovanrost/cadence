@@ -2,12 +2,12 @@ defmodule Cadence.Reads.Contacts.ScheduledContactRevisions do
   @moduledoc """
   A scheduled contact's revision history for the pass review: one revision inside an explicit
   organization and mission, and a bounded page of history. Revisions are recorded by
-  `Cadence.Control.Contacts` as the contact's window changes.
+  `Cadence.Control.Schedule` as the contact's window changes.
   """
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
+  alias Cadence.Control.Schedule.Store.ScheduledContactRevisionRow
   alias Cadence.Platform.Repo
 
   @doc "Fetch one revision inside an explicit organization and mission."

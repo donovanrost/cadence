@@ -15,7 +15,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
   alias Cadence.Control.ContactPlanning.FleetPlanningRuns
   alias Cadence.Management.ContactPlanning, as: PlanRecords
 
-  alias Cadence.Control.Contacts.SingleBookings
+  alias Cadence.Control.Bookings
   alias Cadence.Management.ContactPlanning.Contracts.FleetPlanningRun
 
   @repairable_plan_states [:executing, :partially_reserved, :windows_closed, :failed]
@@ -195,7 +195,12 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
   end
 
   defp covered_by_single_bookings(organization_id, mission_id, run, chain) do
-    case SingleBookings.live(organization_id, mission_id, run.horizon_start, run.horizon_end) do
+    case Bookings.single_booking_occupancy(
+           organization_id,
+           mission_id,
+           run.horizon_start,
+           run.horizon_end
+         ) do
       [] ->
         %{}
 
@@ -299,7 +304,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
     |> Map.put(:requirement_refs, requirements)
     |> Map.put(
       :occupied_document,
-      SingleBookings.occupancy_document(
+      Bookings.single_booking_occupancy_document(
         source.plan.organization_id,
         source.plan.mission_id,
         attrs

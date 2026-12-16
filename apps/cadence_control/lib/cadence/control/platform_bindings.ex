@@ -10,7 +10,7 @@ defmodule Cadence.Control.PlatformBindings do
 
   @behaviour Cadence.Control.DataSourceWrites.Contracts.SwitchGuard
 
-  alias Cadence.Control.Contacts.ProviderReservations
+  alias Cadence.Control.Bookings
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
   alias Cadence.Management.FleetDirectory
@@ -284,7 +284,7 @@ defmodule Cadence.Control.PlatformBindings do
   defp live_passes([], _now), do: []
 
   defp live_passes(missions, now) do
-    missions |> Enum.map(&elem(&1, 1)) |> ProviderReservations.live_on(now)
+    missions |> Enum.map(&elem(&1, 1)) |> Bookings.provider_reservations_live_on(now)
   end
 
   # 'EARENDIL-312 · SVA 03:10Z' (ux U53): the spacecraft's name and the station's code.

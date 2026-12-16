@@ -4,9 +4,9 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
-  alias Cadence.Control.Contacts.Runtime, as: ContactsRuntime
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.Runtime, as: ContactsRuntime
   alias Cadence.Data.Ingress.Profiler
   alias Cadence.Data.MissionGenerations
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
@@ -410,7 +410,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       })
 
     {:ok, _contact} =
-      Contacts.persist_realized_contact(ids.organization_id, realized_contact)
+      Schedule.persist_realized_contact(ids.organization_id, realized_contact)
 
     {:ok, _runtime} =
       ContactsRuntime.start_realized_contact(

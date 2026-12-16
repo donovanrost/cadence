@@ -5,7 +5,7 @@ defmodule Cadence.Reads.CommandRequestHistory.Contacts do
   contact" for a hand-started one. The station is its code when known.
   """
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
@@ -48,7 +48,7 @@ defmodule Cadence.Reads.CommandRequestHistory.Contacts do
     stations = GroundStations.station_ref_index(org, mission)
 
     for id <- ids,
-        {:ok, realized} <- [ControlContacts.fetch_realized_contact(org, mission, id)],
+        {:ok, realized} <- [Schedule.fetch_realized_contact(org, mission, id)],
         into: %{} do
       pass = scheduled(org, mission, realized.scheduled_contact_id)
       ref = station_ref(realized.metadata) || (pass && station_ref(pass.metadata))
@@ -66,7 +66,7 @@ defmodule Cadence.Reads.CommandRequestHistory.Contacts do
   defp scheduled(_org, _mission, nil), do: nil
 
   defp scheduled(org, mission, id) do
-    case ControlContacts.fetch_scheduled_contact(org, mission, id) do
+    case Schedule.fetch_scheduled_contact(org, mission, id) do
       {:ok, pass} -> pass
       _missing -> nil
     end

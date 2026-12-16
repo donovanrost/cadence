@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.PassesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.Contracts.ProviderReservation
-  alias Cadence.Control.Contacts.ProviderReservations
+  alias Cadence.Control.Bookings.Contracts.ProviderReservation
+  alias Cadence.Control.Bookings.ProviderReservations
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Passes

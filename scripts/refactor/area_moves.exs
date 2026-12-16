@@ -8,8 +8,8 @@
 #   Cadence.Management.Spacecraft.* -> Cadence.Fleet.Spacecraft.* @ cadence_fleet
 #
 # `--layer` keeps the features of the given layers (the two halves of E4, E6 and E11 are
-# `--layer Management` and the other three). Features whose target is `:split` or `:dissolve` are
-# printed as comments: C1 and W1 replace them with the in-place names. Nothing is written;
+# `--layer Management` and the other three). Features whose target is `:dissolve` are
+# printed as comments: W1 replaces them with the in-place names. Nothing is written;
 # redirect the output to `areas/scripts/<NODE>/moves.txt`.
 
 {opts, args, _} = OptionParser.parse(System.argv(), strict: [layer: :keep, only: :string])

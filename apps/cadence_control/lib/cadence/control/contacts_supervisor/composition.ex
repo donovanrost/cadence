@@ -76,7 +76,7 @@ defmodule Cadence.Control.ContactsSupervisor.Composition do
   end
 
   @doc """
-  The options the contact scheduler gets as a mission process (`Cadence.Control.Contacts.MissionProcess`):
+  The options the contact scheduler gets as a mission process (`Cadence.Control.Schedule.MissionProcess`):
   whether it runs and its settings.
   """
   @spec mission_process_opts(t()) :: keyword()

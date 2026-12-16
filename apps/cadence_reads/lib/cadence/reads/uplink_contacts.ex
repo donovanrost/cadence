@@ -13,8 +13,8 @@ defmodule Cadence.Reads.UplinkContacts do
   oldest GO first: what a named release sends, in that order.
   """
 
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.CommandGroups.Waiting
@@ -25,7 +25,7 @@ defmodule Cadence.Reads.UplinkContacts do
   def load(org, mission, spacecraft_ids) do
     wanted = MapSet.new(spacecraft_ids)
     owners = GroupPasses.spacecraft_by_endpoint(org, mission)
-    open = Contacts.list_open_contacts(org, mission)
+    open = Schedule.list_open_contacts(org, mission)
     refs = for {ref, id} <- owners, MapSet.member?(wanted, id), do: ref
 
     by_scheduled =

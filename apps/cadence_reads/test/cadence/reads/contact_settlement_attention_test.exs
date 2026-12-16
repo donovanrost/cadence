@@ -2,8 +2,8 @@ defmodule Cadence.Reads.ContactSettlementAttentionTest do
   @moduledoc "#847 (U37): one booking's open settlement item, by keyed reads (ground's #857 review)."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.ContactStore
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.ContactStore
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.ContactSettlementAttention
 

@@ -5,8 +5,8 @@ defmodule Cadence.Control.Commanding.ContactFactConsumer do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.ProcessNamespace
-  alias Cadence.Control.Contacts.Contracts.Facts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.Contracts.Facts
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.EventBus
 
   @spec start_link(keyword()) :: GenServer.on_start()

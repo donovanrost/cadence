@@ -9,7 +9,7 @@ defmodule Cadence.Reads.OrganizationAudit.ContactEvents do
 
   @behaviour Cadence.Contribution.Audit.Source
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
 
   @impl true
   def entries_since(organization_id, {:mission, mission_id}, _since),
@@ -19,7 +19,7 @@ defmodule Cadence.Reads.OrganizationAudit.ContactEvents do
 
   defp list(organization_id, mission_id) do
     organization_id
-    |> Contacts.list_contact_actions(mission_id, [])
+    |> Schedule.list_contact_actions(mission_id, [])
     |> Enum.map(&event/1)
   end
 

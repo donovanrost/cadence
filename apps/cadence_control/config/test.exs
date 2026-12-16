@@ -37,17 +37,21 @@ config :cadence_management, :configuration_generation, Cadence.Control.Configura
 
 # Contacts announces a settled or lost booking to the listeners registered here.
 config :cadence_control,
-  booking_outcome_listeners: [Cadence.Control.ContactPlanning.BookingOutcomeListener],
-  grant_revocation_listener: Cadence.Control.Contacts.ProviderGrants,
-  reservation_listener: Cadence.Control.Contacts.ProviderEvents,
-  archive_listener: Cadence.Control.Contacts.ProviderArchiveReservations
+  booking_outcome_listeners: [
+    Cadence.Control.Execution.LostBookingContacts,
+    Cadence.Control.ContactPlanning.BookingOutcomeListener
+  ],
+  contact_reconciler: Cadence.Control.Execution,
+  grant_revocation_listener: Cadence.Control.Bookings.ProviderGrants,
+  reservation_listener: Cadence.Control.Bookings.ProviderEvents,
+  archive_listener: Cadence.Control.Execution.ProviderArchiveReservations
 
 # The activation participants, in registration order (each lists its change-set kinds).
 config :cadence_management,
   activation_participants: [
     Cadence.Management.Comms.ActivationParticipant,
     Cadence.Management.Configuration.FleetParticipant,
-    Cadence.Control.Contacts.ActivationParticipant,
+    Cadence.Control.Execution.ActivationParticipant,
     Cadence.Control.Commanding.ActivationParticipant,
     Cadence.Control.Monitoring.ActivationParticipant
   ]
@@ -63,7 +67,7 @@ config :cadence_platform,
     Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
     Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Management.Catalog.Contracts.OperationalEvents,
-    Cadence.Control.Contacts.Contracts.OperationalEvents,
+    Cadence.Control.Schedule.Contracts.OperationalEvents,
     Cadence.Management.DataSources.Contracts.OperationalEvents,
     Cadence.Management.ProviderAudit.Contracts.OperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,

@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.Sources.EventsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
 
   alias Cadence.Contribution.Dashboards.{
     DataLink,

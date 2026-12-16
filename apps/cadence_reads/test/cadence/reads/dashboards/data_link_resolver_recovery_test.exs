@@ -4,8 +4,9 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverRecoveryTest do
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
 
   alias Cadence.Contribution.Dashboards.DataLink
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Reads.Dashboards.{DataLinkInspector, DataLinkResolver}
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
 
@@ -25,10 +26,10 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverRecoveryTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Schedule.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, _canceled_contact} =
-             Contacts.cancel_scheduled_contact(
+             Execution.cancel_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,

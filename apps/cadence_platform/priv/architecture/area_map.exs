@@ -4,7 +4,7 @@
 #   key   "<Layer>.<Feature>", the feature key of `Cadence.Platform.Architecture.Layer.feature_key/1`
 #   value {area, role} or {area, role, target}: the target is the feature's final
 #         "<Area namespace>.<Feature>" until its extraction node moves it (X0 design 2.6);
-#         `:split` (Control.Contacts, until C1) and `:dissolve` (the :wiring features, until W1)
+#         `:dissolve` (the :wiring features, until W1)
 #
 # Areas are the twelve of ADR-026 section 1. Roles (section 3): `:authoring` (Management today),
 # `:orchestration` (Control), `:runtime` (Data), `:read` (Reads screen queries and projections) and
@@ -17,12 +17,12 @@
   "Control.ActivationRequests" => {:fleet, :orchestration, "Fleet.ActivationRequests"},
   "Control.Alarms" => {:telemetry, :orchestration, "Telemetry.AlarmActions"},
   "Control.Application" => {:wiring, :orchestration, :dissolve},
+  "Control.Bookings" => {:contacts, :orchestration, "Contacts.Bookings"},
   "Control.CommandGroups" => {:commanding, :orchestration, "Commanding.CommandGroups"},
   "Control.Commanding" => {:commanding, :orchestration, "Commanding.Queue"},
   "Control.CommandingSupervisor" => {:commanding, :orchestration, "Commanding.Supervisor"},
   "Control.Configuration" => {:fleet, :orchestration, "Fleet.Configuration"},
   "Control.ContactPlanning" => {:contact_planning, :orchestration, "ContactPlanning.Planner"},
-  "Control.Contacts" => {:contacts, :orchestration, :split},
   "Control.ContactsSupervisor" => {:contacts, :orchestration, "Contacts.Supervisor"},
   "Control.DataConnectionsSupervisor" => {:data_connections, :orchestration, "DataConnections.Supervisor"},
   "Control.DataSourceWrites" => {:data_connections, :orchestration, "DataConnections.DataSourceWrites"},
@@ -32,6 +32,7 @@
   "Control.ElementSets" => {:ground_network, :orchestration, "GroundNetwork.ElementSets"},
   "Control.Ephemeris" => {:ground_network, :orchestration, "GroundNetwork.Ephemeris"},
   "Control.EphemerisUploadJobs" => {:ground_network, :orchestration, "GroundNetwork.EphemerisUploadJobs"},
+  "Control.Execution" => {:contacts, :orchestration, "Contacts.Execution"},
   "Control.FleetSupervisor" => {:fleet, :orchestration, "Fleet.Supervisor"},
   "Control.GroundNetworkSupervisor" => {:ground_network, :orchestration, "GroundNetwork.Supervisor"},
   "Control.Ingress" => {:fleet, :orchestration, "Fleet.Ingress"},
@@ -49,7 +50,9 @@
   "Control.Providers" => {:ground_network, :orchestration, "GroundNetwork.Providers"},
   "Control.Replay" => {:telemetry, :orchestration, "Telemetry.ReplayRuns"},
   "Control.RuntimeFactConsumer" => {:commanding, :orchestration, "Commanding.RuntimeFactConsumer"},
+  "Control.Schedule" => {:contacts, :orchestration, "Contacts.Schedule"},
   "Control.ScidRoutes" => {:fleet, :orchestration, "Fleet.ScidRoutes"},
+  "Control.Settlement" => {:contacts, :orchestration, "Contacts.Settlement"},
   "Control.SpacecraftConfiguration" => {:fleet, :orchestration, "Fleet.SpacecraftConfiguration"},
   "Control.Supervisor" => {:wiring, :orchestration, :dissolve},
   "Control.TelemetryProbes" => {:telemetry, :orchestration, "Telemetry.Probes"},

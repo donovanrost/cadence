@@ -24,13 +24,13 @@ defmodule Cadence.Reads.ContactStartAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
+  alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
+  alias Cadence.Control.Settlement
   alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Reads.AttentionIssue
 
-  alias Cadence.Control.Contacts.Contracts.{
+  alias Cadence.Control.Schedule.Contracts.{
     ContactStartFailure,
     RealizedContact,
     ScheduledContact
@@ -274,7 +274,7 @@ defmodule Cadence.Reads.ContactStartAttention do
 
   # The window comes from the booking, else the scheduled contact's own ends_at.
   defp conflict(contact, reservation, now),
-    do: Contacts.contact_start_window_state(contact, reservation, now)
+    do: Settlement.contact_start_window_state(contact, reservation, now)
 
   defp profile_name(%RealizedContact{organization_id: org, mission_id: mission} = contact) do
     with id when is_binary(id) <- contact.metadata["provider_profile_id"],

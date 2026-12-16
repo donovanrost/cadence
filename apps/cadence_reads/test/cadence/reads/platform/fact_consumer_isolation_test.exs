@@ -3,8 +3,8 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
 
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.Commanding.ContactFactConsumer
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Runtime.Contracts.DownlinkRecordsPersisted
   alias Cadence.Data.Runtime.Contracts.Facts
   alias Cadence.Data.Runtime.Contracts.ManagedRecordsPersisted
@@ -232,7 +232,7 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
         mission_id: mission_id
       })
 
-    assert :ok = Cadence.Control.Contacts.Contracts.Facts.publish(event_bus, contact)
+    assert :ok = Cadence.Control.Schedule.Contracts.Facts.publish(event_bus, contact)
     assert_received {:consumed, ^set, :contact, ^contact_id}
 
     assert :ok =

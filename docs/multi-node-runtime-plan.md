@@ -374,12 +374,12 @@ placement tables or renewable execution leases.
   automatically requeue incomplete claims; the affected lane remains held. A
   successful claim is required for a new release, but losing database access
   does not revoke a transmission already admitted to a live socket.
-- [ProviderBooking](../apps/cadence_control/lib/cadence/control/contacts/provider_booking.ex)
+- [ProviderBooking](../apps/cadence_control/lib/cadence/control/bookings/provider_booking.ex)
   persists a reservation before the external mutation. An existing idempotency
   key with the same immutable payload returns its existing attempt without
   resubmission; a conflicting payload is rejected. Keep that key stable across
   recovery. Different keys represent different attempts.
-- [ProviderReservationReconciler](../apps/cadence_control/lib/cadence/control/contacts/provider_reservation_reconciler.ex)
+- [ProviderReservationReconciler](../apps/cadence_control/lib/cadence/control/bookings/provider_reservation_reconciler.ex)
   rereads durable work after restart and queries by provider contact reference or
   client reference where supported. Provider capabilities already distinguish
   native idempotency, client-reference support, and no idempotency. Those

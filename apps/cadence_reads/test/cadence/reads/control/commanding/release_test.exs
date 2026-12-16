@@ -10,7 +10,8 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Data.Runtime
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -38,7 +39,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.Groups.GroupStore
 
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
 
   alias Cadence.Data.Runtime.Contracts.Sample
@@ -1337,10 +1338,10 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
         paths: paths
       })
 
-    assert {:ok, _} = Contacts.persist_realized_contact(@organization_id, contact)
+    assert {:ok, _} = Schedule.persist_realized_contact(@organization_id, contact)
 
     assert {:ok, _pid} =
-             Contacts.start_realized_contact(
+             Execution.start_realized_contact(
                @organization_id,
                @mission_id,
                contact.realized_contact_id
@@ -1355,7 +1356,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     id = "scheduled-38-" <> Integer.to_string(System.unique_integer([:positive]))
 
     {:ok, _scheduled} =
-      Contacts.persist_scheduled_contact(
+      Schedule.persist_scheduled_contact(
         @organization_id,
         ScheduledContact.new(%{
           scheduled_contact_id: id,
@@ -1768,10 +1769,10 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Contacts.persist_realized_contact(@organization_id, realized_contact)
+             Schedule.persist_realized_contact(@organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Contacts.start_realized_contact(
+             Execution.start_realized_contact(
                @organization_id,
                @mission_id,
                realized_contact.realized_contact_id

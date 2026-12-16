@@ -51,8 +51,8 @@ config :cadence_platform,
     Cadence.Reads.ContactStations.QueueSource
   ],
   attention_actors: [
-    Cadence.Control.Contacts.AttentionActions,
-    Cadence.Control.Contacts.RuntimeAttentionActions,
+    Cadence.Control.Settlement.AttentionActions,
+    Cadence.Control.Execution.RuntimeAttentionActions,
     Cadence.Control.CommandGroups.AttentionActions
   ],
   attention_directory: Cadence.Reads.FleetStatus.Members

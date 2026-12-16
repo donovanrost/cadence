@@ -25,12 +25,12 @@ defmodule Cadence.Control.ContactPlanning do
   internal.
   """
 
+  alias Cadence.Control.Bookings
   alias Cadence.Control.ContactPlanning.PlanApproval
   alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Control.ContactPlanning.PlanResubmission
   alias Cadence.Control.ContactPlanning.PlanSubmissions
   alias Cadence.Control.ContactPlanning.UnconfirmedBookings
-  alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
   alias Cadence.Management.ContactPlanning, as: PlanRecords
@@ -416,7 +416,11 @@ defmodule Cadence.Control.ContactPlanning do
              operation_id: operation_id,
              # DECISIONS #78: the day's live single bookings are fixed occupancy.
              occupied:
-               SingleBookings.occupancy_document(scope.organization_id, mission_id, fleet_run)
+               Bookings.single_booking_occupancy_document(
+                 scope.organization_id,
+                 mission_id,
+                 fleet_run
+               )
            ) do
       {:ok, run, :created}
     else

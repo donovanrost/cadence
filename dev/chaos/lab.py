@@ -318,11 +318,11 @@ def renew_contacts():
     expression = f'''
       unless System.get_env("CADENCE_CHAOS_LAB") == "true" and
         System.get_env("POD_NAMESPACE") == "{NAMESPACE}", do: raise("Not the lab")
-      contacts = Cadence.Control.Contacts.list_scheduled_contacts("org-reflect-orbital-demo", "{MISSION}")
+      contacts = Cadence.Control.Schedule.list_scheduled_contacts("org-reflect-orbital-demo", "{MISSION}")
         |> Enum.filter(fn c -> c.metadata["fixture"] == "earendil-live-dashboards" and
           c.lifecycle_state in [:scheduled, :realized] end)
       Enum.each(contacts, fn c ->
-        {{:ok, _}} = Cadence.Control.Contacts.cancel_scheduled_contact(
+        {{:ok, _}} = Cadence.Control.Execution.cancel_scheduled_contact(
           "org-reflect-orbital-demo", "{MISSION}", c.scheduled_contact_id, [])
       end)
       IO.puts("LAB_CONTACT_IDS=" <> Jason.encode!(Enum.map(contacts, &(&1.scheduled_contact_id <> "_run"))))

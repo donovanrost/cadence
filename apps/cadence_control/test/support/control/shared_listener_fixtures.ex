@@ -8,8 +8,8 @@ defmodule Cadence.SharedListenerFixtures do
   import Cadence.DataCase, only: [persist_mission_scope: 2]
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.ScheduledContact
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
@@ -126,7 +126,7 @@ defmodule Cadence.SharedListenerFixtures do
         ]
       })
 
-    {:ok, scheduled} = Contacts.persist_scheduled_contact(ctx.organization_id, contact)
+    {:ok, scheduled} = Schedule.persist_scheduled_contact(ctx.organization_id, contact)
     scheduled
   end
 

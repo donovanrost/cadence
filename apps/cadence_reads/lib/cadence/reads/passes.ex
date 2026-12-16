@@ -15,8 +15,10 @@ defmodule Cadence.Reads.Passes do
   need a live provider search per spacecraft.
   """
 
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.{ProviderReservation, RealizedContact}
+  alias Cadence.Control.Bookings
+  alias Cadence.Control.Bookings.Contracts.ProviderReservation
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
@@ -230,7 +232,7 @@ defmodule Cadence.Reads.Passes do
   """
   @spec fetch(binary(), binary(), binary()) :: {:ok, map()} | {:error, :pass_not_found}
   def fetch(organization_id, mission_id, reservation_id) do
-    case Contacts.fetch_provider_reservation(organization_id, mission_id, reservation_id) do
+    case Bookings.fetch_provider_reservation(organization_id, mission_id, reservation_id) do
       {:ok, %ProviderReservation{} = reservation} ->
         {:ok, one(organization_id, mission_id, reservation)}
 
@@ -260,14 +262,14 @@ defmodule Cadence.Reads.Passes do
   end
 
   defp by_scheduled(org, mission, id) do
-    case Contacts.fetch_scheduled_contact(org, mission, id) do
+    case Schedule.fetch_scheduled_contact(org, mission, id) do
       {:ok, _scheduled} -> booking(org, mission, id)
       {:error, _reason} -> {:error, :not_scheduled}
     end
   end
 
   defp by_realized(org, mission, id) do
-    case Contacts.fetch_realized_contact(org, mission, id) do
+    case Schedule.fetch_realized_contact(org, mission, id) do
       {:ok, %RealizedContact{scheduled_contact_id: nil} = contact} ->
         {:ok, geometry(org, mission, HandStartedPasses.row(org, mission, contact))}
 

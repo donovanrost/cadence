@@ -7,14 +7,15 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Data.Runtime
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
@@ -333,10 +334,10 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Contacts.persist_realized_contact(@organization_id, realized_contact)
+             Schedule.persist_realized_contact(@organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Contacts.start_realized_contact(
+             Execution.start_realized_contact(
                @organization_id,
                @mission_id,
                realized_contact.realized_contact_id

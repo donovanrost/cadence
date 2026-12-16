@@ -14,14 +14,19 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
   # {app, key} => the value a dev or prod node must have.
   @registrations [
     {{:cadence_control, :booking_outcome_listeners},
-     [Cadence.Control.ContactPlanning.BookingOutcomeListener]},
-    {{:cadence_control, :grant_revocation_listener}, Cadence.Control.Contacts.ProviderGrants},
-    {{:cadence_control, :reservation_listener}, Cadence.Control.Contacts.ProviderEvents},
-    {{:cadence_control, :archive_listener}, Cadence.Control.Contacts.ProviderArchiveReservations},
+     [
+       Cadence.Control.Execution.LostBookingContacts,
+       Cadence.Control.ContactPlanning.BookingOutcomeListener
+     ]},
+    {{:cadence_control, :contact_reconciler}, Cadence.Control.Execution},
+    {{:cadence_control, :grant_revocation_listener}, Cadence.Control.Bookings.ProviderGrants},
+    {{:cadence_control, :reservation_listener}, Cadence.Control.Bookings.ProviderEvents},
+    {{:cadence_control, :archive_listener},
+     Cadence.Control.Execution.ProviderArchiveReservations},
     {{:cadence_control, :mission_processes},
      [
        Cadence.Control.DeliveryListeners.MissionProcess,
-       Cadence.Control.Contacts.MissionProcess
+       Cadence.Control.Schedule.MissionProcess
      ]},
     {{:cadence_control, :questdb_schema}, Cadence.Control.TelemetryProbes.QuestDBSchema},
     {{:cadence_control, :switch_guard}, Cadence.Control.PlatformBindings},

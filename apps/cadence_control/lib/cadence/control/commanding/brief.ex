@@ -25,7 +25,7 @@ defmodule Cadence.Control.Commanding.Brief do
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Commanding.RequestBasis
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
   alias Cadence.Data.TelemetryQuery
   alias Cadence.Management.Commanding, as: ManagementCommanding
@@ -337,7 +337,7 @@ defmodule Cadence.Control.Commanding.Brief do
           |> Map.new(fn {id, attempts} -> {id, List.last(attempts)} end)
 
     contacts =
-      Contacts.fetch_realized_contacts(
+      Schedule.fetch_realized_contacts(
         organization_id,
         mission_id,
         released |> Map.values() |> Enum.map(& &1.realized_contact_id)

@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PassScidMismatch do
   an empty list.
   """
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
 
@@ -23,7 +23,7 @@ defmodule Cadence.Reads.PassScidMismatch do
   def read(_org, _mission, nil), do: nil
 
   def read(org, mission, realized_contact_id) do
-    case Contacts.fetch_realized_contact(org, mission, realized_contact_id) do
+    case Schedule.fetch_realized_contact(org, mission, realized_contact_id) do
       {:ok, contact} ->
         from_metadata(contact.metadata, fn -> GroundStations.station_ref_index(org, mission) end)
 

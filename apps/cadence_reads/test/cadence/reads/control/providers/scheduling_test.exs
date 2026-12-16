@@ -13,13 +13,14 @@ defmodule Cadence.Control.Providers.SchedulingTest do
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
 
-  alias Cadence.Control.Contacts.{
-    ContactRuntimeConfig,
+  alias Cadence.Control.Bookings.{
     OpportunityCapability,
     ProviderBooking,
     ProviderReservations,
     ScheduleCommands
   }
+
+  alias Cadence.Control.Schedule.ContactRuntimeConfig
 
   alias Cadence.Control.Providers.Scheduling
 

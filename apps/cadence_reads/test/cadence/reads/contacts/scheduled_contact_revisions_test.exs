@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Contacts.ScheduledContactRevisionsTest do
   use Cadence.DataCase, async: false
-  alias Cadence.Control.Contacts.ScheduledContactRevision
-  alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
+  alias Cadence.Control.Schedule.ScheduledContactRevision
+  alias Cadence.Control.Schedule.Store.ScheduledContactRevisionRow
   alias Cadence.ProviderChangeFixtures, as: Fixtures
   alias Cadence.Reads.Contacts.ScheduledContactRevisions
 

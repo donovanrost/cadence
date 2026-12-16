@@ -9,9 +9,9 @@ defmodule Cadence.Reads.MissionHealthSampler do
   use GenServer
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Missions
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Runtime
   alias Cadence.Data.TelemetryQuery
   alias Cadence.Platform.Observability
@@ -288,8 +288,8 @@ defmodule Cadence.Reads.MissionHealthSampler do
 
   defp contacts(mission_id) do
     %{
-      scheduled: Contacts.list_scheduled_contacts(mission_id),
-      realized: Contacts.list_realized_contacts(mission_id)
+      scheduled: Schedule.list_scheduled_contacts(mission_id),
+      realized: Schedule.list_realized_contacts(mission_id)
     }
   end
 

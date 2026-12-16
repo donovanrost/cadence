@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.PassContactController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
   alias Cadence.Platform.Policy
   alias Cadence.Reads.Contacts.PassContacts
   alias Cadence.Reads.{PassContactFields, Passes}
@@ -112,7 +112,7 @@ defmodule CadenceWeb.Console.PassContactController do
   defp ended_state(_fact), do: "ended"
 
   defp perform(conn, pass, _fact, "cancel", reason) do
-    Contacts.cancel_scheduled_contact(org_id(conn), mission_id(conn), pass.scheduled_contact_id,
+    Execution.cancel_scheduled_contact(org_id(conn), mission_id(conn), pass.scheduled_contact_id,
       reason: reason,
       actor: actor(conn),
       metadata: %{"cause" => "operator"}
@@ -120,7 +120,7 @@ defmodule CadenceWeb.Console.PassContactController do
   end
 
   defp perform(conn, _pass, fact, "end", reason) do
-    Contacts.end_realized_contact_early(org_id(conn), mission_id(conn), fact.realized_contact_id,
+    Execution.end_realized_contact_early(org_id(conn), mission_id(conn), fact.realized_contact_id,
       reason: reason,
       actor: actor(conn),
       metadata: %{"cause" => "operator"}

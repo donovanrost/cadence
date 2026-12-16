@@ -1,5 +1,5 @@
 defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.Telemetry, as: TelemetryReads
@@ -17,7 +17,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.Comms.Contracts.Transport
@@ -342,7 +342,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
              TransportStore.persist_transport(organization_id, transport)
 
     assert {:ok, _realized_contact} =
-             Contacts.persist_realized_contact(organization_id, realized_contact)
+             Schedule.persist_realized_contact(organization_id, realized_contact)
   end
 
   def contact_paths(source_endpoint_ref) do

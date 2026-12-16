@@ -1,11 +1,8 @@
-defmodule Cadence.Control.Contacts.ProviderStage3BoundaryTest do
+defmodule Cadence.Control.Bookings.ProviderStage3BoundaryTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.{
-    ProviderChangeApprovals,
-    ProviderReservationChanges,
-    ScheduledContactRevisions
-  }
+  alias Cadence.Control.Bookings.{ProviderChangeApprovals, ProviderReservationChanges}
+  alias Cadence.Control.Schedule.ScheduledContactRevisions
 
   alias Cadence.ProviderChangeFixtures
 

@@ -3,7 +3,7 @@ defmodule Cadence.Reads.Contacts.PassResultsQueries do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.PassResults.Row
+  alias Cadence.Control.Settlement.PassResults.Row
   alias Cadence.Platform.Repo
 
   @max_limit 200

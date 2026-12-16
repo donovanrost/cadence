@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.ActionQueueAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Contacts.BookingResolutions.Row
+  alias Cadence.Control.Bookings.BookingResolutions.Row
   alias Cadence.Platform.Repo
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures

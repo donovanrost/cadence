@@ -13,13 +13,13 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
   - **Mark not booked** (note): Cadence sends the provider cancel first, then fails the item
     with `operator_not_booked`, which feeds repair like `booking_lost`.
 
-  The resolution is recorded in Contacts' ledger (`Contacts.record_booking_resolution/3`), which
+  The resolution is recorded in Contacts' ledger (`Bookings.record_booking_resolution/3`), which
   also checks later provider answers against it and keeps the conflicts they can raise (#54).
   """
 
+  alias Cadence.Control.Bookings
+  alias Cadence.Control.Bookings.Contracts.{BookingResolution, ProviderReservation}
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.{BookingResolution, ProviderReservation}
   alias Cadence.Management.ContactPlanning, as: ManagementPlanning
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
@@ -44,7 +44,7 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
          {:ok, item} <- ContactPlanExecutions.fetch_item(org, mission_id, item_id),
          :ok <- unconfirmed(item, opts),
          {:ok, reservation} <-
-           Contacts.fetch_provider_reservation(org, mission_id, item.provider_reservation_id) do
+           Bookings.fetch_provider_reservation(org, mission_id, item.provider_reservation_id) do
       {answer, reservation} = fresh_read(reservation, opts)
       row = resolution_attrs(action, input, actor, answer)
 
@@ -105,7 +105,7 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
       ManagementPlanning.confirmation_overdue?(item, opts) ->
         :ok
 
-      resolved = Contacts.booking_resolution_for_item(item.contact_plan_execution_item_id) ->
+      resolved = Bookings.booking_resolution_for_item(item.contact_plan_execution_item_id) ->
         {:error, {:booking_already_resolved, resolved.actor_document}}
 
       true ->
@@ -115,7 +115,7 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
 
   defp fresh_read(reservation, opts) do
     reconcile =
-      Keyword.get(opts, :reconcile, &Contacts.reconcile_provider_reservation/1)
+      Keyword.get(opts, :reconcile, &Bookings.reconcile_provider_reservation/1)
 
     read_at = DateTime.to_iso8601(DateTime.utc_now())
 
@@ -133,7 +133,7 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
   defp error_reason(other), do: other
 
   defp refetch(reservation) do
-    case Contacts.fetch_provider_reservation(
+    case Bookings.fetch_provider_reservation(
            reservation.organization_id,
            reservation.mission_id,
            reservation.provider_reservation_id
@@ -157,7 +157,7 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
       with {:ok, settled} <- settle_item(current, reservation, opts),
            {:ok, _plan, _items} <- project(settled, opts),
            {:ok, inserted} <-
-             Contacts.record_booking_resolution(
+             Bookings.record_booking_resolution(
                item,
                reservation,
                Map.put(row, :outcome, "provider_answered")
@@ -191,12 +191,12 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
   defp apply_action(:booked, item, reservation, row, opts) do
     Repo.transaction(fn ->
       with {:ok, inserted} <-
-             Contacts.record_booking_resolution(
+             Bookings.record_booking_resolution(
                item,
                reservation,
                Map.put(row, :outcome, "attested")
              ),
-           {:ok, _} <- Contacts.attest_provider_booking(reservation, marker_document(inserted)),
+           {:ok, _} <- Bookings.attest_provider_booking(reservation, marker_document(inserted)),
            {:ok, reserved} <-
              ContactPlanExecutions.finish_item(
                item,
@@ -220,7 +220,7 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
 
   defp apply_action(:not_booked, item, reservation, row, opts) do
     with {:ok, inserted} <- Repo.transaction(fn -> record_not_booked(item, reservation, row) end) do
-      cancel = Keyword.get(opts, :cancel, &Contacts.cancel_provider_booking/3)
+      cancel = Keyword.get(opts, :cancel, &Bookings.cancel_provider_booking/3)
 
       canceled =
         cancel.(item.organization_id, item.mission_id, reservation.provider_reservation_id)
@@ -233,13 +233,13 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
   # confirmation that races it is already caught as a conflict.
   defp record_not_booked(item, reservation, row) do
     with {:ok, inserted} <-
-           Contacts.record_booking_resolution(
+           Bookings.record_booking_resolution(
              item,
              reservation,
              Map.put(row, :outcome, "not_booked")
            ),
          {:ok, _} <-
-           Contacts.put_operator_resolution(reservation, marker_document(inserted)) do
+           Bookings.put_operator_resolution(reservation, marker_document(inserted)) do
       inserted
     else
       {:error, reason} -> Repo.rollback(reason)
@@ -271,7 +271,7 @@ defmodule Cadence.Control.ContactPlanning.UnconfirmedBookings do
                opts
              ),
            {:ok, _plan, _items} <- project(failed, opts) do
-        row = Contacts.record_booking_cancel_result(inserted.booking_resolution_id, canceled)
+        row = Bookings.record_booking_cancel_result(inserted.booking_resolution_id, canceled)
         %{outcome: :not_booked, item: failed, resolution: row}
       else
         {:error, reason} -> Repo.rollback(reason)

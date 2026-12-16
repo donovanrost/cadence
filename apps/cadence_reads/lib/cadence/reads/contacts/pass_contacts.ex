@@ -9,10 +9,10 @@ defmodule Cadence.Reads.Contacts.PassContacts do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.ContactAction
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.ContactAction
 
-  alias Cadence.Control.Contacts.ContactStore.{
+  alias Cadence.Control.Schedule.ContactStore.{
     ContactActionRow,
     RealizedContactRow,
     ScheduledContactRow
@@ -73,7 +73,7 @@ defmodule Cadence.Reads.Contacts.PassContacts do
   def window_moves(_org, nil), do: []
 
   def window_moves(org, scheduled_contact_id) do
-    revisions = Contacts.list_contact_revisions(org, scheduled_contact_id)
+    revisions = Schedule.list_contact_revisions(org, scheduled_contact_id)
 
     [nil | revisions]
     |> Enum.zip(revisions)

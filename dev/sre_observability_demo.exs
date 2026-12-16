@@ -1,6 +1,6 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Schedule
   alias Cadence.Data.Runtime
   alias Cadence.Management.Dashboards.DocumentCodec
   alias Cadence.Management.Dashboards.Documents
@@ -20,9 +20,9 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
+  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Ingress.Profiler
   alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
@@ -358,7 +358,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         ]
       })
 
-    Contacts.persist_scheduled_contact(ids.organization_id, scheduled_contact)
+    Schedule.persist_scheduled_contact(ids.organization_id, scheduled_contact)
   end
 
   defp ensure_data_sources do
@@ -879,7 +879,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
 
     wait_until(
       fn ->
-        case Contacts.fetch_realized_contact(
+        case Schedule.fetch_realized_contact(
                ids.organization_id,
                ids.mission_id,
                realized_contact_id

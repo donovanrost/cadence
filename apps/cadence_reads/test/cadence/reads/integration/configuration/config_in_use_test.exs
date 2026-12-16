@@ -10,12 +10,13 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
   import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
   import ExUnit.CaptureLog
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Comms.Contracts.RoutingRule
   alias Cadence.Management.Comms.{ListenClaims, RoutingRuleStore, TransportStore}
 
-  alias Cadence.Control.Contacts.ContactStore
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Schedule.ContactStore
+  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Contacts.{PathTemplateStore, ProfileStore}
   alias Cadence.Reads.ContactStartAttention
@@ -208,7 +209,7 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
       scheduled_id = unique("scheduled")
 
       {:ok, _} =
-        Contacts.persist_scheduled_contact(
+        Schedule.persist_scheduled_contact(
           ctx.org,
           ScheduledContact.new(%{
             scheduled_contact_id: scheduled_id,
@@ -223,7 +224,7 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
 
       apply_ops(ctx, "Archive spare", [archive("transport", ctx.ids.spare)])
 
-      capture_log(fn -> {:ok, _summary} = Contacts.reconcile(ctx.mission, now) end)
+      capture_log(fn -> {:ok, _summary} = Execution.reconcile(ctx.mission, now) end)
 
       assert [item] =
                ctx.org
@@ -242,7 +243,7 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
                attempts: 1
              } = item
 
-      capture_log(fn -> {:ok, _summary} = Contacts.reconcile(ctx.mission, now) end)
+      capture_log(fn -> {:ok, _summary} = Execution.reconcile(ctx.mission, now) end)
 
       assert [%{attempts: 2}] =
                ctx.org

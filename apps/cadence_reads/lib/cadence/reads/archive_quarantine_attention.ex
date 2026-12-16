@@ -10,9 +10,9 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Protocol, as: DataProtocol
   alias Cadence.Platform.Attention.Contracts.Action
   alias Cadence.Platform.Attention.Contracts.Issue
@@ -240,7 +240,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   defp contact(_org, _mission, nil), do: nil
 
   defp contact(org, mission, id) do
-    case Contacts.fetch_realized_contact(org, mission, id) do
+    case Schedule.fetch_realized_contact(org, mission, id) do
       {:ok, %RealizedContact{} = contact} -> contact
       _missing -> nil
     end

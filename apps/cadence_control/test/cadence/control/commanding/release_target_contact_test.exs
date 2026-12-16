@@ -3,7 +3,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetContactTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Control.Commanding.ReleaseTargetGuard
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
 
   defp contact(refs),
     do: %RealizedContact{realized_contact_id: "rc-1", source_endpoint_refs: refs}

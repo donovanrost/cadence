@@ -79,7 +79,7 @@ The host sleep made the outage. The freeze is the bug.
 - `ContactLifecycle.complete_realized` / `stop_realized_transition` record the end with
   `settlement: %{state: "settling", started_at, deadline_at}` and call
   `ContactSettler.settle/1`, which returns at once. Nothing on the scheduler's path quiesces.
-- `Cadence.Control.Contacts.ContactSettler`: one registered, temporary GenServer per contact under a
+- `Cadence.Control.Settlement.ContactSettler`: one registered, temporary GenServer per contact under a
   `DynamicSupervisor` in `Control.Supervisor` (unlinked fallback when that supervisor isn't
   there, e.g. after a code reload). It runs the existing quiesce (transports and providers
   first, so intake stops at LOS) in a monitored worker, with a deadline timer:

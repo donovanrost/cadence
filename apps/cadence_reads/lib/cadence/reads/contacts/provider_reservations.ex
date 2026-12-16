@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Contacts.ProviderReservations do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Platform.Repo
 
   @booked_states ~w(confirmed active completed)

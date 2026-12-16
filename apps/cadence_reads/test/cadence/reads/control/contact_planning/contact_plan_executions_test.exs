@@ -25,11 +25,11 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Control.ContactPlanning
   alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
   alias Cadence.Reads.{Passes, PlanCoverageAttention}
 
-  alias Cadence.Control.Contacts.{ProviderBooking, ProviderReservations}
+  alias Cadence.Control.Bookings.{ProviderBooking, ProviderReservations}
   alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
@@ -489,9 +489,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
     assert result.plan.lifecycle_state == :partially_reserved
     assert Enum.sort(Enum.map(result.items, & &1.lifecycle_state)) == [:rejected, :reserved]
 
-    assert length(
-             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
-           ) ==
+    assert length(Schedule.list_scheduled_contacts(context.organization_id, context.mission_id)) ==
              1
   end
 

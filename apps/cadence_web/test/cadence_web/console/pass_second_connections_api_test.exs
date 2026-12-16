@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.PassSecondConnectionsAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.ProviderChangeFixtures
   alias CadenceWeb.TestFixtures
 
@@ -33,7 +33,7 @@ defmodule CadenceWeb.Console.PassSecondConnectionsAPITest do
 
   test "the count the settler recorded at LOS, summed over the contact's bindings", c do
     {:ok, _} =
-      Contacts.persist_realized_contact(
+      Schedule.persist_realized_contact(
         c.booked.organization_id,
         RealizedContact.new(%{
           realized_contact_id: "rc-second-connections",

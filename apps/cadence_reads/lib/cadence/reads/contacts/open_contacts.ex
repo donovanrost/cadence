@@ -1,13 +1,13 @@
 defmodule Cadence.Reads.Contacts.OpenContacts do
   @moduledoc """
   A booked pass's realized contact in any state, for the pass detail (U50's second connections
-  on the pass). The open ones, for the uplink block, are `Cadence.Control.Contacts.list_open_contacts/2`.
+  on the pass). The open ones, for the uplink block, are `Cadence.Control.Schedule.list_open_contacts/2`.
   """
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Platform.Repo
 
   @spec latest_for_scheduled(binary(), binary(), binary() | nil) :: RealizedContact.t() | nil

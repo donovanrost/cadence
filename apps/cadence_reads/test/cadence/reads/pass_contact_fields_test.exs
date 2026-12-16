@@ -5,7 +5,7 @@ defmodule Cadence.Reads.PassContactFieldsTest do
   """
   use Cadence.DataCase, async: true
 
-  alias Cadence.Control.Contacts.Contracts.ContactAction
+  alias Cadence.Control.Schedule.Contracts.ContactAction
   alias Cadence.Reads.PassContactFields
 
   @now ~U[2026-11-14 13:00:00Z]

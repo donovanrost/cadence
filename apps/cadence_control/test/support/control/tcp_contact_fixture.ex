@@ -10,8 +10,9 @@ defmodule Cadence.TestSupport.TCPContactFixture do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Execution
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
@@ -89,10 +90,10 @@ defmodule Cadence.TestSupport.TCPContactFixture do
 
     activate_hk_binding!(organization_id, mission_id, id)
     contact = contact(organization_id, mission_id, endpoint.source_endpoint_id, id)
-    {:ok, _} = Contacts.persist_realized_contact(organization_id, contact)
+    {:ok, _} = Schedule.persist_realized_contact(organization_id, contact)
 
     {:ok, _pid} =
-      Contacts.start_realized_contact(
+      Execution.start_realized_contact(
         organization_id,
         mission_id,
         contact.realized_contact_id

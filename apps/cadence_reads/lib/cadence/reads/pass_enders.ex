@@ -12,7 +12,7 @@ defmodule Cadence.Reads.PassEnders do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.ScheduleOperation
+  alias Cadence.Control.Bookings.ScheduleOperation
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Repo

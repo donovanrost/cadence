@@ -6,8 +6,8 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
   import Ecto.Query
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
   alias Cadence.Data.Protocol
   alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
   alias Cadence.Data.Protocol.RecordArchive
@@ -130,7 +130,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
 
     contact = fn id, scheduled_id, metadata ->
       {:ok, _} =
-        Contacts.persist_realized_contact(
+        Schedule.persist_realized_contact(
           org,
           RealizedContact.new(%{
             realized_contact_id: id,

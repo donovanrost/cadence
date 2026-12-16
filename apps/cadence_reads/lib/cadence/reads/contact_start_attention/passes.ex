@@ -7,7 +7,7 @@ defmodule Cadence.Reads.ContactStartAttention.Passes do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
   alias Cadence.Platform.Repo
 
   def reservations(_org, _mission, []), do: %{}

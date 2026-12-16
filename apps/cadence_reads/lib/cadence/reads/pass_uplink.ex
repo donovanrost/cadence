@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PassUplink do
   the groups it holds back; none listed means none queued) and `nil` otherwise.
   """
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Bookings
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
@@ -54,7 +54,7 @@ defmodule Cadence.Reads.PassUplink do
   @spec drops_by_contact(binary(), binary(), [map()]) :: %{binary() => map()}
   def drops_by_contact(org, mission, rows) do
     drops =
-      Contacts.uplink_leg_drops(
+      Bookings.uplink_leg_drops(
         org,
         mission,
         rows |> Enum.map(&Map.get(&1, :id)) |> Enum.filter(&is_binary/1) |> Enum.uniq()

@@ -11,13 +11,13 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Management.GroundStations.Contracts.GroundStation
 
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.LinkAssignment
 
   alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.Reads.Dashboards.{DashboardAction, DataLinkInspector}
 
-  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Schedule
   alias Cadence.Management.Comms
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.GroundStations
@@ -161,12 +161,12 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
   end
 
   defp fetch_contact(contact_id, organization_id, mission_id) do
-    case ControlContacts.fetch_scheduled_contact(organization_id, mission_id, contact_id) do
+    case Schedule.fetch_scheduled_contact(organization_id, mission_id, contact_id) do
       {:ok, %ScheduledContact{} = contact} ->
         {:scheduled, contact}
 
       {:error, _reason} ->
-        case ControlContacts.fetch_realized_contact(organization_id, mission_id, contact_id) do
+        case Schedule.fetch_realized_contact(organization_id, mission_id, contact_id) do
           {:ok, %RealizedContact{} = contact} -> {:realized, contact}
           {:error, _reason} -> nil
         end

@@ -24,10 +24,11 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
-  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Bookings.Store.ProviderReservationRow
+  alias Cadence.Control.Schedule
+  alias Cadence.Control.Schedule.ContactStore.RealizedContactRow
+  alias Cadence.Control.Schedule.Contracts.RealizedContact
+  alias Cadence.Control.Settlement
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Attention.Contracts.Query
   alias Cadence.Platform.Repo
@@ -61,7 +62,7 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
     open =
-      for %{refusals: %{resolved: nil}} = adapter <- Contacts.listener_refusals(mission),
+      for %{refusals: %{resolved: nil}} = adapter <- Settlement.listener_refusals(mission),
           do: adapter
 
     context = context(org, mission, open)
@@ -73,7 +74,7 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
   def resolved_since(org, mission, %DateTime{} = since) do
     accepted =
       for %{refusals: %{resolved: %{at: at} = resolved}} = adapter <-
-            Contacts.listener_refusals(mission),
+            Settlement.listener_refusals(mission),
           DateTime.compare(at, since) != :lt,
           do: {adapter.realized_contact_id, adapter.provider_binding_id, resolved.action, at}
 
@@ -86,7 +87,10 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
   @impl true
   def counts(_org, mission) do
     open =
-      Enum.count(Contacts.listener_refusals(mission), &match?(%{refusals: %{resolved: nil}}, &1))
+      Enum.count(
+        Settlement.listener_refusals(mission),
+        &match?(%{refusals: %{resolved: nil}}, &1)
+      )
 
     %{open: open, acknowledged: 0}
   end
@@ -175,7 +179,7 @@ defmodule Cadence.Reads.ListenerRefusalAttention do
       |> Enum.map(& &1.realized_contact_id)
       |> Enum.uniq()
       |> Enum.flat_map(fn id ->
-        case Contacts.fetch_realized_contact(org, mission, id) do
+        case Schedule.fetch_realized_contact(org, mission, id) do
           {:ok, %RealizedContact{} = contact} -> [{id, contact}]
           _missing -> []
         end
