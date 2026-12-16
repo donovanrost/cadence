@@ -9,7 +9,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisUploadsTest do
 
   import Cadence.EphemerisUploadFixtures
 
-  alias Cadence.GroundNetwork.Ephemeris
+  alias Cadence.GroundNetwork.EphemerisViews.Pairs
   alias Cadence.GroundNetwork.Providers.EphemerisUploads
   alias Cadence.GroundNetwork.Providers.ProviderCapabilities
   alias Cadence.Platform.Jobs
@@ -111,7 +111,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisUploadsTest do
     assert {:ok, %{"lookup" => 1}} = run(c)
 
     assert %{c.provider.provider_id => %{"lookup" => 1}} ==
-             Ephemeris.buckets(c.org, c.mission)
+             Pairs.buckets(c.org, c.mission)
   end
 
   test "a run given pairs attempts only those", c do

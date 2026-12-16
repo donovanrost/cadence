@@ -10,7 +10,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
   import Cadence.EphemerisUploadFixtures
   import Ecto.Query
 
-  alias Cadence.GroundNetwork.Ephemeris
+  alias Cadence.GroundNetwork.EphemerisViews.Pairs
   alias Cadence.GroundNetwork.Providers.EphemerisUploads
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
@@ -27,13 +27,13 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
     clear_jobs!(c)
 
     assert %{c.provider.provider_id => %{"pending" => 1}} ==
-             Ephemeris.buckets(c.org, c.mission)
+             Pairs.buckets(c.org, c.mission)
 
     # Now it accepts uploads (as a newly bound upload provider would): still pending.
     upload_provider!(c)
 
     assert %{c.provider.provider_id => %{"pending" => 1}} ==
-             Ephemeris.buckets(c.org, c.mission)
+             Pairs.buckets(c.org, c.mission)
 
     assert EphemerisUploads.reconcile() == 1
 
@@ -52,7 +52,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
 
     # Uploaded: the next reconcile doesn't stage it again.
     assert %{c.provider.provider_id => %{"uploaded" => 1}} ==
-             Ephemeris.buckets(c.org, c.mission)
+             Pairs.buckets(c.org, c.mission)
 
     assert EphemerisUploads.reconcile() == 0
     assert Jobs.list_open_jobs(:ephemeris_upload, c.mission) == []
@@ -64,13 +64,13 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
     {:ok, _summary} = run(c, upload_result: {:error, :econnrefused})
 
     assert %{c.provider.provider_id => %{"failed" => 1}} ==
-             Ephemeris.buckets(c.org, c.mission)
+             Pairs.buckets(c.org, c.mission)
 
     {:ok, _summary} = run(c)
     {:ok, _results} = submit(c, norad: 25_544, hours_ago: 0)
 
     assert %{c.provider.provider_id => %{"pending" => 1}} ==
-             Ephemeris.buckets(c.org, c.mission)
+             Pairs.buckets(c.org, c.mission)
   end
 
   describe "the version the transport pins decides, not the provider's latest" do
@@ -81,13 +81,13 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
 
       # No outcome yet: pending, and the run decides by the pinned v1 (lookup), never uploading.
       assert %{c.provider.provider_id => %{"pending" => 1}} ==
-               Ephemeris.buckets(c.org, c.mission)
+               Pairs.buckets(c.org, c.mission)
 
       assert {:ok, %{"lookup" => 1}} = run(c)
       refute_received {:uploaded, _ref, _ephemeris}
 
       assert %{c.provider.provider_id => %{"lookup" => 1}} ==
-               Ephemeris.buckets(c.org, c.mission)
+               Pairs.buckets(c.org, c.mission)
 
       assert EphemerisUploads.reconcile() == 0
     end
@@ -100,7 +100,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
       new_version!(c, Map.put(capabilities(), "orbit", %{"source" => "looks_up_by_norad_id"}))
 
       assert %{c.provider.provider_id => %{"uploaded" => 1}} ==
-               Ephemeris.buckets(c.org, c.mission)
+               Pairs.buckets(c.org, c.mission)
 
       assert EphemerisUploads.reconcile() == 0
     end
@@ -123,7 +123,7 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
       |> Repo.update_all(set: [source_ref: "SIM-777"])
 
     assert %{c.provider.provider_id => %{"pending" => 1}} ==
-             Ephemeris.buckets(c.org, c.mission)
+             Pairs.buckets(c.org, c.mission)
 
     assert EphemerisUploads.reconcile() == 1
     assert {:ok, %{"uploaded" => 1}} = run(c)
@@ -151,14 +151,14 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
 
     # The failure was for SIM-001: the new ref is pending now, not waiting out the old backoff.
     assert %{c.provider.provider_id => %{"pending" => 1}} ==
-             Ephemeris.buckets(c.org, c.mission)
+             Pairs.buckets(c.org, c.mission)
 
     assert EphemerisUploads.reconcile() == 1
     {:ok, _summary} = run(c, upload_result: {:error, :econnrefused})
     assert %{status: "failed", attempts: 1, provider_spacecraft_ref: "SIM-777"} = state(c)
 
     assert %{c.provider.provider_id => %{"failed" => 1}} ==
-             Ephemeris.buckets(c.org, c.mission)
+             Pairs.buckets(c.org, c.mission)
   end
 
   test "the reconcile's limit bounds pairs, and the job carries exactly those pairs", c do
@@ -171,8 +171,8 @@ defmodule Cadence.GroundNetwork.Providers.EphemerisReconcileTest do
 
     clear_jobs!(c)
 
-    assert length(Ephemeris.pending(5_000)) == 2
-    assert [{_org, _mission, _sc, provider}] = Ephemeris.pending(1)
+    assert length(Pairs.pending(5_000)) == 2
+    assert [{_org, _mission, _sc, provider}] = Pairs.pending(1)
     assert provider == c.provider.provider_id
 
     assert EphemerisUploads.reconcile(1) == 1

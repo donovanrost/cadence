@@ -6,7 +6,7 @@ defmodule Cadence.GroundNetwork.Providers.Contracts.GrantRevocationListener do
   this behaviour. It is called synchronously, in the caller's process, right after the revocation
   is recorded; an `{:error, reason}` is returned to the caller.
 
-  Inversion (DEC-SP-4): config :cadence_control, :grant_revocation_listener
+  Inversion (DEC-SP-4): config :cadence_ground_network, :grant_revocation_listener
   """
 
   @doc "The grant was revoked at `now`: mark the reservations booked through it for review. Answers how many."

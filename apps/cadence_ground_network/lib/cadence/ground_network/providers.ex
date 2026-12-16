@@ -138,7 +138,7 @@ defmodule Cadence.GroundNetwork.Providers do
     end
   end
 
-  defp grant_listener, do: Application.fetch_env!(:cadence_control, :grant_revocation_listener)
+  defp grant_listener, do: Application.fetch_env!(:cadence_ground_network, :grant_revocation_listener)
 
   defp fetch_provider_version(organization_id, mission_id, provider_id, version)
        when is_integer(version) and version > 0 do

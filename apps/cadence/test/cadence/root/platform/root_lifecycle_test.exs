@@ -175,7 +175,6 @@ defmodule Cadence.Platform.RootLifecycleTest do
           {Cadence.Control.Supervisor,
            fleet: composition.fleet,
            data_connections: composition.data_connections,
-           ground_network: composition.ground_network,
            contacts: composition.contacts,
            commanding: composition.commanding}
         ),

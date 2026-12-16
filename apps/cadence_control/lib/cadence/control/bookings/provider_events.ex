@@ -7,11 +7,11 @@ defmodule Cadence.Control.Bookings.ProviderEvents do
   `ProviderEvents.Contracts.ReservationListener`.
   """
 
-  @behaviour ReservationListener
-
   alias Cadence.Control.Bookings.Contracts.ProviderReservation
   alias Cadence.Control.Bookings.{ProviderReservationReconciler, ProviderReservations}
   alias Cadence.GroundNetwork.ProviderEvents.Contracts.ReservationListener
+
+  @behaviour ReservationListener
 
   @type outcome :: ReservationListener.outcome()
 

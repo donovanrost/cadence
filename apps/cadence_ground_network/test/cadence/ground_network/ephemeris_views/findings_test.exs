@@ -14,9 +14,10 @@ defmodule Cadence.GroundNetwork.EphemerisViews.FindingsTest do
   alias Cadence.GroundNetwork.MissionProviders
   alias Cadence.GroundNetwork.Providers.EphemerisUploads
 
-  alias Cadence.GroundNetwork.{ElementSets, Ephemeris}
+  alias Cadence.GroundNetwork.ElementSets
   alias Cadence.GroundNetwork.Ephemeris.StateRow
   alias Cadence.GroundNetwork.EphemerisViews.Findings
+  alias Cadence.GroundNetwork.EphemerisViews.Pairs
   alias Cadence.GroundNetwork.Providers.Contracts.ProviderError
 
   alias Cadence.GroundNetwork.ProviderEphemerisAttention
@@ -209,7 +210,7 @@ defmodule Cadence.GroundNetwork.EphemerisViews.FindingsTest do
     # A newer set makes the pair pending again, which the reconcile would stage.
     {:ok, _results} = submit(c, hours_ago: 0)
     clear_jobs!(c)
-    assert Enum.any?(Ephemeris.pending(5_000), &(elem(&1, 1) == c.mission))
+    assert Enum.any?(Pairs.pending(5_000), &(elem(&1, 1) == c.mission))
 
     # Archiving adds a newer, archived version; the transport still pins the active one.
     {:ok, _archived} =
@@ -218,8 +219,8 @@ defmodule Cadence.GroundNetwork.EphemerisViews.FindingsTest do
       })
 
     assert Findings.groups(c.org, c.mission) == []
-    assert Ephemeris.buckets(c.org, c.mission) == %{}
-    refute Enum.any?(Ephemeris.pending(5_000), &(elem(&1, 1) == c.mission))
+    assert Pairs.buckets(c.org, c.mission) == %{}
+    refute Enum.any?(Pairs.pending(5_000), &(elem(&1, 1) == c.mission))
   end
 
   test "archiving removes a failed pair's due retry, and a run sends nothing to it", c do

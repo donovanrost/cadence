@@ -1,19 +1,20 @@
 defmodule Cadence.Control.Supervisor do
   @moduledoc """
-  Control's root until the area apps own their roots: it starts the three area supervisors that are
+  Control's root until the area apps own their roots: it starts the two area supervisors that are
   not yet apps, in dependency order.
 
   Fleet's registry and mission supervisor start before it, in the Fleet application
-  (`Cadence.Fleet.Application`), the Data connections supervisor too
-  (`Cadence.DataConnections.Application`), and mission recovery starts after it, under the root
-  application (`Cadence.Application`), so the order of the processes is unchanged: Fleet (the
-  registry and mission supervisor), Data connections, `GroundNetworkSupervisor`,
-  `ContactsSupervisor`, `CommandingSupervisor`, then `Cadence.Fleet.MissionControl.Recovery`. The
-  drain stops them in the reverse order (`Cadence.RootComposition.drain_order/1`).
+  (`Cadence.Fleet.Application`), the Data connections and Ground network supervisors too
+  (`Cadence.DataConnections.Application`, `Cadence.GroundNetwork.Application`), and mission
+  recovery starts after it, under the root application (`Cadence.Application`), so the order of
+  the processes is unchanged: Fleet (the registry and mission supervisor), Data connections,
+  Ground network, `ContactsSupervisor`, `CommandingSupervisor`, then
+  `Cadence.Fleet.MissionControl.Recovery`. The drain stops them in the reverse order
+  (`Cadence.RootComposition.drain_order/1`).
 
-  Each area takes its own composition (`:fleet`, `:ground_network`, `:contacts`, `:commanding`);
-  one that is not given is captured from application config, from the
-  values the other areas already agree on. The root's name is Fleet's `root_supervisor`.
+  Each area takes its own composition (`:fleet`, `:contacts`, `:commanding`); one that is not given
+  is captured from application config, from the values the other areas already agree on. The
+  root's name is Fleet's `root_supervisor`.
 
   Options: `:start_fact_consumers?` and `:start_shared_resources?` (each defaults to true).
   """
@@ -25,8 +26,6 @@ defmodule Cadence.Control.Supervisor do
   alias Cadence.Control.ContactsSupervisor
   alias Cadence.Control.ContactsSupervisor.Composition, as: ContactsComposition
   alias Cadence.Fleet.Composition, as: FleetComposition
-  alias Cadence.GroundNetwork.Composition, as: GroundNetworkComposition
-  alias Cadence.GroundNetwork.Supervisor
 
   def child_spec(opts) do
     %{
@@ -47,8 +46,6 @@ defmodule Cadence.Control.Supervisor do
     shared = Keyword.take(opts, [:start_shared_resources?])
 
     children = [
-      {Supervisor,
-       [composition: composition(opts, :ground_network, GroundNetworkComposition)] ++ shared},
       {ContactsSupervisor, [composition: contacts] ++ shared},
       {CommandingSupervisor,
        [composition: composition(opts, :commanding, CommandingComposition)] ++

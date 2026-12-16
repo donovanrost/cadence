@@ -27,7 +27,7 @@ defmodule Cadence.GroundNetwork.MissionProviders.Archive do
     end
   end
 
-  defp listener, do: Application.fetch_env!(:cadence_control, :archive_listener)
+  defp listener, do: Application.fetch_env!(:cadence_ground_network, :archive_listener)
 
   defp archive_locked(org, mission, provider_id, leave_live?, audit) do
     :ok = ProviderSetup.lock_archive(org, mission, provider_id, :exclusive)

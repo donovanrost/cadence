@@ -11,7 +11,7 @@ defmodule Cadence.GroundNetwork.Providers.Clients.OutboundGuard do
   - Private, loopback, link-local (cloud metadata included), carrier-grade NAT, documentation,
     multicast and other reserved ranges are refused, IPv6 forms that embed or translate IPv4
     included, unless this environment's configuration explicitly allows a range
-    (`config :cadence_control, :provider_outbound, allow: ["127.0.0.1/32"]` on dev for the simulator;
+    (`config :cadence_ground_network, :provider_outbound, allow: ["127.0.0.1/32"]` on dev for the simulator;
     `CADENCE_PROVIDER_OUTBOUND_ALLOW` for a deployment). The allowlist is validated at boot
     (`validate_config!/0`): no range wider than /8 (IPv4) or /32 (IPv6), and link-local and
     metadata addresses can never be allowed. There is no switch that turns the check off.
@@ -251,7 +251,7 @@ defmodule Cadence.GroundNetwork.Providers.Clients.OutboundGuard do
   end
 
   defp configured_resolver do
-    case :cadence_control
+    case :cadence_ground_network
          |> Application.get_env(:provider_outbound, [])
          |> Keyword.get(:resolver) do
       {module, function} -> &apply(module, function, [&1])
@@ -260,7 +260,7 @@ defmodule Cadence.GroundNetwork.Providers.Clients.OutboundGuard do
   end
 
   defp configured_allow,
-    do: :cadence_control |> Application.get_env(:provider_outbound, []) |> Keyword.get(:allow, [])
+    do: :cadence_ground_network |> Application.get_env(:provider_outbound, []) |> Keyword.get(:allow, [])
 
   # An IPv4-mapped (::ffff:a.b.c.d) or well-known NAT64 (64:ff9b::a.b.c.d) address is the IPv4
   # address inside it.

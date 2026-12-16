@@ -148,7 +148,7 @@ defmodule Cadence.GroundNetwork.ProviderEvents.Processor do
 
   defp schedule_process(interval), do: Process.send_after(self(), :process, interval)
 
-  defp listener, do: Application.fetch_env!(:cadence_control, :reservation_listener)
+  defp listener, do: Application.fetch_env!(:cadence_ground_network, :reservation_listener)
 
   defp now(opts),
     do: opts |> Keyword.get(:now, DateTime.utc_now()) |> DateTime.truncate(:microsecond)

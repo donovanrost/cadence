@@ -7,20 +7,8 @@ config :cadence_control,
 config :cadence_control, contact_scheduler: [enabled: false]
 config :cadence_control, contact_scheduler_global_safety: [enabled: false]
 config :cadence_control, provider_reservation_reconciler: [enabled: false]
-config :cadence_control, provider_event_ingestion: [enabled: false]
 config :cadence_control, command_dispatcher: [enabled: false]
 config :cadence_control, command_verifier_scheduler: [enabled: false]
-
-# Provider HTTP calls refuse private and reserved networks (OutboundGuard, api-ops 11-15); this
-# environment allows loopback only, for the local simulator. Production allows nothing extra.
-config :cadence_control, :provider_outbound,
-  allow: ["127.0.0.1/32", "::1/128"],
-  # The suite's fake provider hosts (*.test) resolve to loopback; answers are still checked.
-  resolver: {Cadence.TestSupport.ProviderHosts, :resolve}
-
-# The daily predicted-pass runs are exercised directly (PredictedPasses.daily/1).
-config :cadence_control, :pass_prediction_maintenance, enabled?: false
-config :cadence_control, :ephemeris_upload_retries, enabled?: false
 
 # Ports and composition values a layer reads but a higher layer implements (DEC-SP-4): this app's
 # tests name Control's modules or a test double (Data's registries behind Platform's). The root's config names the real catalog and the
@@ -69,7 +57,12 @@ config :cadence_control,
     Cadence.Control.Execution.LostBookingContacts,
     Cadence.Control.ContactPlanning.BookingOutcomeListener
   ],
-  contact_reconciler: Cadence.Control.Execution,
+  contact_reconciler: Cadence.Control.Execution
+
+# Ground network's three listener ports (grant revocation, provider events, mission provider
+# archive) are implemented by Contacts, which owns the reservations they touch; the calls fail
+# loudly when one is missing.
+config :cadence_ground_network,
   grant_revocation_listener: Cadence.Control.Bookings.ProviderGrants,
   reservation_listener: Cadence.Control.Bookings.ProviderEvents,
   archive_listener: Cadence.Control.Execution.ProviderArchiveReservations

@@ -6,7 +6,7 @@ defmodule Cadence.GroundNetwork.ProviderEvents.Contracts.ReservationListener do
   Ground network owns the durable inbox; Contacts owns the reservations and implements this
   behaviour. It is called synchronously, in the processor's process.
 
-  Inversion (DEC-SP-4): config :cadence_control, :reservation_listener
+  Inversion (DEC-SP-4): config :cadence_ground_network, :reservation_listener
   """
 
   @type outcome ::

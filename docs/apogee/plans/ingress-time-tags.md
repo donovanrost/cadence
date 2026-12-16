@@ -118,7 +118,7 @@ with this value (unless a test overrides it explicitly).
 | `contact_scheduler.enabled` | false | true | **Yes**: the scheduler's own loop; tests call it directly |
 | `contact_scheduler_global_safety.enabled` | false | false | No (same) |
 | `provider_reservation_reconciler.enabled` | false | true (5 s poll) | **Yes**: the reconcile loop |
-| `provider_event_ingestion.enabled` | false | true (code default, `control/supervisor.ex`) | **Yes**: ingestion loop |
+| `provider_event_ingestion.enabled` | false | true (code default, `ground_network/supervisor.ex`) | **Yes**: ingestion loop |
 | `provider_local_credentials.enabled` | true | not set in config.exs (dev.exs sets true) | Inverse: tests use a dev-only credential backend |
 | `command_dispatcher.enabled` | false | true | **Yes**: the dispatcher loop (dispatch tests call it directly) |
 | `command_verifier_scheduler.enabled` | false | true | **Yes**: verifier timeouts are only fired by tests that drive them (relevant to tonight's P9CS) |

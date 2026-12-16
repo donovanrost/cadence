@@ -6,7 +6,7 @@ defmodule Cadence.GroundNetwork.MissionProviders.Contracts.ArchiveListener do
   `prepare/3` runs inside the archive transaction, `contacts_archived/1` after it commits. Both
   are called synchronously, in the archiving process.
 
-  Inversion (DEC-SP-4): config :cadence_control, :archive_listener
+  Inversion (DEC-SP-4): config :cadence_ground_network, :archive_listener
   """
 
   @doc "Inspects or abandons live reservations while the archive lock is held."
