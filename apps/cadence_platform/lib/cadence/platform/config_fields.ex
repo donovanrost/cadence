@@ -4,6 +4,26 @@ defmodule Cadence.Platform.ConfigFields do
   `%{path, message}` errors (empty when valid), so a kind can concatenate them.
   """
 
+  @doc """
+  One field of a kind's edit schema (`ConfigKind.schema/2`): `path`, `label`, `type` and the
+  options `unit`, `enum`, `range`, `default`, `required` (false), `help`, `visible_when`.
+  """
+  @spec schema_field(String.t(), String.t(), atom(), keyword()) :: map()
+  def schema_field(path, label, type, opts) do
+    %{
+      path: path,
+      label: label,
+      type: type,
+      unit: Keyword.get(opts, :unit),
+      enum: Keyword.get(opts, :enum),
+      range: Keyword.get(opts, :range),
+      default: Keyword.get(opts, :default),
+      required: Keyword.get(opts, :required, false),
+      help: Keyword.get(opts, :help),
+      visible_when: Keyword.get(opts, :visible_when)
+    }
+  end
+
   @type errors :: [%{path: String.t(), message: String.t()}]
 
   @spec text(map(), String.t(), Range.t(), keyword()) :: errors()

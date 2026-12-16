@@ -33,7 +33,7 @@ words to ux first).
   acknowledged when the node crashes is persisted again at boot. If that crash straddles this deploy, the frame was
   written under v1 and recovers under v2: one duplicate canonical identity per in-flight batch, once. A graceful stop
   seals the journal (every cursor at the tail), so nothing is in flight.
-- **Backpressure (#83).** `Cadence.Data.Ingress.ReceiveBackpressure.on_full/3` decides and counts:
+- **Backpressure (#83).** `Cadence.MissionRuntime.Ingress.ReceiveBackpressure.on_full/3` decides and counts:
   - a push-back transport (TCP) pauses: it stops reading and flow control holds the sender. Lossless; only stamps
     beyond the buffer arrive late. Counted as `cadence.telemetry.ingress.reads.paused` (`buffer`: journal | executor).
     The TCP reader already paused, never dropped, on a full journal (`tcp_socket.ex`) and at the executor high
@@ -113,12 +113,12 @@ with this value (unless a test overrides it explicitly).
 | `ingress_journal.checkpoint_interval_ms` | 25 | 250 | No (faster, same path) |
 | `ingress_journal.enabled?` | true | **false** (config.exs; dev/:4011 turns it on) | Inverse: the journal-less TCP path, the **production default**, runs only where a test opts out. Worth a check that it has its own coverage |
 | `start_background_jobs` | false | true | **Yes**: background jobs never start under the app; tests drive jobs directly |
-| `control_supervisor.start_mission_recovery?` | false | true (code default) | **Yes**: boot recovery of missions never runs in the app's tree |
-| `event_bus.delivery` | `:sync` (+ sandbox allow) | `:async` (code default) | **Yes**: async delivery ordering/races never exercised. Follow-up 3 (director 11-14): `platform/async_fact_delivery_test.exs` runs the ingest → verifier (`Control.RuntimeFactConsumer`) and ingest → latest values / limits (`Projections.TelemetryFactConsumer`) flows on an `:async` bus: the publisher never waits on a busy consumer, every fact arrives in order, a failed refresh doesn't stop later ones, and an async consumer reaches the DB via the sandbox hook. The bulk stays `:sync` |
+| `cadence_fleet mission_control.start_mission_recovery?` | false | true (code default) | **Yes**: boot recovery of missions never runs in the app's tree (the root application starts it, after every area) |
+| `event_bus.delivery` | `:sync` (+ sandbox allow) | `:async` (code default) | **Yes**: async delivery ordering/races never exercised. Follow-up 3 (director 11-14): `platform/async_fact_delivery_test.exs` runs the ingest → verifier (`Commanding.RuntimeFactConsumer`) and ingest → latest values / limits (`Projections.TelemetryFactConsumer`) flows on an `:async` bus: the publisher never waits on a busy consumer, every fact arrives in order, a failed refresh doesn't stop later ones, and an async consumer reaches the DB via the sandbox hook. The bulk stays `:sync` |
 | `contact_scheduler.enabled` | false | true | **Yes**: the scheduler's own loop; tests call it directly |
 | `contact_scheduler_global_safety.enabled` | false | false | No (same) |
 | `provider_reservation_reconciler.enabled` | false | true (5 s poll) | **Yes**: the reconcile loop |
-| `provider_event_ingestion.enabled` | false | true (code default, `control/supervisor.ex`) | **Yes**: ingestion loop |
+| `provider_event_ingestion.enabled` | false | true (code default, `ground_network/supervisor.ex`) | **Yes**: ingestion loop |
 | `provider_local_credentials.enabled` | true | not set in config.exs (dev.exs sets true) | Inverse: tests use a dev-only credential backend |
 | `command_dispatcher.enabled` | false | true | **Yes**: the dispatcher loop (dispatch tests call it directly) |
 | `command_verifier_scheduler.enabled` | false | true | **Yes**: verifier timeouts are only fired by tests that drive them (relevant to tonight's P9CS) |

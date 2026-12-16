@@ -1,5 +1,5 @@
 defmodule Cadence.Platform.JobsTest do
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner

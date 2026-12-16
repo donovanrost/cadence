@@ -1,25 +1,25 @@
 # planes:home root
-defmodule Cadence.Control.Missions.ReconcilerTest do
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+defmodule Cadence.Fleet.MissionControl.ReconcilerTest do
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ActivationGenerations.ActiveBindingSetRow
-  alias Cadence.Control.Missions.{Reconciler, RuntimeStatus}
-  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.Data.MissionGenerations
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Semantics.Observations
-  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
-  alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.ActivationGenerations.ActiveBindingSetRow
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.MissionControl.{Reconciler, RuntimeStatus}
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.MissionGenerations
+  alias Cadence.Models.MissionModels
   alias Cadence.Platform.{ContentHash, ScopedReadUpdates}
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.RegisteredRegistry
+  alias Cadence.Telemetry.Alarms.{EpisodeEventRow, EpisodeRow}
+  alias Cadence.Telemetry.Semantics.Observations
+  alias Cadence.Telemetry.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.TestSupport.BindingFleet
 
   setup do
@@ -56,7 +56,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
     assert "membership" ==
              Repo.one!(
                from(row in "governed_binding_sets",
-                 prefix: "management",
+                 prefix: "fleet",
                  where: row.mission_id == ^mission,
                  select: row.storage_form
                )
@@ -82,14 +82,14 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
     row =
       Repo.one!(
         from(row in "governed_binding_sets",
-          prefix: "management",
+          prefix: "fleet",
           where: row.mission_id == ^mission,
           select: %{id: row.id, organization_id: row.organization_id}
         )
       )
 
     %{rows: [[sha]]} =
-      Repo.query!("SELECT artifact_sha256 FROM management.governed_binding_set_members LIMIT 1")
+      Repo.query!("SELECT artifact_sha256 FROM fleet.governed_binding_set_members LIMIT 1")
 
     Repo.insert_all(
       "governed_binding_set_members",
@@ -103,7 +103,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
           inserted_at: DateTime.utc_now()
         }
       ],
-      prefix: "management"
+      prefix: "fleet"
     )
 
     assert {:error, :binding_set_members_mismatch} = Reconciler.reconcile(mission)
@@ -118,7 +118,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   test "a missing runtime is rebuilt even when the durable generation is unchanged" do
     %{mission: mission, reconciler: reconciler} = fixture()
     assert {:ok, before} = Reconciler.reconcile(mission)
-    assert :ok = Runtime.stop_mission(mission)
+    assert :ok = Engine.stop_mission(mission)
     observe_queries(reconciler)
     assert {:ok, recovered} = Reconciler.reconcile(mission)
     assert recovered.activation_id == before.activation_id
@@ -179,7 +179,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
     %{mission: mission} = fixture()
     assert {:ok, _} = Reconciler.reconcile(mission)
     assert {:ok, spec} = MissionGenerations.applied_spec(mission)
-    assert :ok = Runtime.stop_mission(mission)
+    assert :ok = Engine.stop_mission(mission)
     assert {:ok, _} = MissionGenerations.apply(%{spec | runtime_basis_sha256: "different"})
     assert {:error, {:generation_conflict, 1}} = Reconciler.reconcile(mission)
   end
@@ -348,7 +348,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   end
 
   defp set_hash!(mission, hash) do
-    for table <- ~w(control.mission_binding_set_activations control.mission_active_binding_sets) do
+    for table <- ~w(fleet.mission_binding_set_activations fleet.mission_active_binding_sets) do
       Repo.query!(
         "UPDATE #{table} SET binding_set_content_sha256 = $1 WHERE mission_id = $2",
         [hash, mission]

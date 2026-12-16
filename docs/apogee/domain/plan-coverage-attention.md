@@ -1,6 +1,6 @@
 # Day plan lifecycle and the 'no approved plan' Now item (domain, 11-15; ux U61)
 
-Status: **the source is built** (`Cadence.Reads.PlanCoverageAttention`, branch
+Status: **the source is built** (`Cadence.ContactPlanning.PlanCoverageAttention`, branch
 `domain/plan-coverage`, landing after api's 901cd1e0d), with lead's stalled-booking rule (11-16).
 The lifecycle guards below are on `domain/day-plan-lifecycle`. It's an attention source like U47/U54.
 **Readers: the shape is the one under "Fields (as built)"; it supersedes the 11-15 proposal.**
@@ -99,7 +99,7 @@ and **nothing is being booked** for them.
 
 **What counts:**
 
-- **D's needs and first window:** `Reads.ContactPlanDays` (the K1 strip's read, so the strip and Now
+- **D's needs and first window:** `ContactPlanning.ContactPlanDays` (the K1 strip's read, so the strip and Now
   agree). `requirements_count` is the day's contacts needed (requirements and template occurrences).
   `first_window_at` is the earliest window that **starts** in D. A requirement carried over from the
   day before doesn't start D's countdown, so a day with only carried-over needs has no item.
@@ -167,7 +167,7 @@ false → Open plan).
 such a day just leaves the list with no resolved line. ux's words ("Nothing is left to plan for
 11-16.") stay specified for when a durable time exists; **readers shouldn't build a line for it now.**
 
-**Cost:** `Reads.Attention` wraps each load (and `/counts`) in `ReadMemo.with_memo/1`, so the source
+**Cost:** `Platform.Attention` wraps each load (and `/counts`) in `ReadMemo.with_memo/1`, so the source
 reads the days once per load, not three times. That read is the strip's: the plan list (one
 selected-opportunities query per plan, up to 100; 18 plans on dev) plus the demand. `approvers` is
 one member query per item.

@@ -11,7 +11,7 @@ ExUnit.start(autorun: true)
 defmodule Planes.MoveTest do
   use ExUnit.Case, async: true
 
-  alias Planes.Move.{AliasSort, Hoist, Inventory, Rewrite, Rules}
+  alias Planes.Move.{AliasSort, Hoist, Inventory, MapRekey, Rewrite, Rules}
 
   @manifest """
   # a comment
@@ -379,6 +379,324 @@ defmodule Planes.MoveTest do
              ) ==
                "alias B\nalias A\n\nalias Cadence.Alpha\nalias Cadence.Platform.Z\n"
     end
+  end
+
+  describe "target app (@ app)" do
+    @app_manifest """
+    Cadence.Management.Accountability.* -> Cadence.Platform.Accountability.* @ cadence_platform
+    Cadence.Reads.UserMemberships -> Cadence.Platform.UserMemberships @ cadence_platform
+    Cadence.Other.* -> Cadence.Renamed.*
+    """
+
+    defp app_rules do
+      {:ok, r} = Rules.parse(@app_manifest)
+      r
+    end
+
+    test "parses the suffix and keeps rules without one on their own project" do
+      r = app_rules()
+      assert Enum.map(r.rules, & &1.app) == ["cadence_platform", "cadence_platform", nil]
+      assert Rules.app_of(r, ~w(Cadence Management Accountability Deep)) == "cadence_platform"
+      assert Rules.app_of(r, ~w(Cadence Reads UserMemberships)) == "cadence_platform"
+      assert Rules.app_of(r, ~w(Cadence Other X)) == nil
+      assert Rules.app_of(r, ~w(Cadence Unmoved)) == nil
+    end
+
+    test "the derived test module goes to the same app" do
+      r = app_rules()
+      assert Rules.app_of(r, ~w(Cadence Reads UserMembershipsTest)) == "cadence_platform"
+      assert Rules.app_of(r, ~w(Cadence Management Accountability FooTest)) == "cadence_platform"
+    end
+
+    test "a bad app name is a manifest error" do
+      assert {:error, _} = Rules.parse("A.B -> C.D @ Bad-App\n")
+    end
+
+    test "target_path puts lib, test and support files under the target app" do
+      lib = %{kind: :lib, ext: ".ex", rest: "x"}
+
+      assert {:ok, "apps/cadence_platform/lib/cadence/platform/accountability.ex"} =
+               Planes.Move.target_path(
+                 lib,
+                 ~w(Cadence Management Accountability),
+                 ~w(Cadence Platform Accountability),
+                 "apps/cadence_platform"
+               )
+
+      test_file = %{
+        kind: :test,
+        ext: ".exs",
+        dir: "test",
+        rest: "cadence/management/accountability_test.exs"
+      }
+
+      assert {:ok, "apps/cadence_platform/test/cadence/platform/accountability_test.exs"} =
+               Planes.Move.target_path(
+                 test_file,
+                 ~w(Cadence Management AccountabilityTest),
+                 ~w(Cadence Platform AccountabilityTest),
+                 "apps/cadence_platform"
+               )
+
+      support = %{
+        kind: :test,
+        ext: ".ex",
+        dir: "test",
+        rest: "support/accountability_fixtures.ex"
+      }
+
+      assert {:ok, "apps/cadence_platform/test/support/platform_fixtures.ex"} =
+               Planes.Move.target_path(
+                 support,
+                 ~w(Cadence Management AccountabilityFixtures),
+                 ~w(Cadence Platform PlatformFixtures),
+                 "apps/cadence_platform"
+               )
+    end
+  end
+
+  describe "area map rekey" do
+    @map """
+    %{
+      "Management.Accountability" => {:platform, :authoring, "Platform.Accountability"},
+      "Management.Spacecraft" => {:fleet, :authoring, "Fleet.Spacecraft"},
+      "Platform.Accounts" => {:platform, :platform},
+      "Reads.UserMemberships" => {:platform, :read, "Platform.UserMemberships"}
+    }
+    """
+
+    defp modules do
+      [
+        ~w(Cadence Management Accountability),
+        ~w(Cadence Management Accountability Inner),
+        ~w(Cadence Management Spacecraft),
+        ~w(Cadence Management Spacecraft Child),
+        ~w(Cadence Platform Accounts),
+        ~w(Cadence Reads Contacts),
+        ~w(Cadence Reads UserMemberships)
+      ]
+    end
+
+    test "a feature moved whole is rekeyed, loses its target and the entries stay sorted" do
+      {:ok, rules} =
+        Rules.parse("""
+        Cadence.Management.Accountability.* -> Cadence.Platform.Accountability.* @ cadence_platform
+        Cadence.Reads.UserMemberships -> Cadence.Platform.UserMemberships @ cadence_platform
+        """)
+
+      {out, issues} = MapRekey.run(@map, modules(), rules)
+      assert issues == []
+      assert out =~ ~s("Platform.Accountability" => {:platform, :authoring},)
+      assert out =~ ~s("Platform.UserMemberships" => {:platform, :read},)
+      refute out =~ "Management.Accountability"
+      refute out =~ "Reads.UserMemberships"
+      assert out =~ ~s("Management.Spacecraft" => {:fleet, :authoring, "Fleet.Spacecraft"})
+
+      keys = Regex.scan(~r/^  "([^"]+)" =>/m, out) |> Enum.map(&Enum.at(&1, 1))
+      assert keys == Enum.sort(keys)
+    end
+
+    test "replaying a manifest that was applied changes nothing" do
+      {:ok, rules} =
+        Rules.parse("Cadence.Management.Accountability.* -> Cadence.Platform.Accountability.*\n")
+
+      {out, _} = MapRekey.run(@map, modules(), rules)
+
+      after_modules = [
+        ~w(Cadence Platform Accountability),
+        ~w(Cadence Platform Accountability Inner)
+      ]
+
+      assert {^out, []} = MapRekey.run(out, after_modules, rules)
+    end
+
+    test "a feature moved in part is a note" do
+      {:ok, rules} =
+        Rules.parse("""
+        Cadence.Management.Spacecraft.Child -> Cadence.Fleet.Child
+        """)
+
+      {out, issues} = MapRekey.run(@map, modules(), rules)
+      assert out == @map
+      assert [{:note, _, _, part}] = Enum.sort(issues)
+      assert part =~ "Management.Spacecraft"
+    end
+
+    test "a new key that already exists is an error" do
+      {:ok, rules} =
+        Rules.parse("Cadence.Management.Accountability.* -> Cadence.Platform.Accounts.*\n")
+
+      {_, issues} = MapRekey.run(@map, modules(), rules)
+      assert Enum.any?(issues, &match?({:error, _, _, "duplicate" <> _}, &1))
+    end
+  end
+
+  describe "a whole run in a scratch repository" do
+    setup do
+      base = Path.join(System.tmp_dir!(), "move_test_#{System.unique_integer([:positive])}")
+      dir = Path.join(base, "repo")
+      File.mkdir_p!(dir)
+      on_exit(fn -> File.rm_rf!(base) end)
+      %{tmp_dir: dir}
+    end
+
+    test "moves files into the target app and rekeys the map", %{tmp_dir: dir} do
+      File.mkdir_p!(Path.join(dir, "apps/a/lib/cadence/management/acct"))
+      File.mkdir_p!(Path.join(dir, "apps/a/test/cadence/management"))
+      File.mkdir_p!(Path.join(dir, "apps/b/lib"))
+      File.mkdir_p!(Path.join(dir, "apps/b/priv/architecture"))
+
+      File.write!(
+        Path.join(dir, "apps/a/lib/cadence/management/acct.ex"),
+        "defmodule Cadence.Management.Acct do\n  def x, do: 1\nend\n"
+      )
+
+      File.write!(
+        Path.join(dir, "apps/a/lib/cadence/management/acct/inner.ex"),
+        "defmodule Cadence.Management.Acct.Inner do\n  def y, do: Cadence.Management.Acct.x()\nend\n"
+      )
+
+      File.write!(
+        Path.join(dir, "apps/a/test/cadence/management/acct_test.exs"),
+        "defmodule Cadence.Management.AcctTest do\n  use ExUnit.Case\nend\n"
+      )
+
+      map = Path.join(dir, "apps/b/priv/architecture/area_map.exs")
+
+      File.write!(
+        map,
+        ~s(%{\n  "Management.Acct" => {:platform, :authoring, "Platform.Acct"},\n  "Management.Zed" => {:fleet, :authoring},\n}\n)
+      )
+
+      File.write!(
+        Path.join(Path.dirname(dir), "m.txt"),
+        "Cadence.Management.Acct.* -> Cadence.Platform.Acct.* @ b\n"
+      )
+
+      git(dir, ~w(init -q))
+      git(dir, ~w(add -A))
+
+      args = [
+        "move.exs",
+        "--root",
+        dir,
+        "--map",
+        map,
+        "--no-format",
+        "--quiet",
+        "--no-hoist",
+        Path.join(Path.dirname(dir), "m.txt")
+      ]
+
+      {out, status} =
+        System.cmd("elixir", args,
+          cd: __DIR__,
+          env: [{"PLANES_MOVE_LIB", nil}],
+          stderr_to_stdout: true
+        )
+
+      assert status == 0, out
+
+      assert File.exists?(Path.join(dir, "apps/b/lib/cadence/platform/acct.ex"))
+      assert File.exists?(Path.join(dir, "apps/b/lib/cadence/platform/acct/inner.ex"))
+      assert File.exists?(Path.join(dir, "apps/b/test/cadence/platform/acct_test.exs"))
+      refute File.exists?(Path.join(dir, "apps/a/lib/cadence/management/acct.ex"))
+
+      assert File.read!(Path.join(dir, "apps/b/lib/cadence/platform/acct/inner.ex")) =~
+               "Cadence.Platform.Acct.x()"
+
+      assert File.read!(map) =~ ~s("Platform.Acct" => {:platform, :authoring},)
+
+      # a replay is a no-op
+      {out, status} =
+        System.cmd("elixir", args,
+          cd: __DIR__,
+          env: [{"PLANES_MOVE_LIB", nil}],
+          stderr_to_stdout: true
+        )
+
+      assert status == 0, out
+      assert File.read!(map) =~ ~s("Platform.Acct" => {:platform, :authoring},)
+    end
+
+    test "a target app that does not exist is an error", %{tmp_dir: dir} do
+      File.mkdir_p!(Path.join(dir, "apps/a/lib"))
+      File.write!(Path.join(dir, "apps/a/lib/x.ex"), "defmodule Cadence.Old.X do\nend\n")
+
+      File.write!(
+        Path.join(Path.dirname(dir), "m.txt"),
+        "Cadence.Old.X -> Cadence.New.X @ nope\n"
+      )
+
+      git(dir, ~w(init -q))
+      git(dir, ~w(add -A))
+
+      {out, status} =
+        System.cmd(
+          "elixir",
+          [
+            "move.exs",
+            "--root",
+            dir,
+            "--no-format",
+            "--dry-run",
+            Path.join(Path.dirname(dir), "m.txt")
+          ],
+          cd: __DIR__,
+          env: [{"PLANES_MOVE_LIB", nil}],
+          stderr_to_stdout: true
+        )
+
+      assert status == 1
+      assert out =~ "target app that does not exist: nope"
+    end
+
+    test "moves files into a package when only packages/<name> exists", %{tmp_dir: dir} do
+      File.mkdir_p!(Path.join(dir, "apps/a/lib"))
+      File.mkdir_p!(Path.join(dir, "packages/p/lib"))
+      File.write!(Path.join(dir, "apps/a/lib/x.ex"), "defmodule Cadence.Old.X do\nend\n")
+
+      File.write!(
+        Path.join(Path.dirname(dir), "m.txt"),
+        "Cadence.Old.X -> Cadence.Contribution.X @ p\n"
+      )
+
+      git(dir, ~w(init -q))
+      git(dir, ~w(add -A))
+
+      args = [
+        "move.exs",
+        "--root",
+        dir,
+        "--no-format",
+        "--quiet",
+        "--no-hoist",
+        Path.join(Path.dirname(dir), "m.txt")
+      ]
+
+      {out, status} =
+        System.cmd("elixir", args,
+          cd: __DIR__,
+          env: [{"PLANES_MOVE_LIB", nil}],
+          stderr_to_stdout: true
+        )
+
+      assert status == 0, out
+      assert File.exists?(Path.join(dir, "packages/p/lib/cadence/contribution/x.ex"))
+      refute File.exists?(Path.join(dir, "apps/a/lib/x.ex"))
+
+      {out, status} =
+        System.cmd("elixir", args,
+          cd: __DIR__,
+          env: [{"PLANES_MOVE_LIB", nil}],
+          stderr_to_stdout: true
+        )
+
+      assert status == 0, out
+    end
+
+    defp git(dir, args),
+      do: {_, 0} = System.cmd("git", ["-C", dir | args], stderr_to_stdout: true)
   end
 
   describe "inventory" do

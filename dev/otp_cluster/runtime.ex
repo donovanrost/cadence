@@ -1,11 +1,11 @@
 defmodule Cadence.OTPClusterSpike.Runtime do
   @moduledoc false
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.Data.Runtime.Supervisor
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
+  alias Cadence.MissionRuntime.Engine.Supervisor
+  alias Cadence.MissionRuntime.ProcessNamespace
 
   def namespace do
     ProcessNamespace.new!(
@@ -63,7 +63,7 @@ defmodule Cadence.OTPClusterSpike.Runtime do
     {:ok, holder} = Agent.start(fn -> nil end)
 
     spawn(fn ->
-      result = Runtime.partition_snapshot(namespace, "cluster-mission", key)
+      result = Engine.partition_snapshot(namespace, "cluster-mission", key)
       Agent.update(holder, fn _ -> result end)
     end)
 

@@ -63,7 +63,7 @@ The full ADR acceptance criteria still apply.
 
 Cadence already has several useful measurement surfaces:
 
-- [`Cadence.Data.Telemetry.Profiler`](../apps/cadence/lib/cadence/data/telemetry/profiler.ex)
+- [`Cadence.MissionRuntime.Ingress.Profiler`](../apps/cadence/lib/cadence/data/telemetry/profiler.ex)
   maintains hot-path counters for raw bytes, ingress results, stage timings,
   database work, and archive activity.
 - [`mix cadence.profile`](../apps/cadence/lib/mix/tasks/cadence.profile.ex)

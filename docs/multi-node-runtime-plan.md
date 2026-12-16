@@ -1,4 +1,4 @@
-> Layer names in the topology and module names below predate ADR-025; the current layout is `Cadence.Management`, `Control`, `Data`, `Platform` and `Reads` (see the [layer policy](architecture/context-dependency-policy.md)).
+> Layer names in the topology and module names below predate ADR-025 and ADR-026. The code is now organised by product area (`Cadence.Fleet`, `Cadence.Contacts`, `Cadence.MissionRuntime`, ...; see the [area policy](architecture/context-dependency-policy.md)); `Control.MissionRecovery` is `Cadence.Fleet.MissionControl.Recovery`, started by the root.
 
 # OTP-native multi-node runtime and supervision plan
 
@@ -193,7 +193,7 @@ Cadence.Supervisor                         existing plane boundaries retained
     ClusterSupport.Supervisor             libcluster, fixed pg scope, membership
     EventBus / cluster wakeup bridge
   Management.Supervisor
-  Control.Supervisor
+  (dissolved by W1)
     MissionControlSupervisor              local DynamicSupervisor
       Control.MissionRuntime(mission)     one named control unit per mission
         MissionRuntimeReconciler          governed generation -> runtime requests
@@ -364,22 +364,22 @@ placement tables or renewable execution leases.
 
 ### Existing guarantees and their limits
 
-- [ReleaseStore](../apps/cadence_control/lib/cadence/control/commanding/release_store.ex) claims a
+- [ReleaseStore](../apps/cadence_commanding/lib/cadence/commanding/queue/release_store.ex) claims a
   command lane and persists its exact release attempt and encoded command before
   transmission. Completion is checked against the original claim and immutable
   attempt basis, and terminal completion is idempotent. These are durable
   admission/completion guarantees, not exactly-once physical execution.
-- [Command release](../apps/cadence_control/lib/cadence/control/commanding/release.ex) retains ambiguous
+- [Command release](../apps/cadence_commanding/lib/cadence/commanding/queue/release.ex) retains ambiguous
   transport or completion failures as uncertain. Dispatcher startup does not
   automatically requeue incomplete claims; the affected lane remains held. A
   successful claim is required for a new release, but losing database access
   does not revoke a transmission already admitted to a live socket.
-- [ProviderBooking](../apps/cadence_control/lib/cadence/control/contacts/provider_booking.ex)
+- [ProviderBooking](../apps/cadence_contacts/lib/cadence/contacts/bookings/provider_booking.ex)
   persists a reservation before the external mutation. An existing idempotency
   key with the same immutable payload returns its existing attempt without
   resubmission; a conflicting payload is rejected. Keep that key stable across
   recovery. Different keys represent different attempts.
-- [ProviderReservationReconciler](../apps/cadence_control/lib/cadence/control/contacts/provider_reservation_reconciler.ex)
+- [ProviderReservationReconciler](../apps/cadence_contacts/lib/cadence/contacts/bookings/provider_reservation_reconciler.ex)
   rereads durable work after restart and queries by provider contact reference or
   client reference where supported. Provider capabilities already distinguish
   native idempotency, client-reference support, and no idempotency. Those
@@ -680,7 +680,7 @@ and bypass modes require separate qualification and remain blocked by default.
 #### Audited prepared-send reconciliation (implemented audit boundary; qualified application pending)
 
 Scoped review and reconciliation APIs are implemented through
-`Control.Commanding` and `Runtime.TransportRecords`, using an audit column on the
+`Commanding.Queue` and `Runtime.TransportRecords`, using an audit column on the
 existing prepared-send action rows. Mission administrators and scoped services
 can submit bounded, idempotent exact-frame interpretations with evidence hashes,
 references, session provenance and observation times. Existing provider evidence

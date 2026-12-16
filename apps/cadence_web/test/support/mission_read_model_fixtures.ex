@@ -5,22 +5,23 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   import Plug.Conn
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
-  alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.Telemetry.Limits
+  alias Cadence.Telemetry.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceWeb.TestFixtures
   alias CCSDS.Core.SDUOctets
@@ -234,10 +235,10 @@ defmodule CadenceWeb.MissionReadModelFixtures do
     assert {:ok, ^voltage_limit} = Limits.persist_limit_definition(voltage_limit)
 
     assert {:ok, _scheduled_contact} =
-             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Schedule.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, _canceled_contact} =
-             Contacts.cancel_scheduled_contact(
+             Execution.cancel_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -305,10 +306,10 @@ defmodule CadenceWeb.MissionReadModelFixtures do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Contacts.persist_realized_contact(organization_id, realized_contact)
+             Schedule.persist_realized_contact(organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Contacts.start_realized_contact(
+             Execution.start_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id

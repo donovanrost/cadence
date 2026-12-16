@@ -1,12 +1,12 @@
-defmodule Cadence.Management.Smoke.DataSources.BYOQuestDBTest do
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+defmodule Cadence.Integration.Smoke.DataSources.BYOQuestDBTest do
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Smoke.DataSources.BYOQuestDB
 
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSources
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, ObservationRow}
-  alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
+  alias Cadence.DataConnections.DataSourceCredentials, as: SourceCredentials
+  alias Cadence.Telemetry.Storage.Storage.QuestDB.{ObservationReader, ObservationRow}
 
   @timestamp ~U[2026-06-30 12:00:00Z]
   @timestamp_naive ~N[2026-06-30 12:00:00]

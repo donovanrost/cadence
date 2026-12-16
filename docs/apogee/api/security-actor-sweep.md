@@ -17,7 +17,7 @@ are refused the same way.
 
 | Where | Why it's fine |
 | --- | --- |
-| `api/catalog_params.ex`, `api/comms_params.ex`, `api/read_params.ex`, `api/runtime_ingress_params.ex`, `console/config_params.ex`, `console/window_params.ex` | No actor, author or identity fields. Change-set authors come from the scope in `Cadence.Control.Configuration`. |
+| `api/catalog_params.ex`, `api/comms_params.ex`, `api/read_params.ex`, `api/runtime_ingress_params.ex`, `console/config_params.ex`, `console/window_params.ex` | No actor, author or identity fields. Change-set authors come from the scope in `Cadence.Fleet.Configuration`. |
 | `api/identity_params.ex` `service_identity` | **Removed (#281)** with the REST service-identity routes: a REST bearer is always a service, and services never manage service identities. The console path (`ServiceIdentityAdministration`) builds the id on the server, is person-only (`Policy :manage_service_identities`), and checks that the issuer or rotator holds every capability the identity has (`Policy.ensure_holds_capabilities/2`). |
 | `controllers/application_host_controller.ex` | `params["user_id"]` and the generic scope ids are only **compared** to the scope (`fetch_user_route_context`, `generic_scope_ids_match?`) → `scope_mismatch` on difference. Action actors come from `actor_document(current_scope)` (`application_host_catalog.ex:274,293`). |
 | `controllers/contact_workspace_controller.ex` → `Contacts.ScheduleOperations` / `ScheduleCommands` | No actor fields are read from the body; the operation journal records the scope's user. |

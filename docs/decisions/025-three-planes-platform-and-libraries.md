@@ -10,7 +10,8 @@ created: 2026-12-12
 
 ## Status
 
-Accepted (stages 1 and 2 complete). Proposed 2026-12-12. Stage 1 put every module under its layer's
+Accepted; amended by [ADR-026](026-product-areas.md) (the planes became roles inside product areas, and
+the layer apps were replaced by area apps). Stages 1 and 2 were complete. Proposed 2026-12-12. Stage 1 put every module under its layer's
 namespace inside `:cadence` and made the public-surface rule strict for every feature. Stage 2
 extracted the five layer applications and gave each layer its own Postgres schema and migrations
 (see [Stage 2 as built](#stage-2-as-built)). It amends

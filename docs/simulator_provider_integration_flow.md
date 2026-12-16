@@ -181,7 +181,7 @@ quarantine count, last-event time, grants, credential state, and recent audit
 activity. Restarts resume from the persisted cursor and expired leases recover
 automatically. After correcting a poison payload or adapter/configuration defect,
 an organization-authorized recovery can requeue the exact quarantined inbox row
-through `Cadence.Control.ProviderEvents.reprocess/3`. The retry and
+through `Cadence.GroundNetwork.ProviderEvents.reprocess/3`. The retry and
 its convergent domain decision are append-only audit evidence.
 
 ## Manual two-BEAM smoke test

@@ -15,10 +15,10 @@ defmodule CadenceWeb.ConsoleSocket do
   alias Cadence.Platform.Accounts
   alias CadenceWeb.Console.Access
 
-  channel("mission:*", CadenceWeb.Console.MissionChannel)
-  channel("command_group:*", CadenceWeb.Console.CommandGroupChannel)
-  channel("spacecraft:*", CadenceWeb.Console.SpacecraftChannel)
-  channel("dashboard:*", CadenceWeb.Console.DashboardChannel)
+  channel("mission:*", CadenceWeb.Console.Workspace.MissionChannel)
+  channel("command_group:*", CadenceWeb.Console.Commanding.CommandGroupChannel)
+  channel("spacecraft:*", CadenceWeb.Console.Fleet.SpacecraftChannel)
+  channel("dashboard:*", CadenceWeb.Console.Workspace.DashboardChannel)
 
   @impl true
   def connect(_params, socket, %{session: session}) do

@@ -1,17 +1,17 @@
-defmodule Cadence.Management.Extensions.RegistryTest do
+defmodule Cadence.Platform.Extensions.RegistryTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
-  alias Cadence.Control.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
   alias Cadence.ExtensionCatalog
+  alias Cadence.Fleet.Applications.Registry, as: ApplicationRegistry
+  alias Cadence.Fleet.ApplicationViews, as: ApplicationReads
   alias Cadence.Flight.DataSources.AdapterRegistry
-  alias Cadence.Management.Applications.Registry, as: ApplicationRegistry
-  alias Cadence.Management.Comms.TransportKind
-  alias Cadence.Management.Dashboards.Contracts.WidgetRegistry
-  alias Cadence.Reads.Applications, as: ApplicationReads
+  alias Cadence.GroundNetwork.Comms.TransportKind
+  alias Cadence.GroundNetwork.ProviderClients, as: ProviderConnectorRegistry
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.WidgetRegistry
 
-  alias Cadence.Management.Extensions.{
+  alias Cadence.Platform.Extensions.{
     ApplicationContribution,
     CapabilityContribution,
     CatalogImporterContribution,

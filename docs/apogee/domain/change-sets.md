@@ -9,7 +9,7 @@ Facade contract: `docs/apogee/api/domain.md`.
 **Built:**
 - Migration `20261108100000`: heads, revisions, entries, change sets, changes, ops, reviews.
 - `Cadence.Configuration.*` is the core.
-- `Cadence.Control.Configuration` is the facade, a composition root.
+- `Cadence.Fleet.Configuration` is the facade, a composition root.
 - `Cadence.Platform.ConfigKind` is the contract.
 - Kinds: `ground_station`, `transport` (comms) and `spacecraft`, `spacecraft_profile` (spacecraft).
 - Tests: `test/cadence/configuration/` (20).
@@ -21,7 +21,7 @@ Facade contract: `docs/apogee/api/domain.md`.
    set. `activation_requests` can't carry a change set, because its `binding_set_*` columns are
    NOT NULL. P1 kinds produce no binding set. When P2 kinds change the runtime generation, the
    apply will create the activation request **pre-approved with the change set's review
-   evidence**. That needs a small `Management.Activations` extension, and it keeps one
+   evidence**. That needs a small `Fleet.Activations` extension, and it keeps one
    decision per change.
 2. **`config.stage` = `operate_mission`** (active members), not `manage_mission`. That matches
    who can save configuration today. `config.discard_any` = `manage_mission` (org admins).
@@ -102,7 +102,7 @@ overrides are change-set kinds). `L` = `apps/cadence/lib/cadence`.
 | Entity | Versioning today | Audit | Reaches runtime via |
 | --- | --- | --- | --- |
 | Spacecraft Profile (`mission_spacecraft_types`) | append-only `(type_id, version)`, latest wins; **no v+1 path in prod** | none | pinned on spacecraft during admission only (`L/activations/spacecraft_configuration.ex:98-150`) |
-| Transport (`comms_transports`) | append-only, latest wins, `version_transport` unlocked | none | read at contact scheduling (`L/contacts/provider_scheduling.ex:88`) |
+| Transport (`comms_transports`) | append-only, latest wins, `version_transport` unlocked | none | read at contact scheduling (`L/providers/scheduling.ex:88`) |
 | Spacecraft (`mission_spacecraft`) | mutable row, pins `{type_id, version}` | none | identity + activation snapshot |
 | Spacecraft configuration (artifact, assignment history, head) | Per-spacecraft drafts point to immutable shared artifacts. Review resolves the assignments and builds a binding set and activation request with a fleet snapshot. | Assignment `created_by`; decisions have actor + reason | **the only governed path**: activation → generation → `MissionRuntimeReconciler.apply_generation` |
 | Routing rule (`comms_routing_rules`) | mutable, no PK; per-rule event log (actor never passed) | partial | read at scheduling; snapshotted into contacts |
@@ -262,7 +262,7 @@ fe-setup's P4 aside calls `preview` with *unstaged* ops (the same function, no c
 2. **Compose:** compute the post-state, build the fleet's spacecraft configuration entries from the
    effective profile + overrides (`profile-routing.md` §4), and compose the next binding set
    (reuse `SpacecraftConfiguration.Review.binding_set/3`).
-3. **Request:** `Management.Activations.request(change_class: max(kinds), metadata:
+3. **Request:** `Fleet.Activations.request(change_class: max(kinds), metadata:
    %{"change_set" => %{id, content_sha256, base_revision}, "spacecraft_configurations" => …})`.
    The policy decides between:
    - `approved` (direct): continue at step 4;
@@ -280,7 +280,7 @@ fe-setup's P4 aside calls `preview` with *unstaged* ops (the same function, no c
       lock, generation, admission, active row and OperationalEvent). Store `activation_id`
       and `generation` on the revision.
    5. Mark the set `applied`.
-5. **After commit**, the existing tail: `Control.Missions.ensure_started` →
+5. **After commit**, the existing tail: `Fleet.MissionControl.ensure_started` →
    `MissionRuntimeReconciler.apply_generation` → `TelemetryDecom.activation_applied` → execution
    completion. If routes/transports changed: `Contacts.Scheduler.notify_contact_changed`. Then
    publish `read-updates:config_applied`, and a timeline event `Config r6 applied · 2 changes ·
@@ -338,7 +338,7 @@ Withdrawn and discarded changes stay queryable on the set for audit (the who/whe
    2026-11-xx", no entries) and `mission_config_heads` for every mission.
 2. **Legacy writers keep working while the SPA ships.** They bypass staging but still produce
    revisions (historical; the `legacy_activation` kind was removed 2026-12-09):
-   - The legacy activation path (`Control.SpacecraftConfiguration.submit`) writes a revision
+   - The legacy activation path (`Fleet.SpacecraftConfiguration.submit`) writes a revision
      `kind: legacy_activation` with entries derived from the snapshot diff, inside
      `persist_activation`.
    - Direct writers (profile creation, transport/rule forms) go through
@@ -423,6 +423,6 @@ commit, a runtime convergence problem is "applied, runtime degraded" (§7).
 - **director:** Should the reviewer have to be distinct from every author (my proposal) or only
   from the submitter (today's rule)?
 - **api:** Does readiness live in a domain read I can call in-sandbox? I'd like your readiness
-  endpoint to be backed by `Cadence.Reads.Readiness.mission/2`, which I'd write.
+  endpoint to be backed by `Cadence.Workspace.Readiness.mission/2`, which I'd write.
 - **fe-setup:** `source` on a change (surface route + entity) is free-form for the UI. Is a
   `{surface, entity_kind, entity_id}` map enough?

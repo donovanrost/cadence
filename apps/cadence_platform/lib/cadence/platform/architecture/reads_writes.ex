@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.Architecture.ReadsWrites do
   @moduledoc """
-  Detects Reads code that writes another layer's schema (ADR-025 section 5: Reads may use
-  any plane's schemas for reads only).
+  Detects read-role code (the screen queries of an area, ADR-026 section 7) that writes another
+  feature's schema: a read feature reads, and writes only its own tables.
 
   The compiled graph has no call-level information, so this is a proxy: the source is parsed
   and, inside **one function clause**, a candidate schema module is flagged when it is named
@@ -9,17 +9,17 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
   `insert_or_update`) or any `Ecto.Multi` call. Names are resolved through the file's `alias`
   forms.
 
-  A second proxy sees writes that go through a plane's functions rather than its schemas
-  (`written_calls/2`, Z1r): a Reads clause that calls `Module.function(...)` on a plane or Platform
-  module whose function name starts with a write verb (`@write_verbs`). `allowed_calls/0` is the
+  A second proxy sees writes that go through a feature's functions rather than its schemas
+  (`written_calls/2`, Z1r): a read-role clause that calls `Module.function(...)` on a feature's
+  module (an area's or Platform's) whose function name starts with a write verb (`@write_verbs`). `allowed_calls/0` is the
   explicit list of what is permitted (Platform audit events, DEC-ORCH-12.4, and the console action
   wrappers).
   Calls through `apply/3`, captures (`&Mod.fun/2`) and a module held in a variable are not seen.
 
   Known gap: a changeset or query built in one function and written in another is not seen,
-  and a write whose target is only a variable is not tied to a schema. Writes to Reads' own
-  tables are never flagged because only the candidates (foreign schemas) are tracked. Reads
-  tests and review cover the gap; a data-flow analysis is not worth it for a rule with this
+  and a write whose target is only a variable is not tied to a schema. Writes to the read
+  features' own tables are never flagged because only the candidates (foreign schemas) are tracked. Review
+  covers the gap; a data-flow analysis is not worth it for a rule with this
   few cases.
   """
 
@@ -27,10 +27,10 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
              insert_or_update insert_or_update!)a
   @defs [:def, :defp, :defmacro, :defmacrop]
 
-  # A function whose name is a verb, or starts with `<verb>_`, writes (plane state or Platform
-  # state); `replace` and `insert` also cover the store forms (`replace_value`, `insert_run`).
+  # A function whose name is a verb, or starts with `<verb>_`, writes (a feature's state);
+  # `replace` and `insert` also cover the store forms (`replace_value`, `insert_run`).
   # `resolve`, `put` and `mark` are left out on purpose: in this code base they name reads
-  # (`resolve_request_bases`, `put_organization_id`) far more often than writes, so a Reads
+  # (`resolve_request_bases`, `put_organization_id`) far more often than writes, so a read
   # `resolve` that writes is caught by the verb it calls (`acknowledge_*`, `update_*`).
   @write_verbs ~w(create update insert replace delete upsert acknowledge record publish enqueue
                   submit cancel retry persist remove abort approve reject decide discard)
@@ -52,10 +52,11 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
   @spec allowed_calls() :: [{String.t() | :any, String.t(), atom()}]
   def allowed_calls do
     [
-      {"Cadence.Reads.Dashboards.LimitSelectedClockAudit", "Cadence.Platform.OperationalEvents",
-       :persist_event},
-      {"Cadence.Reads.MissionEvents.Projection", "Cadence.Platform.Jobs", :enqueue},
-      {"Cadence.Reads.MissionHealthSampler", "Cadence.Platform.Observability", :record_metric},
+      {"Cadence.Workspace.Dashboards.LimitSelectedClockAudit",
+       "Cadence.Platform.OperationalEvents", :persist_event},
+      {"Cadence.Workspace.MissionEvents.Projection", "Cadence.Platform.Jobs", :enqueue},
+      {"Cadence.Workspace.MissionHealthSampler", "Cadence.Platform.Observability",
+       :record_metric},
       {:any, "Cadence.Platform.ScopedReadUpdates", :publish}
     ]
   end

@@ -3,14 +3,14 @@ defmodule CadenceWeb.TestFixtures do
 
   import ExUnit.Assertions
 
-  alias Cadence.Management.Dashboards.Documents
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
+  alias Cadence.Workspace.DashboardDefinitions.Documents
 
   alias Cadence.Platform.Accounts.Contracts.User
 
@@ -24,10 +24,10 @@ defmodule CadenceWeb.TestFixtures do
   }
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Dashboards.Contracts.{Document, Placement}
-  alias Cadence.Management.Dashboards.Contracts.PlacementEditor
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, Placement}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.PlacementEditor
 
   alias Cadence.Platform.Repo
   alias Cadence.TestSupport.CatalogTestActor
@@ -219,11 +219,11 @@ defmodule CadenceWeb.TestFixtures do
     persisted
   end
 
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Contracts.Artifact
-  alias Cadence.Management.Catalog.Contracts.ImportRun
-  alias Cadence.Management.Catalog.Contracts.Revision, as: CatalogRevision
-  alias Cadence.Management.Catalog.Database, as: CatalogDatabase
+  alias Cadence.Models.Catalog
+  alias Cadence.Models.Catalog.Contracts.Artifact
+  alias Cadence.Models.Catalog.Contracts.ImportRun
+  alias Cadence.Models.Catalog.Contracts.Revision, as: CatalogRevision
+  alias Cadence.Models.Catalog.Database, as: CatalogDatabase
 
   @spec persist_catalog_database!(Mission.t(), keyword()) :: CatalogDatabase.t()
   def persist_catalog_database!(%Mission{} = mission, opts \\ []) do

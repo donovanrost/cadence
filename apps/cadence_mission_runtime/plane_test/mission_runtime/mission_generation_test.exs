@@ -1,0 +1,75 @@
+defmodule Cadence.MissionRuntime.Engine.MissionGenerationTest do
+  use ExUnit.Case, async: false
+
+  alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Engine.Contracts.GenerationApplied
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.MissionGenerations
+  alias Cadence.TestSupport.MissionModelBuilders
+  alias Cadence.TestSupport.NotRunning
+
+  test "applies exact generations idempotently without management, control, or Repo" do
+    NotRunning.assert_not_running(["Cadence.Fleet.Supervisor", "Cadence.Platform.Repo"])
+
+    start_supervised!(Cadence.MissionRuntime.Engine.Supervisor)
+
+    mission_id = "isolated-generation-#{System.unique_integer([:positive])}"
+    spec_v1 = runtime_spec(mission_id, "basis", 1, 1, "activation-1")
+
+    assert {:ok, %GenerationApplied{generation: 1} = first_observation} =
+             MissionGenerations.apply(spec_v1)
+
+    assert {:ok, ^first_observation} = MissionGenerations.apply(spec_v1)
+    assert {:ok, ^spec_v1} = MissionGenerations.applied_spec(mission_id)
+
+    conflicting_spec = runtime_spec(mission_id, "other-basis", 1, 1, "activation-conflict")
+    assert {:error, {:generation_conflict, 1}} = MissionGenerations.apply(conflicting_spec)
+
+    spec_v2 = runtime_spec(mission_id, "basis", 2, 2, "activation-2")
+    assert {:ok, %GenerationApplied{generation: 2}} = MissionGenerations.apply(spec_v2)
+    assert {:error, {:stale_generation, 2}} = MissionGenerations.apply(spec_v1)
+    assert {:ok, ^spec_v2} = MissionGenerations.applied_spec(mission_id)
+
+    assert {:ok, mission_runtime} = Engine.ensure_mission_started(mission_id)
+
+    refute Enum.any?(Supervisor.which_children(mission_runtime), fn
+             {_id, _pid, _type, modules} ->
+               Module.concat(["Cadence", "Contacts", "Schedule", "Scheduler"]) in modules
+           end)
+
+    NotRunning.assert_not_running([
+      "Cadence.Fleet.Supervisor",
+      "Cadence.Fleet.Registry",
+      "Cadence.Platform.Repo"
+    ])
+  end
+
+  defp runtime_spec(mission_id, binding_set_id, version, generation, activation_id) do
+    binding_set =
+      BindingSet.new(%{
+        mission_id: mission_id,
+        binding_set_id: binding_set_id,
+        version: version
+      })
+
+    {:ok, compilation} = MissionModelBuilders.compile_empty_model(mission_id)
+
+    {:ok, spec} =
+      MissionRuntimeSpec.new(%{
+        activation_id: activation_id,
+        mission_id: mission_id,
+        generation: generation,
+        binding_set_id: binding_set_id,
+        binding_set_version: version,
+        binding_set_content_sha256: MissionRuntimeSpec.content_sha256(binding_set),
+        binding_set: binding_set,
+        mission_model_revision_id: compilation.revision.revision_id,
+        mission_model_content_sha256: compilation.revision.content_sha256,
+        runtime_plans: compilation.plans,
+        activated_at: ~U[2026-07-21 12:00:00Z]
+      })
+
+    spec
+  end
+end

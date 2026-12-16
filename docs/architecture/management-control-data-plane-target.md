@@ -2,13 +2,20 @@
 title: Management, Control, and Data Plane Target Architecture
 tags:
   [developer, architecture, management-plane, control-plane, data-plane, target]
-status: active
+status: superseded
 created: 2026-07-21
 updated: 2026-12-13
 owner: Cadence core architecture
 ---
 
 # Management, Control, and Data Plane Target Architecture
+
+> **Superseded by [ADR-026](../decisions/026-product-areas.md) (built 2026-12-17).** The code is now
+> organised by product area, and the plane layer apps and `Cadence.Reads` no longer exist. The
+> authority model below (authoring, orchestration and runtime, with Control translating between
+> them) survives as the *roles* inside each area. Module names and paths in this document are the
+> plane-era names; the current ones are in the
+> [dependency policy](context-dependency-policy.md) and the area READMEs under `apps/`.
 
 ## Purpose
 
@@ -29,7 +36,7 @@ and per-layer database schemas) are both built.
 
 Management and Data never depend on each other. Control translates between them. Reads may read any
 plane and has no authority. The full direction table and the checker are in the
-[layer and context dependency policy](context-dependency-policy.md).
+[area and context dependency policy](context-dependency-policy.md).
 
 ## Design Principles
 
@@ -137,12 +144,12 @@ response without a human per transition, keeping the causation chain.
 
 ### Data
 
-Does live execution: runtime supervision (`Cadence.Data.Runtime`), ingress, the archive and journal,
+Does live execution: runtime supervision (`Cadence.MissionRuntime.Engine`), ingress, the archive and journal,
 protocol and CFDP, telemetry, limits, alarms, derived telemetry, semantic execution, action requests
 and provider delivery adapters, command encoding and transmission, packet routing, and replay over
 evidence. Entry points accept only typed specs, action requests, ingress units, protocol events or
 replay inputs, never a params map or a user session. Data owns one query surface for others,
-`Cadence.Data.TelemetryQuery` (`Query`, `Target`, `Result`): a backend-agnostic series read over the
+`Cadence.Telemetry.Query` (`Query`, `Target`, `Result`): a backend-agnostic series read over the
 history and current-value stores. Durable persistence stays off the ordered hot path unless
 correctness requires it.
 
@@ -249,13 +256,13 @@ Cadence.Supervisor
 |
 +-- Cadence.Platform.Supervisor        Repo, event bus, jobs, observability, shared registries
 +-- Cadence.Management.Supervisor      management workers
-+-- Cadence.Data.Runtime.Supervisor    capability registry, mission data-plane dynamic supervisor
++-- Cadence.MissionRuntime.Engine.Supervisor    capability registry, mission data-plane dynamic supervisor
 |       partition runtimes, realized contact runtimes, path runtimes,
 |       provider delivery adapters, transport runtimes, ingress executor and projector
 +-- Cadence.Control.Supervisor         mission control owners, reconcilers (missions, SCID routes,
 |       delivery listeners, provider reservations), contact scheduler, command dispatch
-+-- Cadence.Reads.Supervisor           durable projectors, fact consumers, health projections
-+-- Cadence.Reads.Dashboards.Supervisor   dashboard frame cache, source breaker, fact consumer
++-- Cadence.Workspace.Supervisor           durable projectors, fact consumers, health projections
++-- Cadence.Workspace.Dashboards.Supervisor   dashboard frame cache, source breaker, fact consumer
 ```
 
 A plane's processes live under that plane's supervisor. A mission control owner is not a child of
@@ -358,6 +365,6 @@ executes and reconciles, data runs.
 
 - [ADR-015: Management Plane, Control Plane, and Data Plane Architecture](../decisions/015-management-control-data-plane-architecture.md)
 - [ADR-025: Three Planes, a Platform, Libraries, and the Read Edge](../decisions/025-three-planes-platform-and-libraries.md)
-- [Layer and Context Dependency Policy](context-dependency-policy.md)
+- [Area and Context Dependency Policy](context-dependency-policy.md)
 - [Developer Architecture Guide](../developer-architecture-guide.md)
 - [Understand the Runtime Substrate and Capabilities](../how-to/understand-the-runtime-substrate-and-capabilities.md)

@@ -34,7 +34,7 @@ roots or nodes, the provider policy must enforce external exclusivity.
 
 `RootComposition.new!/1` and `from_application/1` accept an explicit
 `uplink_session_policy` module dependency, captured at root startup. The default
-`Cadence.Data.Runtime.Contracts.SessionQualification` supports no provider. This dependency is
+`Cadence.MissionRuntime.Engine.Contracts.SessionQualification` supports no provider. This dependency is
 trusted runtime code, not a request parameter or an operator risk-acceptance
 switch. There is no HTTP route or generic ready flag.
 
@@ -56,7 +56,7 @@ fixture, not a qualification of raw TCP or spacecraft protocol recovery.
 
 ## Runtime recovery interface
 
-`Cadence.Data.Runtime.TransportRuntime` exposes the internal receiver-owned interface:
+`Cadence.MissionRuntime.Engine.TransportRuntime` exposes the internal receiver-owned interface:
 
 1. `session_review(runtime)` returns the current session basis. It may attach a
    previously unattached transport; registration itself grants no readiness.
@@ -67,7 +67,7 @@ fixture, not a qualification of raw TCP or spacecraft protocol recovery.
    The expiry must be in the future and at most five minutes away. The policy
    must verify that the claimed expiry is supported by external evidence.
 4. If the qualified recovery procedure needs wire exchanges, construct an exact
-   `%Cadence.Data.Runtime.RecoveryExchange{operation_id: ..., purpose: ...,
+   `%Cadence.MissionRuntime.Engine.RecoveryExchange{operation_id: ..., purpose: ...,
    provider_binding_id: ..., provider_adapter_key: ..., payloads_base64: ...}`.
    `permit_recovery_exchange(runtime, exchange, evidence)` returns an opaque,
    short-lived, one-use permit; `recovery_exchange(runtime, exchange, permit)`

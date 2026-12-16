@@ -80,7 +80,7 @@ itself (`{:catalog_command_in_flight, ids}`) for the race.
   `parameter_id`/`qualified_name` (by design, above), so the stored hash
   (`fa87fa89ce3eaef6952c548315799df0eeedcf42ac2c0448c954c85789a6ae9c`) never matched the
   persisted set (`4edf93da0468094db3c6f67f78641688b92cb5062157ade2dc5ed3fda01bd093`).
-  `Control.Activations` re-fetches before hashing, which is why other generations were fine.
+  `Fleet.Activations` re-fetches before hashing, which is why other generations were fine.
 - **Repair (dev DB only, director-approved).** 2026-11-12 00:30:16Z, run by domain:
   `docs/apogee/domain/repairs/2026-11-12-gen8-binding-set-hash.sql` set the hash to
   `4edf93da…` on gen 8's activation, the active binding set and the approved activation

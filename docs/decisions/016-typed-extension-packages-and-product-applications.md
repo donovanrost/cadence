@@ -93,15 +93,15 @@ for every capability.
 
 The current implementation contains several independent extension mechanisms:
 
-- `Cadence.Management.Extensions.Registry` publishes compiled, versioned first-party
+- `Cadence.Platform.Extensions.Registry` publishes compiled, versioned first-party
   package envelopes and typed application and capability contributions;
-- `Cadence.Management.Applications.Registry` publishes product-facing application metadata;
-- `Cadence.Data.Capabilities.Registry` publishes runtime capability families;
-- `Cadence.Management.Dashboards.Contracts.WidgetRegistry` publishes versioned renderer and data
+- `Cadence.Fleet.Applications.Registry` publishes product-facing application metadata;
+- `Cadence.MissionRuntime.Capabilities.Registry` publishes runtime capability families;
+- `Cadence.Workspace.DashboardDefinitions.Contracts.WidgetRegistry` publishes versioned renderer and data
   contracts;
-- `Cadence.Management.Comms.TransportKind` publishes transport-specific validation and
+- `Cadence.GroundNetwork.Comms.TransportKind` publishes transport-specific validation and
   partial form metadata;
-- `Cadence.Data.ProviderAdapters.Registry` publishes runtime provider adapters; and
+- `Cadence.MissionRuntime.ProviderAdapters.Registry` publishes runtime provider adapters; and
 - `Cadence.Catalog.Registry` publishes catalog importers.
 
 These registries solve different domain problems, but they repeat parts of the

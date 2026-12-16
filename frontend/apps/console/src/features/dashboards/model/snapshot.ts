@@ -7,7 +7,7 @@ import {
 } from "@/api/index.ts";
 
 /**
- * Readers for the resolved dashboard snapshot: `Cadence.Reads.Dashboards.WorkspaceSnapshot`
+ * Readers for the resolved dashboard snapshot: `Cadence.Workspace.Dashboards.WorkspaceSnapshot`
  * (version 1), passed through unchanged by D5 (viewer) and D7 (preview). Ported from the module's
  * `workspace/validation.ts`, with the same bounds and relationships: aligned frame columns, unique
  * ids, sections that exist, and ready vs unavailable placements. Vocabularies use `known`

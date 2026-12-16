@@ -1,6 +1,6 @@
 # Reconcile prepared physical sends
 
-Use `Cadence.Control.Commanding.review_prepared_send(scope, mission_id,
+Use `Cadence.Commanding.Queue.review_prepared_send(scope, mission_id,
 preparation_id)` and `reconcile_prepared_send(scope, mission_id, preparation_id,
 attrs)` from an authenticated mission administrator or authorized service. These
 are application APIs; no HTTP routes are added.
@@ -44,7 +44,7 @@ execution outcome here. Sources are `operator_evidence`, `provider_receipt`,
 Observation times must be UTC and cannot be in the future. Optional `note` is
 bounded. Caller-supplied actors, dispositions and review manifests are rejected.
 
-For evidence in `Cadence.Control.ProviderEvents.EvidenceStore`, optionally supply
+For evidence in `Cadence.GroundNetwork.ProviderEvidenceStore`, optionally supply
 `provider_evidence_id`; the API verifies organization scope and the stored content
 hash against `evidence_sha256`. An external reference/hash without this ID is an
 administrator's attestation, not a receipt fetched or independently verified by

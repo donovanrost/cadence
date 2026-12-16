@@ -3,15 +3,15 @@ defmodule CadenceSimulator.DataCase do
 
   use ExUnit.CaseTemplate
 
-  alias Cadence.Data.Runtime
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Ecto.Adapters.SQL.Sandbox
 
-  alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.Telemetry.Storage.CurrentValueStore
+  alias Cadence.Telemetry.Storage.CurrentValueStore.ETS
 
   using do
     quote do
@@ -30,7 +30,7 @@ defmodule CadenceSimulator.DataCase do
 
     on_exit(fn ->
       unless tags[:async] do
-        Runtime.stop_all_missions()
+        Engine.stop_all_missions()
       end
 
       if telemetry_current_value_store_module() == ETS do
@@ -82,7 +82,7 @@ defmodule CadenceSimulator.DataCase do
   end
 
   defp telemetry_current_value_store_module do
-    Application.get_env(:cadence_data, :telemetry_current_value_store, [])
+    Application.get_env(:cadence_telemetry, :telemetry_current_value_store, [])
     |> Keyword.get(:module)
   end
 

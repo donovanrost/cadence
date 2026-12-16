@@ -1,17 +1,17 @@
 defmodule CadenceWeb.SettingsSectionsGoldenTest do
   @moduledoc """
   The server's settings sections against the committed golden
-  (`test/support/golden/settings_sections.json`): `Cadence.Management.Settings` lists exactly the
-  golden's non-console sections, and the console (`Cadence.Management.Settings.ConsoleSettings`, which
+  (`test/support/golden/settings_sections.json`): `Cadence.Workspace.Settings` lists exactly the
+  golden's non-console sections, and the console (`Cadence.Workspace.Settings.ConsoleSettings`, which
   silently leaves out a section it has no fields for) shows every one of them. A section added or
   removed on one side fails this test until the golden and the other side follow.
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.Applications.Registry
-  alias Cadence.Management.Settings
-  alias Cadence.Management.Settings.ConsoleSettings
+  alias Cadence.Fleet.Applications.Registry
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Workspace.Settings
+  alias Cadence.Workspace.Settings.ConsoleSettings
   alias CadenceWeb.TestFixtures
 
   @golden_path Path.expand("../support/golden/settings_sections.json", __DIR__)
@@ -50,7 +50,7 @@ defmodule CadenceWeb.SettingsSectionsGoldenTest do
   end
 
   for {scope_name, mission?} <- [organization: false, mission: true] do
-    test "Management.Settings lists exactly the golden's settings sections (#{scope_name})", c do
+    test "Workspace.Settings lists exactly the golden's settings sections (#{scope_name})", c do
       mission_id = if unquote(mission?), do: c.mission_id
 
       assert {:ok, %{sections: sections}} =

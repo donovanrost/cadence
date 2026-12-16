@@ -7,7 +7,7 @@ Console endpoints for dashboards (BACKLOG §11e, DECISIONS #76). The plan and th
 
 `GET /session` lists `dashboard.author` in `organizations[].capabilities` and the top-level
 `capabilities` when `Policy :author_dashboards` passes for at least one of the organization's
-missions (`Cadence.Reads.Dashboards.Capabilities`). Today that's any mission operator. Authoring routes
+missions (`Cadence.Workspace.Dashboards.Capabilities`). Today that's any mission operator. Authoring routes
 still enforce it per mission. People rows don't carry it.
 
 ## D5: `GET /api/v1/missions/:mission_id/dashboards/:dashboard_id`
@@ -25,7 +25,7 @@ up to 31 days; both or neither) and `spacecraft_id` (one of this mission's space
   "resolved_at": "2026-11-13T02:52:10Z"}}
 ```
 
-- Wraps `Reads.Dashboards.DashboardPage.load/4`, with the runtime admitted by `OpsWorkspaceURL`.
+- Wraps `Workspace.Dashboards.DashboardPage.load/4`, with the runtime admitted by `OpsWorkspaceURL`.
   Only `from`, `to` and the spacecraft enter it.
 - `snapshot` is `WorkspaceSnapshot.build/4`'s map, passed through unchanged. `null` means the
   dashboard was never made current and the viewer isn't an author: "This dashboard has no saved
@@ -44,7 +44,7 @@ up to 31 days; both or neither) and `spacecraft_id` (one of this mission's space
 
 ## D7-D13: editing (owner: api)
 
-Stateless on the server (DECISIONS #76; `Cadence.Management.Dashboards.StatelessAuthoring`). The browser keeps
+Stateless on the server (DECISIONS #76; `Cadence.Workspace.DashboardDefinitions.StatelessAuthoring`). The browser keeps
 `{base_version, commands}`, autosaves it locally, and sends it with every call. A **command** is
 `{event, input}` with the legacy draft's events: `rename`, `add_section`, `update_section`,
 `remove_section`, `move_section`, `add_widget`, `update_widget`, `remove_widget`, `layout`,
@@ -58,7 +58,7 @@ most 256 commands (`422 too_many_commands`: "Save to keep going"). All of these 
   outline}`. Writes nothing. `snapshot` is D5's `WorkspaceSnapshot` map for the staged document,
   resolved with live data paused. `changes` are `VersionDiff` labels against `base_version` (the
   Save drawer's list). `current_version > base_version` means someone saved meanwhile.
-  `outline` is the editor outline (`Reads.Dashboards.Editor.outline`: `version 3, defaults,
+  `outline` is the editor outline (`Workspace.Dashboards.Editor.outline`: `version 3, defaults,
   sections, placements [{id, section_id, title, editable, fields, observables, layout,
   constraints}], runtime_defaults_json`). Entering edit mode = D7 with `commands: []`.
   `422 invalid_command` `details {index, code, field}` names the first command that fails (the
@@ -123,7 +123,7 @@ Query: `q`, `tags=a,b`, `starred=true`, `archived=true`, `sort=updated|name|name
   updated_by: {id, name} | null, viewed_at, spacecraft}`. `recent` holds the 5 most recently
   viewed (D6).
 - `spacecraft` (ux's Spacecraft column), from the current document
-  (`Reads.Dashboards.BindingSummary`):
+  (`Workspace.Dashboards.BindingSummary`):
   - `{mode: "fixed", spacecraft: {id, name}}`: every widget is bound to that spacecraft, by the
     document's default scope or the widget's own;
   - `{mode: "context"}`: no widget names one; the viewer picks;

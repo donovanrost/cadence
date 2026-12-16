@@ -1,5 +1,5 @@
 {
-  "about": "Every settings section, its owner and scopes. owner: \"cadence\" = a Cadence.Management.Settings section; an application key = that application's settings_sections; \"console\" = added by Cadence.Management.Settings.ConsoleSettings only. Guarded by apps/cadence_web/test/cadence_web/settings_sections_golden_test.exs.",
+  "about": "Every settings section, its owner and scopes. owner: \"cadence\" = a Cadence.Workspace.Settings section; an application key = that application's settings_sections; \"console\" = added by Cadence.Workspace.Settings.ConsoleSettings only. Guarded by apps/cadence_web/test/cadence_web/settings_sections_golden_test.exs.",
   "sections": [
     { "key": "cadence.governance", "owner": "cadence", "scopes": ["organization", "mission"] },
     { "key": "cadence.pass_review", "owner": "cadence", "scopes": ["organization", "mission"] },

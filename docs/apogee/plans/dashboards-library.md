@@ -10,7 +10,7 @@ All paths under `/api/v1/missions/:mission_id/dashboard-library`: a sibling of `
 envelope (`{error: {code, message, details}}`). Invalidation: `dashboards`.
 
 ## What exists (read of the domain, 2026-11-13)
-- `Reads.Dashboards.Library.load` (author): `items [{id, name, description, latest_version}]` (paged by
+- `Workspace.Dashboards.Library.load` (author): `items [{id, name, description, latest_version}]` (paged by
   `next_item`), `selected {item, version, widget_json, versions [{version, summary, actor_id, saved_at}],
   consumers {total, rows [{id, name, version, pins [{id, version}]}]}}` (consumers are current drafts).
 - `LibraryAuthoring`: create item, add version, add to draft. **No update, no delete** (Q6).

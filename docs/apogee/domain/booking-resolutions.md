@@ -4,11 +4,11 @@
 
 Plan execution places each pass with the provider. If the provider hasn't answered, the item is
 `uncertain` and the plan keeps `executing`; it settles by itself when the provider confirms
-(`BookingOutcomes.booking_settled`). Past the confirmation window
+(`Contacts.BookingOutcomes.settled`, heard by Contact planning). Past the confirmation window
 (`:provider_confirmation_window_ms`, 10 min, counted from placement `started_at`) the plan reads
 `unconfirmed` (`Scheduling.plan_state`) and the item can be resolved by an operator.
 
-## Resolving (`Contacts.BookingResolutions.resolve/6`)
+## Resolving (`ContactPlanning.UnconfirmedBookings.resolve/6`)
 
 Organization admins only (`:approve_contact_plans`). Every resolution writes one
 `booking_resolutions` row: the audit entry (actor, note, provider reference, the provider's last
@@ -40,7 +40,7 @@ Checked only for reservations carrying `operator_resolution`. Nothing is ever re
 
 A failed cancel raises `cancel_failed` at once.
 
-## Attention (`Reads.Attention`, #54)
+## Attention (`Platform.Attention`, #54)
 
 Mission-level "needs acknowledgment" items across sources. `pass_resolution` is the only source
 today; another joins by implementing `source/0`, `items/2`, `resolved_since/3` and `counts/2`.
@@ -48,7 +48,7 @@ today; another joins by implementing `source/0`, `items/2`, `resolved_since/3` a
 - `load(scope, mission)` returns `items` (open and acknowledged), `resolved` (last 60 s, with
   `resolved_by {kind: user | provider, id, name?}` and `action`) and `counts {open, acknowledged}`.
 - `counts(org, mission)` is one grouped query per source, for `/counts`.
-- Actions: `Reads.PassResolutionAttention.acknowledge/3` (stays listed, sorted last) and
+- Actions: `Contacts.PassResolutionAttention.acknowledge/3` (stays listed, sorted last) and
   `resolve/4` (closed by a user, with an action text).
 - Changes publish `:attention_changed` on the mission's read updates.
 

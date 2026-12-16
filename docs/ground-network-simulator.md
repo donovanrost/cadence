@@ -228,7 +228,7 @@ The older Provider Profile remains an internal runtime compatibility resource.
 It is no longer provider control-plane identity or a product object shown under
 **Comms → Providers**.
 
-`Cadence.Control.Contacts.ProviderBooking` persists a first-class
+`Cadence.Contacts.Bookings.ProviderBooking` persists a first-class
 `ProviderReservation`, including its idempotency key and preallocated Scheduled
 Contact ID, before requesting provider capacity. The provider call occurs
 outside the database transaction. Confirmed capacity materializes the Scheduled
@@ -290,7 +290,7 @@ administrators can inspect cursor health, backlog, quarantine count, last-event
 time, credential/grant status, and bounded audit activity. Correct the account,
 credential, provider payload, or adapter first; an organization-authorized
 recovery can then call
-`Cadence.Control.ProviderEvents.reprocess(current_scope, inbox_id)`.
+`Cadence.GroundNetwork.ProviderEvents.reprocess(current_scope, inbox_id)`.
 Reprocessing is itself audited and converges through provider revision and
 change identity rather than replaying an already-committed decision.
 

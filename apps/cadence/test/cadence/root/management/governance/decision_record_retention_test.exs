@@ -1,5 +1,5 @@
 # planes:home root
-defmodule Cadence.Management.Governance.DecisionRecordRetentionTest do
+defmodule Cadence.Fleet.Governance.DecisionRecordRetentionTest do
   @moduledoc """
   Decision records are insert-only and never deleted (DECISIONS #107; P3 step 1). Guards: every
   pure decision table (`DecisionRecord.tables/0`) carries the append-only triggers; the trigger
@@ -10,7 +10,7 @@ defmodule Cadence.Management.Governance.DecisionRecordRetentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Governance.DecisionRecord
+  alias Cadence.Fleet.Governance.Contracts.DecisionRecord
   alias Cadence.TestSupport.DecisionRecordPurge
 
   @root Path.expand("../../../../../../..", __DIR__)
@@ -107,7 +107,7 @@ defmodule Cadence.Management.Governance.DecisionRecordRetentionTest do
   @allowed %{
     # `retire` is a fleet planning policy's lifecycle state (a retired policy), not row deletion;
     # the file only reads its approvals (undecided/2) and inserts them.
-    "apps/cadence_management/lib/cadence/management/planning_policies/fleet_planning_policies.ex" =>
+    "apps/cadence_contact_planning/lib/cadence/contact_planning/planning_policies/fleet_planning_policies.ex" =>
       "FleetPlanningPolicyApprovalRow"
   }
 

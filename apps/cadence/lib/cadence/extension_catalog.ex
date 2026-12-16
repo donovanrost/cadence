@@ -2,7 +2,7 @@ defmodule Cadence.ExtensionCatalog do
   @moduledoc """
   Composition boundary that resolves structurally valid extension packages
   through each contribution's owning domain registry. It is the configured implementation of
-  `Cadence.Platform.ExtensionPorts`, the only way a plane or Reads reaches it.
+  `Cadence.Platform.ExtensionPorts`, the only way a plane or an area reaches it.
   """
 
   @behaviour Cadence.Platform.ExtensionPorts
@@ -10,22 +10,22 @@ defmodule Cadence.ExtensionCatalog do
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.ImporterDescriptor
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
-  alias Cadence.Control.Contacts.ProviderClients.Definition, as: ProviderConnectorDefinition
-  alias Cadence.Control.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
-  alias Cadence.Data.Capabilities.Registry, as: CapabilityRegistry
-  alias Cadence.Data.ProviderAdapters
-  alias Cadence.Management.Applications.Contracts.ApplicationDefinition
-  alias Cadence.Management.Applications.Registry, as: ApplicationRegistry
-  alias Cadence.Management.Comms.TransportKind
-  alias Cadence.Management.Comms.TransportKind.Definition, as: TransportKindDefinition
+  alias Cadence.Fleet.Applications.Contracts.ApplicationDefinition
+  alias Cadence.Fleet.Applications.Registry, as: ApplicationRegistry
+  alias Cadence.GroundNetwork.Comms.TransportKind
+  alias Cadence.GroundNetwork.Comms.TransportKind.Definition, as: TransportKindDefinition
+  alias Cadence.GroundNetwork.ProviderClients, as: ProviderConnectorRegistry
+  alias Cadence.GroundNetwork.ProviderClients.Definition, as: ProviderConnectorDefinition
+  alias Cadence.MissionRuntime.Capabilities.Registry, as: CapabilityRegistry
+  alias Cadence.MissionRuntime.ProviderAdapters
 
-  alias Cadence.Management.Dashboards.Contracts.{WidgetRegistry, WidgetType}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{WidgetRegistry, WidgetType}
 
   alias Cadence.Flight.DataSources.AdapterRegistry
 
   alias Cadence.Flight.DataSources.AdapterDefinition
 
-  alias Cadence.Management.Extensions.{
+  alias Cadence.Platform.Extensions.{
     ApplicationContribution,
     CapabilityContribution,
     CatalogImporterContribution,
@@ -368,8 +368,8 @@ defmodule Cadence.ExtensionCatalog do
     do: {:error, :unknown_widget_type_contribution}
 
   @doc """
-  The provider-adapter keys a contact profile or binding may name. Management validates a key
-  against this list and never reads the data plane's registry itself.
+  The provider-adapter keys a contact profile or binding may name. Fleet and Ground network validate a key
+  against this list and never read the Mission runtime's registry themselves.
   """
   @spec provider_adapter_keys() :: [atom()]
   def provider_adapter_keys, do: ProviderAdapters.adapter_keys()
@@ -378,7 +378,7 @@ defmodule Cadence.ExtensionCatalog do
   @spec transport_family_keys() :: [atom()]
   def transport_family_keys, do: CapabilityRegistry.transport_family_keys()
 
-  @configured_adapters Application.compile_env(:cadence_reads, :data_source_adapters, [])
+  @configured_adapters Application.compile_env(:cadence_workspace, :data_source_adapters, [])
 
   @doc "The deployment's source-adapter policy, built from the `:data_source_adapters` config."
   @spec adapter_policy() :: AdapterRegistry.policy()

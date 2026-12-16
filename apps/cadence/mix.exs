@@ -43,15 +43,23 @@ defmodule Cadence.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
+      {:cadence_attention, path: "../cadence_attention", env: Mix.env()},
       {:cadence_boundary, path: "../../packages/cadence_boundary"},
       {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
+      {:cadence_contributions, path: "../../packages/cadence_contributions"},
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
       {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
       {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
-      {:cadence_control, path: "../cadence_control", env: Mix.env()},
-      {:cadence_data, path: "../cadence_data", env: Mix.env()},
-      {:cadence_management, path: "../cadence_management", env: Mix.env()},
-      {:cadence_reads, path: "../cadence_reads", env: Mix.env()},
+      {:cadence_mission_runtime, path: "../cadence_mission_runtime", env: Mix.env()},
+      {:cadence_models, path: "../cadence_models", env: Mix.env()},
+      {:cadence_fleet, path: "../cadence_fleet", env: Mix.env()},
+      {:cadence_data_connections, path: "../cadence_data_connections", env: Mix.env()},
+      {:cadence_ground_network, path: "../cadence_ground_network", env: Mix.env()},
+      {:cadence_contacts, path: "../cadence_contacts", env: Mix.env()},
+      {:cadence_contact_planning, path: "../cadence_contact_planning", env: Mix.env()},
+      {:cadence_telemetry, path: "../cadence_telemetry", env: Mix.env()},
+      {:cadence_commanding, path: "../cadence_commanding", env: Mix.env()},
+      {:cadence_workspace, path: "../cadence_workspace", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_semantics, path: "../../packages/cadence_semantics"},
       {:ccsds, path: "../../packages/ccsds"},

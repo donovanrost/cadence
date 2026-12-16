@@ -14,10 +14,10 @@ collected in [the ask list](#missing-data-ask-list-for-api) at the end.
   `plane` (1–20), `slot` (1–25) and `orbit{altitude_km, inclination_deg, eccentricity, raan_deg,
   mean_anomaly_deg, epoch}` (`dev/reflect_orbital/fixture.exs:33-60`). Note: the demo is
   **20 planes × 25**, not the canvas's 10 × 50, so the matrix and orbit views must be data-driven.
-  Nothing in the domain types these fields (`apps/cadence_management/lib/cadence/management/spacecraft.ex:8-28`).
+  Nothing in the domain types these fields (`apps/cadence_fleet/lib/cadence/fleet/spacecraft.ex:8-28`).
 - **Ground-station lat/lon exist only in the simulator scenario** (`fixture.exs:78-108`); the
   `ground_stations` struct has no location, antenna or mask fields and no JSON API
-  (`apps/cadence_management/lib/cadence/management/ground_stations/contracts/ground_station.ex:13-33`).
+  (`apps/cadence_ground_network/lib/cadence/ground_network/ground_stations/contracts/ground_station.ex:13-33`).
 - **No propagation anywhere.** Passes come from the simulator's deterministic pass model
   (97-min cadence, 8-min windows), not from orbits. No eclipse/umbra data exists.
 - **"Alarm" = latest limit state of a point.** No alarm entity, no acknowledge/assign/shelve,
@@ -61,7 +61,7 @@ matrix, A4 passes for the next 2 h. Rail counts (Fleet, Alarms, Commands, Contac
 | Per-spacecraft worst limit state | console `GET …/fleet` `spacecraft[]` (`limit_state`, `violating_points`, `worst_point`; the old `mission_health` REST read is gone, #780) and formerly `scope_summaries[]` (red/yellow/green/blue counts per spacecraft, `apps/cadence_reads/lib/cadence/reads/mission_health.ex:79-114`). The dashboards `ConstellationHealth` source already computes `worst_state` + `:no_data` per spacecraft but only inside the dashboards engine | **M2** one fleet-status read |
 | Stale (no TLM > 15 min) per spacecraft | none (per data source only) | **M3** per-spacecraft `last_received_at` + freshness |
 | In contact now, per spacecraft | `RealizedContact.lifecycle_state = active`, but no `spacecraft_id` (via source endpoints/paths) | **M4** active contact → spacecraft |
-| Uplinks queued / awaiting GO | `Cadence.Reads.Commands.summary/3` (`queued_count`, `release_pending_count`, `in_flight_count`), mission-wide only; approval-pending count not exposed | **M5** add to fleet status |
+| Uplinks queued / awaiting GO | `Cadence.Commanding.Commands.summary/3` (`queued_count`, `release_pending_count`, `in_flight_count`), mission-wide only; approval-pending count not exposed | **M5** add to fleet status |
 | "Not set up" (Limits & Alarming not installed) | installation inventory `:not_installed` (`reads/applications/inventory.ex:364-391`) | include in **M2** |
 | Action queue P1–P3 | Alarms snapshot ranks by severity then recency (`reads/alarms.ex`); missed passes and station degradation are not derived | **M6** action-queue read (ranked; v1 can be alarms + approvals waiting + not-installed apps) |
 | Passes next 2 h by station | contact-workspace `schedule` (paged 25, no station field on reservations) | **M7** pass window read by station |
@@ -84,8 +84,8 @@ B3 recommended procedure, B4 same-signature sisters in the plane, technical deta
 | Spacecraft identity + profile name | `GET …/spacecraft/:id` (+ profile via spacecraft types) | profile display name in one call would help (fold into **M1**) |
 | Active alarms for this spacecraft | `Cadence.Reads.LimitAlarmConditions.load/3` (filters `spacecraft_id`, `state=active`), LiveView only | **M9** JSON alarm list (`?spacecraft_id=&state=`) |
 | Point history | `GET …/telemetry/points/:point_id/history?spacecraft_id=&from_receipt_time=&to_receipt_time=&limit=` returns raw samples only. Decimation exists only in QuestDB inside dashboards (`reads/telemetry.ex:142-180`) | **M10** decimated history (1 h / 6 orbits / 24 h) |
-| Limit bands over time | `Reads.Limits.definition_intervals/…` (`reads/limits.ex:164-173`) — perfect for bands, not on JSON | **M11** limit intervals for a point |
-| First-crossed time, rate | `Reads.Limits.event_history` gives transitions; rate is derivable client-side from history | include first-crossed in **M9** |
+| Limit bands over time | `Telemetry.LimitViews.definition_intervals/…` (`reads/limits.ex:164-173`) — perfect for bands, not on JSON | **M11** limit intervals for a point |
+| First-crossed time, rate | `Telemetry.LimitViews.event_history` gives transitions; rate is derivable client-side from history | include first-crossed in **M9** |
 | Event log | console `GET …/events?spacecraft_id=&from=&to=&limit=` (the old `mission_events` REST read is gone, #780) | minor: expose from/to |
 | Last LOS / next AOS | none per spacecraft (see **M4/M7**) | **M7** |
 | Umbra / next eclipse | none | **M12** (propagation; see decision D1) |

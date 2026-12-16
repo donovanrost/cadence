@@ -20,11 +20,11 @@ Use this as a quick reference when you need to answer:
 
 ## 1. Runtime defaults in application-owned configuration
 
-Each layer app owns the keys it reads, under its own application name
-(`config :cadence_platform`, `:cadence_data`, `:cadence_management`, `:cadence_control`,
-`:cadence_reads`), in its `config/layer.exs`. The root
+Each app owns the keys it reads, under its own application name
+(`config :cadence_platform`, `:cadence_mission_runtime`, `:cadence_fleet`, `:cadence_telemetry`, and so
+on, one per area), in its `config/layer.exs`. The root
 [`apps/cadence/config/config.exs`](../../apps/cadence/config/config.exs) imports them in dependency
-order and adds the composition block (values a lower layer reads that name a higher layer's module).
+order and adds the composition block (values a lower area reads that name a higher area's module).
 
 The Phoenix composition root imports those core defaults and adds web policy in
 [`apps/cadence_web/config/config.exs`](../../apps/cadence_web/config/config.exs).
@@ -35,7 +35,7 @@ Important keys:
 
 Default:
 
-- `Cadence.Data.IngressArchive.FileSystem`
+- `Cadence.MissionRuntime.IngressArchive.FileSystem`
 
 Default options:
 
@@ -47,7 +47,7 @@ Default options:
 
 Default:
 
-- `Cadence.Data.Protocol.RecordArchive.FileSystem`
+- `Cadence.MissionRuntime.Protocol.RecordArchive.FileSystem`
 
 Default options:
 
@@ -59,7 +59,7 @@ Default options:
 
 Default:
 
-- `Cadence.Data.Telemetry.CurrentValueStore.ETS`
+- `Cadence.Telemetry.Storage.CurrentValueStore.ETS`
 
 This is the hot-path-safe latest-value backend.
 
@@ -67,7 +67,7 @@ This is the hot-path-safe latest-value backend.
 
 Default:
 
-- `Cadence.Data.Telemetry.HistoryStore.ETS`
+- `Cadence.Telemetry.Storage.HistoryStore.ETS`
 
 This keeps a bounded local recent-history window for runtime reads.
 
@@ -90,7 +90,7 @@ These are controlled through:
 - `:start_background_jobs`
 
 `:contact_scheduler` controls mission-scoped schedulers started under
-`Cadence.Data.Runtime.MissionRuntime`.
+`Cadence.MissionRuntime.Engine.MissionRuntime`.
 
 Mission schedulers emit `[:cadence, :contacts, :scheduler, event]` telemetry
 for `:notification`, `:projection_rebuild`, `:timer_scheduled`,
@@ -98,7 +98,7 @@ for `:notification`, `:projection_rebuild`, `:timer_scheduled`,
 
 `:contact_scheduler_global_safety` controls the legacy no-mission global
 contact scheduler. It is disabled by default; manual global reconciliation
-remains available through `Cadence.Control.Contacts.reconcile/1`.
+remains available through `Cadence.Contacts.Execution.reconcile/1`.
 
 `:command_dispatcher` controls durable command queue dispatch. Queue writes and
 release-target contact changes kick affected lanes directly. Lane dispatchers
@@ -139,7 +139,7 @@ work. The architecture guard in
 `apps/cadence/test/cadence/integration/architecture_runtime_guard_test.exs` protects those
 defaults from regressing back to tight database polling.
 
-`Cadence.Data.Telemetry.RuntimeHealth` is supervised with the application and
+`Cadence.Telemetry.Storage.Runtime.Health` is supervised with the application and
 subscribes to the same scheduler and dispatcher telemetry events. Its
 `snapshot/0` API exposes process-local counters by source, event, and reason,
 plus stale-timer and safety-activity totals and a bounded recent-event list.
@@ -195,8 +195,8 @@ Optional production settings:
 
 `CADENCE_DATA_SOURCE_CREDENTIAL_ENV_PROFILES` enables the default BYO Data
 Source secret-backend path. Runtime config wires
-`Cadence.Management.DataSourceCredentials.SecretMaterialResolver` to
-`Cadence.Management.DataSourceCredentials.EnvSecretBackend`; the older
+`Cadence.DataConnections.DataSourceCredentials.SecretMaterialResolver` to
+`Cadence.DataConnections.DataSourceCredentials.EnvSecretBackend`; the older
 `EnvMaterialResolver` remains a compatibility entry point. The value is a JSON
 object keyed by non-secret credential material profile name. Each profile maps
 material fields to environment variable names, not to secret values:

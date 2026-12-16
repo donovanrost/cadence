@@ -1,26 +1,26 @@
 defmodule Cadence.Dev.ReflectOrbital.Activation do
   @moduledoc "Activates and verifies the complete Earendil configuration through the governed APIs."
-  alias Cadence.Control.ActivationExecution
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.Contacts.ProviderScheduling
-  alias Cadence.Control.ModelPromotion.SpacecraftBindings
-  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Activations
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Fleet.ActivationExecution
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Activations
+  alias Cadence.Fleet.ModelPromotion.SpacecraftBindings
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.SpacecraftConfiguration.{Active, Review}
+  alias Cadence.Fleet.SpacecraftDrafts
+  alias Cadence.GroundNetwork.ProviderScheduling
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
-  alias Cadence.Reads.Applications.TelemetryDecomConfigs
+  alias Cadence.Telemetry.TelemetryDecomConfigs
 
-  alias Cadence.Data.Runtime.Contracts.{MissionRuntimeSpec, SourceRuntimeBases}
-  alias Cadence.Data.Runtime.Contracts.PartitionKey
-  alias Cadence.Data.Runtime.MissionRuntime
+  alias Cadence.MissionRuntime.Engine.Contracts.{MissionRuntimeSpec, SourceRuntimeBases}
+  alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
+  alias Cadence.MissionRuntime.Engine.MissionRuntime
 
   alias Cadence.Semantics.MissionModelPlanDecoder
 

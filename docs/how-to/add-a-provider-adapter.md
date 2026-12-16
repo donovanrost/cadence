@@ -18,9 +18,9 @@ A provider integration can touch three independent layers:
 
 | Layer | Responsibility | Main behavior |
 | --- | --- | --- |
-| Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.Control.Contacts.ProviderClient` |
-| Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.Management.Comms.TransportKind` |
-| Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.Data.ProviderAdapters.Adapter` |
+| Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.GroundNetwork.Providers.Client` |
+| Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.GroundNetwork.Comms.TransportKind` |
+| Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.MissionRuntime.ProviderAdapters.Adapter` |
 
 Do not collapse these layers. A REST reservation API does not imply that
 telemetry travels over HTTP, and a TCP runtime does not make an internal runtime
@@ -40,8 +40,8 @@ the same wire behavior.
 ## 2. Implement the Provider Client
 
 Implement
-[`Cadence.Control.Contacts.ProviderClient`](../../apps/cadence_control/lib/cadence/control/contacts/provider_client.ex)
-under `apps/cadence_control/lib/cadence/control/contacts/provider_clients/`.
+[`Cadence.GroundNetwork.Providers.Client`](../../apps/cadence_ground_network/lib/cadence/ground_network/providers/client.ex)
+under `apps/cadence_ground_network/lib/cadence/ground_network/provider_clients/`.
 
 The current canonical operations are:
 
@@ -56,10 +56,10 @@ The current canonical operations are:
 - optional provider event polling.
 
 The simulator reference implementation is
-[`Cadence.Control.Contacts.ProviderClients.SimulatorHTTP`](../../apps/cadence_control/lib/cadence/control/contacts/provider_clients/simulator_http.ex).
+[`Cadence.GroundNetwork.ProviderClients.SimulatorHTTP`](../../apps/cadence_ground_network/lib/cadence/ground_network/provider_clients/simulator_http.ex).
 It uses `Req`; new HTTP clients must also use the existing `Req` dependency.
 
-Provider Clients receive a `Cadence.Control.Providers.ProviderContext`. They do not
+Provider Clients receive a `Cadence.GroundNetwork.Providers.ProviderContext`. They do not
 read console screen state, simulator run state, or Transport runtime processes.
 
 Opportunity pages must retain bounded provider-level evidence independently of
@@ -72,7 +72,7 @@ provider-not-ready error, not successful empty availability.
 ## 3. Normalize and sanitize at the boundary
 
 Translate vendor payloads into the canonical types under
-`Cadence.Control.Providers`:
+`Cadence.GroundNetwork.Providers`:
 
 - `ProviderCapabilities`
 - `ServiceProfile`
@@ -121,7 +121,7 @@ acknowledgment-required, or a non-approvable configuration failure.
 ## 5. Register the provider type explicitly
 
 Add the client to
-[`Cadence.Control.Contacts.ProviderClients.Registry`](../../apps/cadence_control/lib/cadence/control/contacts/provider_clients/registry.ex).
+[`Cadence.GroundNetwork.ProviderClients`](../../apps/cadence_ground_network/lib/cadence/ground_network/provider_clients.ex).
 Then extend the allow-listed provider types and `client_for/1` mapping used by
 the Provider Account and Mission Provider boundaries.
 
@@ -175,8 +175,8 @@ opportunity search.
 ## 7. Add a Transport Kind when the wire contract is new
 
 Transport Kind modules implement
-[`Cadence.Management.Comms.TransportKind`](../../apps/cadence_management/lib/cadence/management/comms/transport_kind.ex)
-and live under `apps/cadence_management/lib/cadence/management/comms/transport_kinds/`.
+[`Cadence.GroundNetwork.Comms.TransportKind`](../../apps/cadence_ground_network/lib/cadence/ground_network/comms/transport_kind.ex)
+and live under `apps/cadence_ground_network/lib/cadence/ground_network/comms/transport_kinds/`.
 
 They own:
 
@@ -187,26 +187,26 @@ They own:
   engine.
 
 Provider-managed derivation also needs an explicit, validated conversion from a
-synchronized Delivery Profile and dispatch from `Cadence.Management.Comms.TransportStore`.
-The TCP reference is `Cadence.Management.Comms.TransportKinds.TCPSocket.from_delivery_profile/1`.
+synchronized Delivery Profile and dispatch from `Cadence.GroundNetwork.Comms.TransportStore`.
+The TCP reference is `Cadence.GroundNetwork.Comms.TransportKinds.TCPSocket.from_delivery_profile/1`.
 
-Update the explicit registry and type allow lists in `Cadence.Management.Comms.Contracts.Transport`
-and `Cadence.Management.Comms.TransportKind`. Provider-managed fields must render read-only;
+Update the explicit registry and type allow lists in `Cadence.GroundNetwork.Comms.Contracts.Transport`
+and `Cadence.GroundNetwork.Comms.TransportKind`. Provider-managed fields must render read-only;
 direct-origin fields may render as inputs when operators genuinely own them.
 
-The internal `Cadence.Management.Contacts.Contracts.ProviderProfile` is execution evidence only. Do
+The internal `Cadence.GroundNetwork.LinkProfiles.Contracts.ProviderProfile` is execution evidence only. Do
 not add it to the Provider product form or use it as scheduling control-plane
 identity.
 
 ## 8. Add a runtime adapter when byte I/O is new
 
 Runtime adapters implement
-[`Cadence.Data.ProviderAdapters.Adapter`](../../apps/cadence/lib/cadence/data/provider_adapters/adapter.ex)
+[`Cadence.MissionRuntime.ProviderAdapters.Adapter`](../../apps/cadence/lib/cadence/data/provider_adapters/adapter.ex)
 under `apps/cadence/lib/cadence/data/provider_adapters/` and are registered in
-[`Cadence.Data.ProviderAdapters.Registry`](../../apps/cadence/lib/cadence/data/provider_adapters/registry.ex).
+[`Cadence.MissionRuntime.ProviderAdapters.Registry`](../../apps/cadence/lib/cadence/data/provider_adapters/registry.ex).
 
 The reference implementation is
-[`Cadence.Data.ProviderAdapters.TCPSocket`](../../apps/cadence/lib/cadence/data/provider_adapters/tcp_socket.ex).
+[`Cadence.MissionRuntime.ProviderAdapters.TCPSocket`](../../apps/cadence/lib/cadence/data/provider_adapters/tcp_socket.ex).
 
 A runtime adapter owns:
 
@@ -220,9 +220,9 @@ It does not own spacecraft interpretation, telemetry extraction, dispatch,
 archive persistence, opportunity search, or Contact booking.
 
 Runtime adapters hand received units to
-[`Cadence.Data.Runtime.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/data/runtime/provider_ingress_executor.ex)
+[`Cadence.MissionRuntime.Engine.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/data/runtime/provider_ingress_executor.ex)
 using its ordered enqueue APIs. Runtime startup remains path-local under
-`Cadence.Data.Runtime.PathCoordinator`.
+`Cadence.MissionRuntime.Engine.PathCoordinator`.
 
 ## 9. Keep the product journeys shared
 

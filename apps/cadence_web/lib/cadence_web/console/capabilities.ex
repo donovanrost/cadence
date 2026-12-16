@@ -4,26 +4,26 @@ defmodule CadenceWeb.Console.Capabilities do
   context's enforcing policy (DECISIONS #38): never a role table.
 
   - `command.request`, `command.approve`: commanding's review policy
-    (`Cadence.Management.Commanding.capabilities/1`, the check
-    `Management.Commanding.authorize/2` enforces).
+    (`Cadence.Commanding.Requests.capabilities/1`, the check
+    `Commanding.Requests.authorize/2` enforces).
   - `command.abort`: `GroupAbort.capabilities/1`, any mission operator (DECISIONS #42).
   - `org.invite`, `org.manage_members`: `OrganizationPeople.organization_permissions/2`.
-  - `dashboard.author`: `Cadence.Reads.Dashboards.Capabilities.list/1` (Policy `:author_dashboards`).
+  - `dashboard.author`: `Cadence.Workspace.Dashboards.Capabilities.list/1` (Policy `:author_dashboards`).
 
   The session's per-organization list also keeps the scope capabilities
   (`organization_admin`, `platform_admin`) it has always reported.
   """
 
-  alias Cadence.Control.CommandGroups
-  alias Cadence.Management.Commanding
+  alias Cadence.Commanding.CommandGroups
+  alias Cadence.Commanding.Requests
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.OrganizationPeople
-  alias Cadence.Reads.Dashboards.Capabilities, as: DashboardCapabilities
+  alias Cadence.Workspace.Dashboards.Capabilities, as: DashboardCapabilities
 
   @doc "Capabilities other contexts evaluate, for People members (`OrganizationPeople.organization_people/3`)."
   @spec contributed(Scope.t()) :: [binary()]
   def contributed(%Scope{} = scope),
-    do: Commanding.capabilities(scope) ++ CommandGroups.abort_capabilities(scope)
+    do: Requests.capabilities(scope) ++ CommandGroups.abort_capabilities(scope)
 
   @doc "Everything `scope` holds in its organization, for the session."
   @spec organization(Scope.t()) :: [binary()]

@@ -6,7 +6,7 @@ All paths under `/api/v1/missions/:mission_id/dashboards/:dashboard_id`. Errors 
 Problem envelope (`{error: {code, message, details}}`), never LiveView statuses.
 
 ## What exists (read of the domain, 2026-11-13)
-- `Reads.Dashboards.Settings.load` (author only): name, description, tags, `defaults_json`, `document_version`,
+- `Workspace.Dashboards.Settings.load` (author only): name, description, tags, `defaults_json`, `document_version`,
   `revision` (lock), `published_version`, `lifecycle`, and paged `shares`, `snapshots`, `deployments` (25, asc).
 - `SettingsAuthoring.execute`: `save_settings`, `create_share`, `create_snapshot`, `revoke_share`,
   `archive_dashboard`, each needing `expected_version` + `expected_revision`; errors `forbidden | invalid_input |

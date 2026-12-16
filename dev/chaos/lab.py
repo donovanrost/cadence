@@ -245,11 +245,11 @@ def warm_pod(pod, capture=False):
         end
         loop.(loop, snapshot.())
       end)
-      {{:ok, _}} = Cadence.Control.Missions.ensure_started("{MISSION}")
+      {{:ok, _}} = Cadence.Fleet.MissionControl.ensure_started("{MISSION}")
       for scid <- 1..10 do
         source = "spacecraft_runtime:spacecraft-earendil-" <> String.pad_leading(to_string(scid), 3, "0")
-        partition = %Cadence.Data.Runtime.Contracts.PartitionKey{{affinity: :source_endpoint, value: source}}
-        {{:ok, _}} = GenServer.call(Cadence.Data.Runtime.MissionRuntime.coordinator_name("{MISSION}"),
+        partition = %Cadence.MissionRuntime.Engine.Contracts.PartitionKey{{affinity: :source_endpoint, value: source}}
+        {{:ok, _}} = GenServer.call(Cadence.MissionRuntime.Engine.MissionRuntime.coordinator_name("{MISSION}"),
           {{:partition_snapshot, partition}}, 600_000)
       end
       send(sampler, :stop)
@@ -318,11 +318,11 @@ def renew_contacts():
     expression = f'''
       unless System.get_env("CADENCE_CHAOS_LAB") == "true" and
         System.get_env("POD_NAMESPACE") == "{NAMESPACE}", do: raise("Not the lab")
-      contacts = Cadence.Control.Contacts.list_scheduled_contacts("org-reflect-orbital-demo", "{MISSION}")
+      contacts = Cadence.Contacts.Schedule.list_scheduled_contacts("org-reflect-orbital-demo", "{MISSION}")
         |> Enum.filter(fn c -> c.metadata["fixture"] == "earendil-live-dashboards" and
           c.lifecycle_state in [:scheduled, :realized] end)
       Enum.each(contacts, fn c ->
-        {{:ok, _}} = Cadence.Control.Contacts.cancel_scheduled_contact(
+        {{:ok, _}} = Cadence.Contacts.Execution.cancel_scheduled_contact(
           "org-reflect-orbital-demo", "{MISSION}", c.scheduled_contact_id, [])
       end)
       IO.puts("LAB_CONTACT_IDS=" <> Jason.encode!(Enum.map(contacts, &(&1.scheduled_contact_id <> "_run"))))
@@ -333,7 +333,7 @@ def renew_contacts():
     for pod in pods:
         print(f"Waiting for synthetic contact shutdown on {pod}", flush=True)
         rpc(pod, f'for id <- Jason.decode!({json.dumps(encoded)}), do: '
-                 f':ok = Cadence.Control.Contacts.stop_realized_contact_sync("{MISSION}", id)')
+                 f':ok = Cadence.MissionRuntime.Engine.stop_realized_contact_sync("{MISSION}", id)')
     print("Creating fresh synthetic contact identities", flush=True)
     rpc(pods[0], 'Code.eval_file("/lab/scripts/contacts.exs")')
     kube("scale", "deployment/traffic", "--replicas=1", capture=False)
@@ -614,10 +614,10 @@ def capture_artifacts(directory, since):
         expression = f'''
           {{snapshot, _}} = {script_expression("memory_snapshot.exs")}
           IO.puts("LAB_MEMORY=" <> Jason.encode!(snapshot.()))
-          coordinator = GenServer.whereis(Cadence.Data.Runtime.MissionRuntime.coordinator_name("{MISSION}"))
+          coordinator = GenServer.whereis(Cadence.MissionRuntime.Engine.MissionRuntime.coordinator_name("{MISSION}"))
           counts = Map.new(1..10, fn scid ->
             spacecraft = "spacecraft-earendil-" <> String.pad_leading(to_string(scid), 3, "0")
-            values = Cadence.Data.Telemetry.CurrentValueStore.latest_values_for_mission(
+            values = Cadence.Telemetry.Storage.CurrentValueStore.latest_values_for_mission(
               "{MISSION}", spacecraft_id: spacecraft)
             {{spacecraft, length(values)}}
           end)

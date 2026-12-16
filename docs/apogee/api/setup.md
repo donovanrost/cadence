@@ -5,8 +5,8 @@ Conventions: [README.md](README.md). Requested shapes: `docs/apogee/plans/setup-
 | Ask | Endpoint | Status |
 | --- | --- | --- |
 | S | `GET /missions/:mission_id/spacecraft` | **implemented** |
-| SN | `GET /missions/:mission_id/spacecraft/names` | **implemented** (#847, `Cadence.Reads.SpacecraftNames`) |
-| R | `GET /missions/:mission_id/readiness` | **implemented** (v1, `Cadence.Reads.Readiness`; domain extends it for change-set preview) |
+| SN | `GET /missions/:mission_id/spacecraft/names` | **implemented** (#847, `Cadence.Fleet.SpacecraftNames`) |
+| R | `GET /missions/:mission_id/readiness` | **implemented** (v1, `Cadence.Workspace.Readiness`; domain extends it for change-set preview) |
 | P | `GET /missions/:mission_id/profiles` | **implemented** |
 | SD | `GET /missions/:mission_id/spacecraft/:spacecraft_id` | **implemented** |
 | PD | `GET /missions/:mission_id/profiles/:profile_id` | **implemented** |
@@ -25,7 +25,7 @@ Conventions: [README.md](README.md). Requested shapes: `docs/apogee/plans/setup-
 | kind schema | `GET /missions/:mission_id/config/kinds/:kind/schema` | **implemented** |
 | catalog APIDs | `GET /missions/:mission_id/catalog/revisions/:revision_id/apids` | **implemented** (L17) |
 | catalog systems | `GET /missions/:mission_id/catalog/revisions/:revision_id/systems` | **implemented** (P5, #1078) |
-| revision spacecraft | `GET /missions/:mission_id/catalog/revisions/:revision_id/spacecraft` | **implemented** (#678, `Cadence.Reads.CatalogRevisionSpacecraft`) |
+| revision spacecraft | `GET /missions/:mission_id/catalog/revisions/:revision_id/spacecraft` | **implemented** (#678, `Cadence.Fleet.CatalogRevisionSpacecraft`) |
 | change-set lanes | `GET /missions/:mission_id/config?lane=configuration\|monitoring` | **implemented** (#451 slice L; see below) |
 
 ## `GET /api/v1/missions/:mission_id/config?lane=`
@@ -442,7 +442,7 @@ by its catalog revision ("catalog rev 4"); the model revision id is Technical de
 ## Spacecraft configuration workspace ((B), owner: api)
 
 A spacecraft's configuration in the console (director 11-17; ux U94): the host's workspace, over
-the same read model, Drafts and `Control.SpacecraftConfiguration`. Base:
+the same read model, Drafts and `Fleet.SpacecraftConfiguration`. Base:
 `/api/v1/missions/:mission_id/spacecraft/:spacecraft_id/configuration/workspace`.
 Approve and reject stay on L10 (activation requests of kind `spacecraft_configuration`).
 
@@ -635,7 +635,7 @@ Rules (v1), by area:
 
 ## `GET /api/v1/missions/:mission_id/profiles/:profile_id`
 
-Profile detail with **schema-driven sections** (`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`, profile-routing
+Profile detail with **schema-driven sections** (`Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema`, profile-routing
 §3), so the form is generated from the server. Refetch on `invalidate` with `spacecraft` or
 `configuration`.
 
@@ -741,7 +741,7 @@ The shape is setup-shapes.md §C1. `?database_id=` selects a database (default: 
     `uploaded_by`, C1's `revisions[].actor`, and the REST `requested_by`/`uploaded_by`.
   - **One exception: the organization's own Audit (#470).** OK'd by ca-security on its five
     conditions, with ux and lead (11-20); ca-ux's #523 has the screen words.
-    `Reads.OrganizationAudit` (the organization's own Audit, behind `:read_organization`) names a
+    `Workspace.OrganizationAudit` (the organization's own Audit, behind `:read_organization`) names a
     *former* member of that organization by their current display name too: in membership rows
     ("Removed Mira K. from the organization") and as the actor of their own past acts, as
     `{kind: "user", id: null, name}`: a former member's id isn't sent; a current member keeps
@@ -1385,7 +1385,7 @@ Responses carry `cache-control: no-store`.
 ## Comms reads (G1, T1, T2)
 
 Stations (G1) also carry `suggested_code` (U25): a stem of the name, de-duplicated against the
-mission's set codes (`Cadence.Management.GroundStations.StationCode.suggest/2`). It's present only when `code` is
+mission's set codes (`Cadence.GroundNetwork.GroundStations.StationCode.suggest/2`). It's present only when `code` is
 `null`, and the server never stores it; show it as a suggestion the operator confirms.
 
 ### `GET /missions/:mission_id/data-sources` (D1)
@@ -1421,7 +1421,7 @@ sources come first, then by name.
 
 ### Data sources (L11): writes, and the reads behind them
 
-All under `/missions/:mission_id`. They go through `Cadence.Control.DataSourceWrites`, which
+All under `/missions/:mission_id`. They go through `Cadence.DataConnections.DataSourceWrites`, which
 validates and authorizes every write. Only the organization's own sources and
 bindings can be written. A platform-shared one needs a platform admin in admin mode, otherwise
 `403 platform_source`. Each write answers with the source's D1 row as `source`.
@@ -1937,7 +1937,7 @@ P-521 and RSA of at least 3072 bits, with SHA-256 or stronger signatures. The le
 five minutes before issuance to allow for clock skew and expires within 30 days of issuance.
 A routine rotation retains the previous fingerprint for up to 24 hours, bounded by its
 certificate expiry. To enable issuance, set the application configuration
-`:cadence_management, :provider_delivery_issuer` with `issuer_reference` and a `secret_backend` that
+`:cadence_ground_network, :provider_delivery_issuer` with `issuer_reference` and a `secret_backend` that
 resolves purpose `provider_delivery_issuer` to `certificate_pem` and `private_key_pem`.
 Provision a dedicated deployment client CA in that backend.
 

@@ -3,7 +3,7 @@
 Owner: **domain**. Status: **P1 shipped** (commits `6dab1a9f`, `1a6f52a6`). Consumer: **api**.
 Design: `docs/apogee/domain/change-sets.md`. api review folded in: `docs/apogee/api/domain-review.md`.
 
-Module: **`Cadence.Control.Configuration`**. Every function takes `(scope, mission_id, ...)` and
+Module: **`Cadence.Fleet.Configuration`**. Every function takes `(scope, mission_id, ...)` and
 authorizes against the mission itself, so the web layer only needs the scope.
 
 ## Conventions
@@ -164,8 +164,8 @@ The approval requirement is the mission's ADR-004 policy (`direct` → submit ap
 
 | Topic | Message | When |
 | --- | --- | --- |
-| `Control.Configuration.progress_topic(set_id)` = `"change-sets:<id>"` | `{:change_set_progress, set_id, %{key, label, state: :running \| :done \| :failed, at}}` | apply steps `validate`, `write_config`, `notify_runtime`, `verify` |
-| `Control.Configuration.runtime_topic(org, mission)` = `"config:<org>:<mission>"` | `{:config_runtime, %{revision, activation_id, generation, runtime, degraded_partitions}}` | after an apply (and again when the runtime settles, once generations are produced in P2) |
+| `Fleet.Configuration.progress_topic(set_id)` = `"change-sets:<id>"` | `{:change_set_progress, set_id, %{key, label, state: :running \| :done \| :failed, at}}` | apply steps `validate`, `write_config`, `notify_runtime`, `verify` |
+| `Fleet.Configuration.runtime_topic(org, mission)` = `"config:<org>:<mission>"` | `{:config_runtime, %{revision, activation_id, generation, runtime, degraded_partitions}}` | after an apply (and again when the runtime settles, once generations are produced in P2) |
 | `read-updates:configuration_changed:<org>:<mission>` | `{:configuration_changed, org, mission}` | after every mutation |
 
 P1 applies run synchronously, so a client that reconnects after an apply can read the final state
@@ -196,7 +196,7 @@ from `current/2` (the set is closed and the head moved). Persisted step history 
   transport, wrong direction), the run is a NO-GO with a validation item of kind
   `"spacecraft_routes"`.
 
-**Reads (`Cadence.Reads.ProfileRouting`, callers authorize first)**
+**Reads (`Cadence.Workspace.ProfileRouting`, callers authorize first)**
 ```elixir
 rules(org_id, mission_id, %SpacecraftType{}) :: [%{id, label, name_template, enabled,
   stations: [%{id, code, name, transport_id}], legs: [%{direction, role}],
@@ -204,7 +204,7 @@ rules(org_id, mission_id, %SpacecraftType{}) :: [%{id, label, name_template, ena
 overrides(org_id, mission_id, %SpacecraftType{}) :: [%{spacecraft: %{id, name}, section,
   path, profile_value, spacecraft_value, reason, since_revision | nil, set_at, actor, redundant}]
 ```
-These fill the `rules` / `overrides` placeholders in `Cadence.Reads.ProfileDetail`. When
+These fill the `rules` / `overrides` placeholders in `Cadence.Workspace.ProfileDetail`. When
 present, `routing_model` becomes `:profile`.
 
 Not yet: lifting legacy per-spacecraft rules into profile rules (a reviewable change set), and
@@ -212,7 +212,7 @@ profile framing feeding ingress (the next P2 steps).
 
 ## Framing generations (DECISIONS #33/#35/#36, commit `fbbeba63`, flag default off)
 
-- **Flag:** `Cadence.Platform.ConfigurationSettings.profile_framing_generations?(org, mission)` /
+- **Flag:** `Cadence.Fleet.ConfigurationSettings.profile_framing_generations?(org, mission)` /
   `put_profile_framing_generations(org, mission, boolean, %{id, name})` (scoped settings
   section `cadence.configuration`). Keep it off until fe-setup shows the HOLD and qa verifies one
   framing change end to end on the simulator.

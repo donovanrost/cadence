@@ -101,10 +101,10 @@ adapters (`ground_networks` → `comms`, allowed).
 - **Views** carry `source` (`operator | provider`), `reported_by`, `reported_at`, `created_by`
   and `eta` (null when unknown); windows carry `id`.
 - **Impact** is a read, not part of the comms facade (comms can't reach contacts):
-  `Cadence.Reads.StationImpact.impact(scope, mission_id, station_id, from, to)` returns
+  `Cadence.Contacts.StationImpact.impact(scope, mission_id, station_id, from, to)` returns
   `%{passes_hit, reservation_ids, spacecraft_ids, truncated}` for live reservations whose
   provider snapshot (confirmed, else requested) or metadata names the station.
-- **Provider ingestion** runs on provider inventory sync (`Cadence.Control.Providers.sync_provider`):
+- **Provider ingestion** runs on provider inventory sync (`Cadence.GroundNetwork.Providers.sync_provider`):
   `StationAvailability.ProviderReports.sync/4` takes the provider's full report from each
   station's `availability_windows`. It upserts each window by `"<provider_id>:<window id>"`,
   clears this provider's windows no longer listed, and reactivates a re-reported window even

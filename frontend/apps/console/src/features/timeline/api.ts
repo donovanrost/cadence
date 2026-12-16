@@ -27,7 +27,7 @@ export const DEFAULT_KINDS: readonly EventKind[] = eventKinds.filter((k) => k !=
 export const eventSeverities = ["critical", "caution", "nominal", "info"] as const;
 export type EventSeverity = (typeof eventSeverities)[number];
 
-/** Cadence.Reads.EventSentences subject kinds; only some have a page to link to (subjectLink). */
+/** Cadence.Workspace.EventSentences subject kinds; only some have a page to link to (subjectLink). */
 export const subjectKinds = [
   "activation",
   "catalog_revision",

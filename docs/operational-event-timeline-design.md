@@ -256,10 +256,10 @@ Cadence now has the first durable operational-event spine slice:
   lifecycle rows into dashboard operational-event kinds such as
   `:dashboard_published`.
 - `Cadence.Platform.OperationalEvents` persists and reads operational events.
-- `Cadence.Control.ActivationGenerations.activate_binding_set/5` persists the operational event
+- `Cadence.Fleet.ActivationGenerations.activate_binding_set/5` persists the operational event
   in the same transaction that records activation/current state and then
   projects the operator-facing `mission_events` row.
-- `Cadence.Reads.MissionEvents.Projection.rebuild/1` reads persisted operational
+- `Cadence.Workspace.MissionEvents.Projection.rebuild/1` reads persisted operational
   events for runtime activation timeline entries instead of reconstructing them
   directly from `mission_binding_set_activations`.
 - Catalog revision creation persists canonical `:catalog` operational events
@@ -275,7 +275,7 @@ Cadence now has the first durable operational-event spine slice:
   recovered/unavailable source states and watermark movement a queryable
   operational-event source record.
 - Dashboard source capability posture decisions can be derived from
-  `Cadence.Reads.Dashboards.SourceExecutionSemantics` and persisted as canonical
+  `Cadence.Workspace.Dashboards.SourceExecutionSemantics` and persisted as canonical
   `:data_source` operational events with source record kind
   `:source_capability_posture`. These events capture native/fallback/unsupported
   source capability status, selected data source/binding, dashboard/resolve/source
@@ -301,11 +301,11 @@ Cadence now has the first durable operational-event spine slice:
   boundary, giving dashboards a canonical contact interval fact with source
   record identity, source endpoint refs, interval bounds, and current lifecycle
   state.
-- `Cadence.Reads.Limits.definition_intervals/3` and `/4` derive dashboard-facing
+- `Cadence.Telemetry.LimitViews.definition_intervals/3` and `/4` derive dashboard-facing
   limit-definition intervals from canonical `:limit_definition_*` operational
-  events while preserving the existing `Cadence.Data.Limits.Contracts.DefinitionInterval`
+  events while preserving the existing `Cadence.Telemetry.Limits.Contracts.DefinitionInterval`
   contract and evidence refs.
-- `Cadence.Reads.OperationalIntervals.EffectiveInterval` defines the first generic
+- `Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval` defines the first generic
   interval read model, and `Cadence.Platform.OperationalEvents.binding_set_intervals/2`
   projects mission binding-set activation intervals from canonical events.
   `Cadence.Platform.OperationalEvents.application_binding_intervals/2` derives
@@ -671,7 +671,7 @@ subsystem facts while they are migrated deliberately.
 Replay-scoped dashboard mission-timeline reads now bypass the mission-scoped
 `mission_events` table when `replay_run_id` is present: the Events source reads
 canonical `operational_events`, filters by replay causality, projects through
-`Cadence.Reads.MissionEvents.Projection.project_many/1`, and returns the same
+`Cadence.Workspace.MissionEvents.Projection.project_many/1`, and returns the same
 mission-event Frame shape with `projection: :operational_events`. This keeps
 flight mission timeline compatibility while avoiding replay data leakage through
 a non-replay-aware projection.
@@ -771,7 +771,7 @@ Initial event families:
   field-name, and denial evidence.
 
 Dashboard runtime invalidations are adjacent to, but not identical with,
-canonical operational events. `Cadence.Reads.Dashboards.RuntimeInvalidation.Event`
+canonical operational events. `Cadence.Workspace.Dashboards.RuntimeInvalidation.Event`
 is the dashboard runtime-cache contract used for PubSub, runtime health, and
 open-dashboard refresh decisions. It may be derived from canonical operational
 events later, but v0 producers can emit runtime invalidations directly from

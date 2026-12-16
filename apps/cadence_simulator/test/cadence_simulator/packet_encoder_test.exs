@@ -1,7 +1,7 @@
 defmodule CadenceSimulator.PacketEncoderTest do
   use CadenceSimulator.Case, async: true
 
-  alias Cadence.Data.Telemetry.Extractor
+  alias Cadence.Telemetry.Storage.Extractor
   alias CadenceSimulator.{CatalogDatabase, PacketEncoder}
   alias CCSDS.SpacePacket.Codec
 

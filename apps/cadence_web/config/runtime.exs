@@ -9,7 +9,7 @@ if config_env() == :dev do
       secret_backend: backend,
       development_directory: directory
 
-    config :cadence_management, :provider_delivery_issuer,
+    config :cadence_ground_network, :provider_delivery_issuer,
       issuer_reference: "dev-delivery-issuer",
       secret_backend: backend,
       development_directory: directory
@@ -20,9 +20,10 @@ config :cadence_web, :drain_file, System.get_env("CADENCE_DRAIN_FILE")
 
 case System.get_env("CADENCE_STORAGE_PATH") do
   path when is_binary(path) and path != "" ->
-    config :cadence_data, :ingress_archive, base_path: Path.join(path, "ingress_archive")
+    config :cadence_mission_runtime, :ingress_archive,
+      base_path: Path.join(path, "ingress_archive")
 
-    config :cadence_data, :protocol_record_archive,
+    config :cadence_mission_runtime, :protocol_record_archive,
       base_path: Path.join(path, "protocol_record_archive")
 
   _unset ->
@@ -41,7 +42,7 @@ end
 if config_env() == :prod do
   case System.get_env("CADENCE_OPPORTUNITY_CAPABILITY_SECRET") do
     secret when is_binary(secret) and byte_size(secret) >= 32 ->
-      config :cadence_management, :opportunity_capability_secret, secret
+      config :cadence_contacts, :opportunity_capability_secret, secret
 
     _missing_or_short ->
       raise "CADENCE_OPPORTUNITY_CAPABILITY_SECRET must be set to at least 32 bytes in production"
@@ -55,7 +56,7 @@ end
 # check off.
 case System.get_env("CADENCE_PROVIDER_OUTBOUND_ALLOW") do
   ranges when is_binary(ranges) and ranges != "" ->
-    config :cadence_control, :provider_outbound,
+    config :cadence_ground_network, :provider_outbound,
       allow: ranges |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
 
   _unset ->
@@ -116,7 +117,7 @@ if config_env() == :prod or (is_binary(journal_path) and journal_path != "") or
       invalid -> raise "invalid CADENCE_INGRESS_JOURNAL_DURABILITY: #{inspect(invalid)}"
     end
 
-  config :cadence_data, :ingress_journal,
+  config :cadence_mission_runtime, :ingress_journal,
     enabled?: enabled?,
     base_path: journal_path || "/var/lib/cadence/ingress_journal",
     max_bytes: parse_positive_integer.("CADENCE_INGRESS_JOURNAL_MAX_BYTES", 8_589_934_592),
@@ -248,8 +249,8 @@ end
 
 case System.get_env("CADENCE_TELEMETRY_CURRENT_VALUE_STORE", "ets") |> String.downcase() do
   "postgres" ->
-    config :cadence_data, :telemetry_current_value_store,
-      module: Cadence.Data.Telemetry.CurrentValueStore.Postgres
+    config :cadence_telemetry, :telemetry_current_value_store,
+      module: Cadence.Telemetry.Storage.CurrentValueStore.Postgres
 
   _other ->
     :ok
@@ -266,9 +267,9 @@ case System.get_env("CADENCE_DATA_SOURCE_CREDENTIAL_ENV_PROFILES") ||
         config :cadence_platform,
                :data_source_credentials,
                material_resolver:
-                 {Cadence.Management.DataSourceCredentials.SecretMaterialResolver, :resolve},
+                 {Cadence.DataConnections.DataSourceCredentials.SecretMaterialResolver, :resolve},
                secret_backend:
-                 {Cadence.Management.DataSourceCredentials.EnvSecretBackend, :fetch_material},
+                 {Cadence.DataConnections.DataSourceCredentials.EnvSecretBackend, :fetch_material},
                env_material_profiles: profiles
 
       {:ok, _other} ->

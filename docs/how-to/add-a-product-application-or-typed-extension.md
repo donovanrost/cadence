@@ -54,8 +54,8 @@ For a product application, add or reuse:
 
 - domain services for reads and writes;
 - an `ApplicationDefinition` in
-  [`Cadence.Management.Applications.Registry`](../../apps/cadence_management/lib/cadence/management/applications/registry.ex);
-- a status provider registered in `Cadence.Reads.Applications` when the
+  [`Cadence.Fleet.Applications.Registry`](../../apps/cadence_fleet/lib/cadence/fleet/applications/registry.ex);
+- a status provider registered in `Cadence.Fleet.ApplicationViews` when the
   definition declares a `status_query_id`; and
 - resource claims when the application owns scarce runtime resources.
 
@@ -72,11 +72,11 @@ Current owning registries include:
 | Extension | Owning registry |
 | --- | --- |
 | Runtime capability | `Cadence.Capability.DefinitionRegistry` |
-| Transport kind | `Cadence.Management.Comms.TransportKind` |
-| Provider connector | `Cadence.Control.Contacts.ProviderClients.Registry` |
+| Transport kind | `Cadence.GroundNetwork.Comms.TransportKind` |
+| Provider connector | `Cadence.GroundNetwork.ProviderClients` |
 | Catalog importer | `Cadence.Catalog.Registry` |
-| Dashboard widget | `Cadence.Management.Dashboards.Contracts.WidgetRegistry` |
-| Dashboard source adapter | `Cadence.Management.Extensions.SourceAdapterContribution` |
+| Dashboard widget | `Cadence.Workspace.DashboardDefinitions.Contracts.WidgetRegistry` |
+| Dashboard source adapter | `Cadence.Platform.Extensions.SourceAdapterContribution` |
 
 The definition must fail closed when its stable identity, version, trust,
 configuration, presentation, or behavior module is invalid.
@@ -84,9 +84,9 @@ configuration, presentation, or behavior module is invalid.
 ## 3. Add one typed package contribution
 
 Add the appropriate contribution value under
-[`Cadence.Management.Extensions`](../../apps/cadence_management/lib/cadence/management/extensions), then include
+[`Cadence.Platform.Extensions`](../../apps/cadence_platform/lib/cadence/platform/extensions), then include
 it in a compiled `ExtensionPackage` in
-[`Cadence.Management.Extensions.Registry`](../../apps/cadence_management/lib/cadence/management/extensions/registry.ex).
+[`Cadence.Platform.Extensions.Registry`](../../apps/cadence_platform/lib/cadence/platform/extensions/registry.ex).
 
 Keep these identities separate:
 
@@ -110,7 +110,7 @@ An application's screens are console screens (`frontend/apps/console`), built
 like every other console screen and calling `/api/v1` endpoints that call the
 owning domain. A package does not add routes, pipelines, authentication, or
 frontend code of its own. The console's Apps lists
-(`Cadence.Reads.MissionApps`, at mission and spacecraft scope) install, disable
+(`Cadence.Fleet.MissionApps`, at mission and spacecraft scope) install, disable
 and uninstall it through `ApplicationInstallations` and show its status.
 
 Writes go through the owning domain's services, which authorize the current

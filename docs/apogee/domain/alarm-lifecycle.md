@@ -1,6 +1,6 @@
 # Minimal alarm lifecycle (DECISIONS #6)
 
-Owner: **domain**. Status: **draft 2, decided** (2026-11-08; DECISIONS #17: both sources labeled, escalation clears ack, assign any mission member; live ground-limit evaluation later). **Built** (commit `b2ba4d8c`; facade contract `docs/apogee/api/alarms.md`). Placement as built: episodes/sources/hooks/lifecycle in `L/alarms/` (telemetry, data plane; organization filled by DB trigger), operator facade `Cadence.Control.Alarms` (control plane), console read `Cadence.Reads.AlarmEpisodes`. `semantic_alarm_acknowledgements` not dropped yet (still unused). Reviewers: director, api, fe-ops.
+Owner: **domain**. Status: **draft 2, decided** (2026-11-08; DECISIONS #17: both sources labeled, escalation clears ack, assign any mission member; live ground-limit evaluation later). **Built** (commit `b2ba4d8c`; facade contract `docs/apogee/api/alarms.md`). Placement as built: episodes/sources/hooks/lifecycle in `L/alarms/` (telemetry, data plane; organization filled by DB trigger), operator facade `Cadence.Telemetry.AlarmActions` (control plane), console read `Cadence.Telemetry.AlarmEpisodes`. `semantic_alarm_acknowledgements` not dropped yet (still unused). Reviewers: director, api, fe-ops.
 Screens: Investigate (J2: Acknowledge / Assign), Mobile (J6: Acknowledge / Hand off), Now action
 queue. Scope: ack, assign, hand-off note, auto-clear when back in limits. Not in scope: shelving,
 suppression, escalation timers, paging. `L` = `apps/cadence/lib/cadence`.
@@ -22,7 +22,7 @@ suppression, escalation timers, paging. `L` = `apps/cadence/lib/cadence`.
      conditions, the alarm list or the dashboards limits source reads it any more, #451 T3).
      This is **batch-only** today: the state is written by
      evaluation/refresh jobs (`telemetry_limit_evaluation`, `telemetry_latest_limit_state_refresh`),
-     not per sample. It is also what `Reads.AlarmList` and the console alarms screen show.
+     not per sample. It is also what `Telemetry.AlarmList` and the console alarms screen show.
 - **Decision needed (director/fe-ops):** the Now/Investigate "alarm" should be an episode from
   either source, labeled by source. I recommend both. Ground-limit episodes are only as timely as
   their evaluation jobs until ground limits are evaluated live, and the UI must not imply otherwise.
@@ -66,7 +66,7 @@ is kept for the shift report.
 
 ## 2. Transitions (hooks)
 
-All of this lives in `Cadence.Data.Alarms.Episodes.record/2`, a pure-ish function that takes the
+All of this lives in `Cadence.Telemetry.Alarms.Episodes.record/2`, a pure-ish function that takes the
 previous and next subject state and returns Multi steps.
 
 | Previous → next | Effect |
@@ -143,7 +143,7 @@ episodes.
 
 ## 5. Placement and migration
 
-- `L/alarms/` (`Cadence.Alarms`, `Cadence.Data.Alarms.Episodes`, rows), classified as **telemetry
+- `L/alarms/` (`Cadence.Alarms`, `Cadence.Telemetry.Alarms.Episodes`, rows), classified as **telemetry
   context, data plane** (new entries in `@context_paths` and `@domain_plane_paths`). The callers in
   `limits/` and `semantic_observations/` are in the same context and plane. The row-guard owner
   list gets `alarms/`.

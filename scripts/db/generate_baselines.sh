@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
-# Regenerates the five per-layer baselines (DEC-ORCH-25, S0 design 6.1) from the schema the 55
-# pre-squash migrations produce: migrate a scratch database with the old tree (OLD_REF), apply
-# schema_map.tsv (map_to_sql.sh), pg_dump -s per schema, post-process, and write
-# apps/cadence_<layer>/priv/repo/<layer>/{baseline.sql,migrations/<version>_<layer>_baseline.exs}.
+# Regenerates the per-area baselines (ADR-026 section 7, DB node) from the per-layer schema at OLD_REF:
+# migrate a scratch database with the per-layer tree, apply schema_map.tsv and function_map.tsv
+# (map_to_sql.sh), pg_dump -s per area schema, post-process, and write
+# apps/cadence_<area>/priv/repo/<area>/{baseline.sql,migrations/<version>_<area>_baseline.exs}.
 #
-# Folding a migration added on develop after the squash: put it in the old tree under OLD_REF (or
-# apply it to the scratch database by hand, between the two steps below), re-run this script,
-# commit the changed baselines, delete the migration.
+# Foreign keys: every key points at a table of the same area or of an earlier one in AREAS, except the
+# few that point at a *later* area (Contacts onto Contact planning's plan versions, Models onto Fleet's
+# change sets). Those are dropped from the earlier area's dump and added at the end of the later area's
+# baseline, so an area's stack never needs an area downstream of it, and the full database keeps every key.
+#
+# Folding a migration added after the baselines: add it to the tree at OLD_REF or apply it to the scratch
+# database by hand between the steps below, re-run this script, commit the changed baselines, delete the
+# migration.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
@@ -16,28 +21,57 @@ set -euo pipefail
 # keeps the reload a fixed point (#718 did the same by hand).
 in_form='s{\(\((\w+)\)::text = ANY \(\(ARRAY\[((?:\x27(?:[^\x27]|\x27\x27)*\x27::character varying(?:, )?)+)\]\)::text\[\]\)\)}{ my ($c, $l) = ($1, $2); $l =~ s/::character varying//g; "($c IN ($l))" }ge'
 
+mapped=cadence_db_mapped
 scratch=cadence_db_generate
-old_db "$scratch"
-map_db "$scratch"
+old_db "$mapped"
+map_db "$mapped"
 
-version=20261213000000
-for layer in $LAYERS; do
+# The late keys: those whose referenced schema comes after the owning table's. late.tsv rows are
+# <referenced schema> <table> <constraint> <definition>.
+values=""; i=0
+for a in $AREAS; do values="$values${values:+,}('$a',$i)"; i=$((i + 1)); done
+late="$(mktemp)"
+psql -d "$mapped" -Atq -F $'\t' -c "
+  SELECT rn.nspname, c.conrelid::regclass, c.conname, pg_get_constraintdef(c.oid)
+  FROM pg_constraint c
+  JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace n ON n.oid = t.relnamespace
+  JOIN pg_class r ON r.oid = c.confrelid JOIN pg_namespace rn ON rn.oid = r.relnamespace
+  JOIN (VALUES $values) o(s, p) ON o.s = n.nspname JOIN (VALUES $values) ro(s, p) ON ro.s = rn.nspname
+  WHERE c.contype = 'f' AND ro.p > o.p
+  ORDER BY 1, 2, 3" > "$late"
+fresh_db "$scratch" "$mapped"
+while IFS=$'\t' read -r _ rel name _; do
+  psql -d "$scratch" -qc "ALTER TABLE $rel DROP CONSTRAINT $name"
+done < "$late"
+
+version=20261217003800
+for area in $AREAS; do
   version=$((version + 1))
-  dir="$ROOT/apps/cadence_$layer/priv/repo/$layer"
+  dir="$(area_dir "$area")"
   mkdir -p "$dir/migrations"
   # SET -> SET LOCAL (the baseline runs inside the migration's transaction), no session-level
   # search_path, no version banner (they differ between machines).
-  pg_dump -s --no-owner --no-privileges -n "$layer" "$scratch" |
-    sed -e '/^-- Dumped \(from\|by\)/d' \
-        -e '/^SELECT pg_catalog.set_config(.search_path/d' \
-        -e 's/^SET \(statement_timeout\|lock_timeout\|idle_in_transaction_session_timeout\|client_encoding\|standard_conforming_strings\|check_function_bodies\|xmloption\|client_min_messages\|row_security\) /SET LOCAL \1 /' |
-    perl -pe "$in_form" | cat -s > "$dir/baseline.sql"
-  module="$(printf '%s' "$layer" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')"
+  {
+    pg_dump -s --no-owner --no-privileges -n "$area" "$scratch" |
+      sed -e '/^-- Dumped \(from\|by\)/d' \
+          -e '/^SELECT pg_catalog.set_config(.search_path/d' \
+          -e 's/^SET \(statement_timeout\|lock_timeout\|idle_in_transaction_session_timeout\|client_encoding\|standard_conforming_strings\|check_function_bodies\|xmloption\|client_min_messages\|row_security\) /SET LOCAL \1 /' |
+      perl -pe "$in_form"
+    if grep -q "^$area"$'\t' "$late"; then
+      printf '\n--\n-- Foreign keys of earlier areas'"'"' tables onto this area'"'"'s tables\n--\n'
+      awk -F'\t' -v area="$area" '$1 == area { printf "\nALTER TABLE ONLY %s\n    ADD CONSTRAINT %s %s;\n", $2, $3, $4 }' "$late"
+    fi
+  } | cat -s > "$dir/baseline.sql"
+  module="$(printf '%s' "$area" | perl -pe 's/(?:^|_)(\w)/\U$1/g')"
   guard_extra=""
-  if [ "$layer" = platform ]; then
+  if [ "$area" = platform ]; then
     guard_extra='
     if old_public_schema?() do
       raise "Cadence database still has the pre-squash public schema; run dev/stack reset"
+    end
+
+    if old_layer_schemas?() do
+      raise "Cadence database still has the per-layer schemas (management, data, control, reads); run dev/stack reset"
     end
 '
   fi
@@ -45,9 +79,9 @@ for layer in $LAYERS; do
     cat <<EXS
 defmodule Cadence.Repo.Migrations.${module}Baseline do
   @moduledoc """
-  The ${layer} layer's schema (\`${layer}\`), squashed from the pre-split migrations (DEC-ORCH-25).
+  The ${area} area's schema (\`${area}\`), squashed from the per-layer baselines (ADR-026 section 7).
   Generated by \`scripts/db/generate_baselines.sh\`; \`baseline.sql\` is a \`pg_dump -s\` of the
-  layer's schema. Later migrations of this layer go beside this file with a later version.
+  area's schema. Later migrations of this area go beside this file with a later version.
   """
   use Ecto.Migration
 
@@ -56,7 +90,7 @@ defmodule Cadence.Repo.Migrations.${module}Baseline do
 
   def up do
     if schema_exists?() do
-      raise "Cadence schema ${layer} already exists; run dev/stack reset"
+      raise "Cadence schema ${area} already exists; run dev/stack reset"
     end
 ${guard_extra}
     Ecto.Adapters.SQL.query!(repo(), File.read!(@baseline_sql), [],
@@ -71,11 +105,11 @@ ${guard_extra}
   end
 
   defp schema_exists? do
-    sql = "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_namespace WHERE nspname = '${layer}')"
+    sql = "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_namespace WHERE nspname = '${area}')"
     Ecto.Adapters.SQL.query!(repo(), sql, [], log: false).rows == [[true]]
   end
 EXS
-    if [ "$layer" = platform ]; then
+    if [ "$area" = platform ]; then
       cat <<'EXS'
 
   # A database migrated before the squash has its tables in `public` and old versions recorded.
@@ -89,10 +123,23 @@ EXS
 
     Ecto.Adapters.SQL.query!(repo(), sql, [], log: false).rows == [[true]]
   end
+
+  # A database migrated by the per-layer baselines (before the per-area ones) has these schemas.
+  defp old_layer_schemas? do
+    sql = """
+    SELECT EXISTS (
+      SELECT 1 FROM pg_catalog.pg_namespace
+      WHERE nspname IN ('management', 'data', 'control', 'reads')
+    )
+    """
+
+    Ecto.Adapters.SQL.query!(repo(), sql, [], log: false).rows == [[true]]
+  end
 EXS
     fi
     echo "end"
-  } > "$dir/migrations/${version}_${layer}_baseline.exs"
+  } > "$dir/migrations/${version}_${area}_baseline.exs"
 done
-psql -d postgres -qc "DROP DATABASE \"$scratch\""
-echo "baselines written under apps/cadence_<layer>/priv/repo/<layer>/"
+rm -f "$late"
+psql -d postgres -qc "DROP DATABASE \"$scratch\"" -c "DROP DATABASE \"$mapped\""
+echo "baselines written under apps/cadence_<area>/priv/repo/<area>/"

@@ -3,7 +3,7 @@
 Owner: **domain**. Status: **shipped** (commit `b2ba4d8c`). Consumers: **api / api-ops**, fe-ops.
 Design: `docs/apogee/domain/alarm-lifecycle.md` (DECISIONS #6, #17).
 
-## Reads: `Cadence.Reads.AlarmEpisodes`
+## Reads: `Cadence.Telemetry.AlarmEpisodes`
 
 ```elixir
 list(scope, mission_id, filters \\ %{}) :: {:ok, %{episodes: [episode], summary: summary}} | {:error, term}
@@ -38,7 +38,7 @@ event = %{id, kind: :raised | :escalated | :deescalated | :acknowledged | :assig
 summary = %{active: n, critical: %{new: n, acknowledged: n}, caution: %{new: n, acknowledged: n}}
 ```
 
-## Commands: `Cadence.Control.Alarms`
+## Commands: `Cadence.Telemetry.AlarmActions`
 
 ```elixir
 acknowledge(scope, mission_id, episode_id, note \\ nil)                  # idempotent
@@ -63,5 +63,5 @@ ground evaluations and rebuilds) and commands.
 
 - Catalog-monitoring episodes are live (runtime partitions). Ground-limit episodes are only as
   fresh as their evaluation job, so always show `last_evaluated_at` for them.
-- `Reads.AlarmList` (ground limits only, latest-state view) still works. Moving the console's
+- `Telemetry.AlarmList` (ground limits only, latest-state view) still works. Moving the console's
   `/alarms` and the action queue to episodes is api's call.

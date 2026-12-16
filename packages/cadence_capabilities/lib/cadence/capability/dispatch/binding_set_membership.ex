@@ -10,7 +10,7 @@ defmodule Cadence.Capability.Dispatch.BindingSetMembership do
   runtime that selects from it use it; the expansion is a function the governance context puts in
   (`expand_member`, `expand_all`), so the runtime never depends on a storage module.
 
-  It is only built by `Cadence.Management.Governance.fetch_binding_set_for_runtime/5`, after the version's
+  It is only built by `Cadence.Fleet.Governance.fetch_binding_set_for_runtime/5`, after the version's
   integrity was checked (its hash is the activation's, its members and artifacts are the version's,
   each artifact hashes to its key), so the content hash is not recomputed from an expansion.
   Copy-safe: plain data, no process or connection.

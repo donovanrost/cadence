@@ -90,7 +90,7 @@ Import catalog).
 | Comms & routing tile | # rules, # routes, verdict | `RoutingRuleStore.list_*`; comms validation findings (`L/reads/comms/pages.ex` `validation_findings`, owner/severity/title/body) | There is no rules→routes distinction, because a rule is per-spacecraft. Show "N routing rules · M spacecraft without a route". |
 | Ground stations tile | # stations, # antennas, degraded state | `GroundStationStore.list` | **Missing:** antennas and station health/degraded. Show the count only, with health shown as unknown. |
 | Data sources tile | # sources, stale ones (last received vs expected) | `L/management/data_sources.ex` inventory, health and watermark events | Need a decoded per-source `{status, last_received_at, expected_interval}`. "Expected every 5m" may not exist. |
-| Apps tile | installed of available, missing ones with consequence text | `Reads.Applications.Inventory`, `ApplicationInstallations.list_for_mission` | The consequence text ("ground limit checks are off") needs a per-app description field. |
+| Apps tile | installed of available, missing ones with consequence text | `Fleet.ApplicationViews.Inventory`, `ApplicationInstallations.list_for_mission` | The consequence text ("ground limit checks are off") needs a per-app description field. |
 | Findings R1 | mission findings grouped by cause: severity (blocker / caution / stale / not set up / optional), title, body, count, fix target (route) | Comms validation findings + spacecraft readiness checks (`L/reads/spacecraft/readiness.ex`, per spacecraft only) | **Missing:** one mission-level readiness endpoint that aggregates and **groups by cause** with counts, and a typed `fix` link target (profile / rule / station / source / app). Today readiness is per spacecraft. |
 | Revisions R2 | last N revisions: number, at, summary, actor | — | **Missing** (see §0). Under option B, show a "recent changes" feed from `OperationalEvents` + routing-rule events + app install events if api can unify them, or drop the panel. |
 | Verdict | "Ready for operations" / "N blockers" | derived from findings | Derive in the client from the decoded findings (blocker count). |
@@ -105,16 +105,16 @@ affected_count, fix: {kind, id} | null}], verdict: {blockers, cautions, suggesti
 
 **Components:** table (Name link, SCID, Profile + version, Routes, Config state, Readiness),
 filter box, empty state, "Add spacecraft" action.
-**Data:** `SpacecraftStore.list_spacecraft_page` + `Reads.Spacecraft.Directory` (the ready flag at
+**Data:** `SpacecraftStore.list_spacecraft_page` + `Fleet.SpacecraftViews.Directory` (the ready flag at
 `directory.ex:172`). **Gap:** a clean JSON list with paging, sorting and `q`, plus a per-row route count.
 
 ## Spacecraft detail (`/setup/spacecraft/:id`)
 
 Reuse the profile page layout: identity (name, SCID, NORAD?), pinned profile/version, configuration
 (active vs draft, catalog revision, review status, approvals), routing rules, overrides.
-**Data:** `Reads.Spacecraft.Configuration` (document, active version, review, approval permissions),
+**Data:** `Fleet.SpacecraftViews.Configuration` (document, active version, review, approval permissions),
 `list_routing_rules_for_spacecraft`, readiness. Actions: save draft, request activation, approve
-(existing `Cadence.Control.SpacecraftConfiguration.submit/decide`). **Gap:** JSON + action endpoints.
+(existing `Cadence.Fleet.SpacecraftConfiguration.submit/decide`). **Gap:** JSON + action endpoints.
 
 ---
 
@@ -128,7 +128,7 @@ Steps: 01 Source, 02 Identity (count + naming pattern + SCID range), 03 Orbit & 
 
 | Need | Source today | Gap |
 | --- | --- | --- |
-| Profiles to pick from (name, version, catalog, protocols) | `SpacecraftTypeStore.list_spacecraft_types`, `Reads.Spacecraft.Profiles.directory` | JSON endpoint |
+| Profiles to pick from (name, version, catalog, protocols) | `SpacecraftTypeStore.list_spacecraft_types`, `Fleet.SpacecraftViews.Profiles.directory` | JSON endpoint |
 | Create one spacecraft | `Spacecraft.Identity.action/5` via bridge `cadence.spacecraft.new` validate/save | JSON endpoint |
 | **Batch create** (N from pattern, or CSV manifest) with server-side validation | — | **Missing:** `POST .../spacecraft/batch:validate` (unique names/SCIDs in mission, profile exists, per-row errors) and `POST .../spacecraft/batch` (atomic create). |
 | Proposed SCIDs (next free range) | — | **Missing:** next-free-SCID suggestion, or have validate return clashes and let the client propose. |
@@ -148,7 +148,7 @@ import runs) for rail 04.
 
 | Need | Source today | Gap |
 | --- | --- | --- |
-| Catalog databases, revisions, import runs | `Catalog.list_*`, `Reads.Catalog.*`, REST `catalog_artifacts` / `catalog_import_runs` (bearer only) | Session JSON endpoints |
+| Catalog databases, revisions, import runs | `Catalog.list_*`, `Models.CatalogViews.*`, REST `catalog_artifacts` / `catalog_import_runs` (bearer only) | Session JSON endpoints |
 | Upload file → import run | LiveView `allow_upload` → `Catalog.Upload.import_revision` (50 MiB, auto-detect importer) | **Missing:** a multipart `POST` for the SPA, and import-run status via a Channel (`catalog:mission:<m>:import_runs` PubSub already exists). |
 | Validation result | import run: status, diagnostics (error/warning/info; code, message, path), failure_reason | JSON shape |
 | Commands vs telemetry counts | only the total `imported_definition_count` | **Missing:** a per-kind count. |
@@ -174,7 +174,7 @@ samples); P3 overrides list (spacecraft link, what differs, since, Reset); P4 st
 
 | Need | Source today | Gap |
 | --- | --- | --- |
-| Profile list + detail (name, version, lifecycle, protocols, frame_parameters, applications) | `SpacecraftTypeStore`, `Reads.Spacecraft.Profiles.directory/detail` | JSON endpoints |
+| Profile list + detail (name, version, lifecycle, protocols, frame_parameters, applications) | `SpacecraftTypeStore`, `Fleet.SpacecraftViews.Profiles.directory/detail` | JSON endpoints |
 | Inherit count (spacecraft per profile/version) | `fleet_summary.profile_version_counts` | per-profile filter |
 | Versions/history | `list_spacecraft_type_versions` | JSON |
 | Edit a profile → new version | `ProfileCreation.action/4` (create). Edit-as-new-version unclear | **Ask api:** can a profile be edited into v+1, and how do pinned spacecraft move to it (they pin a version)? |
@@ -219,8 +219,8 @@ roles, Service identities list. Roles and command-policy tabs are hidden until t
 | --- | --- | --- |
 | 05 Comms & routing | list + detail (transports, routing rules), validation findings | `TransportStore`, `RoutingRuleStore`, comms validation; bridge `cadence.comms.*` today |
 | 06 Ground stations | list + detail + edit | `GroundStationStore` (no coordinates/antennas/health) |
-| 07 Data sources | list + health detail | `Management.DataSources` |
-| 08 Apps | install inventory, install/disable/uninstall | `Reads.Applications.Inventory`, `ApplicationInstallations` |
+| 07 Data sources | list + health detail | `DataConnections.DataSources` |
+| 08 Apps | install inventory, install/disable/uninstall | `Fleet.ApplicationViews.Inventory`, `ApplicationInstallations` |
 | Missions | org mission list + create | `Missions.list_missions`, `Missions.Creation` |
 | Settings | mission settings overview | `Missions.settings_overview` |
 | Audit log | event table with filters | **Missing unified log.** `OperationalEvents.list_events`, provider audit, routing-rule events, app events |

@@ -3,23 +3,24 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
 
   @moduletag :integration
 
-  alias Cadence.Control.Commanding.Release
+  alias Cadence.Commanding.Queue.Release
   alias Cadence.TestSupport.MissionModelBuilders
 
-  alias Cadence.Control.Commanding
-  alias Cadence.Control.Contacts
-  alias Cadence.Data.Runtime
-  alias Cadence.Management.Catalog
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Commanding.Queue
+  alias Cadence.Contacts.Execution
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.Models.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Control.Contacts.Contracts.RealizedContact
-  alias Cadence.Management.Catalog.Contracts.Artifact
-  alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
-  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Commanding.Requests.Contracts.CommandRequest
+  alias Cadence.Contacts.Schedule.Contracts.RealizedContact
+  alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding, TransportBinding}
+  alias Cadence.Models.Catalog.Contracts.Artifact
   alias Cadence.RootComposition
   alias Cadence.SessionTestSupport
   alias CadenceSimulator.COP1.LoopbackPeer
@@ -93,7 +94,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       )
 
     assert {:ok, path_snapshot} =
-             Runtime.path_runtime_snapshot(
+             Engine.path_runtime_snapshot(
                @mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha"
@@ -118,7 +119,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     assert_eventually(fn ->
       match?(
         {:ok, %{provider_runtimes: [%{connected?: true}]}},
-        Runtime.path_runtime_snapshot(
+        Engine.path_runtime_snapshot(
           @mission_id,
           realized_contact.realized_contact_id,
           "uplink-path-alpha"
@@ -167,7 +168,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     assert release_attempt.verification_state in [:pending, :satisfied]
 
     assert_eventually(fn ->
-      case Commanding.fetch_command_request(
+      case Queue.fetch_command_request(
              @organization_id,
              @mission_id,
              released_request.command_request_id
@@ -178,7 +179,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     end)
 
     assert_eventually(fn ->
-      case Commanding.fetch_command_release_attempt(
+      case Queue.fetch_command_release_attempt(
              @organization_id,
              @mission_id,
              release_attempt.command_release_attempt_id
@@ -333,10 +334,10 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Contacts.persist_realized_contact(@organization_id, realized_contact)
+             Schedule.persist_realized_contact(@organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Contacts.start_realized_contact(
+             Execution.start_realized_contact(
                @organization_id,
                @mission_id,
                realized_contact.realized_contact_id

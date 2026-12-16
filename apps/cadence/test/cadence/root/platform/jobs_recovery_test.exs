@@ -4,7 +4,7 @@ defmodule Cadence.Platform.JobsRecoveryTest do
   the queue only if its handler says it's safe to run again; any other becomes outcome_unknown
   and is never re-run on its own.
   """
-  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
+  use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner

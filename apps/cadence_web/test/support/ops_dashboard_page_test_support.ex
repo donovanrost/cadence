@@ -4,12 +4,12 @@ defmodule CadenceWeb.OpsDashboardPageTestSupport do
   # host-protocol helpers went with it, L8a).
 
   import ExUnit.Assertions
-  alias Cadence.Management.Dashboards.{CurrentVersions, DocumentCodec, Documents}
-  alias CadenceWeb.Console.DashboardReadiness
+  alias Cadence.Workspace.DashboardDefinitions.{CurrentVersions, DocumentCodec, Documents}
+  alias CadenceWeb.Console.Workspace.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_workspace/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 

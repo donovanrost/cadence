@@ -211,23 +211,23 @@ The preferred logical namespace is plane-first and domain-focused within each
 plane. For example:
 
 ```text
-Cadence.Management.Activations
-Cadence.Management.ContactPlanning
-Cadence.Management.Commanding
+Cadence.Fleet.Activations
+Cadence.ContactPlanning.Plans
+Cadence.Commanding.Requests
 
-Cadence.Control.ActivationExecution
+Cadence.Fleet.ActivationExecution
 Cadence.Control.Contacts
-Cadence.Control.Commanding
-Cadence.Control.Missions
+Cadence.Commanding.Queue
+Cadence.Fleet.MissionControl
 
 Cadence.Data.Contacts
-Cadence.Data.Runtime.Transports
-Cadence.Data.Commanding
-Cadence.Data.Runtime.Telemetry
+Cadence.MissionRuntime.Engine.Transports
+Cadence.Commanding.Uplink
+Cadence.MissionRuntime.Engine.Telemetry
 ```
 
 Read-side projections live under `Cadence.Projections` and `Cadence.Reads`, named for what they
-project (for example `Cadence.Data.SourceHealth`).
+project (for example `Cadence.DataConnections.SourceHealth`).
 
 An existing context that is cohesive and belongs to one plane may retain its
 domain-first namespace while the architecture is migrated. A context or facade

@@ -4,16 +4,16 @@ defmodule CadenceWeb.ContactPlanningFixtures do
   import ExUnit.Assertions
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.ContactPlanning.Planner
+  alias Cadence.ContactPlanning.Planner.Planner
 
-  alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactRequirements.ContactRequirements
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
+  alias Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.ContactPlanning.Plans.ContactPlans
 
   alias Cadence.PolicyReviewer
 

@@ -2,7 +2,7 @@
 title: Architecture Decision Records
 tags: [decisions, adr, index]
 created: 2026-03-28
-updated: 2026-12-12
+updated: 2026-12-17
 status: active
 ---
 
@@ -37,7 +37,8 @@ For the current implementation shape and developer workflow, start with the
 | [ADR-020](020-xtce-informed-mission-model-intermediate-representation.md) | XTCE-Informed Mission Model Intermediate Representation | Accepted |
 | [ADR-021](021-monorepo-poncho-project-and-package-layout.md) | Monorepo Poncho Project and Package Layout | Accepted |
 | [ADR-022](022-standalone-xtce-library-boundary.md) | Standalone XTCE Library Boundary | Accepted |
-| [ADR-025](025-three-planes-platform-and-libraries.md) | Three Planes, a Platform, Libraries, and the Read Edge | Accepted (stage 1 complete; stage 2 pending; amends ADR-015) |
+| [ADR-025](025-three-planes-platform-and-libraries.md) | Three Planes, a Platform, Libraries, and the Read Edge | Accepted; amended by ADR-026 (planes became roles inside product areas) |
+| [ADR-026](026-product-areas.md) | Product Areas | Accepted (built 2026-12-17; amends ADR-025) |
 
 ## Proposed Decisions
 

@@ -373,9 +373,9 @@ defmodule Cadence.Platform.Observability.Metrics.RuntimeSampler do
   end
 
   defp runtime_registry_entries do
-    case Process.whereis(Cadence.Data.Runtime.Registry) do
+    case Process.whereis(Cadence.MissionRuntime.Engine.Registry) do
       pid when is_pid(pid) ->
-        Registry.select(Cadence.Data.Runtime.Registry, [
+        Registry.select(Cadence.MissionRuntime.Engine.Registry, [
           {{:"$1", :"$2", :_}, [], [{{:"$1", :"$2"}}]}
         ])
 

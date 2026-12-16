@@ -1,45 +1,45 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
-  alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.Contacts
-  alias Cadence.Data.Runtime
-  alias Cadence.Management.Dashboards.DocumentCodec
-  alias Cadence.Management.Dashboards.Documents
-  alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
-  alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Contacts.Schedule
+  alias Cadence.Fleet.ActivationGenerations
+  alias Cadence.Fleet.Governance
+  alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Dashboards.PublishReadiness
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
+  alias Cadence.Workspace.DashboardDefinitions.DocumentCodec
+  alias Cadence.Workspace.DashboardDefinitions.Documents
+  alias Cadence.Workspace.DashboardDefinitions.{Library, Playlists, Sharing}
+  alias Cadence.Workspace.Dashboards.PublishReadiness
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Control.Commanding.CommandQueueEntryRow
-  alias Cadence.Control.Commanding.CommandRequestRow
-  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
-  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.Missions.Reconciler
-  alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
-  alias Cadence.Data.Limits.Store, as: LimitStore
-  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.SourceHealth
-  alias Cadence.Data.Telemetry.Profiler
-  alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
-  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
-  alias Cadence.Management.DataSources
-  alias Cadence.Management.Spacecraft
+  alias Cadence.Commanding.Queue.CommandQueueEntryRow
+  alias Cadence.Commanding.Queue.CommandRequestRow
+  alias Cadence.Commanding.Queue.Contracts.CommandQueueEntry
+  alias Cadence.Commanding.Requests.Contracts.CommandRequest
+  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
+  alias Cadence.DataConnections.DataSources
+  alias Cadence.DataConnections.SourceHealth
+  alias Cadence.Fleet.ActiveModelBasis
+  alias Cadence.Fleet.MissionControl, as: ControlMissions
+  alias Cadence.Fleet.MissionControl.Reconciler
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, ProviderBinding}
+  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
+  alias Cadence.MissionRuntime.Ingress.Profiler
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Observability
   alias Cadence.Platform.Organizations.Contracts.Organization
-  alias Cadence.Reads.MissionModels.ActiveBasis
+  alias Cadence.Telemetry.Limits.Contracts.Event, as: LimitEvent
+  alias Cadence.Telemetry.Limits.Store, as: LimitStore
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, Placement, Section, WidgetDef}
 
   @definitions """
   version: "1.0.0"
@@ -358,7 +358,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         ]
       })
 
-    Contacts.persist_scheduled_contact(ids.organization_id, scheduled_contact)
+    Schedule.persist_scheduled_contact(ids.organization_id, scheduled_contact)
   end
 
   defp ensure_data_sources do
@@ -692,7 +692,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
 
   defp persist_command_context(ids, observed_at) do
     revision_id =
-      ActiveBasis.active_revision_id(ids.organization_id, ids.mission_id) ||
+      ActiveModelBasis.active_revision_id(ids.organization_id, ids.mission_id) ||
         raise "SRE demo command needs an active mission model revision; see #902"
 
     request =
@@ -879,7 +879,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
 
     wait_until(
       fn ->
-        case Contacts.fetch_realized_contact(
+        case Schedule.fetch_realized_contact(
                ids.organization_id,
                ids.mission_id,
                realized_contact_id
@@ -897,7 +897,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   end
 
   defp fetch_downlink_path(ids, realized_contact) do
-    Runtime.path_runtime_snapshot(
+    Engine.path_runtime_snapshot(
       ids.mission_id,
       realized_contact.realized_contact_id,
       ids.downlink_path_id
@@ -1055,21 +1055,21 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     # references in the shared Postgres compatibility stores so both nodes see
     # the same current values with valid packet/evidence provenance.
     Application.put_env(
-      :cadence_data,
+      :cadence_mission_runtime,
       :ingress_archive,
-      module: Cadence.Data.IngressArchive.Postgres
+      module: Cadence.MissionRuntime.IngressArchive.Postgres
     )
 
     Application.put_env(
-      :cadence_data,
+      :cadence_mission_runtime,
       :protocol_record_archive,
-      module: Cadence.Data.Protocol.RecordArchive.Postgres
+      module: Cadence.MissionRuntime.Protocol.RecordArchive.Postgres
     )
 
     Application.put_env(
-      :cadence_data,
+      :cadence_telemetry,
       :telemetry_current_value_store,
-      module: Cadence.Data.Telemetry.CurrentValueStore.Postgres
+      module: Cadence.Telemetry.Storage.CurrentValueStore.Postgres
     )
   end
 end

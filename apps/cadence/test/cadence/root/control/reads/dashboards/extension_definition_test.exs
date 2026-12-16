@@ -1,15 +1,15 @@
 # planes:home root
-defmodule Cadence.Reads.Dashboards.ExtensionDefinitionTest do
+defmodule Cadence.Workspace.Dashboards.ExtensionDefinitionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.Dashboards.Contracts.{WidgetRegistry, WidgetType}
   alias Cadence.Platform.ExtensionPorts
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{WidgetRegistry, WidgetType}
 
   alias Cadence.Flight.DataSources.AdapterRegistry
 
   alias Cadence.Flight.DataSources.AdapterDefinition
 
-  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
+  alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
 
   test "validates every compiled widget type and its authoring presentation identity" do
     for widget_type <- WidgetRegistry.list_types() do

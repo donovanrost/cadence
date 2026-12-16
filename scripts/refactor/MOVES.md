@@ -29,6 +29,10 @@ Cadence.Notifications.*          -> Cadence.Platform.Notifications.*
 ```
 
 - Both sides are exact or both are prefix.
+- A rule may end with `@ <app>` (`Cadence.Management.Accountability.* -> Cadence.Platform.Accountability.* @ cadence_platform`).
+  The lib files, tests and support files of the modules it moves land under `apps/<app>/` instead of
+  the project they came from (the app must exist under `apps/`, or `packages/` when there is no such app; otherwise the run reports an error). Tests derived from
+  the rule go to the same app. Without it a file stays in its own project.
 - The longest matching rule wins; at equal length an exact rule beats a prefix rule. So a prefix
   rule plus an exact rule for one child splits a namespace.
 - An exact rule moves only that module. `Cadence.A.B` exact does not move `Cadence.A.B.C`
@@ -82,6 +86,14 @@ yaml json sh toml heex eex sql py pkl). Not rewritten (history or the tool itsel
 | `Module.concat` with a literal prefix that moves and then a dynamic element | **reported**, not rewritten (needs a human) |
 | File paths (`apps/cadence/lib/cadence/runtime/a.ex`, and `lib/cadence/runtime/a.ex` when unambiguous) in text | rewritten to the new path |
 
+### The area map
+
+After a non-dry run the tool rekeys `apps/cadence_platform/priv/architecture/area_map.exs`
+(or the file named by `--map`): an entry whose feature (`Layer.Feature`) moved whole to one new
+feature gets the new key and loses its third element (the target it was waiting for). A feature
+moved in part or into several features is reported as a note;
+those entries are written by hand. A replay finds nothing to rekey.
+
 ### Credo follow-ups (Elixir files only)
 
 A move changes two things credo checks, and the tool handles both:
@@ -129,6 +141,16 @@ conventional path (not moved), files not moved for lack of a conventional path.
   not tracked beyond the parse above.
 - Dynamic module names (`Module.concat(__MODULE__, x)`, `String.to_existing_atom`) are invisible
   to it.
+
+## The test inventory
+
+`mise exec -- elixir scripts/refactor/tests_of.exs <area>` lists the test files of the layer apps
+and the root that no move rule reaches (their first module is neither a feature's module, nor
+under it, nor `<module>Test`) and whose most-named feature, from the area map, belongs to `<area>`.
+It prints each file with the features it names, then a suggested rule per file
+(`<old> -> <Area>.<Feature>.<Name> @ cadence_<area>`) to review and paste into the node's manifest.
+It changes nothing. Web and simulator tests are not listed: they do not move, their references are
+rewritten by the tool.
 
 ## Replaying
 

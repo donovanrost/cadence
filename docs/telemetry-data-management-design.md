@@ -75,7 +75,7 @@ Current telemetry samples already carry useful provenance:
 
 The current Postgres history store persists samples keyed by `sample_id`.
 Historical range queries are receipt-time based. Latest/current projections use
-the shared `Cadence.Data.Telemetry.Contracts.LatestProjectionOrder` policy:
+the shared `Cadence.Telemetry.Storage.Contracts.LatestProjectionOrder` policy:
 
 ```text
 generation_time || receipt_time, then receipt_time, then sample_id
@@ -387,16 +387,16 @@ This is not the full correction-authority workflow. It is the projection layer
 that future correction and conflict-resolution workflows will update or rebuild.
 
 Consumers should treat the projection table as private persistence. The public
-read boundary is `Cadence.Data.Telemetry.Storage.fetch_observation_identity_state/1`
+read boundary is `Cadence.Telemetry.Storage.Storage.fetch_observation_identity_state/1`
 for a single identity and
-`Cadence.Data.Telemetry.Storage.list_observation_identity_states/2` for mission-
+`Cadence.Telemetry.Storage.Storage.list_observation_identity_states/2` for mission-
 scoped queries filtered by realm, source, binding, point, observable,
 spacecraft, or validity state. Dashboards should consume this domain read model
 when surfacing revision/conflict badges instead of coupling widgets to raw
 projection rows.
 
 Bulk identity-state reads must also be context bounded:
-`Cadence.Data.Telemetry.Storage.fetch_observation_identity_states/2` accepts identity
+`Cadence.Telemetry.Storage.Storage.fetch_observation_identity_states/2` accepts identity
 ids plus organization, mission, realm, data-source, and binding filters. This
 keeps dashboard frame enrichment tied to the same tenant/source context that
 produced the samples rather than relying on observation identity ids as the only
@@ -412,14 +412,14 @@ time range so cached conflict/correction warnings cannot outlive the current
 projection state.
 
 The runtime invalidation boundary is
-`Cadence.Reads.Dashboards.RuntimeInvalidation.telemetry_revision_state_changed/2`.
+`Cadence.Workspace.Dashboards.RuntimeInvalidation.telemetry_revision_state_changed/2`.
 Projection writers and future correction/conflict-resolution workflows should
 call it with organization, mission, data source, source binding, realm,
 observable, and `observation_identity_id` context. Workflows that already have a
 computed `telemetry_revision_dependency` should pass it as an additional filter.
 
 V0 exposes a bounded projection command,
-`Cadence.Data.Telemetry.Storage.apply_observation_identity_decision/3`, for explicit
+`Cadence.Telemetry.Storage.Storage.apply_observation_identity_decision/3`, for explicit
 current-state decisions such as marking an identity canonical, conflicting,
 superseded, or advisory. The command requires tenant/mission context, updates
 decision metadata (`decision_reason`, `decided_at`, payload decision evidence),
@@ -428,7 +428,7 @@ event, and emits telemetry revision-state invalidation. The projection update
 and audit event commit in one transaction; if the event cannot be recorded, the
 current-state projection must not change. The scoped read boundary for audit
 history is
-`Cadence.Data.Telemetry.Storage.list_observation_identity_decision_events/2`.
+`Cadence.Telemetry.Storage.Storage.list_observation_identity_decision_events/2`.
 
 This is still not the full correction-authority workflow. It gives Cadence a
 durable event surface for operator/system decisions while leaving richer
@@ -463,7 +463,7 @@ the live console under the default projection policy. Backfill/correction
 authority can still introduce explicit supersession rules later; those rules
 must be auditable rather than implicit receipt-time side effects.
 
-The first read-side contract is `Cadence.Data.Telemetry.Contracts.SelectionPolicy`. It
+The first read-side contract is `Cadence.Telemetry.Storage.Contracts.SelectionPolicy`. It
 normalizes dashboard/read options into a data-management view:
 
 - `:canonical` (default) applies `validity_state: :canonical`; missing legacy
@@ -794,7 +794,7 @@ serialization. It carries:
 The envelope should be produced before a TSDB write. Physical stores can then
 enforce uniqueness or indexes, but they do not invent observation identity.
 
-`Cadence.Data.Telemetry.Storage` is the router for this write path. It groups samples
+`Cadence.Telemetry.Storage.Storage` is the router for this write path. It groups samples
 by mission, builds `WriteContext`, creates `ObservationEnvelope` records, and
 dispatches them through a configured `Storage.Writer`. Storage failures are
 returned to the persistence caller; they are not silently best-effort.
@@ -875,7 +875,7 @@ The current enforceable source contract is:
   isolation profile so operators can distinguish shared-filtered reads from
   organization, mission, and customer-owned physical boundaries.
 
-`Cadence.Control.DataSources.ManagedQuestDBProvisioning` is the first concrete operation
+`Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioning` is the first concrete operation
 for managed isolated TSDB sources. It plans an organization- or mission-isolated
 QuestDB data source, applies pending versioned QuestDB SQL migrations through
 `SchemaMigrator`, persists the data-source projection/event, and records
@@ -883,7 +883,7 @@ redacted provisioning evidence such as isolation boundary, endpoint/topology
 refs, and applied migration versions. The operation deliberately keeps raw
 connection credentials and executable migration callbacks out of public plan,
 event, and data-source evidence.
-`Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs` is the durable execution
+`Cadence.DataConnections.DataSourceOperations.ManagedQuestDBProvisioningJobs` is the durable execution
 boundary for that operation. It enqueues a `managed_questdb_provisioning`
 background job with a redacted request payload, executes provisioning through
 the shared `Cadence.Platform.Jobs` runner, gets runtime-only migration credentials or
@@ -1082,7 +1082,7 @@ Dashboard runtime invalidations are the immediate cache/refresh consequence of
 these data-management transitions. Telemetry storage writes emit
 `source_watermark_changed` for live cache entries and `historical_data_changed`
 for snapshot/archive cache entries through
-`Cadence.Reads.Dashboards.RuntimeInvalidation.Event`. Those runtime invalidation
+`Cadence.Workspace.Dashboards.RuntimeInvalidation.Event`. Those runtime invalidation
 events are typed and observable through runtime health, but they are not a
 replacement for durable operational events such as backfill completion,
 correction applied, or source watermark advanced/regressed. Current backfill/
@@ -1098,7 +1098,7 @@ Start with the canonical write path and keep read-model replacement separate.
 Recommended first slice:
 
 1. Add the write-path envelope contract (`WriteContext` + `ObservationEnvelope`)
-   and route telemetry history writes through `Cadence.Data.Telemetry.Storage`.
+   and route telemetry history writes through `Cadence.Telemetry.Storage.Storage`.
 2. Provide local QuestDB development plumbing through Docker Compose and
    versioned QuestDB SQL migrations.
 3. Make QuestDB the configured managed history writer.
@@ -1142,9 +1142,9 @@ to the intended TSDB contract.
 
 ## 19. Cadence Modules Referenced
 
-`Cadence.Flight.Ingress.RawEvidence` · `Cadence.Data.Protocol.Contracts.PacketRecord` ·
-`Cadence.Data.Telemetry.Contracts.Sample` · `Cadence.Data.Telemetry.{CurrentValueStore,HistoryStore}` ·
+`Cadence.Flight.Ingress.RawEvidence` · `Cadence.MissionRuntime.Protocol.Contracts.PacketRecord` ·
+`Cadence.MissionRuntime.Engine.Contracts.Sample` · `Cadence.Telemetry.Storage.{CurrentValueStore,HistoryStore}` ·
 `Cadence.Platform.Persistence.Schemas.TelemetrySampleRow` ·
-`Cadence.Data.Telemetry.LatestValues` ·
-`Cadence.Data.Limits.Contracts.Event` · `Cadence.Data.DerivedTelemetry.Contracts.Sample` ·
-`Cadence.Data.Replay`.
+`Cadence.Telemetry.Storage.LatestValues` ·
+`Cadence.Telemetry.Limits.Contracts.Event` · `Cadence.Telemetry.DerivedTelemetry.Contracts.Sample` ·
+`Cadence.MissionRuntime.Replay`.

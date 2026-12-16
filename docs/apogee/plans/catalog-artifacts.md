@@ -1,7 +1,7 @@
 # L18 catalog artifact page, reimport, download: shape proposal (fe-setup → api, cc lead)
 
 fe-setup, 2026-11-13. BACKLOG §11 L18. ux `screens/Catalog.md` has no artifact page; this follows the LiveView
-`/missions/:id/catalog/artifacts/:artifact_id` (`Reads.Catalog.Artifacts.catalog_artifact_show`) and keeps the
+`/missions/:id/catalog/artifacts/:artifact_id` (`Models.CatalogViews.Artifacts.catalog_artifact_show`) and keeps the
 console's catalog patterns (index §A, import run §C).
 
 ## What exists (read, 2026-11-13)

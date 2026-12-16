@@ -35,7 +35,7 @@ Detail and refs: change-sets.md §1, plus these routing facts:
 - Saving materializes a new PathTemplate + LinkAssignment per direction **on every save and never
   retires the old ones**; orphans stay `active` (`L/comms/routing_rule_store.ex:288-390`).
 - The only runtime consumer is `ProviderScheduling.list_ready_downlink_routes/resolve_rule`
-  (`L/contacts/provider_scheduling.ex:75-314`), which handles downlink only. Contacts snapshot the
+  (`L/providers/scheduling.ex:75-314`), which handles downlink only. Contacts snapshot the
   path template at booking, so rule changes never touch booked contacts.
 - Rules pin a transport *version*, and nothing re-points them when the transport changes.
 - `PathTemplate` + `LinkSetup.apply_link_template/5` is an older template-to-many mechanism with
@@ -106,7 +106,7 @@ spacecraft_config_overrides
 - `path` must be a schema field with `overridable: true` (§3), or a routing path:
   - `routing.<rule_id>.excluded_stations`: a list of station ids
   - `routing.<rule_id>.enabled`: `false` to opt out of a rule
-- **Effective config** (`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective.resolve(profile_version, overrides)`)
+- **Effective config** (`Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective.resolve(profile_version, overrides)`)
   is pure and used everywhere: materialization, spacecraft configuration entries for the binding
   set, reads, preview.
 - When the profile changes a path that a spacecraft overrides, the **override wins** (P4 "keeps
@@ -139,7 +139,7 @@ sugar for "profile catalog update with rollout" or "override on a subset". This 
 
 ## 3. Field schema (P1 form generation)
 
-`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema.sections/0` returns, per section, a list of
+`Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Schema.sections/0` returns, per section, a list of
 `%{path, label, type, unit, enum, range, default, overridable, runtime_impact, help}`:
 - `type`: `integer | boolean | enum | string | reference`
 - `enum`: `[%{value, label}]` (e.g. `%{value: "tm", label: "CCSDS TM"}`), so the UI never

@@ -1,15 +1,19 @@
-# Verifies the test homes of ADR-025 (docs/architecture/plane-split-decisions.md): every test file
+# Verifies the test homes (ADR-025 and ADR-026, docs/architecture/plane-split-decisions.md): every test file
 # and every test support module lives in the folder of the lowest app that can compile it, from the compiled graph.
 #
 #   cd apps/<app> && MIX_ENV=test mise exec -- mix run --no-start ../../scripts/architecture/check_test_homes.exs [--tsv out.tsv] [--quiet]
 #
-# Run it in every app that holds tests: `apps/cadence_platform`, `apps/cadence_data`, `apps/cadence_management`, `apps/cadence_control` and `apps/cadence_reads` (homes platform, data, management,
-# control and reads; platform folders are `test/cadence/platform` and `test/support/platform`) and
-# `apps/cadence` (the composition root, `root`). A test file or support module sits in the folder of the lowest app that can compile it,
-# and that app's own `test/` holds it, so each app is checked against the folders it contains.
+# Run it in every app that holds tests: `apps/cadence_platform`, each area app and
+# `apps/cadence` (the composition root, `root`). The home of an app is its name without `cadence_`
+# (folders `test/cadence/<home>` and `test/support/<home>`). A test file or support module sits in the
+# folder of the lowest app that can compile it, and that app's own `test/` holds it, so each app is
+# checked against the folders it contains.
 #
-# Homes, lowest first: platform < management, data < control < reads < root. An app may use the apps
-# below it, and Management and Data do not see each other (a file needing both is control's).
+# Homes and their order (X0 design 5.7). Which app may use which is read from `.workspace.exs`, the
+# one source of the Mix dependency direction: an area may use the areas of its check and Platform, `root`
+# everything. The home of a file is the join of what it references: the app with the smallest set of
+# apps it may use that holds all of them (`commanding` or `workspace` for areas that are not on one
+# chain, `root` when nothing else does).
 #
 # How a file's need is found:
 #   * test files (`test/cadence/**`, `plane_test/**`) are compiled together in this VM with a compiler
@@ -36,48 +40,90 @@
 # rule holds with "root" meaning the apps that still exist above it.
 
 defmodule TS.Homes do
-  @order [:platform, :management, :data, :control, :reads, :root]
-  @layers %{
-    "Platform" => :platform,
-    "Management" => :management,
-    "Data" => :data,
-    "Control" => :control,
-    "Reads" => :reads
-  }
   @root_names ~w(Cadence Cadence.Application Cadence.ExtensionCatalog Cadence.RootComposition)
 
-  # S0 design 2.3: a Mix task lives in the lowest app that has what it calls. The tasks still sit in
-  # the root's lib; their tests follow the app they will move to.
+  # S0 design 2.3: a Mix task lives in the lowest app that has what it calls; its test follows it.
   @task_homes %{
     "Mix.Tasks.Cadence.Architecture.Check" => :platform,
     "Mix.Tasks.Cadence.Db.Migrate" => :platform,
-    "Mix.Tasks.Cadence.Config.FramingDrift" => :management,
-    "Mix.Tasks.Cadence.Dashboards.Validate" => :management,
-    "Mix.Tasks.Cadence.Profile" => :data,
-    "Mix.Tasks.Cadence.Questdb.Migrate" => :data,
-    "Mix.Tasks.Cadence.Questdb.Smoke" => :data,
-    "Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision" => :control,
-    "Mix.Tasks.Cadence.Repairs.BackfillPairing" => :control
+    "Mix.Tasks.Cadence.Config.FramingDrift" => :ground_network,
+    "Mix.Tasks.Cadence.Dashboards.Validate" => :workspace,
+    "Mix.Tasks.Cadence.Profile" => :mission_runtime,
+    "Mix.Tasks.Cadence.Questdb.Migrate" => :telemetry,
+    "Mix.Tasks.Cadence.Questdb.Smoke" => :telemetry,
+    "Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision" => :data_connections,
+    "Mix.Tasks.Cadence.Repairs.BackfillPairing" => :contact_planning
   }
 
-  def order, do: @order
+  # Reads `.workspace.exs`: the direct dependencies of every home, and the order of the homes.
+  def init(root) do
+    {config, _} = Code.eval_file(Path.join(root, ".workspace.exs"))
 
-  # The home needed to hold code that needs every home in `homes` at once.
+    checks =
+      for check <- Keyword.fetch!(config, :checks),
+          Keyword.get(check, :module) == Workspace.Checks.EnforceBoundaries,
+          do: {check[:opts][:tag], check[:opts][:allowed_tags]}
+
+    boundaries = Map.new(checks)
+    areas = for {{:area, area}, _} <- checks, do: area
+
+    area_deps =
+      for area <- areas, into: %{} do
+        {area, for({:area, a} <- boundaries[{:area, area}], do: a) ++ [:platform]}
+      end
+
+    direct =
+      area_deps
+      |> Map.put(:platform, [])
+      |> Map.put(:root, [:platform | areas])
+
+    order = [:platform] ++ areas ++ [:root]
+    closure = Map.new(order, fn home -> {home, reach(direct, [home], MapSet.new())} end)
+
+    app_dirs =
+      root |> Path.join("apps") |> File.ls!() |> Enum.map(&String.to_atom/1) |> MapSet.new()
+
+    :persistent_term.put(__MODULE__, %{
+      order: order,
+      closure: closure,
+      apps: app_dirs,
+      areas: areas
+    })
+  end
+
+  defp reach(_direct, [], seen), do: seen
+
+  defp reach(direct, [home | rest], seen) do
+    if MapSet.member?(seen, home),
+      do: reach(direct, rest, seen),
+      else: reach(direct, Map.get(direct, home, []) ++ rest, MapSet.put(seen, home))
+  end
+
+  defp state, do: :persistent_term.get(__MODULE__)
+
+  def order, do: state().order
+
+  # The home that holds code which needs every home in `homes` at once: the one with the smallest
+  # set of apps it may use among those that may use them all; the order of `order/0` breaks a tie.
   def join(homes) do
+    %{order: order, closure: closure} = state()
     homes = MapSet.new(homes)
 
     cond do
-      MapSet.member?(homes, :root) -> :root
-      MapSet.member?(homes, :reads) -> :reads
-      MapSet.member?(homes, :control) -> :control
-      MapSet.member?(homes, :management) and MapSet.member?(homes, :data) -> :control
-      MapSet.member?(homes, :data) -> :data
-      MapSet.member?(homes, :management) -> :management
-      true -> :platform
+      MapSet.member?(homes, :root) ->
+        :root
+
+      true ->
+        order
+        |> Enum.with_index()
+        |> Enum.filter(fn {home, _} -> MapSet.subset?(homes, closure[home]) end)
+        |> Enum.min_by(fn {home, i} -> {MapSet.size(closure[home]), i} end)
+        |> elem(0)
     end
   end
 
-  def below?(a, b), do: Enum.find_index(@order, &(&1 == a)) < Enum.find_index(@order, &(&1 == b))
+  # Whether a file in `home` can use code of `need`.
+  def may_use?(home, need), do: MapSet.member?(state().closure[home], need)
 
   # Home of a module name that is not a support module: nil when it is a library or Elixir/OTP.
   def name_home(name) when is_binary(name) do
@@ -99,13 +145,38 @@ defmodule TS.Homes do
 
       true ->
         case String.split(name, ".") do
-          ["Cadence", layer | _] when is_map_key(@layers, layer) -> Map.fetch!(@layers, layer)
+          ["Cadence", "Platform" | _] -> :platform
+          ["Cadence", namespace | _] -> area_home(name, namespace)
           _ -> nil
         end
     end
   end
 
-  # The home folder of a path, e.g. test/cadence/reads/x_test.exs -> :reads, test/support/data/y.ex -> :data
+  # An area namespace names a home, unless the module is a library's (the catalog package defines
+  # `Cadence.Telemetry.PacketDefinition`).
+  defp area_home(name, namespace) do
+    with area when area != nil <-
+           Cadence.Platform.Architecture.AreaMap.area_of_namespace(namespace),
+         true <- area in state().areas,
+         false <- library?(name) do
+      area
+    else
+      _ -> nil
+    end
+  end
+
+  defp library?(name) do
+    module = String.to_atom("Elixir." <> name)
+
+    with true <- Code.ensure_loaded?(module),
+         {:ok, app} <- :application.get_application(module) do
+      not MapSet.member?(state().apps, app)
+    else
+      _ -> false
+    end
+  end
+
+  # The home folder of a path, e.g. test/cadence/fleet/x_test.exs -> :fleet, test/support/root/y.ex -> :root
   def path_home(path) do
     case Path.split(path) do
       ["test", "cadence", home | _] -> folder(home)
@@ -115,10 +186,7 @@ defmodule TS.Homes do
     end
   end
 
-  defp folder(home) do
-    atom = Enum.find(@order, &(Atom.to_string(&1) == home))
-    atom
-  end
+  defp folder(home), do: Enum.find(order(), &(Atom.to_string(&1) == home))
 end
 
 defmodule TS.Tracer do
@@ -149,6 +217,7 @@ end
 
 quiet? = Keyword.get(opts, :quiet, false)
 root = Path.expand("../../..", __DIR__)
+TS.Homes.init(Path.expand("../..", __DIR__))
 # The app is the project under the current directory (apps/cadence_platform, apps/cadence, ...).
 app = File.cwd!()
 
@@ -291,13 +360,17 @@ pins =
 findings =
   for {kind, path, need} <- items do
     home = TS.Homes.path_home(path)
-    need = if pins[path] && not TS.Homes.below?(pins[path], need), do: pins[path], else: need
+
+    need =
+      if pins[path] && pins[path] != need && TS.Homes.may_use?(pins[path], need),
+        do: pins[path],
+        else: need
 
     cond do
       is_nil(home) -> {:unplaced, kind, path, need, home}
-      TS.Homes.below?(home, need) -> {:too_low, kind, path, need, home}
-      TS.Homes.below?(need, home) -> {:too_high, kind, path, need, home}
-      true -> nil
+      home == need -> nil
+      TS.Homes.may_use?(home, need) -> {:too_high, kind, path, need, home}
+      true -> {:too_low, kind, path, need, home}
     end
   end
   |> Enum.reject(&is_nil/1)
@@ -344,7 +417,7 @@ if out = opts[:explain] do
             h =
               TS.Homes.name_home(r) ||
                 with(sup when not is_nil(sup) <- module_file[r], do: support_need[sup]),
-            h == need or (need == :control and h in [:management, :data]),
+            h == need,
             do: "#{h}:#{r}"
 
       "#{path}\t#{need}\t#{Enum.join(forcing, " ")}"

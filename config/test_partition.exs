@@ -5,31 +5,36 @@ import Config
 # Every project's runtime.exs imports this file in the :test environment (S0 design 2.4), because
 # each project reads only its own runtime config.
 #
-# One database per app stack (S0 design 7.1): a lower app's tests run on a database that has none
-# of the schemas above it. `platform` is the Platform app's own, `data` the Data app's (Platform and
-# Data schemas), `management` the Management app's (Platform and Management schemas), `control` the
-# Control app's (Platform, Management, Data and Control schemas), `reads` the Reads app's (every
-# layer's schema); `full` is every project that runs the whole node (the root, web, simulator).
+# One database per app (X0 design 5.8, DEC-X0-5): `cadence_test_<app>_<partition>`, named after the app
+# without its `cadence_` prefix; `full` for the apps that run the whole node (the root, web, simulator).
+# An area app's database holds its own area's schema and those of the areas it depends on: its baseline
+# lives in its own `priv/repo/<area>/`, and `Repo.migration_paths/0` finds the baselines of the apps on
+# the code path (ADR-026 section 7). A test of an area therefore cannot touch a table of an area it does
+# not depend on.
 partition = System.get_env("MIX_TEST_PARTITION", "")
 app = Mix.Project.config()[:app]
 
 stack =
-  case app do
-    :cadence_platform -> "platform"
-    :cadence_data -> "data"
-    :cadence_management -> "management"
-    :cadence_control -> "control"
-    :cadence_reads -> "reads"
-    _other -> "full"
-  end
+  if app in [:cadence, :cadence_web, :cadence_simulator],
+    do: "full",
+    else: app |> Atom.to_string() |> String.replace_prefix("cadence_", "")
 
 suffix = if partition == "", do: "", else: "_#{partition}"
 
 config :cadence_platform, Cadence.Platform.Repo, database: "cadence_test_#{stack}#{suffix}"
 
-# The ingress journal is Data's: only the projects that run Data get a path.
-if app not in [:cadence_platform, :cadence_management] do
-  config :cadence_data, :ingress_journal,
+# The ingress journal is the Mission runtime's: only the projects that run it get a path.
+if app not in [
+     :cadence_platform,
+     :cadence_attention,
+     :cadence_models,
+     :cadence_fleet,
+     :cadence_data_connections,
+     :cadence_ground_network,
+     :cadence_contacts,
+     :cadence_contact_planning
+   ] do
+  config :cadence_mission_runtime, :ingress_journal,
     base_path:
       Path.join(
         System.tmp_dir!(),

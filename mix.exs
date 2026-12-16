@@ -1,34 +1,57 @@
-defmodule CadenceWorkspace.MixProject do
+defmodule CadenceMonorepo.MixProject do
   use Mix.Project
 
-  # ADR-025 section 2, in dependency order. Every layer is its own app and runs its whole suite
-  # (boot check included) with `mix test` in that app. A layer may still keep a few no-start
-  # tests of its own (`plane_test/<layer>` in its app): `@no_start_layers`.
-  @app_layers [:platform, :data, :management, :control, :reads]
-  @no_start_layers [:data, :management, :control, :reads]
-
-  @child_apps [
-    :cadence_platform,
-    :cadence_data,
-    :cadence_management,
-    :cadence_control,
-    :cadence_reads,
-    :cadence,
-    :cadence_boundary,
-    :cadence_semantics,
-    :cadence_capabilities,
-    :cadence_flight_types,
-    :cadence_catalog,
-    :ccsds,
-    :xtce,
-    :sgp4,
-    :cadence_simulator,
-    :cadence_web
+  # The area apps, in dependency order (ADR-026 section 1). One entry
+  # per app: its name (the app is `:cadence_<name>`, its suite folder `test/cadence/<name>/`) and the
+  # paths of its no-start tests, which run with the application down (empty for none). An extraction
+  # node adds its area's line here; `test.<name>`, `test.planes`, `format.all` and the project paths
+  # all come from this list.
+  @area_apps [
+    platform: [],
+    mission_runtime: [
+      "plane_test/mission_runtime",
+      "test/cadence/mission_runtime/engine/processed_ingress_batch_test.exs",
+      "test/cadence/mission_runtime/engine/timer_service_test.exs",
+      "test/cadence/mission_runtime/engine/transport_runtime_test.exs"
+    ],
+    attention: [],
+    models: [],
+    fleet: ["plane_test/fleet"],
+    data_connections: [],
+    ground_network: [],
+    contacts: ["plane_test/contacts"],
+    contact_planning: [],
+    telemetry: [
+      "plane_test/telemetry",
+      "test/cadence/telemetry/mission_runtime/engine/ingress_persistence_projector_test.exs",
+      "test/cadence/telemetry/mission_runtime/engine/provider_ingress_executor_test.exs"
+    ],
+    commanding: ["plane_test/commanding"],
+    workspace: ["plane_test/workspace"]
   ]
+
+  # The apps that are not layer or area apps, with their directories, after the area apps.
+  @other_apps [
+    cadence: "apps/cadence",
+    cadence_boundary: "packages/cadence_boundary",
+    cadence_semantics: "packages/cadence_semantics",
+    cadence_capabilities: "packages/cadence_capabilities",
+    cadence_flight_types: "packages/cadence_flight_types",
+    cadence_contributions: "packages/cadence_contributions",
+    cadence_catalog: "packages/cadence_catalog",
+    ccsds: "packages/ccsds",
+    xtce: "packages/xtce",
+    sgp4: "packages/sgp4",
+    cadence_simulator: "apps/cadence_simulator",
+    cadence_web: "apps/cadence_web"
+  ]
+
+  @area_app_names for {name, _} <- @area_apps, do: :"cadence_#{name}"
+  @child_apps @area_app_names ++ Keyword.keys(@other_apps)
 
   def project do
     [
-      app: :cadence_workspace,
+      app: :cadence_monorepo,
       workspace: [type: :workspace],
       elixirc_paths: [],
       version: "0.1.0",
@@ -40,20 +63,17 @@ defmodule CadenceWorkspace.MixProject do
 
   def cli do
     [
-      preferred_envs: [
-        precommit: :test,
-        "precommit.checks": :test,
-        "test.fast": :test,
-        "test.runtime": :test,
-        "test.platform": :test,
-        "test.management": :test,
-        "test.control": :test,
-        "test.data": :test,
-        "test.reads": :test,
-        "test.planes": :test,
-        "test.integration": :test,
-        "test.cluster": :test
-      ]
+      preferred_envs:
+        [
+          precommit: :test,
+          "precommit.checks": :test,
+          "test.fast": :test,
+          "test.runtime": :test,
+          "test.root": :test,
+          "test.planes": :test,
+          "test.integration": :test,
+          "test.cluster": :test
+        ] ++ for({name, _} <- @area_apps, do: {:"test.#{name}", :test})
     ]
   end
 
@@ -68,6 +88,12 @@ defmodule CadenceWorkspace.MixProject do
   end
 
   defp aliases do
+    area_tests = for {name, _} <- @area_apps, do: {:"test.#{name}", [&run_area_tests(name, &1)]}
+
+    area_tests ++ base_aliases()
+  end
+
+  defp base_aliases do
     [
       setup: ["deps.get", workspace_command("deps.get")],
       "cadence.scale.run": [&run_scale/1],
@@ -85,11 +111,6 @@ defmodule CadenceWorkspace.MixProject do
       "test.runtime": [
         workspace_test_command(projects: [:cadence], task_args: ["--only", "runtime"])
       ],
-      "test.platform": [&run_platform_tests/1],
-      "test.management": [&run_management_tests/1],
-      "test.control": [&run_control_tests/1],
-      "test.data": [&run_data_tests/1],
-      "test.reads": [&run_reads_tests/1],
       "test.root": [&run_root_tests/1],
       "test.planes": [&run_plane_tests/1],
       "test.integration": [
@@ -144,38 +165,14 @@ defmodule CadenceWorkspace.MixProject do
     workspace_command("test", with_test_env(opts))
   end
 
-  # One app's suite: every test file under `test/cadence/<home>/`, then the layer's boot and
-  # no-start tests under `plane_test/<layer>/`. A test lives in the folder of the lowest app that
-  # can compile it (ADR-025); `test/cadence/root/` holds what needs composition modules.
-  # `scripts/architecture/check_test_homes.exs` verifies the folders.
-  defp run_platform_tests(args), do: run_app_tests(:platform, args)
-
-  # The Management app's own suite (its boot check included: it starts no process of its own), then
-  # its three tests that need the application down (`plane_test/management`, run with `--no-start`).
-  defp run_management_tests(args) do
-    run_app_tests(:management, args)
-    run_plane_test(:management, args)
-  end
-
-  # The Control app's own suite (its boot check included), then its tests that need the application
-  # down (`plane_test/control`, run with `--no-start`).
-  defp run_control_tests(args) do
-    run_app_tests(:control, args)
-    run_plane_test(:control, args)
-  end
-
-  # The Data app's own suite (its boot check included), then its tests that need the application
-  # down (`plane_test/data` and five runtime tests, run with `--no-start`).
-  defp run_data_tests(args) do
-    run_app_tests(:data, args)
-    run_plane_test(:data, args)
-  end
-
-  # The Reads app's own suite (its boot check included), then its tests that need the application
-  # down (`plane_test/reads`, run with `--no-start`).
-  defp run_reads_tests(args) do
-    run_app_tests(:reads, args)
-    run_plane_test(:reads, args)
+  # One app's suite: every test file under `test/cadence/<home>/`, then the app's no-start tests
+  # (`plane_test/<name>` and listed files, run with the application down). A test lives in the folder
+  # of the lowest app that can compile it (ADR-025); `test/cadence/root/` holds what needs composition
+  # modules. `scripts/architecture/check_test_homes.exs` verifies the folders. The app's own suite
+  # includes its boot check.
+  defp run_area_tests(name, args) do
+    run_app_tests(name, args)
+    run_plane_test(name, args)
   end
 
   defp run_root_tests(args) do
@@ -184,19 +181,25 @@ defmodule CadenceWorkspace.MixProject do
     )
   end
 
-  # An extracted layer's suite is its app's own `mix test`, with its boot check among the tests.
-  defp run_app_tests(layer, args) when layer in @app_layers do
-    run_workspace_test(with_test_env(projects: [:"cadence_#{layer}"], task_args: args))
+  # An app's suite is its own `mix test`, with its boot check among the tests.
+  defp run_app_tests(name, args) do
+    run_workspace_test(with_test_env(projects: [:"cadence_#{name}"], task_args: args))
   end
 
-  # The boot-isolation suites of every layer, with the application not started.
+  # The boot-isolation suites of every app, with the application not started.
   defp run_plane_tests(args) do
-    Enum.each(@app_layers, &run_app_tests(&1, ["test/cadence/#{&1}/boot_test.exs" | args]))
-    Enum.each(@no_start_layers, &run_plane_test(&1, args))
+    Enum.each(@area_apps, fn {name, _} ->
+      run_app_tests(name, ["test/cadence/#{name}/boot_test.exs" | args])
+    end)
+
+    Enum.each(@area_apps, fn {name, _} -> run_plane_test(name, args) end)
   end
 
-  defp run_plane_test(layer, args) do
-    run_workspace_test(plane_test_options(layer, task_args: args))
+  # An app with no no-start tests has nothing to run here.
+  defp run_plane_test(name, args) do
+    if plane_test_paths(name) != [] do
+      run_workspace_test(plane_test_options(name, task_args: args))
+    end
   end
 
   defp run_workspace_test(opts) do
@@ -215,8 +218,8 @@ defmodule CadenceWorkspace.MixProject do
     |> with_test_env()
   end
 
-  # A plane's no-start tests live in the app that owns the layer.
-  defp plane_test_project(plane) when plane in @app_layers, do: :"cadence_#{plane}"
+  # An app's no-start tests live in the app itself.
+  defp plane_test_project(name), do: :"cadence_#{name}"
 
   defp with_test_env(opts) do
     Keyword.update(opts, :env, [{"MIX_ENV", "test"}], &[{"MIX_ENV", "test"} | &1])
@@ -305,33 +308,12 @@ defmodule CadenceWorkspace.MixProject do
     end
   end
 
-  defp child_path(:cadence_platform), do: "apps/cadence_platform"
-  defp child_path(:cadence_data), do: "apps/cadence_data"
-  defp child_path(:cadence_management), do: "apps/cadence_management"
-  defp child_path(:cadence_control), do: "apps/cadence_control"
-  defp child_path(:cadence_reads), do: "apps/cadence_reads"
-  defp child_path(:cadence), do: "apps/cadence"
-  defp child_path(:cadence_catalog), do: "packages/cadence_catalog"
-  defp child_path(:cadence_boundary), do: "packages/cadence_boundary"
-  defp child_path(:cadence_semantics), do: "packages/cadence_semantics"
-  defp child_path(:cadence_capabilities), do: "packages/cadence_capabilities"
-  defp child_path(:cadence_flight_types), do: "packages/cadence_flight_types"
-  defp child_path(:ccsds), do: "packages/ccsds"
-  defp child_path(:xtce), do: "packages/xtce"
-  defp child_path(:sgp4), do: "packages/sgp4"
-  defp child_path(:cadence_simulator), do: "apps/cadence_simulator"
-  defp child_path(:cadence_web), do: "apps/cadence_web"
-
-  defp plane_test_paths(:data) do
-    [
-      "plane_test/data",
-      "test/cadence/data/runtime/ingress_persistence_projector_test.exs",
-      "test/cadence/data/runtime/processed_ingress_batch_test.exs",
-      "test/cadence/data/runtime/provider_ingress_executor_test.exs",
-      "test/cadence/data/runtime/timer_service_test.exs",
-      "test/cadence/data/runtime/transport_runtime_test.exs"
-    ]
+  defp child_path(app) do
+    case Keyword.fetch(@other_apps, app) do
+      {:ok, path} -> path
+      :error -> "apps/#{app}"
+    end
   end
 
-  defp plane_test_paths(plane), do: ["plane_test/#{plane}"]
+  defp plane_test_paths(name), do: Keyword.fetch!(@area_apps, name)
 end

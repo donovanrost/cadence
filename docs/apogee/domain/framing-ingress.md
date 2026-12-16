@@ -46,7 +46,7 @@ ingest path and activation admission). `L` = `apps/cadence/lib/cadence`.
      `Governance.persist_binding_set`.
   3. Create the activation request **pre-approved with the change set's own review evidence**,
      and persist the activation, all in the same transaction. That adds
-     `Management.Activations.request_reviewed/…`: it records the change-set review instead of a
+     `Fleet.Activations.request_reviewed/…`: it records the change-set review instead of a
      second decision row, and keeps `ApprovalAdmission` re-validation. The revision gets
      `activation_id` and `generation`.
   4. After commit, run the existing tail (ensure_started → `apply_generation` →
@@ -82,7 +82,7 @@ wait behind a flag until fe-setup's review page shows the HOLD?
   `"framing_authority" => "profile"` and an explicit `"framing"` map. Only change-set generations
   write those. Legacy entries carry neither, so their decode is unchanged. Source runtime bases
   now allow 8,000 sources; the old cap was 1,000 and would have broken fleets past it.
-- **(2) built** (`8f798dde`): `Cadence.Management.Comms.FramingDrift.audit/2`,
+- **(2) built** (`8f798dde`): `Cadence.GroundNetwork.Comms.FramingDrift.audit/2`,
   `mix cadence.config.framing_drift`, and readiness finding `framing_drift` (caution, fix
   `{profile, id}`).
 - **(3) build plan, behind the per-mission flag `cadence.configuration` →
@@ -91,7 +91,7 @@ wait behind a flag until fe-setup's review page shows the HOLD?
     `spacecraft_override` on those paths, report `:generation`. With the flag off they behave as
     in P1 (no activation), and the preview says so.
   - **Inside the apply transaction:** an injected composition builder
-    (`Cadence.Control.Configuration.Generation`) builds the affected spacecraft's entries from
+    (`Cadence.Fleet.Configuration.Generation`) builds the affected spacecraft's entries from
     effective config, marked `framing_authority: profile`. It stores the fleet, composes and
     persists the binding set, and creates the activation request **pre-approved by the change
     set**. That only happens when the set satisfied the activation policy: direct, or reviewed by
@@ -108,7 +108,7 @@ wait behind a flag until fe-setup's review page shows the HOLD?
 ## Default on (DECISIONS #45, 2026-11-09)
 
 After qa's #33 and #36 gates passed, `profile_framing_generations` defaults to **on**
-(`Cadence.Platform.ConfigurationSettings`). A mission can still turn it off: an explicit
+(`Cadence.Fleet.ConfigurationSettings`). A mission can still turn it off: an explicit
 mission-level setting overrides the default.
 
 The framing compatibility HOLD now checks only spacecraft whose runtime framing the apply would

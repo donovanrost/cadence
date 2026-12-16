@@ -5,11 +5,11 @@ defmodule Cadence.Application do
 
   use Application
 
-  alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
-  alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
-  alias Cadence.Data.Retention, as: DataRetention
-  alias Cadence.Data.Runtime
-  alias Cadence.Management.DataSources
+  alias Cadence.DataConnections.DataSourceOperations
+  alias Cadence.DataConnections.DataSources
+  alias Cadence.Fleet.Supervisor, as: Fleet
+  alias Cadence.MissionRuntime.Engine
+  alias Cadence.MissionRuntime.Retention, as: DataRetention
   alias Cadence.Platform.Accounts.EnvironmentAdminPolicy
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Drain
@@ -27,12 +27,13 @@ defmodule Cadence.Application do
       |> Application.get_env(:environment_admin, [])
       |> EnvironmentAdminPolicy.from_config()
 
-    # The layers below start with their own applications (Reads' caches and supervisors in
-    # `Cadence.Reads.Application`); the root's own processes follow them.
+    # The layers below start with their own applications (Workspace's supervisors in
+    # `Cadence.Workspace.Application`); the root's own processes follow them.
     children =
       background_job_children() ++
         retention_children() ++
-        [{Drain, callback: fn -> drain_runtime(composition) end}]
+        [{Drain, callback: fn -> drain_runtime(composition) end}] ++
+        mission_recovery_children(composition)
 
     opts = [strategy: :one_for_one, name: Cadence.Supervisor]
 
@@ -61,13 +62,20 @@ defmodule Cadence.Application do
   defp drain_runtime(composition) do
     # Stop reconcilers, schedulers and provider-control callbacks before closing
     # data-plane admission. Database and archive resources stay alive to drain.
-    with :ok <-
-           Supervisor.terminate_child(
-             Cadence.Control.ApplicationSupervisor,
-             composition.control.control_process_namespace.root_supervisor
-           ) do
-      Runtime.drain(composition.data.runtime_process_namespace)
+    with :ok <- terminate_areas(RootComposition.drain_order(composition)) do
+      Engine.drain(composition.mission_runtime.runtime_process_namespace)
     end
+  end
+
+  # A child the node did not start (mission recovery turned off) has nothing to stop.
+  defp terminate_areas(order) do
+    Enum.reduce_while(order, :ok, fn {supervisor, child_id}, :ok ->
+      case Supervisor.terminate_child(supervisor, child_id) do
+        :ok -> {:cont, :ok}
+        {:error, :not_found} -> {:cont, :ok}
+        {:error, _reason} = error -> {:halt, error}
+      end
+    end)
   end
 
   defp initialize_after_start(environment_admin_policy) do
@@ -77,7 +85,7 @@ defmodule Cadence.Application do
   end
 
   defp maybe_bootstrap_data_sources do
-    data_sources_config = Application.get_env(:cadence_reads, :data_sources, [])
+    data_sources_config = Application.get_env(:cadence_data_connections, :data_sources, [])
 
     if Keyword.get(data_sources_config, :bootstrap_defaults?, false) do
       _ = DataSources.ensure_default_managed_sources!()
@@ -86,8 +94,17 @@ defmodule Cadence.Application do
     :ok
   end
 
+  # Mission recovery starts after every area's processes (their applications start before this
+  # one), so a recovered mission finds its schedulers, consumers and dispatcher already running.
+  defp mission_recovery_children(composition) do
+    Fleet.recovery_children(
+      composition.fleet,
+      Application.get_env(:cadence_fleet, :mission_control, [])
+    )
+  end
+
   # Retention for Platform's own tables (#694): one chunked sweeper per rule. Data's rules start
-  # with Data (`Cadence.Data.Supervisor`); what Data decides and Platform follows is passed in.
+  # with Data (`Cadence.MissionRuntime.Supervisor`); what Data decides and Platform follows is passed in.
   defp retention_children do
     Retention.children(
       [
@@ -103,7 +120,7 @@ defmodule Cadence.Application do
     if Application.get_env(:cadence_platform, :start_background_jobs, true) do
       job_runner =
         RootComposition.job_handlers()
-        |> capture_data_source_job_policies()
+        |> DataSourceOperations.job_handlers()
         |> JobRunner.new()
 
       background_job_opts =
@@ -114,35 +131,6 @@ defmodule Cadence.Application do
       [{Cadence.Platform.Jobs.Supervisor, background_job_opts}]
     else
       []
-    end
-  end
-
-  defp capture_data_source_job_policies(handlers) do
-    handlers
-    |> capture_data_source_job_policy(
-      :managed_questdb_provisioning,
-      ManagedQuestDBProvisioningJobs,
-      :managed_questdb_provisioning
-    )
-    |> capture_data_source_job_policy(
-      :tsdb_backend_lifecycle,
-      TSDBBackendLifecycleJobs,
-      :tsdb_backend_lifecycle
-    )
-  end
-
-  defp capture_data_source_job_policy(handlers, job_type, module, config_key) do
-    case Map.get(handlers, job_type) do
-      {^module, :execute_enqueued_run} ->
-        policy =
-          :cadence_control
-          |> Application.get_env(config_key, [])
-          |> module.policy()
-
-        Map.put(handlers, job_type, module.handler(policy))
-
-      _custom_or_missing_handler ->
-        handlers
     end
   end
 end

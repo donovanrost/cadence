@@ -8,7 +8,7 @@ fe-setup, 2026-11-13. BACKLOG §11 L19. ux `screens/AppSurfaces.md` routes: spac
   (`[:spacecraft]` only). Everything else is mission or org scope.
 - **S1 already takes `?spacecraft_id=`**: `AppSurfaceController.route_context/2` fetches the spacecraft and builds
   `HostContext.spacecraft(mission, spacecraft)`; the console's `fetchSurfaceHost` already passes it.
-- **A1 lists mission scope only**: `Reads.MissionApps.load/2` uses `Registry.available_for_scope(:mission)` and the
+- **A1 lists mission scope only**: `Fleet.MissionApps.load/2` uses `Registry.available_for_scope(:mission)` and the
   mission's installations, so a spacecraft's apps and their per-spacecraft status have no read.
 
 ## Proposed: one read (`/api/v1/missions/:mission_id/spacecraft/:spacecraft_id/apps`)

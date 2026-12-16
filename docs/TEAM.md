@@ -41,6 +41,26 @@ Path ownership follows the domain: the file or folder name says whose it is. Sha
 `application.ex`, `mix.exs`/`mix.lock`, `config/`, the console route list) can be edited by anyone for their
 own lines; Platform (backend) or Console (frontend) reviews.
 
+### Area owners
+
+Each product area (ADR-026) has one owner, who holds its `README.md` up to date and reviews changes to
+its contracts. To be filled in.
+
+| Area | Owner |
+| --- | --- |
+| Platform | |
+| Mission runtime | |
+| Attention | |
+| Models | |
+| Fleet | |
+| Data connections | |
+| Ground network | |
+| Contacts | |
+| Contact planning | |
+| Telemetry | |
+| Commanding | |
+| Workspace | |
+
 ### Headcount
 
 - Total live agents across both machines: **16**, including the CTO. Per machine: **6** on laptop 1 (it

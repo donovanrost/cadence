@@ -1,13 +1,18 @@
 defmodule Cadence.RootComposition do
   @moduledoc """
-  The node's composition: the four layer compositions and the job handlers the layers declare.
+  The node's composition: one composition per area that owns processes, and the job handlers the
+  apps declare.
 
-  Each layer owns its own composition value (`Cadence.Platform.Composition`,
-  `Cadence.Data.Composition`, `Cadence.Control.Composition`, `Cadence.Reads.Composition`) and its
-  root supervisor takes only that value. This module builds the four in dependency order and
-  passes what a layer needs from the ones below: the event bus from Platform to everyone, Data's
-  runtime namespace and session policy to Control, Data's telemetry policies to Reads. Only
-  `Cadence.Application` (and the tests of this composition) use it; no layer references it.
+  Each area owns its own composition value and its supervisor takes only that value:
+  `platform` (`Cadence.Platform.Composition`), `mission_runtime` (`Cadence.MissionRuntime.Composition`),
+  `fleet` (`Cadence.Fleet.Composition`), `data_connections` (`Cadence.DataConnections.Composition`),
+  `ground_network` (`Cadence.GroundNetwork.Composition`), `contacts` (`Cadence.Contacts.Composition`),
+  `commanding` (`Cadence.Commanding.Composition`) and `workspace` (`Cadence.Workspace.Composition`).
+  This module builds them in dependency order and passes what an area needs from the ones below:
+  the event bus from Platform to all, the runtime's process namespace (and, to Contacts, its
+  uplink session policy) from Mission runtime to Fleet and Contacts, Fleet's process namespace to
+  Contacts, the telemetry policies from Mission runtime to Workspace. Only `Cadence.Application`
+  (and the tests of this composition) use it; no area references it.
 
   `from_application/1` captures the production values from application config. Explicit options
   (the layers' own option names) replace captured values and are intended for tests and alternate
@@ -15,28 +20,62 @@ defmodule Cadence.RootComposition do
   addresses or storage paths.
   """
 
-  alias Cadence.Control.Composition, as: ControlComposition
-  alias Cadence.Data.Composition, as: DataComposition
+  alias Cadence.Commanding.Application, as: CommandingApplication
+  alias Cadence.Commanding.Composition, as: CommandingComposition
+  alias Cadence.Commanding.Supervisor, as: CommandingSupervisor
+  alias Cadence.Contacts.Application, as: ContactsApplication
+  alias Cadence.Contacts.Composition, as: ContactsComposition
+  alias Cadence.Contacts.Supervisor, as: ContactsSupervisor
+  alias Cadence.DataConnections.Composition, as: DataConnectionsComposition
+  alias Cadence.DataConnections.Supervisor, as: DataConnectionsSupervisor
+  alias Cadence.Fleet.Composition, as: FleetComposition
+  alias Cadence.Fleet.MissionControl.Recovery
+  alias Cadence.Fleet.Supervisor, as: FleetSupervisor
+  alias Cadence.GroundNetwork.Composition, as: GroundNetworkComposition
+  alias Cadence.GroundNetwork.Supervisor, as: GroundNetworkSupervisor
+  alias Cadence.MissionRuntime.Composition, as: MissionRuntimeComposition
   alias Cadence.Platform.Composition, as: PlatformComposition
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
-  alias Cadence.Reads.Composition, as: ReadsComposition
+  alias Cadence.Telemetry.Storage, as: DataTelemetry
+  alias Cadence.Workspace.Composition, as: WorkspaceComposition
 
-  # Each layer's own key, in dependency order: an extracted layer's under its own application.
-  @layer_job_handler_keys [
-    {:cadence_management, :job_handlers},
-    {:cadence_data, :job_handlers},
-    {:cadence_control, :job_handlers},
-    {:cadence_reads, :job_handlers}
+  # The name of the root application's supervisor (`Cadence.Application`), which runs mission recovery.
+  @root_supervisor Cadence.Supervisor
+
+  # The apps that declare durable job handlers (`config <app>, :job_handlers`), in dependency
+  # order. An extracted area app adds one entry.
+  @job_handler_apps [
+    :cadence_models,
+    :cadence_data_connections,
+    :cadence_ground_network,
+    :cadence_contacts,
+    :cadence_telemetry,
+    :cadence_workspace
   ]
 
-  @enforce_keys [:platform, :data, :control, :reads]
-  defstruct @enforce_keys
+  @fields [
+    :platform,
+    :mission_runtime,
+    :fleet,
+    :data_connections,
+    :ground_network,
+    :contacts,
+    :commanding,
+    :workspace
+  ]
+
+  @enforce_keys @fields
+  defstruct @fields
 
   @type t :: %__MODULE__{
           platform: PlatformComposition.t(),
-          data: DataComposition.t(),
-          control: ControlComposition.t(),
-          reads: ReadsComposition.t()
+          mission_runtime: MissionRuntimeComposition.t(),
+          fleet: FleetComposition.t(),
+          data_connections: DataConnectionsComposition.t(),
+          ground_network: GroundNetworkComposition.t(),
+          contacts: ContactsComposition.t(),
+          commanding: CommandingComposition.t(),
+          workspace: WorkspaceComposition.t()
         }
 
   @doc """
@@ -53,16 +92,41 @@ defmodule Cadence.RootComposition do
   def from_application(opts \\ []) when is_list(opts), do: build(opts, &layer_from_application/2)
 
   @doc """
-  The durable job handlers of the node, by job type. Each layer declares its own under its own key
-  (`config :cadence_management, :job_handlers`, `config :cadence_data, :job_handlers`,
-  `config :cadence_control, :job_handlers`, `config :cadence_reads, :job_handlers`); they are merged in dependency order. `Cadence.Platform.Jobs.Runner`
-  routes by this map.
+  The durable job handlers of the node, by job type. Each app that declares some does so under its
+  own namespace (`config :cadence_models, :job_handlers`, and likewise for the others in
+  `@job_handler_apps`); they are merged in dependency order. `Cadence.Platform.Jobs.Runner` routes
+  by this map.
   """
   @spec job_handlers() :: %{optional(atom()) => JobRunner.handler()}
   def job_handlers do
-    Enum.reduce(@layer_job_handler_keys, %{}, fn {app, key}, handlers ->
-      Map.merge(handlers, Application.get_env(app, key, %{}))
+    Enum.reduce(@job_handler_apps, %{}, fn app, handlers ->
+      Map.merge(handlers, Application.get_env(app, :job_handlers, %{}))
     end)
+  end
+
+  @doc "The apps that declare job handlers, in the order `job_handlers/0` merges them."
+  @spec job_handler_apps() :: [atom()]
+  def job_handler_apps, do: @job_handler_apps
+
+  @doc """
+  What drain stops, in order: `{supervisor, child id}` pairs for `Supervisor.terminate_child/2`.
+  Mission recovery stops first (it only starts missions; the root application's supervisor runs it),
+  then each area's supervisor in reverse start order: Commanding, Contacts (the area's whole
+  supervisor, under the application's), Ground network
+  (the provider event ingestion, under the area's supervisor), Data connections (the probe
+  scheduler, under the area's supervisor), then Fleet's mission supervisor. Workspace and Platform are not
+  drained, and the mission runtime drains after them (`Cadence.MissionRuntime.Engine.drain/1`).
+  """
+  @spec drain_order(t()) :: [{Supervisor.supervisor(), term()}]
+  def drain_order(%__MODULE__{}) do
+    [
+      {@root_supervisor, Recovery},
+      {CommandingApplication.supervisor_name(), CommandingSupervisor},
+      {ContactsApplication.supervisor_name(), ContactsSupervisor},
+      {GroundNetworkSupervisor.name(), GroundNetworkSupervisor.ingestion_supervisor_id()},
+      {DataConnectionsSupervisor.name(), DataConnectionsSupervisor.probe_scheduler_id()},
+      {FleetSupervisor.name(), FleetSupervisor.mission_supervisor_id()}
+    ]
   end
 
   @doc "A `Cadence.Platform.Jobs.Runner` over `job_handlers/0`, for a caller that runs jobs in-process."
@@ -73,28 +137,42 @@ defmodule Cadence.RootComposition do
     platform = builder.(PlatformComposition, opts)
     event_bus_opts = Keyword.put(opts, :event_bus, platform.event_bus)
 
-    data = builder.(DataComposition, event_bus_opts)
+    mission_runtime = builder.(MissionRuntimeComposition, event_bus_opts)
 
-    control =
-      builder.(
-        ControlComposition,
-        Keyword.merge(event_bus_opts,
-          runtime_process_namespace: data.runtime_process_namespace,
-          uplink_session_policy: data.uplink_session_policy
-        )
+    # What Mission runtime passes to the areas that run beside it.
+    runtime_opts =
+      Keyword.put(
+        event_bus_opts,
+        :runtime_process_namespace,
+        mission_runtime.runtime_process_namespace
       )
 
-    reads =
+    fleet = builder.(FleetComposition, runtime_opts)
+
+    contacts =
       builder.(
-        ReadsComposition,
-        Keyword.merge(event_bus_opts,
-          current_value_store_policy: data.current_value_store_policy,
-          telemetry_storage_policy: data.telemetry_storage_policy,
-          history_store_policy: data.history_store_policy
-        )
+        ContactsComposition,
+        runtime_opts
+        |> Keyword.put(:uplink_session_policy, mission_runtime.uplink_session_policy)
+        |> Keyword.put(:mission_process_namespace, fleet.process_namespace)
       )
 
-    %__MODULE__{platform: platform, data: data, control: control, reads: reads}
+    workspace =
+      builder.(
+        WorkspaceComposition,
+        Keyword.merge(event_bus_opts, DataTelemetry.composed_policies(mission_runtime))
+      )
+
+    %__MODULE__{
+      platform: platform,
+      mission_runtime: mission_runtime,
+      fleet: fleet,
+      data_connections: builder.(DataConnectionsComposition, event_bus_opts),
+      ground_network: builder.(GroundNetworkComposition, event_bus_opts),
+      contacts: contacts,
+      commanding: builder.(CommandingComposition, event_bus_opts),
+      workspace: workspace
+    }
   end
 
   defp layer_new(layer, opts), do: layer.new!(opts)

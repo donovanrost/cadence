@@ -47,7 +47,7 @@ Examples:
 
 The main current example is:
 
-- [`Cadence.Data.Telemetry.CurrentValueStore`](../../apps/cadence/lib/cadence/data/telemetry/current_value_store.ex)
+- [`Cadence.Telemetry.Storage.CurrentValueStore`](../../apps/cadence/lib/cadence/data/telemetry/current_value_store.ex)
 
 The default backend is ETS, which is hot-path safe and optimized for latest
 value reads.
@@ -95,8 +95,8 @@ Use an archive when the data is:
 
 Current examples:
 
-- [`Cadence.Data.IngressArchive`](../../apps/cadence/lib/cadence/data/ingress_archive.ex)
-- [`Cadence.Data.Protocol.RecordArchive`](../../apps/cadence/lib/cadence/data/protocol/record_archive.ex)
+- [`Cadence.MissionRuntime.IngressArchive`](../../apps/cadence/lib/cadence/data/ingress_archive.ex)
+- [`Cadence.MissionRuntime.Protocol.RecordArchive`](../../apps/cadence/lib/cadence/data/protocol/record_archive.ex)
 
 Good archive candidates:
 

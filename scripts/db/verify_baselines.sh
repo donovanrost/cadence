@@ -1,36 +1,38 @@
 #!/usr/bin/env bash
-# Faithfulness check of the five per-layer baselines (S0 design 6.1 step 5, DEC-ORCH-25).
+# Faithfulness check of the per-area baselines (ADR-026 section 7, DB node).
 #
-#   1. OLD      the pre-squash tree (OLD_REF): its 55 migrations on an empty database, all in `public`.
-#   2. EXPECTED OLD after scripts/db/map_to_sql.sh (per-layer schemas, the two renames, the two
-#               orphan drops, the 13 functions moved, three function bodies qualified).
-#   3. NEW      an empty database migrated by the committed per-layer baselines.
+#   1. OLD      the per-layer tree (OLD_REF): its five baselines and later migrations on an empty database.
+#   2. EXPECTED OLD after scripts/db/map_to_sql.sh (area schemas, tables, views and functions moved).
+#   3. NEW      an empty database migrated by the committed per-area baselines.
 #
 # Checks (any difference fails):
 #   A. pg_dump -s of NEW == pg_dump -s of EXPECTED, byte for byte.
 #   B. A catalog listing (tables, columns with type/null/default/collation, constraints, indexes,
-#      triggers, functions, sequences) of OLD and NEW is equal once schema qualifiers are stripped,
-#      the two renames are applied to OLD and the two dropped tables are removed from it. This is the
-#      "equal modulo qualification, renames and drops" claim, with no map step in between.
-#   C. Placement: every NEW table is in the schema schema_map.tsv names, `public` holds only
-#      schema_migrations, and the platform/management functions are where DEC-ORCH-25.8 puts them.
+#      triggers, functions, sequences, views) of OLD and NEW is equal once schema qualifiers are
+#      stripped: "equal modulo qualification", with no map step in between.
+#   C. Placement: every NEW table and view is in the schema schema_map.tsv names, `public` holds only
+#      schema_migrations, every function is in the schema function_map.tsv names, and no trigger calls
+#      a function of another area's schema (a platform function may be called from anywhere).
+#   D. Stacks: for every area app, a database migrated by only that app's stack (its own baseline and
+#      those of its transitive dependencies, as Repo.migration_paths/0 finds them in a test run) takes
+#      all of them: no baseline names a table of an area outside its stack.
 #
 # Usage: scripts/db/verify_baselines.sh   (exit 0 and "verify_baselines: OK" when clean)
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 work="$(mktemp -d)"
-trap 'rm -rf "$work"; for d in cadence_db_old cadence_db_expected cadence_db_new; do psql -d postgres -qc "DROP DATABASE IF EXISTS $d" >/dev/null 2>&1 || true; done' EXIT
+trap 'rm -rf "$work"; for d in cadence_db_old cadence_db_expected cadence_db_new cadence_db_stack; do psql -d postgres -qc "DROP DATABASE IF EXISTS $d" >/dev/null 2>&1 || true; done' EXIT
 
-echo "1. OLD: migrating the pre-squash tree ($OLD_REF)"
+echo "1. OLD: migrating the per-layer tree ($OLD_REF)"
 old_db cadence_db_old
 echo "2. EXPECTED: applying the schema map"
 fresh_db cadence_db_expected cadence_db_old
 map_db cadence_db_expected
-echo "3. NEW: migrating the per-layer baselines"
+echo "3. NEW: migrating the per-area baselines"
 fresh_db cadence_db_new
 paths=()
-for layer in $LAYERS; do paths+=("$ROOT/apps/cadence_$layer/priv/repo/$layer/migrations"); done
+for area in $AREAS; do paths+=("$(area_dir "$area")/migrations"); done
 migrate cadence_db_new "${paths[@]}"
 
 status=0
@@ -41,30 +43,43 @@ pg_dump -s --no-owner --no-privileges cadence_db_new > "$work/new.sql"
 if diff -u "$work/expected.sql" "$work/new.sql" > "$work/a.diff"; then echo "   identical"
 else echo "   DIFFERENT"; head -60 "$work/a.diff"; status=1; fi
 
-echo "B. catalog: OLD vs NEW modulo qualification, renames, drops"
-strip='s/\b(public|platform|management|data|control|reads)\.//g'
-rename='s/\bops_dashboards/dashboards/g; s/\bcomms_ground_stations/ground_stations/g'
-orphans='ops_fleet_policy_recoveries|dashboard_runtime_invalidation_decision'
-psql -d cadence_db_old -X -q -f "$DB_SCRIPTS/catalog.sql" | perl -pe "$strip" \
-  | grep -Ev "$orphans" \
-  | perl -pe "$rename" | sort > "$work/old.cat"
+echo "B. catalog: OLD vs NEW modulo qualification"
+strip='s/\b(platform|management|data|control|reads|mission_runtime|models|fleet|data_connections|ground_network|contacts|contact_planning|telemetry|commanding|workspace)\.//g'
+psql -d cadence_db_old -X -q -f "$DB_SCRIPTS/catalog.sql" | perl -pe "$strip" | sort > "$work/old.cat"
 psql -d cadence_db_new -X -q -f "$DB_SCRIPTS/catalog.sql" | perl -pe "$strip" | sort > "$work/new.cat"
 if diff -u "$work/old.cat" "$work/new.cat" > "$work/b.diff"; then echo "   identical ($(wc -l < "$work/new.cat") facts)"
 else echo "   DIFFERENT"; head -60 "$work/b.diff"; status=1; fi
 
 echo "C. placement"
-awk -F'\t' 'NR > 1 && $5 != "drop" { print $2 "|" ($5 == "rename" ? $4 : $1) }' \
-  "$DB_SCRIPTS/schema_map.tsv" | sort > "$work/placement.want"
+awk -F'\t' 'NR > 1 { print $2 "|" $1 }' "$DB_SCRIPTS/schema_map.tsv" | sort > "$work/placement.want"
 psql -d cadence_db_new -Atc "SELECT schemaname || '|' || tablename FROM pg_tables
+  WHERE schemaname NOT IN ('pg_catalog', 'information_schema', 'public')
+  UNION ALL SELECT schemaname || '|' || viewname FROM pg_views
   WHERE schemaname NOT IN ('pg_catalog', 'information_schema', 'public')" | sort > "$work/placement.got"
 if diff -u "$work/placement.want" "$work/placement.got" > "$work/c.diff"; then
-  echo "   $(wc -l < "$work/placement.got") tables in their layer schema"
+  echo "   $(wc -l < "$work/placement.got") tables and views in their area schema"
 else echo "   DIFFERENT"; head -40 "$work/c.diff"; status=1; fi
 public="$(psql -d cadence_db_new -Atc "SELECT string_agg(tablename, ',') FROM pg_tables WHERE schemaname = 'public'")"
 [ "$public" = "schema_migrations" ] || { echo "   public holds: $public"; status=1; }
-funcs="$(psql -d cadence_db_new -Atc "SELECT nspname || ':' || count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = pronamespace
-  WHERE nspname NOT IN ('pg_catalog', 'information_schema') GROUP BY nspname ORDER BY 1" | tr '\n' ' ')"
-[ "$funcs" = "management:9 platform:4 " ] || { echo "   functions: $funcs"; status=1; }
+awk -F'\t' 'NR > 1 { print $2 "|" $1 }' "$DB_SCRIPTS/function_map.tsv" | sort > "$work/functions.want"
+psql -d cadence_db_new -Atc "SELECT n.nspname || '|' || p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')" | sort > "$work/functions.got"
+if diff -u "$work/functions.want" "$work/functions.got" > "$work/c2.diff"; then echo "   $(wc -l < "$work/functions.got") functions in their area schema"
+else echo "   functions DIFFERENT"; head -40 "$work/c2.diff"; status=1; fi
+foreign="$(psql -d cadence_db_new -Atc "SELECT c.relname || ' calls ' || fn.nspname || '.' || p.proname
+  FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace cn ON cn.oid = c.relnamespace
+  JOIN pg_proc p ON p.oid = t.tgfoid JOIN pg_namespace fn ON fn.oid = p.pronamespace
+  WHERE NOT t.tgisinternal AND fn.nspname NOT IN ('platform', cn.nspname)")"
+[ -z "$foreign" ] || { echo "   triggers calling another area's function: $foreign"; status=1; }
+
+echo "D. stacks: each area app's own and upstream baselines migrate alone"
+for area in $AREAS; do
+  paths=(); stack="$(stack_of "$area" | tr '\n' ' ')"
+  for a in $stack; do paths+=("$(area_dir "$a")/migrations"); done
+  fresh_db cadence_db_stack
+  if out="$(migrate cadence_db_stack "${paths[@]}" 2>&1)"; then echo "   $area: $stack"
+  else echo "   $area: FAILED on stack $stack"; echo "$out" | tail -8; status=1; fi
+done
 
 [ "$status" -eq 0 ] && echo "verify_baselines: OK" || echo "verify_baselines: FAILED"
 exit "$status"
