@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.SourceAdapterContribution do
+defmodule Cadence.Platform.Extensions.SourceAdapterContribution do
   @moduledoc "A typed package contribution referencing one built-in dashboard source adapter."
 
   @type t :: %__MODULE__{

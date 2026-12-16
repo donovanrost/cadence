@@ -15,8 +15,8 @@ defmodule Cadence.Reads.Administration.PlatformAudit do
 
   alias Cadence.Platform.PlatformAdmins
   alias Cadence.Platform.PlatformAudit, as: Audit
+  alias Cadence.Platform.PlatformDirectory
   alias Cadence.Reads.Administration
-  alias Cadence.Reads.PlatformDirectory
 
   @page 100
 

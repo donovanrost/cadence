@@ -22,12 +22,16 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
   """
 
   alias Cadence.Boundary.Modules
-  alias Cadence.Platform.Architecture.{Finding, Layer}
+  alias Cadence.Platform.Architecture.{AreaMap, Finding, Layer}
 
   @readers ~w(get_env fetch_env fetch_env! compile_env compile_env!)a
 
-  # The application namespaces of the configuration: the root's and each layer app's.
-  @apps ~w(cadence cadence_platform cadence_management cadence_data cadence_control cadence_reads)a
+  # The application namespaces of the configuration: the root's, each plane app's and each area
+  # app's (`config :cadence_<area>`, X0 design 5.2).
+  @apps Enum.uniq(
+          ~w(cadence cadence_platform cadence_management cadence_data cadence_control cadence_reads)a ++
+            for(area <- AreaMap.areas(), do: :"cadence_#{area}")
+        )
 
   @type described :: %{doc: String.t() | nil, callbacks?: boolean()}
 

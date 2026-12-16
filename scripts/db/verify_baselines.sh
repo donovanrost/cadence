@@ -30,7 +30,7 @@ map_db cadence_db_expected
 echo "3. NEW: migrating the per-layer baselines"
 fresh_db cadence_db_new
 paths=()
-for layer in $LAYERS; do paths+=("$ROOT/apps/cadence_$layer/priv/repo/$layer/migrations"); done
+for layer in $LAYERS; do paths+=("$ROOT/apps/cadence_platform/priv/repo/$layer/migrations"); done
 migrate cadence_db_new "${paths[@]}"
 
 status=0

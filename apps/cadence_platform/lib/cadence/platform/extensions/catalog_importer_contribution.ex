@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.CatalogImporterContribution do
+defmodule Cadence.Platform.Extensions.CatalogImporterContribution do
   @moduledoc "A typed package contribution referencing one built-in catalog importer version."
 
   @type t :: %__MODULE__{

@@ -25,7 +25,7 @@ defmodule Cadence.ExtensionCatalog do
 
   alias Cadence.Flight.DataSources.AdapterDefinition
 
-  alias Cadence.Management.Extensions.{
+  alias Cadence.Platform.Extensions.{
     ApplicationContribution,
     CapabilityContribution,
     CatalogImporterContribution,

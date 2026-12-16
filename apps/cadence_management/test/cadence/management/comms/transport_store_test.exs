@@ -10,13 +10,13 @@ defmodule Cadence.Management.Comms.TransportStoreTest do
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Comms.TransportStore
   alias Cadence.Management.Contacts
-  alias Cadence.Management.Extensions.Contracts.ConfigurationDefinition
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Extensions.Contracts.ConfigurationDefinition
   alias Cadence.Platform.JsonDocument
 
   describe "TCP transport kind" do

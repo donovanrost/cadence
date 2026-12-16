@@ -49,7 +49,7 @@ dropping its old database too (`dropdb cadence_test<N>`; the next `mix test` mak
 
 Tables live in one Postgres schema per layer (`platform`, `management`, `data`, `control`,
 `reads`); there is no `search_path`, so an unqualified table name fails. Migrations are one
-directory per layer under `apps/cadence/priv/repo/<layer>/migrations` and run through
+directory per layer under `apps/cadence_platform/priv/repo/<layer>/migrations` and run through
 `mix cadence.db.migrate` (not `mix ecto.migrate`, which reads only `priv/repo/migrations`). A new
 migration goes in its layer's directory with a version after `20261213000005`.
 

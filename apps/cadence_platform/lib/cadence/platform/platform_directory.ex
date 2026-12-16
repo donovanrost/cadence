@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.PlatformDirectory do
+defmodule Cadence.Platform.PlatformDirectory do
   @moduledoc """
   Cross-organization listing and search reads for the platform admin area (console L7):
   organizations, members, invitations, missions and service identities, each listing one

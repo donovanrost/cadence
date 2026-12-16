@@ -95,7 +95,7 @@ orchestrator's checkout or anyone else's worktree.
    not such a bug: fix it.
 8. **Migrations.**
    - Only nodes whose section says so add migrations, in the owning layer's
-     `apps/<app>/priv/repo/<layer>/migrations/`.
+     `apps/cadence_platform/priv/repo/<layer>/migrations/` (all baselines live in Platform until the DB node).
    - Versions come from your node's range in DAG.md (`2026121700NN` plus a two-digit counter, where NN
      is the node's number). Never take a version outside your range.
    - Baselines are regenerated only by the DB node.

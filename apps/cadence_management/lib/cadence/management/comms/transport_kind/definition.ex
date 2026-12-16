@@ -3,7 +3,7 @@ defmodule Cadence.Management.Comms.TransportKind.Definition do
 
   alias Cadence.Boundary.Modules
   alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Extensions.Contracts.ConfigurationDefinition
+  alias Cadence.Platform.Extensions.Contracts.ConfigurationDefinition
 
   @type t :: %__MODULE__{
           form_value: binary(),

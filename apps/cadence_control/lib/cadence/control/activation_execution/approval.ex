@@ -9,12 +9,12 @@ defmodule Cadence.Control.ActivationExecution.Approval do
   """
   alias Cadence.Control.ActivationExecution.Preflight
   alias Cadence.Control.SpacecraftConfiguration.Authors
-  alias Cadence.Management.Accountability
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.ConfigurationLock
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
+  alias Cadence.Platform.Accountability
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
 

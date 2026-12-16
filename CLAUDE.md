@@ -91,8 +91,8 @@ leases that Data runs from). Nothing in a plane or Platform depends on Reads or 
 direction (a layer app has no dependency on a higher one); the checker enforces the rest.
 
 **Per layer:** its Postgres schema (`platform`, `management`, `data`, `control`, `reads`; `@schema_prefix`
-on every schema module), baseline migration (`apps/<app>/priv/repo/<layer>/`; `mix cadence.db.migrate`
-runs all five), test database (`cadence_test_<stack>_<partition>`) and config namespace
+on every schema module), baseline migration (until the DB node all five are in `apps/cadence_platform/priv/repo/<layer>/`;
+`mix cadence.db.migrate` runs them), test database (`cadence_test_<app>_<partition>`, every schema in it) and config namespace
 (`config :cadence_<layer>`, in the app's `config/layer.exs`; only the root's composition block names a
 higher layer's module). A test goes in the lowest app that can compile it.
 

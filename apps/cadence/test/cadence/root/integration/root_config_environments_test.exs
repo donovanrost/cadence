@@ -1,0 +1,58 @@
+defmodule Cadence.Integration.RootConfigEnvironmentsTest do
+  @moduledoc """
+  The root's config registers the ports a lower layer reads but a higher layer implements
+  (DEC-SP-4). The test environment also loads each layer's `test.exs`, which can register a double
+  or the real module, so a test that reads the running application's env cannot see a registration
+  that is missing in dev or prod (BUG-X0-1: the booking-outcome listener was set only in Control's
+  `test.exs`). This test evaluates the root's config files the way a release or a dev run does and
+  reads the result.
+  """
+  use ExUnit.Case, async: true
+
+  @config Path.expand("../../../../config/config.exs", __DIR__)
+
+  # {app, key} => the value a dev or prod node must have.
+  @registrations [
+    {{:cadence_control, :booking_outcome_listeners},
+     [Cadence.Control.ContactPlanning.BookingOutcomeListener]},
+    {{:cadence_data, :uplink_session_policy}, Cadence.Control.UplinkQualification.Session},
+    {{:cadence_control, :ephemeris_pairs}, Cadence.Reads.Ephemeris.Pairs},
+    {{:cadence_management, :provider_delivery_generations},
+     Cadence.Reads.ProviderDeliveryGenerations},
+    {{:cadence_management, :configuration_generation}, Cadence.Control.Configuration.Generation}
+  ]
+
+  for env <- [:dev, :prod] do
+    test "#{env}: the root config registers every composition port" do
+      config = read(unquote(env))
+
+      for {{app, key}, expected} <- @registrations do
+        assert get_in(config, [app, key]) == expected,
+               "#{inspect(app)} #{inspect(key)} is not registered in the #{unquote(env)} config"
+      end
+    end
+
+    test "#{env}: the participants, attention sources and actors and vocabularies are registered" do
+      config = read(unquote(env))
+
+      assert [_ | _] = get_in(config, [:cadence_management, :activation_participants])
+      assert [_ | _] = get_in(config, [:cadence_platform, :attention_actors])
+      assert [_ | _] = get_in(config, [:cadence_platform, :attention_sources])
+      assert [_ | _] = get_in(config, [:cadence_platform, :operational_event_vocabularies])
+      assert get_in(config, [:cadence_platform, :extension_ports]) == Cadence.ExtensionCatalog
+    end
+  end
+
+  test "every registration a layer's test config makes for a port is also made outside the test environment" do
+    for {{app, key}, _} <- @registrations do
+      refute get_in(read(:prod), [app, key]) in [nil, []],
+             "#{inspect(app)} #{inspect(key)} is set only under test"
+    end
+  end
+
+  defp read(env) do
+    @config
+    |> Config.Reader.read!(env: env, target: :host)
+    |> Map.new(fn {app, opts} -> {app, opts} end)
+  end
+end

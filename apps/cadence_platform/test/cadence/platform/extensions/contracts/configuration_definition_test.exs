@@ -1,7 +1,7 @@
-defmodule Cadence.Management.Extensions.Contracts.ConfigurationDefinitionTest do
+defmodule Cadence.Platform.Extensions.Contracts.ConfigurationDefinitionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.Extensions.Contracts.{
+  alias Cadence.Platform.Extensions.Contracts.{
     ConfigurationDefinition,
     FieldDefinition,
     SectionDefinition

@@ -2,7 +2,7 @@
 # Regenerates the five per-layer baselines (DEC-ORCH-25, S0 design 6.1) from the schema the 55
 # pre-squash migrations produce: migrate a scratch database with the old tree (OLD_REF), apply
 # schema_map.tsv (map_to_sql.sh), pg_dump -s per schema, post-process, and write
-# apps/cadence_<layer>/priv/repo/<layer>/{baseline.sql,migrations/<version>_<layer>_baseline.exs}.
+# apps/cadence_platform/priv/repo/<layer>/{baseline.sql,migrations/<version>_<layer>_baseline.exs}.
 #
 # Folding a migration added on develop after the squash: put it in the old tree under OLD_REF (or
 # apply it to the scratch database by hand, between the two steps below), re-run this script,
@@ -23,7 +23,7 @@ map_db "$scratch"
 version=20261213000000
 for layer in $LAYERS; do
   version=$((version + 1))
-  dir="$ROOT/apps/cadence_$layer/priv/repo/$layer"
+  dir="$ROOT/apps/cadence_platform/priv/repo/$layer"
   mkdir -p "$dir/migrations"
   # SET -> SET LOCAL (the baseline runs inside the migration's transaction), no session-level
   # search_path, no version banner (they differ between machines).
@@ -95,4 +95,4 @@ EXS
   } > "$dir/migrations/${version}_${layer}_baseline.exs"
 done
 psql -d postgres -qc "DROP DATABASE \"$scratch\""
-echo "baselines written under apps/cadence_<layer>/priv/repo/<layer>/"
+echo "baselines written under apps/cadence_platform/priv/repo/<layer>/"

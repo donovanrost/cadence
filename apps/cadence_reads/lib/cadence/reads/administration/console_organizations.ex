@@ -12,7 +12,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
   alias Cadence.Platform.PlatformAudit
   alias Cadence.Reads.Administration
 
-  alias Cadence.Reads.PlatformDirectory
+  alias Cadence.Platform.PlatformDirectory
 
   @page 50
   @detail_cap 500

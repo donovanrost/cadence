@@ -7,7 +7,7 @@ defmodule Cadence.Platform.PlatformAdmins.OrganizationInvitationsTest do
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.PlatformAdmins.OrganizationInvitations
-  alias Cadence.Reads.UserMemberships
+  alias Cadence.Platform.UserMemberships
   alias Cadence.Test.AdministrationInvitationDeliveryProbe
 
   setup do

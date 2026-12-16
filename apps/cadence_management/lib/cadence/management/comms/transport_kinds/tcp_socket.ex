@@ -16,7 +16,7 @@ defmodule Cadence.Management.Comms.TransportKinds.TCPSocket do
   alias Cadence.Management.Comms.TransportKind.Definition
   alias Cadence.Management.Contacts.Contracts.ProviderProfile
 
-  alias Cadence.Management.Extensions.Contracts.{
+  alias Cadence.Platform.Extensions.Contracts.{
     ConfigurationDefinition,
     FieldDefinition,
     SectionDefinition

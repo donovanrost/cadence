@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.TransportKindContribution do
+defmodule Cadence.Platform.Extensions.TransportKindContribution do
   @moduledoc "A typed package contribution referencing one transport-kind definition version."
 
   @type t :: %__MODULE__{

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.RegistryTest do
+defmodule Cadence.Platform.Extensions.RegistryTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
@@ -11,7 +11,7 @@ defmodule Cadence.Management.Extensions.RegistryTest do
   alias Cadence.Management.Dashboards.Contracts.WidgetRegistry
   alias Cadence.Reads.Applications, as: ApplicationReads
 
-  alias Cadence.Management.Extensions.{
+  alias Cadence.Platform.Extensions.{
     ApplicationContribution,
     CapabilityContribution,
     CatalogImporterContribution,

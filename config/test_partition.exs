@@ -5,23 +5,18 @@ import Config
 # Every project's runtime.exs imports this file in the :test environment (S0 design 2.4), because
 # each project reads only its own runtime config.
 #
-# One database per app stack (S0 design 7.1): a lower app's tests run on a database that has none
-# of the schemas above it. `platform` is the Platform app's own, `data` the Data app's (Platform and
-# Data schemas), `management` the Management app's (Platform and Management schemas), `control` the
-# Control app's (Platform, Management, Data and Control schemas), `reads` the Reads app's (every
-# layer's schema); `full` is every project that runs the whole node (the root, web, simulator).
+# One database per app (X0 design 5.8, DEC-X0-5): `cadence_test_<app>_<partition>`, named after the app
+# without its `cadence_` prefix (`platform`, `data`, `management`, `control`, `reads`, and each area
+# app as it is extracted); `full` for the apps that run the whole node (the root, web, simulator).
+# Until the DB node every test database is the full one: the layers' baselines all live in the Platform
+# app (`Repo.migration_paths/0`), so every schema exists whichever app runs.
 partition = System.get_env("MIX_TEST_PARTITION", "")
 app = Mix.Project.config()[:app]
 
 stack =
-  case app do
-    :cadence_platform -> "platform"
-    :cadence_data -> "data"
-    :cadence_management -> "management"
-    :cadence_control -> "control"
-    :cadence_reads -> "reads"
-    _other -> "full"
-  end
+  if app in [:cadence, :cadence_web, :cadence_simulator],
+    do: "full",
+    else: app |> Atom.to_string() |> String.replace_prefix("cadence_", "")
 
 suffix = if partition == "", do: "", else: "_#{partition}"
 

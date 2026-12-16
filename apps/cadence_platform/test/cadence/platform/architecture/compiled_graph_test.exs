@@ -294,10 +294,45 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
     source = Path.join(directory, "apps/cadence/lib/one.ex")
     File.mkdir_p!(Path.dirname(source))
     File.write!(source, "defmodule One do\nend\n")
+    # The projects are the apps under apps/ that have a mix.exs.
+    File.write!(
+      Path.join(directory, "apps/cadence/mix.exs"),
+      "def project, do: [app: :cadence]\n"
+    )
 
     assert_raise ArgumentError, ~r/does not cover its current production sources/, fn ->
       CompiledGraph.load!(directory, Path.join(directory, "_build/test"))
     end
+  end
+
+  test "projects are read from apps/*/mix.exs, in dependency order, without the simulator" do
+    directory = Path.join(System.tmp_dir!(), "projects_#{System.unique_integer([:positive])}")
+    on_exit(fn -> File.rm_rf!(directory) end)
+
+    for {dir, app, deps} <- [
+          {"cadence_fleet", "cadence_fleet", ["cadence_platform", "cadence_models"]},
+          {"cadence_models", "cadence_models", ["cadence_platform"]},
+          {"cadence_platform", "cadence_platform", []},
+          {"cadence_simulator", "cadence_simulator", ["cadence_platform"]},
+          {"cadence", "cadence", ["cadence_fleet"]}
+        ] do
+      File.mkdir_p!(Path.join(directory, "apps/#{dir}"))
+      deps = Enum.map_join(deps, ", ", &"{:#{&1}, path: \"../#{&1}\"}")
+
+      File.write!(
+        Path.join(directory, "apps/#{dir}/mix.exs"),
+        "def project, do: [app: :#{app}, deps: [#{deps}, {:jason, \"~> 1.0\"}]]\n"
+      )
+    end
+
+    assert CompiledGraph.projects(directory) == [
+             {:cadence_platform, "apps/cadence_platform"},
+             {:cadence_models, "apps/cadence_models"},
+             {:cadence_fleet, "apps/cadence_fleet"},
+             {:cadence, "apps/cadence"}
+           ]
+
+    assert CompiledGraph.project_roots(directory) |> List.first() == "apps/cadence_platform"
   end
 
   defp entry(path, modules, references \\ []),

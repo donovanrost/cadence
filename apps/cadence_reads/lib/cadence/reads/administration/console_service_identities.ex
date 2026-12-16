@@ -7,8 +7,8 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
   """
 
   alias Cadence.Platform.PlatformAdmins
+  alias Cadence.Platform.PlatformDirectory
   alias Cadence.Reads.Administration
-  alias Cadence.Reads.PlatformDirectory
 
   @cap 500
   @capabilities [

@@ -7,33 +7,29 @@ defmodule Cadence.Platform.Repo do
   Tables live in one Postgres schema per layer (`platform`, `management`, `data`, `control`,
   `reads`), each layer's modules carry `@schema_prefix`, and the database has no `search_path`
   fallback: an unqualified table name fails. A layer's migrations are its own directory, so one
-  migration run takes all of `migration_paths/0`, lower layers first.
+  migration run takes all of `migration_paths/0`, lower layers first. All of them are in the
+  Platform app until the DB node.
   """
 
   use Ecto.Repo,
     otp_app: :cadence_platform,
     adapter: Ecto.Adapters.Postgres
 
-  # Each layer's migrations are in its own app, `priv/repo/<layer>/migrations`. A layer that is not
-  # in the build (a lower app's test run) has no directory and contributes none.
-  @layer_apps [
-    platform: :cadence_platform,
-    management: :cadence_management,
-    data: :cadence_data,
-    control: :cadence_control,
-    reads: :cadence_reads
-  ]
+  # The layers' migration directories, lowest layer first (their versions sort the same way).
+  @layers [:platform, :management, :data, :control, :reads]
 
   @doc """
-  The migration directories of every layer in the running build, lowest layer first. Migration
-  versions sort across all of them, so a layer's baseline always follows the layers below.
+  The migration directories of every layer, lowest layer first: `priv/repo/<layer>/migrations` of
+  the Platform app. Until the DB node gives each area its own baseline (X0 design 5.8), the four
+  plane baselines live here beside Platform's, so every app's database is the full one and an
+  extracted app's test run needs no plane app. Migration versions sort across all of them.
   """
   @spec migration_paths() :: [Path.t()]
   def migration_paths do
-    for {layer, app} <- @layer_apps,
-        priv = :code.priv_dir(app),
-        is_list(priv),
-        path = Path.join([to_string(priv), "repo", Atom.to_string(layer), "migrations"]),
+    priv = to_string(:code.priv_dir(:cadence_platform))
+
+    for layer <- @layers,
+        path = Path.join([priv, "repo", Atom.to_string(layer), "migrations"]),
         File.dir?(path),
         do: path
   end

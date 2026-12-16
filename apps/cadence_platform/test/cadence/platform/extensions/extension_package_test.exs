@@ -1,7 +1,7 @@
-defmodule Cadence.Management.Extensions.ExtensionPackageTest do
+defmodule Cadence.Platform.Extensions.ExtensionPackageTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.Extensions.{
+  alias Cadence.Platform.Extensions.{
     ApplicationContribution,
     CapabilityContribution,
     ExtensionPackage,
