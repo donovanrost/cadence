@@ -59,8 +59,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 34 | E10 ■ Commanding app | E9 | merged |
 | 35 | E11a ■ Workspace app (dashboards) | E10 | merged |
 | 36 | E11b ■ Workspace app (rest) | E11a | merged |
-| 37 | E12 ■ dissolve the plane apps | E11b | running |
-| 38 | DB ■ per-area schemas + baselines | E12 | todo |
+| 37 | E12 ■ dissolve the plane apps | E11b | merged |
+| 38 | DB ■ per-area schemas + baselines | E12 | running |
 | 39 | AZ enforcement final | DB | todo |
 | 40 | WB web by area | E12 | todo |
 | 41 | CI per-area suites + CI | DB | todo |
@@ -480,6 +480,8 @@ As ADR-025's DB node, using `scripts/db/`:
   - the runtime-role exemption to the plug-in pattern only (`Cadence.<Area>.<Feature>.Runtime.*`);
   - read-role "any table" to the area's own tables plus the directory views.
 - Update the runtime plug-in exemption to `Cadence.<Area>.Runtime.*` (DEC-ORCH-3).
+- Remove the checker's plane vocabulary (`Layer` planes, `:wiring`/`:dissolve` in `AreaMap`), which no
+  module matches since E12.
 - Inside one area, a statement may join several of the area's features' tables in any role
   (ADR-026 §7). Relax the raw-SQL and `read_referenced` rules accordingly, then delete the in-area
   ports that exist only because of them (DEC-E6b-2: `ephemeris_pairs`,
@@ -505,6 +507,10 @@ routes are unchanged.
 - `docs/developer-architecture-guide.md` and `docs/architecture/context-dependency-policy.md`.
 - ADR-026 status "Accepted", with an "As built" section; ADR-025 status "amended by ADR-026".
 - One `README.md` per area app: what it owns, its contracts, what it registers.
+- Fix the roughly 100 stale lib doc and comment lines citing `Control.*`/`Management.*`/`Reads.*`
+  names, and the architecture guide's §1.2 and "where to look" (E12 report). Keep the two
+  deliberate identities (the `Activations.ExecutionLock` lock key, the `Control.Contacts`
+  fact-producer label).
 - Leave a `docs/TEAM.md` area-owner table empty for the user to fill.
 
 ### 31 MS2 milestone · orchestrator

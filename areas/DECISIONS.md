@@ -902,3 +902,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-E12-5: what stays of the plane vocabulary
 - The checker keeps its plane vocabulary (`Layer` planes, `:wiring` and `:dissolve` in `AreaMap`, the synthetic `Cadence.Control.*` names of its unit tests); the area map has no plane key left. AZ removes it with the strict flip. Prose in module docs and comments that cite `Control.*` or `Management.*` names was not rewritten (the DOC node), and two string identities keep their old text on purpose (`Cadence.Control.Activations.ExecutionLock` advisory lock key, `Cadence.Control.Contacts` as a fact producer label).
+
+## DEC-ORCH-33: E12 review
+- DEC-E12-1..5 are accepted. The four plane apps are deleted. Multi-area tests are in root
+  integration. `framing_drift` is in Ground network. Fleet owns its root supervisor names.
+- AZ removes the checker's plane vocabulary. DOC fixes the stale prose.
