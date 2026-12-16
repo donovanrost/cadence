@@ -14,6 +14,8 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     * `--xref-json` - verify a prepared JSON graph against current domain and web compiler references
     * `--skip-dependencies` - run only the advisory source-size diagnostic
     * `--summary` - print counts without listing every finding
+    * `--siblings` - also list the informational sibling-internal rows (one per feature pair);
+      the `Architecture sibling-internal references` count line is always printed
     * `--strict` - fail when any source-size finding is present
 
   Every dependency and area finding fails; there is no baseline and no exempt feature. The dependency check also runs `Cadence.Platform.Architecture.LibraryPurity` over
@@ -23,8 +25,9 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
   `apps/cadence_platform/priv/architecture/area_map.exs`. A feature missing from the map, or a map
   entry for a feature that is gone, fails, and so do cross-area edges, role edges and area cycles
   (counted on the `Architecture areas:` line). References between features of one area into a
-  sibling's internals are printed as `info:` and counted on the
-  `Architecture sibling-internal references` line; they do not fail.
+  sibling's internals are counted on the
+  `Architecture sibling-internal references` line (listed as `info:` rows with `--siblings`); they do
+  not fail.
   """
 
   use Mix.Task
@@ -50,6 +53,7 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     xref_json: :string,
     skip_dependencies: :boolean,
     summary: :boolean,
+    siblings: :boolean,
     strict: :boolean
   ]
 
@@ -185,17 +189,17 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     result = Areas.analyze(graph, modules, AreaMap.load!(repo_root))
     blocking = Areas.blocking(result)
 
-    unless Keyword.get(opts, :summary, false), do: print_areas(result, blocking)
+    unless Keyword.get(opts, :summary, false),
+      do: print_areas(result, blocking, Keyword.get(opts, :siblings, false))
 
     Mix.shell().info(Areas.summary(result))
     Mix.shell().info(Areas.sibling_summary(result))
     Enum.map(blocking, & &1.message)
   end
 
-  defp print_areas(result, blocking) do
+  defp print_areas(result, blocking, siblings?) do
     result
-    |> Map.values()
-    |> List.flatten()
+    |> Areas.listed(siblings?)
     |> Enum.sort_by(&{&1.kind, &1.message})
     |> Enum.each(fn finding ->
       level = if finding in blocking, do: "error: ", else: "info: "

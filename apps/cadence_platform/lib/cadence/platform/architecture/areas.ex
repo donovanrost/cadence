@@ -75,6 +75,14 @@ defmodule Cadence.Platform.Architecture.Areas do
     Enum.flat_map([:unmapped, :area_edge, :role_edge, :area_cycle], &Map.fetch!(result, &1))
   end
 
+  @doc "The findings to list: all of them, the informational sibling rows only with `siblings?`."
+  @spec listed(map(), boolean()) :: [finding()]
+  def listed(result, siblings?) do
+    kinds = [:unmapped, :area_edge, :role_edge, :area_cycle]
+    kinds = if siblings?, do: kinds ++ [:sibling_internal], else: kinds
+    Enum.flat_map(kinds, &Map.fetch!(result, &1))
+  end
+
   @doc "The summary line: counts after the existing boundary counts."
   @spec summary(map()) :: String.t()
   def summary(result) do

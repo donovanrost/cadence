@@ -287,6 +287,12 @@ defmodule Cadence.Platform.Architecture.AreasTest do
       assert message =~ "fix:"
     end
 
+    test "they are listed only on request" do
+      result = run(@sibling_map, [a: :i], @sibling_files)
+      assert Areas.listed(result, false) == []
+      assert [%{kind: :sibling_internal}] = Areas.listed(result, true)
+    end
+
     test "they never block, and other areas' internals are not counted here" do
       result = run(@sibling_map, [a: :i, a: :o], @sibling_files)
 
