@@ -7,10 +7,10 @@ defmodule CadenceWeb.TestFixtures do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
-  alias Cadence.Management.Dashboards.Documents
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
+  alias Cadence.Workspace.DashboardDefinitions.Documents
 
   alias Cadence.Platform.Accounts.Contracts.User
 
@@ -24,10 +24,10 @@ defmodule CadenceWeb.TestFixtures do
   }
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Dashboards.Contracts.{Document, Placement}
-  alias Cadence.Management.Dashboards.Contracts.PlacementEditor
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, Placement}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.PlacementEditor
 
   alias Cadence.Platform.Repo
   alias Cadence.TestSupport.CatalogTestActor

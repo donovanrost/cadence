@@ -6,15 +6,15 @@ defmodule CadenceWeb.DashboardPlaylistsTest do
   `PlaylistAuthoring` and its own reads.
   """
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Management.Dashboards.Playlists
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Workspace.DashboardDefinitions.Playlists
 
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, PlaylistAuthoring}
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents, PlaylistAuthoring}
 
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_workspace/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 

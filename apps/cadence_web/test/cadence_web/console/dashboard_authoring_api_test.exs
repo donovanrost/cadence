@@ -3,8 +3,8 @@ defmodule CadenceWeb.Console.DashboardAuthoringAPITest do
   use CadenceWeb.ConnCase, async: false
   import CadenceWeb.DashboardAuthoringDraftTestSupport
 
-  alias Cadence.Management.Dashboards.Contracts.AuthoringWidget
-  alias Cadence.Management.Dashboards.{Documents, StatelessAuthoring}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.AuthoringWidget
+  alias Cadence.Workspace.DashboardDefinitions.{Documents, StatelessAuthoring}
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 

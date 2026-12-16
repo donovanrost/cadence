@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.SpacecraftChannelTest do
   require Phoenix.ChannelTest
 
   alias Cadence.Fleet.ActivationGenerations
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation
   alias CadenceWeb.{ConsoleSocket, MissionReadModelFixtures}
   alias CadenceWeb.TestFixtures
 

@@ -1,20 +1,20 @@
 defmodule CadenceWeb.DashboardWorkspaceReadTest do
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Management.Dashboards.Library
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.TestSupport.TelemetryStub
+  alias Cadence.Workspace.DashboardDefinitions.Library
   alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Management.Dashboards.Contracts.{Placement, WidgetDef}
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
-  alias Cadence.Reads.Dashboards.ResolutionContext
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Placement, WidgetDef}
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents}
+  alias Cadence.Workspace.Dashboards.ResolutionContext
 
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
-  alias Cadence.Reads.Dashboards.Workspace
+  alias Cadence.Workspace.Dashboards.Workspace
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_workspace/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 

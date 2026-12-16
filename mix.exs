@@ -1,4 +1,4 @@
-defmodule CadenceWorkspace.MixProject do
+defmodule CadenceMonorepo.MixProject do
   use Mix.Project
 
   # The layer and area apps, in dependency order (ADR-025 section 2, ADR-026 section 1). One entry
@@ -27,6 +27,7 @@ defmodule CadenceWorkspace.MixProject do
       "test/cadence/telemetry/mission_runtime/engine/provider_ingress_executor_test.exs"
     ],
     commanding: ["plane_test/commanding"],
+    workspace: [],
     data: [],
     management: ["plane_test/management"],
     control: [],
@@ -54,7 +55,7 @@ defmodule CadenceWorkspace.MixProject do
 
   def project do
     [
-      app: :cadence_workspace,
+      app: :cadence_monorepo,
       workspace: [type: :workspace],
       elixirc_paths: [],
       version: "0.1.0",

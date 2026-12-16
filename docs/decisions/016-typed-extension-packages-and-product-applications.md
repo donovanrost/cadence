@@ -97,7 +97,7 @@ The current implementation contains several independent extension mechanisms:
   package envelopes and typed application and capability contributions;
 - `Cadence.Fleet.Applications.Registry` publishes product-facing application metadata;
 - `Cadence.MissionRuntime.Capabilities.Registry` publishes runtime capability families;
-- `Cadence.Management.Dashboards.Contracts.WidgetRegistry` publishes versioned renderer and data
+- `Cadence.Workspace.DashboardDefinitions.Contracts.WidgetRegistry` publishes versioned renderer and data
   contracts;
 - `Cadence.GroundNetwork.Comms.TransportKind` publishes transport-specific validation and
   partial form metadata;

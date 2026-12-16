@@ -36,7 +36,7 @@ defmodule Cadence.Management.BootTest do
       "Cadence.Management.Supervisor",
       "Cadence.Control.Supervisor",
       "Cadence.Reads.Supervisor",
-      "Cadence.Reads.Dashboards.Supervisor"
+      "Cadence.Workspace.Dashboards.Supervisor"
     ])
 
     # What Management uses at run time is Platform's: the throttle and the confirmed-pair cache.

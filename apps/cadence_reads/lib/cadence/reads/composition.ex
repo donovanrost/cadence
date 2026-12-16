@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.Composition do
   @moduledoc """
-  What `Cadence.Reads.Supervisor` and `Cadence.Reads.Dashboards.Supervisor` need to start: their
+  What `Cadence.Reads.Supervisor` and `Cadence.Workspace.Dashboards.Supervisor` need to start: their
   names, the fact consumers' options, the dashboards' runtime composition and the mission-health
   sampler children.
 
@@ -13,9 +13,9 @@ defmodule Cadence.Reads.Composition do
   """
 
   alias Cadence.MissionRuntime.Composition, as: DataComposition
-  alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.Reads.MissionHealthSampler
   alias Cadence.Telemetry.Storage, as: DataTelemetry
+  alias Cadence.Workspace.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
 
   @enforce_keys [
     :projections_supervisor_name,
@@ -58,14 +58,14 @@ defmodule Cadence.Reads.Composition do
       projections_supervisor_name:
         Keyword.get(opts, :projections_supervisor_name, Cadence.Reads.Supervisor),
       dashboards_supervisor_name:
-        Keyword.get(opts, :dashboards_supervisor_name, Cadence.Reads.Dashboards.Supervisor),
+        Keyword.get(opts, :dashboards_supervisor_name, Cadence.Workspace.Dashboards.Supervisor),
       event_bus: event_bus,
       dashboard_runtime_composition: dashboard_runtime_composition,
       dashboard_runtime_fact_consumer_opts:
         consumer_opts(
           opts,
           :dashboard_runtime_fact_consumer_opts,
-          Cadence.Reads.Dashboards.RuntimeFactConsumer,
+          Cadence.Workspace.Dashboards.RuntimeFactConsumer,
           event_bus
         ),
       projections_runtime_fact_consumer_opts:
@@ -85,6 +85,20 @@ defmodule Cadence.Reads.Composition do
       mission_health_observability_children:
         Keyword.get(opts, :mission_health_observability_children, [])
     }
+  end
+
+  @doc """
+  The options `Cadence.Workspace.Dashboards.Supervisor` starts from: its name, the dashboards'
+  runtime composition, the event bus and the runtime fact consumer's options.
+  """
+  @spec dashboards_supervisor_opts(t()) :: keyword()
+  def dashboards_supervisor_opts(%__MODULE__{} = composition) do
+    [
+      name: composition.dashboards_supervisor_name,
+      runtime: composition.dashboard_runtime_composition,
+      event_bus: composition.event_bus,
+      fact_consumer_opts: composition.dashboard_runtime_fact_consumer_opts
+    ]
   end
 
   @doc """

@@ -6,9 +6,9 @@ defmodule Cadence.Contribution.Dashboards.ObservableKind do
   the observable ids it backs, the products it resolves for them, and the revision callbacks that
   key their runtime cache. The owning area implements this behaviour in its own feature
   (`Cadence.GroundNetwork.GroundNetworkObservables.Connection`, `Cadence.Commanding.CommandObservables.CommandQueueDepth`,
-  ...) and the deployment registers it in `config :cadence_reads, :operational_observable_kinds`.
+  ...) and the deployment registers it in `config :cadence_workspace, :operational_observable_kinds`.
   The source, its product policy, its revision policy and the aggregate products read the
-  registry (`Cadence.Reads.Dashboards.Sources.OperationalObservables.Kinds`) and name no kind.
+  registry (`Cadence.Workspace.Dashboards.Sources.OperationalObservables.Kinds`) and name no kind.
 
   Registration order is the order aggregate products emit their frames; each product's `:order`
   fixes its place in the catalog lists.

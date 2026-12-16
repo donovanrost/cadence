@@ -8,10 +8,10 @@ defmodule CadenceWeb.Console.DashboardSettings do
   hours, and `expected_version` alone (the lock revision stays server-side).
   """
 
-  alias Cadence.Management.Dashboards
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
-  alias Cadence.Reads.Dashboards.Settings
+  alias Cadence.Workspace.DashboardDefinitions
+  alias Cadence.Workspace.Dashboards.Settings
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.Console.DashboardSettingsDefaults, as: Defaults
 
@@ -64,7 +64,7 @@ defmodule CadenceWeb.Console.DashboardSettings do
           "expected_revision" => settings.revision
         })
 
-      case Dashboards.run_settings_command(
+      case DashboardDefinitions.run_settings_command(
              scope,
              mission,
              dashboard,
@@ -84,7 +84,7 @@ defmodule CadenceWeb.Console.DashboardSettings do
          {:ok, hours} <- hours(body["expires_at"]),
          {:ok, revision} <- revision(scope, mission, dashboard),
          {:ok, receipt} <-
-           Dashboards.run_settings_command(
+           DashboardDefinitions.run_settings_command(
              scope,
              mission,
              dashboard,
@@ -104,7 +104,7 @@ defmodule CadenceWeb.Console.DashboardSettings do
   def revoke_share(scope, mission, dashboard, share_id) do
     with {:ok, revision} <- revision(scope, mission, dashboard),
          {:ok, _receipt} <-
-           Dashboards.run_settings_command(
+           DashboardDefinitions.run_settings_command(
              scope,
              mission,
              dashboard,
@@ -124,7 +124,7 @@ defmodule CadenceWeb.Console.DashboardSettings do
   def create_snapshot(scope, mission, dashboard, body) do
     with {:ok, visibility} <- visibility(body["data_visibility"]),
          {:ok, snapshot} <-
-           Dashboards.create_snapshot(scope, mission, dashboard, %{
+           DashboardDefinitions.create_snapshot(scope, mission, dashboard, %{
              "data_visibility" => visibility,
              "runtime" => body["runtime"]
            }) do
@@ -133,7 +133,7 @@ defmodule CadenceWeb.Console.DashboardSettings do
   end
 
   def delete_snapshot(scope, mission, snapshot_id),
-    do: Dashboards.delete_snapshot(scope, mission, snapshot_id)
+    do: DashboardDefinitions.delete_snapshot(scope, mission, snapshot_id)
 
   defp read(scope, mission, dashboard, query) do
     case Settings.load(scope, mission, dashboard, query) do

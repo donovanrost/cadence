@@ -20,8 +20,8 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Dashboards.SourceRegistry
-  alias Cadence.Reads.Dashboards.SourceRegistry.AdapterSelection
+  alias Cadence.Workspace.Dashboards.SourceRegistry
+  alias Cadence.Workspace.Dashboards.SourceRegistry.AdapterSelection
 
   alias Cadence.Telemetry.Storage.HistoryStore
 
@@ -299,7 +299,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
       data_source_id: context.data_source_id,
       owner: :customer,
       kind: :byo_tsdb,
-      adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+      adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
       organization_id: context.organization_id,
       mission_id: context.mission_id,
       isolation_level: :customer_owned,

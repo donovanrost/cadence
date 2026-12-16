@@ -7,9 +7,9 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Dashboards
-  alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Reads.Dashboards.{Editor, ExecutionDiagnostics}
+  alias Cadence.Workspace.DashboardDefinitions
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
+  alias Cadence.Workspace.Dashboards.{Editor, ExecutionDiagnostics}
   alias CadenceWeb.Console.{ConfigJSON, DashboardActivity, DashboardDiagnostics, Problem}
 
   # D17 (operator): versions and lifecycle events, one feed, newest first.
@@ -33,7 +33,7 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
 
     with {:ok, model} <- ExecutionDiagnostics.load(scope, mission, id),
          {:ok, %Document{} = document} <-
-           Dashboards.fetch_document_for_mode(scope.organization_id, mission, id, :view) do
+           DashboardDefinitions.fetch_document_for_mode(scope.organization_id, mission, id, :view) do
       json(conn, %{
         data: ConfigJSON.encode(DashboardDiagnostics.build(model, Editor.outline(document)))
       })
@@ -51,10 +51,10 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
     with true <-
            CadenceWeb.DashboardAuthorAuth.authorized?(scope, mission) || {:error, :forbidden},
          {:ok, %Document{} = document} <-
-           Dashboards.fetch_document_for_mode(scope.organization_id, mission, id, :edit),
-         {:ok, artifact} <- Dashboards.encode_bundle(document, exported_by: user_id),
+           DashboardDefinitions.fetch_document_for_mode(scope.organization_id, mission, id, :edit),
+         {:ok, artifact} <- DashboardDefinitions.encode_bundle(document, exported_by: user_id),
          {:ok, _deployment} <-
-           Dashboards.record_deployment(
+           DashboardDefinitions.record_deployment(
              scope.organization_id,
              mission,
              document,

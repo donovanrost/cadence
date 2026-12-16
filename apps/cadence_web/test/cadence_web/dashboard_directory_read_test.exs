@@ -5,24 +5,24 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
   and revoked-session checks are in `Console.DashboardDirectoryAPITest`.
   """
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Management.Dashboards.UserPreferences
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Workspace.DashboardDefinitions.UserPreferences
   alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
 
-  alias Cadence.Management.Dashboards.{
+  alias Cadence.Workspace.DashboardDefinitions.{
     CurrentVersions,
     DirectoryActions,
     DocumentCodec,
     Documents
   }
 
-  alias Cadence.Reads.Dashboards.Directory
+  alias Cadence.Workspace.Dashboards.Directory
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_workspace/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 

@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Application do
   @moduledoc """
   The Reads layer's OTP application (ADR-025 section 2, S0 design 2.2): it starts
-  `Cadence.Reads.Supervisor` and `Cadence.Reads.Dashboards.Supervisor`, after
+  `Cadence.Reads.Supervisor` and `Cadence.Workspace.Dashboards.Supervisor`, after
   `:cadence_platform`, `:cadence_management`, `:cadence_data` and `:cadence_control` and before the
   composition root.
 
@@ -23,7 +23,8 @@ defmodule Cadence.Reads.Application do
 
     children = [
       {Cadence.Reads.Supervisor, composition: composition},
-      {Cadence.Reads.Dashboards.Supervisor, composition: composition}
+      {Cadence.Workspace.Dashboards.Supervisor,
+       Composition.dashboards_supervisor_opts(composition)}
     ]
 
     Supervisor.start_link(children, strategy: :one_for_one, name: @supervisor)

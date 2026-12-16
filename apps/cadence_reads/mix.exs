@@ -62,6 +62,7 @@ defmodule CadenceReads.MixProject do
       {:cadence_contact_planning, path: "../cadence_contact_planning", env: Mix.env()},
       {:cadence_telemetry, path: "../cadence_telemetry", env: Mix.env()},
       {:cadence_commanding, path: "../cadence_commanding", env: Mix.env()},
+      {:cadence_workspace, path: "../cadence_workspace", env: Mix.env()},
       {:cadence_data, path: "../cadence_data", env: Mix.env()},
       {:cadence_management, path: "../cadence_management", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},

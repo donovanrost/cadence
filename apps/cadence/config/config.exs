@@ -16,6 +16,7 @@ import_config "../../cadence_contacts/config/layer.exs"
 import_config "../../cadence_contact_planning/config/layer.exs"
 import_config "../../cadence_telemetry/config/layer.exs"
 import_config "../../cadence_commanding/config/layer.exs"
+import_config "../../cadence_workspace/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
 import_config "../../cadence_reads/config/layer.exs"
@@ -103,7 +104,7 @@ config :cadence_platform,
     Cadence.MissionRuntime.Engine.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents,
     Cadence.DataConnections.SourceState.Contracts.SourceStateEvents,
-    Cadence.Management.Dashboards.Contracts.OperationalEvents,
+    Cadence.Workspace.DashboardDefinitions.Contracts.OperationalEvents,
     Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents,
     Cadence.Fleet.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Models.Catalog.Contracts.OperationalEvents,

@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.DashboardImportRaceTest do
 
   import CadenceWeb.DashboardAuthoringDraftTestSupport
 
-  alias Cadence.Management.Dashboards.{Creation, DocumentCodec, Documents}
+  alias Cadence.Workspace.DashboardDefinitions.{Creation, DocumentCodec, Documents}
   alias CadenceWeb.Console.DashboardReadiness
 
   setup do: authoring_draft_setup()

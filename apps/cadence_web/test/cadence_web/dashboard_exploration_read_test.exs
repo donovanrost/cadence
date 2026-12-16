@@ -3,12 +3,12 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Fleet.SourceEndpoints.Contracts.SourceEndpoint
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot, Workspace}
-  alias Cadence.Reads.Dashboards.ResolutionContext
   alias Cadence.TestSupport.TelemetryStub
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents}
+  alias Cadence.Workspace.Dashboards.{Exploration, ExplorationSampleSnapshot, Workspace}
+  alias Cadence.Workspace.Dashboards.ResolutionContext
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
@@ -484,7 +484,7 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
   defp dashboard(c) do
     fixture =
       Path.expand(
-        "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+        "../../../cadence_workspace/test/fixtures/dashboards/value_tile_latest.v1.json",
         __DIR__
       )
 

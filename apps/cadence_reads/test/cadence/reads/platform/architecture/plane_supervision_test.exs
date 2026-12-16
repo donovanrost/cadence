@@ -7,7 +7,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   # Control application's, Reads' two supervisors of the Reads application's.
   @root_supervisors [
     Cadence.Reads.Supervisor,
-    Cadence.Reads.Dashboards.Supervisor
+    Cadence.Workspace.Dashboards.Supervisor
   ]
 
   setup do

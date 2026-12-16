@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.DashboardLibrary do
   item's latest version.
   """
 
-  alias Cadence.Management.Dashboards
-  alias Cadence.Reads.Dashboards.LibraryRows
+  alias Cadence.Workspace.DashboardDefinitions
+  alias Cadence.Workspace.Dashboards.LibraryRows
   alias CadenceWeb.Console.DashboardReadiness
 
   def list(scope, mission, params), do: LibraryRows.list(scope, mission, params)
@@ -21,7 +21,7 @@ defmodule CadenceWeb.Console.DashboardLibrary do
       "widget_json" => body["definition_json"]
     }
 
-    case Dashboards.run_library_command(
+    case DashboardDefinitions.run_library_command(
            scope,
            mission,
            "create_item",
@@ -41,7 +41,7 @@ defmodule CadenceWeb.Console.DashboardLibrary do
       "widget_json" => body["definition_json"]
     }
 
-    case Dashboards.run_library_command(
+    case DashboardDefinitions.run_library_command(
            scope,
            mission,
            "add_version",
@@ -56,7 +56,7 @@ defmodule CadenceWeb.Console.DashboardLibrary do
   def update(scope, mission, id, body) do
     with {:ok, expected} <- expected(body["expected_version"]),
          {:ok, _item} <-
-           Dashboards.update_library_item(
+           DashboardDefinitions.update_library_item(
              scope,
              mission,
              id,
@@ -72,7 +72,7 @@ defmodule CadenceWeb.Console.DashboardLibrary do
 
   def retire(scope, mission, id, params) do
     with {:ok, expected} <- expected(params["expected_version"]) do
-      case Dashboards.retire_library_item(
+      case DashboardDefinitions.retire_library_item(
              scope,
              mission,
              id,

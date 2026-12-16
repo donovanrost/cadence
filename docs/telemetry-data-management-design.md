@@ -412,7 +412,7 @@ time range so cached conflict/correction warnings cannot outlive the current
 projection state.
 
 The runtime invalidation boundary is
-`Cadence.Reads.Dashboards.RuntimeInvalidation.telemetry_revision_state_changed/2`.
+`Cadence.Workspace.Dashboards.RuntimeInvalidation.telemetry_revision_state_changed/2`.
 Projection writers and future correction/conflict-resolution workflows should
 call it with organization, mission, data source, source binding, realm,
 observable, and `observation_identity_id` context. Workflows that already have a
@@ -1082,7 +1082,7 @@ Dashboard runtime invalidations are the immediate cache/refresh consequence of
 these data-management transitions. Telemetry storage writes emit
 `source_watermark_changed` for live cache entries and `historical_data_changed`
 for snapshot/archive cache entries through
-`Cadence.Reads.Dashboards.RuntimeInvalidation.Event`. Those runtime invalidation
+`Cadence.Workspace.Dashboards.RuntimeInvalidation.Event`. Those runtime invalidation
 events are typed and observable through runtime health, but they are not a
 replacement for durable operational events such as backfill completion,
 correction applied, or source watermark advanced/regressed. Current backfill/

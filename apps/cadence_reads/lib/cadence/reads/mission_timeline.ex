@@ -12,8 +12,8 @@ defmodule Cadence.Reads.MissionTimeline do
   alias Cadence.Fleet.ConfigRevisionEvents
   alias Cadence.Fleet.Directory
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Reads.MissionEvents
-  alias Cadence.Reads.MissionEvents.Projection, as: MissionEventProjection
+  alias Cadence.Workspace.MissionEvents
+  alias Cadence.Workspace.MissionEvents.Projection, as: MissionEventProjection
 
   @spec list_for_mission(binary(), binary(), keyword()) :: [Entry.t()]
   def list_for_mission(organization_id, mission_id, opts \\ [])

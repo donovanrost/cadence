@@ -1,10 +1,13 @@
-defmodule Cadence.Reads.Dashboards.DataSourcesDefaultCacheCompatibilityTest do
+# planes:home reads
+# Pinned: it needs the dashboards' runtime cache, which Cadence.Reads.Application starts until the Workspace
+# wiring moves (E11b).
+defmodule Cadence.Workspace.Dashboards.DataSourcesDefaultCacheCompatibilityTest do
   use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.DataSourcesFixtures
 
   alias Cadence.DataConnections.DataSources
-  alias Cadence.Reads.Dashboards.{DataSourceRegistry, RuntimeCache}
+  alias Cadence.Workspace.Dashboards.{DataSourceRegistry, RuntimeCache}
 
   alias Cadence.Flight.DataSources.DataBinding
 

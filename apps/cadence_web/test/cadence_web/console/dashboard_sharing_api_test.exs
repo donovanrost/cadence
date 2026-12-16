@@ -5,9 +5,9 @@ defmodule CadenceWeb.Console.DashboardSharingAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Management.Dashboards.StatelessAuthoring
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Repo
+  alias Cadence.Workspace.DashboardDefinitions.StatelessAuthoring
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 

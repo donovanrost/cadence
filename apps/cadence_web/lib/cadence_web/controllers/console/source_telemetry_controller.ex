@@ -10,8 +10,8 @@ defmodule CadenceWeb.Console.SourceTelemetryController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Reads.SourceTelemetry
-  alias Cadence.Reads.SourceTelemetry.History
+  alias Cadence.Workspace.SourceTelemetry
+  alias Cadence.Workspace.SourceTelemetry.History
   alias CadenceWeb.Console.{Problem, WindowParams}
 
   @kinds SourceTelemetry.kinds()

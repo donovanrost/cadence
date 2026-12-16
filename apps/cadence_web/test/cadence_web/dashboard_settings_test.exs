@@ -1,19 +1,19 @@
 defmodule CadenceWeb.DashboardSettingsTest do
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Management.Dashboards.Sharing
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Workspace.DashboardDefinitions.Sharing
   alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Management.Dashboards.Contracts.{Document, SettingsInput}
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, SettingsAuthoring}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, SettingsInput}
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents, SettingsAuthoring}
 
-  alias Cadence.Management.Dashboards.DocumentStore.DashboardRow
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Dashboards.Settings
+  alias Cadence.Workspace.DashboardDefinitions.DocumentStore.DashboardRow
+  alias Cadence.Workspace.Dashboards.Settings
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_workspace/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
   setup do
@@ -361,7 +361,10 @@ defmodule CadenceWeb.DashboardSettingsTest do
     refute Enum.any?(first.shares.rows, &Map.has_key?(&1, :runtime_context))
 
     expired =
-      Repo.get!(Cadence.Management.Dashboards.Contracts.DashboardShare, hd(first.shares.rows).id)
+      Repo.get!(
+        Cadence.Workspace.DashboardDefinitions.Contracts.DashboardShare,
+        hd(first.shares.rows).id
+      )
 
     expired
     |> Ecto.Changeset.change(expires_at: DateTime.add(DateTime.utc_now(), -1, :second))

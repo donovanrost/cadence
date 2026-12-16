@@ -1,4 +1,6 @@
-defmodule Cadence.Reads.Dashboards.DataLinkResolverRecoveryTest do
+# planes:home reads
+# Pinned: it needs the Reads fact consumers that project mission events (they move with E11b).
+defmodule Cadence.Workspace.Dashboards.DataLinkResolverRecoveryTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.DataLinkResolverFixtures
@@ -7,8 +9,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverRecoveryTest do
   alias Cadence.Contacts.Schedule
   alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Contribution.Dashboards.DataLink
-  alias Cadence.Reads.Dashboards.{DataLinkInspector, DataLinkResolver}
-  alias Cadence.Reads.MissionEvents, as: MissionEventReads
+  alias Cadence.Workspace.Dashboards.{DataLinkInspector, DataLinkResolver}
+  alias Cadence.Workspace.MissionEvents, as: MissionEventReads
 
   test "does not resolve mission events or contacts outside the requested organization and mission" do
     organization_id = "org-resolver-events-scope-a"

@@ -8,8 +8,8 @@ defmodule CadenceWeb.Console.DashboardController do
   """
 
   use CadenceWeb, :controller
-  alias Cadence.Management.Dashboards
-  alias Cadence.Reads.Dashboards.DashboardPage
+  alias Cadence.Workspace.DashboardDefinitions
+  alias Cadence.Workspace.Dashboards.DashboardPage
   alias CadenceWeb.Console.{DashboardRuntime, Problem}
 
   def show(conn, %{"dashboard_id" => dashboard_id} = params) do
@@ -38,7 +38,7 @@ defmodule CadenceWeb.Console.DashboardController do
   # Unknown, archived or another mission's dashboard: 404 (DashboardPage.load can't tell these
   # apart from a failed resolve).
   defp summary(scope, mission_id, dashboard_id) do
-    case Dashboards.fetch_summary(scope.organization_id, mission_id, dashboard_id) do
+    case DashboardDefinitions.fetch_summary(scope.organization_id, mission_id, dashboard_id) do
       {:ok, %{lifecycle_state: "active"} = summary} -> {:ok, summary}
       _missing_or_archived -> {:error, :not_found}
     end

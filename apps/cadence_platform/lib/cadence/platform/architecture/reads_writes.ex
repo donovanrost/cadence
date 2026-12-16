@@ -52,9 +52,9 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
   @spec allowed_calls() :: [{String.t() | :any, String.t(), atom()}]
   def allowed_calls do
     [
-      {"Cadence.Reads.Dashboards.LimitSelectedClockAudit", "Cadence.Platform.OperationalEvents",
-       :persist_event},
-      {"Cadence.Reads.MissionEvents.Projection", "Cadence.Platform.Jobs", :enqueue},
+      {"Cadence.Workspace.Dashboards.LimitSelectedClockAudit",
+       "Cadence.Platform.OperationalEvents", :persist_event},
+      {"Cadence.Workspace.MissionEvents.Projection", "Cadence.Platform.Jobs", :enqueue},
       {"Cadence.Reads.MissionHealthSampler", "Cadence.Platform.Observability", :record_metric},
       {:any, "Cadence.Platform.ScopedReadUpdates", :publish}
     ]

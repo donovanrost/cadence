@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.DashboardAPITest do
 
   import CadenceWeb.OpsDashboardPageTestSupport
 
-  alias Cadence.Management.Dashboards.Documents
+  alias Cadence.Workspace.DashboardDefinitions.Documents
   alias CadenceWeb.TestFixtures
 
   setup do: dashboard_page_setup()

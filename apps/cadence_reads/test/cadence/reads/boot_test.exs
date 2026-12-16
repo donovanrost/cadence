@@ -34,7 +34,7 @@ defmodule Cadence.Reads.BootTest do
     assert is_pid(Process.whereis(Cadence.Control.Supervisor))
     assert is_pid(Process.whereis(Cadence.Reads.ApplicationSupervisor))
     assert is_pid(Process.whereis(Cadence.Reads.Supervisor))
-    assert is_pid(Process.whereis(Cadence.Reads.Dashboards.Supervisor))
+    assert is_pid(Process.whereis(Cadence.Workspace.Dashboards.Supervisor))
 
     reads_children =
       Cadence.Reads.Supervisor |> Supervisor.which_children() |> Enum.map(&elem(&1, 0))
@@ -42,14 +42,14 @@ defmodule Cadence.Reads.BootTest do
     for plane_process <- [
           Cadence.Telemetry.Storage.RuntimeHealth,
           Cadence.Telemetry.Storage.FactConsumer,
-          Cadence.Reads.Dashboards.RuntimeCache,
-          Cadence.Reads.Dashboards.SourceCircuitBreaker
+          Cadence.Workspace.Dashboards.RuntimeCache,
+          Cadence.Workspace.Dashboards.SourceCircuitBreaker
         ] do
       refute plane_process in reads_children
     end
 
     # The dashboards' cache and breaker are the sibling supervisor's (DEC-ORCH-11).
-    assert is_pid(Process.whereis(Cadence.Reads.Dashboards.RuntimeCache))
+    assert is_pid(Process.whereis(Cadence.Workspace.Dashboards.RuntimeCache))
 
     # The two supervisors, in the order the root used to start them (DEC-AR-1); the caches the
     # screens read are the Telemetry area's (Cadence.Telemetry.Application) and the Models area's.
@@ -62,7 +62,7 @@ defmodule Cadence.Reads.BootTest do
     # The per-revision plan cache is the Models area's (Cadence.Models.Application).
     assert is_pid(Process.whereis(Cadence.Models.RevisionPlans))
 
-    assert ids == [Cadence.Reads.Supervisor, Cadence.Reads.Dashboards.Supervisor]
+    assert ids == [Cadence.Reads.Supervisor, Cadence.Workspace.Dashboards.Supervisor]
 
     assert is_pid(Process.whereis(Cadence.Telemetry.DurableReceiptCache))
     assert is_pid(Process.whereis(Cadence.Telemetry.PointParameters))

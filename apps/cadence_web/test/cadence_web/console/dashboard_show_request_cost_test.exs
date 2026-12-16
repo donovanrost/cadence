@@ -11,11 +11,11 @@ defmodule CadenceWeb.Console.DashboardShowRequestCostTest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.DataConnections.DataSources
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents}
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../../cadence_management/test/fixtures/dashboards/time_series_with_limits.v1.json",
+             "../../../../cadence_workspace/test/fixtures/dashboards/time_series_with_limits.v1.json",
              __DIR__
            )
   @widgets 8

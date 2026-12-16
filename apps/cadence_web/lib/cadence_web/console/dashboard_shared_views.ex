@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.DashboardSharedViews do
   `share_revoked`, `share_expired` or `snapshot_deleted`, each with the page's sentence.
   """
 
-  alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Reads.Dashboards.{Editor, SharedViewRecords, SharedViews}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
+  alias Cadence.Workspace.Dashboards.{Editor, SharedViewRecords, SharedViews}
 
   @wire_visibility %{
     "authorized_runtime_data" => "with_data",

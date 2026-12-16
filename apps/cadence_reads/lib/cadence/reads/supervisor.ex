@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Supervisor do
   @moduledoc """
   Starts the Reads consumers and projections. The dashboards' cache, breaker and fact consumer
-  are `Cadence.Reads.Dashboards.Supervisor`, a sibling (DEC-ORCH-11, DEC-ORCH-12.2).
+  are `Cadence.Workspace.Dashboards.Supervisor`, a sibling (DEC-ORCH-11, DEC-ORCH-12.2).
   """
 
   use Supervisor

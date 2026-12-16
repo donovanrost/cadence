@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.DashboardSharingController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Reads.Dashboards.Versions
+  alias Cadence.Workspace.Dashboards.Versions
   alias CadenceWeb.Console.{ConfigJSON, DashboardSettings, Problem}
 
   def show(conn, %{"dashboard_id" => id} = params),

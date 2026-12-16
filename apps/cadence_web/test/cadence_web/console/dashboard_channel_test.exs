@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.DashboardChannelTest do
   import CadenceWeb.OpsDashboardPageTestSupport
   require Phoenix.ChannelTest
 
-  alias Cadence.Management.Dashboards.Documents
+  alias Cadence.Workspace.DashboardDefinitions.Documents
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures
 

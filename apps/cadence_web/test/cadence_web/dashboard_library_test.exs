@@ -1,17 +1,17 @@
 defmodule CadenceWeb.DashboardLibraryTest do
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Management.Dashboards.Library, as: LibraryItems
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Workspace.DashboardDefinitions.Library, as: LibraryItems
   alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Management.Dashboards.Contracts.{Document, LibraryInput, WidgetDef}
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, LibraryAuthoring}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, LibraryInput, WidgetDef}
+  alias Cadence.Workspace.DashboardDefinitions.{DocumentCodec, Documents, LibraryAuthoring}
 
-  alias Cadence.Reads.Dashboards.Library
+  alias Cadence.Workspace.Dashboards.Library
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(
-             "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+             "../../../cadence_workspace/test/fixtures/dashboards/value_tile_latest.v1.json",
              __DIR__
            )
 
@@ -77,7 +77,7 @@ defmodule CadenceWeb.DashboardLibraryTest do
   test "consumer and target pages are bounded and exclude foreign and archived documents", c do
     {:ok, item} = execute(c, "create_item", creation(c))
 
-    pin = %Cadence.Management.Dashboards.Contracts.Placement{
+    pin = %Cadence.Workspace.DashboardDefinitions.Contracts.Placement{
       placement_id: "pin",
       content_kind: :library,
       library_widget_id: item.item_id,

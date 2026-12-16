@@ -7,8 +7,8 @@ defmodule Cadence.Reads.OrganizationAudit.DashboardEvents do
 
   @behaviour Cadence.Contribution.Audit.Source
 
-  alias Cadence.Management.Dashboards
-  alias Cadence.Management.Dashboards.Contracts.LifecycleEvent
+  alias Cadence.Workspace.DashboardDefinitions
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.LifecycleEvent
   @types [:published, :archived, :restored]
   @all 2_000_000_000
 
@@ -21,7 +21,7 @@ defmodule Cadence.Reads.OrganizationAudit.DashboardEvents do
   defp list(organization_id, mission_id) do
     events =
       organization_id
-      |> Dashboards.list_mission_lifecycle_events(mission_id, @types, @all)
+      |> DashboardDefinitions.list_mission_lifecycle_events(mission_id, @types, @all)
       |> Enum.filter(&shown?/1)
 
     names = names(organization_id, mission_id, events)
@@ -55,8 +55,8 @@ defmodule Cadence.Reads.OrganizationAudit.DashboardEvents do
   defp names(_organization_id, _mission_id, []), do: %{}
 
   defp names(organization_id, mission_id, _events) do
-    (Dashboards.list_summaries(organization_id, mission_id) ++
-       Dashboards.list_archived_summaries(organization_id, mission_id))
+    (DashboardDefinitions.list_summaries(organization_id, mission_id) ++
+       DashboardDefinitions.list_archived_summaries(organization_id, mission_id))
     |> Map.new(&{&1.dashboard_id, &1.name})
   end
 end

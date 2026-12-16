@@ -1,12 +1,15 @@
+# planes:home reads
+# Pinned: it needs the dashboards' runtime invalidation consumer, which Cadence.Reads.Application starts until
+# the Workspace wiring moves (E11b).
 defmodule Cadence.Telemetry.Storage.Storage.ObservationIdentityStatesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
-  alias Cadence.Reads.Dashboards.RuntimeInvalidation
-  alias Cadence.Reads.Dashboards.TelemetryRevisionSummary
   alias Cadence.Telemetry.Storage.Contracts.Facts, as: TelemetryFacts
   alias Cadence.Telemetry.Storage.Contracts.ObservationIdentityStateChanged
   alias Cadence.Telemetry.Storage.Storage
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation
+  alias Cadence.Workspace.Dashboards.TelemetryRevisionSummary
 
   alias Cadence.Telemetry.Storage.Storage.{
     ObservationEnvelope,

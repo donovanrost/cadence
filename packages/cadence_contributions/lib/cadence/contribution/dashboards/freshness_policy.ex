@@ -2,7 +2,7 @@ defmodule Cadence.Contribution.Dashboards.FreshnessPolicy do
   @moduledoc """
   Reads and merges source freshness policies (`stale_after_ms`).
 
-  The dashboard engine interprets watermarks against the policy (`Cadence.Reads.Dashboards.SourceFreshness`);
+  The dashboard engine interprets watermarks against the policy (`Cadence.Workspace.Dashboards.SourceFreshness`);
   parsing and merging the policy needs no watermark, so the observable kinds share it from here.
   """
 

@@ -19,6 +19,7 @@ defmodule Cadence.Attention.RegistryCompositionTest do
       :cadence_contact_planning,
       :cadence_telemetry,
       :cadence_commanding,
+      :cadence_workspace,
       :cadence_management,
       :cadence_data,
       :cadence_control,

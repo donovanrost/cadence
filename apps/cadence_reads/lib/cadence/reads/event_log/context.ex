@@ -6,9 +6,9 @@ defmodule Cadence.Reads.EventLog.Context do
 
   alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.GroundStations
-  alias Cadence.Management.Dashboards
   alias Cadence.Platform.Accounts
   alias Cadence.Reads.EventSentences
+  alias Cadence.Workspace.DashboardDefinitions
 
   # Names the sentences use: spacecraft always, people and dashboards only when the page has them.
   @spec load(binary(), binary(), list()) :: map()
@@ -25,7 +25,7 @@ defmodule Cadence.Reads.EventLog.Context do
       if Enum.any?(entries, &String.starts_with?(to_string(&1.kind), "dashboard_")),
         do:
           organization_id
-          |> Dashboards.list_summaries(mission_id)
+          |> DashboardDefinitions.list_summaries(mission_id)
           |> Map.new(&{&1.dashboard_id, &1.name}),
         else: %{}
 

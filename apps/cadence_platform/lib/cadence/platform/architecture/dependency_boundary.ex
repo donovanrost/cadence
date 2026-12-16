@@ -189,11 +189,13 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
       call_write_findings(edges, info, read_source)
   end
 
-  # A Reads file calling a write function (by verb) of a plane or Platform module it depends on.
+  # A Reads file calling a write function (by verb) of a plane or Platform module it depends on. A
+  # read-role target is Reads' own state (a projection, a cache, a breaker), never another layer's,
+  # as in `schema_write_findings/3`.
   defp call_write_findings(edges, info, read_source) do
     edges
     |> Enum.filter(fn {s, t, _label} ->
-      info[s].read? and not info[t].schema? and info[t].module != nil and
+      info[s].read? and not info[t].schema? and not info[t].read? and info[t].module != nil and
         info[t].layer in [:management, :control, :data, :platform, :area] and
         writable?(info[t].module)
     end)

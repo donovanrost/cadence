@@ -5,9 +5,9 @@ defmodule Cadence.Integration.RootCompositionTest do
   alias Cadence.Fleet.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.MissionRuntime.Composition, as: DataComposition
   alias Cadence.MissionRuntime.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition}
   alias Cadence.RootComposition
   alias Cadence.Telemetry.Storage.Runtime.Plugin, as: TelemetryPlugin
+  alias Cadence.Workspace.Dashboards.{RuntimeCache, RuntimeComposition}
 
   test "refuses Postgres current values without the Postgres packet record archive" do
     assert_raise ArgumentError, ~r/needs the Postgres protocol record archive/, fn ->

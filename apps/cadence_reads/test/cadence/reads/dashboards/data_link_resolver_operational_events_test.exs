@@ -1,4 +1,6 @@
-defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
+# planes:home reads
+# Pinned: it needs the Reads fact consumers that project mission events (they move with E11b).
+defmodule Cadence.Workspace.Dashboards.DataLinkResolverOperationalEventsTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.DataLinkResolverFixtures
@@ -9,7 +11,6 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
   alias Cadence.Contribution.Dashboards.DataLink
   alias Cadence.DataConnections.SourceHealth, as: SourceHealth
   alias Cadence.DataConnections.SourceState.Contracts.SourceStateEvents
-  alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.MissionRuntime.Engine.Contracts.{ManagedActionRequest, ManagedCapabilityRecord}
   alias Cadence.MissionRuntime.Engine.Contracts.ManagedOperationalEvents, as: ManagedEvents
   alias Cadence.MissionRuntime.Engine.Contracts.ObservableOperationalEvents
@@ -17,10 +18,11 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.Dashboards.DataLinkResolver
-  alias Cadence.Reads.MissionEvents, as: MissionEventReads
-  alias Cadence.Reads.MissionEvents.Projection
-  alias Cadence.Reads.OperationalIntervals.SourceHealth, as: SourceHealthIntervals
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.OperationalEvents, as: DashboardEvents
+  alias Cadence.Workspace.Dashboards.DataLinkResolver
+  alias Cadence.Workspace.MissionEvents, as: MissionEventReads
+  alias Cadence.Workspace.MissionEvents.Projection
+  alias Cadence.Workspace.OperationalIntervals.SourceHealth, as: SourceHealthIntervals
 
   test "resolves mission event and contact links" do
     organization_id = "org-resolver-events"

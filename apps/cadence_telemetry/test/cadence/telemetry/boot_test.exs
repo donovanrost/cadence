@@ -54,7 +54,7 @@ defmodule Cadence.Telemetry.BootTest do
     NotRunning.assert_not_running([
       "Cadence.Control.Supervisor",
       "Cadence.Reads.Supervisor",
-      "Cadence.Reads.Dashboards.Supervisor"
+      "Cadence.Workspace.Dashboards.Supervisor"
     ])
   end
 

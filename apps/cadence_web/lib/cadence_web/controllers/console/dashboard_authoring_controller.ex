@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
   @moduledoc """
   Dashboard editing for the console, D7-D13 (owner: api; contract dashboards.md §Authoring),
   stateless on the server: the browser keeps `{base_version, commands}` and sends them each time
-  (`Cadence.Management.Dashboards.StatelessAuthoring`, DECISIONS #76). A command is `{event, input}` with
+  (`Cadence.Workspace.DashboardDefinitions.StatelessAuthoring`, DECISIONS #76). A command is `{event, input}` with
   the legacy draft's events.
 
   D7 preview, D8 observable choices, D9 save, D10 rebase, D11 copy, D12 versions and compare,
@@ -12,12 +12,12 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Dashboards
-  alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Management.Dashboards.Contracts.ValidationResult
-  alias Cadence.Reads.Dashboards.{Editor, ObservableChoices, Versions, Workspace}
-  alias Cadence.Reads.Dashboards.PublishReadinessPresentation
-  alias Cadence.Reads.Dashboards.SaveWarnings
+  alias Cadence.Workspace.DashboardDefinitions
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.ValidationResult
+  alias Cadence.Workspace.Dashboards.{Editor, ObservableChoices, Versions, Workspace}
+  alias Cadence.Workspace.Dashboards.PublishReadinessPresentation
+  alias Cadence.Workspace.Dashboards.SaveWarnings
 
   alias CadenceWeb.Console.{
     ConfigJSON,
@@ -31,7 +31,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
   def preview(conn, %{"dashboard_id" => id} = params) do
     with {:ok, runtime} <- DashboardRuntime.admit(params["runtime"]),
          {:ok, staged} <-
-           Dashboards.preview_commands(
+           DashboardDefinitions.preview_commands(
              scope(conn),
              mission(conn),
              id,
@@ -76,7 +76,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
     with {:ok, runtime} <- DashboardRuntime.admit(params["runtime"]),
          {:ok, commands} <- with_defaults(conn, id, params, runtime),
          {:ok, saved} <-
-           Dashboards.save_commands(
+           DashboardDefinitions.save_commands(
              scope(conn),
              mission(conn),
              id,
@@ -100,9 +100,10 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
     commands = params["commands"]
 
     with {:ok, runtime} <- DashboardRuntime.admit(params["runtime"]),
-         {:ok, rebased} <- Dashboards.rebase_commands(scope(conn), mission(conn), id, commands),
+         {:ok, rebased} <-
+           DashboardDefinitions.rebase_commands(scope(conn), mission(conn), id, commands),
          {:ok, staged} <-
-           Dashboards.preview_commands(
+           DashboardDefinitions.preview_commands(
              scope(conn),
              mission(conn),
              id,
@@ -128,7 +129,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
 
   # D11: the staged document (base_version plus commands) as a new dashboard.
   def copy(conn, %{"dashboard_id" => id} = params) do
-    case Dashboards.copy_dashboard(
+    case DashboardDefinitions.copy_dashboard(
            scope(conn),
            mission(conn),
            id,
@@ -185,7 +186,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
   def restore(conn, %{"dashboard_id" => id, "version" => version} = params) do
     with {:ok, version} <- version_param(version),
          {:ok, %Document{} = restored} <-
-           Dashboards.restore_version(
+           DashboardDefinitions.restore_version(
              scope(conn),
              mission(conn),
              id,
@@ -219,7 +220,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
     commands = params["commands"]
 
     with {:ok, staged} <-
-           Dashboards.preview_commands(
+           DashboardDefinitions.preview_commands(
              scope(conn),
              mission(conn),
              id,

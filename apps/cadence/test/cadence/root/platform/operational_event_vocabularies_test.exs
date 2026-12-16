@@ -23,6 +23,7 @@ defmodule Cadence.Platform.OperationalEvents.VocabulariesTest do
         :cadence_contacts,
         :cadence_telemetry,
         :cadence_commanding,
+        :cadence_workspace,
         :cadence_management,
         :cadence_data,
         :cadence_control,

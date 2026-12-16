@@ -1,3 +1,5 @@
+# planes:home reads
+# Pinned: it needs the Reads fact consumers that project mission events (they move with E11b).
 defmodule Cadence.Reads.MissionEventsRuntimeTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
@@ -25,11 +27,11 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.MissionEvents, as: MissionEventReads
-  alias Cadence.Reads.MissionEvents.MissionEventRow
-  alias Cadence.Reads.MissionEvents.Projection
   alias Cadence.Telemetry.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Workspace.MissionEvents, as: MissionEventReads
+  alias Cadence.Workspace.MissionEvents.MissionEventRow
+  alias Cadence.Workspace.MissionEvents.Projection
 
   setup do
     organization_id =
@@ -245,7 +247,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(LayerJobRunner.for_layer(:reads), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:workspace), claimed_job.job_id)
 
     assert completed_job.status == :completed
 

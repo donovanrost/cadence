@@ -35,7 +35,7 @@ defmodule Cadence.MissionRuntime.BootTest do
     NotRunning.assert_not_running([
       "Cadence.Control.Supervisor",
       "Cadence.Reads.Supervisor",
-      "Cadence.Reads.Dashboards.Supervisor"
+      "Cadence.Workspace.Dashboards.Supervisor"
     ])
 
     # The tree, in start order (DEC-AD-2): the node-wide processes, then the runtime root.

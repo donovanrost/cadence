@@ -1,16 +1,19 @@
-defmodule Cadence.Management.Dashboards.DocumentStoreTest do
+# planes:home reads
+# Pinned: it needs the dashboards' runtime cache and invalidation consumer, which Cadence.Reads.Application
+# starts until the Workspace wiring moves (E11b).
+defmodule Cadence.Workspace.DashboardDefinitions.DocumentStoreTest do
   use Cadence.DataCase, async: false
 
-  import Cadence.Reads.Dashboards.DocumentStoreFixtures
+  import Cadence.Workspace.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Management.Dashboards.Documents
-  alias Cadence.Management.Dashboards.DocumentStore
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Reads.Dashboards.PublishReadiness
-  alias Cadence.Reads.Dashboards.ReadinessFixtures
+  alias Cadence.Workspace.DashboardDefinitions.Documents
+  alias Cadence.Workspace.DashboardDefinitions.DocumentStore
+  alias Cadence.Workspace.Dashboards.PublishReadiness
+  alias Cadence.Workspace.Dashboards.ReadinessFixtures
 
-  alias Cadence.Management.Dashboards.Contracts.{Document, LifecycleEvent, Version}
-  alias Cadence.Reads.Dashboards.{Engine, RuntimeCache}
+  alias Cadence.Workspace.DashboardDefinitions.Contracts.{Document, LifecycleEvent, Version}
+  alias Cadence.Workspace.Dashboards.{Engine, RuntimeCache}
 
   alias Cadence.DataConnections.DataSources
 
@@ -33,7 +36,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
     assert {:ok, %Document{} = persisted} = Documents.persist("org-doc-store", document)
     assert Document.version(persisted) == 1
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = summary] =
              Documents.list_summaries("org-doc-store", "mission-doc-store")
 
     assert summary.document_version == 1
@@ -102,7 +105,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
     assert updated.name == "Updated Power Latest"
     assert Document.version(updated) == 2
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = summary] =
              Documents.list_summaries("org-doc-update", "mission-doc-update")
 
     assert summary.document_version == 2
@@ -198,7 +201,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
     assert fetched.name == "First Writer"
     assert Document.version(fetched) == 2
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = summary] =
              Documents.list_summaries("org-doc-conflict", "mission-doc-conflict")
 
     assert summary.document_version == 2
@@ -299,7 +302,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
 
     assert published_document == persisted
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = summary] =
              Documents.list_summaries(
                "org-doc-publish-latest",
                "mission-doc-publish-latest"
@@ -447,7 +450,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
 
     assert view_document == persisted
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = summary] =
              Documents.list_summaries(
                "org-doc-publish-older",
                "mission-doc-publish-older"
@@ -471,7 +474,10 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
     assert latest_published.version == 2
     assert latest_published.snapshot_kind == :publish
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = updated_summary] =
+    assert [
+             %Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} =
+               updated_summary
+           ] =
              Documents.list_summaries(
                "org-doc-publish-older",
                "mission-doc-publish-older"
@@ -577,7 +583,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
     assert published_document.name == "Published Draft"
     assert Document.version(published_document) == 2
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = summary] =
              Documents.list_summaries("org-doc-revert", "mission-doc-revert")
 
     assert summary.latest_version == 3
@@ -668,7 +674,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
                  )
              )
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = summary] =
              Documents.list_summaries(
                "org-doc-publish-conflict",
                "mission-doc-publish-conflict"
@@ -709,8 +715,8 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
              Documents.persist("org-doc-summary", widget_document)
 
     assert [
-             %Cadence.Management.Dashboards.Contracts.DashboardSummary{} = widget_summary,
-             %Cadence.Management.Dashboards.Contracts.DashboardSummary{} = empty_summary
+             %Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = widget_summary,
+             %Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = empty_summary
            ] =
              Documents.list_summaries("org-doc-summary", "mission-doc-summary")
 
@@ -762,7 +768,10 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
 
     assert [] = Documents.list_summaries("org-doc-archive", "mission-doc-archive")
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = archived_summary] =
+    assert [
+             %Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} =
+               archived_summary
+           ] =
              Documents.list_archived_summaries(
                "org-doc-archive",
                "mission-doc-archive"
@@ -802,7 +811,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
     assert metadata.filters.lifecycle_action == :restored
     assert metadata.filters.document_version == 1
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = active_summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = active_summary] =
              Documents.list_summaries("org-doc-archive", "mission-doc-archive")
 
     assert active_summary.dashboard_id == persisted.dashboard_id
@@ -874,7 +883,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
                expected_version: 1
              )
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = active_summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = active_summary] =
              Documents.list_summaries(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict"
@@ -912,7 +921,10 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
                "mission-doc-lifecycle-conflict"
              )
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = archived_summary] =
+    assert [
+             %Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} =
+               archived_summary
+           ] =
              Documents.list_archived_summaries(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict"
@@ -1034,7 +1046,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
       :telemetry,
       "unready-telemetry-source",
       "unready-telemetry-binding",
-      Cadence.Reads.Dashboards.Sources.Telemetry,
+      Cadence.Workspace.Dashboards.Sources.Telemetry,
       %{latest?: false, range_scan?: true}
     )
 
@@ -1044,7 +1056,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
       :limits,
       "ready-limits-source",
       "ready-limits-binding",
-      Cadence.Reads.Dashboards.Sources.Limits,
+      Cadence.Workspace.Dashboards.Sources.Limits,
       %{latest_state?: true, event_history?: true, definition_intervals?: true}
     )
 
@@ -1083,7 +1095,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
                data_source_id: "ready-telemetry-source",
                owner: :cadence,
                kind: :projection,
-               adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
+               adapter: Cadence.Workspace.Dashboards.Sources.Telemetry,
                organization_id: "org-doc-unready-source",
                mission_id: "mission-doc-unready-source",
                isolation_level: :mission_isolated,
@@ -1122,7 +1134,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
 
     assert published.version == 1
 
-    assert [%Cadence.Management.Dashboards.Contracts.DashboardSummary{} = summary] =
+    assert [%Cadence.Workspace.DashboardDefinitions.Contracts.DashboardSummary{} = summary] =
              Documents.list_summaries(
                "org-doc-unready-source",
                "mission-doc-unready-source"
