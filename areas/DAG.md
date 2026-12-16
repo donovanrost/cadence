@@ -35,10 +35,10 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 11 | S7b settings sections + Applications split | S1c, S7a | merged |
 | 12 | MS1 milestone | BS, S1–S7b, S4b | merged |
 | 13 | X0 ◆ extraction design (+ X0i: map targets, checker transition) | MS1 | merged |
-| 14 | X1 tooling, test infrastructure, Platform homecoming | X0 | running |
-| 15 | W1 Control wiring split per area (in place) | X1 | todo |
-| 16 | D1 ◆ `packages/cadence_contributions` | X1 | todo |
-| 17 | T1 telemetry freshness, ProtocolAnomalies names | X1 | todo |
+| 14 | X1 tooling, test infrastructure, Platform homecoming | X0 | merged |
+| 15 | W1 Control wiring split per area (in place) | X1 | running |
+| 16 | D1 ◆ `packages/cadence_contributions` | X1 | running |
+| 17 | T1 telemetry freshness, ProtocolAnomalies names | X1 | running |
 | 18 | F1a ◆ Models independent of Fleet | W1, D1, T1 | todo |
 | 19 | G1a Data connections inbound fixes | W1, D1, T1 | todo |
 | 20 | G1b Ground network → Contacts listeners | W1, D1, T1 | todo |
@@ -95,6 +95,8 @@ States: `todo`, `running`, `design` (waiting for review), `merged`, `blocked`.
   - Failures go to `BUGS.md`, and a BF-n node is scheduled when a fix is worthwhile.
   - No CI and no push: the user lands the result into local `develop` after X2 (12-15: "merge into
     develop when the whole DAG is done").
+- **Migration home (since X1).** New migrations go in
+  `apps/cadence_platform/priv/repo/<layer>/migrations/` until the DB node.
 - **Migration versions.** A node that adds a migration uses `2026121700NN` plus a two-digit counter,
   where NN is the node's number in the status table.
 
