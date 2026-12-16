@@ -1029,3 +1029,15 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
   ports are deleted, the plane vocabulary is gone, and sibling rows print only with `--siblings`.
 - Follow-up: the config-inversion check should require the behaviour in the reader's area or
   upstream.
+
+## DEC-ORCH-38: MS2 result
+- `GATE_ALL_TESTS=1 scripts/gate all`: all 52 steps passed.
+- Every project's full suite passed, from fresh test databases:
+  - attention 19, commanding 458, contact_planning 339, contacts 341, data_connections 55,
+    fleet 312, ground_network 359, mission_runtime 325, models 31, platform 372, simulator 217,
+    telemetry 638, web 905, workspace 1188, root 557;
+  - packages: boundary 6, capabilities 7, catalog 89, contributions 34, semantics 25, ccsds 295,
+    sgp4 20, xtce 11.
+- Area findings: 0 cross-area, 0 role, 0 cycles, 0 unmapped.
+- Not run: `dev/stack reset` and the REST seeds (Docker/OrbStack was not running); CI; browser e2e;
+  the scale workflow.
