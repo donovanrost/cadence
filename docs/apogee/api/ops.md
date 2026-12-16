@@ -72,7 +72,7 @@ freshness to the second; at 1 Hz feeds, throttle that to about 10 s client-side)
 ### Semantics
 
 - `telemetry`: `ok`, or `degraded` when the durable history store (QuestDB) didn't answer within
-  3 s (`config :cadence_reads, :durable_receipts_timeout_ms`). The read still answers, with
+  3 s (`config :cadence_telemetry, :durable_receipts_timeout_ms`). The read still answers, with
   freshness taken from live values and limit states only, so a spacecraft not heard since the last
   restart can read `never_heard`. Say "Telemetry history unavailable: freshness may be incomplete".
   The same timeout protects `GET /spacecraft` and the spacecraft detail, which read the same

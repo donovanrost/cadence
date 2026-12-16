@@ -1,4 +1,7 @@
-defmodule Cadence.Control.MixTasks.DataSources.ManagedQuestdbProvisionTest do
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
+defmodule Cadence.Integration.MixTasks.DataSources.ManagedQuestdbProvisionTest do
   use Cadence.ConfigCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Flight.DataSources.DataSource

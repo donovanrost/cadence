@@ -1,3 +1,5 @@
+# planes:home root
+# Drives several areas under the root's composed test configuration: an integration test (DEC-ORCH-29).
 defmodule Cadence.TestSupport.QuestDBCase do
   @moduledoc """
   Shared setup for the `:questdb` suite (P1, docs/ci/questdb-integration.md): tests that need a

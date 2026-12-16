@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.Engine.ReplaySessionRelayTest do
   @moduledoc """
   #1188: a replay of a relay's stream hands the origin craft's packets to that craft's partition,

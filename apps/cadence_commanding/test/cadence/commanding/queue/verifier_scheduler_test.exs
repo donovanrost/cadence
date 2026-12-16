@@ -1,5 +1,8 @@
 defmodule Cadence.Commanding.Queue.VerifierSchedulerTest do
-  use Cadence.RuntimeCase, async: true, isolated: true, support: Cadence.RunningMissionsTestSupport
+  use Cadence.RuntimeCase,
+    async: true,
+    isolated: true,
+    support: Cadence.RunningMissionsTestSupport
 
   alias Ecto.Adapters.SQL.Sandbox
 

@@ -1,4 +1,6 @@
-defmodule Cadence.Reads.JournalDiskAttentionTest do
+# planes:home root
+# Drives several areas under the root's composed test configuration: an integration test (DEC-ORCH-29).
+defmodule Cadence.Integration.JournalDiskAttentionTest do
   @moduledoc """
   The journal-disk item of the ingress_backpressure source (ux U66): the monitor (in its own
   namespace, with the disk reading injected; the shared monitor is global) and the item's shape.

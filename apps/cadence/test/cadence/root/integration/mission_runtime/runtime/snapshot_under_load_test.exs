@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.Engine.SnapshotUnderLoadTest do
   @moduledoc """
   #334: a read-only path snapshot under load must never terminate a live runtime. The TCP

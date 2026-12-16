@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Platform.Persistence.PersistTelemetryIngressArchiveTest do
   use Cadence.ProcessDataCase, async: false, support: Cadence.RunningMissionsTestSupport
 

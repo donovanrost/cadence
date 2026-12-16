@@ -65,7 +65,6 @@ defmodule Cadence.Workspace.BootTest do
     assert ids == [Cadence.Workspace.Supervisor, Cadence.Workspace.Dashboards.Supervisor]
     assert is_pid(Process.whereis(Cadence.Telemetry.DurableReceiptCache))
     assert is_pid(Process.whereis(Cadence.Telemetry.PointParameters))
-
   end
 
   test "the area's registrations are its own configuration" do

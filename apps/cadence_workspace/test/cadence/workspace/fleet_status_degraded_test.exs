@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.FleetStatusDegradedTest do
+defmodule Cadence.Workspace.FleetStatusDegradedTest do
   @moduledoc "fe-ops: a slow durable history store degrades the fleet read instead of holding it."
   use Cadence.DataCase, async: false
 

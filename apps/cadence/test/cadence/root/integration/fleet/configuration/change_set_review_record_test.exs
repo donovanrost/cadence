@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Fleet.ChangeSets.ChangeSetReviewRecordTest do
   @moduledoc """
   #117 step 2 (P3; var/four-eyes-record-design.md; DECISIONS #112; domain's five points): a change

@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.MissionTimelinePagingTest do
+defmodule Cadence.Workspace.MissionTimelinePagingTest do
   use Cadence.DataCase, async: false
   alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Fleet.SourceEndpoints

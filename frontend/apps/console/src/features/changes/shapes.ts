@@ -10,7 +10,7 @@ import {
 
 /**
  * Change-set wire shapes. Requested: docs/apogee/plans/setup-shapes.md §K (a JSON passthrough
- * of Cadence.Control.Configuration, docs/apogee/api/domain.md). Final contract: api/setup.md.
+ * of Cadence.Fleet.Configuration, docs/apogee/api/domain.md). Final contract: api/setup.md.
  */
 const {
   array,

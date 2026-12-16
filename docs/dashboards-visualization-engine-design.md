@@ -2483,7 +2483,7 @@ The matching bootstrapped binding is global flight telemetry:
 }
 ```
 
-`config :cadence_reads, :data_sources` controls whether persisted bindings
+`config :cadence_workspace, :data_sources` controls whether persisted bindings
 are used for resolution and whether these defaults are bootstrapped on
 application startup.
 
@@ -4582,7 +4582,7 @@ Those pages, `RenderItem` and the legacy-document migration path are deleted; th
 REST API and the dashboard channel. The log was removed because it described code that no
 longer exists. It is in git history of this file before 2026-12-09.
 
-What the backend provides today (see `apps/cadence_management/lib/cadence/management/dashboards/` and `apps/cadence_reads/lib/cadence/reads/dashboards/`):
+What the backend provides today (see `apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/` and `apps/cadence_workspace/lib/cadence/workspace/dashboards/`):
 
 - `Document` is the canonical dashboard representation; `DocumentStore` persists it with
   immutable versions and enforces expected document versions on write.

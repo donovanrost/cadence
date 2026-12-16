@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Fleet.ChangeSets.ApidGenerationTest do
   @moduledoc "Handled APIDs as a profile/override field (L22): nil = all of the catalog's APIDs."
   use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport

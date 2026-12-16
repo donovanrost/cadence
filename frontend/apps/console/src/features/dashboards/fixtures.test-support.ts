@@ -1,7 +1,7 @@
 import type { WidgetType } from "./model/snapshot.ts";
 /**
  * D5 payloads as JSON (what the server sends), for decoder and screen tests. The snapshot mirrors
- * `Cadence.Reads.Dashboards.WorkspaceSnapshot`; ported from the module's snapshot fixture.
+ * `Cadence.Workspace.Dashboards.WorkspaceSnapshot`; ported from the module's snapshot fixture.
  */
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Field = { name: string; kind: string; unit: string | null; values: Json[] };

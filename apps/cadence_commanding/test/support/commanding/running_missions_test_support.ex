@@ -1,3 +1,5 @@
+# planes:home commanding
+# It calls Telemetry's runtime support and stops Contacts' settlers, which only Commanding sees together.
 defmodule Cadence.RunningMissionsTestSupport do
   @moduledoc false
   # The runtime preparation of the tests that run missions and contact settlers: stop them, then the

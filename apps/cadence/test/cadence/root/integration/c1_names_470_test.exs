@@ -1,5 +1,7 @@
+# planes:home root
+# Drives several areas under the root's composed test configuration: an integration test (DEC-ORCH-29).
 # Needs the Management settings history and the Commanding request history together.
-defmodule Cadence.Reads.C1Names470Test do
+defmodule Cadence.Integration.C1Names470Test do
   @moduledoc """
   #470 (#462, #146 rule C1): the activation request rows, a command's resolution, and the
   settings History name people only while they're active members of the read's organization,

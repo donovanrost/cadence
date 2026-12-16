@@ -1,4 +1,7 @@
-defmodule Cadence.Management.ProcessTelemetryIngressTest do
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
+defmodule Cadence.Integration.ProcessTelemetryIngressTest do
   use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}

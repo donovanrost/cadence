@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ProviderAndManagedResourceContractsTest do
+defmodule Cadence.Contacts.ProviderAndManagedResourceContractsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.DataConnections.ManagedResources.Contracts.ManagedResourceRequest

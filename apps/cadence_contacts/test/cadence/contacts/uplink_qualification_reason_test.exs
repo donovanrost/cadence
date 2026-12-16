@@ -1,4 +1,4 @@
-defmodule Cadence.Control.UplinkQualificationReasonTest do
+defmodule Cadence.Contacts.UplinkQualificationReasonTest do
   @moduledoc "Recorded uplink readiness reasons are keys, normalized where they're recorded (§8 domain 9)."
   use ExUnit.Case, async: true
 

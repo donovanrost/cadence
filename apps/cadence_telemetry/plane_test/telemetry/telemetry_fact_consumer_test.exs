@@ -1,4 +1,4 @@
-defmodule Cadence.Data.TelemetryFactConsumerTest do
+defmodule Cadence.Telemetry.TelemetryFactConsumerTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Platform.EventBus

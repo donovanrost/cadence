@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.Engine.RelayRewindConsumerTest do
   @moduledoc """
   #1078 P5 slice E1b-2, through the real journal consumer and snapshot notifier. A relay's stream

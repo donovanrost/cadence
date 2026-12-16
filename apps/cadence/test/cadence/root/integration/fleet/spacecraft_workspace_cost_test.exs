@@ -1,4 +1,7 @@
-defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
+defmodule Cadence.Integration.SpacecraftWorkspaceCostTest do
   @moduledoc """
   The spacecraft workspace read costs the same however many spacecraft the mission has (the
   per-request rule, #1049), including its P5 `systems`: they come from the catalog's telemetry

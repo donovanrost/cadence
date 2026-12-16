@@ -1,4 +1,7 @@
-defmodule Cadence.Control.MonitoringApplyTest do
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
+defmodule Cadence.Integration.MonitoringApplyTest do
   @moduledoc """
   ADR-020 P3 slice M2 (#451, the design agreed on #1106): a monitoring change set's apply records
   the next authored version, moves every craft to its composition's head revision in one

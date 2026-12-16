@@ -1,4 +1,7 @@
-defmodule Cadence.Control.ActivationPreflightTest do
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
+defmodule Cadence.Integration.ActivationPreflightTest do
   @moduledoc """
   An approval is recorded only for a request whose apply could run (director 11-17): every approve
   path runs the deterministic checks an apply runs (`Control.Activations.deterministic_check_list/0`)

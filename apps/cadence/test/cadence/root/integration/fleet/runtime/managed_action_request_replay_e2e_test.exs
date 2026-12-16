@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.Engine.ManagedActionRequestReplayE2ETest do
   @moduledoc """
   DECISIONS #99 for managed action requests, end to end (lead 11-17, R3). A live partition runs a

@@ -1,4 +1,4 @@
-# The application definitions and change-set kinds this test reads are registered in Management's config.
+# The application definitions and change-set kinds this test reads are registered in Ground network's config.
 defmodule Cadence.Fleet.ChangeSets.ChangeSetLanesTest do
   @moduledoc """
   ADR-020 P3 slice L (#451; U108): change sets run in lanes. Configuration keeps one active set

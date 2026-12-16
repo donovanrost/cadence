@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Fleet.Governance.ActivationLockOrderTest do
   @moduledoc """
   Every activation path takes its locks in ONE order: the policy lock, the mission's generation

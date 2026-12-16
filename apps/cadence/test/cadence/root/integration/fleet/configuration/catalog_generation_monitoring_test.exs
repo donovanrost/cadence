@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Integration.Configuration.CatalogGenerationMonitoringTest do
   @moduledoc """
   2026-11-12 (director, api-ops): a catalog-path generation re-admitted from the store still

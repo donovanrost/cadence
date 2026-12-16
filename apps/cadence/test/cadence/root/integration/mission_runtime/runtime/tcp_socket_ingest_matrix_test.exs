@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.Engine.TCPSocketIngestMatrixTest do
   @moduledoc """
   The TCP downlink end to end, with the ingress journal on AND off (production's default is off):

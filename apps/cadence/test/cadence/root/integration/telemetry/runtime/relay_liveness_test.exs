@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.Engine.RelayLivenessTest do
   @moduledoc """
   #1190: a relay's hand-off to an origin craft's partition that can't take it costs the relay's

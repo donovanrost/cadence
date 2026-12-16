@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.Engine.ProfileAcceptorRuntimeTest do
   @moduledoc """
   DECISIONS #87 (A), through real contacts: two overlapping passes for two spacecraft on ONE

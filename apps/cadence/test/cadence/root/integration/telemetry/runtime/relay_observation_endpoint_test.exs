@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.Engine.RelayObservationEndpointTest do
   @moduledoc """
   #1189, decided A (telemetry, console and ground, written on the issue; #1078): a relayed

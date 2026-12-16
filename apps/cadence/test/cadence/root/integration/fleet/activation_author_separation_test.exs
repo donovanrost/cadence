@@ -1,4 +1,7 @@
-defmodule Cadence.Control.ActivationAuthorSeparationTest do
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
+defmodule Cadence.Integration.ActivationAuthorSeparationTest do
   @moduledoc """
   Board #236: approving a spacecraft configuration activation needs an approver who is neither the
   requester nor ANY author of the configuration being activated (for each spacecraft, everyone who

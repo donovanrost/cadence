@@ -1,3 +1,5 @@
+# planes:home root
+# Drives several areas under the root's composed test configuration: an integration test (DEC-ORCH-29).
 defmodule Cadence.TestSupport.TCPContactFixture do
   @moduledoc """
   A live TCP downlink contact for end-to-end ingest tests: one spacecraft, an HK packet (APID 42,

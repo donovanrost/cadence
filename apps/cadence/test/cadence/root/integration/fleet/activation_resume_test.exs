@@ -1,4 +1,7 @@
-defmodule Cadence.Control.ActivationResumeTest do
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
+defmodule Cadence.Integration.ActivationResumeTest do
   @moduledoc """
   Resume an approved activation whose apply failed or stalled (L10; director, 2026-11-13): a
   manual, audited retry under the execution lock, and the `activation_apply` attention item that

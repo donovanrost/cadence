@@ -175,8 +175,8 @@ opportunity search.
 ## 7. Add a Transport Kind when the wire contract is new
 
 Transport Kind modules implement
-[`Cadence.GroundNetwork.Comms.TransportKind`](../../apps/cadence_management/lib/cadence/management/comms/transport_kind.ex)
-and live under `apps/cadence_management/lib/cadence/management/comms/transport_kinds/`.
+[`Cadence.GroundNetwork.Comms.TransportKind`](../../apps/cadence_ground_network/lib/cadence/ground_network/comms/transport_kind.ex)
+and live under `apps/cadence_ground_network/lib/cadence/ground_network/comms/transport_kinds/`.
 
 They own:
 

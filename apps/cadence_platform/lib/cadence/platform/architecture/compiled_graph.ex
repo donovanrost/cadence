@@ -184,9 +184,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraph do
       |> Enum.map(&Path.relative_to(&1, project_root))
       |> Enum.sort()
 
-    # A plane app may have no production source left while it waits for E12 to delete it; the
-    # manifest must then be empty too.
-    if Enum.sort(Enum.map(entries, & &1.path)) != expected,
+    if expected == [] or Enum.sort(Enum.map(entries, & &1.path)) != expected,
       do: invalid!("#{app} compile manifest does not cover its current production sources")
 
     Enum.each(entries, &assert_current!/1)

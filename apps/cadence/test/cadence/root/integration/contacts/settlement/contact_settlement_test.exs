@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Contacts.Settlement.ContactSettlementTest do
   @moduledoc "DECISIONS #71: ending a contact never waits on the TSDB, and drops nothing."
   use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport

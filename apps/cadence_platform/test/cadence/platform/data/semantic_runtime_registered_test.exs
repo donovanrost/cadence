@@ -1,4 +1,4 @@
-defmodule Cadence.Data.SemanticRuntimeRegisteredTest do
+defmodule Cadence.Platform.SemanticRuntimeRegisteredTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Semantics.{AlgorithmPlan, RegisteredRegistry, State, Update}

@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.MemberNamesReadsTest do
+defmodule Cadence.Contacts.MemberNamesReadsTest do
   @moduledoc """
   #468 (#146; security checklist 12): Ground & Comms reads name a person only while they hold an
   active membership in the record's organization, checked at read time, and never by email. An

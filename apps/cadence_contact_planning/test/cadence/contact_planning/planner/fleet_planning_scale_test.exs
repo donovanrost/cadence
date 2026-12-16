@@ -49,7 +49,12 @@ defmodule Cadence.ContactPlanning.Planner.FleetPlanningScaleTest do
 
     on_exit(fn ->
       if previous,
-        do: Application.put_env(:cadence_contact_planning, :fleet_planning_requirement_limit, previous),
+        do:
+          Application.put_env(
+            :cadence_contact_planning,
+            :fleet_planning_requirement_limit,
+            previous
+          ),
         else: Application.delete_env(:cadence_contact_planning, :fleet_planning_requirement_limit)
     end)
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Capability.Dispatch.TelemetryBindingTest do
+defmodule Cadence.Telemetry.Capability.Dispatch.TelemetryBindingTest do
   @moduledoc """
   Pins the telemetry binding id format (DECISIONS #103): stored observations no longer carry their
   binding_rule_id when it equals `Catalog.binding_rule_id/3`, and readers rebuild it from the

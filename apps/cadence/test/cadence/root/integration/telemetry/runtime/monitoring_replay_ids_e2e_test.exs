@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.Engine.MonitoringReplayIdsE2ETest do
   @moduledoc """
   DECISIONS #99, the end-to-end test (lead 11-17: required before #99's restart). A live mission

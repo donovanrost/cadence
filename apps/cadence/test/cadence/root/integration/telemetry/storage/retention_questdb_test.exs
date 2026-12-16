@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Telemetry.Storage.Storage.QuestDB.RetentionQuestDBTest do
   @moduledoc """
   The retention against a REAL QuestDB (#693): it pins what the unit tests take on faith from the

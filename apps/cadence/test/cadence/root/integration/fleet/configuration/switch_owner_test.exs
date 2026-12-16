@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Fleet.ChangeSets.SwitchOwnerTest do
   @moduledoc """
   DECISIONS #109 (director 11-17): change sets are the only writer of a spacecraft's Telemetry

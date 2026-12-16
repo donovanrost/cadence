@@ -1,3 +1,5 @@
+# planes:home root
+# Drives several areas under the root's composed test configuration: an integration test (DEC-ORCH-29).
 defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
   use ExUnit.Case, async: false
 
@@ -203,7 +205,6 @@ defmodule Cadence.MissionRuntime.ProcessNamespaceTest do
     assert %{mission_id: @mission_id, safety_timer_scheduled?: false} =
              Reconciler.snapshot(control_bravo, @mission_id)
 
-    assert :ok = stop_supervised(control_alpha.root_supervisor)
     assert :ok = stop_supervised({FleetSupervisor, control_alpha.registry})
     assert :ok = stop_supervised(runtime_alpha.root_supervisor)
 

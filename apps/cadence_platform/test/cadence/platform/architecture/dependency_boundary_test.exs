@@ -250,7 +250,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
       assert [%{kind: :contracts_purity, label: label}] =
                environment_findings("""
                defmodule Cadence.Control.Commanding.Contracts.Order do
-                 def window, do: Application.get_env(:, :window, 10)
+                 def window, do: Application.get_env(:cadence_control, :window, 10)
                end
                """)
 
@@ -276,7 +276,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
       reader = """
       defmodule Cadence.Control.Commanding do
-        def window, do: Application.get_env(:, :window, 10)
+        def window, do: Application.get_env(:cadence_control, :window, 10)
       end
       """
 

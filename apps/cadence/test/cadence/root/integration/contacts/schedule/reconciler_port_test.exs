@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Contacts.Schedule.ReconcilerPortTest do
   @moduledoc """
   The scheduler reconciles through the module registered as `:contact_reconciler`

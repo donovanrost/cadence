@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.CatalogDeclarationsDBTest do
+defmodule Cadence.Commanding.CatalogDeclarationsDBTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandReviewFixtures

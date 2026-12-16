@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.FleetStatusScaleTest do
+defmodule Cadence.Workspace.FleetStatusScaleTest do
   @moduledoc """
   `FleetStatus.load` at constellation scale (#798): 1,000 spacecraft x 200 points (200,000 latest
   limit states and 200,000 current values). Excluded by default (`--include scale`); it prints the

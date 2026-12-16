@@ -1,4 +1,4 @@
-defmodule Cadence.Control.MissionModels.RevisionHistoryTest do
+defmodule Cadence.Fleet.MissionModels.RevisionHistoryTest do
   use Cadence.DataCase, async: true
 
   import Cadence.ConfigurationFixtures, only: [configuration_mission: 1]

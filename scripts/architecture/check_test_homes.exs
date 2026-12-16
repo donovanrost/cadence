@@ -1,21 +1,19 @@
-# Verifies the test homes of ADR-025 (docs/architecture/plane-split-decisions.md): every test file
+# Verifies the test homes (ADR-025 and ADR-026, docs/architecture/plane-split-decisions.md): every test file
 # and every test support module lives in the folder of the lowest app that can compile it, from the compiled graph.
 #
 #   cd apps/<app> && MIX_ENV=test mise exec -- mix run --no-start ../../scripts/architecture/check_test_homes.exs [--tsv out.tsv] [--quiet]
 #
-# Run it in every app that holds tests: each layer app (`apps/cadence_platform`, `apps/cadence_data`,
-# `apps/cadence_management`, `apps/cadence_control`, `apps/cadence_reads`), each area app and
+# Run it in every app that holds tests: `apps/cadence_platform`, each area app and
 # `apps/cadence` (the composition root, `root`). The home of an app is its name without `cadence_`
 # (folders `test/cadence/<home>` and `test/support/<home>`). A test file or support module sits in the
 # folder of the lowest app that can compile it, and that app's own `test/` holds it, so each app is
 # checked against the folders it contains.
 #
 # Homes and their order (X0 design 5.7). Which app may use which is read from `.workspace.exs`, the
-# one source of the Mix dependency direction: an area may use the areas of its check and Platform, a
-# plane app the planes below it, Platform and every area, `root` everything. The home of a file is
-# the join of what it references: the app with the smallest set of apps it may use that holds all of
-# them (an area app before a plane app, `workspace` for two areas that are not on one chain, `root`
-# when nothing else does). Management and Data do not see each other (a file needing both is control's).
+# one source of the Mix dependency direction: an area may use the areas of its check and Platform, `root`
+# everything. The home of a file is the join of what it references: the app with the smallest set of
+# apps it may use that holds all of them (`commanding` or `workspace` for areas that are not on one
+# chain, `root` when nothing else does).
 #
 # How a file's need is found:
 #   * test files (`test/cadence/**`, `plane_test/**`) are compiled together in this VM with a compiler
@@ -42,27 +40,19 @@
 # rule holds with "root" meaning the apps that still exist above it.
 
 defmodule TS.Homes do
-  @planes [:management, :data, :control, :reads]
   @root_names ~w(Cadence Cadence.Application Cadence.ExtensionCatalog Cadence.RootComposition)
-  @plane_prefixes %{
-    "Management" => :management,
-    "Control" => :control,
-    "Data" => :data,
-    "Reads" => :reads
-  }
 
-  # S0 design 2.3: a Mix task lives in the lowest app that has what it calls. The tasks still sit in
-  # the root's lib; their tests follow the app they will move to.
+  # S0 design 2.3: a Mix task lives in the lowest app that has what it calls; its test follows it.
   @task_homes %{
     "Mix.Tasks.Cadence.Architecture.Check" => :platform,
     "Mix.Tasks.Cadence.Db.Migrate" => :platform,
-    "Mix.Tasks.Cadence.Config.FramingDrift" => :management,
+    "Mix.Tasks.Cadence.Config.FramingDrift" => :ground_network,
     "Mix.Tasks.Cadence.Dashboards.Validate" => :workspace,
-    "Mix.Tasks.Cadence.Profile" => :data,
+    "Mix.Tasks.Cadence.Profile" => :mission_runtime,
     "Mix.Tasks.Cadence.Questdb.Migrate" => :telemetry,
     "Mix.Tasks.Cadence.Questdb.Smoke" => :telemetry,
-    "Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision" => :control,
-    "Mix.Tasks.Cadence.Repairs.BackfillPairing" => :control
+    "Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision" => :data_connections,
+    "Mix.Tasks.Cadence.Repairs.BackfillPairing" => :contact_planning
   }
 
   # Reads `.workspace.exs`: the direct dependencies of every home, and the order of the homes.
@@ -77,13 +67,6 @@ defmodule TS.Homes do
     boundaries = Map.new(checks)
     areas = for {{:area, area}, _} <- checks, do: area
 
-    plane_deps =
-      for plane <- @planes, into: %{} do
-        allowed = Map.fetch!(boundaries, {:layer, plane})
-        layers = for {:layer, layer} <- allowed, layer in [:platform | @planes], do: layer
-        {plane, if({:layer, :area} in allowed, do: layers ++ areas, else: layers)}
-      end
-
     area_deps =
       for area <- areas, into: %{} do
         {area, for({:area, a} <- boundaries[{:area, area}], do: a) ++ [:platform]}
@@ -91,11 +74,10 @@ defmodule TS.Homes do
 
     direct =
       area_deps
-      |> Map.merge(plane_deps)
       |> Map.put(:platform, [])
-      |> Map.put(:root, [:platform | areas ++ @planes])
+      |> Map.put(:root, [:platform | areas])
 
-    order = [:platform] ++ areas ++ @planes ++ [:root]
+    order = [:platform] ++ areas ++ [:root]
     closure = Map.new(order, fn home -> {home, reach(direct, [home], MapSet.new())} end)
 
     app_dirs =
@@ -164,7 +146,6 @@ defmodule TS.Homes do
       true ->
         case String.split(name, ".") do
           ["Cadence", "Platform" | _] -> :platform
-          ["Cadence", layer | _] when is_map_key(@plane_prefixes, layer) -> @plane_prefixes[layer]
           ["Cadence", namespace | _] -> area_home(name, namespace)
           _ -> nil
         end
@@ -195,7 +176,7 @@ defmodule TS.Homes do
     end
   end
 
-  # The home folder of a path, e.g. test/cadence/reads/x_test.exs -> :reads, test/support/data/y.ex -> :data
+  # The home folder of a path, e.g. test/cadence/fleet/x_test.exs -> :fleet, test/support/root/y.ex -> :root
   def path_home(path) do
     case Path.split(path) do
       ["test", "cadence", home | _] -> folder(home)
@@ -436,7 +417,7 @@ if out = opts[:explain] do
             h =
               TS.Homes.name_home(r) ||
                 with(sup when not is_nil(sup) <- module_file[r], do: support_need[sup]),
-            h == need or (need == :control and h in [:management, :data]),
+            h == need,
             do: "#{h}:#{r}"
 
       "#{path}\t#{need}\t#{Enum.join(forcing, " ")}"

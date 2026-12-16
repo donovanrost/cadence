@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.FleetStatusDatabaseTest do
+defmodule Cadence.Workspace.FleetStatusDatabaseTest do
   @moduledoc """
   The fleet read in the database (#798): the limit conditions per spacecraft are aggregated in SQL,
   the telemetry receipts come from the current-value store without reading its values, and the

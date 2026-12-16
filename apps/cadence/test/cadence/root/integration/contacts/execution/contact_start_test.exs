@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Contacts.Execution.ContactStartTest do
   @moduledoc """
   ux U45: a pass whose runtime can't start is retried while its window is open and shown on Now,

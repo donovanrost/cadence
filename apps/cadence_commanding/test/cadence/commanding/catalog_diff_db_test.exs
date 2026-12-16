@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.CatalogDiffDBTest do
+defmodule Cadence.Commanding.CatalogDiffDBTest do
   @moduledoc """
   #367: a model revision that isn't stored is unreadable, never an empty model. Either direction
   gives a nil diff, so C3's `diff` and the revision read's `breaking` are null, never 0.

@@ -1,4 +1,4 @@
-defmodule Cadence.Data.FlightEventHookTest do
+defmodule Cadence.Telemetry.FlightEventHookTest do
   @moduledoc """
   Flight events at the alarm hook: a timer-driven alarm transition records which rule opened its
   episode; without the producing generation's rule it falls back (docs/apogee/domain/flight-events.md).

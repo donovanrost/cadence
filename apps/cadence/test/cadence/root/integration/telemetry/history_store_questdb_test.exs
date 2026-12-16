@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Telemetry.TelemetryViews.HistoryStoreQuestDBTest do
   @moduledoc """
   P1 (api-ops' share): the history and plot reads against a REAL QuestDB. Production reads

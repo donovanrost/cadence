@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Fleet.Applications.SpacecraftConfigurationBasesTest do
   @moduledoc """
   A fleet's application bases, batched (`ApplicationInputs.bases/2`), are the per-spacecraft ones

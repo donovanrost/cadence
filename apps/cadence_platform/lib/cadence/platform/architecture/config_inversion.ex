@@ -26,10 +26,10 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
 
   @readers ~w(get_env fetch_env fetch_env! compile_env compile_env!)a
 
-  # The application namespaces of the configuration: the root's, each plane app's and each area
+  # The application namespaces of the configuration: the root's, each area
   # app's (`config :cadence_<area>`, X0 design 5.2).
   @apps Enum.uniq(
-          ~w(cadence cadence_platform cadence_management cadence_data cadence_control cadence_reads)a ++
+          ~w(cadence cadence_platform)a ++
             for(area <- AreaMap.areas(), do: :"cadence_#{area}")
         )
 

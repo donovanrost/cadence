@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.CommandGroupMembersChangedTest do
+defmodule Cadence.Commanding.CommandGroupMembersChangedTest do
   @moduledoc """
   #120 (ux U92 "Up front"): the group read says whether its member rows still match what was
   submitted, before anyone gives it GO. `members_changed`, `submitted_member_count` and

@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationProvenanceQuestDBTest do
   @moduledoc """
   Provenance as typed columns (DECISIONS #103) against a REAL QuestDB: the migration gives the

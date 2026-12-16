@@ -1,3 +1,5 @@
+# planes:home root
+# Drives several areas under the root's composed test configuration: an integration test (DEC-ORCH-29).
 defmodule Cadence.Platform.EventBusTest do
   use ExUnit.Case, async: false
   use GenServer

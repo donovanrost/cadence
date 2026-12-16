@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.AlarmListScaleTest do
+defmodule Cadence.Telemetry.AlarmListScaleTest do
   @moduledoc """
   What an alarm list page costs on the runtime's alarm states at fleet scale (#451 T3c): 1,000
   spacecraft x 200 parameters = 200,000 latest states, 5% of them alarming (critical or warning),

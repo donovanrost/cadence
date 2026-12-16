@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Telemetry.Storage.Storage.QuestDB.LatestValuesForEndpointTest do
   @moduledoc """
   The statement a starting partition seeds its current values with (#831), against a real QuestDB:

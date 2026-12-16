@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Models.MissionModels.FirstRevisionTest do
   @moduledoc """
   A mission's first model revision, end to end (lead's gate finding 11-17; domain 062d93e87 + api):

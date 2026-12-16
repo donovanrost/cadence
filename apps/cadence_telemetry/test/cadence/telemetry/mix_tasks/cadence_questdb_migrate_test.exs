@@ -1,4 +1,4 @@
-defmodule Cadence.Data.MixTasks.Questdb.MigrateTest do
+defmodule Cadence.Telemetry.MixTasks.Questdb.MigrateTest do
   use Cadence.UnitCase, async: true
 
   alias Mix.Tasks.Cadence.Questdb.Migrate

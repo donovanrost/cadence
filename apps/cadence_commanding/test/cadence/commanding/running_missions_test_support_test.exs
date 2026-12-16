@@ -1,3 +1,5 @@
+# planes:home commanding
+# It tests the support module that sits in Commanding, the first area that sees Contacts and Telemetry.
 defmodule Cadence.RunningMissionsTestSupportTest do
   @moduledoc "The default RuntimeCase teardown stops contact-settler children before its sandbox closes."
   use Cadence.RuntimeCase, async: false, support: Cadence.RunningMissionsTestSupport

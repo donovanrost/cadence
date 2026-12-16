@@ -1,3 +1,5 @@
+# planes:home workspace
+# It probes sources through the dashboard source test adapter (Workspace's test support), named by an atom.
 defmodule Cadence.DataConnections.DataSourceOperations.ProbeSchedulerTest do
   use Cadence.DataCase, async: true
   use GenServer

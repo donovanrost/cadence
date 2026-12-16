@@ -1,4 +1,4 @@
-# The ground station kind this test stages is registered in Management's config.
+# The ground station kind this test stages is registered in Ground network's config.
 defmodule Cadence.Fleet.ChangeSets.ActorNamesTest do
   @moduledoc """
   #471: configuration reads (change sets, revisions, history) name a person only while an active

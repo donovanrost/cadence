@@ -186,9 +186,13 @@ config :cadence_contacts,
 
 # The activation participants (Cadence.Fleet.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase
-# and takes part in the apply. A list is replaced, not merged, so this one wins over Management's
-# own default.
+# and takes part in the apply. A list is replaced, not merged.
 config :cadence_fleet,
+  # Spacecraft archive listeners (Cadence.Fleet.Spacecraft.Contracts.ArchiveListener): Ground network
+  # recomputes the predicted passes of archived spacecraft.
+  spacecraft_archive_listeners: [
+    Cadence.GroundNetwork.PassPredictionJobs.SpacecraftArchiveListener
+  ],
   activation_participants: [
     Cadence.GroundNetwork.Comms.ActivationParticipant,
     Cadence.Fleet.ChangeSets.FleetParticipant,

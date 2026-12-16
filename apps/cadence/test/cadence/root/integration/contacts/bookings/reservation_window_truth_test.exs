@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Contacts.Bookings.ReservationWindowTruthTest do
   @moduledoc """
   Window truth (director 11-14): the window that drives a pass's runtime and its release gate is

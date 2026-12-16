@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.AlarmListPagingTest do
+defmodule Cadence.Telemetry.AlarmListPagingTest do
   @moduledoc """
   The alarm list in pages (#794, #176): every page enriched, a cursor that survives change between
   pages, and the per-plane / per-point filters the sister-alarm views ask the server for.

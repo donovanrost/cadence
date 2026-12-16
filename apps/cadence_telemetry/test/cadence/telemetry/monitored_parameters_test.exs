@@ -143,7 +143,7 @@ defmodule Cadence.Telemetry.MonitoredParametersTest do
   end
 end
 
-defmodule Cadence.Reads.MonitoredParametersCompositionsTest do
+defmodule Cadence.Telemetry.MonitoredParametersCompositionsTest do
   @moduledoc """
   Two compositions in one mission (#451, after M): craft A runs revision X, craft B revision Y, each
   with its own compiled plan. A craft's monitored parameters are its own revision's; `configured?`

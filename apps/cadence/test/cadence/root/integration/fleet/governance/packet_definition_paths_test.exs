@@ -1,3 +1,6 @@
+# planes:home root
+# Runs missions and contact settlers on Telemetry's runtime case and Commanding's RunningMissionsTestSupport,
+# several areas' test support: an integration test (DEC-ORCH-29).
 defmodule Cadence.Fleet.Governance.PacketDefinitionPathsTest do
   @moduledoc """
   #534 (domain's note, amendments 1-2; api-ops' condition 2; lead's round-trip condition for 4a):
