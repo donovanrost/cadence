@@ -804,3 +804,10 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 
 ## DEC-E9-7: names
 - `Data.Telemetry` is `Telemetry.Storage`, so its former child `Storage` is `Telemetry.Storage.Storage` (the pattern of `Planner.Planner`); `Data.TelemetryQuery` is `Telemetry.Query`, which meets its `Query` contract in the same file: two callers alias it `as: TelemetryQuery`. Four checker unit tests that spell synthetic `Cadence.Data.*` names keep them (the tool rewrote them; restored).
+
+## DEC-ORCH-29: E9 review
+- DEC-E9-1..7 are accepted. Role edges are 0: the no-runtime write path finishes through the
+  registered sinks (DEC-S3-6 resolved).
+- DEC-E9-4: the `derived_point_catalog` in-area port stays until AZ relaxes the single-area rule.
+- DEC-E9-5: tests that need several areas' test support go to the root app's integration tests at E12
+  (CLAUDE.md: tests driving several layers live there), not Workspace.

@@ -55,8 +55,8 @@ worktrees, merges, reviews the ◆ designs and runs the milestones.
 | 30 | E6b ■ Ground network app (Control.*, Reads.*) | E6a | merged |
 | 31 | E7 ■ Contacts app | E6b | merged |
 | 32 | E8 ■ Contact planning app | E7 | merged |
-| 33 | E9 ■ Telemetry & monitoring app | E8 | running |
-| 34 | E10 ■ Commanding app | E9 | todo |
+| 33 | E9 ■ Telemetry & monitoring app | E8 | merged |
+| 34 | E10 ■ Commanding app | E9 | running |
 | 35 | E11a ■ Workspace app (dashboards) | E10 | todo |
 | 36 | E11b ■ Workspace app (rest) | E11a | todo |
 | 37 | E12 ■ dissolve the plane apps | E11b | todo |
@@ -456,7 +456,7 @@ Each node, for its area (module lists from X0):
 | E9 | Commanding | |
 | E10 | Telemetry & monitoring | |
 | E11 | Workspace | Remaining Reads (the dashboards engine, event log, timeline, audit, search) plus `Management.Dashboards`. |
-| E12 | — | Dissolves the plane apps: `cadence_management`, `cadence_control`, `cadence_data` and `cadence_reads` must be empty; remove them and their config. |
+| E12 | — | Tests that need several areas' test support (the `planes:home`-pinned runtime-case tests, DEC-E9-5) move to the root app's integration tests (`apps/cadence/test/cadence/root/integration/`), not Workspace. `Mix.Tasks.Cadence.Profile` goes to Mission runtime (or root, if it needs telemetry). Then it dissolves the plane apps: `cadence_management`, `cadence_control`, `cadence_data` and `cadence_reads` must be empty; remove them and their config. |
 
 ### 26 DB ■ Per-area schemas and baselines · L · deps: E12
 
