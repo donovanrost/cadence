@@ -27,7 +27,8 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
              insert_or_update insert_or_update!)a
   @defs [:def, :defp, :defmacro, :defmacrop]
 
-  # A function whose name is a verb, or starts with `<verb>_`, writes (a feature's state); `replace` and `insert` also cover the store forms (`replace_value`, `insert_run`).
+  # A function whose name is a verb, or starts with `<verb>_`, writes (a feature's state);
+  # `replace` and `insert` also cover the store forms (`replace_value`, `insert_run`).
   # `resolve`, `put` and `mark` are left out on purpose: in this code base they name reads
   # (`resolve_request_bases`, `put_organization_id`) far more often than writes, so a read
   # `resolve` that writes is caught by the verb it calls (`acknowledge_*`, `update_*`).

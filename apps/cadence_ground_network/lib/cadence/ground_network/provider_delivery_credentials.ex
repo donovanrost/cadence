@@ -13,7 +13,7 @@ defmodule Cadence.GroundNetwork.ProviderDeliveryCredentials do
   alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts, ProviderSetup}
   alias Cadence.GroundNetwork.ProviderAudit
   alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
-  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.{CredentialGeneration, Facts}
+  alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.Facts
   alias Cadence.GroundNetwork.ProviderDeliveryCredentials.{CredentialRow, GenerationRow, Issuer}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy

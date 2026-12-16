@@ -23,7 +23,6 @@ defmodule Cadence.GroundNetwork.Comms do
   alias Cadence.GroundNetwork.Comms.Transports
   alias Cadence.GroundNetwork.Comms.TransportStore
   alias Cadence.GroundNetwork.Comms.UplinkResolution
-  alias Cadence.GroundNetwork.ProviderDeliveryCredentials
   alias Cadence.GroundNetwork.ProviderDeliveryCredentials.Contracts.CredentialGeneration
   alias Cadence.GroundNetwork.ProviderDeliveryGenerations
   alias Cadence.Platform.JsonDocument
