@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Dashboards.DataSourcesProbeTest do
   import Cadence.DataSourcesFixtures
 
   alias Cadence.Control.DataSources, as: DataSourceControl
-  alias Cadence.Control.DataSources.Probes.QuestDB
+  alias Cadence.Control.TelemetryProbes.QuestDB
   alias Cadence.Data.SourceHealth, as: SourceHealth
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
   alias Cadence.Data.SourceState.Contracts.Facts, as: StateFacts

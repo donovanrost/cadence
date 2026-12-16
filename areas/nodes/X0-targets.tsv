@@ -192,7 +192,7 @@ Reads.SpacecraftSwitches	fleet	read	Fleet.SpacecraftSwitches	cadence_fleet	E4b	1
 Reads.TelemetryApplyRefusals	fleet	read	Fleet.TelemetryApplyRefusals	cadence_fleet	E4b	1	68	0	0	models	reads
 Reads.WithdrawnApprovalAttention	fleet	read	Fleet.WithdrawnApprovalAttention	cadence_fleet	E4b	1	90	0	0	models	reads
 Control.DataSourceWrites	data_connections	orchestration	DataConnections.DataSourceWrites	cadence_data_connections	E5	1	889	1	436		control
-Control.DataSources	data_connections	orchestration	DataConnections.DataSourceOperations	cadence_data_connections	E5	10	2574	3	1090		control
+Control.DataSources	data_connections	orchestration	DataConnections.DataSourceOperations	cadence_data_connections	E5	8	2212	3	1090		control
 Control.ManagedResources	data_connections	orchestration	DataConnections.ManagedResourceOperations	cadence_data_connections	E5	1	73	0	0		control
 Data.SourceHealth	data_connections	runtime	DataConnections.SourceHealth	cadence_data_connections	E5	5	1101	2	114		data
 Data.SourceState	data_connections	runtime	DataConnections.SourceState	cadence_data_connections	E5	3	486	1	129		data
@@ -307,6 +307,7 @@ Reads.RequirementList	contact_planning	read	ContactPlanning.RequirementList	cade
 Control.Alarms	telemetry	orchestration	Telemetry.AlarmActions	cadence_telemetry	E9	2	315	0	0		control
 Control.DerivedTelemetry	telemetry	orchestration	Telemetry.DerivedTelemetryHandoff	cadence_telemetry	E9	1	30	0	0		control
 Control.Monitoring	telemetry	orchestration	Telemetry.Monitoring	cadence_telemetry	E9	3	718	1	40		control
+Control.TelemetryProbes	telemetry	orchestration	Telemetry.Probes	cadence_telemetry	E9	2	362	0	0		control
 Control.Replay	telemetry	orchestration	Telemetry.ReplayRuns	cadence_telemetry	E9	1	88	0	0	mission_runtime	control
 Data.Alarms	telemetry	runtime	Telemetry.Alarms	cadence_telemetry	E9	11	1563	6	882		data
 Data.DerivedTelemetry	telemetry	runtime	Telemetry.DerivedTelemetry	cadence_telemetry	E9	10	1631	2	340		data

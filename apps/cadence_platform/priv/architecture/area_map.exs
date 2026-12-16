@@ -51,6 +51,7 @@
   "Control.RuntimeFactConsumer" => {:commanding, :orchestration, "Commanding.RuntimeFactConsumer"},
   "Control.ScidRoutes" => {:fleet, :orchestration, "Fleet.ScidRoutes"},
   "Control.SpacecraftConfiguration" => {:fleet, :orchestration, "Fleet.SpacecraftConfiguration"},
+  "Control.TelemetryProbes" => {:telemetry, :orchestration, "Telemetry.Probes"},
   "Control.Supervisor" => {:wiring, :orchestration, :dissolve},
   "Control.UplinkQualification" => {:contacts, :orchestration, "Contacts.UplinkQualification"},
   "Control.UplinkReadiness" => {:contacts, :orchestration, "Contacts.UplinkReadiness"},
