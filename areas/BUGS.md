@@ -34,3 +34,11 @@ Bugs found while executing [DAG.md](DAG.md) (format in [AGENT_GUIDE.md](AGENT_GU
 - Fix (BF-1): `collation: "C"` on `organization_id`, `entry_key`, `entry_id` and `scope_mission_id`
   in the S5b migration.
 - Status: fixed.
+
+## BUG-X0-1 (orchestrator fix BF-2): booking-outcome listener registered only in tests
+- `config :cadence_control, :booking_outcome_listeners` was set only in Control's `test.exs`, so in
+  dev and prod a settled or lost booking never reached its plan (a regression from S2). The root test
+  passed because the test env loads Control's test config.
+- Fix: registered in the root `config/config.exs`, confirmed set in `MIX_ENV=dev`. Every other DEC-SP-4
+  port was checked: all are set outside test config.
+- Status: fixed (BF-2). X1 no longer needs to carry it.

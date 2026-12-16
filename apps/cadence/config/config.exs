@@ -97,6 +97,12 @@ config :cadence_platform,
   ],
   attention_directory: Cadence.Reads.FleetStatus.Members
 
+# Who hears a provider booking's late outcome (Cadence.Control.Contacts.Contracts.BookingOutcomeListener):
+# Contact planning moves the plan item an uncertain or lost booking belongs to. Contacts names no
+# listener; without this line a settled or lost booking never reaches its plan.
+config :cadence_control,
+  booking_outcome_listeners: [Cadence.Control.ContactPlanning.BookingOutcomeListener]
+
 # The activation participants (Cadence.Management.ActivationParticipants.Contracts.ActivationParticipant),
 # in registration order: each lists its change-set kinds (Cadence.Platform.ConfigKind) with a phase
 # and takes part in the apply. A list is replaced, not merged, so this one wins over Management's
