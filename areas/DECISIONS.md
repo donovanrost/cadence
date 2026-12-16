@@ -994,3 +994,8 @@ decisions ADR-026 records are not repeated here. X2 moves this file to
 - It found four `too_high` ground-network tests (`needs fleet`, they stage a ground station kind that
   only Ground network's config registers). They carry `# planes:home ground_network`; the reason was
   already in their first comment line.
+
+## DEC-ORCH-36: CI review
+- DEC-CI-1 and -2 are accepted: `test.planes` keeps its name (planes remain roles), and selective CI
+  per area is deferred. The test-home check runs in CI and the gate. DOC updates CLAUDE.md and
+  `docs/ci/plan.md` for the area aliases.
