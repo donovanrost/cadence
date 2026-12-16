@@ -19,7 +19,8 @@ defmodule Cadence.Integration.RootConfigEnvironmentsTest do
        Cadence.Control.ContactPlanning.BookingOutcomeListener
      ]},
     {{:cadence_control, :contact_reconciler}, Cadence.Control.Execution},
-    {{:cadence_ground_network, :grant_revocation_listener}, Cadence.Control.Bookings.ProviderGrants},
+    {{:cadence_ground_network, :grant_revocation_listener},
+     Cadence.Control.Bookings.ProviderGrants},
     {{:cadence_ground_network, :reservation_listener}, Cadence.Control.Bookings.ProviderEvents},
     {{:cadence_ground_network, :archive_listener},
      Cadence.Control.Execution.ProviderArchiveReservations},
