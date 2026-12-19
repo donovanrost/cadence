@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+check="$(cd "$(dirname "$0")" && pwd)/check-migration-versions"
+fixture=$(mktemp -d)
+trap 'rm -rf "$fixture"' EXIT
+
+git init -q "$fixture"
+git -C "$fixture" config user.name 'CI Fixture'
+git -C "$fixture" config user.email 'ci-fixture@example.invalid'
+cd "$fixture"
+
+migrations=apps/cadence/priv/repo/migrations
+mkdir -p "$migrations"
+touch "$migrations/20261130230000_base.exs"
+git add .
+git commit -qm base
+base=$(git rev-parse HEAD)
+
+touch "$migrations/20261130230001_clean.exs"
+git add .
+git commit -qm clean
+"$check" --treeish HEAD --pr-head HEAD --develop-ref "$base"
+
+git checkout -q -B stale "$base"
+touch "$migrations/20261130225959_stale.exs"
+git add .
+git commit -qm stale
+if "$check" --treeish HEAD --pr-head HEAD --develop-ref "$base" > "$fixture/stale.out" 2>&1; then
+  echo 'stale version fixture unexpectedly passed' >&2
+  exit 1
+fi
+grep -q 'not newer than develop latest 20261130230000' "$fixture/stale.out"
+
+git checkout -q -B duplicate "$base"
+touch "$migrations/20261130230000_duplicate.exs"
+git add .
+git commit -qm duplicate
+if "$check" --treeish HEAD > "$fixture/duplicate.out" 2>&1; then
+  echo 'duplicate version fixture unexpectedly passed' >&2
+  exit 1
+fi
+grep -q '20261130230000_base.exs' "$fixture/duplicate.out"
+grep -q '20261130230000_duplicate.exs' "$fixture/duplicate.out"
+
+echo 'Migration version fixtures: duplicate, stale and clean passed.'
