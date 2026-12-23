@@ -9,13 +9,15 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore.DashboardRow do
   alias Cadence.Platform.OrganizationScope
   alias Cadence.Workspace.DashboardDefinitions.Contracts.Document
 
-  @primary_key {:dashboard_id, :string, autogenerate: false}
+  # A dashboard id is unique within its mission, not across tenants (#1294).
+  @primary_key false
   @timestamps_opts [type: :utc_datetime_usec]
 
   @schema_prefix "workspace"
   schema "dashboards" do
+    field(:dashboard_id, :string, primary_key: true)
     field(:organization_id, :string)
-    field(:mission_id, :string)
+    field(:mission_id, :string, primary_key: true)
     field(:name, :string)
     field(:description, :string)
     field(:document, :map, default: %{})
@@ -58,10 +60,9 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore.DashboardRow do
     |> validate_required(@required_fields)
     |> validate_length(:name, min: 1, max: 120)
     |> validate_length(:description, max: 500)
-    |> unique_constraint([:mission_id, :dashboard_id], name: :dashboards_scope_idx)
-    # The id is the primary key, unique across every mission and organization: a lost race for an
-    # id is a changeset error to answer, never a raised constraint.
-    |> unique_constraint(:dashboard_id, name: :dashboards_pkey)
+    # The key is (mission, id): a lost race for an id in this mission is a changeset error to
+    # answer, never a raised constraint.
+    |> unique_constraint([:mission_id, :dashboard_id], name: :dashboards_pkey)
   end
 
   @spec to_document(struct()) :: Document.t()

@@ -317,7 +317,11 @@ defmodule CadenceWeb.Console.Workspace.DashboardSettingsTest do
                Settings.load(c.scope, c.mission.mission_id, c.document.dashboard_id, params)
     end
 
-    assert Repo.get!(DashboardRow, c.document.dashboard_id).lifecycle_state == "active"
+    assert Repo.get_by!(DashboardRow,
+             mission_id: c.document.mission_id,
+             dashboard_id: c.document.dashboard_id
+           ).lifecycle_state == "active"
+
     assert Document.version(c.document) == 1
   end
 

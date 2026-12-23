@@ -457,20 +457,13 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore do
   end
 
   @doc """
-  Who owns `dashboard_id`. A dashboard id is the table's primary key, so it is unique across every
-  organization and mission: an import that keeps an id must know whether it is taken, and where.
+  Whether this mission has a dashboard with `dashboard_id`, archived or not. A dashboard id is
+  unique within its mission (#1294): no other mission's or organization's dashboards are asked.
   """
-  @spec dashboard_owner(binary()) ::
-          {:ok, %{organization_id: binary(), mission_id: binary()}} | :error
-  def dashboard_owner(dashboard_id) when is_binary(dashboard_id) do
-    case Repo.get(OpsDashboardRow, dashboard_id) do
-      %OpsDashboardRow{} = row ->
-        {:ok, %{organization_id: row.organization_id, mission_id: row.mission_id}}
-
-      nil ->
-        :error
-    end
-  end
+  @spec dashboard_in_mission?(binary(), binary(), binary()) :: boolean()
+  def dashboard_in_mission?(organization_id, mission_id, dashboard_id)
+      when is_binary(organization_id) and is_binary(mission_id) and is_binary(dashboard_id),
+      do: get_row(organization_id, mission_id, dashboard_id) != nil
 
   defp get_row(organization_id, mission_id, dashboard_id) do
     Repo.get_by(OpsDashboardRow,

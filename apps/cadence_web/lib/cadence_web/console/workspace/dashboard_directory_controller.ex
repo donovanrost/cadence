@@ -120,9 +120,6 @@ defmodule CadenceWeb.Console.Workspace.DashboardDirectoryController do
   defp imported(conn, {:invalid, {:conflict, summary}}),
     do: Problem.respond(conn, :dashboard_import_conflict, %{differences: summary})
 
-  defp imported(conn, {:invalid, {:id_in_use, mission_id}}),
-    do: Problem.respond(conn, :dashboard_id_in_use, %{mission_id: mission_id})
-
   defp imported(conn, {:invalid, :id_in_use}), do: Problem.respond(conn, :dashboard_id_in_use)
 
   defp imported(conn, {:invalid, _document}),

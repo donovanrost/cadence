@@ -196,10 +196,10 @@ raw document. The author is the session user, and the import is the dashboard's 
   integrity check fails), `identity`, or `name` (given with `keep`); `422 dashboard_not_ready` with
   the widget issues (an unknown observable or spacecraft among them); `409 dashboard_import_conflict`
   (`keep`: that id is a different dashboard here), with `details.differences` `{fields, placements:
-  {added, removed, changed}}`; `409 dashboard_id_in_use` (`keep`: the id is taken). A dashboard id is
-  unique across every mission and organization, so the id may belong to another mission: of this
-  organization, `details.mission_id` names it; of another organization, nothing is named. Import
-  the same document into two missions with `copy` (or give each its own id).
+  {added, removed, changed}}`; `409 dashboard_id_in_use` (`keep`: an archived dashboard of this mission holds the id). A
+  dashboard id is unique within its mission (#1294): the same document can be imported with `keep`
+  into several missions, each getting its own dashboard with that id, and no answer depends on
+  another mission's or organization's dashboards.
 - Two imports of one id at once: the loser's insert hits the id's primary key, and for `keep` that
   is answered, not raised: the id is checked again, so an identical document is `200 existing`
   and a different one is the `409` above.

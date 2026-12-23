@@ -93,27 +93,35 @@ defmodule CadenceWeb.Console.Workspace.DashboardImportAPITest do
     assert placements == %{"added" => [], "removed" => [], "changed" => []}
   end
 
-  test "an id another mission of the organization holds is refused, naming that mission", c do
+  # #1294: a dashboard id is unique within its mission. A kept id another mission or organization
+  # holds used to be refused, which told the importer that the dashboard existed.
+  test "keep imports an id another mission of the organization holds as its own dashboard", c do
     other = TestFixtures.persist_mission!(c.org)
+    id = c.document.dashboard_id
 
-    assert %{"error" => %{"code" => "dashboard_id_in_use", "details" => details}} =
-             c |> import_keep(export(c), other.mission_id) |> json_response(409)
+    assert %{"data" => %{"id" => ^id, "version" => 1}} =
+             c |> import_keep(export(c), other.mission_id) |> json_response(201)
 
-    assert details == %{"mission_id" => c.mission.mission_id}
+    # Each mission has its own dashboard under that id.
+    assert %{"data" => %{"dashboard" => %{"id" => ^id}}} =
+             c |> member() |> get(base(c, other.mission_id) <> "/#{id}") |> json_response(200)
+
+    assert %{"data" => %{"dashboard" => %{"id" => ^id}}} =
+             c |> member() |> get(base(c) <> "/#{id}") |> json_response(200)
   end
 
-  test "an id another organization holds is refused without naming anything", c do
+  test "keep imports an id another organization holds, and nothing depends on theirs", c do
     org = TestFixtures.persist_org!()
     user = TestFixtures.persist_user!()
     TestFixtures.grant_membership!(user, org)
     mission = TestFixtures.persist_mission!(org)
+    id = c.document.dashboard_id
 
     body = %{"document" => export(c), "identity" => "keep"}
     conn = user |> TestFixtures.member_conn() |> post_json(base(c, mission.mission_id), body)
 
-    assert %{"error" => %{"code" => "dashboard_id_in_use"} = error} = json_response(conn, 409)
-    refute Map.has_key?(error, "details")
-    refute inspect(error) =~ c.mission.mission_id
+    assert %{"data" => %{"id" => ^id, "version" => 1}} = json_response(conn, 201)
+    refute inspect(json_response(conn, 201)) =~ c.mission.mission_id
   end
 
   test "copy (the default) makes a new dashboard with a new id and a renamed copy", c do

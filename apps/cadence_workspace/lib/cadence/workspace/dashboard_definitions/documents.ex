@@ -61,7 +61,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.Documents do
     to: DocumentStore,
     as: :fetch_published_document
 
-  defdelegate dashboard_owner(dashboard_id), to: DocumentStore
+  defdelegate dashboard_in_mission?(organization_id, mission_id, dashboard_id), to: DocumentStore
 
   defdelegate fetch_for_mode(organization_id, mission_id, dashboard_id, mode),
     to: DocumentStore,

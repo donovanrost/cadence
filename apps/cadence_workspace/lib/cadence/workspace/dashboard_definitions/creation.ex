@@ -42,9 +42,9 @@ defmodule Cadence.Workspace.DashboardDefinitions.Creation do
   `name` (else "Copy of ..."); `"keep"` keeps the document's own `dashboard_id`, so provisioning
   can re-run: the same id with an identical document is `{:ok, %{existing?: true}}` and changes
   nothing, the same id with a different document is `{:invalid, {:conflict, summary}}`, and an id
-  another mission (`{:invalid, {:id_in_use, mission_id}}`, in the same organization only) or
-  organization (`{:invalid, :id_in_use}`, naming nothing) already holds is refused. A dashboard id
-  is unique across all of them, since it is the table's primary key.
+  an archived dashboard of this mission holds is `{:invalid, :id_in_use}`. A dashboard id is unique
+  within its mission (#1294): another mission's or organization's dashboard with the same id is a
+  different dashboard, and the answer never depends on it.
 
   The id is checked, then inserted, so two imports of one id can both find it free. The loser's
   insert hits the primary key; for a kept id that is not an error but the same question asked
@@ -307,22 +307,9 @@ defmodule Cadence.Workspace.DashboardDefinitions.Creation do
         metadata: metadata
     }
 
-    organization_id = scope.organization_id
-
-    case Documents.dashboard_owner(incoming.dashboard_id) do
-      :error ->
-        {:ok, incoming}
-
-      {:ok, %{organization_id: ^organization_id, mission_id: ^mission}} ->
-        same_or_conflict(incoming, scope, mission)
-
-      # Another mission of this organization: it may be named. Another organization: nothing is.
-      {:ok, %{organization_id: ^organization_id, mission_id: other}} ->
-        {:invalid, {:id_in_use, other}}
-
-      {:ok, _another_organization} ->
-        {:invalid, :id_in_use}
-    end
+    if Documents.dashboard_in_mission?(scope.organization_id, mission, incoming.dashboard_id),
+      do: same_or_conflict(incoming, scope, mission),
+      else: {:ok, incoming}
   end
 
   defp same_or_conflict(%Document{} = incoming, scope, mission) do
