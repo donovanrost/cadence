@@ -165,6 +165,31 @@ defmodule CadenceWeb.Console.Contacts.ContactReleaseAPITest do
            ] = data["results"]
   end
 
+  test "more armed groups than one release takes: the read names the first 50 and counts all",
+       c do
+    ids = for _ <- 1..51, do: armed_group!(c, [c.alpha]).id
+    contact = uplink_contact!(c.alpha)
+    group = ids |> hd() |> then(&group(c, &1))
+
+    assert %{"contact" => %{"armed_group_ids" => armed, "armed_group_count" => 51}} =
+             group["uplink"]
+
+    # What one release accepts: nothing is cut without a count.
+    assert length(armed) == 50
+    assert armed -- ids == []
+
+    body = %{"command_group_ids" => armed, "confirm_unbooked" => true}
+    data = c |> release(contact, body) |> json_response(200) |> Map.fetch!("data")
+    assert %{"results" => results} = data
+    assert length(results) == 50
+
+    # The one past the bound stays armed, counted, for the next release.
+    [rest] = ids -- armed
+    left = group(c, rest)["uplink"]["contact"]
+    assert left["armed_group_count"] == 1
+    assert left["armed_group_ids"] == ids -- armed
+  end
+
   test "the group ids must be 1 to 50 distinct ids", c do
     contact = uplink_contact!(c.alpha)
 

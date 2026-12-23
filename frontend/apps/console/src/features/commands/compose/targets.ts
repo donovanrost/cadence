@@ -28,23 +28,6 @@ export function queryFromRoute(query: LocationQuery): TargetQuery {
 export const hasChips = (q: TargetQuery) =>
   q.plane !== null || q.profile !== null || q.states.length > 0;
 
-/** Explicit spacecraft always count; chips narrow the fleet (AND); no chips and no ids = nobody. */
-export function resolveTargets(
-  fleet: readonly FleetSpacecraft[],
-  q: TargetQuery,
-): FleetSpacecraft[] {
-  const explicit = new Set(q.explicit);
-  const chips = hasChips(q);
-  return fleet.filter(
-    (sc) =>
-      explicit.has(sc.id) ||
-      (chips &&
-        (q.plane === null || sc.plane === q.plane) &&
-        (q.profile === null || sc.profile?.id === q.profile) &&
-        (q.states.length === 0 || q.states.includes(sc.state))),
-  );
-}
-
 /** Chip words for the query line and the group's `matched_by` (e.g. `plane 07`, `state caution`). */
 export function chipWords(q: TargetQuery, profileName: (id: string) => string): string[] {
   return [

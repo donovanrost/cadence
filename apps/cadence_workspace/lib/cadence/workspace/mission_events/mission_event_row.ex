@@ -78,33 +78,37 @@ defmodule Cadence.Workspace.MissionEvents.MissionEventRow do
     |> validate_required(@required_fields)
   end
 
-  @spec to_domain(struct()) :: Entry.t()
-  def to_domain(%__MODULE__{} = row) do
-    Entry.new(%{
-      mission_event_id: row.mission_event_id,
-      mission_id: row.mission_id,
-      occurred_at: row.occurred_at,
-      category: row.category,
-      kind: row.kind,
-      severity: row.severity,
-      status: row.status,
-      title: row.title,
-      summary: row.summary,
-      source_record_kind: row.source_record_kind,
-      source_record_id: row.source_record_id,
-      subject_kind: row.subject_kind,
-      subject_id: row.subject_id,
-      correlation_key: row.correlation_key,
-      spacecraft_id: row.spacecraft_id,
-      source_endpoint_ref: row.source_endpoint_ref,
-      scheduled_contact_id: row.scheduled_contact_id,
-      realized_contact_id: row.realized_contact_id,
-      path_id: row.path_id,
-      capability_instance_id: row.capability_instance_id,
-      activation_id: row.activation_id,
-      actor: JsonDocument.unwrap_value(row.actor_document),
-      metadata: JsonDocument.unwrap_value(row.metadata_document)
-    })
+  @doc "`known_kinds`: the registered event kinds, read once per page (`OperationalEvents.registered_kinds/0`)."
+  @spec to_domain(struct(), [atom()]) :: Entry.t()
+  def to_domain(%__MODULE__{} = row, known_kinds) do
+    Entry.new(
+      %{
+        mission_event_id: row.mission_event_id,
+        mission_id: row.mission_id,
+        occurred_at: row.occurred_at,
+        category: row.category,
+        kind: row.kind,
+        severity: row.severity,
+        status: row.status,
+        title: row.title,
+        summary: row.summary,
+        source_record_kind: row.source_record_kind,
+        source_record_id: row.source_record_id,
+        subject_kind: row.subject_kind,
+        subject_id: row.subject_id,
+        correlation_key: row.correlation_key,
+        spacecraft_id: row.spacecraft_id,
+        source_endpoint_ref: row.source_endpoint_ref,
+        scheduled_contact_id: row.scheduled_contact_id,
+        realized_contact_id: row.realized_contact_id,
+        path_id: row.path_id,
+        capability_instance_id: row.capability_instance_id,
+        activation_id: row.activation_id,
+        actor: JsonDocument.unwrap_value(row.actor_document),
+        metadata: JsonDocument.unwrap_value(row.metadata_document)
+      },
+      known_kinds
+    )
   end
 
   @spec upsert_fields() :: [atom()]

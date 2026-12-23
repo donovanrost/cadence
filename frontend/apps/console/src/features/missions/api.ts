@@ -3,7 +3,7 @@ import { decoders, request, type ApiResult, type Decoded } from "@/api";
 import { fleetStates } from "@/features/fleet/index.ts";
 
 /** Contract: docs/apogee/api/setup.md, `GET /organizations/:id/missions` (pass-2 #11). */
-const { array, boolean, integer, nullable, object, oneOf, string, token } = decoders;
+const { boolean, cut, integer, nullable, object, oneOf, string, token } = decoders;
 
 const summary = object({
   id: token,
@@ -14,17 +14,30 @@ const summary = object({
 });
 export type MissionSummary = Decoded<typeof summary>;
 
+/** The summaries by mission id, and how many missions past the first 1,000 have none here. */
+export type MissionSummaries = Readonly<{
+  byId: ReadonlyMap<string, MissionSummary>;
+  omitted: number;
+}>;
+
 export async function fetchMissionSummaries(
   organizationId: OrganizationId,
   signal: AbortSignal,
-): Promise<ApiResult<ReadonlyMap<string, MissionSummary>>> {
+): Promise<ApiResult<MissionSummaries>> {
   const result = await request(
     `/organizations/${encodeURIComponent(organizationId)}/missions`,
-    object({ missions: array(summary, 1000) }),
+    // An organization's missions grow with its tenants' work, so the summaries thin past 1,000, never fail.
+    object({ missions: cut(summary, 1000, "Mission summaries") }),
     { signal },
   );
   return result.ok
-    ? { ok: true, value: new Map(result.value.missions.map((m) => [m.id, m])) }
+    ? {
+        ok: true,
+        value: {
+          byId: new Map(result.value.missions.map((m) => [m.id, m])),
+          omitted: decoders.omittedOf(result.value.missions),
+        },
+      }
     : result;
 }
 

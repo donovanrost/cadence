@@ -11,6 +11,7 @@ defmodule Cadence.Telemetry.AlarmList do
   words), and `thresholds` (a rule is not a red/yellow pair).
   """
 
+  alias Cadence.Fleet.Directory
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.SpacecraftMetadata
   alias Cadence.Telemetry.AlarmList.StatePage
@@ -59,6 +60,114 @@ defmodule Cadence.Telemetry.AlarmList do
          next_cursor: if(more?, do: states |> List.last() |> StatePage.key() |> encode_cursor()),
          alarms: Enum.map(states, &alarm(&1, by_parameter, info))
        }}
+    end
+  end
+
+  @doc """
+  The alarm one spacecraft's screen is about (the context read of Investigate, History and the
+  phone): the row of its active alarms the console's own pick takes. `hints` are `:alarm` (the
+  row's id) and `:point` (its point id), tried in that order; without a hint, or when none matches,
+  the worst active alarm (the list's first row). `nil` when the spacecraft has none.
+
+  One craft's rows only (the one worst row without hints, at most a page with them); no mission
+  counts, no summary.
+  """
+  @spec pick(binary(), binary(), binary(), map()) :: map() | nil
+  def pick(organization_id, mission_id, spacecraft_id, hints) do
+    points = PointCatalog.list_points(organization_id, mission_id)
+    filters = %{state: "active", spacecraft_id: spacecraft_id}
+    sql_filters = sql_filters(organization_id, mission_id, filters, points)
+    hinted? = hints[:alarm] not in [nil, ""] or hints[:point] not in [nil, ""]
+    limit = if hinted?, do: @max_limit, else: 1
+
+    case StatePage.rows(organization_id, mission_id, sql_filters, nil, limit) do
+      [] ->
+        nil
+
+      states ->
+        by_parameter = Map.new(points, &{&1.parameter_id, &1})
+        info = PointInfo.by_id(organization_id, mission_id, points)
+        alarms = states |> Enum.take(limit) |> Enum.map(&alarm(&1, by_parameter, info))
+
+        named(alarms, hints[:alarm], & &1.id) || named(alarms, hints[:point], & &1.point_id) ||
+          hd(alarms)
+    end
+  end
+
+  defp named(_alarms, hint, _key) when hint in [nil, ""], do: nil
+  defp named(alarms, hint, key), do: Enum.find(alarms, &(key.(&1) == hint))
+
+  @doc """
+  The query "the sisters of this spacecraft's alarm" stands for: its plane and the point of its picked
+  alarm (`pick/4`, same hints). `:none` when it has no alarm or no plane, so nothing is a sister.
+  """
+  @spec sister_scope(binary(), binary(), binary(), map()) ::
+          {:ok, %{plane: integer(), point_id: binary()}} | :none
+  def sister_scope(organization_id, mission_id, spacecraft_id, hints) do
+    with %{point_id: point_id} <- pick(organization_id, mission_id, spacecraft_id, hints),
+         plane when is_integer(plane) <- plane_of(organization_id, mission_id, spacecraft_id) do
+      {:ok, %{plane: plane, point_id: point_id}}
+    else
+      _none -> :none
+    end
+  end
+
+  @doc "The orbital plane of a spacecraft (`nil` when it has none)."
+  @spec plane_of(binary(), binary(), binary()) :: integer() | nil
+  def plane_of(organization_id, mission_id, spacecraft_id) do
+    {:ok, found} = Spacecraft.fetch_spacecrafts(organization_id, mission_id, [spacecraft_id])
+
+    case found do
+      %{^spacecraft_id => craft} -> SpacecraftMetadata.integer(craft.metadata, "plane")
+      _none -> nil
+    end
+  end
+
+  @doc """
+  How many other spacecraft of this one's plane have an active alarm on the point (the phone's
+  "N sisters out of limits"). `%{plane: nil, total: 0}` when the spacecraft has no plane.
+  """
+  @spec sister_total(binary(), binary(), binary(), binary()) ::
+          %{plane: integer() | nil, total: non_neg_integer()}
+  def sister_total(organization_id, mission_id, spacecraft_id, point_id) do
+    plane = plane_of(organization_id, mission_id, spacecraft_id)
+
+    if is_nil(plane) do
+      %{plane: nil, total: 0}
+    else
+      points = PointCatalog.list_points(organization_id, mission_id)
+
+      filters =
+        sql_filters(
+          organization_id,
+          mission_id,
+          %{
+            state: "active",
+            point_id: point_id,
+            plane: plane,
+            exclude_spacecraft_id: spacecraft_id
+          },
+          points
+        )
+
+      %{plane: plane, total: StatePage.count(organization_id, mission_id, filters)}
+    end
+  end
+
+  @doc "The first `limit` other spacecraft of the plane alarming on the point, in the list's order."
+  @spec sister_ids(binary(), binary(), binary(), binary(), integer(), pos_integer()) :: [binary()]
+  def sister_ids(organization_id, mission_id, spacecraft_id, point_id, plane, limit) do
+    filters = %{
+      state: "active",
+      point_id: point_id,
+      plane: plane,
+      exclude_spacecraft_id: spacecraft_id,
+      limit: limit
+    }
+
+    case load(organization_id, mission_id, filters) do
+      {:ok, %{alarms: alarms}} -> alarms |> Enum.map(& &1.spacecraft_id) |> Enum.uniq()
+      {:error, _reason} -> []
     end
   end
 
@@ -164,8 +273,6 @@ defmodule Cadence.Telemetry.AlarmList do
   defp plane_spacecraft(_organization_id, _mission_id, nil), do: nil
 
   defp plane_spacecraft(organization_id, mission_id, plane) when is_integer(plane) do
-    for craft <- Spacecraft.list_spacecraft(organization_id, mission_id),
-        SpacecraftMetadata.integer(craft.metadata || %{}, "plane") == plane,
-        do: craft.spacecraft_id
+    Directory.ids_in_plane(organization_id, mission_id, plane)
   end
 end

@@ -29,6 +29,7 @@ const item = (cause: string, count: number, o: Record<string, unknown> = {}) => 
   since: "2026-11-28T19:05:00Z",
   due_at: null,
   count: 1,
+  member_count: 1,
   spacecraft: Array.from({ length: Math.min(count, 10) }, (_, i) => member(i + 1)),
   point: null,
   condition: null,

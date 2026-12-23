@@ -14,25 +14,45 @@ defmodule CadenceWeb.Console.Telemetry.AlarmController do
 
   def index(conn, params) do
     case filters(params) do
-      {:ok, filters} ->
-        scope = conn.assigns.current_scope
-
-        case AlarmList.load(
-               scope.organization_id,
-               conn.assigns.current_mission.mission_id,
-               filters
-             ) do
-          {:ok, list} ->
-            json(conn, %{data: AlarmJSON.list(list), meta: %{next_cursor: list.next_cursor}})
-
-          {:error, :invalid_cursor} ->
-            Problem.respond(conn, :invalid_params, %{cursor: "is not a valid cursor"})
-        end
-
-      {:error, details} ->
-        Problem.respond(conn, :invalid_params, details)
+      {:ok, filters} -> list(conn, params, filters)
+      {:error, details} -> Problem.respond(conn, :invalid_params, details)
     end
   end
+
+  defp list(conn, params, filters) do
+    organization_id = conn.assigns.current_scope.organization_id
+    mission_id = conn.assigns.current_mission.mission_id
+    {filters, scoped} = sisters(filters, params, organization_id, mission_id)
+
+    case AlarmList.load(organization_id, mission_id, filters) do
+      {:ok, list} ->
+        data = AlarmJSON.list(list)
+        data = if scoped, do: Map.put(data, :scoped_point_id, scoped), else: data
+        json(conn, %{data: data, meta: %{next_cursor: list.next_cursor}})
+
+      {:error, :invalid_cursor} ->
+        Problem.respond(conn, :invalid_params, %{cursor: "is not a valid cursor"})
+    end
+  end
+
+  # `sisters_of=<spacecraft>` (R120): the craft's plane, the point of its alarm (`alarm` and `point`
+  # name which, as the alarm context does), the craft itself left out. A craft with no alarm or no
+  # plane has no sisters: an empty plane (-1) matches nothing.
+  defp sisters(filters, %{"sisters_of" => craft} = params, organization_id, mission_id)
+       when is_binary(craft) and craft != "" do
+    hints = %{alarm: blank_to_nil(params["alarm"]), point: blank_to_nil(params["point"])}
+
+    case AlarmList.sister_scope(organization_id, mission_id, craft, hints) do
+      {:ok, %{plane: plane, point_id: point_id}} ->
+        {Map.merge(filters, %{plane: plane, point_id: point_id, exclude_spacecraft_id: craft}),
+         point_id}
+
+      :none ->
+        {Map.merge(filters, %{plane: -1, exclude_spacecraft_id: craft}), ""}
+    end
+  end
+
+  defp sisters(filters, _params, _organization_id, _mission_id), do: {filters, nil}
 
   defp filters(params) do
     state = Map.get(params, "state", "active")

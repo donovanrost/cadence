@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
-import { isKnown } from "@/api/index.ts";
+import { decoders, isKnown } from "@/api/index.ts";
 import { plural } from "@/ui";
 import { serverKey, short, type Attention } from "./attention.ts";
 import { passLabel } from "./ingress.ts";
@@ -99,7 +99,7 @@ export function listenerEvidence(
 ): string {
   const provider = a.provider?.name ?? null;
   const listener = provider ? `${provider}'s listener` : "the listener";
-  const others = a.shared_with?.length ?? 0;
+  const others = a.shared_with ? decoders.cutTotal(a.shared_with) : 0;
   // U50: from shared_with, never as this pass's fault (each open pass gets its own row).
   const context = others
     ? `This pass shares ${listener} with ${plural(others, "other open pass", "other open passes")}, and Cadence refuses any connection it can't match to exactly one of them.`

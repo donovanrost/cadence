@@ -12,6 +12,7 @@ import {
   OutcomeCallout,
   plural,
 } from "@/ui";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { fetchSessions, signOutOthers, signOutSession } from "./api.ts";
 
 /** People.md Account · sessions. No device or address is recorded, so rows say when they began. */
@@ -56,6 +57,7 @@ const others = () =>
   <ApPanel index="A4" title="Sessions" flush>
     <ApRemote :state="state" loading-label="Loading sessions…" @retry="refetch">
       <template #default="{ value }">
+        <OmittedNote :list="value.sessions" noun="sessions" />
         <ApTable
           :columns="columns"
           :rows="value.sessions"

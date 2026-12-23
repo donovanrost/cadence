@@ -1,6 +1,7 @@
 defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReaderTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Telemetry.Storage.HistoryStore
   alias Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader
 
   test "builds canonical history query with tenant and source filters" do
@@ -95,6 +96,77 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReaderTest do
     refute sql =~ "validity_state ="
     assert sql =~ "LIMIT 1000"
     assert params == ["mission-1", "HK.counter", "flight"]
+  end
+
+  describe "the aggregate read (QA-2310, QA-2411)" do
+    @window [from_observed_at: ~U[2026-12-17 00:00:00Z], to_observed_at: ~U[2026-12-17 01:00:00Z]]
+
+    test "a raw read returns one row past the cap, so a caller can tell the window is larger" do
+      {sql, _params} = ObservationReader.query("m", "p", limit: 20_001)
+      assert sql =~ "LIMIT #{HistoryStore.read_limit()}"
+      assert HistoryStore.read_limit() == HistoryStore.max_samples() + 1
+    end
+
+    test "the generation axis is SAMPLE BY with min, max, mean, last and count" do
+      {sql, _params} =
+        ObservationReader.decimated_query("m", "p", [bucket_width_ms: 30_000] ++ @window)
+
+      assert sql =~ "SAMPLE BY 30000T ALIGN TO CALENDAR"
+      assert sql =~ "last(coalesce(value_double, value_long)) AS bucket_last"
+      assert sql =~ "observed_at AS bucket_start"
+      refute sql =~ "GROUP BY"
+    end
+
+    test "the receipt axis groups by the floored receipt column" do
+      {sql, _params} =
+        ObservationReader.decimated_query("m", "p",
+          bucket_width_ms: 30_000,
+          time_axis: :receipt_time,
+          from_receipt_time: ~U[2026-12-17 00:00:00Z],
+          to_receipt_time: ~U[2026-12-17 01:00:00Z]
+        )
+
+      assert sql =~ "timestamp_floor('30000T', receipt_time) AS bucket_start"
+      assert sql =~ "GROUP BY bucket_start\nORDER BY bucket_start"
+      assert sql =~ "receipt_time >= $"
+      refute sql =~ "SAMPLE BY"
+    end
+
+    test "several spacecraft are one statement, each bucket carrying its spacecraft" do
+      {sql, params} =
+        ObservationReader.decimated_query(
+          "m",
+          "p",
+          [bucket_width_ms: 30_000, spacecraft_ids: ["sc-a", "sc-b"]] ++ @window
+        )
+
+      assert sql =~ "(spacecraft_id = $5 OR spacecraft_id = $6)"
+      assert sql =~ "spacecraft_id,"
+      assert "sc-a" in params and "sc-b" in params
+    end
+
+    test "buckets carry last and spacecraft_id" do
+      result = %{
+        "columns" =>
+          Enum.map(
+            [
+              "bucket_start",
+              "spacecraft_id",
+              "bucket_min",
+              "bucket_max",
+              "bucket_mean",
+              "sample_count",
+              "worst_quality_state",
+              "bucket_last"
+            ],
+            &%{"name" => &1}
+          ),
+        "dataset" => [[~N[2026-12-17 00:00:00], "sc-a", 1.0, 5.0, 3.0, 4, "good", 4.5]]
+      }
+
+      assert [%{last: 4.5, spacecraft_id: "sc-a", sample_count: 4}] =
+               ObservationReader.decimated_buckets_from_result(result, 30_000)
+    end
   end
 
   test "filters history, decimated history, and watermarks by source endpoint ids" do

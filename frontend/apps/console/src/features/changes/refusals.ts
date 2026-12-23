@@ -20,6 +20,7 @@ import { failureOutcome, type FailureOutcome } from "./actions.ts";
 const { array, integer, nullable, object, oneOf, string, timestamp, token } = decoders;
 
 const named = object({ id: token, name: string });
+// bound: @listed 3 (apps/cadence_fleet/lib/cadence/fleet/activation_participants.ex:127,137)
 const count = <T>(item: Reader<T>) => object({ count: integer, items: array(item, 3) });
 const details = object({
   entity: decoders.optional(

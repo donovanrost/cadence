@@ -47,7 +47,7 @@ export function identityFacts(detail: SpacecraftDetail, now: Date): readonly ApK
       value:
         sc.last_received_at !== null
           ? heardLabel(sc.last_received_at, now)
-          : detail.telemetry === "degraded"
+          : detail.telemetry !== "ok"
             ? "Not known right now"
             : "Awaiting first AOS",
       mono: sc.last_received_at !== null,

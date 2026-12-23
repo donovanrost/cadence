@@ -78,6 +78,52 @@ defmodule Cadence.Telemetry.Semantics.Observations.FleetAlarms do
     end)
   end
 
+  @doc """
+  The newest receipt of each of `spacecraft_ids` that has an active alarm (`id => time`): the
+  receipt column of `load/2` for the spacecraft a read is about, without the worst alarm's state.
+  """
+  @spec last_received(binary(), binary(), [binary()]) :: %{binary() => DateTime.t()}
+  def last_received(_organization_id, _mission_id, []), do: %{}
+
+  def last_received(organization_id, mission_id, spacecraft_ids) do
+    from(s in FleetAlarmSummaryRow,
+      where:
+        s.organization_id == ^organization_id and s.mission_id == ^mission_id and
+          s.spacecraft_id in ^spacecraft_ids and not is_nil(s.last_received_at),
+      select: {s.spacecraft_id, s.last_received_at}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc """
+  How many of the mission's active spacecraft have been heard: those among `heard_ids` (the ids the
+  node's memory and the durable cache know) or with an active alarm summary that carries a receipt.
+  One statement that returns one integer: the alarm part is an `EXISTS` against the fleet
+  directory, so the count does not read the summaries into the node.
+  """
+  @spec heard_count(binary(), binary(), [binary()]) :: non_neg_integer()
+  def heard_count(organization_id, mission_id, heard_ids) do
+    summaries =
+      from(s in FleetAlarmSummaryRow,
+        where:
+          s.organization_id == parent_as(:craft).organization_id and
+            s.mission_id == parent_as(:craft).mission_id and
+            s.spacecraft_id == parent_as(:craft).spacecraft_id and not is_nil(s.last_received_at)
+      )
+
+    from(craft in "fleet_spacecraft_directory",
+      as: :craft,
+      prefix: "fleet",
+      where:
+        craft.organization_id == ^organization_id and craft.mission_id == ^mission_id and
+          craft.lifecycle_state == "active" and
+          (craft.spacecraft_id in ^heard_ids or exists(summaries)),
+      select: count(craft.spacecraft_id)
+    )
+    |> Repo.one()
+  end
+
   # One writer per spacecraft at a time (#871): two transactions that transition the same spacecraft
   # (two partitions after a handover, a replay beside the live owner) would each recompute from a
   # snapshot that lacks the other's uncommitted rows, and the later commit could leave a stale

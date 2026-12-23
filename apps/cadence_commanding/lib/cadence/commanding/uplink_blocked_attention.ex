@@ -14,6 +14,8 @@ defmodule Cadence.Commanding.UplinkBlockedAttention do
   alias Cadence.Contacts.UplinkReadiness
 
   @source "uplink_blocked"
+  # The item names this many of the groups queued behind the pass; `command_group_count` says how many.
+  @group_page 10
 
   @impl true
   def source, do: @source
@@ -32,7 +34,12 @@ defmodule Cadence.Commanding.UplinkBlockedAttention do
   def pass_attached?, do: true
 
   @spec items(binary(), binary(), atom()) :: [map()]
-  def items(org, mission, table \\ UplinkReadiness.table()) do
+  def items(org, mission, table \\ UplinkReadiness.table()),
+    do: for({entry, groups} <- waiting(org, mission, table), do: item(entry, groups))
+
+  # The blocked passes that have command groups queued behind them, with those groups: what makes
+  # an item, and all a count needs.
+  defp waiting(org, mission, table) do
     blocked =
       org
       |> UplinkReadiness.live(mission, table)
@@ -44,9 +51,15 @@ defmodule Cadence.Commanding.UplinkBlockedAttention do
       endpoints = endpoints_by_spacecraft(org, mission)
 
       for entry <- Enum.sort_by(blocked, & &1.starts_at, DateTime),
-          groups = Waiting.queued_on(org, mission, Map.get(endpoints, entry.spacecraft_id, [])),
-          groups != [] do
-        item(entry, groups)
+          groups =
+            Waiting.queued_page(
+              org,
+              mission,
+              Map.get(endpoints, entry.spacecraft_id, []),
+              @group_page
+            ),
+          elem(groups, 1) > 0 do
+        {entry, groups}
       end
     end
   end
@@ -70,9 +83,9 @@ defmodule Cadence.Commanding.UplinkBlockedAttention do
   @spec counts(binary(), binary(), atom()) :: %{open: non_neg_integer(), acknowledged: 0}
   @impl true
   def counts(org, mission, table \\ UplinkReadiness.table()),
-    do: %{open: length(items(org, mission, table)), acknowledged: 0}
+    do: %{open: length(waiting(org, mission, table)), acknowledged: 0}
 
-  defp item(entry, group_ids) do
+  defp item(entry, {group_ids, group_count}) do
     %{
       id: entry.scheduled_contact_id,
       source: @source,
@@ -87,7 +100,8 @@ defmodule Cadence.Commanding.UplinkBlockedAttention do
       starts_at: entry.starts_at,
       ends_at: entry.ends_at,
       raised_at: entry.since,
-      command_group_ids: group_ids
+      command_group_ids: group_ids,
+      command_group_count: group_count
     }
   end
 

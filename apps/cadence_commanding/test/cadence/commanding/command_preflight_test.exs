@@ -44,6 +44,37 @@ defmodule Cadence.Commanding.CommandPreflightTest do
     refute Enum.any?(preflight.checks, &(&1.key in [:plan_impact, :umbra_margin]))
   end
 
+  # QA-901: the endpoints and the entries are read for the targets only; what each check says of a
+  # mixed group (missing endpoint, no contact, held, ok) is what it said when the whole fleet was read.
+  test "a mixed group: a missing endpoint, no contact, a held craft and an ok one", c do
+    pin_fleet!(c)
+    withdraw_approval!(c)
+    [ok, no_pass] = c.spacecraft
+    commandable_pass!(c.org, c.mission, ok)
+
+    {:ok, preflight} =
+      run(c, draft([ok, no_pass, "nobody"], [command(c, "SET_SIGNED", %{"counter" => 1})]))
+
+    refute preflight.valid?
+
+    assert %{
+             result: :no_go,
+             per_target: [%{spacecraft_id: "nobody", reason: :source_endpoint_not_found}]
+           } =
+             result(preflight.checks, :identity)
+
+    assert %{result: :hold, per_target: contacts} = result(preflight.checks, :contact)
+    by_id = Map.new(contacts, &{&1.spacecraft_id, &1})
+    assert %{result: :go, next_contact: %{aos: _}} = by_id[ok]
+    assert %{result: :hold, reason: :no_commandable_contact} = by_id[no_pass]
+    assert %{result: :hold, reason: :no_commandable_contact} = by_id["nobody"]
+
+    assert %{result: :hold, evidence: %{count: 2}} =
+             result(preflight.checks, :model_approval_withdrawn)
+
+    assert Enum.map(preflight.targets, & &1.spacecraft_id) == [ok, no_pass, "nobody"]
+  end
+
   test "hazardous commands need a second GO, which isn't a HOLD (#60/#61)", c do
     {:ok, preflight} = run(c, draft(c.spacecraft, [command(c, "SET_COUNTER", %{"amount" => 2})]))
 
@@ -127,6 +158,39 @@ defmodule Cadence.Commanding.CommandPreflightTest do
 
     assert [%{key: :size, result: :no_go, evidence: %{max_commands: 16, commands: 17}}] =
              oversize.checks
+  end
+
+  test "review reads the group's member ids only (QA-3901)", c do
+    draft = draft(c.spacecraft, [command(c, "SET_COUNTER", %{"amount" => 2})], %{log_entry: "x"})
+
+    {:ok, group} =
+      GroupSubmission.submit(c.scope, c.mission, draft, preflight_digest: digest(c, draft))
+
+    me = self()
+    handler = "review-member-read-#{inspect(make_ref())}"
+
+    :telemetry.attach(
+      handler,
+      [:cadence, :repo, :query],
+      fn _event, _measure, meta, _cfg ->
+        if self() == me and meta.query =~ ~s(FROM "commanding"."command_requests") and
+             meta.query =~ "command_group_id",
+           do: send(me, {:member_read, meta.query})
+      end,
+      nil
+    )
+
+    try do
+      {:ok, _} = CommandPreflight.review(c.org, c.mission, group)
+    after
+      :telemetry.detach(handler)
+    end
+
+    assert_received {:member_read, statement}
+    [select_list | _] = String.split(statement, " FROM ", parts: 2)
+    assert select_list =~ "command_request_id"
+    refute select_list =~ "_document"
+    refute select_list =~ "group_target_index"
   end
 
   test "review leaves the group's own members out of conflicts", c do
@@ -288,10 +352,18 @@ defmodule Cadence.Commanding.CommandPreflightTest do
     end
 
     test "a read that can't be completed is a NO-GO, never a HOLD for no contact", c do
-      # Both targets have 501 passes of their own, and the read may take one page.
+      # One target has 501 bookings, before the targets' own commandable ones (30 min out), whose
+      # uplink the provider did not confirm: no contact is found on the first page, and the read
+      # may take one page.
       [first, _second] = c.spacecraft
-      when_ = DateTime.add(DateTime.utc_now(), 3_600)
-      commandable_passes!(c.org, c.mission, for(i <- 1..501, do: {first, DateTime.add(when_, i)}))
+      when_ = DateTime.add(DateTime.utc_now(), 600)
+
+      commandable_passes!(
+        c.org,
+        c.mission,
+        for(i <- 1..501, do: {first, DateTime.add(when_, i)}),
+        uplink_status: "excluded"
+      )
 
       previous = Application.get_env(:cadence_commanding, :command_preflight_contact_pages)
       Application.put_env(:cadence_commanding, :command_preflight_contact_pages, 1)

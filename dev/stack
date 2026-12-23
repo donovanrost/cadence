@@ -4,23 +4,35 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 cd "$root"
 command=${1:-}
-usage='usage: dev/stack up [--no-seed] [--review]|down|reset [--no-seed]|seed-rest|status|env'
-case "$command" in up|down|reset|seed-rest|status|env) ;; *) echo "$usage" >&2; exit 2 ;; esac
+usage='usage: dev/stack up --measure --aged[=DAYS] | dev/stack aged build|snapshot|restore|status|drop [--days D] [--from DIR] (restore sets the qa-* persona passwords from this slot E2E_PERSONA_PASSWORD) | up [--no-seed] [--review|--measure [--profile=ci|reference]]|down|reset [--no-seed] [--measure [--profile=ci|reference]]|seed-rest|status|env'
+case "$command" in up|down|reset|seed-rest|status|env|aged) ;; *) echo "$usage" >&2; exit 2 ;; esac
 shift
 no_seed=false
 review=false
+measure=false
+aged=false
+aged_days_arg=
+profile=ci
 case "$command" in
   up|reset)
     while [ "$#" -gt 0 ]; do
       case "$1" in
         --no-seed) no_seed=true ;;
         --review) if [ "$command" = up ]; then review=true; else echo "$usage" >&2; exit 2; fi ;;
+        --measure) measure=true ;;
+        --aged) aged=true ;;
+        --aged=*) aged=true; aged_days_arg=${1#--aged=} ;;
+        --profile=ci|--profile=reference) profile=${1#--profile=} ;;
         *) echo "$usage" >&2; exit 2 ;;
       esac
       shift
     done
     ;;
 esac
+aged_args=()
+if [ "$command" = aged ]; then
+  aged_args=("$@"); set --
+fi
 if [ "$#" -ne 0 ]; then echo "$usage" >&2; exit 2; fi
 
 registry_dir=${XDG_STATE_HOME:-$HOME/.cache}/cadence
@@ -61,7 +73,8 @@ container=cadence_qdb_$slug
 server_port=$((11000 + slot))
 sim_port=$((11100 + slot))
 console_port=$((11200 + slot))
-qhttp=$((10000 + slot))
+# CADENCE_DEV_QUESTDB_HTTP_PORT overrides the slot's QuestDB HTTP port when another process holds it.
+qhttp=${CADENCE_DEV_QUESTDB_HTTP_PORT:-$((10000 + slot))}
 qpg=$((10100 + slot))
 qilp=$((10200 + slot))
 ingress=$((43000 + slot * 100))
@@ -69,6 +82,25 @@ uplink=$((48000 + slot * 100))
 state=$root/var/stack
 review_file=$state/review.serve
 review_port=$((11400 + slot))
+# Measure mode (the CI console-e2e shape on loopback): its marker file, so seed-rest, status and a
+# later plain `up` know which mode this worktree's stack is in. Written by `up --measure`.
+measure_file=$state/measure.mode
+if [ "$measure" = false ] && [ -f "$measure_file" ] && [ "$command" != up ] && [ "$command" != reset ]; then
+  measure=true
+fi
+if [ "$aged" = true ]; then
+  if [ "$measure" = false ]; then echo '--aged needs --measure' >&2; exit 2; fi
+  # History needs every spacecraft active: the reference profile (K1), not CI's.
+  profile=reference
+fi
+if [ "$profile" != ci ] && [ "$measure" = false ]; then
+  echo '--profile needs --measure' >&2
+  exit 2
+fi
+if [ "$review" = true ] && [ "$measure" = true ]; then
+  echo '--review and --measure are exclusive' >&2
+  exit 2
+fi
 
 tailscale_cli() {
   local binary=${CADENCE_TAILSCALE_BIN:-}
@@ -123,6 +155,16 @@ print(port)
 ' "$origin") || return 1
   review_port=$parsed
   review_origin=$origin
+}
+
+# Copies the newest var/faro-sourcemaps/<release> to the fixed directory the shared Alloy mounts
+# (docker-compose.yml: CADENCE_FARO_SOURCEMAPS_DIR, default ~/.cache/cadence/faro-sourcemaps).
+publish_faro_sourcemaps() {
+  local target=${CADENCE_FARO_SOURCEMAPS_DIR:-$HOME/.cache/cadence/faro-sourcemaps} newest
+  newest=$(ls -1t "$root/var/faro-sourcemaps" 2>/dev/null | head -n 1)
+  mkdir -p "$target"
+  if [ -n "$newest" ] && [ ! -d "$target/$newest" ]; then cp -R "$root/var/faro-sourcemaps/$newest" "$target/$newest"; fi
+  echo "faro source maps: ${newest:-none built} -> $target"
 }
 
 stop_review_serve() {
@@ -185,11 +227,20 @@ prepare_env() {
   if [ -f "$review_file" ] && [ "$review" = false ]; then
     review_origin=$(sed -n '2p' "$review_file")
   fi
-  if [ "$review" = true ] || [ -f "$review_file" ]; then
+  if [ "$measure" = true ]; then
+    # The built console served by Phoenix and a server with no code reloader or Tidewave, as CI's
+    # console-e2e job. CADENCE_CI_SERVER is read at compile time, so it lives in mise.local.toml and
+    # every mix command of this stack sees one value.
     set_env CONSOLE_VITE_ORIGIN ""
+    set_env CADENCE_CI_SERVER "1"
+    set_env CADENCE_DEV_REVIEW_ORIGIN ""
+  elif [ "$review" = true ] || [ -f "$review_file" ]; then
+    set_env CONSOLE_VITE_ORIGIN ""
+    set_env CADENCE_CI_SERVER ""
     set_env CADENCE_DEV_REVIEW_ORIGIN "$review_origin"
   else
     set_env CONSOLE_VITE_ORIGIN "http://127.0.0.1:$console_port"
+    set_env CADENCE_CI_SERVER ""
     set_env CADENCE_DEV_REVIEW_ORIGIN ""
   fi
   set_env BASE_URL "http://127.0.0.1:$server_port"
@@ -203,7 +254,35 @@ prepare_env() {
   set_env CADENCE_QUESTDB_ILP_PORT "$qilp"
   set_env ERL_EPMD_ADDRESS "127.0.0.1"
   set_env ELIXIR_ERL_OPTIONS "-kernel inet_dist_use_interface {127,0,0,1}"
-  set_env OTEL_EXPORTER_OTLP_ENDPOINT ""
+  # Export telemetry to the shared LGTM stack (docker compose, project cadence-observability) only
+  # when its OTLP port answers now; a stack started without it stays quiet and fail-open. Set
+  # CADENCE_DEV_OTLP_ENDPOINT (empty disables) to override. The attributes below tell stacks apart in
+  # Mimir (cadence_stack), Tempo and Loki.
+  local otlp=${CADENCE_DEV_OTLP_ENDPOINT-http://127.0.0.1:4318}
+  if [ -n "$otlp" ] && [ "$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' \
+        --request POST --header 'content-type: application/json' --data '{}' "$otlp/v1/traces" 2>/dev/null)" != "000" ]; then
+    set_env OTEL_EXPORTER_OTLP_ENDPOINT "$otlp"
+    set_env OTEL_SERVICE_NAME "cadence"
+    set_env OTEL_RESOURCE_ATTRIBUTES "deployment.environment.name=development,cadence.stack=$slug,cadence.dev.slot=$slot,service.instance.id=$slug"
+  else
+    set_env OTEL_EXPORTER_OTLP_ENDPOINT ""
+  fi
+  # Browser telemetry (Grafana Faro) goes to the shared Alloy receiver when it answers now. Off in
+  # review mode (the reviewer's browser would post to its own 127.0.0.1) and in measurement mode
+  # (timed runs have Faro off), unless CADENCE_DEV_FARO=1. CADENCE_DEV_FARO_URL overrides the URL
+  # (empty disables). Production never sets CADENCE_FARO_URL.
+  local faro=${CADENCE_DEV_FARO_URL-http://127.0.0.1:12347/collect}
+  local faro_wanted=true
+  if [ "$review" = true ] || [ "$measure" = true ] || [ -f "$review_file" ]; then faro_wanted=false; fi
+  if [ "${CADENCE_DEV_FARO:-}" = 1 ]; then faro_wanted=true; fi
+  if [ "$faro_wanted" = true ] && [ -n "$faro" ] && [ "$(curl --silent --max-time 2 --output /dev/null --write-out '%{http_code}' \
+        --request OPTIONS --header 'origin: http://127.0.0.1' --header 'access-control-request-method: POST' "$faro" 2>/dev/null)" != "000" ]; then
+    set_env CADENCE_FARO_URL "$faro"
+    set_env CADENCE_FARO_ENVIRONMENT "development"
+    set_env CADENCE_STACK "$slug"
+  else
+    set_env CADENCE_FARO_URL ""
+  fi
 }
 
 run_mix() { (cd "$root/apps/cadence_web" && mise exec -- mix "$@"); }
@@ -290,6 +369,13 @@ status() {
   case "$qstate" in true) qstate=up ;; false) qstate=down ;; esac
   dbstate=$(psql -X -d postgres -Atc "select 1 from pg_database where datname='$db'" 2>/dev/null || true)
   printf 'slot=%s database=%s\n' "$slot" "$db"
+  if [ -f "$measure_file" ]; then
+    printf 'mode=measure profile=%s (built console, CADENCE_CI_SERVER=1, %s spacecraft)\n' "$(sed -n '2p' "$measure_file" | grep . || echo ci)" "$(sed -n '1p' "$measure_file")"
+  elif [ -f "$review_file" ]; then
+    printf 'mode=review\n'
+  else
+    printf 'mode=dev\n'
+  fi
   printf 'postgres=%s\n' "$([ "$dbstate" = 1 ] && echo up || echo absent)"
   printf 'phoenix=http://127.0.0.1:%s (%s)\n' "$server_port" "$(running phoenix && echo up || echo down)"
   printf 'console=http://127.0.0.1:%s (%s)\n' "$console_port" "$(running console && echo up || echo down)"
@@ -301,7 +387,41 @@ status() {
   printf 'questdb pg=%s ilp=%s ingress=%s uplink=%s\n' "$qpg" "$qilp" "$ingress" "$uplink"
 }
 
+# A restored database has cold shared buffers (QA-MS3d01, R152): the first read of each route pays for reading
+# its pages, 1 to 2 s of statement time on /counts, preflight and /passes/:id, where the same plans and statements
+# take 100 ms warm. auto_explain showed `read=` blocks on the first visit and `hit=` on the second, no lock wait,
+# and statistics and the visibility map already full, so no ANALYZE or VACUUM helps. A production database has
+# been read for hours: the restore reads every route of the sweep list once (two requests each) before it hands
+# the stack over. AGED_WARM=0 skips it. It lives here and not in dev/aged/aged.sh because the snapshot key is a
+# digest of that file: editing it would orphan every snapshot.
+aged_warm() {
+  local started out="$state/aged-warm"
+  [ "${AGED_WARM:-1}" = 1 ] || return 0
+  started=$(date +%s)
+  mkdir -p "$out"
+  (cd "$root" && QA_ARTIFACTS="$out" mise exec -- python3 scripts/qa/measure/time_sweep.py --label warm --n 1 --warmup 1 --slow-n 1 \
+    --routes scripts/qa/measure/routes.ms3b.txt --profile reference > "$out/warm.log" 2>&1) \
+    || { echo "aged warm-up failed (see $out/warm.log)" >&2; exit 1; }
+  printf 'warmed %s routes (%s s)\n' "$(grep -c '^ok\|^OVER' "$out/warm.log")" "$(( $(date +%s) - started ))"
+}
+
+# The aged mission (H1): build/snapshot/restore. A sourced file, so it shares the helpers above.
+# shellcheck source=dev/aged/aged.sh
+source "$root/dev/aged/aged.sh"
+
 case "$command" in
+  aged)
+    prepare_env
+    sub=${aged_args[0]:-status}
+    case "$sub" in
+      build) aged_build ${aged_args[@]+"${aged_args[@]:1}"} ;;
+      snapshot) aged_snapshot ;;
+      restore) aged_restore ${aged_args[@]+"${aged_args[@]:1}"}; aged_warm ;;
+      status) aged_status ;;
+      drop) aged_drop ;;
+      *) echo "$usage" >&2; exit 2 ;;
+    esac
+    ;;
   env)
     prepare_env
     echo "slot $slot: mise.local.toml ready (credentials hidden)"
@@ -316,10 +436,35 @@ case "$command" in
     if docker inspect "$container" >/dev/null 2>&1; then docker rm "$container" >/dev/null; fi
     rm -rf "$root/var/questdb" "$root/var/reflect_orbital"
     rm -f "$state/seed.ids"
-    if [ "$no_seed" = true ]; then "$0" up --no-seed; else "$0" up; fi
+    up_args=()
+    if [ "$no_seed" = true ]; then up_args+=(--no-seed); fi
+    if [ "$measure" = true ]; then up_args+=(--measure "--profile=$profile"); fi
+    if [ "$aged" = true ]; then up_args+=("--aged=${aged_days_arg:-$(aged_days)}"); fi
+    "$0" up ${up_args[@]+"${up_args[@]}"}
     ;;
   up)
-    if [ "$review" = true ]; then
+    if [ "$measure" = true ]; then
+      # Fresh server on a fresh compile, like CI: stop whatever mode ran before, and the simulator's
+      # reservations with it (CI starts it on an empty var/reflect_orbital).
+      if [ -f "$review_file" ]; then stop_review_serve; fi
+      stop_process console
+      stop_process phoenix
+      printf '%s\n%s\n' "${EARENDIL_SPACECRAFT_COUNT:-500}" "$profile" > "$measure_file"
+      # The label the crawler and the audits read: what this stack is, and when and from what it was built.
+      python3 -c '
+import json, sys, datetime
+mode, profile, count, commit, path = sys.argv[1:]
+json.dump({"mode": mode, "profile": profile, "spacecraftCount": int(count),
+           "startedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "commit": commit, "history": "fresh"}, open(path, "w"), indent=2)
+' measure "$profile" "${EARENDIL_SPACECRAFT_COUNT:-500}" "$(git -C "$root" rev-parse HEAD)" "$state/measure.json"
+    elif [ -f "$measure_file" ]; then
+      rm -f "$measure_file" "$state/measure.json"
+      stop_process phoenix
+    fi
+    if [ "$measure" = true ]; then
+      :
+    elif [ "$review" = true ]; then
       review_origin_for_up
       if [ -f "$review_file" ] && [ "$(sed -n '1p' "$review_file")" != "$review_port" ]; then
         stop_review_serve
@@ -337,13 +482,23 @@ case "$command" in
     run_mix run --no-start -e 'Cadence.Platform.Secrets.DevelopmentDeliveryTLS.ensure!(System.fetch_env!("CADENCE_DEV_DELIVERY_TLS_DIRECTORY"))'
     start_process simulator "$root/apps/cadence_simulator" mix run --no-start --no-halt ../../dev/reflect_orbital_simulator.exs
     wait_http "http://127.0.0.1:$sim_port" simulator
-    if [ "$review" = true ]; then
+    if [ "$review" = true ] || [ "$measure" = true ]; then
       (cd "$root/frontend" && mise exec -- corepack pnpm install --frozen-lockfile)
-      (cd "$root/frontend" && mise exec -- corepack pnpm --filter @cadence/console build)
+      # Hidden source maps (moved to var/faro-sourcemaps/<release>) only when Faro is wanted on this build.
+      (cd "$root/frontend" && CADENCE_CONSOLE_SOURCEMAP="${CADENCE_DEV_FARO:+1}" mise exec -- corepack pnpm --filter @cadence/console build)
+      # The shared Alloy mounts one fixed host directory, not a worktree (DEC-F3-1): the build copies its
+      # release there; this also covers a release built earlier and keeps the directory in place for the mount.
+      if [ "${CADENCE_DEV_FARO:-}" = 1 ]; then publish_faro_sourcemaps; fi
+    fi
+    if [ "$measure" = true ]; then
+      # Compile under CADENCE_CI_SERVER=1 before the server starts, so boot does not compile.
+      run_mix compile
     fi
     start_process phoenix "$root" mise run cadence
     wait_http "http://127.0.0.1:$server_port/health/ready" phoenix
-    if [ "$review" = true ]; then
+    if [ "$measure" = true ]; then
+      wait_http "http://127.0.0.1:$server_port/console/" review_console
+    elif [ "$review" = true ]; then
       wait_http "http://127.0.0.1:$server_port/console/" review_console
       start_review_serve
     else
@@ -351,7 +506,10 @@ case "$command" in
       start_process console "$root/frontend" corepack pnpm --filter @cadence/console dev --host 127.0.0.1
       wait_http "http://127.0.0.1:$console_port/console/" console
     fi
-    if [ "$no_seed" = false ]; then
+    if [ "$aged" = true ]; then
+      aged_up
+      aged_warm
+    elif [ "$no_seed" = false ]; then
       "$0" seed-rest
     fi
     status
@@ -359,7 +517,26 @@ case "$command" in
   seed-rest)
     prepare_env
     services=(phoenix simulator)
-    if [ ! -f "$review_file" ]; then services+=(console); fi
+    if [ ! -f "$review_file" ] && [ "$measure" = false ]; then services+=(console); fi
+    if [ "$measure" = true ]; then
+      # CI's seed env (.github/workflows/ci.yml, console-e2e): 499 configuration drafts for the
+      # specs, and EARENDIL-500 activated for the commanding fixtures.
+      # Profile ci (default): CI's values. Profile reference: every spacecraft activated, the command
+      # fixture (one command group and one pass, which the strict crawls fill their ids from; BUG-MS3-2)
+      # and the alarm fixture (one telemetry pass; BUG-R120-1).
+      # A variable already set in the caller's environment wins.
+      if [ "$(sed -n '2p' "$measure_file")" = reference ]; then
+        export EARENDIL_SEED_APPROVE_CONFIGURATION=${EARENDIL_SEED_APPROVE_CONFIGURATION:-1}
+        export EARENDIL_SEED_COMMAND_FIXTURE=${EARENDIL_SEED_COMMAND_FIXTURE:-1}
+        # One telemetry pass on the spacecraft whose pass begins soonest, so the crawled craft has an
+        # active alarm and an alarm history (BUG-R120-1). Reference only: it needs every craft active.
+        export EARENDIL_SEED_ALARM_FIXTURE=${EARENDIL_SEED_ALARM_FIXTURE:-1}
+      else
+        export EARENDIL_SEED_APPROVE_CONFIGURATION=${EARENDIL_SEED_APPROVE_CONFIGURATION:-0}
+        export EARENDIL_SEED_COMMAND_FIXTURE=${EARENDIL_SEED_COMMAND_FIXTURE:-1}
+      fi
+      export EARENDIL_SPACECRAFT_COUNT=${EARENDIL_SPACECRAFT_COUNT:-$(sed -n '1p' "$measure_file")}
+    fi
     for service in "${services[@]}"; do
       if ! running "$service"; then
         echo "$service is not running; start the stack with dev/stack up --no-seed" >&2
@@ -375,5 +552,11 @@ case "$command" in
       exit 1
     fi
     MIX_INSTALL_DIR="$state/mix-install" mise exec -- elixir "$root/dev/seed/qa.exs"
+    if [ "$measure" = true ]; then
+      # A fresh seed leaves its tables without planner statistics (193,712 predicted passes at 500 craft)
+      # until autovacuum reaches the database; on a shared Postgres that cycles hundreds of databases it can
+      # take minutes (R141, QA-14101). Hand the stack over analyzed, so the first reads plan as the last do.
+      psql -X -h localhost -d "$db" -q -c 'ANALYZE' >/dev/null 2>&1 || echo 'warning: ANALYZE after the seed failed' >&2
+    fi
     ;;
 esac

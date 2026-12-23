@@ -37,7 +37,7 @@ assets. No application secrets are supplied to the build.
 # Keep the existing observability stack running. Starting Kubernetes for the first
 # time can restart OrbStack's engine; restart these Compose services afterward.
 orb start k8s
-docker compose up -d greptimedb tempo loki otel_collector grafana questdb
+docker compose up -d mimir tempo loki alloy grafana questdb
 
 python3 dev/chaos/lab.py build
 python3 dev/chaos/lab.py mesh
@@ -317,12 +317,12 @@ not prevent deliberate kills, involuntary failures, or application-level data lo
 
 ## Observability
 
-The lab emits OTLP to the existing collector via `host.docker.internal:4318`.
-Set `LAB_OTEL_ENDPOINT` before `up` to select another collector. Resources include
+The lab emits OTLP to the existing Alloy via `host.docker.internal:4318`.
+Set `LAB_OTEL_ENDPOINT` before `up` to select another OTLP endpoint. Resources include
 `service.name=cadence-chaos`, `deployment.environment.name=chaos-lab`, pod name,
 namespace, and unique `service.instance.id` for each pod. The simulator's counters
 are retained in `traffic.log`.
-The evidence collector reads GreptimeDB on port 4000, Loki on 3100, and Tempo on
+The evidence collector reads Mimir on port 9090, Loki on 3100, and Tempo on
 3200. Override `LAB_METRICS_URL`, `LAB_LOGS_URL`, or `LAB_TRACES_URL` if those
 backends use different addresses. Failed artifact queries prevent a passing run.
 

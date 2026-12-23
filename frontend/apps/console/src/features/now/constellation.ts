@@ -1,4 +1,4 @@
-import type { FleetSpacecraft, FleetState } from "@/features/fleet/index.ts";
+import type { FleetState, PlacedRow } from "@/features/fleet/index.ts";
 
 /**
  * Schematic constellation (design-language ApConstellation): each plane is an ellipse around the
@@ -56,7 +56,7 @@ function arc(point: (t: number) => [number, number], from: number): string {
 }
 
 /** Null when no spacecraft has both a plane and a phase: the panel shows "not available". */
-export function constellation(fleet: readonly FleetSpacecraft[]): Constellation | null {
+export function constellation(fleet: readonly PlacedRow[]): Constellation | null {
   const placed = fleet.filter((sc) => sc.plane !== null && sc.phase_deg !== null);
   if (placed.length === 0) return null;
   const planes = [...new Set(placed.map((sc) => sc.plane ?? 0))].sort((a, b) => a - b);

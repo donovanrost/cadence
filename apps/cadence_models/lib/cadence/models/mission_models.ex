@@ -281,38 +281,47 @@ defmodule Cadence.Models.MissionModels do
   end
 
   @doc """
-  The mission's model decisions people made, newest first, for the organization audit:
-  `[%{revision_id, decision: :approved | :rejected, at, by: %{"id", "display_name"}, evidence}]`.
+  The model decisions people made in any of `mission_ids` (at or after `since` when given),
+  newest first, for the organization audit, in one statement:
+  `[%{mission_id, revision_id, decision: :approved | :rejected, at, by: %{"id", "display_name"}, evidence}]`.
   """
   # todo(authz): no scope here; callers authorize (the organization audit source).
-  @spec list_model_decisions(binary(), binary()) :: [map()]
-  def list_model_decisions(organization_id, mission_id) do
+  @spec list_model_decisions(binary(), [binary()], DateTime.t() | nil) :: [map()]
+  def list_model_decisions(organization_id, mission_ids, since) do
     from(row in RevisionRow,
       where:
-        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        row.organization_id == ^organization_id and row.mission_id in ^mission_ids and
           (not is_nil(row.approved_at) or not is_nil(row.rejected_at)),
       select:
-        {row.revision_id, row.status, row.approved_at, row.approved_by, row.rejected_at,
-         row.rejected_by}
+        {row.mission_id, row.revision_id, row.status, row.approved_at, row.approved_by,
+         row.rejected_at, row.rejected_by}
     )
+    |> decided_since(since)
     |> Repo.all()
     |> Enum.flat_map(&decision/1)
     |> Enum.sort_by(& &1.at, {:desc, DateTime})
   end
 
-  defp decision({id, "rejected", _approved_at, _approved_by, at, by}),
-    do: person(id, :rejected, at, by)
+  defp decided_since(query, nil), do: query
 
-  defp decision({id, _status, at, by, _rejected_at, _rejected_by}) when not is_nil(at),
-    do: person(id, :approved, at, by)
+  defp decided_since(query, since),
+    do: where(query, [row], row.approved_at >= ^since or row.rejected_at >= ^since)
+
+  defp decision({mission, id, "rejected", _approved_at, _approved_by, at, by}),
+    do: person(mission, id, :rejected, at, by)
+
+  defp decision({mission, id, _status, at, by, _rejected_at, _rejected_by})
+       when not is_nil(at),
+       do: person(mission, id, :approved, at, by)
 
   defp decision(_row), do: []
 
-  defp person(id, decision, at, by) do
+  defp person(mission, id, decision, at, by) do
     case JsonDocument.unwrap_value(by) do
       %{"kind" => "user", "id" => user} = evidence ->
         [
           %{
+            mission_id: mission,
             revision_id: id,
             decision: decision,
             at: at,

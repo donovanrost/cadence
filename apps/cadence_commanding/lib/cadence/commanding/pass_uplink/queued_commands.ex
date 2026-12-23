@@ -5,7 +5,7 @@ defmodule Cadence.Commanding.PassUplink.QueuedCommands do
   and uplink-dropped contacts skipped). `nil` when the pass names no spacecraft.
   """
 
-  alias Cadence.Commanding.GroupPasses
+  alias Cadence.Commanding.CommandEndpoints
   alias Cadence.Commanding.Queue
   alias Cadence.Contacts.UplinkPasses
   alias Cadence.GroundNetwork.GroundStations
@@ -22,16 +22,12 @@ defmodule Cadence.Commanding.PassUplink.QueuedCommands do
   end
 
   defp queued_for(org, mission, spacecraft_id, after_at) do
-    refs =
-      for {ref, ^spacecraft_id} <- GroupPasses.spacecraft_by_endpoint(org, mission), do: ref
-
+    # The queued requests on the spacecraft's own lanes, one read: never the mission's endpoints.
     requests =
-      Enum.flat_map(refs, fn ref ->
-        Queue.list_command_requests(org, mission,
-          source_endpoint_ref: ref,
-          lifecycle_state: :queued
-        )
-      end)
+      Queue.list_command_requests(org, mission,
+        source_endpoint_refs: CommandEndpoints.lanes(org, mission, spacecraft_id),
+        lifecycle_state: :queued
+      )
 
     next =
       org

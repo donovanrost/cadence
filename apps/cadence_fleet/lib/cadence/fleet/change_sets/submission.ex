@@ -482,7 +482,7 @@ defmodule Cadence.Fleet.ChangeSets.Submission do
 
   defp recovered(set, number) do
     {:ok, revision} = Ledger.fetch_revision(set.mission_id, number)
-    kinds = revision.revision_id |> Ledger.entries() |> Enum.map(& &1.kind) |> Enum.uniq()
+    kinds = Ledger.kinds(revision.revision_id)
 
     %{
       state: :applied,

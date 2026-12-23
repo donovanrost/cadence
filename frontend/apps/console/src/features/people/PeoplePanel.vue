@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { decoders } from "@/api";
 import { ApField, ApPanel, formatCount } from "@/ui";
 import PeopleTable from "./PeopleTable.vue";
 import { matchesPerson, type Member } from "./api.ts";
@@ -23,6 +24,14 @@ const shown = computed(() => props.members.filter((m) => matchesPerson(m, query.
         /></div
     ></template>
     <template #meta>{{ formatCount(shown.length) }} of {{ formatCount(members.length) }}</template>
+    <p
+      v-if="decoders.omittedOf(members) > 0"
+      role="status"
+      class="border-b border-hairline px-3 py-2 text-sm text-text-2"
+    >
+      Showing the first {{ formatCount(members.length) }} of
+      {{ formatCount(members.length + decoders.omittedOf(members)) }} people.
+    </p>
     <PeopleTable :rows="shown" />
   </ApPanel>
 </template>

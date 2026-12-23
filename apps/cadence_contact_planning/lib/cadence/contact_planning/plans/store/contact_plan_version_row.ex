@@ -29,6 +29,10 @@ defmodule Cadence.ContactPlanning.Plans.Store.ContactPlanVersionRow do
     field(:content_sha256, :string)
     field(:created_by, :string)
     field(:created_at, :utc_datetime_usec)
+    field(:pass_count, :integer, default: 0)
+    field(:passes_start_at, :utc_datetime_usec)
+    field(:passes_end_at, :utc_datetime_usec)
+    field(:pass_seconds, :integer, default: 0)
   end
 
   @fields [
@@ -49,14 +53,23 @@ defmodule Cadence.ContactPlanning.Plans.Store.ContactPlanVersionRow do
     :rationale,
     :content_sha256,
     :created_by,
-    :created_at
+    :created_at,
+    :pass_count,
+    :passes_start_at,
+    :passes_end_at,
+    :pass_seconds
   ]
 
-  @spec changeset(ContactPlanVersion.t()) :: Ecto.Changeset.t()
-  def changeset(%ContactPlanVersion{} = version) do
+  @doc """
+  The row for a version. `passes` are its selected and locked opportunity snapshots; their totals
+  (count, first start, last end, whole seconds) are stored with the version, which never changes
+  (DEC-R59-1), so the plan list reads them instead of aggregating the passes.
+  """
+  @spec changeset(ContactPlanVersion.t(), [struct()]) :: Ecto.Changeset.t()
+  def changeset(%ContactPlanVersion{} = version, passes) when is_list(passes) do
     %__MODULE__{}
-    |> cast(domain_attrs(version), @fields)
-    |> validate_required(@fields)
+    |> cast(Map.merge(domain_attrs(version), pass_stats(passes)), @fields)
+    |> validate_required(@fields -- [:passes_start_at, :passes_end_at])
     |> validate_number(:version, greater_than: 0)
     |> validate_length(:rationale, max: 2_000)
     |> validate_format(:content_sha256, ~r/\A[0-9a-f]{64}\z/)
@@ -89,6 +102,22 @@ defmodule Cadence.ContactPlanning.Plans.Store.ContactPlanVersionRow do
       created_by: row.created_by,
       created_at: row.created_at
     })
+  end
+
+  defp pass_stats([]),
+    do: %{pass_count: 0, passes_start_at: nil, passes_end_at: nil, pass_seconds: 0}
+
+  defp pass_stats(passes) do
+    %{
+      pass_count: length(passes),
+      passes_start_at: passes |> Enum.map(& &1.starts_at) |> Enum.min(DateTime),
+      passes_end_at: passes |> Enum.map(& &1.ends_at) |> Enum.max(DateTime),
+      pass_seconds:
+        passes
+        |> Enum.map(&DateTime.diff(&1.ends_at, &1.starts_at, :microsecond))
+        |> Enum.map(&Integer.floor_div(&1, 1_000_000))
+        |> Enum.sum()
+    }
   end
 
   defp domain_attrs(version) do

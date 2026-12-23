@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Row">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { NOT_KNOWN } from "./lib/format.ts";
 import { revealInline } from "./lib/reveal.ts";
 import { useScrollable } from "./lib/scrollable.ts";
 import { useRowWindow, type VirtualOptions } from "./lib/virtualRows.ts";
@@ -43,10 +44,18 @@ const props = defineProps<{
   scrollBox?: boolean | undefined;
 }>();
 
+/**
+ * A plain cell: text, a finite number or a boolean prints as is, nothing prints as empty, and
+ * anything else (an object, an array, NaN) says "Not known" instead of `[object Object]` (QA-2504).
+ * A cell with real content uses the `cell` slot.
+ */
 function cellText(row: Row, key: string): string {
   if (row === null || typeof row !== "object") return "";
   const value: unknown = Reflect.get(row, key);
-  return value === null || value === undefined ? "" : String(value);
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string" || typeof value === "boolean") return String(value);
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return NOT_KNOWN;
 }
 
 /**
@@ -88,10 +97,14 @@ onMounted(() => {
 onBeforeUnmount(() => headObserver?.disconnect());
 
 const body = ref<HTMLElement | null>(null);
+/** `virtual` in force: a table of `virtual.above` rows or fewer renders plainly (R95). */
+const windowed = computed(() =>
+  props.virtual && props.rows.length > (props.virtual.above ?? 0) ? props.virtual : undefined,
+);
 const win = useRowWindow(
   body,
   computed(() => props.rows.length),
-  computed(() => props.virtual),
+  windowed,
   computed(() => props.scroller ?? (props.scrollBox ? wrapper.value : undefined)),
   wrapper,
 );
@@ -99,11 +112,11 @@ const win = useRowWindow(
 const FIRST_PAINT = 50;
 /** The rows to render, each with its 0-based index in `rows`. */
 const shown = computed(() => {
-  const w = props.virtual ? win.value : null;
+  const w = windowed.value ? win.value : null;
   const start = w?.start ?? 0;
   const list = w
     ? props.rows.slice(w.start, w.end)
-    : props.virtual
+    : windowed.value
       ? props.rows.slice(0, FIRST_PAINT)
       : props.rows;
   return list.map((row, i) => ({ row, index: start + i }));
@@ -154,7 +167,7 @@ defineSlots<
   >
     <table
       class="w-full border-collapse text-md"
-      :aria-rowcount="virtual ? rows.length + 1 : undefined"
+      :aria-rowcount="windowed ? rows.length + 1 : undefined"
     >
       <caption v-if="caption" class="sr-only">
         {{
@@ -162,7 +175,7 @@ defineSlots<
         }}
       </caption>
       <thead ref="head">
-        <tr :aria-rowindex="virtual ? 1 : undefined">
+        <tr :aria-rowindex="windowed ? 1 : undefined">
           <th
             v-for="(column, c) in columns"
             :key="column.key"
@@ -175,14 +188,14 @@ defineSlots<
         </tr>
       </thead>
       <tbody ref="body">
-        <tr v-if="virtual && win && win.before > 0" aria-hidden="true">
+        <tr v-if="windowed && win && win.before > 0" aria-hidden="true">
           <td :colspan="columns.length" :style="{ height: `${win.before}px`, padding: 0 }" />
         </tr>
         <tr
           v-for="{ row, index } in shown"
           :key="rowKey(row)"
-          :aria-rowindex="virtual ? index + 2 : undefined"
-          :style="virtual ? { height: `${virtual.rowHeight}px` } : undefined"
+          :aria-rowindex="windowed ? index + 2 : undefined"
+          :style="windowed ? { height: `${windowed.rowHeight}px` } : undefined"
           class="border-b border-hairline-faint last:border-b-0"
           :class="{
             'bg-[var(--apogee-wash-crit)]': rowState?.(row) === 'crit',
@@ -197,7 +210,7 @@ defineSlots<
               column.align === 'end' ? 'text-right tabular' : 'text-left',
               column.mono ? 'font-mono whitespace-nowrap' : '',
               // Windowing needs every row at rowHeight: a narrow table scrolls sideways, never wraps.
-              virtual ? 'whitespace-nowrap' : '',
+              windowed ? 'whitespace-nowrap' : '',
               cellSticky(row, c),
             ]"
           >
@@ -206,7 +219,7 @@ defineSlots<
             </slot>
           </td>
         </tr>
-        <tr v-if="virtual && win && win.after > 0" aria-hidden="true">
+        <tr v-if="windowed && win && win.after > 0" aria-hidden="true">
           <td :colspan="columns.length" :style="{ height: `${win.after}px`, padding: 0 }" />
         </tr>
       </tbody>

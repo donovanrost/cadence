@@ -19,7 +19,9 @@ function craft(a: Attention): Readonly<{ named: string[]; unnamed: number }> {
 
 /** "A", "A and B", "A, B and C". */
 const list = (names: readonly string[]) =>
-  names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  names.length < 2
+    ? (names[0] ?? "")
+    : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
 
 /** U47's pass label: "SVA 18:49Z pass"; no station, "18:49Z pass"; no pass known, null. */
 function passLabel(a: Attention, now: Date): string | null {
@@ -108,7 +110,7 @@ export const STUCK_TODO =
 function usedOf(used: number, max: number): string {
   const [u, uUnit] = size(used).split(" ");
   const m = size(max);
-  return uUnit === m.split(" ")[1] ? `${u} of ${m}` : `${size(used)} of ${m}`;
+  return uUnit === m.split(" ")[1] ? `${u ?? ""} of ${m}` : `${size(used)} of ${m}`;
 }
 
 /** The buffer line, storage and processing only; null on timer or without a buffer. */

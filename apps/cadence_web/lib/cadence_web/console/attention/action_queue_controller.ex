@@ -5,6 +5,7 @@ defmodule CadenceWeb.Console.Attention.ActionQueueController do
 
   alias Cadence.Attention.Issues
   alias Cadence.Contacts.AttentionObject
+  alias Cadence.Platform.ReadMemo
   alias CadenceWeb.Console.Attention.ActionQueueJSON
   alias CadenceWeb.Console.Problem
 
@@ -12,12 +13,17 @@ defmodule CadenceWeb.Console.Attention.ActionQueueController do
     scope = conn.assigns.current_scope
     mission_id = conn.assigns.current_mission.mission_id
 
-    case Issues.load(scope, mission_id, members: true) do
-      {:ok, loaded} ->
-        json(conn, %{data: ActionQueueJSON.queue(loaded, resolved(scope, mission_id, loaded))})
+    # One memo for the load and the names of what resolved, so the stations and providers they
+    # share with the sources are read once.
+    result =
+      ReadMemo.with_memo(fn ->
+        with {:ok, loaded} <- Issues.load(scope, mission_id, members: true),
+             do: {:ok, loaded, resolved(scope, mission_id, loaded)}
+      end)
 
-      {:error, reason} ->
-        Problem.respond(conn, reason)
+    case result do
+      {:ok, loaded, resolved} -> json(conn, %{data: ActionQueueJSON.queue(loaded, resolved)})
+      {:error, reason} -> Problem.respond(conn, reason)
     end
   end
 

@@ -9,6 +9,8 @@ defmodule Cadence.Commanding.Queue.ExpirySweepTest do
   alias Cadence.Commanding.CommandGroupViews.Rows
   alias Cadence.Commanding.Queue.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
   alias Cadence.Commanding.Queue.Groups.GroupStore
+  alias Cadence.Commanding.Queue.Release
+  alias Cadence.Platform.ScopedReadUpdates
 
   setup do
     c = setup!(3)
@@ -46,7 +48,9 @@ defmodule Cadence.Commanding.Queue.ExpirySweepTest do
       set: [lifecycle_state: "released"]
     )
 
-    assert Cancellation.expire_due() == %{{c.org, c.mission} => 1}
+    assert Cancellation.expire_due() == %{
+             {c.org, c.mission} => %{canceled: 1, scopes: [{:groups, [c.group.command_group_id]}]}
+           }
 
     {:ok, view} = CommandGroupViews.get(c.org, c.mission, c.group.command_group_id, nil)
 
@@ -66,7 +70,9 @@ defmodule Cadence.Commanding.Queue.ExpirySweepTest do
     ids = member_ids(c)
     set_expired(ids)
 
-    assert Cancellation.expire_due() == %{{c.org, c.mission} => 3}
+    assert Cancellation.expire_due() == %{
+             {c.org, c.mission} => %{canceled: 3, scopes: [{:groups, [c.group.command_group_id]}]}
+           }
 
     {:ok, view} = CommandGroupViews.get(c.org, c.mission, c.group.command_group_id, nil)
     assert %{expired: 3, sent: 0, total: 3} = view.expiry
@@ -87,5 +93,16 @@ defmodule Cadence.Commanding.Queue.ExpirySweepTest do
   test "U75: a group none of whose members expired has no expiry", c do
     {:ok, view} = CommandGroupViews.get(c.org, c.mission, c.group.command_group_id, nil)
     assert view.expiry == nil
+  end
+
+  test "QA-4803: the sweep announces the groups it touched, not the whole mission", c do
+    :ok = ScopedReadUpdates.subscribe(:commanding_changed, c.org, c.mission)
+    set_expired(member_ids(c))
+
+    assert :ok = Release.expire_due_requests()
+
+    group_id = c.group.command_group_id
+    assert_received {:commanding_changed, _org, _mission, {:groups, [^group_id]}}
+    refute_received {:commanding_changed, _org, _mission, :all}
   end
 end

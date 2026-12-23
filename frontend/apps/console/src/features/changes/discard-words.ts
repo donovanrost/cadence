@@ -35,7 +35,7 @@ function allSentence(gone: number, others: readonly Change[]): string {
   const who = otherAuthors(others);
   const head = `Discard all ${plural(gone, "staged change")}? ${others.length} of them ${are(others.length)}`;
   const tail = "They can't be brought back.";
-  if (who.total === 1 && who.named.length === 1) return `${head} ${who.named[0]}'s. ${tail}`;
+  if (who.total === 1 && who.named.length === 1) return `${head} ${who.named[0] ?? ""}'s. ${tail}`;
   if (who.named.length === 0) return `${head} other people's. ${tail}`;
   return `${head} other people's: ${sentenceEnd(nameList(who.named, who.unnamed))} ${tail}`;
 }
@@ -45,7 +45,7 @@ function mineSentence(gone: number, others: readonly Change[]): string {
   const stay = others.length === 1 ? "stays" : "stay";
   const kept =
     who.total === 1 && who.named.length === 1
-      ? `${who.named[0]}'s ${plural(others.length, "change")} ${stay} staged.`
+      ? `${who.named[0] ?? ""}'s ${plural(others.length, "change")} ${stay} staged.`
       : `${plural(others.length, "change")} by other people ${stay} staged.`;
   return `Discard your ${plural(gone, "staged change")}? ${kept}`;
 }

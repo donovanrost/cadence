@@ -52,11 +52,11 @@ export function valueText(f: ProfileField | undefined, value: unknown): string {
 
 /** The override the spacecraft already holds on that path, if any (so nothing is replaced silently). */
 export const existingOverride = (
-  detail: Pick<ProfileDetail, "overrides">,
+  held: readonly ProfileOverride[],
   spacecraftId: string,
   path: string,
 ): ProfileOverride | null =>
-  detail.overrides.find((o) => o.spacecraft.id === spacecraftId && o.path === path) ?? null;
+  held.find((o) => o.spacecraft.id === spacecraftId && o.path === path) ?? null;
 
 /** The overridden spacecraft's name; the shared reference may not know it (§12 A5). */
 

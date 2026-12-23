@@ -164,6 +164,61 @@ defmodule Cadence.Commanding.Queue.Groups.TimelineTest do
              event(c, group, :completed)
   end
 
+  test "the groups of a batch of requests are read once, whatever the batch", c do
+    {group, [first, second]} = submit(c, [signed(c, 1)])
+    ids = [first.command_request_id, second.command_request_id, "request-in-no-group"]
+
+    {groups, statements} =
+      capture_statements(fn -> Timeline.group_ids_of(c.org, c.mission, ids) end)
+
+    assert groups == [group.command_group_id]
+    assert statements == 1
+    assert Timeline.group_ids_of(c.org, c.mission, []) == []
+  end
+
+  test "a canceled batch names the groups of its rows", c do
+    {group, [first, second]} = submit(c, [signed(c, 1)])
+
+    {:ok, outcome} =
+      Repo.transaction(fn ->
+        Cancellation.cancel(
+          c.org,
+          c.mission,
+          [first.command_request_id, second.command_request_id],
+          "operator",
+          %{"actor_kind" => "system", "id" => "test"}
+        )
+      end)
+
+    assert outcome.scopes == [{:groups, [group.command_group_id]}]
+  end
+
+  # Counts the statements `fun` runs on the repo, and returns its result.
+  defp capture_statements(fun) do
+    me = self()
+    ref = make_ref()
+    handler = {__MODULE__, ref}
+
+    :telemetry.attach(
+      handler,
+      [:cadence, :repo, :query],
+      fn _event, _measurements, _metadata, _config -> send(me, {ref, :query}) end,
+      nil
+    )
+
+    result = fun.()
+    :telemetry.detach(handler)
+    {result, drain(ref, 0)}
+  end
+
+  defp drain(ref, count) do
+    receive do
+      {^ref, :query} -> drain(ref, count + 1)
+    after
+      0 -> count
+    end
+  end
+
   test "a catalog change set's cancellation counts as catalog_changed when the group closes (#65)",
        c do
     {group, [first, second]} = submit(c, [signed(c, 1)])

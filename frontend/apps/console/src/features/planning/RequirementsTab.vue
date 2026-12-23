@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
-import { ApListRow, ApPanel, plural } from "@/ui";
+import { decoders } from "@/api";
+import { ApListRow, ApPanel, formatCount, plural } from "@/ui";
 import type { PlanningSummary } from "./api/index.ts";
 import PlanningStats from "./PlanningStats.vue";
 import RequirementsPanel from "./RequirementsPanel.vue";
@@ -19,6 +20,15 @@ defineProps<{ summary: PlanningSummary; missionId: MissionId }>();
     :can-edit="summary.permissions.includes('planning.requirement.edit')"
   />
   <ApPanel v-if="summary.not_covered.length > 0" index="P3" title="Not covered" flush>
+    <p
+      v-if="decoders.omittedOf(summary.not_covered) > 0"
+      role="status"
+      class="m-0 border-b border-hairline px-3 py-2 text-sm text-text-2"
+    >
+      Showing the first {{ formatCount(summary.not_covered.length) }} of
+      {{ formatCount(summary.not_covered.length + decoders.omittedOf(summary.not_covered)) }}
+      groups.
+    </p>
     <ul class="m-0 list-none p-0">
       <ApListRow
         v-for="g in summary.not_covered"

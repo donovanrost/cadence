@@ -98,6 +98,7 @@ export const stageResultReader = object({
   version: integer,
   staged_count: integer,
   base_revision: integer,
+  // bound: @max_ops 1_000 ops per stage (apps/cadence_fleet/lib/cadence/fleet/change_sets/staging.ex:23,36)
   entity_ids: array(token, 5000),
 });
 

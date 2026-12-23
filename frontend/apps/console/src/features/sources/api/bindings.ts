@@ -35,14 +35,16 @@ const missionBinding = d.object({
 
 export type MissionBinding = Decoded<typeof missionBinding>;
 
-const missionBindings = d.object({ bindings: d.array(missionBinding, 500) });
+export const missionBindingsReader = d.object({
+  bindings: d.cut(missionBinding, 500, "Mission bindings"),
+});
 
 /** The mission's own bindings first, then the platform-wide ones it falls back to. */
 export async function fetchMissionBindings(
   missionId: MissionId,
   signal: AbortSignal,
 ): Promise<ApiResult<readonly MissionBinding[]>> {
-  const r = await request(base(missionId), missionBindings, { signal });
+  const r = await request(base(missionId), missionBindingsReader, { signal });
   return r.ok ? { ok: true, value: r.value.bindings } : r;
 }
 
@@ -105,6 +107,7 @@ const bindingEvent = d.object({
 
 export type BindingEvent = Decoded<typeof bindingEvent>;
 
+// bound: the history reads the newest 50 (apps/cadence_workspace/lib/cadence/workspace/platform_bindings.ex:109)
 const bindingEvents = d.object({ events: d.array(bindingEvent, 50) });
 
 /** Newest first, 50. */

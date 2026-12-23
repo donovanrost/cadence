@@ -1,14 +1,13 @@
-import {
-  decoders as d,
-  spacecraftId as spacecraftIdReader,
-  spacecraftIdParam,
-} from "@/api/index.ts";
-import { countsPartition, fleetFields, type Fleet, type FleetSpacecraft } from "./api.ts";
+import { decoders as d, spacecraftId as spacecraftIdReader } from "@/api/index.ts";
+import { fleetEnvelope, layoutRow } from "./api.ts";
 
 /**
- * The opt-in `fleet` push (docs/apogee/api/realtime.md, "Event fleet"): a full snapshot (seq 1),
- * then deltas with full changed rows, a `heard` map (last_received_at only) and `removed` ids.
- * Pure logic here; the subscription lifecycle lives with the owner.
+ * The opt-in `fleet` push (docs/apogee/api/realtime.md, "Event fleet"): the mission's envelope and
+ * the compact layout rows, never row bodies (R50a). A snapshot (seq 1) lists every spacecraft; a
+ * delta lists those that changed, plus a `heard` map (last_received_at only) and `removed` ids.
+ * `applyFleetPush` checks the stream; the roster patches the layout by id and re-reads the page
+ * when a state moved (`roster-patch.ts`). Pure logic here; the subscription lifecycle lives with
+ * the owner.
  */
 
 const heardMap: d.Reader<Readonly<Record<string, string>>> = (value, path = "") => {
@@ -19,66 +18,27 @@ const heardMap: d.Reader<Readonly<Record<string, string>>> = (value, path = "") 
   return out;
 };
 
-/** GET /fleet's fields (rows partial on deltas) plus seq/full/heard/removed. */
 export const fleetPushReader = d.object({
-  ...fleetFields,
+  ...fleetEnvelope,
   seq: d.integer,
   full: d.boolean,
+  layout: d.cut(layoutRow, 20_000, "Fleet push layout"),
   heard: heardMap,
-  removed: d.array(spacecraftIdReader, 20_000),
+  removed: d.cut(spacecraftIdReader, 20_000, "Fleet push removed"),
 });
 export type FleetPush = d.Decoded<typeof fleetPushReader>;
 
-export type ApplyResult =
-  | { ok: true; fleet: Fleet; seq: number }
-  | { ok: false; reason: "gap" | "inconsistent" };
-
-/** Server row order (contract: plane, slot, scid, name; nulls last). */
-const order = (a: FleetSpacecraft, b: FleetSpacecraft) =>
-  (a.plane ?? Infinity) - (b.plane ?? Infinity) ||
-  (a.slot ?? Infinity) - (b.slot ?? Infinity) ||
-  a.scid - b.scid ||
-  a.name.localeCompare(b.name);
-
-const fleetOf = (push: FleetPush, spacecraft: readonly FleetSpacecraft[]): Fleet => ({
-  // Pushes carry live values only; the degraded flag belongs to GET /fleet.
-  telemetry: undefined,
-  observed_at: push.observed_at,
-  stale_after_s: push.stale_after_s,
-  last_received_at: push.last_received_at,
-  counts: push.counts,
-  commands: push.commands,
-  limits: push.limits,
-  spacecraft,
-});
+export type ApplyResult = { ok: true; seq: number } | { ok: false; reason: "gap" | "inconsistent" };
 
 /**
- * Applies a push to the current snapshot. Envelope fields are replaced wholesale; changed rows by
- * id; `heard` sets last_received_at; `removed` drops rows. A seq gap or a result whose counts no
- * longer partition the rows asks the owner to resubscribe (fresh full snapshot).
+ * Checks a push against the last `seq` seen (0 before any). A seq gap, or counts that don't
+ * partition the total, asks the owner to resubscribe. What the push changes is `roster-patch.ts`.
  */
-export function applyFleetPush(
-  current: Fleet | null,
-  lastSeq: number,
-  push: FleetPush,
-): ApplyResult {
-  if (push.full) {
-    const fleet = fleetOf(push, push.spacecraft);
-    return countsPartition(fleet)
-      ? { ok: true, fleet, seq: push.seq }
-      : { ok: false, reason: "inconsistent" };
-  }
-  if (current === null || push.seq !== lastSeq + 1) return { ok: false, reason: "gap" };
-  const rows = new Map(current.spacecraft.map((sc) => [sc.id, sc]));
-  for (const id of push.removed) rows.delete(id);
-  for (const row of push.spacecraft) rows.set(row.id, row);
-  for (const [key, at] of Object.entries(push.heard)) {
-    const id = spacecraftIdParam(key);
-    const row = id ? rows.get(id) : undefined;
-    if (row) rows.set(row.id, { ...row, last_received_at: at });
-  }
-  const fleet = fleetOf(push, [...rows.values()].sort(order));
-  return countsPartition(fleet)
-    ? { ok: true, fleet, seq: push.seq }
-    : { ok: false, reason: "inconsistent" };
+export function applyFleetPush(lastSeq: number, push: FleetPush): ApplyResult {
+  const c = push.counts;
+  if (c.critical + c.caution + c.stale + c.nominal + c.never_heard !== c.total)
+    return { ok: false, reason: "inconsistent" };
+  if (push.full) return { ok: true, seq: push.seq };
+  if (lastSeq === 0 || push.seq !== lastSeq + 1) return { ok: false, reason: "gap" };
+  return { ok: true, seq: push.seq };
 }

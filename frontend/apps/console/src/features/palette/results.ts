@@ -7,11 +7,13 @@ import {
   fleetStateWord,
   worstPointLabel,
   type FleetSpacecraft,
+  type SpacecraftName,
 } from "@/features/fleet/index.ts";
 
 /**
- * ⌘K results (Palette.md). v1 searches client-side over what the console already has: the fleet
- * read (spacecraft, profiles, per-spacecraft actions) and the router (pages). Alarms and
+ * ⌘K results (Palette.md). Spacecraft come from the mission's name search (the server narrows them;
+ * `spacecraftRank` only orders what it returns), and the rows it returns (at most 20) are read once by
+ * id for their state, worst point, plane and profile (R66: `SpacecraftFacts`); pages from the router. Alarms and
  * Requests are phone-only groups (mobile.ts). Telemetry comes
  * from the M23 point search (telemetry.ts); Commands (M17 catalog) and Stations from sources.ts.
  */
@@ -45,6 +47,14 @@ export type PaletteItem = Readonly<{
   rank: number;
 }>;
 
+/** A profile the palette can open: its name and how many spacecraft fly it. */
+export type ProfileEntry = Readonly<{
+  id: string;
+  name: string;
+  version: number;
+  spacecraftCount: number;
+}>;
+
 export type PageEntry = Readonly<{ name: ParamlessRouteName; title: string; mode: string }>;
 
 /** `#` spacecraft only, `>` commands only, `@` stations only. */
@@ -69,27 +79,39 @@ export function parseQuery(raw: string): {
   return { text, only };
 }
 
+/** The fleet row of a spacecraft the search returned, or null while it is read (or it is gone). */
+export type SpacecraftFacts = (id: string) => FleetSpacecraft | null;
+
+/**
+ * Palette.md: `Critical · VBAT · Live alarm · plane 07 · Earendil Block 1`, with the state mark. Until the
+ * row is read the line says only what the search knows (and no mark: a state is never guessed).
+ */
+function facts(row: FleetSpacecraft | null, now: number): Pick<PaletteItem, "subtitle" | "state"> {
+  if (row === null) return { subtitle: "Open spacecraft", state: null };
+  const state = row.worst_point
+    ? `${fleetStateWord(row.state)} · ${worstPointLabel(row.worst_point, now)}`
+    : fleetStateWord(row.state);
+  const parts = [
+    state,
+    row.plane === null ? null : planeWord(row.plane).toLowerCase(),
+    row.profile?.name ?? null,
+  ].filter((p): p is string => p !== null);
+  return { subtitle: parts.join(" · "), state: fleetOpState(row.state) };
+}
+
 function spacecraftItem(
-  sc: FleetSpacecraft,
+  sc: SpacecraftName,
   rank: number,
   canCommand: boolean,
+  row: FleetSpacecraft | null,
   now: number,
 ): PaletteItem {
-  const parts = [
-    // #927: the worst point says Live or when it was checked.
-    sc.worst_point
-      ? `${fleetStateWord(sc.state)} · ${worstPointLabel(sc.worst_point, now)}`
-      : fleetStateWord(sc.state),
-    sc.plane === null ? null : planeWord(sc.plane).toLowerCase(),
-    sc.profile?.name ?? null,
-  ].filter((p): p is string => p !== null);
   return {
     key: `sc-${sc.id}`,
     group: "Spacecraft",
     title: sc.name,
-    subtitle: parts.join(" · "),
+    ...facts(row, now),
     hint: scidLabel(sc.scid),
-    state: fleetOpState(sc.state),
     to: { name: "ops.spacecraft", params: { scId: sc.scid } },
     commandTo: canCommand ? { name: "ops.commands.new", query: { targets: `sc:${sc.id}` } } : null,
     rank,
@@ -97,7 +119,10 @@ function spacecraftItem(
 }
 
 /** SCID matches rank first (numeric queries), then name prefix, then name substring. */
-export function spacecraftRank(sc: FleetSpacecraft, text: string): number | null {
+export function spacecraftRank(
+  sc: Pick<SpacecraftName, "scid" | "name">,
+  text: string,
+): number | null {
   if (text === "") return null;
   const scid = String(sc.scid);
   const name = sc.name.toLowerCase();
@@ -110,10 +135,13 @@ export function spacecraftRank(sc: FleetSpacecraft, text: string): number | null
 
 export function search(
   raw: string,
-  fleet: readonly FleetSpacecraft[],
+  spacecraft: readonly SpacecraftName[],
+  profiles: readonly ProfileEntry[],
   pages: readonly PageEntry[],
   /** Command entries only for viewers the server lets request commands (DECISIONS #38). */
   canCommand: boolean,
+  /** The rows of the spacecraft found (state, plane, profile), when read. */
+  factsOf: SpacecraftFacts = () => null,
   /** For how long ago a worst point's ground limit was checked (#927). */
   now: number = Date.now(),
 ): PaletteItem[] {
@@ -121,11 +149,13 @@ export function search(
   if (only === "commands" || only === "stations") return [];
   const items: PaletteItem[] = [];
 
-  const matched = fleet
+  const matched = spacecraft
     .map((sc) => ({ sc, rank: spacecraftRank(sc, text) }))
-    .filter((m): m is { sc: FleetSpacecraft; rank: number } => m.rank !== null)
+    .filter((m): m is { sc: SpacecraftName; rank: number } => m.rank !== null)
     .sort((a, b) => a.rank - b.rank || a.sc.scid - b.sc.scid);
-  items.push(...matched.map((m) => spacecraftItem(m.sc, m.rank, canCommand, now)));
+  items.push(
+    ...matched.map((m) => spacecraftItem(m.sc, m.rank, canCommand, factsOf(m.sc.id), now)),
+  );
   if (only === "spacecraft") return items;
 
   const top = matched[0]?.sc;
@@ -143,27 +173,16 @@ export function search(
     });
   }
 
-  const profiles = new Map<string, { name: string; version: number | null; count: number }>();
-  for (const sc of fleet) {
-    if (!sc.profile?.name) continue;
-    const entry = profiles.get(sc.profile.id) ?? {
-      name: sc.profile.name,
-      version: sc.profile.version,
-      count: 0,
-    };
-    entry.count += 1;
-    profiles.set(sc.profile.id, entry);
-  }
-  for (const [id, p] of profiles) {
+  for (const p of profiles) {
     if (text === "" || !p.name.toLowerCase().includes(text)) continue;
     items.push({
-      key: `profile-${id}`,
+      key: `profile-${p.id}`,
       group: "Profiles",
       title: p.name,
-      subtitle: `${p.count} spacecraft${p.version === null ? "" : ` · v${p.version}`}`,
+      subtitle: `${p.spacecraftCount} spacecraft · v${p.version}`,
       hint: "PROFILE",
       state: null,
-      to: { name: "setup.profile", params: { profileId: id } },
+      to: { name: "setup.profile", params: { profileId: p.id } },
       commandTo: null,
       rank: 0,
     });

@@ -29,8 +29,8 @@ function detail() {
     profile: null,
     managed_source_endpoint: { id: "spacecraft_runtime:sc-1", exists: true, source_ref: null },
     configuration: null,
-    telemetry: { status: "never", last_received_at: null },
     routing_rules: [],
+    telemetry: "ok",
     readiness: { ready: true, checks: [] },
     commanding_enabled: true,
     telemetry_enabled: true,
@@ -63,6 +63,8 @@ function render(canStage = true, mission = "m-ops") {
           change_id: "c-1",
           version: 1,
           staged_count: 1,
+          op_count: 1,
+          op_limit: 1_000,
           base_revision: 6,
           entity_ids: ["sc-312"],
         }

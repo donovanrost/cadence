@@ -2,9 +2,9 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, ref, useId, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { describeApiError, useRemoteQuery } from "@/api/index.ts";
+import { decoders, describeApiError, useRemoteQuery } from "@/api/index.ts";
 import { useDisclosure } from "@/shell/index.ts";
-import { ApButton, ApField } from "@/ui";
+import { ApButton, ApField, formatCount } from "@/ui";
 import { fetchRawKinds, type EventKind } from "./api.ts";
 import { rawKindLabel } from "./model.ts";
 
@@ -46,6 +46,10 @@ const read = useRemoteQuery(
 /** A failed read says so, with Retry, never 'none in this window' (fe-ops' review). */
 const loadError = computed(() =>
   read.state.value.status === "failed" ? describeApiError(read.state.value.error) : null,
+);
+/** Types the server listed past the picker's cap: the rarest, as the list is most frequent first. */
+const omittedTypes = computed(() =>
+  read.state.value.status === "ready" ? decoders.omittedOf(read.state.value.value) : 0,
 );
 const options = computed(() => {
   const rows = read.state.value.status === "ready" ? read.state.value.value : [];
@@ -131,6 +135,9 @@ watch(open, async (isOpen) => {
           {{ q.trim() ? "No event types match." : "No event types in this window." }}
         </p>
       </fieldset>
+      <p v-if="omittedTypes > 0" class="m-0 text-sm text-text-3" role="status">
+        {{ formatCount(omittedTypes) }} rarer event types in this window are not listed.
+      </p>
       <p v-if="selected.length >= MAX" class="m-0 text-sm text-text-3" role="status">
         Up to {{ MAX }} types at once.
       </p>

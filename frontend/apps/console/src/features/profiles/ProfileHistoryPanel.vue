@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { decoders } from "@/api";
 import { ApPanel, ApTable, formatAbsolute, formatCount, type ApColumn } from "@/ui";
 import type { ProfileDetail } from "./api.ts";
 import ProfileRevisions from "./ProfileRevisions.vue";
@@ -8,6 +9,10 @@ import ProfileRevisions from "./ProfileRevisions.vue";
  * revisions that touched the profile with their field diffs.
  */
 defineProps<{ detail: ProfileDetail }>();
+const versionsMeta = (d: ProfileDetail) =>
+  decoders.omittedOf(d.versions) > 0
+    ? `first ${formatCount(d.versions.length)} of ${formatCount(d.versions.length + decoders.omittedOf(d.versions))} versions`
+    : `${d.versions.length} versions`;
 const columns: readonly ApColumn[] = [
   { key: "version", label: "Version", mono: true },
   { key: "on", label: "Spacecraft on it", align: "end", mono: true },
@@ -17,7 +22,7 @@ const columns: readonly ApColumn[] = [
 </script>
 
 <template>
-  <ApPanel index="P5" title="Versions" :meta="`${detail.versions.length} versions`" flush>
+  <ApPanel index="P5" title="Versions" :meta="versionsMeta(detail)" flush>
     <ApTable
       :columns="columns"
       :rows="detail.versions"

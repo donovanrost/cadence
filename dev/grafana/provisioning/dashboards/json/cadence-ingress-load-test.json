@@ -56,7 +56,7 @@
       "type": "row"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Latest successful TCP receive throughput at Cadence's transport boundary.",
       "fieldConfig": {
         "defaults": {
@@ -92,7 +92,7 @@
       "type": "stat"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Processed-byte rate divided by receive-byte rate. Brief deviation is expected while queues fill or drain.",
       "fieldConfig": {
         "defaults": {
@@ -137,7 +137,7 @@
       "type": "stat"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Raw bytes currently represented by all provider ingress executor queues.",
       "fieldConfig": {
         "defaults": {
@@ -173,7 +173,7 @@
       "type": "stat"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "One means an ingress executor or persistence projector is actively applying backpressure.",
       "fieldConfig": {
         "defaults": {
@@ -211,7 +211,7 @@
       "type": "stat"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Transport-boundary receive throughput versus successfully processed raw bytes. Target is the editable dashboard variable.",
       "fieldConfig": {
         "defaults": {
@@ -233,7 +233,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "TCP receive sizes may vary with kernel buffering. Capture records remain small durability units while semantic batches amortize processing overhead within a separate bound.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "bytes"}, "overrides": []},
       "gridPos": {"h": 8, "w": 6, "x": 12, "y": 6},
@@ -250,7 +250,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Blocking receive duration for operations that returned bytes. Under sustained load this should stay low.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "s"}, "overrides": []},
       "gridPos": {"h": 8, "w": 6, "x": 18, "y": 6},
@@ -273,7 +273,7 @@
       "type": "row"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "bytes"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 0, "y": 15},
       "id": 7,
@@ -283,7 +283,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "s"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 8, "y": 15},
       "id": 8,
@@ -293,7 +293,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 16, "y": 15},
       "id": 9,
@@ -306,7 +306,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "s"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 0, "y": 23},
       "id": 10,
@@ -320,7 +320,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Time spent in successful or failed persistence batches, split by bounded outcome and error class.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "s"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 8, "y": 23},
@@ -334,7 +334,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Semantic products emitted by ingress. Divergence helps separate framing/decommutation cost from raw-byte intake.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "ops"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 16, "y": 23},
@@ -358,7 +358,7 @@
       "type": "row"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "max": 1, "min": 0, "unit": "percentunit"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 0, "y": 32},
       "id": 13,
@@ -368,7 +368,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 8, "y": 32},
       "id": 14,
@@ -381,7 +381,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "bytes"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 16, "y": 32},
       "id": 15,
@@ -391,7 +391,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Collection and reclaimed-word rates make GC pressure visible during high ingress.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "ops"}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 40},
@@ -405,7 +405,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "A rising exporter queue or failed export rate means the measurement system may be distorting or hiding the load test.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 40},
@@ -427,7 +427,7 @@
       "type": "row"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Retained journal bytes versus the configured bounded capacity. Retention can grow while either required consumer lags.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "bytes"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 0, "y": 49},
@@ -441,7 +441,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Captured bytes not yet acknowledged by each required consumer. Reclamation follows the slower cursor.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "bytes"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 8, "y": 49},
@@ -454,7 +454,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Largest retained-to-capacity ratio across active path journals. Sustained growth means processing or archival throughput is below capture throughput.",
       "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "mappings": [], "max": 1, "min": 0, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.7}, {"color": "red", "value": 0.9}]}, "unit": "percentunit"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 16, "y": 49},
@@ -467,7 +467,7 @@
       "type": "stat"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Rate admitted through the journal durability boundary. Compare this directly with socket receive rate to detect capture-side loss or stalls.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "Mbits"}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 57},
@@ -481,7 +481,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Append latency through page cache or fdatasync. Rising tail latency is the earliest signal that capture storage cannot sustain the source.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "s"}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 57},
@@ -495,7 +495,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Separates time waiting for the journal process from append service time and periodic cursor/index maintenance. A rising queue-wait tail identifies journal-process serialization rather than storage latency.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "s"}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 65},
@@ -512,7 +512,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Indexed record and segment counts show retained journal working-set size; mailbox depth shows operations waiting for the single journal process.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 65},
@@ -536,7 +536,7 @@
       "type": "row"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Raw bytes acknowledged by the archive consumer after the configured completion policy. Compare with journal admission to see whether archive export is keeping up.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "Mbits"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 0, "y": 74},
@@ -550,7 +550,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Archive batch cardinality and persistence latency. Small batches at sustained load or rising latency identify archive write-shape pressure.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 8, "y": 74},
@@ -564,7 +564,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "description": "Retry-held bytes and failed archive attempts. Journal archive lag remains the authoritative total backlog; this panel isolates the batch currently blocking cursor advancement.",
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 12, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 16, "y": 74},
@@ -585,7 +585,7 @@
     "list": [
       {
         "current": {"text": "cadence-ingress-benchmark", "value": "cadence-ingress-benchmark"},
-        "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+        "datasource": {"type": "prometheus", "uid": "mimir"},
         "definition": "label_values(cadence_telemetry_ingress_received_bytes_total, service_name)",
         "includeAll": false,
         "label": "Service",
@@ -599,7 +599,7 @@
       {
         "allValue": ".*",
         "current": {"text": "All", "value": "$__all"},
-        "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+        "datasource": {"type": "prometheus", "uid": "mimir"},
         "definition": "label_values(cadence_telemetry_ingress_received_bytes_total{service_name=~\"$service\"}, cadence_telemetry_direction)",
         "includeAll": true,
         "label": "Direction",
@@ -613,7 +613,7 @@
       {
         "allValue": ".*",
         "current": {"text": "All", "value": "$__all"},
-        "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+        "datasource": {"type": "prometheus", "uid": "mimir"},
         "definition": "label_values(cadence_telemetry_ingress_received_bytes_total{service_name=~\"$service\"}, cadence_telemetry_protocol_family)",
         "includeAll": true,
         "label": "Protocol",

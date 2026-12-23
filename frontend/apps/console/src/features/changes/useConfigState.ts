@@ -6,9 +6,11 @@ import {
   type ComputedRef,
   type EffectScope,
   type ShallowRef,
+  watch,
 } from "vue";
 import { useRemoteQuery, type RemoteState } from "@/api";
 import { useMissionInvalidation } from "@/live";
+import { useScreenReads, type ReadToken } from "@/observability/screen/scope.ts";
 import { fetchConfigState } from "./api/index.ts";
 import type { ConfigState } from "./shapes.ts";
 
@@ -44,6 +46,21 @@ export function useConfigState(missionId: MissionId) {
   }
   const current = entry;
   current.users += 1;
+  // QA-12901: the shared read may have been started outside this screen (the shell's staged bar),
+  // where the screen-ready mark cannot see it. Whoever uses it holds its own read while it loads.
+  const reads = useScreenReads();
+  let hold: ReadToken | null = null;
+  watch(
+    () => current.state.value.status === "loading",
+    (loading) => {
+      if (loading && hold === null) hold = reads.begin();
+      else if (!loading && hold !== null) {
+        hold("ok");
+        hold = null;
+      }
+    },
+    { immediate: true },
+  );
   onScopeDispose(() => {
     current.users -= 1;
     if (current.users === 0) {

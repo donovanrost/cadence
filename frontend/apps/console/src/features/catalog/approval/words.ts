@@ -134,7 +134,7 @@ export function composedByLine(c: Composition): string | null {
 }
 
 const joinAnd = (xs: readonly string[]) =>
-  xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+  xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1) ?? ""}`;
 
 /** "Imported by Mira K. at 11-14 22:10Z."; null when the importer isn't recorded (its own line). */
 export function importerLine(r: ModelRevision): string | null {

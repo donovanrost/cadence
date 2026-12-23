@@ -4,9 +4,9 @@ import { useRoute, useRouter } from "vue-router";
 import { usePagedQuery, useRemoteQuery } from "@/api/index.ts";
 import { useConnection, useMissionInvalidation } from "@/live/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
-import { ApButton, ApPageHeader, ApSelect, formatAbsolute, craftLabel } from "@/ui";
+import { ApButton, ApPageHeader, ApSelect, formatAbsolute } from "@/ui";
 import { TelemetryTabs } from "@/features/dashboards/index.ts";
-import { useFleet } from "@/features/fleet/index.ts";
+import { SpacecraftPicker } from "@/features/fleet/index.ts";
 import { fetchAnomalies, fetchAnomalySummary, type AnomalyKey } from "./api.ts";
 import { parseProtocolQuery, windowFrom, windows, WINDOW_WORDS } from "./query.ts";
 import AnomaliesPanel from "./AnomaliesPanel.vue";
@@ -55,17 +55,6 @@ useMissionInvalidation(missionId, ["protocol_anomalies"], () => {
 const connection = useConnection();
 const offline = computed(() => connection.value !== "live");
 
-const fleet = useFleet(missionId);
-const ALL = "all";
-const spacecraftOptions = computed(() => [
-  { value: ALL, label: "All spacecraft" },
-  ...(fleet.state.value.status === "ready"
-    ? fleet.state.value.value.spacecraft.map((sc) => ({
-        value: sc.id,
-        label: craftLabel(sc, "sentence"),
-      }))
-    : []),
-]);
 const windowOptions = windows.map((w) => ({ value: w, label: WINDOW_WORDS[w] }));
 const filtered = computed(() => query.value.kinds.length > 0 || query.value.spacecraftId !== null);
 const clear = () => go({ kind: undefined, spacecraft: undefined });
@@ -99,12 +88,13 @@ const clear = () => go({ kind: undefined, spacecraft: undefined });
       />
     </div>
     <div class="w-[240px]">
-      <ApSelect
-        :model-value="query.spacecraftId ?? ALL"
+      <SpacecraftPicker
+        :model-value="query.spacecraftId ?? ''"
         label="Spacecraft"
         size="compact"
-        :options="spacecraftOptions"
-        @update:model-value="(v) => go({ spacecraft: v === ALL ? undefined : v })"
+        clearable
+        placeholder="All spacecraft"
+        @update:model-value="(v) => go({ spacecraft: v === '' ? undefined : v })"
       />
     </div>
     <KindFilter :chosen="query.kinds" @kind="(k) => go({ kind: k })" />

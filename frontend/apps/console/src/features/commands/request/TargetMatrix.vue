@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { craftName } from "@/ui";
 import { targetVerifyTime } from "../groups/verifyTimes.ts";
-import { layoutMatrix, type FleetSpacecraft } from "@/features/fleet/index.ts";
+import { layoutMatrix, type Placeable } from "@/features/fleet/index.ts";
 import type { Group } from "../groups/api/index.ts";
 import type { GroupTarget } from "../groups/show.ts";
 import { LOOK_WORDS, legendLooks, targetLook, type CellLook } from "../groups/matrix.ts";
@@ -18,12 +19,24 @@ import { targetStageWord } from "../groups/expiry.ts";
 const props = defineProps<{
   group: Group;
   targets: readonly GroupTarget[];
-  fleet: readonly FleetSpacecraft[];
 }>();
-const stageOf = computed(
-  () => new Map(props.targets.map((t) => [t.spacecraft_id, t.stage] as const)),
+/** A target with an SCID is placed by its own plane and slot (QA-5003: they come with the target). */
+const placed = computed<Placeable[]>(() =>
+  props.targets.flatMap((t) =>
+    t.scid === null
+      ? []
+      : [
+          {
+            id: t.spacecraft_id,
+            scid: t.scid,
+            name: craftName(t.name),
+            plane: t.placement.plane,
+            slot: t.placement.slot,
+          },
+        ],
+  ),
 );
-const layout = computed(() => layoutMatrix(props.fleet.filter((sc) => stageOf.value.has(sc.id))));
+const layout = computed(() => layoutMatrix(placed.value));
 const CLASS: Readonly<Record<CellLook, string>> = {
   verified: "bg-nominal-dim",
   executed: "bg-text-3",
@@ -36,13 +49,13 @@ const CLASS: Readonly<Record<CellLook, string>> = {
   unverifiable: "border border-stale bg-stale-deep",
 };
 const targetOf = computed(() => new Map(props.targets.map((t) => [t.spacecraft_id, t])));
-const lookOf = (sc: FleetSpacecraft | null) => {
+const lookOf = (sc: Placeable | null) => {
   const t = sc ? targetOf.value.get(sc.id) : undefined;
   return t ? targetLook(t) : null;
 };
 const legend = computed(() => legendLooks(props.targets));
 /** The cell's title: name · stage (an expired one reads 'Expired') · verify time. */
-const titleOf = (sc: FleetSpacecraft) => {
+const titleOf = (sc: Placeable) => {
   const t = targetOf.value.get(sc.id);
   return [sc.name, t ? targetStageWord(t, props.group) : null, targetVerifyTime(t)]
     .filter(Boolean)

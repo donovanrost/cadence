@@ -4,7 +4,7 @@ import { useDebounce } from "@/debounce.ts";
 import { useRemoteQuery, type ApiResult, type RemoteState } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { fetchAlarms, useAlarmPages, type Alarm } from "@/features/alarms/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
+import type { SpacecraftName } from "@/features/fleet/index.ts";
 import { spacecraftRank } from "./results.ts";
 
 /** Typing settles this long before the alarm search asks the server. */
@@ -55,7 +55,8 @@ async function fetchCraftAlarms(
 export function useAlarmSearch(
   missionId: Ref<MissionId>,
   raw: Ref<string>,
-  fleet: Ref<readonly FleetSpacecraft[]>,
+  /** The spacecraft the text names (name search), asked for their own alarms. */
+  spacecraft: Ref<readonly SpacecraftName[]>,
 ): AlarmSearch {
   const settled = ref("");
   const waiting = ref(false);
@@ -79,7 +80,7 @@ export function useAlarmSearch(
   const craftIds = computed(() =>
     settled.value === ""
       ? []
-      : fleet.value
+      : spacecraft.value
           .flatMap((sc) => {
             const rank = spacecraftRank(sc, settled.value);
             return rank === null ? [] : [{ id: sc.id, rank }];

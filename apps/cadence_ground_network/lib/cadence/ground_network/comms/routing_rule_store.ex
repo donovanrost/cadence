@@ -223,13 +223,44 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStore do
     end
   end
 
-  @doc "The spacecraft ids that have an active, enabled routing rule."
-  @spec spacecraft_ids_with_usable_rule(binary(), binary()) :: [binary()]
-  def spacecraft_ids_with_usable_rule(organization_id, mission_id) do
+  @doc """
+  How many of the mission's active spacecraft have no active, enabled routing rule, in one
+  statement over the fleet and the rules.
+  """
+  @spec count_without_usable_rule(binary(), binary()) :: non_neg_integer()
+  def count_without_usable_rule(organization_id, mission_id) do
+    routed =
+      organization_id
+      |> usable_rules(mission_id)
+      |> distinct(true)
+      |> select([rule], %{spacecraft_id: rule.spacecraft_id})
+
+    organization_id
+    |> Spacecraft.active_fleet_query(mission_id)
+    |> join(:left, [craft], rule in subquery(routed),
+      on: rule.spacecraft_id == craft.spacecraft_id
+    )
+    |> where([_craft, rule], is_nil(rule.spacecraft_id))
+    |> select([craft], count(craft.spacecraft_id))
+    |> Repo.one()
+  end
+
+  @doc """
+  The ids of the mission's usable routes (active and enabled rules) of its active spacecraft, in
+  one statement joined to the fleet: the rows are the routes, and an archived spacecraft's routes
+  never leave the database.
+  """
+  @spec usable_route_ids(binary(), binary()) :: [binary()]
+  def usable_route_ids(organization_id, mission_id) do
     organization_id
     |> usable_rules(mission_id)
-    |> distinct(true)
-    |> select([rule], rule.spacecraft_id)
+    |> join(
+      :inner,
+      [rule],
+      craft in subquery(Spacecraft.active_fleet_query(organization_id, mission_id)),
+      on: craft.spacecraft_id == rule.spacecraft_id
+    )
+    |> select([rule], rule.routing_rule_id)
     |> Repo.all()
   end
 
@@ -269,6 +300,136 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStore do
     |> Enum.map(&RoutingRuleRow.to_domain/1)
   end
 
+  @doc """
+  The mission's routing rules (not archived) that run over one of `transport_ids` or are pinned to
+  one of `station_ids`, in `list_routing_rules/2`'s order: what a transport's or a station's uses
+  read, not the whole mission's rules.
+  """
+  @spec list_routing_rules_using(binary(), binary(), [binary()], [binary()]) :: [RoutingRule.t()]
+  def list_routing_rules_using(_organization_id, _mission_id, [], []), do: []
+
+  def list_routing_rules_using(organization_id, mission_id, transport_ids, station_ids)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(transport_ids) and
+             is_list(station_ids) do
+    RoutingRuleRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        row.lifecycle_state != "archived" and
+        (row.transport_id in ^transport_ids or row.ground_station_id in ^station_ids)
+    )
+    |> order_by([row], asc: row.spacecraft_id, asc: row.purpose_label, asc: row.direction)
+    |> Repo.all()
+    |> Enum.map(&RoutingRuleRow.to_domain/1)
+  end
+
+  @doc """
+  The mission's extra routes: active routing rules a spacecraft has of its own (`origin: spacecraft`),
+  in `list_routing_rules/2`'s order.
+  """
+  @spec list_extra_route_rules(binary(), binary()) :: [RoutingRule.t()]
+  def list_extra_route_rules(organization_id, mission_id) do
+    RoutingRuleRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        row.lifecycle_state == "active" and row.origin == "spacecraft"
+    )
+    |> order_by([row], asc: row.spacecraft_id, asc: row.purpose_label, asc: row.direction)
+    |> Repo.all()
+    |> Enum.map(&RoutingRuleRow.to_domain/1)
+  end
+
+  @doc """
+  One page of a mission's current (not archived) routing rules with their spacecraft's name, in
+  `{spacecraft name, rule name, id}` order, as one statement joined to the fleet directory view.
+  `filters` may carry `:spacecraft_id`, `:transport_id`, `:direction` and `:role` (strings).
+  """
+  @spec page_routing_rules(binary(), binary(), map(), pos_integer(), non_neg_integer()) ::
+          [{RoutingRule.t(), binary() | nil}]
+  def page_routing_rules(organization_id, mission_id, filters, limit, offset) do
+    organization_id
+    |> listed_rules(mission_id, filters)
+    |> join(:left, [rule], craft in "fleet_spacecraft_directory",
+      prefix: "fleet",
+      on:
+        craft.organization_id == rule.organization_id and craft.mission_id == rule.mission_id and
+          craft.spacecraft_id == rule.spacecraft_id
+    )
+    |> order_by([rule, craft],
+      asc: coalesce(craft.display_name, ""),
+      asc: coalesce(rule.display_name, ""),
+      asc: rule.routing_rule_id
+    )
+    |> limit(^limit)
+    |> offset(^offset)
+    |> select([rule, craft], {rule, craft.display_name})
+    |> Repo.all()
+    |> Enum.map(fn {row, name} -> {RoutingRuleRow.to_domain(row), name} end)
+  end
+
+  @doc "How many current routing rules match `filters` (see `page_routing_rules/5`)."
+  @spec count_listed_routing_rules(binary(), binary(), map()) :: non_neg_integer()
+  def count_listed_routing_rules(organization_id, mission_id, filters) do
+    organization_id
+    |> listed_rules(mission_id, filters)
+    |> Repo.aggregate(:count)
+  end
+
+  defp listed_rules(organization_id, mission_id, filters) do
+    from(rule in RoutingRuleRow,
+      where:
+        rule.organization_id == ^organization_id and rule.mission_id == ^mission_id and
+          rule.lifecycle_state != "archived"
+    )
+    |> filter_rules(:spacecraft_id, filters[:spacecraft_id])
+    |> filter_rules(:transport_id, filters[:transport_id])
+    |> filter_rules(:direction, filters[:direction])
+    |> filter_rules(:role, filters[:role])
+  end
+
+  defp filter_rules(query, _field, nil), do: query
+  defp filter_rules(query, field, value), do: where(query, [rule], field(rule, ^field) == ^value)
+
+  @doc "Active routing rules per transport, one `GROUP BY`: `%{transport_id => count}`."
+  @spec active_counts_by_transport(binary(), binary()) :: %{binary() => non_neg_integer()}
+  def active_counts_by_transport(organization_id, mission_id) do
+    organization_id
+    |> active_rules(mission_id)
+    |> group_by([rule], rule.transport_id)
+    |> select([rule], {rule.transport_id, count(rule.routing_rule_id)})
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc """
+  Active routing rules grouped by transport, direction and role, one `GROUP BY`:
+  `[%{transport_id, direction, role, enabled_count, disabled_count, spacecraft_count}]`.
+  """
+  @spec group_counts(binary(), binary()) :: [map()]
+  def group_counts(organization_id, mission_id) do
+    organization_id
+    |> active_rules(mission_id)
+    |> group_by([rule], [rule.transport_id, rule.direction, rule.role])
+    |> select([rule], %{
+      transport_id: rule.transport_id,
+      direction: rule.direction,
+      role: rule.role,
+      enabled_count: filter(count(rule.routing_rule_id), rule.enabled),
+      disabled_count: filter(count(rule.routing_rule_id), not rule.enabled),
+      spacecraft_count: count(rule.spacecraft_id, :distinct)
+    })
+    |> Repo.all()
+  end
+
+  defp active_rules(organization_id, mission_id) do
+    from(rule in RoutingRuleRow,
+      where:
+        rule.organization_id == ^organization_id and rule.mission_id == ^mission_id and
+          rule.lifecycle_state == "active"
+    )
+  end
+
   @doc false
   def count_routes_to_repin(%Transport{} = transport) do
     transport
@@ -287,6 +448,61 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStore do
       |> Enum.map(&RoutingRuleRow.to_domain/1)
 
     Batch.repin(transport, routes)
+  end
+
+  @doc """
+  The routes `repin_active_transport_routes/1` would refresh, counted for each of a run's
+  transports at once (QA-13401): `%{transport_id => count}` for the transports with a route to
+  repin, given `{transport_id, next_version}` pairs.
+  """
+  @spec count_routes_to_repin_many(binary(), binary(), [{binary(), pos_integer()}]) :: %{
+          binary() => pos_integer()
+        }
+  def count_routes_to_repin_many(_organization_id, _mission_id, []), do: %{}
+
+  def count_routes_to_repin_many(organization_id, mission_id, versions) do
+    organization_id
+    |> mission_routes_to_repin(mission_id, versions)
+    |> group_by([row], row.transport_id)
+    |> select([row], {row.transport_id, count(row.routing_rule_id)})
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc "`repin_active_transport_routes/1` for a run's transports, in one pass over their routes."
+  @spec repin_active_transport_routes_many([Transport.t()]) :: :ok | {:error, term()}
+  def repin_active_transport_routes_many([]), do: :ok
+
+  def repin_active_transport_routes_many([%Transport{} = first | _] = transports) do
+    versions = Enum.map(transports, &{&1.transport_id, &1.version})
+
+    routes =
+      first.organization_id
+      |> mission_routes_to_repin(first.mission_id, versions)
+      |> order_by([row], asc: row.routing_rule_id)
+      |> lock("FOR UPDATE")
+      |> Repo.all()
+      |> Enum.map(&RoutingRuleRow.to_domain/1)
+
+    Batch.repin_many(Map.new(transports, &{&1.transport_id, &1}), routes)
+  end
+
+  # Active routes pinned to an older version than the one `versions` names for their transport.
+  defp mission_routes_to_repin(organization_id, mission_id, versions) do
+    {ids, numbers} = Enum.unzip(versions)
+
+    from(row in RoutingRuleRow,
+      where:
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.transport_id in ^ids and row.lifecycle_state == "active" and
+          fragment(
+            "? < (SELECT v.version FROM unnest(?::text[], ?::integer[]) AS v(id, version) WHERE v.id = ?)",
+            row.transport_version,
+            ^ids,
+            ^numbers,
+            row.transport_id
+          )
+    )
   end
 
   defp routes_to_repin(transport) do
@@ -360,6 +576,29 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStore do
   end
 
   @doc """
+  The enabled inbound (or bidirectional) rules that are not archived, by spacecraft id (only the
+  spacecraft that have one are present), for the spacecraft in `only` or the whole mission: what
+  feeds a spacecraft's telemetry. One statement, whatever the fleet.
+  """
+  @spec feeding_rules_by_spacecraft(binary(), binary(), [binary()] | :all) :: %{
+          binary() => [RoutingRule.t()]
+        }
+  def feeding_rules_by_spacecraft(organization_id, mission_id, only \\ :all) do
+    RoutingRuleRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        row.lifecycle_state != "archived" and row.enabled and
+        row.direction in ["inbound", "bidirectional"]
+    )
+    |> then(&if(is_list(only), do: where(&1, [row], row.spacecraft_id in ^only), else: &1))
+    |> order_by([row], asc: row.purpose_label, asc: row.direction)
+    |> Repo.all()
+    |> Enum.map(&RoutingRuleRow.to_domain/1)
+    |> Enum.group_by(& &1.spacecraft_id)
+  end
+
+  @doc """
   `list_routing_rules_for_spacecraft/3` for many spacecraft in one query (fleet-scale previews):
   `%{spacecraft_id => [rule]}`, each list in the same order, every id present.
   """
@@ -381,6 +620,28 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStore do
       |> Enum.group_by(& &1.spacecraft_id)
 
     Map.new(spacecraft_ids, &{&1, Map.get(found, &1, [])})
+  end
+
+  @doc """
+  The primary uplink rules of `spacecraft_ids`: the active, enabled `:primary` rules that carry
+  commands out (`:outbound` or `:bidirectional`), one query, as a list in
+  `list_routing_rules_for_spacecrafts/3`'s order. A reader that wants only these (the uplink leg
+  of a booking) does not read, and build, every other rule of every spacecraft.
+  """
+  @spec list_primary_uplink_rules_for_spacecrafts(binary(), binary(), [binary()]) :: [map()]
+  def list_primary_uplink_rules_for_spacecrafts(organization_id, mission_id, spacecraft_ids)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(spacecraft_ids) do
+    RoutingRuleRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        row.spacecraft_id in ^spacecraft_ids and row.lifecycle_state == "active" and
+        row.enabled == true and row.role == "primary" and
+        row.direction in ["outbound", "bidirectional"]
+    )
+    |> order_by([row], asc: row.purpose_label, asc: row.direction)
+    |> Repo.all()
+    |> Enum.map(&RoutingRuleRow.to_domain/1)
   end
 
   @doc "Readiness counts across the active fleet's materialized profile and extra route legs."

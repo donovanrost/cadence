@@ -27,11 +27,12 @@ function list(words: readonly string[]): string {
   const more = words.length - shown.length;
   if (more > 0) return `${shown.join(", ")} and ${more} more`;
   return shown.length > 1
-    ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`
+    ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1) ?? ""}`
     : (shown[0] ?? "");
 }
 
 const notApproved = d.object({
+  // bound: error details are read with detailsOf: a miss reads as no details and never fails a read (src/api/errors.ts:340)
   catalog_revisions: d.array(
     d.object({
       id: d.nullable(d.token),
@@ -50,6 +51,7 @@ const comparisonFailed = d.object({
 /** review_stale and model_not_active (api): the craft, each name possibly unknown. */
 const craftDetails = d.object({
   // free-text: a spacecraft's display name; null when api can't resolve it
+  // bound: at most 5 named craft (apps/cadence_fleet/lib/cadence/fleet/activation_requests/refusals.ex:109)
   spacecraft: d.optional(d.array(spacecraftRef, 100)),
 });
 const craftNames = (e: ApiError): string[] =>
@@ -106,7 +108,7 @@ function staleLine(e: ApiError): ApproveRefusal {
   const names = craftNames(e);
   const whose =
     names.length === 1
-      ? `${names[0]}'s configuration`
+      ? `${names[0] ?? ""}'s configuration`
       : names.length > 1
         ? `the configuration of ${list(names)}`
         : "a spacecraft's configuration";

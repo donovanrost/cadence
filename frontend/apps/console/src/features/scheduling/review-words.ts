@@ -65,11 +65,22 @@ const notPendingDetails = d.object({
   decided_by: d.optional(person),
   decided_at: d.optional(d.nullable(d.timestamp)),
 });
-const missingDetails = d.object({ missing: d.optional(d.array(d.string, 5_000)) });
+// omitted: only tested for membership to pick the refusal's words (review-words.ts:241), never counted or listed, so a cut changes no number on screen
+const missingDetails = d.object({ missing: d.optional(d.cut(d.string, 5_000, "Missing pieces")) });
 const notReadyDetails = d.object({
-  unmet: d.optional(d.array(d.object({ spacecraft_id: d.optional(d.nullable(d.string)) }), 5_000)),
+  unmet: d.optional(
+    d.cut(
+      d.object({ spacecraft_id: d.optional(d.nullable(d.string)) }),
+      5_000,
+      "Unmet requirements",
+    ),
+  ),
   conflicts: d.optional(
-    d.array(d.object({ snapshot_ids: d.optional(d.array(d.string, 5_000)) }), 5_000),
+    d.cut(
+      d.object({ snapshot_ids: d.optional(d.cut(d.string, 5_000, "Conflicting passes")) }),
+      5_000,
+      "Conflicts",
+    ),
   ),
 });
 const authorsDetails = d.object({
@@ -272,12 +283,15 @@ function closedSince(error: ApiError, w: Who, r: string): Refusal {
 /** U97: plan_not_ready by what blocks it: conflicting passes, else uncovered spacecraft. */
 function notReady(error: ApiError, r: string): Refusal {
   const x = detailsOf(error, notReadyDetails);
+  // A list cut at its cap holds only the first of them: say "at least", never the short count.
+  const cutConflicts = d.omittedOf(x?.conflicts ?? []) > 0;
   const passes = new Set((x?.conflicts ?? []).flatMap((c) => c.snapshot_ids ?? [])).size;
   if (passes > 0) {
-    const verb = passes === 1 ? "conflicts" : "conflict";
+    const verb = passes === 1 && !cutConflicts ? "conflicts" : "conflict";
+    const count = `${cutConflicts ? "at least " : ""}${formatCount(passes)}`;
     return refusal(
-      `Not approved: ${passes} of ${r}'s passes ${verb} with other bookings, so it can't be booked. Your approval wasn't recorded. Send it back so it can be planned again.`,
-      `${passes} of its passes ${verb} with other bookings`,
+      `Not approved: ${count} of ${r}'s passes ${verb} with other bookings, so it can't be booked. Your approval wasn't recorded. Send it back so it can be planned again.`,
+      `${count} of its passes ${verb} with other bookings`,
     );
   }
   const craft = new Set((x?.unmet ?? []).flatMap((u) => (u.spacecraft_id ? [u.spacecraft_id] : [])))

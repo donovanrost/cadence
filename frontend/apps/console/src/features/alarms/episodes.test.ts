@@ -91,59 +91,61 @@ describe("alarm episodes", () => {
     );
   });
 
-  it("explains an escalation that cleared the acknowledgement", () => {
-    const detail: EpisodeDetail = {
-      ...episode(),
-      events: [
-        {
-          id: "e1",
-          kind: "raised",
-          actor: null,
-          at: "2026-11-08T02:35:02Z",
-          sample: undefined,
-          payload: {},
-        },
-        {
-          id: "e2",
-          kind: "escalated",
-          sample: undefined,
-          actor: null,
-          at: "2026-11-08T02:40:00Z",
-          payload: { from: "caution", to: "critical", acknowledgement_cleared: true },
-        },
-      ],
-    };
+  // QA-13201: the server reads the whole history; the detail holds only the newest events, so the
+  // notice comes from `last_escalation` and never from the events in hand.
+  const escalated = (
+    over: Partial<NonNullable<EpisodeDetail["last_escalation"]>> = {},
+  ): EpisodeDetail => ({
+    ...episode(),
+    events: [],
+    events_total: 5_000,
+    events_older_cursor: "older",
+    last_escalation: {
+      id: "e2",
+      at: "2026-11-08T02:40:00Z",
+      to: "critical",
+      acknowledgement_cleared: true,
+      acknowledged_before: false,
+      acknowledged_after: false,
+      ...over,
+    },
+  });
+
+  it("explains an escalation that cleared the acknowledgement, with none of it in the events held", () => {
+    const detail = escalated();
+    expect(detail.events).toHaveLength(0);
     expect(escalationNotice(detail)).toBe("Ack cleared · escalated to critical");
-    const escalated = detail.events[1];
-    expect(escalated && eventText(escalated)).toBe(
-      "Escalated to critical · acknowledgement cleared",
-    );
     expect(escalationNotice({ ...detail, status: "acknowledged" })).toBeNull();
-    // ux #14: no flag in the payload; inferred from an ack before the escalation and none after.
-    const inferred: EpisodeDetail = {
-      ...episode(),
-      events: [
-        {
-          id: "a",
-          kind: "acknowledged",
-          actor: null,
-          at: "2026-11-08T02:36:00Z",
-          sample: undefined,
-          payload: {},
-        },
-        {
-          id: "b",
-          kind: "escalated",
-          sample: undefined,
-          actor: null,
-          at: "2026-11-08T02:40:00Z",
-          payload: { from: "caution", to: "critical" },
-        },
-      ],
-    };
-    expect(escalationNotice(inferred)).toBe("Ack cleared · escalated to critical");
-    const neverAcked: EpisodeDetail = { ...inferred, events: inferred.events.slice(1) };
-    expect(escalationNotice(neverAcked)).toBeNull();
+    expect(escalationNotice({ ...detail, last_escalation: null })).toBeNull();
+  });
+
+  it("names the severity the alarm holds when the escalation does not say", () => {
+    expect(escalationNotice(escalated({ to: null }))).toBe("Ack cleared · escalated to critical");
+  });
+
+  it("ux #14: with no flag, infers it from an ack before the escalation and none after", () => {
+    const flagless = { acknowledgement_cleared: null };
+    expect(escalationNotice(escalated({ ...flagless, acknowledged_before: true }))).toBe(
+      "Ack cleared · escalated to critical",
+    );
+    expect(escalationNotice(escalated(flagless))).toBeNull();
+    expect(
+      escalationNotice(
+        escalated({ ...flagless, acknowledged_before: true, acknowledged_after: true }),
+      ),
+    ).toBeNull();
+    expect(escalationNotice(escalated({ acknowledgement_cleared: false }))).toBeNull();
+  });
+
+  it("words an escalated event line", () => {
+    const e = decode(episodeEventReader, {
+      id: "e2",
+      kind: "escalated",
+      actor: null,
+      at: "2026-11-08T02:40:00Z",
+      payload: { from: "caution", to: "critical", acknowledgement_cleared: true },
+    });
+    expect(e.ok && eventText(e.value)).toBe("Escalated to critical · acknowledgement cleared");
   });
 });
 

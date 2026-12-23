@@ -23,6 +23,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.Spacecraft do
 
   alias Cadence.Fleet.Spacecraft.ConfigKinds.{
     ArchiveHolds,
+    NameHolds,
     ScidHolds,
     SpacecraftChecks,
     SpacecraftSchema
@@ -204,7 +205,8 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.Spacecraft do
   def holds(organization_id, mission_id, entries),
     do:
       ArchiveHolds.holds(organization_id, mission_id, entries) ++
-        ScidHolds.holds(organization_id, mission_id, entries)
+        ScidHolds.holds(organization_id, mission_id, entries) ++
+        NameHolds.holds(organization_id, mission_id, entries)
 
   @impl true
   def summary(:delete, previous, nil), do: "Archive spacecraft #{previous["display_name"]}"

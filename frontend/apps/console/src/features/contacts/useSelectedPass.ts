@@ -7,7 +7,6 @@ import {
   type RemoteState,
 } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import { passStatus } from "./gantt.ts";
 import type { Pass, Passes } from "./api/index.ts";
 import { isHandStarted } from "./handStarted.ts";
@@ -24,7 +23,6 @@ export function useSelectedPass(
   passes: Readonly<{ state: Ref<RemoteState<Pick<Passes, "passes">>>; refetch: () => void }>,
   shown: Ref<readonly Pass[]>,
   selectedId: Ref<string | null>,
-  byId: Ref<ReadonlyMap<string, FleetSpacecraft>>,
   now: Ref<Date>,
 ) {
   const all = computed(() =>
@@ -91,12 +89,10 @@ export function useSelectedPass(
   const failedWhy = computed(() =>
     unread.value !== null && !missing.value ? describeApiError(unread.value) : null,
   );
-  /** D2 identity: the fleet row (has state) else the pass's own {name, scid}. */
+  /** D2 identity: the pass's own {name, scid}. */
   const spacecraft = computed(() => {
     const p = selected.value;
     if (!p) return null;
-    const known = p.spacecraft_id ? byId.value.get(p.spacecraft_id) : undefined;
-    if (known) return known;
     // A deleted spacecraft keeps its pass rows with a null name (contacts.md).
     return p.spacecraft?.scid != null
       ? { name: p.spacecraft.name ?? "Deleted spacecraft", scid: p.spacecraft.scid }

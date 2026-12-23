@@ -169,6 +169,19 @@ Behavior:
 - it uses the normal browser sign-in flow and enters admin mode immediately
 - durable platform administrators reauthenticate to enter time-bounded admin mode
 
+### Console browser telemetry (Grafana Faro)
+
+Production does not set these. Unset `CADENCE_FARO_URL` means no tag is rendered and the console never
+loads Faro. Read in `apps/cadence_web/config/runtime.exs` (not in `:test`) into
+`config :cadence_web, :console_faro`.
+
+- `CADENCE_FARO_URL`: receiver collect URL (`http`/`https` with a host, else boot raises).
+- `CADENCE_FARO_ENVIRONMENT`: `development` (default) or `demo`.
+- `CADENCE_FARO_SAMPLE_RATE`: session sampling 0.0 to 1.0 (default 1.0).
+- `CADENCE_STACK`: stack slug, a session attribute (`dev/stack` sets it).
+- Build time: `CADENCE_CONSOLE_SOURCEMAP=1` writes hidden source maps to `var/faro-sourcemaps/<release>/`.
+- `dev/stack` only: `CADENCE_DEV_FARO=1` (Faro in `--review`/`--measure`), `CADENCE_DEV_FARO_URL`.
+
 ## 3. Production environment composition
 
 For `config_env() == :prod`, Cadence currently expects:

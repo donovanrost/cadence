@@ -1,0 +1,1794 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Per route: rate, errors, p50/p95 from span metrics, database cost per request from TraceQL metrics, channels, exemplars.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "icon": "dashboard",
+      "title": "Screens",
+      "type": "link",
+      "url": "/d/cadence-qa-screens/cadence-screens",
+      "keepTime": true
+    },
+    {
+      "icon": "dashboard",
+      "title": "Database",
+      "type": "link",
+      "url": "/d/cadence-qa-database/cadence-database",
+      "keepTime": true
+    },
+    {
+      "icon": "external link",
+      "title": "Traces drilldown",
+      "type": "link",
+      "url": "/a/grafana-exploretraces-app/explore",
+      "keepTime": true
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 41,
+  "tags": [
+    "cadence",
+    "qa",
+    "traces"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "stack",
+        "label": "Stack",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir"
+        },
+        "definition": "label_values(traces_spanmetrics_calls_total, cadence_stack)",
+        "query": {
+          "query": "label_values(traces_spanmetrics_calls_total, cadence_stack)",
+          "refId": "var"
+        },
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "regex": "",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "sort": 1,
+        "options": []
+      },
+      {
+        "name": "route",
+        "label": "Route",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir"
+        },
+        "definition": "label_values(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", http_route!=\"\"}, http_route)",
+        "query": {
+          "query": "label_values(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", http_route!=\"\"}, http_route)",
+          "refId": "var"
+        },
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "regex": "",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "sort": 1,
+        "options": []
+      },
+      {
+        "name": "area",
+        "label": "Data area",
+        "type": "custom",
+        "query": "attention,commanding,contact_planning,contacts,data_connections,fleet,ground_network,mission_runtime,models,platform,telemetry,workspace,unknown",
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "fleet",
+          "value": "fleet"
+        },
+        "options": [
+          {
+            "text": "attention",
+            "value": "attention",
+            "selected": false
+          },
+          {
+            "text": "commanding",
+            "value": "commanding",
+            "selected": false
+          },
+          {
+            "text": "contact_planning",
+            "value": "contact_planning",
+            "selected": false
+          },
+          {
+            "text": "contacts",
+            "value": "contacts",
+            "selected": false
+          },
+          {
+            "text": "data_connections",
+            "value": "data_connections",
+            "selected": false
+          },
+          {
+            "text": "fleet",
+            "value": "fleet",
+            "selected": true
+          },
+          {
+            "text": "ground_network",
+            "value": "ground_network",
+            "selected": false
+          },
+          {
+            "text": "mission_runtime",
+            "value": "mission_runtime",
+            "selected": false
+          },
+          {
+            "text": "models",
+            "value": "models",
+            "selected": false
+          },
+          {
+            "text": "platform",
+            "value": "platform",
+            "selected": false
+          },
+          {
+            "text": "telemetry",
+            "value": "telemetry",
+            "selected": false
+          },
+          {
+            "text": "workspace",
+            "value": "workspace",
+            "selected": false
+          },
+          {
+            "text": "unknown",
+            "value": "unknown",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Cadence / Endpoints",
+  "uid": "cadence-qa-endpoints",
+  "version": 1,
+  "weekStart": "",
+  "panels": [
+    {
+      "type": "text",
+      "title": "What this shows",
+      "id": 32,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Server spans of the Phoenix endpoint, as span metrics in Mimir (`traces_spanmetrics_*`, labelled `http_route`, `http_request_method`, `http_response_status_code`, `cadence_stack`) and as TraceQL metrics from Tempo for the per-request database cost (`span.cadence.db.queries|ms|rows|repeated`, DEC-P2-1). Request cost is measured only on dev and test stacks (`:request_cost`). The database attributes are **not** span-metrics dimensions: they are unbounded numbers and would create a series per value; TraceQL metrics aggregate them on read with no cardinality cost. Dots on a point are exemplars: click one to open its trace in Tempo. Reference-fleet targets (`docs/qa/targets.json`): detail 100 ms, list 150, aggregate 250, data 500, write 300, channel join 100, first snapshot 300. A route's class is assigned by what it returns, which a span does not carry, so the route panels draw the loosest read line (data) and the write line."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Per route: table",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 1
+      },
+      "id": 33,
+      "panels": []
+    },
+    {
+      "type": "table",
+      "title": "Routes by server p95",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (http_route) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\"}[$__range]))",
+          "legendFormat": "",
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "exemplar": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "(sum by (http_route) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\", http_response_status_code=~\"5..\"}[$__range]))) or (sum by (http_route) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\"}[$__range]))) * 0",
+          "legendFormat": "",
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "exemplar": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le, http_route) (rate(traces_spanmetrics_latency_bucket{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "exemplar": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(traces_spanmetrics_latency_bucket{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\"}[$__range])))",
+          "legendFormat": "",
+          "editorMode": "code",
+          "instant": true,
+          "range": false,
+          "exemplar": false,
+          "format": "table"
+        }
+      ],
+      "id": 34,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "p50|p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "req/s|5xx/s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "http_route": "Route",
+              "Value #A": "req/s",
+              "Value #B": "5xx/s",
+              "Value #C": "p50",
+              "Value #D": "p95"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "p95",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Per route: rate, errors, duration",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      },
+      "id": 35,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Request rate by route",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (http_route) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\"}[$__rate_interval]))",
+          "legendFormat": "{{http_route}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 36,
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Server errors (5xx) by route",
+      "description": "Empty means no request failed with a 5xx in the window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (http_route) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\", http_response_status_code=~\"5..\"}[$__rate_interval]))",
+          "legendFormat": "{{http_route}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 37,
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Read routes p95 (loosest read target 500 ms)",
+      "description": "Exemplars (dots) link to the trace in Tempo.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(traces_spanmetrics_latency_bucket{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\", http_request_method=\"GET\"}[$__rate_interval])))",
+          "legendFormat": "{{http_route}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": true
+        }
+      ],
+      "id": 38,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Write routes p95 (target 300 ms)",
+      "description": "Empty until a write request has run.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(traces_spanmetrics_latency_bucket{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\", http_request_method=~\"POST|PUT|PATCH|DELETE\"}[$__rate_interval])))",
+          "legendFormat": "{{http_route}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": true
+        }
+      ],
+      "id": 39,
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Server p50 by route",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le, http_route) (rate(traces_spanmetrics_latency_bucket{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\", http_route=~\"$route\"}[$__rate_interval])))",
+          "legendFormat": "{{http_route}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": true
+        }
+      ],
+      "id": 40,
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Per route: database cost per request (TraceQL metrics)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 1
+      },
+      "id": 41,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Queries per request, p95",
+      "description": "",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "query": "{ resource.service.name = \"cadence\" && resource.cadence.stack =~ \"$stack\" && span.http.route =~ \"$route\" && span.cadence.db.queries != nil } | quantile_over_time(span.cadence.db.queries, .95) by (span.http.route)",
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "metricsQueryType": "range",
+          "legendFormat": "{{label}}"
+        }
+      ],
+      "id": 42,
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Database time per request, average (ms)",
+      "description": "Query plus decode time. Average, not p95: Tempo 2.10's quantile_over_time reads integer and duration values, not the float attribute `cadence.db.ms` (DEC-F3-3). The slowest-requests table below lists the individual values.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "query": "{ resource.service.name = \"cadence\" && resource.cadence.stack =~ \"$stack\" && span.http.route =~ \"$route\" && span.cadence.db.ms != nil } | avg_over_time(span.cadence.db.ms) by (span.http.route)",
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "metricsQueryType": "range",
+          "legendFormat": "{{label}}"
+        }
+      ],
+      "id": 43,
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Rows read per request, p95",
+      "description": "",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "query": "{ resource.service.name = \"cadence\" && resource.cadence.stack =~ \"$stack\" && span.http.route =~ \"$route\" && span.cadence.db.rows != nil } | quantile_over_time(span.cadence.db.rows, .95) by (span.http.route)",
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "metricsQueryType": "range",
+          "legendFormat": "{{label}}"
+        }
+      ],
+      "id": 44,
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Repeated statement executions per request, max",
+      "description": "The N+1 signal (DEC-P2-2): executions of statements that ran more than 3 times in one request. 0 is healthy.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "query": "{ resource.service.name = \"cadence\" && resource.cadence.stack =~ \"$stack\" && span.http.route =~ \"$route\" && span.cadence.db.repeated != nil } | max_over_time(span.cadence.db.repeated) by (span.http.route)",
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "metricsQueryType": "range",
+          "legendFormat": "{{label}}"
+        }
+      ],
+      "id": 45,
+      "gridPos": {
+        "x": 12,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Slowest requests (open a trace)",
+      "description": "Requests over 100 ms; click the trace id to open the waterfall.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "query": "{ resource.service.name = \"cadence\" && resource.cadence.stack =~ \"$stack\" && span.http.route =~ \"$route\" && duration > 100ms } | select(span.http.route, span.cadence.db.queries, span.cadence.db.ms, span.cadence.db.rows, span.cadence.db.repeated)",
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "legendFormat": "{{label}}"
+        }
+      ],
+      "id": 46,
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": []
+    },
+    {
+      "type": "row",
+      "title": "By product area (`cadence.area`, F3b)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 1
+      },
+      "id": 47,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Request rate by area",
+      "description": "`cadence.area` is one attribute on every span of the one deployable (`service.name = cadence`): the console route's area on the request span, the area whose Postgres schema a query reads on its Ecto span, the channel's area on its channel span. `web` is the console edge itself, `unknown` is a value nothing mapped (a statement naming no area schema, such as `begin`/`commit`), never a dropped span.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (cadence_area) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\"}[$__rate_interval]))",
+          "legendFormat": "{{cadence_area}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 48,
+      "gridPos": {
+        "x": 0,
+        "y": 67,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Request p95 by area",
+      "description": "Server time of the requests whose route belongs to the area.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, cadence_area) (rate(traces_spanmetrics_latency_bucket{span_kind=\"SPAN_KIND_SERVER\", cadence_stack=~\"$stack\"}[$__rate_interval])))",
+          "legendFormat": "{{cadence_area}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": true
+        }
+      ],
+      "id": 49,
+      "gridPos": {
+        "x": 12,
+        "y": 67,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Database time by the data's area (seconds per second)",
+      "description": "Ecto spans by the area whose schema the statement reads. A fleet screen that reads telemetry data shows its time under `telemetry` here.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (cadence_area) (rate(traces_spanmetrics_latency_sum{span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"cadence.repo.query.*\", cadence_stack=~\"$stack\"}[$__rate_interval]))",
+          "legendFormat": "{{cadence_area}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 50,
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Queries by the data's area (per second)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (cadence_area) (rate(traces_spanmetrics_calls_total{span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"cadence.repo.query.*\", cadence_stack=~\"$stack\"}[$__rate_interval]))",
+          "legendFormat": "{{cadence_area}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 51,
+      "gridPos": {
+        "x": 12,
+        "y": 75,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Per route: database time in the chosen data area, average (ms)",
+      "description": "Choose the data area with the Area variable. Request spans carry `cadence.db.ms.<area>` and `cadence.db.rows.<area>` for each area a statement read (DEC-F3b-1); they are attributes read by TraceQL, not span-metrics dimensions.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "query": "{ resource.service.name = \"cadence\" && resource.cadence.stack =~ \"$stack\" && span.http.route =~ \"$route\" && span.cadence.db.ms.$area != nil } | avg_over_time(span.cadence.db.ms.$area) by (span.http.route)",
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "metricsQueryType": "range",
+          "legendFormat": "{{label}}"
+        }
+      ],
+      "id": 52,
+      "gridPos": {
+        "x": 0,
+        "y": 83,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Per route: rows read in the chosen data area, p95",
+      "description": "",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "query": "{ resource.service.name = \"cadence\" && resource.cadence.stack =~ \"$stack\" && span.http.route =~ \"$route\" && span.cadence.db.rows.$area != nil } | quantile_over_time(span.cadence.db.rows.$area, .95) by (span.http.route)",
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "metricsQueryType": "range",
+          "legendFormat": "{{label}}"
+        }
+      ],
+      "id": 53,
+      "gridPos": {
+        "x": 12,
+        "y": 83,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Channel steps by area (per second)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (cadence_area, span_name) (rate(traces_spanmetrics_calls_total{span_name=~\"cadence.channel.(join|snapshot)\", cadence_stack=~\"$stack\"}[$__rate_interval]))",
+          "legendFormat": "{{cadence_area}} {{span_name}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 54,
+      "gridPos": {
+        "x": 0,
+        "y": 91,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Channels: joins and snapshots",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 99,
+        "w": 24,
+        "h": 1
+      },
+      "id": 55,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Channel join p95 (target 100 ms)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{span_name=\"cadence.channel.join\", cadence_stack=~\"$stack\"}[$__rate_interval])))",
+          "legendFormat": "join p95",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{span_name=\"cadence.channel.join\", cadence_stack=~\"$stack\"}[$__rate_interval])))",
+          "legendFormat": "join p50",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 56,
+      "gridPos": {
+        "x": 0,
+        "y": 100,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "First snapshot p95 (target 300 ms)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{span_name=\"cadence.channel.snapshot\", cadence_stack=~\"$stack\"}[$__rate_interval])))",
+          "legendFormat": "snapshot p95",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{span_name=\"cadence.channel.snapshot\", cadence_stack=~\"$stack\"}[$__rate_interval])))",
+          "legendFormat": "snapshot p50",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 57,
+      "gridPos": {
+        "x": 12,
+        "y": 100,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Channel joins and snapshots per second",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (span_name) (rate(traces_spanmetrics_calls_total{span_name=~\"cadence.channel.(join|snapshot)\", cadence_stack=~\"$stack\"}[$__rate_interval]))",
+          "legendFormat": "{{span_name}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 58,
+      "gridPos": {
+        "x": 0,
+        "y": 108,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Channel step duration by channel, p95 (TraceQL)",
+      "description": "`cadence.channel.name` is a fixed word (mission, fleet, view, ...), never a topic id.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "query": "{ resource.service.name = \"cadence\" && resource.cadence.stack =~ \"$stack\" && name =~ \"cadence.channel.(join|snapshot)\" } | quantile_over_time(duration, .95) by (name, span.cadence.channel.name)",
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "metricsQueryType": "range",
+          "legendFormat": "{{label}}"
+        }
+      ],
+      "id": 59,
+      "gridPos": {
+        "x": 12,
+        "y": 108,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Channel database cost per step, p95 queries",
+      "description": "",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "query": "{ resource.service.name = \"cadence\" && resource.cadence.stack =~ \"$stack\" && name =~ \"cadence.channel.(join|snapshot)\" && span.cadence.db.queries != nil } | quantile_over_time(span.cadence.db.queries, .95) by (name, span.cadence.channel.name)",
+          "queryType": "traceql",
+          "limit": 20,
+          "tableType": "traces",
+          "metricsQueryType": "range",
+          "legendFormat": "{{label}}"
+        }
+      ],
+      "id": 60,
+      "gridPos": {
+        "x": 0,
+        "y": 116,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

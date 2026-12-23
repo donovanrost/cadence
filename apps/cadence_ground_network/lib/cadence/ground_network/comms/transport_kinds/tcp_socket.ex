@@ -15,6 +15,7 @@ defmodule Cadence.GroundNetwork.Comms.TransportKinds.TCPSocket do
   alias Cadence.GroundNetwork.Comms.Contracts.{ListenerChoice, Transport}
   alias Cadence.GroundNetwork.Comms.TransportKind.Definition
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.ProviderProfile
+  alias Cadence.Platform.RunMemo
 
   alias Cadence.Platform.Extensions.Contracts.{
     ConfigurationDefinition,
@@ -186,8 +187,14 @@ defmodule Cadence.GroundNetwork.Comms.TransportKinds.TCPSocket do
     }
   end
 
+  # A pure function of the settings, and one change-set run asks it again for the same settings
+  # (the lock step, the run's check, the store's normalization): a run's memo answers the repeats.
   @impl true
   def normalize_config(config) when is_map(config) do
+    RunMemo.fetch({__MODULE__, :normalize_config, config}, fn -> normalized_config(config) end)
+  end
+
+  defp normalized_config(config) do
     with {:ok, choice} <- ListenerChoice.parse(ListenerChoice.value(config)),
          {:ok, mode} <- tcp_mode(value(config, "mode", "listen")),
          {:ok, direction_capability} <-

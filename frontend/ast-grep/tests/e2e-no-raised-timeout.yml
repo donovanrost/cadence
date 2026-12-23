@@ -1,0 +1,9 @@
+{
+  "id": "e2e-no-raised-timeout",
+  "valid":
+    [
+      "test.use({ viewport: { width: 390, height: 844 } });",
+      "await expect(x).toBeVisible({ timeout: 500 });",
+    ],
+  "invalid": ["test.setTimeout(120_000);", "test.slow();"],
+}

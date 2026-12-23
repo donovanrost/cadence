@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import OmittedNote from "@/api/OmittedNote.vue";
 import { ApEmptyState, ApPanel, ApTable, formatShort, plural, type ApColumn } from "@/ui";
 import type { ArtifactPage } from "./api/index.ts";
 
 /** F1 · the catalog revisions this file made (L18). */
-defineProps<{ revisions: ArtifactPage["revisions"] }>();
+const props = defineProps<{ revisions: ArtifactPage["revisions"] }>();
 const columns: readonly ApColumn[] = [
   { key: "number", label: "Revision", mono: true },
   { key: "label", label: "Label" },
@@ -35,5 +36,6 @@ const columns: readonly ApColumn[] = [
       <template #cell-label="{ row }">{{ row.label ?? "—" }}</template>
       <template #cell-imported="{ row }">{{ formatShort(new Date(row.imported_at)) }}</template>
     </ApTable>
+    <OmittedNote :list="props.revisions" noun="revisions" />
   </ApPanel>
 </template>

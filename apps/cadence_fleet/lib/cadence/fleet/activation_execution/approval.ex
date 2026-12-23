@@ -10,6 +10,7 @@ defmodule Cadence.Fleet.ActivationExecution.Approval do
   alias Cadence.Fleet.ActivationExecution.Preflight
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.BindingSetHash
   alias Cadence.Fleet.ConfigurationLock
   alias Cadence.Fleet.Snapshot
   alias Cadence.Fleet.SpacecraftConfiguration.Authors
@@ -31,9 +32,32 @@ defmodule Cadence.Fleet.ActivationExecution.Approval do
     # mission's configuration lock, then rows: the request's model revisions FOR SHARE, the
     # preflight's spacecraft rows (its admission re-enters the configuration lock), the request
     # row. All in one transaction, so what the preflight read can't change before the record.
-    ActivationPolicy.with_stable_policy(scope.organization_id, fn ->
-      approve_decidable(scope, request_id, reason, opts)
+    BindingSetHash.scoped(fn ->
+      opts = prepared(scope, request_id, opts)
+
+      ActivationPolicy.with_stable_policy(scope.organization_id, fn ->
+        approve_decidable(scope, request_id, reason, opts)
+      end)
     end)
+  end
+
+  # The binding set's expansion and hash are read before the transaction, not under its locks: the
+  # version is immutable, so nothing the transaction protects can change it, and a whole fleet's
+  # set is seconds of CPU that no connection or lock should wait on (QA-14001). A request that is
+  # missing, or a set that can't be prepared, is left to the checks, which refuse it in their order.
+  defp prepared(scope, request_id, opts) do
+    if Keyword.has_key?(opts, :prepared),
+      do: opts,
+      else: prepare_for(scope, request_id, opts)
+  end
+
+  defp prepare_for(scope, request_id, opts) do
+    with {:ok, request} <- ManagementActivations.fetch(scope, request_id),
+         {:ok, prepared} <- Preflight.prepare(request) do
+      Keyword.put(opts, :prepared, prepared)
+    else
+      _unprepared -> opts
+    end
   end
 
   defp approve_decidable(scope, request_id, reason, opts) do
@@ -58,7 +82,7 @@ defmodule Cadence.Fleet.ActivationExecution.Approval do
         scope,
         request.activation_request_id,
         reason,
-        Keyword.delete(opts, :checks)
+        Keyword.drop(opts, [:checks, :prepared])
       )
     end
   end

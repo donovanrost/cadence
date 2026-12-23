@@ -2,6 +2,7 @@ import {
   actor as sharedActor,
   decoders as d,
   spacecraftId as spacecraftIdReader,
+  scid as scidReader,
   spacecraftRef,
   pointId as pointIdReader,
   type Decoded,
@@ -18,6 +19,20 @@ import { sourceStates, thresholdsReader, engineeringValue } from "./alarms.ts";
 /** The shared entity (typing §12 A5). */
 const actor = sharedActor;
 
+/**
+ * The craft an episode is on (QA-5003): identity, plane, and the contact facts the Next contact
+ * column shows. `in_contact` and `next_aos_at` are null when the mission tracks no reservations.
+ */
+export const episodeSpacecraft = d.object({
+  id: spacecraftIdReader,
+  name: d.nullable(d.string),
+  scid: d.nullable(scidReader),
+  plane: d.nullable(d.integer),
+  in_contact: d.nullable(d.boolean),
+  next_aos_at: d.nullable(d.timestamp),
+});
+export type EpisodeSpacecraft = Decoded<typeof episodeSpacecraft>;
+
 const episodeFields = {
   id: d.token,
   source: d.oneOf(["catalog_monitoring", "ground_limit"] as const),
@@ -27,7 +42,7 @@ const episodeFields = {
   peak_severity: d.oneOf(["critical", "caution"] as const),
   source_state: d.nullable(d.known(sourceStates)),
   spacecraft_id: d.nullable(spacecraftIdReader),
-  spacecraft: d.nullable(spacecraftRef),
+  spacecraft: d.nullable(episodeSpacecraft),
   point: d.object({ id: pointIdReader, name: d.string, unit: d.nullable(d.string) }),
   thresholds: d.nullable(thresholdsReader),
   opened_at: d.timestamp,
@@ -100,9 +115,44 @@ export const episodeEventReader = d.object({
   payload: (value: unknown) => (value !== null && typeof value === "object" ? value : {}),
 });
 
-const episodeDetail = d.object({ ...episodeFields, events: d.array(episodeEventReader, 2_000) });
+/**
+ * QA-13201: how many of an episode's newest events a detail carries
+ * (`Cadence.Telemetry.Alarms.Queries` `@events_shown`). Older ones come from `fetchEpisodeEvents`.
+ */
+export const EPISODE_EVENTS_SHOWN = 100;
+
+/**
+ * The newest escalation of the whole history, found by the server (a detail holds only the newest
+ * events, so the console cannot find it among them): `to` the severity it went to,
+ * `acknowledgement_cleared` the event's own flag (null when it says none), and whether anyone
+ * acknowledged before and after it.
+ */
+export const lastEscalationReader = d.object({
+  id: d.token,
+  at: d.timestamp,
+  to: d.nullable(d.string),
+  acknowledgement_cleared: d.nullable(d.boolean),
+  acknowledged_before: d.boolean,
+  acknowledged_after: d.boolean,
+});
+
+export const episodeDetail = d.object({
+  ...episodeFields,
+  // bound: the newest 100 events (apps/cadence_telemetry/lib/cadence/telemetry/alarms/queries.ex `@events_shown`)
+  events: d.array(episodeEventReader, EPISODE_EVENTS_SHOWN),
+  /** Every event the episode has, held here or not. */
+  events_total: d.integer,
+  /** The cursor of the page before the oldest event held; null when the history is whole. */
+  events_older_cursor: d.nullable(d.token),
+  last_escalation: d.nullable(lastEscalationReader),
+});
 
 export type EpisodeDetail = Decoded<typeof episodeDetail>;
+
+const eventsPage = d.object({
+  // bound: limit 1..200 (apps/cadence_web/lib/cadence_web/console/telemetry/alarm_episode_controller.ex `limit/1`)
+  events: d.array(episodeEventReader, 200),
+});
 
 export const episodesReader = d.object({
   summary: d.object({
@@ -115,11 +165,15 @@ export const episodesReader = d.object({
           kind: d.knownText(["raised", "escalated", "deescalated", "cleared"] as const),
           spacecraft_id: d.nullable(d.token),
           episode_id: d.token,
+          /** The craft's name and SCID, so the header line needs no fleet read. */
+          spacecraft: d.optional(d.nullable(spacecraftRef)),
         }),
       ),
     ),
   }),
+  // bound: fixed list: permission words the server grants (the viewer's own), a closed vocabulary
   permissions: d.array(d.token, 20),
+  // bound: limit 1..200 (apps/cadence_web/lib/cadence_web/console/telemetry/alarm_episode_controller.ex:127,157)
   episodes: d.array(episode, 200),
 });
 
@@ -129,10 +183,18 @@ const base = (missionId: MissionId) => `/missions/${encodeURIComponent(missionId
 
 export function fetchEpisodes(
   missionId: MissionId,
-  query: Readonly<{ spacecraftId?: string; state?: "active" | "cleared" | "all" }>,
+  query: Readonly<{
+    spacecraftId?: string;
+    state?: "active" | "cleared" | "all";
+    /** Rows wanted, newest first (the server's order); 200 when omitted. */
+    limit?: number;
+  }>,
   signal?: AbortSignal,
 ): Promise<ApiResult<Episodes>> {
-  const params = new URLSearchParams({ state: query.state ?? "active", limit: "200" });
+  const params = new URLSearchParams({
+    state: query.state ?? "active",
+    limit: String(query.limit ?? 200),
+  });
   if (query.spacecraftId) params.set("spacecraft_id", query.spacecraftId);
   return request(
     `${base(missionId)}?${params.toString()}`,
@@ -161,6 +223,24 @@ export function fetchEpisode(missionId: MissionId, episodeId: string, signal?: A
   return request(
     `${base(missionId)}/${encodeURIComponent(episodeId)}`,
     episodeDetail,
+    signal ? { signal } : {},
+  );
+}
+
+/**
+ * QA-13201: a page of the events before `cursor` (an episode detail's `events_older_cursor`, or a
+ * previous page's), oldest first, with the cursor of the page before it (null at the start).
+ */
+export function fetchEpisodeEvents(
+  missionId: MissionId,
+  episodeId: string,
+  cursor: string,
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams({ limit: "200", cursor });
+  return requestPage(
+    `${base(missionId)}/${encodeURIComponent(episodeId)}/events?${params.toString()}`,
+    eventsPage,
     signal ? { signal } : {},
   );
 }

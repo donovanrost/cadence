@@ -18,14 +18,19 @@ const missionId = defineModel<string>("missionId", { required: true });
 </script>
 
 <template>
-  <div class="flex flex-wrap items-end gap-3">
-    <ApSelect
-      :model-value="actor.id.value ?? ''"
-      label="Actor"
-      :options="actor.options.value"
-      @update:model-value="actor.set"
-    />
-    <ApSelect v-model="missionId" label="Mission" :options="missionOptions" />
+  <div class="flex min-h-[72px] flex-wrap items-end gap-3">
+    <!-- QA-MS303: a fixed width, so the Actor options landing from the people read reflow nothing. -->
+    <div data-filter class="w-full sm:w-56">
+      <ApSelect
+        :model-value="actor.id.value ?? ''"
+        label="Actor"
+        :options="actor.options.value"
+        @update:model-value="actor.set"
+      />
+    </div>
+    <div data-filter class="w-full sm:w-56">
+      <ApSelect v-model="missionId" label="Mission" :options="missionOptions" />
+    </div>
     <div v-if="kindOptions.length <= 8" class="hidden min-[1100px]:block">
       <ApSegmented
         :model-value="kind"
@@ -34,7 +39,11 @@ const missionId = defineModel<string>("missionId", { required: true });
         @update:model-value="setKind"
       />
     </div>
-    <div :class="kindOptions.length <= 8 ? 'min-[1100px]:hidden' : ''">
+    <div
+      data-filter
+      class="w-full sm:w-56"
+      :class="kindOptions.length <= 8 ? 'min-[1100px]:hidden' : ''"
+    >
       <ApSelect
         :model-value="kind"
         label="Kind"

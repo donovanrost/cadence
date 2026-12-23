@@ -21,6 +21,7 @@ export const revisionSpacecraftReader = d.object({
   name: d.string,
   scid: d.nullable(scidReader),
   /** Which of the craft's configurations name the revision: its latest saved, its active, or both. */
+  // bound: two uses, the latest saved and the active configuration (apps/cadence_fleet/lib/cadence/fleet/catalog_revision_spacecraft.ex)
   uses: d.array(d.known(usesValues), 2),
   /** The craft's latest saved configuration version; null when it has none. */
   configuration_version: d.nullable(d.integer),
@@ -41,6 +42,7 @@ export async function fetchRevisionSpacecraftPage(
   if (cursor !== null) params.set("cursor", cursor);
   const r = await requestPageMeta(
     `/missions/${encodeURIComponent(key.missionId)}/catalog/revisions/${encodeURIComponent(key.catalogRevisionId)}/spacecraft?${params.toString()}`,
+    // bound: limit 1..500 (apps/cadence_web/lib/cadence_web/console/models/catalog_controller.ex:64)
     d.object({ spacecraft: d.array(revisionSpacecraftReader, 500) }),
     d.object({ total: d.integer }),
     { signal },

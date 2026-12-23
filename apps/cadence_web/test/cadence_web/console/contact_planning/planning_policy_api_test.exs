@@ -78,6 +78,8 @@ defmodule CadenceWeb.Console.ContactPlanning.PlanningPolicyAPITest do
     pending = c.ada |> call(:get, c.base) |> json_response(200) |> get_in(["data", "pending"])
     assert pending["reason"] == "Wider horizon for the campaign"
 
+    TestFixtures.build_audit!(c.org.organization_id)
+
     audit =
       c.ada
       |> call(:get, "/api/v1/organizations/#{c.org.organization_id}/audit?kinds=contacts")

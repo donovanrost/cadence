@@ -44,6 +44,7 @@ export const expiredReader = d.nullable(
   d.object({
     count: d.integer,
     reservable_count: d.integer,
+    // bound: the server lists at most 5,000 skipped passes (apps/cadence_contact_planning/lib/cadence/contact_planning/skipped_passes.ex:24 @max_items)
     items: d.array(
       d.object({
         snapshot_id: d.optional(d.token),

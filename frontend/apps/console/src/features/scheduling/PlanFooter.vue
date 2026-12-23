@@ -6,6 +6,7 @@ import { isBooking, rejectedRows } from "./booking-state.ts";
 import { planPrimary } from "./plan-primary.ts";
 import type { Because } from "./review-words.ts";
 import ExpiredUpFront from "./ExpiredUpFront.vue";
+import { atRiskCount, conflictCount } from "./plan-cut.ts";
 
 /**
  * K1 footer: totals + the one primary for the plan's state (plan-primary.ts). Conflicts include the
@@ -42,10 +43,10 @@ const primary = computed(() =>
     refusedBecause: props.refusedBecause ?? null,
   }),
 );
-const conflicts = computed(() => props.plan.conflicts.length);
+const conflicts = computed(() => conflictCount(props.plan));
 const booking = computed(() => isBooking(props.plan.state));
 const lost = computed(() => rejectedRows(props.plan.passes).length);
-const atRisk = computed(() => props.plan.at_risk.flatMap((r) => r.snapshot_ids).length);
+const atRisk = computed(() => atRiskCount(props.plan));
 </script>
 
 <template>

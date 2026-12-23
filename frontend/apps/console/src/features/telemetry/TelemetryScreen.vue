@@ -5,7 +5,7 @@ import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import { ApPageHeader, ApRemote, type TimeRange } from "@/ui";
 import { TelemetryTabs } from "@/features/dashboards/index.ts";
-import { useFleet } from "@/features/fleet/index.ts";
+import { useSpacecraftByScids } from "@/features/fleet/index.ts";
 import { fetchLimitIntervals, type TimeAxis } from "@/features/investigate/index.ts";
 import { resolveWindow, windowFromRange, windowLabel } from "./window.ts";
 import PlotPanel from "./PlotPanel.vue";
@@ -29,12 +29,11 @@ const scope = useMissionScope();
 const route = useRoute();
 const router = useRouter();
 const missionId = computed(() => scope.value.mission.id);
-const fleet = useFleet(missionId);
-const fleetRows = computed(() =>
-  fleet.state.value.status === "ready" ? fleet.state.value.value.spacecraft : [],
-);
 
 const selection = computed(() => parseSelection(route.query));
+/** The spacecraft the URL names by SCID: one lookup of those SCIDs, never the fleet (R50c). */
+const named = useSpacecraftByScids(missionId, () => selection.value.scids);
+const fleetRows = named.rows;
 const picked = computed(() => seriesOf(selection.value));
 /** The empty state's three suggestions: the spacecraft × points you plotted most recently. */
 const recent = useRecentPlots(missionId, selection, fleetRows);
@@ -104,13 +103,13 @@ const rows = computed(() =>
   <div class="flex min-h-0 flex-1 flex-col gap-3 max-console:overflow-auto">
     <ApPageHeader :label="`${scope.mission.name} · telemetry`" title="Explore" />
     <TelemetryTabs active="explore" />
-    <ApRemote :state="fleet.state.value" loading-label="LOADING FLEET…" @retry="fleet.refetch">
+    <ApRemote :state="named.state.value" loading-label="LOADING SPACECRAFT…" @retry="named.retry">
       <div
         class="grid grid-cols-1 gap-3 console:min-h-0 console:flex-1 console:grid-cols-[320px_minmax(0,1fr)]"
       >
         <PointsPanel
           ref="points"
-          class="max-console:min-h-[320px]"
+          class="max-console:h-[320px]"
           :fleet="fleetRows"
           :scids="selection.scids"
           :points="selection.points"
@@ -131,7 +130,6 @@ const rows = computed(() =>
             :dropped="picked.dropped"
             :suggested="recent.suggested.value"
             :points-without-sc="noSc"
-            :refresh-failed="data.refreshFailed.value"
             @retry="data.refetch"
             @pick-sc="points?.focusSpacecraft()"
             @suggest="

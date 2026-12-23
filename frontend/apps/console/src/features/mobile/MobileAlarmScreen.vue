@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { scidParam } from "@/api/index.ts";
-import { computed } from "vue";
+import { scidParam, scidRef } from "@/api/index.ts";
+import { computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useMissionScope, useMobileHeader } from "@/shell";
 import {
@@ -14,10 +14,11 @@ import {
   planeCode,
 } from "@/ui";
 import { conditionWords, episodeFor } from "@/features/alarms/index.ts";
-import { useFleet } from "@/features/fleet/index.ts";
+import { useFleetSpacecraft } from "@/features/fleet/index.ts";
 import {
   DEFAULT_RANGE,
   limitSegments,
+  limitsCut,
   pickAlarm,
   RANGES,
   ratePerHour,
@@ -25,12 +26,14 @@ import {
   trendSentence,
   EpisodeBar,
   useEpisodeDetail,
+  useAlarmContext,
   usePointTrend,
   useSpacecraftAlarms,
   useSpacecraftEpisodes,
-  useSisterAlarms,
+  useSisterCount,
 } from "@/features/investigate/index.ts";
 import MobileAlarmPanel from "./MobileAlarmPanel.vue";
+import { usePeopleNames, useYourGo } from "@/features/commands/index.ts";
 import YourGoBlock from "./YourGoBlock.vue";
 
 /**
@@ -42,17 +45,27 @@ const route = useRoute("ops.spacecraft");
 const scope = useMissionScope();
 const now = useNow();
 const missionId = computed(() => scope.value.mission.id);
-const fleet = useFleet(missionId);
 const scid = computed(() => scidParam(route.params.scId));
+/**
+ * "Your GO" and the people names are asked at setup, by the route's SCID, beside the row read: the
+ * block that shows them mounts later, but their reads do not wait for it (QA-MS302).
+ */
+const nameOf = usePeopleNames();
+const yourGo = useYourGo(missionId, scid);
+/** The spacecraft's row by SCID (`GET /fleet/spacecraft/scid:<n>`), beside its alarms by SCID. */
+const fleet = useFleetSpacecraft(missionId, scid);
 const sc = computed(() => {
   const f = fleet.state.value;
-  return f.status === "ready"
-    ? (f.value.spacecraft.find((row) => row.scid === scid.value) ?? null)
-    : null;
+  return f.status === "ready" ? f.value.spacecraft : null;
+});
+/** The SCID is in no spacecraft of this mission: a state of its own, not a failed read. */
+const notFound = computed(() => {
+  const f = fleet.state.value;
+  return f.status === "failed" && f.error.kind === "not_found";
 });
 const alarms = useSpacecraftAlarms(
   missionId,
-  computed(() => sc.value?.id ?? null),
+  computed(() => (scid.value === null ? null : `scid:${scid.value}`)),
 );
 const alarm = computed(() => {
   const a = alarms.state.value;
@@ -63,15 +76,36 @@ const alarm = computed(() => {
 /** The lifecycle episode behind the shown alarm (Acknowledge / Hand off; Mobile.md §4). */
 const episodes = useSpacecraftEpisodes(
   missionId,
-  computed(() => sc.value?.id ?? null),
+  computed(() => (scid.value === null ? null : `scid:${scid.value}`)),
 );
+/**
+ * QA-9401: the point, its trend, its episode and the sister count come from one context read at
+ * setup, beside the others; the reads that wait for the point stay paused until it answers, take
+ * what it holds once and are plain reads after.
+ */
+const context = useAlarmContext(
+  missionId,
+  computed(() => (scid.value === null ? null : scidRef(scid.value))),
+  computed(() => ({
+    alarm: typeof route.query.alarm === "string" ? route.query.alarm : null,
+    point: null,
+  })),
+  { sisters: "count" },
+);
+// The episodes list is the truth once it has answered (a clear and a re-raise on the same point is
+// the new episode); the context's open episode only stands in for the first paint.
 const episodeId = computed(() => {
+  if (!context.settled.value || !alarm.value) return null;
   const s = episodes.state.value;
-  return s.status === "ready" && alarm.value && sc.value
-    ? (episodeFor(s.value.episodes, sc.value.id, alarm.value.point.id)?.id ?? null)
+  if (s.status === "ready")
+    return episodeFor(s.value.episodes, null, alarm.value.point.id)?.id ?? null;
+  if (s.status !== "loading") return null;
+  const held = context.value.value?.episode;
+  return held && held.status !== "cleared" && held.point.id === alarm.value.point.id
+    ? held.id
     : null;
 });
-const detail = useEpisodeDetail(missionId, episodeId);
+const detail = useEpisodeDetail(missionId, episodeId, context.seed.episode);
 const episode = computed(() =>
   episodeId.value && detail.state.value.status === "ready" ? detail.state.value.value : null,
 );
@@ -88,30 +122,39 @@ function refreshEpisode() {
  * It says "out of limits", not "trending": nothing here computes a trend across sisters. The
  * server counts them (`total`, one row asked for): the phone never loads the fleet's alarms.
  */
-const pointAlarms = useSisterAlarms(
+// Live: refetched on a change of alarms or limits. The context's count is only its first value.
+const sisterCount = useSisterCount(
   missionId,
-  computed(() =>
-    sc.value?.plane == null || !alarm.value
-      ? null
-      : { pointId: alarm.value.point.id, plane: sc.value.plane, spacecraftId: sc.value.id },
-  ),
-  1,
+  computed(() => (scid.value === null ? null : `scid:${scid.value}`)),
+  computed(() => (context.settled.value ? (alarm.value?.point.id ?? null) : null)),
+  context.seed.sisterCount,
 );
 const sisterLine = computed(() => {
-  const s = pointAlarms.state.value;
-  const me = sc.value;
-  if (s.status !== "ready" || !me || me.plane === null) return null;
-  const n = s.value.total;
-  const plane = planeCode(me.plane);
-  return n === 0 ? null : `${n} ${n === 1 ? "sister" : "sisters"} in ${plane} out of limits`;
+  const s = sisterCount.state.value;
+  if (s.status !== "ready") return null;
+  const plane = sc.value?.plane ?? context.value.value?.sisters?.plane ?? null;
+  return sisterWords(s.value, plane);
 });
+function sisterWords(n: number, plane: number | null): string | null {
+  if (plane === null || n === 0) return null;
+  return `${n} ${n === 1 ? "sister" : "sisters"} in ${planeCode(plane)} out of limits`;
+}
+watch(
+  () => context.settled.value && alarms.state.value.status !== "loading",
+  (done) => {
+    if (done) context.settleFirstPaint();
+  },
+  { immediate: true, flush: "post" },
+);
 const range = computed(() => DEFAULT_RANGE);
 const rangeLabel = RANGES.find((r) => r.value === DEFAULT_RANGE)?.label ?? DEFAULT_RANGE;
 const trend = usePointTrend(
   missionId,
-  computed(() => sc.value?.id ?? null),
-  computed(() => alarm.value?.point.id ?? null),
+  computed(() => (scid.value === null ? null : scidRef(scid.value))),
+  computed(() => (context.settled.value ? (alarm.value?.point.id ?? null) : null)),
   range,
+  computed(() => sc.value?.id ?? null),
+  context.seed,
 );
 const view = computed(() => {
   const h = trend.history.state.value;
@@ -128,7 +171,13 @@ const view = computed(() => {
     limits,
     stepMs: h.value.bucket_width_ms,
     rate: ratePerHour(series, h.value.bucket_width_ms),
-    sentence: trendSentence(a.point.name, rangeLabel, series, limits),
+    sentence: trendSentence(
+      a.point.name,
+      rangeLabel,
+      series,
+      limits,
+      limitsCut(i.status === "ready" ? i.value : null),
+    ),
   };
 });
 
@@ -149,7 +198,20 @@ useMobileHeader(() => {
 
 <template>
   <div class="flex flex-col gap-3">
-    <ApRemote :state="fleet.state.value" loading-label="LOADING FLEET…" @retry="fleet.refetch">
+    <template v-if="notFound">
+      <h1 class="m-0 font-display text-[22px] font-bold tracking-id uppercase">
+        Spacecraft not found
+      </h1>
+      <ApCallout tone="caution"
+        >No spacecraft with SCID {{ route.params.scId }} in {{ scope.mission.name }}.</ApCallout
+      >
+    </template>
+    <ApRemote
+      v-else
+      :state="fleet.state.value"
+      loading-label="LOADING SPACECRAFT…"
+      @retry="fleet.refetch"
+    >
       <template v-if="sc">
         <ApRemote
           :state="alarms.state.value"
@@ -194,7 +256,7 @@ useMobileHeader(() => {
             sentence="No upcoming contact is booked for this spacecraft. Check Contacts on a desktop."
           />
         </ApPanel>
-        <YourGoBlock :mission-id="missionId" :spacecraft-id="sc.id" />
+        <YourGoBlock :mission-id="missionId" :go="yourGo" :name-of="nameOf" />
         <EpisodeBar
           v-if="episode"
           :episode="episode"
@@ -202,14 +264,6 @@ useMobileHeader(() => {
           layout="stacked"
           @changed="refreshEpisode"
         />
-      </template>
-      <template v-else>
-        <h1 class="m-0 font-display text-[22px] font-bold tracking-id uppercase">
-          Spacecraft not found
-        </h1>
-        <ApCallout tone="caution"
-          >No spacecraft with SCID {{ route.params.scId }} in {{ scope.mission.name }}.</ApCallout
-        >
       </template>
     </ApRemote>
     <p class="m-0 pt-2 text-center font-mono text-xs text-text-4 uppercase">

@@ -32,8 +32,10 @@ defmodule Cadence.Fleet.SnapshotTest do
              Snapshot.entry_for_source(metadata, "nope")
 
     assert ["sc-1", "sc-2", "sc-3"] = Snapshot.spacecraft_ids(metadata)
-    assert {:ok, commanding} = Snapshot.commanding_entries(metadata)
-    assert Map.keys(commanding) |> Enum.sort() == ["sc-1", "sc-3"]
+    # The lowest commanding craft (sc-2 is not commanding), one entry.
+    assert {:ok, first} = Snapshot.first_commanding_entry(metadata)
+    assert first == entries["sc-1"]
+
     assert %{"sc-2" => "cat-2"} = Snapshot.catalog_usage(metadata)
   end
 
@@ -48,6 +50,11 @@ defmodule Cadence.Fleet.SnapshotTest do
     metadata = Snapshot.metadata(fleet, %{"spacecraft_id" => "sc-a"})
 
     assert Snapshot.spacecraft_ids(metadata) == ["SC-b", "sc-A", "sc-a"]
+
+    # The first commanding craft is the lowest id bytewise too (SC-b and sc-A command; en_US
+    # would put sc-A first).
+    assert {:ok, first} = Snapshot.first_commanding_entry(metadata)
+    assert first == entries["SC-b"]
   end
 
   test "an unchanged spacecraft re-uses its stored entry", %{mission: mission} do
@@ -84,6 +91,127 @@ defmodule Cadence.Fleet.SnapshotTest do
     assert {:error, :invalid_spacecraft_model_bindings} = Snapshot.store(mission, %{})
     assert Repo.aggregate(where(MemberRow, mission_id: ^mission), :count) == 0
   end
+
+  # QA-2102: which model revisions a fleet runs, and which craft are on given ones, from SQL over
+  # the members: the first never returns a row per craft, the second only the craft asked about.
+  test "the revisions a fleet runs, and the craft on some of them", %{mission: mission} do
+    revisions = %{
+      "sc-1" => "model-1",
+      "sc-2" => "model-2",
+      "sc-3" => "model-1",
+      "sc-4" => "model-3"
+    }
+
+    entries =
+      for {id, entry} <- fleet(4), into: %{} do
+        {id, put_in(entry, ["mission_model", "revision_id"], revisions[id])}
+      end
+
+    {:ok, %{"sha256" => sha}} = Snapshot.store(mission, entries)
+
+    org =
+      Repo.one!(
+        from(m in "missions",
+          prefix: "platform",
+          where: m.mission_id == ^mission,
+          select: m.organization_id
+        )
+      )
+
+    assert %{^sha => ["model-1", "model-2", "model-3"]} =
+             Snapshot.distinct_revisions(org, mission, [sha])
+
+    assert Snapshot.spacecraft_on_revisions(org, mission, sha, ["model-1", "model-3"]) ==
+             %{"model-1" => ["sc-1", "sc-3"], "model-3" => ["sc-4"]}
+
+    assert Snapshot.spacecraft_on_revisions(org, mission, sha, ["model-9"]) == %{}
+    assert Snapshot.spacecraft_on_revisions(org, mission, sha, []) == %{}
+  end
+
+  # QA-14001: with no statistics yet (a fleet just stored, as an approval reads it), the planner
+  # read the entry table by mission alone and kept the entry key as a join filter, which discards
+  # n(n-1)/2 rows at n craft. Each member's entry is now looked up by the key, at any fleet size.
+  test "the entry of each member is read by its key, as an index condition, at both sizes" do
+    for size <- [4, 40] do
+      %{mission_id: mission} = configuration_mission("snapshot-plan-#{size}")
+      {:ok, fleet} = Snapshot.store(mission, fleet(size))
+      metadata = Snapshot.metadata(fleet, %{"spacecraft_id" => "sc-1"})
+
+      {{:ok, entries}, query} = with_one_query(fn -> Snapshot.entries(metadata) end)
+      assert map_size(entries) == size
+
+      plan = explain(query)
+
+      assert keyed_lookup?(plan), "no keyed lookup of the entry: #{inspect(plan)}"
+
+      refute join_filter?(plan), "the entry key is a join filter: #{inspect(plan)}"
+    end
+  end
+
+  defp with_one_query(fun) do
+    owner = self()
+    handler = make_ref()
+
+    :ok =
+      :telemetry.attach(
+        handler,
+        [:cadence, :repo, :query],
+        fn _event, _measurements, metadata, _config ->
+          if self() == owner, do: send(owner, {handler, metadata})
+        end,
+        nil
+      )
+
+    try do
+      result = fun.()
+      assert_receive {^handler, query}
+      refute_received {^handler, _}
+      {result, query}
+    after
+      :telemetry.detach(handler)
+    end
+  end
+
+  # Sequential scans off: a handful of rows is always cheapest to scan, so the question the plan
+  # answers is how the entry key is used when the planner does use the index.
+  defp explain(%{query: sql, params: params}) do
+    Repo.query!("SET LOCAL enable_seqscan = off")
+    Repo.query!("PREPARE snapshot_entries_probe AS " <> sql)
+
+    try do
+      %{rows: [[explain]]} =
+        Repo.query!(
+          """
+          SELECT 'EXPLAIN (FORMAT JSON) EXECUTE snapshot_entries_probe('
+            || string_agg(quote_literal(value), ', ' ORDER BY position) || ')'
+          FROM unnest($1::text[]) WITH ORDINALITY AS parameters(value, position)
+          """,
+          [Enum.map(params, &to_string/1)]
+        )
+
+      %{rows: [[[%{"Plan" => plan}]]]} = Repo.query!(explain)
+      plan
+    after
+      Repo.query!("DEALLOCATE snapshot_entries_probe")
+    end
+  end
+
+  defp nodes(plan), do: [plan | Enum.flat_map(Map.get(plan, "Plans", []), &nodes/1)]
+
+  # A lookup (a Limit over an index scan) whose index condition holds the entry sha of the member.
+  defp keyed_lookup?(plan) do
+    plan
+    |> nodes()
+    |> Enum.filter(&(&1["Node Type"] == "Limit"))
+    |> Enum.any?(fn limit ->
+      limit
+      |> nodes()
+      |> Enum.any?(&String.contains?(Map.get(&1, "Index Cond", ""), "entry_sha256"))
+    end)
+  end
+
+  defp join_filter?(plan),
+    do: Enum.any?(nodes(plan), &String.contains?(Map.get(&1, "Join Filter", ""), "entry_sha256"))
 
   defp fleet(count) do
     Map.new(1..count, fn n ->

@@ -37,6 +37,7 @@ defmodule CadenceMonorepo.MixProject do
     cadence_semantics: "packages/cadence_semantics",
     cadence_capabilities: "packages/cadence_capabilities",
     cadence_flight_types: "packages/cadence_flight_types",
+    cadence_history: "packages/cadence_history",
     cadence_contributions: "packages/cadence_contributions",
     cadence_catalog: "packages/cadence_catalog",
     ccsds: "packages/ccsds",

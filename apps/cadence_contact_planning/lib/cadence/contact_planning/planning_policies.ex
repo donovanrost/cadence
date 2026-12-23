@@ -59,6 +59,9 @@ defmodule Cadence.ContactPlanning.PlanningPolicies do
   def fetch_policy(organization_id, mission_id),
     do: FleetPlanningPolicies.fetch(organization_id, mission_id)
 
+  def list_policy_approvals_many(organization_id, mission_ids, since),
+    do: FleetPlanningPolicies.list_approvals_many(organization_id, mission_ids, since)
+
   def list_policy_approvals(organization_id, mission_id, policy_id),
     do: FleetPlanningPolicies.list_approvals(organization_id, mission_id, policy_id)
 end

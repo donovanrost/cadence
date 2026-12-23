@@ -278,6 +278,7 @@ defmodule Cadence.DataConnections.DataSourceOperations.TSDBBackendLifecycleJobs 
   defp text(_value), do: "unknown"
 
   defp text_or_nil(value) when is_binary(value) and value != "", do: value
+  defp text_or_nil(nil), do: nil
   defp text_or_nil(value) when is_atom(value), do: Atom.to_string(value)
   defp text_or_nil(value) when is_integer(value), do: to_string(value)
   defp text_or_nil(_value), do: nil

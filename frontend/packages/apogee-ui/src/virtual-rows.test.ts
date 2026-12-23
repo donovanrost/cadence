@@ -247,3 +247,34 @@ describe("useRowWindow on a list", () => {
     scroller.remove();
   });
 });
+
+/** R95: `virtual.above` keeps short tables plain and windows long ones. */
+describe("ApTable virtual.above", () => {
+  const table = (count: number) =>
+    mount(ApTable<Row>, {
+      props: {
+        columns: [{ key: "name", label: "Name" }],
+        rows: rows.slice(0, count),
+        rowKey: (r: Row) => r.id,
+        virtual: { rowHeight: 40, above: 100 },
+      },
+    });
+  it("at the threshold renders every row, with no aria counts or spacer", () => {
+    const w = table(100);
+    expect(w.findAll("tbody tr")).toHaveLength(100);
+    expect(w.find("table").attributes("aria-rowcount")).toBeUndefined();
+    expect(w.find("tbody td").classes()).not.toContain("whitespace-nowrap");
+    w.unmount();
+  });
+  it("one row past the threshold windows (first paint 50 rows) and counts them all", () => {
+    const w = table(101);
+    expect(w.findAll("tbody tr[aria-rowindex]")).toHaveLength(50);
+    expect(w.find("table").attributes("aria-rowcount")).toBe("102");
+    w.unmount();
+  });
+  it("500 rows draw 50", () => {
+    const w = table(500);
+    expect(w.findAll("tbody tr[aria-rowindex]")).toHaveLength(50);
+    w.unmount();
+  });
+});

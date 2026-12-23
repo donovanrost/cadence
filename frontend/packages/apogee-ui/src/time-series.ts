@@ -54,13 +54,19 @@ export function yDomain(
   limits: readonly LimitSegment[],
   pad = 0.08,
 ): Domain {
-  const values = [
-    ...series.flatMap((points) => points.flatMap((p) => [p.min, p.max])),
-    ...limits.map((l) => l.value),
-  ];
-  if (values.length === 0) return [0, 1];
-  let lo = Math.min(...values);
-  let hi = Math.max(...values);
+  let lo = Number.POSITIVE_INFINITY;
+  let hi = Number.NEGATIVE_INFINITY;
+  const take = (v: number) => {
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  };
+  for (const points of series)
+    for (const p of points) {
+      take(p.min);
+      take(p.max);
+    }
+  for (const l of limits) take(l.value);
+  if (lo > hi) return [0, 1];
   if (lo === hi) {
     const spread = Math.abs(lo) * 0.05 || 1;
     lo -= spread;
@@ -71,7 +77,7 @@ export function yDomain(
 }
 
 /**
- * The point a crosshair at `t` reads: the nearest one, and only within half a bucket (or
+ * The point a crosshair at `t` reads (binary search over the sorted series): the nearest one, and only within half a bucket (or
  * `maxGapMs`) of `t`, so a readout never claims a value inside a gap.
  */
 export function pointAt(
@@ -79,8 +85,18 @@ export function pointAt(
   t: number,
   maxGapMs: number,
 ): SeriesPoint | null {
-  let best: SeriesPoint | null = null;
-  for (const p of points) if (!best || Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
+  // `points` is sorted by `t`: find the first point at or after `t`, compare it with its predecessor.
+  let lo = 0;
+  let hi = points.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if ((points[mid]?.t ?? 0) < t) lo = mid + 1;
+    else hi = mid;
+  }
+  const before = points[lo - 1];
+  const after = points[lo];
+  const best =
+    before && after ? (t - before.t <= after.t - t ? before : after) : (before ?? after ?? null);
   return best && Math.abs(best.t - t) <= maxGapMs ? best : null;
 }
 

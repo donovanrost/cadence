@@ -1,6 +1,6 @@
 import { decode, decoders, type Reader } from "@/api";
 import type { ProfileSummary } from "@/features/profiles/index.ts";
-import type { SpacecraftDirectory } from "../api/index.ts";
+import type { MissionScids } from "../api/index.ts";
 import {
   checkClashes,
   generateRows,
@@ -77,6 +77,7 @@ const draftReader: Reader<Draft> = (value, path = "") => {
     manifest: nullable(
       object({
         fileName: string,
+        // bound: a saved manifest is the operator's own upload, at most MAX_MANIFEST_ROWS rows (src/features/spacecraft/add/manifest.ts:28), kept in this browser's own draft, never sent by the server
         header: array(string, 64),
         rows: array(array(string, 64), 2000),
         mapping: mappingReader,
@@ -141,7 +142,7 @@ export type Proposal =
 /** Validates the draft step by step and builds the proposed batch with clash checks. */
 export function propose(
   draft: Draft,
-  directory: SpacecraftDirectory,
+  directory: MissionScids,
   profiles: readonly ProfileSummary[],
 ): Proposal {
   if (!profiles.some((p) => p.id === draft.profileId))
@@ -169,7 +170,7 @@ export function propose(
     );
     return {
       status: "ready",
-      report: checkClashes(rows, directory.spacecraft, directory.scids?.inUse),
+      report: checkClashes(rows, directory.scids?.inUse),
       profileId: draft.profileId,
     };
   }
@@ -214,7 +215,7 @@ export function propose(
   const rows = generateRows(pattern.pattern, count, start, planes, norads.ids);
   return {
     status: "ready",
-    report: checkClashes(rows, directory.spacecraft, directory.scids?.inUse),
+    report: checkClashes(rows, directory.scids?.inUse),
     profileId: draft.profileId,
   };
 }

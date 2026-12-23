@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { missionId as missionIdReader, decode } from "@/api/index.ts";
-import { preflightReader, type Preflight } from "../groups/api/index.ts";
+import { missionId as missionIdReader, decode, scidParam, type Scid } from "@/api/index.ts";
+import { fetchAwaitingGo, preflightReader, type Preflight } from "../groups/api/index.ts";
 import { groupOf, showBody } from "../groups/fixtures.ts";
-import { namelessLine, phoneGoBlocked, requestFor, yourGoWords } from "./yourGo.ts";
+import { namelessLine, phoneGoBlocked, yourGoWords } from "./yourGo.ts";
 
 const review = (checks: unknown[]): Preflight => {
   const r = decode(preflightReader, {
@@ -22,44 +22,44 @@ const reply = (body: unknown) =>
     status: 200,
     headers: { "content-type": "application/json" },
   });
-const row = (id: string, at: string) => {
-  const { events: _e, targets: _t, commands: _c, ...rest } = showBody;
-  return { ...rest, id, requested_at: at, progress: null, finished: null, uplink: null };
-};
 
 describe("Mobile 'Your GO is requested' (Mobile.md §3)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("finds the oldest request awaiting your GO that targets this spacecraft", async () => {
-    // #795: each request is asked for a targets page searched by the id, never read whole; q is
-    // a substring match, so grp-old's SC-10 doesn't count for sc-1.
-    const page = (ids: string[]) =>
-      new Response(
-        JSON.stringify({
-          data: {
-            targets: ids.map((id, i) => ({ ...showBody.targets[0], index: i, spacecraft_id: id })),
-          },
-          meta: { total: ids.length, next_cursor: null },
-        }),
-        { status: 200 },
-      );
+  it("reads the request, its re-check and its HOLDs in one request, by SCID (QA-11701)", async () => {
     const asked: string[] = [];
     const fetch = vi.fn((url: string) => {
-      asked.push(url);
-      if (url.includes("/targets?"))
-        return Promise.resolve(page(url.includes("grp-old") ? ["sc-10"] : ["sc-1"]));
-      if (url.endsWith("/grp-new")) return Promise.resolve(reply({ ...showBody, id: "grp-new" }));
+      asked.push(decodeURIComponent(url));
       return Promise.resolve(
         reply({
-          groups: [row("grp-new", "2026-11-12T03:00:00Z"), row("grp-old", "2026-11-12T01:00:00Z")],
+          group: { ...showBody, id: "grp-old" },
+          review: {
+            valid: true,
+            digest: "d",
+            members: 1,
+            second_go_required: true,
+            targets: [],
+            checks: [],
+          },
+          holds: [],
         }),
       );
     });
     vi.stubGlobal("fetch", fetch);
-    const r = await requestFor(missionIdReader("m"), "sc-1");
-    expect(r.ok && r.value?.id).toBe("grp-new");
-    expect(asked.filter((u) => u.includes("/targets?"))).toHaveLength(2);
-    expect(asked.some((u) => u.endsWith("/grp-old"))).toBe(false);
+    const r = await fetchAwaitingGo(missionIdReader("m"), scidParam("204") as Scid);
+    expect(r.ok && r.value?.group.id).toBe("grp-old");
+    expect(r.ok && r.value?.review.digest).toBe("d");
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toMatch(/\/command-groups\/awaiting-go\?target=scid:204$/);
+  });
+
+  it("is null when nothing awaits the viewer on that craft", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(reply(null))),
+    );
+    const r = await fetchAwaitingGo(missionIdReader("m"), scidParam("204") as Scid);
+    expect(r.ok && r.value).toBeNull();
   });
 
   it("words the block and says when GO has to go through the full review", () => {

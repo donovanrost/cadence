@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { actorName, useRemoteQuery } from "@/api";
-import { FieldRows, fetchEntityRevisions, type RevisionDetail } from "@/features/changes/index.ts";
+import { actorName, usePagedQuery } from "@/api";
+import {
+  FieldRows,
+  fetchEntityRevisionsPage,
+  type RevisionDetail,
+} from "@/features/changes/index.ts";
 import { useMissionScope } from "@/shell";
-import { ApEmptyState, ApPanel, ApRemote, formatAbsolute, plural } from "@/ui";
+import { ApEmptyState, ApPanel, ApRemote, PagedMore, formatAbsolute, plural } from "@/ui";
 
 /**
  * Profile.md History: the revisions touching this profile (api c3b07440d), newest first, each
@@ -11,18 +15,18 @@ import { ApEmptyState, ApPanel, ApRemote, formatAbsolute, plural } from "@/ui";
  */
 const props = defineProps<{ profileId: string }>();
 const scope = useMissionScope();
-const revisions = useRemoteQuery(
+const revisions = usePagedQuery(
   () => ({
     missionId: scope.value.mission.id,
     kind: "spacecraft_profile",
     entityId: props.profileId,
-    limit: 50,
   }),
-  fetchEntityRevisions,
+  fetchEntityRevisionsPage,
+  (r) => String(r.revision),
 );
 const meta = computed(() =>
   revisions.state.value.status === "ready"
-    ? plural(revisions.state.value.value.length, "revision")
+    ? plural(revisions.state.value.value.items.length, "revision")
     : "",
 );
 const fields = (r: RevisionDetail) => r.entries.flatMap((e) => e.fields);
@@ -37,16 +41,16 @@ const previous = (list: readonly RevisionDetail[], i: number) => list[i + 1]?.re
       loading-label="Loading revisions…"
       @retry="revisions.refetch"
     >
-      <template #default="{ value }">
+      <template #default="{ value: page }">
         <ApEmptyState
-          v-if="value.length === 0"
+          v-if="page.items.length === 0"
           state="off"
           headline="No revisions yet"
           sentence="Changes to this profile appear here once they're applied."
         />
         <ul v-else class="m-0 list-none p-0">
           <li
-            v-for="(r, i) in value"
+            v-for="(r, i) in page.items"
             :key="r.revision"
             class="border-t border-hairline px-4 py-3 first:border-t-0"
           >
@@ -62,18 +66,25 @@ const previous = (list: readonly RevisionDetail[], i: number) => list[i + 1]?.re
               <span class="text-readout">{{ actorName(r.applied_by) }}</span>
               <span v-if="r.reason" class="text-text-2">· {{ r.reason }}</span>
               <RouterLink
-                v-if="previous(value, i)"
+                v-if="previous(page.items, i)"
                 :to="{
                   name: 'setup.revisions.compare',
-                  params: { from: String(previous(value, i)), to: String(r.revision) },
+                  params: { from: String(previous(page.items, i)), to: String(r.revision) },
                 }"
                 class="ml-auto text-text-3 no-underline hover:text-readout"
-                >Compare with r{{ previous(value, i) }} →</RouterLink
+                >Compare with r{{ previous(page.items, i) }} →</RouterLink
               >
             </p>
             <FieldRows v-if="fields(r).length > 0" :fields="fields(r)" />
           </li>
         </ul>
+        <PagedMore
+          :query="revisions"
+          :shown="page.items.length"
+          :has-more="page.next !== null"
+          noun="revision"
+          end-reason="No more revisions"
+        />
       </template>
     </ApRemote>
   </ApPanel>

@@ -13,21 +13,25 @@ defmodule Cadence.Contacts.OffPlanBookingEvents do
   alias Cadence.Contribution.MissionEvents.Entry
   alias Cadence.Platform.Repo
 
-  # Off-plan bookings are rare; each one reads its pass row (names, station).
+  # Off-plan bookings are rare; their pass rows (names, station) are read together.
   @limit 50
 
   @spec entries(binary(), binary(), keyword()) :: [Entry.t()]
   def entries(organization_id, mission_id, opts \\ []) do
-    organization_id
-    |> off_plan_ids(
-      mission_id,
-      Keyword.get(opts, :from_occurred_at),
-      Keyword.get(opts, :to_occurred_at),
-      @limit
-    )
-    |> Enum.flat_map(fn id ->
-      case Passes.fetch(organization_id, mission_id, id) do
-        {:ok, %{off_plan: %{} = off_plan} = pass} -> [entry(mission_id, pass, off_plan)]
+    ids =
+      off_plan_ids(
+        organization_id,
+        mission_id,
+        Keyword.get(opts, :from_occurred_at),
+        Keyword.get(opts, :to_occurred_at),
+        @limit
+      )
+
+    passes = Passes.fetch_many(organization_id, mission_id, ids)
+
+    Enum.flat_map(ids, fn id ->
+      case Map.get(passes, id) do
+        %{off_plan: %{} = off_plan} = pass -> [entry(mission_id, pass, off_plan)]
         _gone -> []
       end
     end)

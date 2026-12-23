@@ -35,9 +35,8 @@ test.describe("Telemetry explore", () => {
 
   test("adding a spacecraft from the picker adds a series", async ({ page }) => {
     await openConsole(page, explore(selection));
-    await page
-      .getByRole("combobox", { name: "Add spacecraft" })
-      .selectOption({ label: "EARENDIL-003" });
+    await page.getByRole("combobox", { name: "Add spacecraft" }).fill("EARENDIL-003");
+    await page.getByRole("option", { name: /EARENDIL-003/ }).click();
     await expect(page.getByRole("button", { name: "Remove EARENDIL-003" })).toBeVisible();
     await expect(page).toHaveURL(/sc=1,2,3|sc=[^&]*3/);
   });

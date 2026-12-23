@@ -5,11 +5,13 @@ import {
   scid as scidReader,
   spacecraftId as spacecraftIdReader,
   type ApiResult,
+  type Decoded,
   type Page,
   type Reader,
   type Scid,
   type SpacecraftId,
 } from "@/api/index.ts";
+import type { SpacecraftSearchPage } from "@/features/fleet/index.ts";
 import { approvalWithdrawnKey, type ApprovalWithdrawn } from "../configuration/withdrawn.ts";
 
 /**
@@ -37,10 +39,13 @@ export type SpacecraftRow = Readonly<{
   approvalWithdrawn: ApprovalWithdrawn | null;
 }>;
 
-/** api: `degraded` = the history store didn't answer, so last-received is live-only (may be incomplete). */
-export type TelemetryFreshness = "ok" | "degraded";
-export const telemetryFreshness = (value: unknown): TelemetryFreshness =>
-  value === "degraded" ? "degraded" : "ok";
+/**
+ * api: `degraded` = the history store didn't answer, so last-received is live-only (may be
+ * incomplete). A word this console doesn't know reads `unrecognized`, and a screen treats
+ * anything but `ok` as "not known right now", never as nominal (QA-2519).
+ */
+export const telemetryFreshness = decoders.known(["ok", "degraded"] as const);
+export type TelemetryFreshness = Decoded<typeof telemetryFreshness>;
 /**
  * S9 (#313, U20): the server's SCIDs for adding spacecraft. `inUse` is every SCID taken in the
  * mission (live, archived, and staged in its active change set), sorted; `next` is the lowest free
@@ -71,9 +76,8 @@ export type DirectoryMeta = Readonly<{
   scids: ServerScids | null;
 }>;
 
-/** Every spacecraft, read page by page: for the pickers and Add's clash checks, not the list. */
-export type SpacecraftDirectory = Readonly<{
-  spacecraft: readonly SpacecraftRow[];
+/** What Add checks a batch against: the server's SCIDs in use (the directory is never walked). */
+export type MissionScids = Readonly<{
   telemetry: TelemetryFreshness;
   scids: ServerScids | null;
 }>;
@@ -149,10 +153,12 @@ const summaryReader: Reader<DirectorySummary> = (value, path = "") => {
 export const DIRECTORY_PAGE_SIZE = 500;
 
 const directoryFields = object({
+  // bound: one page, at most 500 rows (apps/cadence_workspace/lib/cadence/workspace/spacecraft_directory.ex:22)
   spacecraft: array(directoryRow, DIRECTORY_PAGE_SIZE),
   summary: optional(summaryReader),
   telemetry: telemetryFreshness,
   next_free_scid: optional(nullable(scidValue)),
+  // bound: distinct SCIDs, 0 to 1023 (apps/cadence_fleet/lib/cadence/fleet/spacecraft/config_kinds/spacecraft.ex:69)
   scids_in_use: optional(array(scidValue, 1024)),
 });
 
@@ -224,39 +230,57 @@ export async function fetchDirectoryPage(
   };
 }
 
-/** At most this many pages are walked (500 each): a runaway cursor ends in a failure, not a loop. */
-const MAX_PAGES = 40;
-
 /**
- * Every active spacecraft, a bounded page at a time. For the pickers and the Add flow's clash
- * checks, which name or check against the fleet; the Setup directory itself pages with a cursor.
+ * What the Add flow checks a batch against: the telemetry freshness and the server's SCIDs in use
+ * (every active, archived and staged one, bounded at 1,024), from the first page of the directory with
+ * one row asked for. The names are the server's to check at stage time; the console never walks the
+ * directory (R50c, QA-2511).
  */
-export async function fetchSpacecraftDirectory(
+export async function fetchScidsInUse(
   missionId: MissionId,
   signal: AbortSignal,
-): Promise<ApiResult<SpacecraftDirectory>> {
-  const rows: SpacecraftRow[] = [];
-  let first: DirectoryMeta | null = null;
-  let cursor: string | null = null;
-  for (let page = 0; page < MAX_PAGES; page += 1) {
-    // Typed: `cursor` feeds the request and is reassigned from its answer.
-    const r: ApiResult<{ value: DirectoryPage; nextCursor: string | null }> = await requestPage(
-      directoryPath(missionId, "", cursor, DIRECTORY_PAGE_SIZE),
+): Promise<ApiResult<MissionScids>> {
+  const r = await requestPage(directoryPath(missionId, "", null, 1), directoryPageReader, {
+    signal,
+  });
+  if (!r.ok) return r;
+  const { meta } = r.value.value;
+  return { ok: true, value: { telemetry: meta.telemetry, scids: meta.scids } };
+}
+
+/**
+ * The spacecraft on one profile, searched: the directory's `?q=` (name, profile name or SCID) kept to
+ * the profile, 20 at most, shaped like the names search so `SpacecraftPicker` reads it. With no text it
+ * asks for the profile's own name, which the directory matches, so the first rows are its craft.
+ */
+export function profileSpacecraftSearch(
+  profileId: string,
+  profileName: string,
+): (
+  missionId: MissionId,
+  query: string,
+  signal?: AbortSignal,
+  cursor?: string,
+) => Promise<ApiResult<SpacecraftSearchPage>> {
+  return async (missionId, query, signal) => {
+    const text = query.trim() === "" ? profileName : query.trim();
+    const r = await requestPage(
+      directoryPath(missionId, text, null, DIRECTORY_PAGE_SIZE),
       directoryPageReader,
-      { signal },
+      signal === undefined ? {} : { signal },
     );
     if (!r.ok) return r;
-    rows.push(...r.value.value.rows);
-    first ??= r.value.value.meta;
-    cursor = r.value.nextCursor;
-    if (cursor === null)
-      return {
-        ok: true,
-        value: { spacecraft: rows, telemetry: first.telemetry, scids: first.scids },
-      };
-  }
-  return {
-    ok: false,
-    error: { kind: "malformed", message: "the spacecraft directory has more pages than expected" },
+    const mine = r.value.value.rows.filter(
+      (row): row is typeof row & { scid: Scid } =>
+        row.profile?.id === profileId && row.scid !== null,
+    );
+    return {
+      ok: true,
+      value: {
+        rows: mine.slice(0, 20).map((row) => ({ id: row.id, name: row.name, scid: row.scid })),
+        matched: mine.length,
+        next: null,
+      },
+    };
   };
 }

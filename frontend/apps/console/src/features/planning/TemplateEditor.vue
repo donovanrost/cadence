@@ -2,7 +2,7 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { fieldErrors, useRemoteQuery } from "@/api";
+import { decoders, fieldErrors, useRemoteQuery } from "@/api";
 import {
   failureOutcome,
   fromDocument,
@@ -22,7 +22,7 @@ import {
 import { useSession } from "@/shell";
 import TargetPicker from "./TargetPicker.vue";
 import { decidedLine } from "./decided.ts";
-import { supersedeSentence } from "./supersedes.ts";
+import { openDrafts, supersedeSentence } from "./supersedes.ts";
 import { fetchTemplateSupersedes } from "./api/index.ts";
 import type { TemplateDetail } from "./api/index.ts";
 import { asRecord, draftFromTarget, targetFromDraft, type TargetDraft } from "./targets.ts";
@@ -43,9 +43,7 @@ const supersedes = useRemoteQuery(
 );
 const drafts = computed(() =>
   // Already-superseded drafts aren't changed by this save; count only the open ones.
-  supersedes.state.value.status === "ready"
-    ? supersedes.state.value.value.drafts.filter((d) => d.state !== "superseded")
-    : [],
+  supersedes.state.value.status === "ready" ? openDrafts(supersedes.state.value.value.drafts) : [],
 );
 /** ux U48: the days this edit leaves alone; none on a create (no dry run) or before api ships it. */
 const decided = computed(() => {
@@ -57,7 +55,7 @@ const saveLabel = computed(() => {
   if (!props.template) return "Create template";
   const next = `Save v${props.template.version + 1}`;
   return drafts.value.length > 0
-    ? `${next} · supersede ${plural(drafts.value.length, "draft")}`
+    ? `${next} · supersede ${plural(decoders.cutTotal(drafts.value), "draft")}`
     : next;
 });
 const name = ref(props.template?.name ?? "");

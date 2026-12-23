@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref, watch } from "vue";
-import { ApEmptyState, ApPanel, refocusFirst } from "@/ui";
+import { decoders } from "@/api";
+import { ApEmptyState, ApPanel, formatCount, refocusFirst } from "@/ui";
 import type { DataSource } from "./api/index.ts";
 import BindingsTable from "./BindingsTable.vue";
 import BindingHistorySheet from "./BindingHistorySheet.vue";
@@ -73,6 +74,15 @@ const relay = (n: { tone: "nominal" | "crit"; text: string }) => {
       @switch="openSwitch"
       @history="history?.open($event)"
     />
+    <p
+      v-if="decoders.omittedOf(bindings) > 0"
+      role="status"
+      class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-2"
+    >
+      Showing the first {{ formatCount(bindings.length) }} of
+      {{ formatCount(bindings.length + decoders.omittedOf(bindings)) }} bindings.
+      {{ formatCount(decoders.omittedOf(bindings)) }} are not listed here.
+    </p>
     <p v-if="lockedPlatform" class="m-0 px-4 py-2 text-sm text-text-3">{{ ADMIN_ONLY }}</p>
   </ApPanel>
   <BindingSwitchSheet ref="own" :mission-id="missionId" :sources="sources" @done="relay" />

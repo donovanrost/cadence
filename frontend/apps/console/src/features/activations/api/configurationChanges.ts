@@ -2,6 +2,7 @@ import {
   decoders as d,
   type Decoded,
   spacecraftId as spacecraftIdReader,
+  scid as scidReader,
   perItem,
   isRecord,
   DecodeError,
@@ -40,6 +41,7 @@ const catalogValue = d.nullable(
   d.object({ id: d.token, number: d.nullable(d.integer), composition: compositionKey }),
 );
 
+// bound: an APID is 11 bits, so at most 2048 distinct values (CCSDS space packet header)
 const apidsValue = d.nullable(d.array(d.integer, 2048));
 
 const downlinkValue = d.nullable(d.knownText(["tm", "aos", "uslp"] as const));
@@ -74,11 +76,13 @@ const changeRow = d.variant("field", {
 
 export type ChangeRow = Decoded<typeof changeRow>;
 
-const craftRef = d.object({
+export const craftRef = d.object({
   spacecraft_id: spacecraftIdReader,
   // free-text: a spacecraft's display name; null when the lookup misses (a craft no longer in the
   // mission, a failed batch lookup; api #415). Read through the kit's craftName, never as an id (U25).
   name: d.nullable(d.string),
+  /** The craft's SCID from the fleet directory; null when it has none yet or the lookup missed (QA-5601). */
+  scid: d.nullable(scidReader),
 });
 
 export type CraftRef = Decoded<typeof craftRef>;
@@ -100,6 +104,7 @@ const changeGroup = d.object({
   /** The craft's Telemetry switch now (#109); the reviewed configuration runs with it. */
   telemetry_enabled: d.boolean,
   count: d.integer,
+  // bound: @page 100, names are taken 100 at a time (apps/cadence_fleet/lib/cadence/fleet/activation_requests/configuration_changes.ex:28,49,87)
   spacecraft: d.array(craftRef, 100),
 });
 
@@ -139,6 +144,7 @@ export const configurationChangesField = {
 
 /** One page of a group's names (100 a page, in the request's order). */
 export const groupNamesReader = d.object({
+  // bound: @page 100, names are taken 100 at a time (apps/cadence_fleet/lib/cadence/fleet/activation_requests/configuration_changes.ex:28,49,87)
   spacecraft: d.array(craftRef, 100),
   next_offset: d.nullable(d.integer),
 });

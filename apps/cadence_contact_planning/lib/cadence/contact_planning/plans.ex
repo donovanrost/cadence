@@ -28,8 +28,14 @@ defmodule Cadence.ContactPlanning.Plans do
   def list_plans(organization_id, mission_id, opts),
     do: ContactPlans.list(organization_id, mission_id, opts)
 
+  def list_plan_summaries(organization_id, mission_id, opts),
+    do: ContactPlans.list_summaries(organization_id, mission_id, opts)
+
   def fetch_plan(organization_id, mission_id, plan_id),
     do: ContactPlans.fetch(organization_id, mission_id, plan_id)
+
+  def fetch_plans(organization_id, mission_id, plan_ids),
+    do: ContactPlans.fetch_many(organization_id, mission_id, plan_ids)
 
   def list_plan_versions(organization_id, mission_id, plan_id),
     do: ContactPlans.list_versions(organization_id, mission_id, plan_id)
@@ -95,6 +101,20 @@ defmodule Cadence.ContactPlanning.Plans do
   def selected_snapshots(organization_id, mission_id, plan_id, version),
     do: ContactPlans.selected_snapshots(organization_id, mission_id, plan_id, version)
 
+  def selected_snapshots_page(organization_id, mission_id, plan_id, version, offset, limit),
+    do:
+      ContactPlans.selected_snapshots_page(
+        organization_id,
+        mission_id,
+        plan_id,
+        version,
+        offset,
+        limit
+      )
+
+  def selected_snapshot_count(organization_id, mission_id, plan_id, version),
+    do: ContactPlans.selected_snapshot_count(organization_id, mission_id, plan_id, version)
+
   def fetch_opportunity_snapshot(organization_id, mission_id, snapshot_id),
     do: ContactPlans.fetch_opportunity_snapshot(organization_id, mission_id, snapshot_id)
 
@@ -132,6 +152,9 @@ defmodule Cadence.ContactPlanning.Plans do
 
   def list_plan_approvals(organization_id, mission_id, plan_id),
     do: ContactPlanApprovals.list(organization_id, mission_id, plan_id)
+
+  def list_plan_approvals_many(organization_id, mission_ids, since),
+    do: ContactPlanApprovals.list_many(organization_id, mission_ids, since)
 
   def plan_separation_required?(mission), do: ContactPlanApprovals.separation_required?(mission)
 

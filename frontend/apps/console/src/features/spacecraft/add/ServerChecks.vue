@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { shallowRef, watch } from "vue";
 import { useRemoteQuery } from "@/api";
 import {
   checkKeyText,
@@ -10,20 +10,28 @@ import {
 } from "@/features/changes/index.ts";
 import { useMissionScope } from "@/shell";
 import { ApCheckRows, ApPanel, ApRemote, plural, type ApCheckRow } from "@/ui";
+import { useDebounce } from "@/debounce.ts";
 import { useDraft } from "./context.ts";
 import { batchOps } from "./stage.ts";
 
 /** Server dry run of the batch (POST config/preview {ops}): validation and conflicts, nothing written. */
 const { proposal, profiles } = useDraft();
 const scope = useMissionScope();
-const ops = computed(() => {
+/** The dry run follows a pause in typing: the 500 ops are built and sent once, not per keystroke. */
+const SETTLE_MS = 400;
+type Key = Parameters<typeof previewOps>[0];
+const key = shallowRef<Key | null>(null);
+const settle = useDebounce(SETTLE_MS);
+const opsOf = (): Key | null => {
   const p = proposal();
   if (p.status !== "ready") return null;
   const batch = batchOps(p.report.rows, profiles(), p.profileId);
-  return batch.ok ? batch.ops : null;
-});
-const key = computed(() =>
-  ops.value ? { missionId: scope.value.mission.id, ops: ops.value } : null,
+  return batch.ok ? { missionId: scope.value.mission.id, ops: batch.ops } : null;
+};
+key.value = opsOf();
+watch(
+  () => proposal(),
+  () => settle.run(() => (key.value = opsOf())),
 );
 const preview = useRemoteQuery(key, previewOps);
 

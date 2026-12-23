@@ -123,8 +123,7 @@ defmodule EarendilSimulator do
             noise_amplitude: 0.05,
             spacecraft_frames:
               Map.new(1..count, fn index ->
-                name = "EARENDIL-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
-                {name, %{scid: index, vcid: 0}}
+                {EarendilProviderRef.name(index, count), %{scid: index, vcid: 0}}
               end)
           },
           fault_profile: %{},

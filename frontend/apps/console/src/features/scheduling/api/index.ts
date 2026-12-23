@@ -8,5 +8,4 @@ export * from "./drafting.ts";
 export * from "./plan-actions.ts";
 export * from "./availability.ts";
 export * from "./day-strip.ts";
-export * from "./names.ts";
 export * from "./plan-history.ts";

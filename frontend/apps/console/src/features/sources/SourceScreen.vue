@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onScopeDispose, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRemoteQuery } from "@/api";
-import { useMissionInvalidation } from "@/live";
+import { useConnection, useMissionInvalidation } from "@/live";
 import { useAdminMode, useMissionScope } from "@/shell";
 import { ApBreadcrumb, ApCallout, ApPageHeader, ApRemote, ApTag, type ApCrumb } from "@/ui";
 import { fetchSources } from "./api/index.ts";
@@ -12,7 +12,7 @@ import SourceFacts from "./SourceFacts.vue";
 import SourceRuns from "./SourceRuns.vue";
 import { fetchSourceDetail } from "./api/index.ts";
 
-/** One data source (L11 R2): facts, actions, bindings, TSDB runs. Polls while a run is active. */
+/** One data source (L11 R2): facts, actions, bindings, TSDB runs. A run's progress is pushed (`data_source_runs`), never polled (R93). */
 const props = defineProps<{ sourceId: string }>();
 const scope = useMissionScope();
 const missionId = computed(() => scope.value.mission.id);
@@ -37,17 +37,15 @@ watch(
   () => props.sourceId,
   () => (note.value = null),
 );
-// api-ops: poll R2 about every 5 s while a run is queued or running.
-let timer: ReturnType<typeof setInterval> | null = null;
-watch(
-  () => runsActive(detail.state.value.status === "ready" ? detail.state.value.value : null),
-  (active) => {
-    if (timer) clearInterval(timer);
-    timer = active ? setInterval(() => detail.refetch(), 5000) : null;
-  },
-  { immediate: true },
+// R93: the server announces a run's change of state; this reads the detail only (the list and the
+// bindings did not change). A reconnect re-reads everything, so a missed hint heals.
+useMissionInvalidation(missionId, ["data_source_runs"], () => detail.refetch());
+const connection = useConnection();
+const stale = computed(
+  () =>
+    connection.value !== "live" &&
+    runsActive(detail.state.value.status === "ready" ? detail.state.value.value : null),
 );
-onScopeDispose(() => timer && clearInterval(timer));
 function done(n: { tone: "nominal" | "crit"; text: string }) {
   note.value = n;
   detail.refetch();
@@ -80,6 +78,10 @@ const crumbs: readonly ApCrumb[] = [
         }}</ApCallout>
         <SourceActions v-else :mission-id="missionId" :source="value.source" @done="done" />
         <ApCallout v-if="note" :tone="note.tone">{{ note.text }}</ApCallout>
+        <ApCallout v-if="stale" tone="stale"
+          >The live connection is down. A run's state below may be out of date until it
+          returns.</ApCallout
+        >
         <SourceFacts :source="value.source" />
         <!-- A binding is the mission's even when it reads from a shared source: mission operators
           switch it (the server checks the binding's owner, not the source's; qa L11). -->

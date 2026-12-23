@@ -54,7 +54,7 @@ export function parseCsv(text: string): CsvResult {
         continue;
       }
       if (ch === '"') quoted = false;
-      else field += ch;
+      else field += ch ?? "";
     } else if (ch === '"' && field === "") quoted = true;
     else if (ch === ",") {
       record.push(field);
@@ -62,7 +62,7 @@ export function parseCsv(text: string): CsvResult {
     } else if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && source[i + 1] === "\n") i += 1;
       endRecord();
-    } else field += ch;
+    } else field += ch ?? "";
     i += 1;
   }
   if (quoted) return { ok: false, message: "The file ends inside a quoted value." };

@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useRemoteQuery } from "@/api";
-import { useConsoleScope } from "@/shell";
+import { canAdministerOrganization, useConsoleScope, useSession } from "@/shell";
 import {
   ApBreadcrumb,
   ApEmptyState,
@@ -26,7 +26,13 @@ const org = computed(() =>
     : null,
 );
 const id = computed(() => String(route.params.serviceId ?? ""));
-const { state, refetch } = useRemoteQuery(() => org.value?.id ?? null, fetchServiceIdentities);
+const session = useSession();
+/** A member can't read service identities: say so without asking (QA-1602), like Audit and Missions. */
+const isAdmin = computed(() => (org.value ? canAdministerOrganization(session, org.value) : false));
+const { state, refetch } = useRemoteQuery(
+  () => (isAdmin.value ? (org.value?.id ?? null) : null),
+  fetchServiceIdentities,
+);
 const identity = computed(() =>
   state.value.status === "ready"
     ? (state.value.value.service_identities.find((s) => s.id === id.value) ?? null)
@@ -51,7 +57,12 @@ const warning = computed(() =>
         { label: identity?.name ?? 'Service identity', literal: true },
       ]"
     />
+    <template v-if="org && !isAdmin">
+      <ApPageHeader label="Service identity" title="Service identity" size="reading" />
+      <ApEmptyState state="off" headline="Org admins see this." />
+    </template>
     <ApRemote
+      v-else
       forbidden-text="Org admins see this."
       :state="state"
       loading-label="Loading service identity…"

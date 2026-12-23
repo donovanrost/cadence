@@ -15,6 +15,7 @@ defmodule Cadence.Platform.PlatformAudit do
   require Logger
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.PlatformAudit.PlatformEventRow
   alias Cadence.Platform.Repo
 
@@ -46,14 +47,20 @@ defmodule Cadence.Platform.PlatformAudit do
       occurred_at: DateTime.utc_now()
     })
 
-    :ok
+    announce(Map.get(attrs, :organization_id))
   rescue
     error ->
       Logger.error("platform audit write failed (#{action}): #{Exception.message(error)}")
       :ok
   end
 
-  @doc "Newest first; `after` is the last id of the previous page."
+  # The organization audit shows the events that name an organization.
+  defp announce(organization_id) when is_binary(organization_id),
+    do: Audited.publish(organization_id, "platform")
+
+  defp announce(_none), do: :ok
+
+  @doc "Newest first; `after` is the last id of the previous page, `since` keeps the events at or after it."
   @spec list_events(keyword()) :: [PlatformEventRow.t()]
   def list_events(opts \\ []) do
     limit = Keyword.get(opts, :limit, 100)
@@ -61,6 +68,7 @@ defmodule Cadence.Platform.PlatformAudit do
     PlatformEventRow
     |> maybe_organization(Keyword.get(opts, :organization_id))
     |> maybe_after(Keyword.get(opts, :after))
+    |> maybe_since(Keyword.get(opts, :since))
     |> order_by([e], desc: e.occurred_at, desc: e.platform_event_id)
     |> limit(^limit)
     |> Repo.all()
@@ -80,6 +88,9 @@ defmodule Cadence.Platform.PlatformAudit do
 
   defp maybe_organization(query, nil), do: query
   defp maybe_organization(query, id), do: where(query, [e], e.organization_id == ^id)
+
+  defp maybe_since(query, nil), do: query
+  defp maybe_since(query, since), do: where(query, [e], e.occurred_at >= ^since)
 
   defp maybe_after(query, nil), do: query
 

@@ -13,7 +13,14 @@ const columns: readonly ApColumn[] = [
 </script>
 
 <template>
-  <ApTable :columns="columns" :rows="rows" :row-key="(m) => m.user_id" caption="People">
+  <!-- R95: a large organization draws the rows in view; each row is name and email, two lines. -->
+  <ApTable
+    :columns="columns"
+    :rows="rows"
+    :row-key="(m) => m.user_id"
+    caption="People"
+    :virtual="{ rowHeight: 58, above: 100 }"
+  >
     <template #cell-name="{ row }">
       <span class="flex flex-col">
         <RouterLink

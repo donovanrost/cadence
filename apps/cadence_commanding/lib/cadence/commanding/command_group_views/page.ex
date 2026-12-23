@@ -1,8 +1,9 @@
 defmodule Cadence.Commanding.CommandGroupViews.Page do
   @moduledoc """
   A command group's targets and events, paged (#795): a group of thousands of targets is never
-  sent whole. Pure over a group view (`CommandGroups.get/4`), so a page and the summary it comes
-  with are read from the same moment.
+  sent whole, and never read whole either. The targets are filtered and paged in SQL
+  (`MemberStages.targets/4`), and only the members of the page's targets are read; the events are
+  paged in SQL (`Rows.events_page/3`).
 
   - **Targets** are in target order (`index`), filterable by `stage` (a comma list of member
     stages, the target's own), `q` (case-insensitive substring of the name or spacecraft id) and
@@ -15,6 +16,15 @@ defmodule Cadence.Commanding.CommandGroupViews.Page do
   another group, mission or list is `{:error, :invalid_cursor}`.
   """
 
+  alias Cadence.Commanding.CommandGroupViews.{
+    Members,
+    MemberStages,
+    ReleaseRefusals,
+    Rows,
+    WithdrawnAfterGo
+  }
+
+  alias Cadence.Commanding.CommandGroups.Contracts.CommandGroup
   alias Cadence.Commanding.Queue.Groups.CommandGroupEventRow
 
   @default_targets 100
@@ -22,92 +32,135 @@ defmodule Cadence.Commanding.CommandGroupViews.Page do
   @default_events 50
   @max_events 200
   @max_q 100
-  # What "Needs you" lists: a target whose delivery failed or can't be told, and one whose lane is
-  # held by a release of unknown outcome (`blocked`, which sits on a waiting target).
-  @needs_you_stages ~w(verify_failed release_failed indeterminate)a
   @stages ~w(awaiting_go queued_for_contact radiating executed verified no_verifier verify_failed
              release_failed indeterminate canceled rejected excluded)
 
   @type error :: :invalid_cursor | {:invalid_params, map()}
 
-  @doc "The view with its first pages: the first targets and the latest events, with their totals."
-  @spec first(map()) :: map()
-  def first(view) do
-    {:ok, targets} = targets(view, %{})
-    {:ok, events} = events(view, %{})
+  @doc """
+  The first targets and the latest events of `group`, with their totals: the group read's
+  `targets`, `targets_page`, `events` and `events_page`, and the summary of the withdrawn flags.
+  """
+  @spec first(binary(), binary(), CommandGroup.t()) :: %{
+          targets: [map()],
+          targets_page: map(),
+          events: [map()],
+          events_page: map(),
+          withdrawn_after_go: map() | nil
+        }
+  def first(org, mission, %CommandGroup{} = group) do
+    {flags, summary} = WithdrawnAfterGo.for_group(org, mission, group)
+    {:ok, targets} = targets(org, mission, group, %{}, {flags, summary})
+    {:ok, events} = events(mission, group, %{})
 
-    view
-    |> Map.put(:targets, targets.targets)
-    |> Map.put(:targets_page, %{
-      total: targets.total,
-      unnamed: Enum.count(view.targets, &unnamed?/1),
-      revision: revision(view.targets),
-      next_cursor: targets.next_cursor
-    })
-    |> Map.put(:events, events.events)
-    |> Map.put(:events_page, %{total: events.total, next_cursor: events.next_cursor})
+    %{
+      targets: targets.targets,
+      targets_page: %{
+        total: targets.total,
+        unnamed: Enum.count(group.targets, &unnamed?/1),
+        # Changes whenever any target, as a page shows it, does: a live client refetches its pages
+        # then. It covers the members' stages, times and reasons, a held lane and a withdrawn flag.
+        revision: :erlang.phash2({MemberStages.digest(org, mission, group), flags}),
+        next_cursor: targets.next_cursor
+      },
+      events: events.events,
+      events_page: %{total: events.total, next_cursor: events.next_cursor},
+      withdrawn_after_go: summary
+    }
   end
 
-  # Changes whenever any target, as a page shows it, does: a live client refetches its pages then.
-  # It covers everything a page of targets shows (stage, `blocked`, each member's times, reasons and
-  # release refusal), not just the stage, so a change a client would see on a page it holds moves it.
-  defp revision(targets), do: :erlang.phash2(targets)
-
-  @doc "A page of targets. `params`: `limit`, `cursor`, `stage`, `q` (strings, as on the wire)."
-  @spec targets(map(), map()) ::
+  @doc """
+  A page of targets. `params`: `limit`, `cursor`, `stage`, `q`, `needs_you`, `unnamed` (strings,
+  as on the wire). `withdrawn` is `WithdrawnAfterGo.for_group/3`'s answer when the caller has it.
+  """
+  @spec targets(binary(), binary(), CommandGroup.t(), map(), tuple() | nil) ::
           {:ok, %{targets: [map()], total: non_neg_integer(), next_cursor: binary() | nil}}
           | {:error, error()}
-  def targets(view, params) do
+  def targets(org, mission, group, params, withdrawn \\ nil) do
     with {:ok, limit} <- limit(params, @default_targets, @max_targets),
          {:ok, stages} <- stages(params["stage"]),
          {:ok, q} <- query(params["q"]),
          {:ok, needs_you} <- flag(params["needs_you"], "needs_you"),
          {:ok, unnamed} <- flag(params["unnamed"], "unnamed"),
-         {:ok, after_index} <- cursor(view, params["cursor"], "targets") do
-      matching =
-        Enum.filter(
-          view.targets,
-          &(stage?(&1, stages) and named?(&1, q) and needs_you?(&1, needs_you) and
-              unnamed?(&1, unnamed))
-        )
+         {:ok, after_index} <- cursor(group, params["cursor"], "targets") do
+      page =
+        MemberStages.targets(org, mission, group, %{
+          stages: stages,
+          q: if(q == "", do: nil, else: q),
+          needs_you: needs_you,
+          unnamed: unnamed,
+          after_index: after_index,
+          limit: limit
+        })
 
-      remaining = Enum.filter(matching, &(after_index == nil or &1.index > after_index))
-      page = Enum.take(remaining, limit)
+      flags = flags(org, mission, group, page.rows, withdrawn)
+
+      targets =
+        org
+        |> Members.targets(mission, group, page.rows)
+        |> with_refusals(org, mission, group)
+        |> Enum.map(&Map.put(&1, :withdrawn_after_go, Map.get(flags, &1.index)))
 
       {:ok,
        %{
-         targets: page,
-         total: length(matching),
-         next_cursor:
-           if(length(remaining) > limit, do: encode(view, "targets", List.last(page).index))
+         targets: targets,
+         total: page.total,
+         next_cursor: if(page.more?, do: encode(group, "targets", List.last(page.rows).index))
        }}
     end
+  end
+
+  # The caller's flags for the whole group, or the flags of the page's targets alone.
+  defp flags(_org, _mission, _group, _rows, {flags, _summary}), do: flags
+
+  defp flags(org, mission, group, rows, nil) do
+    indexes = MapSet.new(rows, & &1.index)
+
+    WithdrawnAfterGo.flags(
+      org,
+      mission,
+      group,
+      Enum.filter(group.targets, &(&1["index"] in indexes))
+    )
+  end
+
+  # Only a page with members reads the group's `released_on_contact` events.
+  defp with_refusals([], _org, _mission, _group), do: []
+
+  defp with_refusals(targets, org, mission, group) do
+    releases = Rows.events(mission, group.command_group_id, kinds: ["released_on_contact"])
+    ReleaseRefusals.put(targets, releases, org, mission)
   end
 
   @doc """
   A page of events, newest last, optionally only of some `kind`s (a comma list). A cursor is the
   page before the one it came from.
   """
-  @spec events(map(), map()) ::
+  @spec events(binary(), CommandGroup.t(), map()) ::
           {:ok, %{events: [map()], total: non_neg_integer(), next_cursor: binary() | nil}}
           | {:error, error()}
-  def events(view, params) do
+  def events(mission, %CommandGroup{} = group, params) do
     with {:ok, limit} <- limit(params, @default_events, @max_events),
          {:ok, kinds} <- kinds(params["kind"]),
-         {:ok, before_key} <- cursor(view, params["cursor"], "events") do
-      matching = Enum.filter(view.events, &(kinds == nil or to_string(&1.kind) in kinds))
-      keyed = Enum.map(matching, &{key(&1), &1})
-      older = Enum.filter(keyed, fn {k, _event} -> before_key == nil or k < before_key end)
-      page = Enum.take(older, -limit)
+         {:ok, before_key} <- cursor(group, params["cursor"], "events") do
+      page =
+        Rows.events_page(mission, group.command_group_id,
+          kinds: kinds,
+          limit: limit,
+          before: before(before_key)
+        )
 
       {:ok,
        %{
-         events: Enum.map(page, &elem(&1, 1)),
-         total: length(matching),
-         next_cursor: if(length(older) > limit, do: encode(view, "events", elem(hd(page), 0)))
+         events: page.events,
+         total: page.total,
+         next_cursor: if(page.more?, do: encode(group, "events", key(hd(page.events))))
        }}
     end
   end
+
+  defp before(nil), do: nil
+  defp before([at, id]), do: {DateTime.from_unix!(at, :microsecond), id}
 
   defp key(%{at: at, id: id}), do: [DateTime.to_unix(at, :microsecond), id]
 
@@ -136,7 +189,7 @@ defmodule Cadence.Commanding.CommandGroupViews.Page do
     stages = String.split(value, ",", trim: true)
 
     if stages != [] and Enum.all?(stages, &(&1 in @stages)),
-      do: {:ok, MapSet.new(stages)},
+      do: {:ok, stages},
       else: invalid("stage", "must be a comma list of #{Enum.join(@stages, " | ")}")
   end
 
@@ -163,16 +216,9 @@ defmodule Cadence.Commanding.CommandGroupViews.Page do
   defp flag("false", _field), do: {:ok, false}
   defp flag(_value, field), do: invalid(field, "must be true or false")
 
-  defp needs_you?(_target, false), do: true
-
-  defp needs_you?(target, true),
-    do: target.stage in @needs_you_stages or not is_nil(target.blocked)
-
   # A target with no name to show: what the console's GO check counts (nil or empty).
-  defp unnamed?(_target, false), do: true
-  defp unnamed?(target, true), do: unnamed?(target)
-
-  defp unnamed?(%{name: name}), do: is_nil(name) or name == ""
+  defp unnamed?(%{"name" => name}), do: is_nil(name) or name == ""
+  defp unnamed?(_target), do: true
 
   defp query(nil), do: {:ok, nil}
 
@@ -181,29 +227,18 @@ defmodule Cadence.Commanding.CommandGroupViews.Page do
 
   defp query(_value), do: invalid("q", "must be text of at most #{@max_q} characters")
 
-  defp stage?(_target, nil), do: true
-  defp stage?(target, stages), do: Atom.to_string(target.stage) in stages
-
-  defp named?(_target, nil), do: true
-  defp named?(_target, ""), do: true
-
-  defp named?(target, q) do
-    [target.name, target.spacecraft_id]
-    |> Enum.any?(&(is_binary(&1) and String.contains?(String.downcase(&1), q)))
-  end
-
-  defp encode(view, sort, key) do
-    %{"m" => view.group.mission_id, "g" => view.group.command_group_id, "s" => sort, "k" => key}
+  defp encode(group, sort, key) do
+    %{"m" => group.mission_id, "g" => group.command_group_id, "s" => sort, "k" => key}
     |> Jason.encode!()
     |> Base.url_encode64(padding: false)
   end
 
-  defp cursor(_view, nil, _sort), do: {:ok, nil}
+  defp cursor(_group, nil, _sort), do: {:ok, nil}
 
-  defp cursor(view, cursor, sort) when is_binary(cursor) do
+  defp cursor(group, cursor, sort) when is_binary(cursor) do
     with {:ok, raw} <- Base.url_decode64(cursor, padding: false),
-         {:ok, %{"m" => mission, "g" => group, "s" => ^sort, "k" => key}} <- Jason.decode(raw),
-         true <- mission == view.group.mission_id and group == view.group.command_group_id,
+         {:ok, %{"m" => mission, "g" => id, "s" => ^sort, "k" => key}} <- Jason.decode(raw),
+         true <- mission == group.mission_id and id == group.command_group_id,
          true <- valid_key?(sort, key) do
       {:ok, key}
     else
@@ -211,7 +246,7 @@ defmodule Cadence.Commanding.CommandGroupViews.Page do
     end
   end
 
-  defp cursor(_view, _cursor, _sort), do: {:error, :invalid_cursor}
+  defp cursor(_group, _cursor, _sort), do: {:error, :invalid_cursor}
 
   defp valid_key?("targets", key), do: is_integer(key)
   defp valid_key?("events", [at, id]), do: is_integer(at) and is_binary(id)

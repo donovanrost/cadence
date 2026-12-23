@@ -131,7 +131,9 @@ defmodule Cadence.Contacts.PassRow do
 
   # nil when no uplink leg was requested (downlink-only): there's nothing to confirm. False once
   # an accepted change dropped the leg (U46: the pass has no command window then).
-  defp uplink_confirmed(%ProviderReservation{} = reservation) do
+  @doc "Whether the booking's uplink leg is confirmed (nil: none was requested)."
+  @spec uplink_confirmed(ProviderReservation.t()) :: boolean() | nil
+  def uplink_confirmed(%ProviderReservation{} = reservation) do
     if is_map(get_in(reservation.request_document || %{}, ["uplink"])) do
       get_in(reservation.provider_confirmed_snapshot_document || %{}, ["uplink", "status"]) ==
         "included" and not Bookings.uplink_leg_dropped?(reservation)

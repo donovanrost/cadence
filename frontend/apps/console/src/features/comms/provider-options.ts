@@ -39,6 +39,7 @@ export function errorWords(
 
 /** A refused stage's details (`invalid_op`), read for the delivery's coded egress refusal. */
 const stageDetails = d.object({
+  // bound: derive reports at most one error or row per setting of the transport kind, a schema fixed in code (apps/cadence_ground_network/lib/cadence/ground_network/comms/transport_kinds)
   errors: d.array(
     d.object({
       /** Only the delivery's path matters here; any other reads as unrecognized. */

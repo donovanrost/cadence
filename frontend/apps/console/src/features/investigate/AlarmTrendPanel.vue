@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { tailPoints, useSpacecraftTail } from "./tail.ts";
 import { computed, ref, watch } from "vue";
-import type { RemoteState } from "@/api/index.ts";
+import { scidRef, type RemoteState, type Scid } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import {
   formatAbsolute,
@@ -33,6 +33,7 @@ import TrendBlock from "./TrendBlock.vue";
 import {
   formatRate,
   limitSegments,
+  limitsCut,
   RANGES,
   ratePerHour,
   toSeries,
@@ -40,13 +41,15 @@ import {
   type RangeKey,
 } from "./model.ts";
 import { usePointTrend } from "./useInvestigate.ts";
+import type { AlarmSeed } from "./useAlarmContext.ts";
 
 /**
  * B1 · Alarm trend: readouts (the episode's last value with its time, Rate), range, chart. Spec:
  * Investigate.md §B1. An alarm row carries no value or limits (#1117); the episode does.
  */
 const props = defineProps<{
-  sc: FleetSpacecraft;
+  scid: Scid;
+  sc: FleetSpacecraft | null;
   alarms: RemoteState<AlarmsPage>;
   /** Load more of this spacecraft's alarms (#827): the list holds a page at a time. */
   more: { load: () => void; busy: boolean; failed: boolean };
@@ -57,10 +60,17 @@ const props = defineProps<{
   episode?: EpisodeDetail | null;
   /** No active alarm: the latest cleared episode, shown back in limits (§B1). */
   resolved?: Episode | null;
+  /** The alarm context has not answered: the point's reads wait for it (QA-9401). */
+  waiting?: boolean;
+  /** What the context holds of the first history and intervals. */
+  seed?: AlarmSeed;
 }>();
 defineEmits<{ retry: [] }>();
 const range = defineModel<RangeKey>("range", { required: true });
 const scope = useMissionScope();
+/** The reads go by SCID and do not wait for the row (R94). */
+const craft = computed(() => scidRef(props.scid));
+const label = computed(() => props.sc?.name ?? `SCID ${String(props.scid)}`);
 /** What B1 plots: the alarm's point, else the last resolved alarm's. */
 /** Set while the list holds only part of this spacecraft's active alarms (#827). */
 const partial = computed(() => {
@@ -91,9 +101,11 @@ const resolvedAt = computed(() => {
 
 const trend = usePointTrend(
   computed(() => scope.value.mission.id),
-  computed(() => props.sc.id),
-  computed(() => subject.value?.id ?? null),
+  craft,
+  computed(() => (props.waiting ? null : (subject.value?.id ?? null))),
   range,
+  computed(() => props.sc?.id ?? null),
+  props.seed,
 );
 const rangeLabel = computed(
   () => RANGES.find((r) => r.value === range.value)?.label ?? range.value,
@@ -105,7 +117,7 @@ const rangeLabel = computed(
 const MAX_ADDED = 3;
 const added = ref<TelemetryPoint[]>([]);
 watch(
-  () => props.sc.id,
+  () => props.scid,
   () => (added.value = []),
 );
 const plotted = computed(() => [
@@ -120,7 +132,7 @@ const hover = ref<number | null>(null);
 /** M8 live tail for the shown points; history stays authoritative and refetches as before. */
 const tail = useSpacecraftTail(
   computed(() => scope.value.mission.id),
-  computed(() => props.sc.id),
+  computed(() => props.sc?.id ?? null),
   plotted,
   () => trend.history.refetch(),
 );
@@ -144,7 +156,13 @@ const view = computed(() => {
     limits,
     rate: ratePerHour(series, h.value.bucket_width_ms),
     stepMs: h.value.bucket_width_ms,
-    sentence: trendSentence(a.name, rangeLabel.value, series, limits),
+    sentence: trendSentence(
+      a.name,
+      rangeLabel.value,
+      series,
+      limits,
+      limitsCut(i.status === "ready" ? i.value : null),
+    ),
   };
 });
 
@@ -185,19 +203,19 @@ const ranges = RANGES.map((r) => ({ value: r.value, label: r.label }));
         class="mb-3"
         :shown="partial.shown"
         :total="partial.total"
-        :noun="`active alarms on ${sc.name}`"
+        :noun="`active alarms on ${label}`"
         :has-more="true"
         :busy="more.busy"
         :error="more.failed ? '' : null"
         @more="more.load"
       />
       <ApCallout v-if="!alarm && !limitsConfigured" tone="off">
-        Ground limits aren't configured, so no point on {{ sc.name }} is checked against limits.
+        Ground limits aren't configured, so no point on {{ label }} is checked against limits.
       </ApCallout>
-      <ApCallout v-else-if="!subject" tone="nominal">No active alarm on {{ sc.name }}.</ApCallout>
+      <ApCallout v-else-if="!subject" tone="nominal">No active alarm on {{ label }}.</ApCallout>
       <div v-else class="flex flex-col gap-3">
         <slot name="lifecycle" />
-        <AlarmProvenance v-if="episode" :episode="episode" :sc="sc" />
+        <AlarmProvenance v-if="episode" :episode="episode" :scid="scid" />
         <div class="flex flex-wrap items-end justify-between gap-3">
           <ApCallout v-if="!alarm" tone="nominal" class="flex-1">
             Resolved at {{ resolvedAt ?? "an unknown time" }} · back in limits.
@@ -246,7 +264,7 @@ const ranges = RANGES.map((r) => ({ value: r.value, label: r.label }));
           >
           <AddPointSearch
             :mission-id="scope.mission.id"
-            :spacecraft-id="sc.id"
+            :spacecraft-id="craft"
             :exclude="plotted"
             :full="added.length >= MAX_ADDED"
             @add="addPoint"
@@ -257,7 +275,8 @@ const ranges = RANGES.map((r) => ({ value: r.value, label: r.label }));
           :key="p.id"
           v-model:hover="hover"
           :mission-id="scope.mission.id"
-          :spacecraft-id="sc.id"
+          :spacecraft-id="craft"
+          :focus-id="sc?.id ?? null"
           :point="p"
           :range="range"
           :range-label="rangeLabel"

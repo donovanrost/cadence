@@ -39,4 +39,14 @@ defmodule Cadence.Telemetry.Semantics do
   @doc "Per spacecraft, its worst active live alarm and how many are active: one statement."
   @spec fleet_alarms(binary(), binary()) :: %{binary() => FleetAlarms.alarm()}
   def fleet_alarms(organization_id, mission_id), do: FleetAlarms.load(organization_id, mission_id)
+
+  @doc "The newest receipt of each of `spacecraft_ids` with an active alarm (`id => time`): one statement."
+  @spec alarm_receipts(binary(), binary(), [binary()]) :: %{binary() => DateTime.t()}
+  def alarm_receipts(organization_id, mission_id, spacecraft_ids),
+    do: FleetAlarms.last_received(organization_id, mission_id, spacecraft_ids)
+
+  @doc "How many of the mission's active spacecraft are among `heard_ids` or have an alarm receipt: one statement."
+  @spec heard_count(binary(), binary(), [binary()]) :: non_neg_integer()
+  def heard_count(organization_id, mission_id, heard_ids),
+    do: FleetAlarms.heard_count(organization_id, mission_id, heard_ids)
 end

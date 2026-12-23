@@ -44,6 +44,8 @@ export const holdReasons = [
   "catalog_cancels_commands",
   // U81 §1 (domain fbc2ae00c, api setup.md): another mission of the org flies this SCID.
   "scid_shared_in_organization",
+  // QA-5004 (R70, DEC-T5-5): another spacecraft of the mission has this name; a warning, not an error.
+  "spacecraft_name_exists",
 ] as const;
 export type HoldReason = (typeof holdReasons)[number];
 /** Validation errors' codes the console words on their field (#1201: a taken provider name). */
@@ -64,7 +66,11 @@ const holdDetails = object({
   catalog_revision_number: decoders.optional(nullable(integer)),
   mission_model_revision_id: decoders.optional(nullable(token)),
   used_by: decoders.optional(
-    array(object({ point_id: string, name: nullable(string), definition_id: token }), 200),
+    decoders.capped(
+      object({ point_id: string, name: nullable(string), definition_id: token }),
+      200,
+      "Hold used_by",
+    ),
   ),
   /**
    * U81 §1 scid_shared_in_organization (api setup.md): the shared SCID, the shared provider accounts
@@ -72,9 +78,25 @@ const holdDetails = object({
    * many missions the item stands for.
    */
   scid: decoders.optional(nullable(integer)),
-  provider_accounts: decoders.optional(array(object({ id: token, name: nullable(string) }), 200)),
+  provider_accounts: decoders.optional(
+    decoders.capped(object({ id: token, name: nullable(string) }), 200, "Hold provider accounts"),
+  ),
   mission: decoders.optional(nullable(object({ id: token, name: nullable(string) }))),
   mission_count: decoders.optional(nullable(integer)),
+  /** spacecraft_name_exists: the name, the other craft by Name and SCID, and how many more share it. */
+  name: decoders.optional(nullable(string)),
+  existing: decoders.optional(
+    nullable(
+      object({
+        id: token,
+        name: string,
+        scid: nullable(integer),
+        archived: boolean,
+        in_set: boolean,
+      }),
+    ),
+  ),
+  also: decoders.optional(nullable(integer)),
 });
 
 // Items are diagnostics: ids and reasons may be absent or null without failing the preview (qa #18).
@@ -85,7 +107,7 @@ const previewItem = object({
   entity_id: decoders.optional(nullable(token)),
   reason: decoders.optional(nullable(decoders.knownText(holdReasons))),
   errors: decoders.optional(
-    array(
+    decoders.capped(
       object({
         path: string,
         message: string,
@@ -100,6 +122,7 @@ const previewItem = object({
         ),
       }),
       200,
+      "Hold field errors",
     ),
   ),
   // Compatibility HOLD (DECISIONS #33, domain): both values named.
@@ -122,17 +145,18 @@ const previewItem = object({
   details: (v: unknown, path = "") => (isRecord(v) ? holdDetails(v, path) : null),
   /** #65 catalog holds (catalog-generations.md): who moves from → to, and the requests involved. */
   /** #796: the first few craft an item moves or names, by name (`spacecraft_count` says how many); never every id. */
+  // bound: @sample 5 (apps/cadence_fleet/lib/cadence/fleet/config_labels.ex:74)
   spacecraft_sample: decoders.optional(array(object({ id: token, name: string }), 5)),
   from: decoders.optional(nullable(token)),
   to: decoders.optional(nullable(token)),
-  requests: decoders.optional(array((v: unknown) => v, 5000)),
+  requests: decoders.optional(decoders.capped((v: unknown) => v, 5000, "Hold requests")),
   /** Raw comparison for Technical details (api 76a66307); the sentence is the plain reading. */
   detail: decoders.optional(nullable(string)),
   cause: decoders.optional(nullable(token)),
   entity_name: decoders.optional(nullable(string)),
   // Conflict detail (api 062a73f8): what moved under a staged change, where and by whom.
   paths: decoders.optional(
-    array(
+    decoders.capped(
       object({
         path: string,
         label: decoders.optional(nullable(string)),
@@ -146,6 +170,7 @@ const previewItem = object({
         changed_by: decoders.optional(nullable(actor)),
       }),
       200,
+      "Hold conflict paths",
     ),
   ),
 });
@@ -169,9 +194,18 @@ export const diffEntry = object({
   entity_id: decoders.optional(nullable(string)),
   entity_name: decoders.optional(nullable(string)),
   action: decoders.known(opActions),
-  fields: decoders.optional(array(diffField, 2000)),
+  // bound: a diff lists the union of two documents' paths, 2 x max_document_paths 500 (apps/cadence_fleet/lib/cadence/fleet/change_sets/limits.ex: max_diff_fields)
+  fields: decoders.optional(array(diffField, 1_000)),
 });
 export type DiffEntry = Decoded<typeof diffEntry>;
+
+/** Counts by keep code: a record of non-negative integers (the codes are the server's words). */
+const keepCounts = (value: unknown, path = ""): Readonly<Record<string, number>> => {
+  if (!isRecord(value)) throw new decoders.DecodeError(path, "object");
+  return Object.fromEntries(
+    Object.entries(value).map(([code, n]) => [code, integer(n, `${path}.${code}`)]),
+  );
+};
 
 /** Why an effect's spacecraft keeps its value (domain 2ef4ca79). */
 const keepCodes = ["older_profile_version", "catalog_override", "framing_governed"] as const;
@@ -204,21 +238,26 @@ export const previewReader = object({
   has_active_configuration: decoders.optional(boolean),
   /** #522: what applying does (SC, Routes, readiness after); optional, null when not computed. */
   outcome: outcomeReader,
-  diffs: decoders.optional(array(diffEntry, 5000)),
+  // bound: one diff per op, at most max_set_ops 1,000 (apps/cadence_fleet/lib/cadence/fleet/change_sets/limits.ex: max_set_ops)
+  diffs: decoders.optional(array(diffEntry, 1_000)),
+  // bound: the preview's fixed checks (checkKeys below)
   checks: array(
     object({
       key: decoders.knownText(checkKeys),
       verdict,
       /** #65: true when an item can't be acknowledged away (apply waits for it to clear). */
       blocking: decoders.optional(boolean),
-      items: array(previewItem, 500),
+      // bound: at most 10 items per op: a conflict or an error is one per op, each hold kind adds at most one (apps/cadence_fleet/lib/cadence/fleet/change_sets/limits.ex: max_check_items)
+      items: array(previewItem, 10_000),
     }),
     20,
   ),
+  // bound: one effect per op, at most max_set_ops 1,000 (apps/cadence_fleet/lib/cadence/fleet/change_sets/limits.ex: max_set_ops)
   effects: array(
     object({
       op_id: token,
       changes: integer,
+      // bound: a sample of keep_sample 50; keeps_total and keeps_by_code count them all (apps/cadence_fleet/lib/cadence/fleet/change_sets/limits.ex: keep_sample, effects.ex)
       keeps: array(
         object({
           spacecraft: spacecraftRef,
@@ -227,10 +266,14 @@ export const previewReader = object({
           /** domain 2ef4ca79: older_profile_version | catalog_override | framing_governed. */
           code: decoders.optional(nullable(decoders.knownText(keepCodes))),
         }),
-        5000,
+        50,
       ),
+      /** Every craft that keeps its value, whatever the sample holds. */
+      keeps_total: integer,
+      /** The same count by the server's code (older_profile_version, catalog_override, framing_governed). */
+      keeps_by_code: keepCounts,
     }),
-    500,
+    1_000,
   ),
 });
 export type Preview = Decoded<typeof previewReader>;

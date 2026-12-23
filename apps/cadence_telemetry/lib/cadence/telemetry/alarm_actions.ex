@@ -10,6 +10,7 @@ defmodule Cadence.Telemetry.AlarmActions do
   """
 
   alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Contracts.Mission
@@ -35,6 +36,32 @@ defmodule Cadence.Telemetry.AlarmActions do
   def get_episode(%Scope{} = scope, mission_id, episode_id) do
     with {:ok, mission} <- authorize(scope, mission_id, :read),
          do: DataAlarms.get_episode(mission.mission_id, episode_id)
+  end
+
+  @doc "QA-13201: one page of an episode's older events (`Cadence.Telemetry.Alarms.page_episode_events/3`)."
+  @spec page_episode_events(Scope.t(), String.t(), String.t(), map()) ::
+          {:ok, %{source: atom(), events: [map()], next: term()}} | {:error, term()}
+  def page_episode_events(%Scope{} = scope, mission_id, episode_id, filters \\ %{}) do
+    with {:ok, mission} <- authorize(scope, mission_id, :read),
+         do: DataAlarms.page_episode_events(mission.mission_id, episode_id, filters)
+  end
+
+  @doc "The open episode of a spacecraft on a point, with its events (Investigate's context)."
+  @spec get_open_episode(Scope.t(), String.t(), String.t(), String.t()) ::
+          {:ok, map()} | {:error, term()}
+  def get_open_episode(%Scope{} = scope, mission_id, spacecraft_id, point_id) do
+    with {:ok, mission} <- authorize(scope, mission_id, :read),
+         do: DataAlarms.get_open_episode(mission.mission_id, spacecraft_id, point_id)
+  end
+
+  @doc "The episode History opens on for a spacecraft (`Cadence.Telemetry.Alarms.History.pick/4`)."
+  @spec pick_history_episode(Scope.t(), String.t(), String.t(), String.t() | nil, DateTime.t()) ::
+          {:ok, map() | nil} | {:error, term()}
+  def pick_history_episode(%Scope{} = scope, mission_id, spacecraft_id, episode_id, now) do
+    with {:ok, mission} <- authorize(scope, mission_id, :read),
+         do:
+           {:ok,
+            DataAlarms.pick_history_episode(mission.mission_id, spacecraft_id, episode_id, now)}
   end
 
   @doc """
@@ -136,6 +163,7 @@ defmodule Cadence.Telemetry.AlarmActions do
     with {:ok, mission} <- authorize(scope, mission_id, :act),
          {:ok, episode} <- fun.(mission.mission_id, actor(scope)) do
       DataAlarms.missions_changed([mission.mission_id])
+      Audited.publish(mission.organization_id, "alarms", mission.mission_id)
       {:ok, DataAlarms.episode_view(episode)}
     end
   end

@@ -11,7 +11,7 @@ export function craftLine(g: AffectedGroup): string {
   const names = g.spacecraft.map((s) => craftName(s.name));
   const more = g.spacecraft_count - names.length;
   if (more > 0) return `On ${names.join(", ")} and ${formatCount(more)} more`;
-  if (names.length <= 1) return names.length ? `On ${names[0]}` : "";
+  if (names.length <= 1) return names.length ? `On ${names[0] ?? ""}` : "";
   return `On ${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
 }
 

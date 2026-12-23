@@ -20,10 +20,18 @@ const busy = ref(false);
 const failure = ref<string | null>(null);
 const inUse = (details: unknown) => {
   const r = decoders.decode(
-    decoders.object({ missions: decoders.array(decoders.object({ name: decoders.string }), 500) }),
+    decoders.object({
+      missions: decoders.cut(
+        decoders.object({ name: decoders.string }),
+        500,
+        "Missions using the account",
+      ),
+    }),
     details,
   );
-  return r.ok ? r.value.missions.map((m) => m.name) : null;
+  if (!r.ok) return null;
+  const more = decoders.omittedOf(r.value.missions);
+  return [...r.value.missions.map((m) => m.name), ...(more > 0 ? [`and ${more} more`] : [])];
 };
 
 async function remove() {

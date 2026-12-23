@@ -72,6 +72,38 @@ defmodule CadenceWeb.Console.Fleet.ConfigParams do
     end
   end
 
+  @doc "A revision's entry page: `limit` (1..200) and `after`, the last position seen."
+  @spec entry_opts(map()) :: {:ok, keyword()} | {:error, map()}
+  def entry_opts(params) do
+    with {:ok, limit} <- optional_int(params["limit"], :limit, 1..200),
+         {:ok, after_position} <- optional_int(params["after"], :after, 0..1_000_000_000) do
+      {:ok, Enum.reject([limit: limit, after: after_position], fn {_key, v} -> is_nil(v) end)}
+    end
+  end
+
+  @doc """
+  A comparison's entity page: `limit` (1..200) and `after`, the `kind:entity_id` of the last
+  entity seen.
+  """
+  @spec compare_opts(map()) :: {:ok, keyword()} | {:error, map()}
+  def compare_opts(params) do
+    with {:ok, limit} <- optional_int(params["limit"], :limit, 1..200),
+         {:ok, after_key} <- cursor(params["after"]) do
+      {:ok, Enum.reject([limit: limit, after: after_key], fn {_key, v} -> is_nil(v) end)}
+    end
+  end
+
+  defp cursor(nil), do: {:ok, nil}
+
+  defp cursor(value) when is_binary(value) do
+    case String.split(value, ":", parts: 2) do
+      [kind, entity_id] when kind != "" and entity_id != "" -> {:ok, {kind, entity_id}}
+      _other -> {:error, %{after: "must be kind:entity_id"}}
+    end
+  end
+
+  defp cursor(_value), do: {:error, %{after: "must be kind:entity_id"}}
+
   defp op(op) when is_map(op) do
     Enum.reduce(op, %{}, fn {key, value}, acc ->
       case Map.fetch(@op_keys, key) do

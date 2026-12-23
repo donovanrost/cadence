@@ -107,8 +107,9 @@ with no display name reads their `id` with `name: null`.
 - `invalidate` with resource **`configuration`** after every mutation. Refetch `GET /config` (and
   revisions if they're open). Applies that touch spacecraft or profiles also emit `spacecraft`.
 - **`change_set_progress`** `{change_set_id, key, label, state, at}`: apply steps (`validate`,
-  `write_config`, `notify_runtime`, `verify`; `state` = `running | done | failed`) for the mission's
-  current open set. The channel follows whichever set is current. In P1 the apply runs inside the
+  `write_config`, `notify_runtime`, `verify`; `state` = `running | done | failed`) for any of the
+  mission's change sets; it arrives on the mission's configuration topic, so the channel reads no
+  configuration per socket, and `change_set_id` says which set. In P1 the apply runs inside the
   submit/review HTTP call, so the steps arrive while that request is in flight.
 - **`config_runtime`** `{revision, activation_id, generation, runtime, degraded_partitions}` after an
   apply (`runtime` is `not_applicable` in P1).

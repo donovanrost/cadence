@@ -16,6 +16,7 @@ export const affectedGroupReader = d.object({
   name: d.string,
   state: d.known(groupStates),
   go_at: d.timestamp,
+  // bound: @group_sample 5 (apps/cadence_fleet/lib/cadence/fleet/mission_model_approvals.ex:299,325)
   spacecraft: d.array(
     d.object({ id: d.token, name: d.nullable(d.string), scid: d.nullable(d.integer) }),
     5,
@@ -58,20 +59,24 @@ export const comparisonReader = d.object({
     status: d.knownText(["not_required", "not_run", "passed", "failed"] as const),
     reason: d.nullable(d.knownText(["qualification_corpus_required"] as const)),
     cases: d.integer,
-    failed_cases: d.array(
+    failed_cases: d.cut(
       d.object({
         name: d.string,
         // free-text: the replay's own explanation of a failed case, shown as said
         reason: d.nullable(d.string),
       }),
       500,
+      "Failed replay cases",
     ),
   }),
   risk: d.knownText(["low", "medium", "high"] as const),
   totals: d.object(counts),
+  // bound: one per declaration kind, a closed vocabulary (declarationKinds above)
   sections: d.array(d.object({ kind: d.knownText(declarationKinds), ...counts }), 100),
+  // bound: one per declaration kind, a closed vocabulary (declarationKinds above)
   affected_kinds: d.array(d.knownText(declarationKinds), 100),
   // free-text: runtime plan target names, shown in Technical details only, never branched on
+  // bound: one per runtime plan target, a fixed set (apps/cadence_models/lib/cadence/models/mission_models/comparison.ex:215)
   changed_targets: d.array(d.string, 500),
   generated_at: d.timestamp,
 });
@@ -121,6 +126,7 @@ export const modelRevisionReader = d.object({
    * still waiting to release on craft that run it, newest GO first, at most 50; null when the
    * revision isn't withdrawn. Each names at most 5 of its affected craft, with their count.
    */
+  // bound: GoUnreleased lists at most 50 groups (apps/cadence_fleet/lib/cadence/fleet/mission_model_approvals.ex:296)
   affected_groups: d.nullable(d.array(affectedGroupReader, 50)),
   /** How many groups there are in all (the list stops at 50); null when not withdrawn. */
   affected_groups_count: d.nullable(d.integer),
@@ -149,7 +155,14 @@ export const modelRevisionReader = d.object({
   composition: compositionKey,
   /** D2: per catalog, the people and services separation counts as its importers. */
   importers: d.optional(
-    d.array(d.object({ layer_id: d.token, importers: d.array(compositionActor, 100) }), 64),
+    d.capped(
+      d.object({
+        layer_id: d.token,
+        importers: d.capped(compositionActor, 100, "Layer importers"),
+      }),
+      64,
+      "Composition importers",
+    ),
   ),
   /**
    * D2: what approval compares against (the gate's default baseline). A composed base reads

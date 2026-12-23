@@ -56,6 +56,7 @@ const historyCountsReader = d.object({
 export type HistoryCounts = Decoded<typeof historyCountsReader>;
 
 const historyPageReader = d.object({
+  // bound: the request sends limit=HISTORY_PAGE_LIMIT, 200, within the 500 maximum (apps/cadence_web/lib/cadence_web/console/window_page_params.ex:6)
   passes: d.array(historyRowReader, HISTORY_PAGE_LIMIT),
   counts: passCountsReader,
   history_counts: historyCountsReader,

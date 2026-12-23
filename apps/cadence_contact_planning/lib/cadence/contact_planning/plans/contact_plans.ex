@@ -229,6 +229,21 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlans do
     end
   end
 
+  @doc "The plans among `plan_ids` that exist in the mission, in one read: `%{plan_id => plan}`."
+  @spec fetch_many(binary(), binary(), [binary()]) :: %{binary() => ContactPlan.t()}
+  def fetch_many(_organization_id, _mission_id, []), do: %{}
+
+  def fetch_many(organization_id, mission_id, plan_ids) do
+    ContactPlanRow
+    |> where(
+      [plan],
+      plan.organization_id == ^organization_id and plan.mission_id == ^mission_id and
+        plan.contact_plan_id in ^plan_ids
+    )
+    |> Repo.all()
+    |> Map.new(&{&1.contact_plan_id, ContactPlanRow.to_domain(&1)})
+  end
+
   @doc "Locks the current scoped Plan while claiming a database-only reviewed operation."
   def fetch_locked(organization_id, mission_id, plan_id) do
     if Repo.in_transaction?() do
@@ -279,6 +294,100 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlans do
     end)
   end
 
+  # The document a version row holds, as `JsonDocument.unwrap_value/1` reads it: rows store it
+  # as `{"value": document}`.
+  defmacrop unwrapped(document),
+    do: quote(do: fragment("coalesce(? -> 'value', ?)", unquote(document), unquote(document)))
+
+  @doc """
+  What the plan list shows of each plan, newest plan first: the plan and its current version
+  reduced to the fields a summary reads, and the totals of its selected and locked passes
+  (`passes: 0` and nil bounds for a plan with none). It reads columns, never the version's
+  documents: the counts a summary shows (conflicts, unsatisfied requirements, locked passes) are
+  taken in SQL, and the requirement refs only for a plan that is still open (supersession reads
+  them). The row is a map, not a `ContactPlan`, because most of a plan's columns are not read.
+
+  Options: `:lifecycle_state`, `:limit`, and `:window` (`{from, until}`), which keeps the plans
+  whose first pass starts in `[from, until)`; both are applied in SQL, so the limit counts only the
+  plans asked for.
+  """
+  @spec list_summaries(binary(), binary(), keyword()) :: [map()]
+  def list_summaries(organization_id, mission_id, opts \\ []) do
+    ContactPlanRow
+    |> from(as: :plan)
+    |> join(:inner, [plan], version in ContactPlanVersionRow,
+      on:
+        version.organization_id == plan.organization_id and
+          version.mission_id == plan.mission_id and
+          version.contact_plan_id == plan.contact_plan_id and
+          version.version == plan.current_version
+    )
+    |> where(
+      [plan],
+      plan.organization_id == ^organization_id and plan.mission_id == ^mission_id
+    )
+    |> maybe_filter_lifecycle(opts[:lifecycle_state])
+    |> maybe_filter_window(opts[:window])
+    |> order_by([plan], desc: plan.updated_at, asc: plan.contact_plan_id)
+    |> maybe_limit(opts[:limit])
+    |> select([plan, version], %{
+      contact_plan_id: plan.contact_plan_id,
+      lifecycle_state: plan.lifecycle_state,
+      approved_version: plan.approved_version,
+      created_by: plan.created_by,
+      inserted_at: plan.inserted_at,
+      updated_at: plan.updated_at,
+      version: version.version,
+      version_created_by: version.created_by,
+      version_created_at: version.created_at,
+      requirement_refs:
+        fragment(
+          "CASE WHEN ? IN ('draft', 'pending_approval') THEN ? -> 'requirements' END",
+          plan.lifecycle_state,
+          unwrapped(version.requirement_refs_document)
+        ),
+      conflicts:
+        fragment(
+          "coalesce(jsonb_array_length(? -> 'items'), 0)",
+          unwrapped(version.conflict_document)
+        ),
+      unsatisfied:
+        fragment(
+          "coalesce(jsonb_array_length(? -> 'requirements'), 0)",
+          unwrapped(version.unsatisfied_document)
+        ),
+      clear:
+        fragment(
+          "coalesce((? ->> 'clear') = 'true', false)",
+          unwrapped(version.unsatisfied_document)
+        ),
+      locked: fragment("cardinality(?)", version.locked_snapshot_ids),
+      passes: version.pass_count,
+      starts_at: version.passes_start_at,
+      ends_at: version.passes_end_at,
+      seconds: version.pass_seconds
+    })
+    |> Repo.all()
+    |> Enum.map(fn row ->
+      %{row | lifecycle_state: state_atom(row.lifecycle_state)}
+    end)
+  end
+
+  defp state_atom(state), do: Enum.find(ContactPlan.states(), &(Atom.to_string(&1) == state))
+
+  defp maybe_filter_window(query, nil), do: query
+
+  defp maybe_filter_window(query, {from, until}),
+    do:
+      where(
+        query,
+        [_plan, version],
+        version.passes_start_at >= ^from and version.passes_start_at < ^until
+      )
+
+  defp maybe_limit(query, nil), do: query
+  defp maybe_limit(query, limit), do: limit(query, ^limit)
+
   @spec list_versions(binary(), binary(), binary()) :: [ContactPlanVersion.t()]
   def list_versions(organization_id, mission_id, plan_id) do
     ContactPlanVersionRow
@@ -311,17 +420,97 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlans do
     |> Enum.map(&ContactOpportunitySnapshotRow.to_domain/1)
   end
 
-  @spec bookable_snapshots(binary(), binary(), binary(), pos_integer()) :: [struct()]
-  def bookable_snapshots(organization_id, mission_id, plan_id, version) do
-    ContactPlanOpportunityRefRow
+  @doc "One page of `selected_snapshots/4` (the same order), `limit` from `offset`."
+  @spec selected_snapshots_page(
+          binary(),
+          binary(),
+          binary(),
+          pos_integer(),
+          non_neg_integer(),
+          pos_integer()
+        ) :: [struct()]
+  def selected_snapshots_page(organization_id, mission_id, plan_id, version, offset, limit) do
+    organization_id
+    |> selected_refs(mission_id, plan_id, version)
     |> join(:inner, [ref], snapshot in ContactOpportunitySnapshotRow,
       on: snapshot.contact_opportunity_snapshot_id == ref.contact_opportunity_snapshot_id
     )
+    |> order_by([ref], asc: ref.selection_order)
+    |> offset(^offset)
+    |> limit(^limit)
+    |> select([_ref, snapshot], snapshot)
+    |> Repo.all()
+    |> Repo.preload(:search)
+    |> Enum.map(&ContactOpportunitySnapshotRow.to_domain/1)
+  end
+
+  @doc "How many passes `selected_snapshots/4` returns, counted in SQL."
+  @spec selected_snapshot_count(binary(), binary(), binary(), pos_integer()) ::
+          non_neg_integer()
+  def selected_snapshot_count(organization_id, mission_id, plan_id, version) do
+    organization_id
+    |> selected_refs(mission_id, plan_id, version)
+    |> Repo.aggregate(:count)
+  end
+
+  defp selected_refs(organization_id, mission_id, plan_id, version) do
+    where(
+      ContactPlanOpportunityRefRow,
+      [ref],
+      ref.organization_id == ^organization_id and ref.mission_id == ^mission_id and
+        ref.contact_plan_id == ^plan_id and ref.contact_plan_version == ^version and
+        ref.disposition in ["selected", "locked"]
+    )
+  end
+
+  @doc """
+  The snapshot ids of the passes a plan version books (disposition `selected`; locked passes are
+  already committed), in selection order. Ids only: no snapshot or search is read.
+  """
+  @spec bookable_snapshot_ids(binary(), binary(), binary(), pos_integer()) :: [binary()]
+  def bookable_snapshot_ids(organization_id, mission_id, plan_id, version) do
+    ContactPlanOpportunityRefRow
     |> where(
       [ref],
       ref.organization_id == ^organization_id and ref.mission_id == ^mission_id and
         ref.contact_plan_id == ^plan_id and ref.contact_plan_version == ^version and
         ref.disposition == "selected"
+    )
+    |> order_by([ref], asc: ref.selection_order)
+    |> select([ref], ref.contact_opportunity_snapshot_id)
+    |> Repo.all()
+  end
+
+  @doc """
+  When each selected or locked pass's booking window closes: `[%{contact_opportunity_snapshot_id,
+  expires_at}]`. Two columns of the snapshots, for the expiry rule; no search is read.
+  """
+  @spec selected_expiries(binary(), binary(), binary(), pos_integer()) :: [map()]
+  def selected_expiries(organization_id, mission_id, plan_id, version) do
+    organization_id
+    |> selected_refs(mission_id, plan_id, version)
+    |> join(:inner, [ref], snapshot in ContactOpportunitySnapshotRow,
+      on: snapshot.contact_opportunity_snapshot_id == ref.contact_opportunity_snapshot_id
+    )
+    |> select([_ref, snapshot], %{
+      contact_opportunity_snapshot_id: snapshot.contact_opportunity_snapshot_id,
+      expires_at: snapshot.expires_at
+    })
+    |> Repo.all()
+  end
+
+  @doc """
+  The selected or locked passes of a plan version among `snapshot_ids`, with their searches
+  (`selected_snapshots/4`'s shape, in selection order).
+  """
+  @spec selected_snapshots_among(binary(), binary(), binary(), pos_integer(), [binary()]) ::
+          [struct()]
+  def selected_snapshots_among(organization_id, mission_id, plan_id, version, snapshot_ids) do
+    organization_id
+    |> selected_refs(mission_id, plan_id, version)
+    |> where([ref], ref.contact_opportunity_snapshot_id in ^snapshot_ids)
+    |> join(:inner, [ref], snapshot in ContactOpportunitySnapshotRow,
+      on: snapshot.contact_opportunity_snapshot_id == ref.contact_opportunity_snapshot_id
     )
     |> order_by([ref], asc: ref.selection_order)
     |> select([_ref, snapshot], snapshot)
@@ -525,6 +714,8 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlans do
      })}
   end
 
+  defp commitments(proposal), do: proposal.selected ++ proposal.locked
+
   defp insert_refs(version, proposal) do
     base = [
       organization_id: version.organization_id,
@@ -603,7 +794,8 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlans do
   defp persist_new_plan(plan, version, proposal) do
     Repo.transaction(fn ->
       with {:ok, plan_row} <- Repo.insert(ContactPlanRow.changeset(plan)),
-           {:ok, _row} <- Repo.insert(ContactPlanVersionRow.changeset(version)),
+           {:ok, _row} <-
+             Repo.insert(ContactPlanVersionRow.changeset(version, commitments(proposal))),
            :ok <- insert_refs(version, proposal) do
         {ContactPlanRow.to_domain(plan_row), version}
       else
@@ -630,7 +822,8 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlans do
          {:ok, proposal} <- build_proposal(organization_id, mission_id, attrs, previous),
          {:ok, next_version} <-
            build_version(plan_id, row.current_version + 1, actor_id, now, proposal),
-         {:ok, _row} <- Repo.insert(ContactPlanVersionRow.changeset(next_version)),
+         {:ok, _row} <-
+           Repo.insert(ContactPlanVersionRow.changeset(next_version, commitments(proposal))),
          :ok <- insert_refs(next_version, proposal),
          {:ok, updated_row} <- update_current_version(row, next_version, actor_id, now) do
       {ContactPlanRow.to_domain(updated_row), next_version}

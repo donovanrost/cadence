@@ -269,7 +269,7 @@ export function densityLabel(density: Density): string {
 /**
  * Timeline scope from the URL (backlog §2): `?sc=<scid>` one spacecraft, `?plane=<n>` one orbital
  * plane (api: events and density take plane), else the whole fleet. The scid resolves through the
- * fleet read to the id the events read filters on; an unknown scid falls back to the fleet so
+ * names read to the id the events read filters on; an unknown scid falls back to the fleet so
  * nothing is silently hidden.
  */
 export type TimelineScope =
@@ -277,20 +277,14 @@ export type TimelineScope =
   | Readonly<{ kind: "spacecraft"; id: string; scid: number; name: string }>
   | Readonly<{ kind: "plane"; plane: number }>;
 
-type ScopeFleet = readonly Readonly<{
-  id: string;
-  scid: number;
-  name: string;
-  plane: number | null;
-}>[];
+/** The spacecraft `?sc=` names, as the names read answers it (null: no such SCID in the mission). */
+export type ScopeSpacecraft = Readonly<{ id: string; scid: number; name: string }>;
 
 export function timelineScope(
   query: Readonly<Record<string, unknown>>,
-  fleet: ScopeFleet,
+  named: ScopeSpacecraft | null,
 ): TimelineScope {
-  const scid = typeof query.sc === "string" ? Number(query.sc) : NaN;
-  const sc = Number.isInteger(scid) ? fleet.find((s) => s.scid === scid) : undefined;
-  if (sc) return { kind: "spacecraft", id: sc.id, scid: sc.scid, name: sc.name };
+  if (named) return { kind: "spacecraft", id: named.id, scid: named.scid, name: named.name };
   const plane = typeof query.plane === "string" && query.plane !== "" ? Number(query.plane) : NaN;
   return Number.isInteger(plane) ? { kind: "plane", plane } : { kind: "fleet" };
 }
@@ -299,15 +293,16 @@ export function timelineScope(
 export const scopeValue = (s: TimelineScope) =>
   s.kind === "fleet" ? "fleet" : s.kind === "plane" ? `plane:${s.plane}` : `sc:${s.scid}`;
 
-/** Options: the fleet, the current spacecraft when one is chosen, and each plane in the fleet. */
-export function scopeOptions(fleet: ScopeFleet, current: TimelineScope) {
-  const planes = [
-    ...new Set(fleet.map((s) => s.plane).filter((p): p is number => p !== null)),
-  ].sort((a, b) => a - b);
+/** Options: the whole fleet, and each plane the fleet flies (a spacecraft is picked by search). */
+export function scopeOptions(planes: readonly number[], current: TimelineScope) {
+  const all =
+    current.kind === "plane" && !planes.includes(current.plane)
+      ? [...planes, current.plane]
+      : planes;
   return [
     { value: "fleet", label: "Whole fleet" },
     ...(current.kind === "spacecraft" ? [{ value: scopeValue(current), label: current.name }] : []),
-    ...planes.map((p) => ({ value: `plane:${p}`, label: `Plane ${p}` })),
+    ...[...all].sort((a, b) => a - b).map((p) => ({ value: `plane:${p}`, label: `Plane ${p}` })),
   ];
 }
 

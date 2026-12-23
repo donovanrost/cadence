@@ -122,10 +122,16 @@ defmodule CadenceWeb.MissionReadModelFixtures do
     scope
   end
 
-  def seed_mission_read_models(organization_id, mission_id) do
+  @doc """
+  Seeds one spacecraft's read models. `:suffix` makes every fixed id unique, so a second call
+  (another mission, in one sandbox transaction) does not collide; the scaling worlds use it.
+  """
+  def seed_mission_read_models(organization_id, mission_id, opts \\ []) do
+    sfx = Keyword.get(opts, :suffix, "")
+
     spacecraft =
       Spacecraft.new(%{
-        spacecraft_id: "spacecraft-001",
+        spacecraft_id: "spacecraft-001#{sfx}",
         organization_id: organization_id,
         mission_id: mission_id,
         display_name: "SC-001"
@@ -133,17 +139,17 @@ defmodule CadenceWeb.MissionReadModelFixtures do
 
     source_endpoint =
       SourceEndpoint.new(%{
-        source_endpoint_id: "source-endpoint-read-models",
+        source_endpoint_id: "source-endpoint-read-models#{sfx}",
         organization_id: organization_id,
         mission_id: mission_id,
-        spacecraft_id: "spacecraft-001",
-        source_ref: "sc-001",
+        spacecraft_id: "spacecraft-001#{sfx}",
+        source_ref: "sc-001#{sfx}",
         display_name: "SC-001"
       })
 
     packet_definition =
       PacketDefinition.new(%{
-        packet_definition_id: "packet-def-read-models",
+        packet_definition_id: "packet-def-read-models#{sfx}",
         organization_id: organization_id,
         mission_id: mission_id,
         packet_name: "HK",
@@ -169,7 +175,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
 
     binding_set =
       BindingSet.new(%{
-        binding_set_id: "read-models",
+        binding_set_id: "read-models#{sfx}",
         organization_id: organization_id,
         mission_id: mission_id,
         version: 1,
@@ -187,7 +193,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
     counter_limit =
       LimitDefinition.new(%{
         mission_id: mission_id,
-        limit_definition_id: "counter-limit-read-models",
+        limit_definition_id: "counter-limit-read-models#{sfx}",
         point_id: "HK.counter",
         limit_set_name: "ops",
         thresholds: %{"yellow_high" => 20}
@@ -196,7 +202,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
     voltage_limit =
       LimitDefinition.new(%{
         mission_id: mission_id,
-        limit_definition_id: "voltage-limit-read-models",
+        limit_definition_id: "voltage-limit-read-models#{sfx}",
         point_id: "HK.voltage",
         limit_set_name: "ops",
         thresholds: %{"yellow_high" => 100}
@@ -204,7 +210,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
 
     scheduled_contact =
       ScheduledContact.new(%{
-        scheduled_contact_id: "scheduled-contact-read-models",
+        scheduled_contact_id: "scheduled-contact-read-models#{sfx}",
         organization_id: organization_id,
         mission_id: mission_id,
         source_endpoint_refs: [source_endpoint.source_endpoint_id],
@@ -247,7 +253,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(mission_id, "sc-001", 30, 50, 1_700_090_100)
+               raw_evidence_fixture(mission_id, "sc-001#{sfx}", 30, 50, 1_700_090_100)
              )
 
     assert {:ok, _mission} = Missions.fetch_mission(organization_id, mission_id)

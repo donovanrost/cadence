@@ -43,6 +43,7 @@ const uplinkReader = d.object({
   now: d.nullable(
     d.object({ in_contact: d.boolean, pass, readiness: d.nullable(passReadinessReader) }),
   ),
+  // bound: `@next_passes 3` (apps/cadence_commanding/lib/cadence/commanding/spacecraft_uplink.ex:24,111)
   next_passes: d.array(
     d.object({
       reservation_id: d.token,
@@ -58,7 +59,8 @@ const uplinkReader = d.object({
     }),
     10,
   ),
-  queue: d.array(
+  // The lane's open entries: grow with what is queued, so a long lane thins, never fails.
+  queue: d.cut(
     d.object({
       position: d.integer,
       request_id: d.token,
@@ -71,9 +73,11 @@ const uplinkReader = d.object({
       queued_at: d.timestamp,
     }),
     1_000,
+    "Uplink queue",
   ),
   waits_for: d.nullable(d.object({ pass, readiness: d.nullable(passReadinessReader) })),
-  released: d.array(
+  // The lane's releases in the last 24 h: grow with traffic, so a busy day thins the list, never fails it.
+  released: d.cut(
     d.object({
       request_id: d.token,
       command_name: d.nullable(d.string),
@@ -84,6 +88,7 @@ const uplinkReader = d.object({
       verification_state: d.nullable(d.known(memberStages)),
     }),
     1_000,
+    "Uplink releases",
   ),
 });
 export type SpacecraftUplink = Decoded<typeof uplinkReader>;

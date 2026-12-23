@@ -86,12 +86,30 @@ export function extent(window: GanttWindow, from: number, to: number, minPct = 0
 export function hourTicks(window: GanttWindow): { t: number; major: boolean }[] {
   const hour = 3_600_000;
   const hours = (window.to - window.from) / hour;
-  const every = [1, 2, 3, 6, 12].find((n) => hours / n <= 12) ?? 24;
-  const first = Math.ceil(window.from / hour) * hour;
+  // A window that isn't a finite span has no ticks, and a long one is drawn at a coarser step
+  // (whole hours, at most ~168 ticks) rather than one element per hour.
+  if (!Number.isFinite(hours) || hours <= 0) return [];
+  const stepHours = Math.max(1, Math.ceil(hours / 168));
+  const wanted = [1, 2, 3, 6, 12].find((n) => hours / n <= 12) ?? 24;
+  const every = Math.ceil(wanted / stepHours) * stepHours;
+  const step = stepHours * hour;
+  const first = Math.ceil(window.from / step) * step;
   const ticks: { t: number; major: boolean }[] = [];
-  for (let t = first; t <= window.to; t += hour)
+  for (let t = first; t <= window.to; t += step)
     ticks.push({ t, major: Math.round((t / hour) % every) === 0 });
   return ticks;
+}
+
+/** Bars grouped by row, each row in time order. One pass over the bars, sorted once per row. */
+export function sortedByRow(bars: readonly GanttBar[]): Map<string, GanttBar[]> {
+  const map = new Map<string, GanttBar[]>();
+  for (const bar of bars) {
+    const row = map.get(bar.rowId);
+    if (row) row.push(bar);
+    else map.set(bar.rowId, [bar]);
+  }
+  for (const row of map.values()) row.sort((a, b) => a.from - b.from);
+  return map;
 }
 
 /**
@@ -103,11 +121,12 @@ export function neighbour(
   bars: readonly GanttBar[],
   currentId: string,
   key: "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown",
+  /** The bars by row in time order (`sortedByRow`); the caller that has it already passes it. */
+  byRow: ReadonlyMap<string, readonly GanttBar[]> = sortedByRow(bars),
 ): string | null {
   const current = bars.find((b) => b.id === currentId);
   if (!current) return null;
-  const inRow = (rowId: string) =>
-    bars.filter((b) => b.rowId === rowId).sort((a, b) => a.from - b.from);
+  const inRow = (rowId: string) => byRow.get(rowId) ?? [];
   if (key === "ArrowLeft" || key === "ArrowRight") {
     const row = inRow(current.rowId);
     const i = row.findIndex((b) => b.id === currentId);

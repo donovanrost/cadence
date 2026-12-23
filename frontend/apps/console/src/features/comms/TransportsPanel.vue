@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
+import OmittedNote from "@/api/OmittedNote.vue";
 import {
   FailureOutcomeCallout,
   type RefusalOutcome,
@@ -69,6 +70,7 @@ const columns = computed(() =>
         <ApEmptyState v-if="value.length === 0" state="off" headline="No transports yet" />
         <template v-else>
           <FailureOutcomeCallout v-if="refused" :outcome="refused" class="m-4" />
+          <OmittedNote :list="value" noun="transports" />
           <TransportsTable
             :mission-id="scope.mission.id"
             :rows="value"

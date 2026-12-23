@@ -24,12 +24,19 @@ const emit = defineEmits<{ select: [range: TimeRange]; preview: [range: TimeRang
 const track = ref<HTMLElement | null>(null);
 const trackPx = ref(0);
 let observer: ResizeObserver | null = null;
+let frame = 0;
 onMounted(() => {
   if (!track.value || typeof ResizeObserver === "undefined") return;
-  observer = new ResizeObserver(([e]) => (trackPx.value = e?.contentRect.width ?? 0));
+  // Written at the next frame, not inside the observation pass (QA-2004).
+  observer = new ResizeObserver(([e]) => {
+    const width = e?.contentRect.width ?? 0;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => (trackPx.value = width));
+  });
   observer.observe(track.value);
 });
 onBeforeUnmount(() => {
+  cancelAnimationFrame(frame);
   observer?.disconnect();
   stopEsc();
 });

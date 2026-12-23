@@ -5,6 +5,7 @@ import { decoders, request, spacecraftRef, type ApiResult, type Decoded, type Re
 const {
   array,
   boolean,
+  cut,
   integer,
   known,
   nullable,
@@ -53,7 +54,8 @@ const summary = object({
   provisional: boolean,
   missed_by_owner: byOwner,
   partial_by_owner: byOwner,
-  by_station: array(
+  // One line per ground station of the span: read the first 1,000 and count the rest.
+  by_station: cut(
     object({
       station,
       provider: nullable(provider),
@@ -67,8 +69,11 @@ const summary = object({
       flown_seconds: count,
     }),
     1000,
+    "Review stations",
   ),
-  by_cause: array(
+  // Causes are free words from providers: read the first 200 and count the rest.
+  // omitted: CausesPanel.vue says "First N of M causes" in its meta (the panel is handed this list)
+  by_cause: cut(
     object({
       cause: nullable(string),
       cause_source: nullable(known(["cadence", "provider"] as const)),
@@ -77,8 +82,10 @@ const summary = object({
       partial: count,
     }),
     200,
+    "Review causes",
   ),
-  plans: array(object({ id: token, version: integer }), 100),
+  // The plan revisions that booked the span's passes: read the first 100 and count the rest.
+  plans: cut(object({ id: token, version: integer }), 100, "Review plans"),
   /** Span totals; a total is null when no pass reports it (unknown, not 0). */
   volume: optional(
     object({
@@ -88,7 +95,8 @@ const summary = object({
       received_known_passes: count,
     }),
   ),
-  freshness: array(
+  // One line per provider account: read the first 100 and count the rest.
+  freshness: cut(
     object({
       // Both null when the account has no provider or no event cursor (api drift sweep 11-13).
       provider: nullable(provider),
@@ -98,6 +106,7 @@ const summary = object({
       cursor_healthy: nullable(boolean),
     }),
     100,
+    "Review provider freshness",
   ),
 });
 export type ReviewSummary = Decoded<typeof summary>;
@@ -136,6 +145,7 @@ const row = object({
 });
 export type ReviewRow = Decoded<typeof row>;
 const rowsReader = object({
+  // bound: a page of at most 500 (limit 1-500, apps/cadence_web/lib/cadence_web/console/contacts/pass_review_controller.ex:14)
   rows: array(row, 500),
   total: integer,
   disputable: count,
@@ -144,6 +154,7 @@ const rowsReader = object({
 export type ReviewRows = Decoded<typeof rowsReader>;
 
 const daily = object({
+  // bound: one day each over a span of at most 31 days (apps/cadence_web/lib/cadence_web/console/contacts/pass_review_controller.ex:12)
   days: array(
     object({
       day: string,

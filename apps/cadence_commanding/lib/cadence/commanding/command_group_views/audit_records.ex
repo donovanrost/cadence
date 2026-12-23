@@ -1,7 +1,8 @@
 defmodule Cadence.Commanding.CommandGroupViews.AuditRecords do
   @moduledoc """
   The commanding records the organization audit reads (director 11-15, ux U59). Nothing is
-  written here: every entry comes from a record commanding already keeps.
+  written here: every entry comes from a record commanding already keeps. Every read covers a
+  list of missions in one statement, and each record carries its `mission_id`.
 
     * `group_events`: a group's decisions from `command_group_events` (submitted, GO, GO with
       exclusions, NO-GO, sent back, aborted, released on a contact, HOLD acknowledged, a
@@ -9,8 +10,9 @@ defmodule Cadence.Commanding.CommandGroupViews.AuditRecords do
     * `group_cancels`: Cadence's own cancels of group members (expiry, fail-closed, a catalog
       change), folded to one row per group and reason, from each request's
       `metadata["cancellation"]`.
-    * `requests`, `approvals`, `cancels`: standalone requests (no group), their approval
-      decisions and their cancels (operator or Cadence), one row each.
+
+  Every command request belongs to a group (`command_requests.command_group_id` is NOT NULL), so
+  a request has no audit entry of its own: its approvals and cancels are its group's events.
 
   Each query is bounded by the window (`from`/`to`) and holds every row in it: a group of thousands
   of members still gives a handful of rows (folded per group and reason), never one per member.
@@ -18,7 +20,7 @@ defmodule Cadence.Commanding.CommandGroupViews.AuditRecords do
 
   import Ecto.Query
 
-  alias Cadence.Commanding.Queue.{CommandApprovalRow, CommandRequestRow}
+  alias Cadence.Commanding.Queue.CommandRequestRow
   alias Cadence.Commanding.Queue.Groups.{CommandGroupEventRow, CommandGroupRow}
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
@@ -28,27 +30,39 @@ defmodule Cadence.Commanding.CommandGroupViews.AuditRecords do
 
   @type window :: %{optional(:from) => DateTime.t() | nil, optional(:to) => DateTime.t() | nil}
 
-  @spec records(binary(), binary(), window()) :: map()
-  def records(org, mission, window) do
+  @spec records(binary(), [binary()], window()) :: map()
+  def records(_org, [], _window),
+    do: %{group_events: [], group_cancels: []}
+
+  def records(org, missions, window) do
     %{
-      group_events: group_events(org, mission, window),
-      group_cancels: group_cancels(org, mission, window),
-      requests: requests(org, mission, window),
-      approvals: approvals(org, mission, window),
-      cancels: cancels(org, mission, window)
+      group_events: group_events(org, missions, window),
+      group_cancels: group_cancels(org, missions, window)
     }
   end
 
-  @doc "A group's summary: id, title, command names in order, target count, own_values, sent_back_from."
-  @spec groups(binary(), binary(), [binary()]) :: %{binary() => map()}
-  def groups(_org, _mission, []), do: %{}
+  @doc "The requests with one of `request_ids` in one of `missions`, keyed by `{mission_id, request_id}`."
+  @spec requests_by_id(binary(), [binary()], [binary()]) :: %{{binary(), binary()} => struct()}
+  def requests_by_id(_org, _missions, []), do: %{}
 
-  def groups(org, mission, ids) do
-    CommandGroupRow
+  def requests_by_id(org, missions, request_ids) do
+    CommandRequestRow
     |> where(
-      [g],
-      g.organization_id == ^org and g.mission_id == ^mission and g.command_group_id in ^ids
+      [r],
+      r.organization_id == ^org and r.mission_id in ^missions and
+        r.command_request_id in ^request_ids
     )
+    |> Repo.all()
+    |> Map.new(&{{&1.mission_id, &1.command_request_id}, CommandRequestRow.to_domain(&1)})
+  end
+
+  @doc "A group's summary: id, title, command names in order, target count, own_values, sent_back_from."
+  @spec groups(binary(), [binary()]) :: %{binary() => map()}
+  def groups(_org, []), do: %{}
+
+  def groups(org, ids) do
+    CommandGroupRow
+    |> where([g], g.organization_id == ^org and g.command_group_id in ^ids)
     |> select([g], %{
       id: g.command_group_id,
       title: g.title,
@@ -61,46 +75,45 @@ defmodule Cadence.Commanding.CommandGroupViews.AuditRecords do
   end
 
   @doc "When each group was sent back (its latest `sent_back` event), for the resent line."
-  @spec sent_back_at(binary(), [binary()]) :: %{binary() => DateTime.t()}
-  def sent_back_at(_mission, []), do: %{}
+  @spec sent_back_at([binary()]) :: %{binary() => DateTime.t()}
+  def sent_back_at([]), do: %{}
 
-  def sent_back_at(mission, ids) do
+  def sent_back_at(ids) do
     CommandGroupEventRow
-    |> where(
-      [e],
-      e.mission_id == ^mission and e.command_group_id in ^ids and e.kind == "sent_back"
-    )
+    |> where([e], e.command_group_id in ^ids and e.kind == "sent_back")
     |> group_by([e], e.command_group_id)
     |> select([e], {e.command_group_id, max(e.at)})
     |> Repo.all()
     |> Map.new()
   end
 
-  defp group_events(org, mission, window) do
+  defp group_events(org, missions, window) do
     CommandGroupEventRow
     |> join(:inner, [e], g in CommandGroupRow, on: g.command_group_id == e.command_group_id)
     |> where(
       [e, g],
-      e.mission_id == ^mission and g.organization_id == ^org and e.kind in ^@group_kinds
+      e.mission_id in ^missions and g.organization_id == ^org and e.kind in ^@group_kinds
     )
     |> in_window(:at, window)
     |> order_by([e], desc: e.at, desc: e.event_id)
     |> select([e], {e.command_group_id, e})
     |> Repo.all()
     |> Enum.map(fn {id, row} ->
-      row |> CommandGroupEventRow.to_domain() |> Map.put(:command_group_id, id)
+      row
+      |> CommandGroupEventRow.to_domain()
+      |> Map.merge(%{command_group_id: id, mission_id: row.mission_id})
     end)
     |> then(fn events ->
-      groups = groups(org, mission, events |> Enum.map(& &1.command_group_id) |> Enum.uniq())
+      groups = groups(org, events |> Enum.map(& &1.command_group_id) |> Enum.uniq())
       Enum.map(events, &Map.put(&1, :group, Map.get(groups, &1.command_group_id)))
     end)
   end
 
-  defp group_cancels(org, mission, window) do
+  defp group_cancels(org, missions, window) do
     CommandRequestRow
     |> where(
       [r],
-      r.organization_id == ^org and r.mission_id == ^mission and
+      r.organization_id == ^org and r.mission_id in ^missions and
         not is_nil(r.command_group_id) and r.lifecycle_state == "canceled" and
         fragment(
           "?->'value'->'cancellation'->'actor'->>'actor_kind' = 'system'",
@@ -109,10 +122,13 @@ defmodule Cadence.Commanding.CommandGroupViews.AuditRecords do
     )
     |> canceled_in_window(window)
     |> group_by([r], [
+      r.mission_id,
       r.command_group_id,
       fragment("?->'value'->'cancellation'->>'reason'", r.metadata_document)
     ])
+    |> order_by([r], asc: r.mission_id, asc: r.command_group_id)
     |> select([r], %{
+      mission_id: r.mission_id,
       command_group_id: r.command_group_id,
       reason: fragment("?->'value'->'cancellation'->>'reason'", r.metadata_document),
       actor_id: min(fragment("?->'value'->'cancellation'->'actor'->>'id'", r.metadata_document)),
@@ -122,56 +138,9 @@ defmodule Cadence.Commanding.CommandGroupViews.AuditRecords do
     })
     |> Repo.all()
     |> then(fn rows ->
-      groups = groups(org, mission, rows |> Enum.map(& &1.command_group_id) |> Enum.uniq())
+      groups = groups(org, rows |> Enum.map(& &1.command_group_id) |> Enum.uniq())
       Enum.map(rows, &Map.put(&1, :group, Map.get(groups, &1.command_group_id)))
     end)
-  end
-
-  defp requests(org, mission, window) do
-    standalone(org, mission)
-    |> where([r], not is_nil(r.requested_at))
-    |> in_window(:requested_at, window)
-    |> order_by([r], desc: r.requested_at)
-    |> Repo.all()
-    |> Enum.map(&CommandRequestRow.to_domain/1)
-  end
-
-  defp approvals(org, mission, window) do
-    CommandApprovalRow
-    |> join(:inner, [a], r in CommandRequestRow,
-      on: r.command_request_id == a.command_request_id and r.mission_id == a.mission_id
-    )
-    |> where(
-      [a, r],
-      a.organization_id == ^org and a.mission_id == ^mission and not is_nil(a.decided_at) and
-        is_nil(r.command_group_id) and a.decision != "not_required"
-    )
-    |> in_window(:decided_at, window)
-    |> order_by([a], desc: a.decided_at)
-    |> select([a, r], {a, r})
-    |> Repo.all()
-    |> Enum.map(fn {approval, request} ->
-      %{
-        approval: CommandApprovalRow.to_domain(approval),
-        request: CommandRequestRow.to_domain(request)
-      }
-    end)
-  end
-
-  defp cancels(org, mission, window) do
-    standalone(org, mission)
-    |> where([r], r.lifecycle_state == "canceled")
-    |> canceled_in_window(window)
-    |> Repo.all()
-    |> Enum.map(&CommandRequestRow.to_domain/1)
-  end
-
-  defp standalone(org, mission) do
-    where(
-      CommandRequestRow,
-      [r],
-      r.organization_id == ^org and r.mission_id == ^mission and is_nil(r.command_group_id)
-    )
   end
 
   defp in_window(query, field, window) do

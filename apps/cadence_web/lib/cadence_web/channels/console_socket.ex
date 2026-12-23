@@ -16,6 +16,7 @@ defmodule CadenceWeb.ConsoleSocket do
   alias CadenceWeb.Console.Access
 
   channel("mission:*", CadenceWeb.Console.Workspace.MissionChannel)
+  channel("organization:*", CadenceWeb.Console.Workspace.OrganizationChannel)
   channel("command_group:*", CadenceWeb.Console.Commanding.CommandGroupChannel)
   channel("spacecraft:*", CadenceWeb.Console.Fleet.SpacecraftChannel)
   channel("dashboard:*", CadenceWeb.Console.Workspace.DashboardChannel)

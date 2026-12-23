@@ -63,6 +63,7 @@ export async function fetchElementSetPage(
   if (cursor !== null) params.set("cursor", cursor);
   const r = await requestPage(
     path(key.missionId, key.spacecraftId, `element-sets?${params.toString()}`),
+    // bound: the element-set page, `limit` 1 to 200 (apps/cadence_web/lib/cadence_web/console/ground_network/element_set_controller.ex:181)
     d.array(elementSetReader, 200),
     { signal },
   );
@@ -130,6 +131,7 @@ export async function fetchPredictedPassPage(
   if (cursor !== null) params.set("cursor", cursor);
   const r = await requestPageMeta(
     path(key.missionId, key.spacecraftId, `predicted-passes?${params.toString()}`),
+    // bound: the predicted-pass page, `limit` 1 to 500 (apps/cadence_web/lib/cadence_web/console/ground_network/predicted_pass_controller.ex:92)
     d.array(predictedPassReader, 500),
     coverageReader,
     { signal },

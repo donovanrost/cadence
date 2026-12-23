@@ -54,8 +54,10 @@ const argument = d.object({
   required: d.boolean,
   default_value_json: d.nullable(d.string),
   fixed_value_json: d.nullable(d.string),
-  hazardous_values_json: d.array(d.string, 100),
-  choices: d.array(d.object({ label: d.string, value_json: d.string }), 1_000),
+  // bound: a command value list holds at most 4096 entries (packages/cadence_catalog/lib/cadence/catalog/command/wire_encoding.ex:13,153)
+  hazardous_values_json: d.array(d.string, 4_096),
+  // bound: a command value list holds at most 4096 entries (packages/cadence_catalog/lib/cadence/catalog/command/wire_encoding.ex:13,153)
+  choices: d.array(d.object({ label: d.string, value_json: d.string }), 4_096),
   valid_range: d.nullable(
     d.object({ minimum_json: d.nullable(d.string), maximum_json: d.nullable(d.string) }),
   ),
@@ -69,13 +71,16 @@ const argument = d.object({
   ),
 });
 export type CommandArgument = Decoded<typeof argument>;
+export const commandArgumentReader = argument;
 
-const commandDetail = d.object({
+export const commandDetail = d.object({
   ...listFields,
   opcode_json: d.nullable(d.string),
   apid: d.nullable(d.integer),
   release_policy_hint: d.nullable(d.string),
-  arguments: d.array(argument, 200),
+  // bound: encoded argument values are at most 4096 entries (packages/cadence_catalog/lib/cadence/catalog/command/wire_encoding.ex:52); a request carries at most 64 (apps/cadence_commanding/lib/cadence/commanding/requests/contracts/argument_document.ex:4)
+  arguments: d.array(argument, 4_096),
+  // bound: at most 64 verifiers per command, refused at import (packages/cadence_catalog/lib/cadence/catalog/mission_model/validator.ex: @max_command_verifiers)
   verifiers: d.array(
     d.object({
       id: d.token,
@@ -84,11 +89,12 @@ const commandDetail = d.object({
       phase: d.knownText(["acceptance", "start", "completion", "custom"] as const),
       timeout_ms: d.nullable(d.integer),
     }),
-    100,
+    64,
   ),
 });
 export type CommandDetail = Decoded<typeof commandDetail>;
 
+// bound: the catalog page limit, at most 500 (apps/cadence_web/lib/cadence_web/console/commanding/command_catalog_controller.ex:14)
 export const catalogReader = d.object({ ...basis, commands: d.array(commandSummary, 500) });
 export type Catalog = Decoded<typeof catalogReader>;
 export const commandReader = d.object({ ...basis, command: d.nullable(commandDetail) });
@@ -135,6 +141,7 @@ const storedReader = d.object({
   catalog: d.object({
     revision_saved: d.nullable(d.string),
     revision_now: d.nullable(d.string),
+    // bound: the saved draft's own stack, capped at 500 in compose/saved.ts; a request admits 16 commands (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
     missing_command_ids: d.array(d.token, 500),
   }),
 });

@@ -1,18 +1,23 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { useRoute, useRouter, type LocationQuery } from "vue-router";
-import { useRemoteQuery } from "@/api/index.ts";
+import { spacecraftIdParam, useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import {
   ApButton,
+  ApCallout,
   ApEmptyState,
   ApPageHeader,
   ApPanel,
   ApRemote,
   ApTabLinks,
   PagedMore,
+  PagedTailAge,
+  formatClock,
 } from "@/ui";
-import { useFleet } from "@/features/fleet/index.ts";
+import { useConnection } from "@/live/index.ts";
+import { describeApiError } from "@/api/index.ts";
+import { useSpacecraftNames } from "@/features/fleet/index.ts";
 import { useCommandAccess } from "../access.ts";
 import CommandFilters from "./CommandFilters.vue";
 import { emptyLine, filtered, filtersOf, resultLine, withFilter } from "./filters.ts";
@@ -22,15 +27,7 @@ import { useStationCodes } from "@/features/contacts/useStationCodes.ts";
 import { fetchComposeDraft } from "../api.ts";
 import { savedWhen } from "../compose/useComposeDraft.ts";
 import CommandTable from "./CommandTable.vue";
-import type { GroupRow } from "../groups/api/index.ts";
-import {
-  COMMAND_TABS,
-  TAB_LABELS,
-  tabCounts,
-  tabFromQuery,
-  tabRows,
-  type CommandTab,
-} from "./list.ts";
+import { COMMAND_TABS, TAB_LABELS, emptyTabLine, headlineOf, tabFromQuery } from "./list.ts";
 
 /** Commands (IA rail 04): requests grouped by state; `?awaiting=me` is the GO-poll entry. */
 const scope = useMissionScope();
@@ -41,7 +38,14 @@ const router = useRouter();
 /** ux U72: search, target and state go to the server; the pages follow its cursor. */
 const filters = computed(() => filtersOf(route.query));
 const isFiltered = computed(() => filtered(filters.value));
-const groups = useGroupPages(missionId, filters);
+const tab = computed(() => tabFromQuery(route.query));
+/** The server's tab filter; a search shows the server's order across every tab, so none. */
+const groups = useGroupPages(
+  missionId,
+  filters,
+  computed(() => (isFiltered.value ? null : tab.value)),
+);
+const connection = useConnection();
 const rows = computed(() =>
   groups.state.value.status === "ready" ? groups.state.value.value.items : [],
 );
@@ -53,11 +57,15 @@ function clearFilters() {
   const { q: _q, target: _t, stage: _s, withdrawn_revision: _w, ...rest } = route.query;
   return go(rest);
 }
-const fleet = useFleet(missionId, { live: false });
-const spacecraft = computed(() =>
-  fleet.state.value.status === "ready" ? fleet.state.value.value.spacecraft : [],
-);
-const nameOfSc = (id: string) => spacecraft.value.find((s) => s.id === id)?.name ?? id;
+/** The target filter's craft, named for the result sentence (a lookup by id, never the fleet). */
+const names = useSpacecraftNames(missionId, () => {
+  const id = spacecraftIdParam(filters.value.target ?? undefined);
+  return id === null ? [] : [id];
+});
+const nameOfSc = (id: string) => {
+  const found = spacecraftIdParam(id);
+  return (found === null ? null : names.nameOf(found)?.name) ?? "that spacecraft";
+};
 /** a11y B6 (#243): the filtered result, for the always-present status line. */
 const resultSaid = computed(() => {
   const s = groups.state.value;
@@ -86,13 +94,22 @@ const savedDraft = computed(() =>
   draftQuery.state.value.status === "ready" ? draftQuery.state.value.value : null,
 );
 
-const tab = computed(() => tabFromQuery(route.query));
-const counts = computed(() =>
-  groups.state.value.status === "ready" && !isFiltered.value ? tabCounts(rows.value) : null,
-);
-/** Filtered: the server's order across every tab; else the tab's rows. */
-const shownRows = (all: readonly GroupRow[]) =>
-  isFiltered.value ? [...all] : tabRows(all, tab.value);
+/**
+ * The server's counts of every tab, for what is shown now: none while a search is set, a read is
+ * still on its way, or the last refresh failed (the rows are older than the counts claim).
+ */
+const counts = computed(() => {
+  const s = groups.state.value;
+  return s.status === "ready" && !isFiltered.value && groups.refreshError.value === null
+    ? s.value.meta
+    : null;
+});
+/** Said as fact (headline, "Nothing awaits your GO") only from counts read while the link is live. */
+const settled = computed(() => (connection.value === "live" ? counts.value : null));
+const readAt = computed(() => {
+  const s = groups.state.value;
+  return s.status === "ready" ? s.receivedAt : null;
+});
 const tabs = computed(() =>
   COMMAND_TABS.map((key) => {
     const { awaiting: _a, tab: _t, ...rest } = route.query;
@@ -112,18 +129,7 @@ const tabs = computed(() =>
     };
   }),
 );
-const headline = computed(() => {
-  const n = counts.value;
-  if (!n) return "Commands";
-  if (n.awaiting) return `${n.awaiting} await your GO`;
-  return n.pending ? `${n.pending} waiting for a GO` : "No requests waiting";
-});
-const EMPTY: Readonly<Record<CommandTab, string>> = {
-  awaiting: "Nothing awaits your GO.",
-  pending: "No requests are waiting for a GO.",
-  queued: "No released requests.",
-  closed: "Nothing closed yet.",
-};
+const headline = computed(() => headlineOf(settled.value));
 </script>
 
 <template>
@@ -135,7 +141,6 @@ const EMPTY: Readonly<Record<CommandTab, string>> = {
     </ApPageHeader>
     <CommandFilters
       :filters="filters"
-      :spacecraft="spacecraft"
       @q="(q) => setFilter('q', q)"
       @target="(id) => setFilter('target', id)"
       @stages="(st) => setFilter('stage', st.join(',') || null)"
@@ -153,6 +158,9 @@ const EMPTY: Readonly<Record<CommandTab, string>> = {
       {{ resultLine(filters, rows.length, groups.state.value.value.next !== null, nameOfSc) }}
     </p>
     <ApTabLinks v-else-if="!isFiltered" :links="tabs" :active="tab" label="Request state" />
+    <ApCallout v-if="connection !== 'live' && readAt" tone="stale" class="flex-none">
+      Live updates aren't connected. These requests were read at {{ formatClock(readAt) }}Z.
+    </ApCallout>
     <ApPanel index="L1" title="Requests" pane flush>
       <div
         v-if="savedDraft"
@@ -171,16 +179,31 @@ const EMPTY: Readonly<Record<CommandTab, string>> = {
         @retry="groups.refetch"
       >
         <template #default="{ value }">
+          <p
+            v-if="groups.refreshError.value"
+            role="status"
+            class="m-0 border-b border-hairline px-4 py-2 text-sm text-caution-text"
+          >
+            Couldn't refresh the requests: {{ describeApiError(groups.refreshError.value) }}.
+            Showing what was read before.
+          </p>
           <ApEmptyState
             v-if="isFiltered && value.items.length === 0"
             :headline="emptyLine(filters, nameOfSc)"
           >
             <ApButton size="compact" @click="clearFilters">Clear filters</ApButton>
           </ApEmptyState>
-          <ApEmptyState v-else-if="shownRows(value.items).length === 0" :headline="EMPTY[tab]" />
+          <ApEmptyState
+            v-else-if="value.items.length === 0"
+            :headline="emptyTabLine(tab, settled)"
+          />
           <div v-else ref="list">
-            <CommandTable :rows="shownRows(value.items)" :name-of="nameOf" :stations="stations" />
+            <CommandTable :rows="value.items" :name-of="nameOf" :stations="stations" />
           </div>
+          <PagedTailAge
+            class="border-t border-hairline px-4 py-2"
+            :tail-read-at="value.tailReadAt"
+          />
           <!-- ux U72: only while there's a next page; it disappears at the end. -->
           <PagedMore
             v-if="value.next"

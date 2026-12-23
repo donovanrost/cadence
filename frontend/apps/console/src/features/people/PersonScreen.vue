@@ -2,6 +2,8 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useRemoteQuery } from "@/api";
+import SettleZone from "@/observability/screen/SettleZone.vue";
+import { createSettleGate } from "@/observability/screen/settle.ts";
 import { useConsoleScope, useSession } from "@/shell";
 import { ApBreadcrumb, ApEmptyState, ApPageHeader, ApRemote, ApTag, type ApCrumb } from "@/ui";
 import PersonAccess from "./PersonAccess.vue";
@@ -18,6 +20,8 @@ const org = computed(() =>
     ? scope.value.organization
     : null,
 );
+/** QA-2002: the activity above loads its own read; Manage, below it, is drawn after it. */
+const gate = createSettleGate();
 const userId = computed(() => String(route.params.userId ?? ""));
 const { state, refetch } = useRemoteQuery(() => org.value?.id ?? null, fetchPeople);
 const member = computed(() =>
@@ -60,19 +64,22 @@ const crumbs = computed((): readonly ApCrumb[] => [
         </ApPageHeader>
         <PersonAccess :capabilities="member.capabilities" />
         <!-- The person's activity is the org audit log: org admins only (qa §6). -->
-        <PersonActivity
-          v-if="org && canManage"
-          :org-id="org.id"
-          :user-id="member.user_id"
-          :name="member.display_name ?? member.email"
-        />
-        <PersonManage
-          v-if="org && canManage"
-          :org-id="org.id"
-          :member="member"
-          :self="member.user_id === session.user.id"
-          @changed="refetch"
-        />
+        <SettleZone :gate>
+          <PersonActivity
+            v-if="org && canManage"
+            :org-id="org.id"
+            :user-id="member.user_id"
+            :name="member.display_name ?? member.email"
+          />
+        </SettleZone>
+        <div v-if="org && canManage" v-show="gate.settled.value" class="contents">
+          <PersonManage
+            :org-id="org.id"
+            :member="member"
+            :self="member.user_id === session.user.id"
+            @changed="refetch"
+          />
+        </div>
       </template>
     </ApRemote>
   </div>

@@ -30,23 +30,29 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore.LifecycleEvents d
     |> Enum.map(&DashboardLifecycleEventRow.to_domain/1)
   end
 
-  @doc "A mission's lifecycle events of these types, newest first (the organization audit)."
-  @spec list_mission_lifecycle_events(binary(), binary(), [atom()], pos_integer()) ::
+  @doc """
+  The lifecycle events of these types in any of `mission_ids` (at or after `since` when given),
+  newest first, in one statement (the organization audit).
+  """
+  @spec list_mission_lifecycle_events(binary(), [binary()], [atom()], DateTime.t() | nil) ::
           [LifecycleEvent.t()]
-  def list_mission_lifecycle_events(organization_id, mission_id, event_types, limit) do
+  def list_mission_lifecycle_events(organization_id, mission_ids, event_types, since) do
     types = Enum.map(event_types, &Atom.to_string/1)
 
     DashboardLifecycleEventRow
     |> where(
       [row],
-      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+      row.organization_id == ^organization_id and row.mission_id in ^mission_ids and
         row.event_type in ^types
     )
+    |> occurred_since(since)
     |> order_by([row], desc: row.occurred_at, desc: row.dashboard_lifecycle_event_id)
-    |> limit(^limit)
     |> Repo.all()
     |> Enum.map(&DashboardLifecycleEventRow.to_domain/1)
   end
+
+  defp occurred_since(query, nil), do: query
+  defp occurred_since(query, since), do: where(query, [row], row.occurred_at >= ^since)
 
   @spec fetch_lifecycle_event(binary(), binary(), binary()) ::
           {:ok, LifecycleEvent.t()} | {:error, :not_found}

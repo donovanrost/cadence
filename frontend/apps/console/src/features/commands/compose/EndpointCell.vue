@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { ApSelect, ApTag } from "@/ui";
 import { isKnown } from "@/api/index.ts";
+import { firstOfText } from "@/api/omittedText.ts";
 import type { EndpointFailure, TargetEndpoints } from "../groups/api/index.ts";
 
 /**
@@ -26,7 +27,13 @@ const label = (e: TargetEndpoints["endpoints"][number]) =>
 const options = computed(() => [
   { value: "", label: "Use routing" },
   ...(props.info?.endpoints ?? []).map((e) => ({ value: e.id, label: label(e) })),
+  // QA-2416: a cut list says so as its last, unchoosable option (the cell is a table cell, no room for a note).
+  ...cutOption(props.info?.endpoints ?? [], "endpoints"),
 ]);
+const cutOption = (list: readonly unknown[], noun: string) => {
+  const text = firstOfText(list, noun);
+  return text ? [{ value: "__cut", label: text, disabled: true }] : [];
+};
 const resolved = computed(() => {
   const id = props.info?.resolved_source_endpoint_id;
   return id ? (props.info?.endpoints.find((e) => e.id === id)?.name ?? id) : null;

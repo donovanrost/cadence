@@ -2,9 +2,20 @@ defmodule Cadence.Telemetry.Storage.Contracts.ObservationsCommitted do
   @moduledoc """
   Data-plane fact emitted after a canonical telemetry observation batch commits.
 
-  The fact describes the changed source identity and time intervals without
-  naming any downstream cache, projection, or dashboard consumer.
+  One fact describes one write batch for one source key (data source, binding, realm, replay
+  run): the observables and spacecraft it touched and one time-range hull per axis. It names no
+  downstream cache, projection, or dashboard consumer.
+
+  `spacecraft_ids` is `:all` when an observation carries no spacecraft or the batch touched more
+  than `max_spacecraft_ids/0` of them: a reader that cannot narrow must treat the write as
+  concerning every spacecraft.
   """
+
+  @max_spacecraft_ids 1_000
+
+  @doc "The most spacecraft a fact names before it says `:all`."
+  @spec max_spacecraft_ids() :: pos_integer()
+  def max_spacecraft_ids, do: @max_spacecraft_ids
 
   @type time_range :: %{
           required(:axis) => atom(),
@@ -19,7 +30,8 @@ defmodule Cadence.Telemetry.Storage.Contracts.ObservationsCommitted do
           binding_id: binary() | nil,
           realm: atom() | binary() | nil,
           replay_run_id: binary() | nil,
-          observable_id: binary() | nil,
+          observable_ids: [binary()],
+          spacecraft_ids: [binary()] | :all,
           time_ranges: [time_range()],
           evidence_ref: map(),
           committed_at: DateTime.t()
@@ -32,7 +44,8 @@ defmodule Cadence.Telemetry.Storage.Contracts.ObservationsCommitted do
     :binding_id,
     :realm,
     :replay_run_id,
-    :observable_id,
+    :observable_ids,
+    :spacecraft_ids,
     :time_ranges,
     :evidence_ref,
     :committed_at

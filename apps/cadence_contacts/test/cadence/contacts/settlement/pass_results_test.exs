@@ -90,8 +90,16 @@ defmodule Cadence.Contacts.Settlement.PassResultsTest do
     assert summary.realized_ratio == 1.0
     assert summary.target == 0.98 and summary.threshold == 0.95
 
-    assert {:ok, %{total: 3, rows: [_ | _], disputable: 0}} =
+    assert {:ok, %{total: 3, rows: [first, _], disputable: 0, next_cursor: cursor}} =
              PassReview.rows(ctx.alice, c.mission_id, from, to, %{limit: 2})
+
+    assert {:ok, %{total: 3, rows: [last], disputable: 0, next_cursor: nil}} =
+             PassReview.rows(ctx.alice, c.mission_id, from, to, %{limit: 2, cursor: cursor})
+
+    assert last.id != first.id
+
+    assert {:error, {:invalid_params, %{"cursor" => _}}} =
+             PassReview.rows(ctx.alice, c.mission_id, from, to, %{cursor: "7"})
 
     assert {:ok, %{total: 1, rows: [%{outcome: "realized", provider_bytes: 4_096}]}} =
              PassReview.rows(ctx.alice, c.mission_id, from, to, %{outcome: ["realized"]})

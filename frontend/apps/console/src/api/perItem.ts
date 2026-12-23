@@ -33,16 +33,22 @@ export type PerItemOptions<T> = Readonly<{
 
 /**
  * A list read item by item (lead, U86): each item is read strictly, and one that doesn't fit is
- * left out and described instead of failing the whole list. The list itself stays strict.
+ * left out and described instead of failing the whole list. Past `max` the rest are not read: one
+ * entry says how many were left out, so growth thins the list instead of failing the read (QA-2416).
+ * The list itself stays strict: it must be an array.
  */
 export const perItem =
   <T>(read: Reader<T>, max: number, o: PerItemOptions<T>): Reader<PerItem<T>> =>
   (value, path = "") => {
     if (!Array.isArray(value)) throw new DecodeError(path, "array");
-    if (value.length > max) throw new DecodeError(path, `at most ${max} items`);
     const items: T[] = [];
     const unshown: Unshown[] = [];
-    value.forEach((raw: unknown, index) => {
+    if (value.length > max) {
+      const over = value.length - max;
+      unshown.push({ kind: [`${over} more past the first ${max}`], id: null });
+      console.warn(`${o.label}: ${over} items past the first ${max} aren't read`);
+    }
+    value.slice(0, max).forEach((raw: unknown, index) => {
       let why: string;
       try {
         const item = read(raw, `${path}[${index}]`);

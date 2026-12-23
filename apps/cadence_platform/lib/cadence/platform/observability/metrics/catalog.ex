@@ -205,7 +205,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
         "Duration of database client operations.",
         ["db.system.name", "error.type"],
         [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0, 5.0, 10.0],
-        measurement: &native_time_to_seconds/2,
+        measurement: &repo_total_time_to_seconds/2,
         tag_values: &database_tags/1
       ),
       gauge(
@@ -1425,8 +1425,14 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
     |> divide_if_number(1_000)
   end
 
-  defp native_time_to_seconds(measurements, _metadata) do
-    case Map.get(measurements, :duration) do
+  defp native_time_to_seconds(measurements, _metadata), do: native_time(measurements, :duration)
+
+  # Ecto's repo query event carries `total_time`, not `duration` (QA-601).
+  defp repo_total_time_to_seconds(measurements, _metadata),
+    do: native_time(measurements, :total_time)
+
+  defp native_time(measurements, key) do
+    case Map.get(measurements, key) do
       duration when is_integer(duration) ->
         System.convert_time_unit(duration, :native, :nanosecond) / 1_000_000_000
 

@@ -6,9 +6,28 @@ defmodule Cadence.Workspace.Dashboards.RuntimeFactConsumer do
   Producers publish facts through their own public boundary. This consumer is
   solely responsible for translating those facts into dashboard cache and
   console invalidation semantics.
+
+  The telemetry write fact is the exception to "translate and invalidate at once": a busy source
+  publishes one per write, so it is folded into a `RuntimeInvalidation.Coalescer` and applied once
+  per window (`config :cadence_workspace, :runtime_invalidation_window_ms`, 250 by default). A
+  flush that fails keeps its batch and is retried at the next window; the first failure of a
+  streak is logged.
+
+  No invalidation is ever dropped (QA-4802): a fact of any other kind whose invalidation fails (the
+  cache did not answer) is kept and applied again every window until it succeeds, so a stale entry
+  cannot outlive its change. Applying one twice is harmless. The first failure of a streak is
+  logged. Entries that no invalidation reaches still expire (`RuntimeCache`, entry TTL).
+
+  The retry set is bounded (QA-4805, DEC-R64-1): at most 64 exact facts, each tried at most 10
+  times. Past either, a fact is replaced by its widened form: the same kind of fact naming only
+  its organization and mission, which invalidates everything of that kind in the mission and is
+  announced on the same boundary. Widened facts are kept until they apply, so the set holds at
+  most one per fact kind and mission, and no stale entry is forgotten.
   """
 
   use GenServer
+
+  require Logger
 
   alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Models.Catalog.Contracts.Facts
@@ -22,13 +41,18 @@ defmodule Cadence.Workspace.Dashboards.RuntimeFactConsumer do
 
   alias Cadence.Platform.EventBus
   alias Cadence.Telemetry.Limits.Contracts.DefinitionLifecycleEvent
-  alias Cadence.Workspace.Dashboards.{RuntimeComposition, RuntimeInvalidation}
+  alias Cadence.Workspace.Dashboards.{RuntimeCache, RuntimeComposition, RuntimeInvalidation}
+  alias Cadence.Workspace.Dashboards.RuntimeInvalidation.Coalescer
 
   alias Cadence.Telemetry.Storage.Contracts.{
     ObservationIdentitySelectionChanged,
     ObservationIdentityStateChanged,
     ObservationsCommitted
   }
+
+  @flush_event [:cadence, :workspace, :runtime_invalidation, :flush]
+  @max_retry_facts 64
+  @max_retry_attempts 10
 
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -51,39 +75,190 @@ defmodule Cadence.Workspace.Dashboards.RuntimeFactConsumer do
     {:ok,
      %{
        enabled?: Keyword.fetch!(opts, :enabled?),
-       runtime_cache: Keyword.get(opts, :runtime_cache)
+       runtime_cache: Keyword.get(opts, :runtime_cache),
+       window_ms: window_ms(opts),
+       max_retry_facts: Keyword.get(opts, :max_retry_facts, @max_retry_facts),
+       max_retry_attempts: Keyword.get(opts, :max_retry_attempts, @max_retry_attempts),
+       coalescer: Coalescer.new(),
+       failing: MapSet.new(),
+       retry: %{facts: %{}, widened: MapSet.new()}
      }}
   end
 
   @impl true
   def handle_call({:cadence_fact, _topic, fact}, _from, state) do
-    maybe_consume(fact, state)
-    {:reply, :ok, state}
+    {:reply, :ok, maybe_consume(fact, state)}
   end
 
   @impl true
   def handle_cast({:cadence_fact, _topic, fact}, state) do
-    maybe_consume(fact, state)
-    {:noreply, state}
+    {:noreply, maybe_consume(fact, state)}
   end
+
+  @impl true
+  def handle_info({:flush, key}, state), do: {:noreply, flush(key, state)}
+  def handle_info(:retry, state), do: {:noreply, retry(state)}
+  def handle_info(_message, state), do: {:noreply, state}
 
   defp maybe_consume(fact, state) do
-    if enabled?(state), do: consume(fact, state)
-    :ok
+    if enabled?(state), do: consume(fact, state), else: state
   end
 
-  defp consume({:dashboard_version_changed, filters}, state) when is_map(filters) do
+  # Telemetry writes wait for the window; every other fact is applied now.
+  defp consume(%ObservationsCommitted{} = fact, state) do
+    case Coalescer.add(state.coalescer, fact) do
+      {coalescer, :new_key} ->
+        Process.send_after(self(), {:flush, Coalescer.key(fact)}, state.window_ms)
+        %{state | coalescer: coalescer}
+
+      {coalescer, :pending} ->
+        %{state | coalescer: coalescer}
+    end
+  end
+
+  defp consume(fact, state) do
+    case apply_fact(fact, state) do
+      {:error, reason} -> keep_for_retry(state, fact, reason)
+      _applied -> state
+    end
+  end
+
+  # The facts whose invalidation failed, applied again each window until they succeed. The set is
+  # bounded (QA-4805): past `@max_retry_facts` distinct facts, or a fact that failed
+  # `@max_retry_attempts` times, a fact is replaced by one wider invalidation of its mission
+  # (`RuntimeInvalidation.scope_changed/2`), kept and retried until it applies. It is never
+  # dropped, because the cache can still serve the stale entry while its owner is down.
+  defp keep_for_retry(state, fact, reason) do
+    if retry_empty?(state.retry) do
+      Process.send_after(self(), :retry, state.window_ms)
+
+      Logger.error(
+        "Dashboard runtime invalidation failed, retrying every #{state.window_ms} ms: " <>
+          inspect(reason, limit: 10)
+      )
+    end
+
+    %{state | retry: add_retry(state.retry, fact, state.max_retry_facts)}
+  end
+
+  defp add_retry(%{facts: facts, widened: widened} = retry, fact, max_facts) do
+    wide = widen(fact)
+
+    cond do
+      MapSet.member?(widened, wide) ->
+        retry
+
+      map_size(facts) >= max_facts and not Map.has_key?(facts, fact) ->
+        escalate(retry, Enum.map(Map.keys(facts), &widen/1) ++ [wide])
+
+      true ->
+        %{retry | facts: Map.put_new(facts, fact, 0)}
+    end
+  end
+
+  # Exact facts the widened ones cover are dropped; the widened ones are never dropped.
+  defp escalate(%{facts: facts, widened: widened}, new_wide) do
+    widened = Enum.reduce(new_wide, widened, &MapSet.put(&2, &1))
+    facts = Map.reject(facts, fn {fact, _attempts} -> MapSet.member?(widened, widen(fact)) end)
+    %{facts: facts, widened: widened}
+  end
+
+  defp retry_empty?(%{facts: facts, widened: widened}),
+    do: map_size(facts) == 0 and MapSet.size(widened) == 0
+
+  defp retry(%{retry: %{facts: facts, widened: widened}} = state) do
+    widened = widened |> Enum.filter(&failed?(&1, state)) |> MapSet.new()
+
+    {facts, exhausted} =
+      Enum.reduce(facts, {%{}, []}, fn {fact, attempts}, {kept, exhausted} ->
+        cond do
+          not failed?(fact, state) -> {kept, exhausted}
+          attempts + 1 >= state.max_retry_attempts -> {kept, [widen(fact) | exhausted]}
+          true -> {Map.put(kept, fact, attempts + 1), exhausted}
+        end
+      end)
+
+    retry = escalate(%{facts: facts, widened: widened}, exhausted)
+    if not retry_empty?(retry), do: Process.send_after(self(), :retry, state.window_ms)
+    %{state | retry: retry}
+  end
+
+  defp failed?(fact, state), do: match?({:error, _reason}, apply_fact(fact, state))
+
+  # The same kind of fact naming only its organization and mission: the widest invalidation
+  # of that kind that still announces on the mission topic.
+  defp widen({:dashboard_version_changed, filters}),
+    do: {:dashboard_version_changed, Map.take(filters, [:organization_id, :mission_id])}
+
+  defp widen(%module{} = fact),
+    do: struct(module, Map.take(fact, [:organization_id, :mission_id]))
+
+  defp flush(key, state) do
+    with {:ok, batch} <- Coalescer.fetch(state.coalescer, key),
+         started = System.monotonic_time(),
+         :ok <- RuntimeInvalidation.telemetry_written(batch, invalidation_opts(state)) do
+      :telemetry.execute(
+        @flush_event,
+        %{
+          facts: batch.facts,
+          observables: length(batch.observable_ids),
+          spacecraft_ids: spacecraft_count(batch.spacecraft_ids),
+          cache_calls: 2 * (1 + length(batch.time_ranges)),
+          duration: System.monotonic_time() - started
+        },
+        %{runtime_cache: runtime_cache_server(state)}
+      )
+
+      %{
+        state
+        | coalescer: Coalescer.drop(state.coalescer, key),
+          failing: MapSet.delete(state.failing, key)
+      }
+    else
+      :error ->
+        state
+
+      {:error, reason} ->
+        # The batch stays; the next window applies it again together with what arrived since.
+        Process.send_after(self(), {:flush, key}, state.window_ms)
+
+        if not MapSet.member?(state.failing, key) do
+          Logger.error(
+            "Dashboard runtime invalidation of a telemetry write failed, retrying every " <>
+              "#{state.window_ms} ms: #{inspect(reason, limit: 10)}"
+          )
+        end
+
+        %{state | failing: MapSet.put(state.failing, key)}
+    end
+  end
+
+  defp spacecraft_count(:all), do: -1
+  defp spacecraft_count(ids), do: length(ids)
+
+  defp runtime_cache_server(%{runtime_cache: nil}), do: nil
+
+  defp runtime_cache_server(%{runtime_cache: runtime_cache}),
+    do: RuntimeCache.server(RuntimeCache.client(runtime_cache))
+
+  defp window_ms(opts) do
+    Keyword.get_lazy(opts, :window_ms, fn ->
+      Application.get_env(:cadence_workspace, :runtime_invalidation_window_ms, 250)
+    end)
+  end
+
+  defp apply_fact({:dashboard_version_changed, filters}, state) when is_map(filters) do
     RuntimeInvalidation.dashboard_version_changed(filters, invalidation_opts(state))
   end
 
-  defp consume(%Revision{} = revision, state) do
+  defp apply_fact(%Revision{} = revision, state) do
     RuntimeInvalidation.catalog_revision_changed(
       %{organization_id: revision.organization_id, mission_id: revision.mission_id},
       invalidation_opts(state)
     )
   end
 
-  defp consume(%DefinitionLifecycleEvent{} = event, state) do
+  defp apply_fact(%DefinitionLifecycleEvent{} = event, state) do
     RuntimeInvalidation.limit_definition_changed(
       %{
         organization_id: event.organization_id,
@@ -105,7 +280,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeFactConsumer do
     )
   end
 
-  defp consume(%DataSourceEvent{} = event, state) do
+  defp apply_fact(%DataSourceEvent{} = event, state) do
     RuntimeInvalidation.data_source_binding_changed(
       %{
         organization_id: event.organization_id,
@@ -122,7 +297,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeFactConsumer do
     )
   end
 
-  defp consume(%DataBindingEvent{} = event, state) do
+  defp apply_fact(%DataBindingEvent{} = event, state) do
     RuntimeInvalidation.data_source_binding_changed(
       %{
         organization_id: event.organization_id,
@@ -142,7 +317,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeFactConsumer do
     )
   end
 
-  defp consume(%SourceHealthEvent{} = event, state) do
+  defp apply_fact(%SourceHealthEvent{} = event, state) do
     RuntimeInvalidation.source_health_changed(
       %{
         organization_id: event.organization_id,
@@ -163,7 +338,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeFactConsumer do
     )
   end
 
-  defp consume(%SourceWatermarkEvent{} = event, state) do
+  defp apply_fact(%SourceWatermarkEvent{} = event, state) do
     RuntimeInvalidation.source_watermark_changed(
       %{
         organization_id: event.organization_id,
@@ -187,33 +362,17 @@ defmodule Cadence.Workspace.Dashboards.RuntimeFactConsumer do
     )
   end
 
-  defp consume(%ObservationsCommitted{} = fact, state) do
-    filters = telemetry_filters(fact)
-
-    RuntimeInvalidation.source_watermark_changed(filters, invalidation_opts(state))
-
-    Enum.each(fact.time_ranges, fn time_range ->
-      filters
-      |> Map.merge(%{
-        reason: :telemetry_write,
-        time_range: time_range,
-        evidence_ref: fact.evidence_ref
-      })
-      |> RuntimeInvalidation.historical_data_changed(invalidation_opts(state))
-    end)
-  end
-
-  defp consume(%ObservationIdentitySelectionChanged{} = fact, state) do
+  defp apply_fact(%ObservationIdentitySelectionChanged{} = fact, state) do
     invalidate_revision_state(fact, state)
   end
 
-  defp consume(%ObservationIdentityStateChanged{} = fact, state) do
+  defp apply_fact(%ObservationIdentityStateChanged{} = fact, state) do
     invalidate_revision_state(fact, state)
   end
 
-  defp consume(%ScheduledContact{} = contact, state), do: invalidate_events(contact, state)
-  defp consume(%RealizedContact{} = contact, state), do: invalidate_events(contact, state)
-  defp consume(_fact, _state), do: :ok
+  defp apply_fact(%ScheduledContact{} = contact, state), do: invalidate_events(contact, state)
+  defp apply_fact(%RealizedContact{} = contact, state), do: invalidate_events(contact, state)
+  defp apply_fact(_fact, _state), do: :ok
 
   defp invalidate_revision_state(fact, state) do
     filters = %{
@@ -248,19 +407,6 @@ defmodule Cadence.Workspace.Dashboards.RuntimeFactConsumer do
       %{organization_id: contact.organization_id, mission_id: contact.mission_id},
       invalidation_opts(state)
     )
-  end
-
-  defp telemetry_filters(%ObservationsCommitted{} = fact) do
-    %{
-      organization_id: fact.organization_id,
-      mission_id: fact.mission_id,
-      logical_source: :telemetry,
-      data_source_id: fact.data_source_id,
-      source_binding_id: fact.binding_id,
-      realm: fact.realm,
-      replay_run_id: fact.replay_run_id,
-      observable: fact.observable_id
-    }
   end
 
   defp enabled?(%{enabled?: enabled?}) when is_boolean(enabled?), do: enabled?

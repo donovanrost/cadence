@@ -3,6 +3,7 @@ import { type Decoded, type MissionId, type ApiResult, request, decoders } from 
 const { array, integer, object, string, token } = decoders;
 
 export const importersReader = object({
+  // bound: the importers registered in code (apps/cadence_models/lib/cadence/models/catalog.ex:50)
   importers: array(object({ key: token, label: string, extensions: array(string, 20) }), 50),
   max_bytes: integer,
 });

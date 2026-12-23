@@ -13,6 +13,7 @@ import {
   type Fading,
 } from "./attention.ts";
 import type { QueueItem } from "./queue.ts";
+import type { UnavailableSource } from "./unavailable.ts";
 import type { RetryOutcome } from "./useQueueCommand.ts";
 
 /** The viewer's ranked queue (M6), refetched per the contract: state changes promptly, telemetry every 10 s. */
@@ -110,12 +111,17 @@ export function useActionQueue(
     const s = query.state.value;
     if (s.status !== "ready") return s;
     const value = withFading(rows.value ?? [], fading.value);
-    return { status: "ready", value, receivedAt: s.receivedAt };
+    return { ...s, value };
   });
   /** U86: the items this console couldn't read, for the line at the top of the queue. */
   const unshown = computed<readonly Unshown[]>(() => {
     const s = query.state.value;
     return s.status === "ready" ? s.value.unshown : [];
   });
-  return { state: query.state, items, unshown, refetch: query.refetch, applyRetry };
+  /** The sources the server could not read: the queue is partial while there are any. */
+  const unavailable = computed<readonly UnavailableSource[]>(() => {
+    const s = query.state.value;
+    return s.status === "ready" ? s.value.unavailable : [];
+  });
+  return { state: query.state, items, unshown, unavailable, refetch: query.refetch, applyRetry };
 }

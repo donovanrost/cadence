@@ -14,6 +14,8 @@ defmodule Cadence.Fleet.Directory.SpacecraftView do
     field(:display_name, :string)
     field(:scid, :integer)
     field(:lifecycle_state, :string)
+    field(:spacecraft_type_id, :string)
+    field(:plane, :integer)
   end
 
   @spec to_ref(%__MODULE__{}) :: SpacecraftRef.t()

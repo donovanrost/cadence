@@ -39,9 +39,14 @@ vi.mock("@/live", async (original) => ({
 const posture = () => mount(FleetPosture, { global: { stubs: { RouterLink: RouterLinkStub } } });
 
 describe("top bar fleet posture (ux IA §Top bar)", () => {
-  it("renders nothing until /counts has its posture (never a placeholder nominal)", () => {
+  it("reserves its slot, empty, until /counts has its posture (never a placeholder nominal)", () => {
     live.status = "loading";
-    expect(posture().html()).toBe("<!--v-if-->");
+    const w = posture();
+    const slot = w.get("[data-fleet-posture]");
+    expect(slot.classes()).toContain("min-w-[14rem]");
+    expect(slot.attributes("aria-hidden")).toBe("true");
+    expect(slot.text()).toBe("");
+    expect(w.findAllComponents(RouterLinkStub)).toHaveLength(0);
     live.status = "ready";
   });
   it("is hidden on phones and keeps the words in each link's name and title", () => {

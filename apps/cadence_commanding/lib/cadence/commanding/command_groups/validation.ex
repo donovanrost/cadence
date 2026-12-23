@@ -81,7 +81,7 @@ defmodule Cadence.Commanding.CommandGroups.Validation do
 
   defp evaluate(org, mission, requested_by, draft, snapshot) do
     now = DateTime.utc_now()
-    endpoints = endpoints_by_spacecraft(org, mission)
+    endpoints = endpoints_of_targets(org, mission, draft.targets)
 
     resolved =
       draft.targets
@@ -117,10 +117,10 @@ defmodule Cadence.Commanding.CommandGroups.Validation do
     }
   end
 
-  defp endpoints_by_spacecraft(org, mission) do
-    org
-    |> SourceEndpoints.list_source_endpoints(mission)
-    |> Enum.group_by(& &1.spacecraft_id)
+  # Only the targets' endpoints, in one statement, however large the fleet.
+  defp endpoints_of_targets(org, mission, targets) do
+    ids = targets |> Enum.map(& &1.spacecraft_id) |> Enum.uniq()
+    SourceEndpoints.list_source_endpoints_for_spacecrafts(org, mission, ids)
   end
 
   # A target the caller already resolved to a NO-GO (Comms.UplinkResolution) keeps that reason.

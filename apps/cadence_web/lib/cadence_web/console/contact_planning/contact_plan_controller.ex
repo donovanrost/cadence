@@ -31,7 +31,6 @@ defmodule CadenceWeb.Console.ContactPlanning.ContactPlanController do
       plans =
         org_id(conn)
         |> ContactPlanOverview.list(mission_id(conn), %{day: day, state: stored})
-        |> Enum.map(&PlanDetail.effective_state(conn, &1))
         |> Enum.filter(&(not derived? or &1.state == state))
         |> Enum.map(&Map.put(&1, :approval_setting, setting))
 
@@ -44,13 +43,73 @@ defmodule CadenceWeb.Console.ContactPlanning.ContactPlanController do
     end
   end
 
+  @doc """
+  The plan K1 opens for `?day=` (the rule is `ContactPlanOverview.plan_of_day/1`), in the shape of
+  `show`, so the console reads it beside the day's plans and not after them: `{plan: detail | nil}`.
+  """
+  def current(conn, params) do
+    with {:ok, day} when not is_nil(day) <- day(params["day"]),
+         {:ok, version} <- version(params["version"]) do
+      rows =
+        org_id(conn)
+        |> ContactPlanOverview.list(mission_id(conn), %{day: day, state: nil})
+
+      render_current(conn, ContactPlanOverview.plan_of_day(rows), version)
+    else
+      {:ok, nil} -> Problem.respond(conn, :invalid_params, %{day: "is required"})
+      {:error, details} -> Problem.respond(conn, :invalid_params, details)
+    end
+  end
+
+  defp render_current(conn, nil, _version), do: json(conn, %{data: %{plan: nil}})
+
+  defp render_current(conn, %{id: plan_id}, version) do
+    case ContactPlanOverview.plan_with_records(org_id(conn), mission_id(conn), plan_id, version) do
+      {:ok, plan, records} ->
+        json(conn, %{data: ConfigJSON.encode(%{plan: PlanDetail.build(conn, plan, records)})})
+
+      {:error, :plan_not_found} ->
+        Problem.respond(conn, :plan_not_found)
+    end
+  end
+
   def show(conn, %{"plan_id" => plan_id} = params) do
     with {:ok, version} <- version(params["version"]),
-         {:ok, plan} <- ContactPlanOverview.plan(org_id(conn), mission_id(conn), plan_id, version) do
-      json(conn, %{data: ConfigJSON.encode(PlanDetail.build(conn, plan))})
+         {:ok, plan, records} <-
+           ContactPlanOverview.plan_with_records(org_id(conn), mission_id(conn), plan_id, version) do
+      json(conn, %{data: ConfigJSON.encode(PlanDetail.build(conn, plan, records))})
     else
       {:error, :plan_not_found} -> Problem.respond(conn, :plan_not_found)
       {:error, details} -> Problem.respond(conn, :invalid_params, details)
+    end
+  end
+
+  @doc """
+  A page of the plan's passes, for those after the first page `show` carries
+  (`?version=`, `?offset=`, `?limit=`): `{passes, passes_page}`.
+  """
+  def passes(conn, %{"plan_id" => plan_id} = params) do
+    with {:ok, version} <- version(params["version"]),
+         {:ok, offset} <- count(params["offset"], :offset, 0),
+         {:ok, limit} <- count(params["limit"], :limit, 500),
+         {:ok, page} <-
+           ContactPlanOverview.passes_page(org_id(conn), mission_id(conn), plan_id, version,
+             offset: offset,
+             limit: limit
+           ) do
+      json(conn, %{data: ConfigJSON.encode(PlanDetail.with_bookings(conn, plan_id, page))})
+    else
+      {:error, :plan_not_found} -> Problem.respond(conn, :plan_not_found)
+      {:error, details} -> Problem.respond(conn, :invalid_params, details)
+    end
+  end
+
+  defp count(nil, _key, default), do: {:ok, default}
+
+  defp count(value, key, _default) do
+    case Integer.parse(to_string(value)) do
+      {n, ""} when n >= 0 -> {:ok, n}
+      _invalid -> {:error, %{key => "must be a non-negative integer"}}
     end
   end
 
@@ -135,9 +194,14 @@ defmodule CadenceWeb.Console.ContactPlanning.ContactPlanController do
          {:ok, remove} <- ids(params["remove"], :remove),
          {:ok, _plan, new_version} <-
            Planner.edit_plan(scope(conn), mission_id(conn), plan_id, version, add, remove),
-         {:ok, plan} <-
-           ContactPlanOverview.plan(org_id(conn), mission_id(conn), plan_id, new_version.version) do
-      json(conn, %{data: ConfigJSON.encode(PlanDetail.build(conn, plan))})
+         {:ok, plan, records} <-
+           ContactPlanOverview.plan_with_records(
+             org_id(conn),
+             mission_id(conn),
+             plan_id,
+             new_version.version
+           ) do
+      json(conn, %{data: ConfigJSON.encode(PlanDetail.build(conn, plan, records))})
     else
       {:error, details} when is_map(details) ->
         Problem.respond(conn, :invalid_params, details)

@@ -2,11 +2,11 @@
 import { ref, watch } from "vue";
 import { describeApiError } from "./http.ts";
 import type { RemoteState } from "./remote-state.ts";
-import { ApButton, ApCallout, ApEmptyState } from "@cadence/apogee-ui";
+import { ApButton, ApCallout, ApEmptyState, formatShort } from "@cadence/apogee-ui";
 
 /**
  * Renders a RemoteState: loading line, failure callout with retry, or the default slot with the
- * value. Use inside a panel body so each region fails on its own.
+ * value (with a stale callout above it when the last refresh failed or the push went silent). Use inside a panel body so each region fails on its own.
  */
 const props = defineProps<{
   state: RemoteState<T>;
@@ -27,9 +27,9 @@ function retry() {
   emit("retry");
 }
 watch(
-  () => props.state.status,
-  (status) => {
-    if (status === "ready") retried.value = false;
+  () => props.state.status === "ready" && props.state.stale === undefined,
+  (fresh) => {
+    if (fresh) retried.value = false;
   },
 );
 defineSlots<{ default: (props: { value: T; receivedAt: Date }) => unknown }>();
@@ -58,5 +58,20 @@ defineSlots<{ default: (props: { value: T; receivedAt: Date }) => unknown }>();
     {{ describeApiError(state.error) }}
     <template #action><ApButton size="compact" @click="retry">Retry</ApButton></template>
   </ApCallout>
-  <slot v-else :value="state.value" :received-at="state.receivedAt" />
+  <!-- Ready. A stale value keeps its body: the callout says it is old and why (UI rule 4). -->
+  <template v-else>
+    <ApCallout v-if="state.stale" tone="stale" :role="retried || acted ? 'alert' : 'status'">
+      <template v-if="state.stale.reason === 'refresh_failed'">
+        Couldn't refresh: {{ describeApiError(state.stale.error) }}. Showing data read at
+        {{ formatShort(state.receivedAt) }}.
+      </template>
+      <template v-else>
+        Live updates stopped. Showing data read at {{ formatShort(state.receivedAt) }}.
+      </template>
+      <template v-if="state.stale.reason === 'refresh_failed'" #action>
+        <ApButton size="compact" @click="retry">Retry</ApButton>
+      </template>
+    </ApCallout>
+    <slot :value="state.value" :received-at="state.receivedAt" />
+  </template>
 </template>

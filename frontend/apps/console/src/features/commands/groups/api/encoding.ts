@@ -51,6 +51,7 @@ const encodingEntry = d.object({
   detail: d.nullable(d.string),
 });
 
+// bound: one encoding per stacked command, at most 16 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
 const encodingsReader = d.object({ encodings: d.array(encodingEntry, 1_000) });
 
 type EncodingEntry = Decoded<typeof encodingEntry>;

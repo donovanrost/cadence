@@ -51,7 +51,7 @@ defmodule CadenceSimulator.IngressBenchmark.LaptopComposeProfileTest do
       %{
         "questdb" => "/var/lib/questdb",
         "questdb_customer" => "/var/lib/questdb",
-        "greptimedb" => "/greptimedb_data",
+        "mimir" => "/data",
         "tempo" => "/var/tempo",
         "loki" => "/loki",
         "grafana" => "/var/lib/grafana"
@@ -147,8 +147,8 @@ defmodule CadenceSimulator.IngressBenchmark.LaptopComposeProfileTest do
            )
 
     assert Enum.any?(
-             services["greptimedb"]["tmpfs"],
-             &String.starts_with?(&1, "/greptimedb_data:size=")
+             services["mimir"]["tmpfs"],
+             &String.starts_with?(&1, "/data:size=")
            )
 
     grafana_data_mount =

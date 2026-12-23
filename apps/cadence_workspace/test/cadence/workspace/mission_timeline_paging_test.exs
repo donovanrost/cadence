@@ -86,29 +86,37 @@ defmodule Cadence.Workspace.MissionTimelinePagingTest do
              "Corrected canonical evidence"
   end
 
-  test "an empty bounded page can continue to an older endpoint-derived spacecraft event" do
-    assert {:ok, _} =
-             SpacecraftStore.persist_spacecraft(
-               @org,
-               Spacecraft.new(%{
-                 spacecraft_id: "wanted",
-                 mission_id: @mission,
-                 display_name: "Wanted"
-               })
-             )
+  defp persist_wanted_craft do
+    for {craft, endpoint} <- [{"wanted", "wanted-endpoint"}, {"other", "other-endpoint"}] do
+      assert {:ok, _} =
+               SpacecraftStore.persist_spacecraft(
+                 @org,
+                 Spacecraft.new(%{
+                   spacecraft_id: craft,
+                   mission_id: @mission,
+                   display_name: craft
+                 })
+               )
 
-    assert {:ok, _} =
-             Cadence.SourceEndpointFixtures.persist(
-               @org,
-               SourceEndpoint.new(%{
-                 source_endpoint_id: "wanted-endpoint",
-                 mission_id: @mission,
-                 spacecraft_id: "wanted"
-               })
-             )
+      assert {:ok, _} =
+               Cadence.SourceEndpointFixtures.persist(
+                 @org,
+                 SourceEndpoint.new(%{
+                   source_endpoint_id: endpoint,
+                   mission_id: @mission,
+                   spacecraft_id: craft
+                 })
+               )
+    end
+  end
 
-    old = event("older-wanted", @at) |> Map.put(:scope, %{source_endpoint_ref: "wanted-endpoint"})
-    persist(old)
+  test "an older endpoint-derived spacecraft event is found past newer events of other craft" do
+    persist_wanted_craft()
+
+    persist(
+      event("older-wanted", @at)
+      |> Map.put(:scope, %{source_endpoint_ref: "wanted-endpoint"})
+    )
 
     rows =
       for i <- 1..1001,
@@ -118,21 +126,13 @@ defmodule Cadence.Workspace.MissionTimelinePagingTest do
             |> EventRow.insert_attrs(@at)
 
     assert {1001, nil} = Repo.insert_all(EventRow, rows)
-    first = MissionTimeline.page_for_mission(@org, @mission, spacecraft_id: "wanted", limit: 10)
-    assert first.entries == []
-    assert first.next_cursor != nil
 
-    second =
-      MissionTimeline.page_for_mission(@org, @mission,
-        spacecraft_id: "wanted",
-        limit: 10,
-        cursor: first.next_cursor
-      )
+    # The spacecraft is part of the store's read: the one page reaches the old event.
+    assert %{entries: [entry], next_cursor: nil} =
+             MissionTimeline.page_for_mission(@org, @mission, spacecraft_id: "wanted", limit: 10)
 
-    assert [entry] = second.entries
     assert entry.mission_event_id == "mission_event:older-wanted"
     assert entry.spacecraft_id == "wanted"
-    assert second.next_cursor == nil
 
     assert {:ok, ^entry} =
              MissionTimeline.fetch_for_mission(@org, @mission, entry.mission_event_id)
@@ -145,6 +145,50 @@ defmodule Cadence.Workspace.MissionTimelinePagingTest do
     assert SourceEndpoints.spacecraft_for_source_endpoints("foreign", @mission, [
              "wanted-endpoint"
            ]) == %{}
+  end
+
+  test "an empty bounded page continues past rows the store admits and the spacecraft rule drops" do
+    persist_wanted_craft()
+
+    persist(
+      event("older-wanted", @at)
+      |> Map.put(:scope, %{source_endpoint_ref: "wanted-endpoint"})
+    )
+
+    # Two endpoints of two craft: the store admits them (an endpoint of the wanted craft), but the
+    # entry belongs to no single spacecraft, so the page drops them.
+    rows =
+      for i <- 1..30,
+          do:
+            event("ambiguous-#{i}", DateTime.add(@at, i))
+            |> Map.put(:scope, %{source_endpoint_refs: ["wanted-endpoint", "other-endpoint"]})
+            |> EventRow.insert_attrs(@at)
+
+    assert {30, nil} = Repo.insert_all(EventRow, rows)
+
+    first = MissionTimeline.page_for_mission(@org, @mission, spacecraft_id: "wanted", limit: 10)
+    assert first.entries == []
+    assert first.next_cursor != nil
+
+    pages =
+      Stream.unfold(first.next_cursor, fn
+        nil ->
+          nil
+
+        cursor ->
+          page =
+            MissionTimeline.page_for_mission(@org, @mission,
+              spacecraft_id: "wanted",
+              limit: 10,
+              cursor: cursor
+            )
+
+          {page.entries, page.next_cursor}
+      end)
+      |> Enum.to_list()
+      |> List.flatten()
+
+    assert Enum.map(pages, & &1.mission_event_id) == ["mission_event:older-wanted"]
   end
 
   test "a canonical override excluded by filters cannot reappear as its obsolete raw event" do

@@ -1,27 +1,33 @@
 defmodule Cadence.Workspace.MissionHealthSamplerTest do
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Commanding.Queue.Contracts.CommandQueueEntry
-  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Workspace.MissionHealthSampler
 
   test "classifies recent telemetry as available during an expected live downlink" do
     now = ~U[2026-07-18 04:00:00Z]
-    scheduled = scheduled_contact(now)
-    realized = realized_contact(now)
 
-    entries = [
-      command_entry("command-met", :released, DateTime.add(now, 60, :second), now),
-      command_entry("command-missed", :pending, DateTime.add(now, -1, :second), now)
-    ]
+    sample = %{
+      pending: 1,
+      oldest_eligible_enqueued_at: DateTime.add(now, -10, :second),
+      deadlines: [
+        deadline("command-met", :released, DateTime.add(now, 60, :second)),
+        deadline("command-missed", :pending, DateTime.add(now, -1, :second))
+      ]
+    }
 
     start_sampler(
       now,
-      %{scheduled: [scheduled], realized: [realized]},
+      contacts(1, [realization(now)]),
       [%Sample{receipt_time: DateTime.add(now, -5, :second)}],
-      entries
+      sample
     )
+
+    assert_receive {:otel_metric_record, "cadence.commanding.queue.pending", 1,
+                    %{"cadence.mission.id" => "mission-test"}, _observed_at}
+
+    assert_receive {:otel_metric_record, "cadence.commanding.queue.oldest_eligible.age", 10.0,
+                    %{"cadence.mission.id" => "mission-test"}, _observed_at}
 
     assert_receive {:otel_metric_record, "cadence.telemetry.expected", 1,
                     %{"cadence.mission.id" => "mission-test"}, _observed_at}
@@ -42,9 +48,8 @@ defmodule Cadence.Workspace.MissionHealthSamplerTest do
 
   test "does not classify silence as unavailable outside an expected contact" do
     now = ~U[2026-07-18 04:00:00Z]
-    realized = %{realized_contact(now) | lifecycle_state: :completed}
 
-    start_sampler(now, %{scheduled: [scheduled_contact(now)], realized: [realized]}, [], [])
+    start_sampler(now, contacts(0, [realization(now)]), [], empty_commands())
 
     assert_receive {:otel_metric_record, "cadence.telemetry.expected", 0,
                     %{"cadence.mission.id" => "mission-test"}, _observed_at}
@@ -57,65 +62,59 @@ defmodule Cadence.Workspace.MissionHealthSamplerTest do
   test "classifies missing telemetry as unavailable during expected downlink" do
     now = ~U[2026-07-18 04:00:00Z]
 
-    start_sampler(
-      now,
-      %{scheduled: [scheduled_contact(now)], realized: [realized_contact(now)]},
-      [],
-      []
-    )
+    start_sampler(now, contacts(1, [realization(now)]), [], empty_commands())
 
     assert_receive {:otel_metric_record, "cadence.telemetry.availability.interval", 1,
                     %{"cadence.mission.id" => "mission-test", "outcome" => "missed"},
                     _observed_at}
   end
 
-  defp start_sampler(now, contacts, samples, entries) do
+  # QA-602: the organization is the mission's, not a contact's.
+  test "samples the command queue of a mission that has no contact" do
+    now = ~U[2026-07-18 04:00:00Z]
+
+    sample = %{empty_commands() | pending: 4}
+
+    start_sampler(now, contacts(0, []), [], sample)
+
+    assert_receive {:otel_metric_record, "cadence.commanding.queue.pending", 4,
+                    %{"cadence.mission.id" => "mission-test"}, _observed_at}
+  end
+
+  defp start_sampler(now, contacts, samples, command_sample) do
     start_supervised!(
       {MissionHealthSampler,
        reporter: self(),
        interval_ms: 60_000,
        freshness_grace_seconds: 30,
        mission_ids_fun: fn -> ["mission-test"] end,
-       contacts_fun: fn "mission-test" -> contacts end,
+       organization_id_fun: fn "mission-test" -> "org-test" end,
+       contacts_fun: fn "mission-test", %DateTime{} -> contacts end,
        latest_values_fun: fn "mission-test" -> samples end,
-       command_entries_fun: fn "org-test", "mission-test" -> entries end,
+       command_sample_fun: fn "org-test", "mission-test", ^now, %DateTime{} -> command_sample end,
        now_fun: fn -> now end}
     )
   end
 
-  defp scheduled_contact(now) do
-    ScheduledContact.new(%{
-      scheduled_contact_id: "scheduled-test",
-      organization_id: "org-test",
-      mission_id: "mission-test",
-      starts_at: DateTime.add(now, -3, :second),
-      lifecycle_state: :realized
-    })
+  defp contacts(expected, realizations) do
+    %{
+      expected_live_downlink: expected,
+      realizations: realizations
+    }
   end
 
-  defp realized_contact(now) do
-    RealizedContact.new(%{
+  defp realization(now) do
+    %{
       realized_contact_id: "realized-test",
-      scheduled_contact_id: "scheduled-test",
-      organization_id: "org-test",
-      mission_id: "mission-test",
-      contact_intents: [:telemetry_downlink],
-      clock_mode: :live,
-      lifecycle_state: :active,
-      realized_at: now
-    })
+      realized_at: now,
+      scheduled_starts_at: DateTime.add(now, -3, :second)
+    }
   end
 
-  defp command_entry(id, lifecycle_state, expires_at, now) do
-    CommandQueueEntry.new(%{
-      command_queue_entry_id: id,
-      mission_id: "mission-test",
-      command_request_id: "request-#{id}",
-      source_endpoint_ref: "source-test",
-      queue_lane_key: "lane-test",
-      lifecycle_state: lifecycle_state,
-      expires_at: expires_at,
-      enqueued_at: DateTime.add(now, -10, :second)
-    })
+  defp empty_commands,
+    do: %{pending: 0, oldest_eligible_enqueued_at: nil, deadlines: []}
+
+  defp deadline(id, lifecycle_state, expires_at) do
+    %{command_queue_entry_id: id, lifecycle_state: lifecycle_state, expires_at: expires_at}
   end
 end

@@ -40,6 +40,8 @@ defmodule CadenceWeb.Router do
 
   pipeline :console_mission do
     plug(CadenceWeb.Console.Plugs.MissionScope)
+    # R50a: `scid:<n>` in a `:spacecraft_id` segment is that spacecraft's id.
+    plug(CadenceWeb.Console.Plugs.SpacecraftRef)
   end
 
   pipeline :console_organization do
@@ -154,6 +156,9 @@ defmodule CadenceWeb.Router do
 
       # -- Ops (owner: api-ops). Contracts: docs/apogee/api/ops.md
       get("/fleet", Fleet.FleetController, :show)
+      get("/fleet/layout", Fleet.FleetController, :layout)
+      get("/fleet/ids", Fleet.FleetController, :ids)
+      get("/fleet/spacecraft/:spacecraft_id", Fleet.FleetController, :show_one)
       get("/alarms", Telemetry.AlarmController, :index)
       # #1211: protocol anomalies, the relay refusals among them (owner: api-ops).
       get("/protocol-anomalies", Telemetry.ProtocolAnomalyController, :index)
@@ -184,6 +189,8 @@ defmodule CadenceWeb.Router do
       # Compose B2 "Now" (owner: api): latest values for a few points across many spacecraft.
       post("/telemetry/latest", Telemetry.TelemetryLatestController, :latest)
       get("/telemetry/points/:point_id/history", Telemetry.PointController, :history)
+      # QA-2411: the same window for up to 50 spacecraft in one read (the sister sparks).
+      get("/telemetry/points/:point_id/histories", Telemetry.PointController, :histories)
       # #695: a point's raw observations, keyset-paged (owner: telemetry).
       get("/telemetry/points/:point_id/observations", Telemetry.ObservationController, :index)
       # §11c(D) D1 (owner: api): one sample for Investigate's Sample aside.
@@ -196,6 +203,8 @@ defmodule CadenceWeb.Router do
       # Dashboards (owner: api-ops). Contract: docs/apogee/api/dashboards.md
       get("/dashboards", Workspace.DashboardDirectoryController, :index)
       post("/dashboards", Workspace.DashboardDirectoryController, :create)
+      # QA-2316: the spacecraft a dashboard can be scoped to, searched and paged (no fleet cap).
+      get("/dashboards/scope-spacecraft", Workspace.DashboardController, :scope_spacecraft)
       get("/dashboards/:dashboard_id", Workspace.DashboardController, :show)
       put("/dashboards/:dashboard_id/star", Workspace.DashboardDirectoryController, :star)
       delete("/dashboards/:dashboard_id/star", Workspace.DashboardDirectoryController, :unstar)
@@ -381,6 +390,8 @@ defmodule CadenceWeb.Router do
       post("/command-groups/preflight", Commanding.CommandGroupController, :preflight)
       post("/command-endpoints", Commanding.CommandGroupController, :endpoints)
       get("/command-groups", Commanding.CommandGroupController, :index)
+      get("/command-groups/waiting", Commanding.CommandGroupController, :waiting)
+      get("/command-groups/awaiting-go", Commanding.CommandGroupController, :awaiting_go)
       post("/command-groups", Commanding.CommandGroupController, :create)
       get("/command-groups/:command_group_id", Commanding.CommandGroupController, :show)
 
@@ -444,6 +455,7 @@ defmodule CadenceWeb.Router do
 
       get("/alarm-episodes", Telemetry.AlarmEpisodeController, :index)
       get("/alarm-episodes/:episode_id", Telemetry.AlarmEpisodeController, :show)
+      get("/alarm-episodes/:episode_id/events", Telemetry.AlarmEpisodeController, :events)
 
       post(
         "/alarm-episodes/:episode_id/acknowledge",
@@ -461,6 +473,13 @@ defmodule CadenceWeb.Router do
         "/spacecraft/:spacecraft_id/alarm-episodes",
         Telemetry.AlarmHistoryController,
         :spacecraft
+      )
+
+      # QA-9401: the alarm screens' reads once the point is known, in one request (owner: telemetry).
+      get(
+        "/spacecraft/:spacecraft_id/alarm-context",
+        Telemetry.AlarmContextController,
+        :show
       )
 
       # #143: every point of one spacecraft, from both stores (owner: telemetry).
@@ -574,6 +593,7 @@ defmodule CadenceWeb.Router do
 
       get("/profiles", Fleet.ProfileController, :index)
       get("/profiles/:profile_id", Fleet.ProfileDetailController, :show)
+      get("/profiles/:profile_id/overrides", Fleet.ProfileOverridesController, :index)
       get("/readiness", Fleet.ReadinessController, :show)
       get("/catalog", Models.CatalogController, :index)
       get("/catalog/imports/:import_run_id", Models.CatalogController, :import_run)
@@ -725,7 +745,9 @@ defmodule CadenceWeb.Router do
       get("/contact-plans/setup", ContactPlanning.ContactPlanController, :setup)
       get("/contact-plans/demand", ContactPlanning.ContactPlanController, :demand)
       get("/contact-plans/days", ContactPlanning.ContactPlanDaysController, :index)
+      get("/contact-plans/current", ContactPlanning.ContactPlanController, :current)
       get("/contact-plans/:plan_id", ContactPlanning.ContactPlanController, :show)
+      get("/contact-plans/:plan_id/passes", ContactPlanning.ContactPlanController, :passes)
       get("/contact-plans/:plan_id/history", ContactPlanning.ContactPlanHistoryController, :show)
       post("/contact-plans/:plan_id/versions", ContactPlanning.ContactPlanController, :edit)
 

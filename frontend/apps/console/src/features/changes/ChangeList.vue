@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { ref, watch } from "vue";
 import { useSession } from "@/shell";
 import { ApCallout, ApPanel, ApStatusMark, plural, refocusFirst } from "@/ui";
@@ -98,7 +99,7 @@ function toggle(id: string) {
 </script>
 
 <template>
-  <ApPanel index="K1" title="Changes" :meta="plural(changeSet.changes.length, 'change')" flush>
+  <ApPanel index="K1" title="Changes" :meta="plural(changeSet.staged_count, 'change')" flush>
     <template v-if="changeSet.state === 'open' && canDiscard()" #header>
       <DiscardConfirm
         :changes="changeSet.changes"
@@ -109,6 +110,7 @@ function toggle(id: string) {
       />
     </template>
     <ApCallout v-if="failure" tone="crit">{{ failure }}</ApCallout>
+    <OmittedNote :list="changeSet.changes" noun="staged changes" />
     <ul class="m-0 list-none p-0">
       <li
         v-for="change in changeSet.changes"

@@ -1,0 +1,10 @@
+{
+  "id": "e2e-no-raw-timer",
+  "valid": ["await page.waitForFunction(() => true);", "const t = clearTimeout;"],
+  "invalid":
+    [
+      "setTimeout(done, 500);",
+      "await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));",
+      "setInterval(tick, 10);",
+    ],
+}

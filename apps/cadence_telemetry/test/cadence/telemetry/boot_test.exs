@@ -33,14 +33,18 @@ defmodule Cadence.Telemetry.BootTest do
     assert {Cadence.Telemetry.Application, []} = Application.spec(:cadence_telemetry, :mod)
   end
 
-  test "the application starts the receipt cache and the point parameters, in that order" do
+  test "the application starts the receipt cache, the packet points and the point parameters, in that order" do
     ids =
       Cadence.Telemetry.ApplicationSupervisor
       |> Supervisor.which_children()
       |> Enum.map(&elem(&1, 0))
       |> Enum.reverse()
 
-    assert ids == [Cadence.Telemetry.DurableReceiptCache, Cadence.Telemetry.PointParameters]
+    assert ids == [
+             Cadence.Telemetry.DurableReceiptCache,
+             Cadence.Telemetry.PacketPoints,
+             Cadence.Telemetry.PointParameters
+           ]
   end
 
   test "the area's plug-in processes run under the Mission runtime, and no higher supervisor runs" do

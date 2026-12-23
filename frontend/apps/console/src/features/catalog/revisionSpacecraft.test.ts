@@ -65,7 +65,8 @@ describe("a catalog revision's spacecraft (#678)", () => {
       global: { stubs: { RouterLink: RouterLinkStub } },
     });
     await flushPromises();
-    expect(w.findAll("tbody tr")).toHaveLength(200);
+    // R95: a window of the loaded rows is drawn; the table counts them all.
+    expect(w.get("table").attributes("aria-rowcount")).toBe("201");
     expect(w.text()).toContain("500 spacecraft");
     expect(w.text()).toContain("200 of 500 shown");
     const first = w.findAllComponents(RouterLinkStub)[0];
@@ -79,7 +80,7 @@ describe("a catalog revision's spacecraft (#678)", () => {
       .find((b) => b.text() === "Load more")
       ?.trigger("click");
     await flushPromises();
-    expect(w.findAll("tbody tr")).toHaveLength(400);
+    expect(w.get("table").attributes("aria-rowcount")).toBe("401");
     expect(asked.map((u) => [u.pathname, u.searchParams.get("cursor")])).toEqual([
       ["/api/v1/missions/m-1/catalog/revisions/catalog_revision_1/spacecraft", null],
       ["/api/v1/missions/m-1/catalog/revisions/catalog_revision_1/spacecraft", "200"],

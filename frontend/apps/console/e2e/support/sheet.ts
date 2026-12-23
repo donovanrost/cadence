@@ -31,6 +31,8 @@ interface SheetCheck {
 export async function expectSheetChecks(page: Page, check: SheetCheck): Promise<void> {
   const writes: string[] = [];
   const onRequest = (request: Request) => {
+    // Faro's own batches to the receiver (E2E_FARO=on) are not the page acting.
+    if (new URL(request.url()).pathname.endsWith("/collect")) return;
     if (!["GET", "HEAD", "OPTIONS"].includes(request.method()))
       writes.push(`${request.method()} ${request.url()}`);
   };

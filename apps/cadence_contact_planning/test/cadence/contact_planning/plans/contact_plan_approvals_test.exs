@@ -365,14 +365,7 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovalsTest do
 
     test "approves the bookable pass, records the closed one as skipped, and books only the rest",
          c do
-      assert {:ok, %{ids: [b_id]} = seen} =
-               ContactPlanApprovals.expired_set(
-                 @organization_id,
-                 @mission_id,
-                 c.plan.contact_plan_id,
-                 c.plan.current_version,
-                 @decided_at
-               )
+      assert %{ids: [b_id]} = seen = ContactPlanApprovals.expired_set(c.plan, 1, @decided_at)
 
       assert b_id == c.b.contact_opportunity_snapshot_id
 
@@ -416,14 +409,7 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovalsTest do
     test "every pass closed is refused first, even with the right digest", c do
       later = DateTime.add(@decided_at, 9_100, :second)
 
-      assert {:ok, seen} =
-               ContactPlanApprovals.expired_set(
-                 @organization_id,
-                 @mission_id,
-                 c.plan.contact_plan_id,
-                 c.plan.current_version,
-                 later
-               )
+      seen = ContactPlanApprovals.expired_set(c.plan, 1, later)
 
       assert {:error, {:contact_plan_all_opportunities_expired, %{ids: [_, _]}}} =
                approve_two(c, expected_expired_digest: seen.digest, now: later)

@@ -2,7 +2,7 @@
 import { UnshownCallout } from "@/features/now/index.ts";
 import { computed } from "vue";
 import { RouterLink, useRouter } from "vue-router";
-import { useRemoteQuery } from "@/api/index.ts";
+import { scidRef, useRemoteQuery, type Scid } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import {
@@ -19,7 +19,7 @@ import {
   formatWhen,
   formatHourMinute,
 } from "@/ui";
-import { fetchPasses, passGantt, type Pass } from "@/features/contacts/index.ts";
+import { fetchPasses, passGantt, usePassClock, type Pass } from "@/features/contacts/index.ts";
 import { readinessTag } from "@/features/contacts/readiness.ts";
 import { elevationWords } from "@/features/scheduling/geometry.ts";
 import { contactOpState, contactState, contactStateWord } from "@/features/scheduling/index.ts";
@@ -39,13 +39,15 @@ import {
 } from "./api.ts";
 
 /** Tab · Passes (Investigate.md): when is it heard, and how did its recent passes go? */
-const props = defineProps<{ sc: FleetSpacecraft }>();
+const props = defineProps<{ scid: Scid; sc: FleetSpacecraft | null }>();
+/** What names the craft until its row lands (R94: the reads go by SCID and do not wait for it). */
+const label = computed(() => props.sc?.name ?? `SCID ${String(props.scid)}`);
 const scope = useMissionScope();
 const router = useRouter();
 const now = useNow();
 const missionId = computed(() => scope.value.mission.id);
 // A typed key (§12 A4), so the MissionId reaches the requests as one.
-const key = computed(() => ({ m: missionId.value, sc: props.sc.id }));
+const key = computed(() => ({ m: missionId.value, sc: scidRef(props.scid) }));
 const coverage = useRemoteQuery(key, (k, signal) => fetchCoverage(k.m, k.sc, signal));
 const passes = useRemoteQuery(key, (k, signal) => {
   const t = Date.now();
@@ -85,6 +87,11 @@ function gapWords(c: SpacecraftCoverage): string {
 const code = (s: { code: string | null; name: string | null } | null) => s?.code ?? s?.name ?? "—";
 const short = (iso: string) => formatWhen(iso, now.value);
 
+/** Status moves only at a pass's start and end, so the Gantt is built then, not each second (QA-5301). */
+const passList = computed<readonly Pass[]>(() =>
+  passes.state.value.status === "ready" ? passes.state.value.value.passes : [],
+);
+const clock = usePassClock(passList);
 const gantt = computed(() => {
   const s = passes.state.value;
   if (s.status !== "ready") return null;
@@ -93,8 +100,8 @@ const gantt = computed(() => {
     window,
     ...passGantt(
       s.value.passes,
-      () => ({ name: props.sc.name, scid: props.sc.scid }),
-      now.value.getTime(),
+      () => ({ name: label.value, scid: props.scid }),
+      clock.statusAt.value,
       null,
       "spacecraft",
     ),
@@ -223,13 +230,13 @@ const unshownPasses = computed(() =>
     <ApPanel index="P2" title="Passes · −24 h … +24 h" flush class="flex-none max-md:hidden">
       <div v-if="gantt" class="p-3">
         <ApGantt
-          :label="`Passes for ${sc.name}, a day either side of now`"
-          :rows="gantt.rows.length ? gantt.rows : [{ id: sc.id, label: sc.name }]"
+          :label="`Passes for ${label}, a day either side of now`"
+          :rows="gantt.rows.length ? gantt.rows : [{ id: String(scid), label }]"
           :bars="gantt.bars"
           :window="gantt.window"
-          :now="now.getTime()"
+          :now="clock.line.value"
           :lane-height="26"
-          :label-width="Math.max(88, sc.name.length * 8 + 16)"
+          :label-width="Math.max(88, label.length * 8 + 16)"
           @select="open"
         />
       </div>
@@ -246,13 +253,15 @@ const unshownPasses = computed(() =>
           <ApEmptyState
             v-if="upcoming.length === 0"
             state="off"
-            :headline="`No passes booked for ${sc.name} in the next 24 h.`"
+            :headline="`No passes booked for ${label} in the next 24 h.`"
           >
             <!-- L15: the empty state links to Book a pass for this spacecraft (ux Contacts.md). -->
-            <ApButton size="compact" :to="{ name: 'ops.contacts', query: { book: sc.id } }"
+            <ApButton
+              v-if="sc"
+              size="compact"
+              :to="{ name: 'ops.contacts', query: { book: sc.id } }"
               >Book a pass</ApButton
             >
-            <ApButton v-else size="compact" :to="{ name: 'ops.contacts' }">Open Contacts</ApButton>
           </ApEmptyState>
           <ul v-else class="m-0 list-none p-0">
             <ApListRow

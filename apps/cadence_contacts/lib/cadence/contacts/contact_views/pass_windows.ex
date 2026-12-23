@@ -32,6 +32,26 @@ defmodule Cadence.Contacts.ContactViews.PassWindows do
   @doc "The selectable History states. Not-started contacts have a count but no filter."
   def history_states, do: @history_states
 
+  @doc """
+  The scheduled contacts booked FROM these opportunity snapshots (a reservation's
+  `contact_opportunity_snapshot_id` in `snapshot_ids`): a plan's own bookings, as a set of ids.
+  Read by snapshot id (`provider_reservations_snapshot_idx`), with no window and no cap.
+  """
+  @spec contacts_booked_from(binary(), binary(), [binary()]) :: MapSet.t(binary())
+  def contacts_booked_from(_org, _mission, []), do: MapSet.new()
+
+  def contacts_booked_from(org, mission, snapshot_ids) do
+    ProviderReservationRow
+    |> where(
+      [r],
+      r.organization_id == ^org and r.mission_id == ^mission and
+        r.contact_opportunity_snapshot_id in ^snapshot_ids and not is_nil(r.scheduled_contact_id)
+    )
+    |> select([r], r.scheduled_contact_id)
+    |> Repo.all()
+    |> MapSet.new()
+  end
+
   @spec reservations(binary(), binary(), DateTime.t(), DateTime.t(), keyword()) ::
           {[ProviderReservation.t()], boolean()}
   def reservations(org, mission, from, to, opts \\ []) do
@@ -104,6 +124,7 @@ defmodule Cadence.Contacts.ContactViews.PassWindows do
     |> reservation_time(from, to, opts)
     |> spacecraft(Keyword.get(opts, :spacecraft_id))
     |> spacecraft_ids(Keyword.get(opts, :spacecraft_ids))
+    |> keys(Keyword.get(opts, :keys))
     |> states(Keyword.get(opts, :states))
     |> station(Keyword.get(opts, :station_refs), reservation_station_ref())
     |> history_filter(opts, reservation_history_state())
@@ -452,6 +473,18 @@ defmodule Cadence.Contacts.ContactViews.PassWindows do
   # A set of craft in SQL, so a read for a group's targets doesn't page the whole fleet's passes.
   defp spacecraft_ids(query, nil), do: query
   defp spacecraft_ids(query, ids), do: where(query, [r], r.spacecraft_id in ^ids)
+
+  # Only these bookings: by reservation id or by the scheduled contact they were booked for
+  # (R84: the passes that carry attention, or the ones asked for by id). One array each.
+  defp keys(query, nil), do: query
+
+  defp keys(query, %{reservation_ids: reservations, scheduled_contact_ids: contacts}),
+    do:
+      where(
+        query,
+        [r],
+        r.provider_reservation_id in ^reservations or r.scheduled_contact_id in ^contacts
+      )
 
   defp states(query, nil), do: query
   defp states(query, states), do: where(query, [r], r.lifecycle_state in ^states)

@@ -14,6 +14,7 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry do
   alias Cadence.DataConnections.SourceState.Contracts.SourceCapabilities
   alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermark
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.Telemetry.PointHistory
   alias Cadence.Telemetry.Query, as: TelemetryQuery
   alias Cadence.Telemetry.Query.Contracts.{Query, Result, SampleQuery}
   alias Cadence.Telemetry.Storage.Contracts.PhysicalSampleQuery
@@ -27,6 +28,10 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry do
   }
 
   alias Cadence.Workspace.Dashboards.Sources.Telemetry.RevisionState
+
+  # A raw series whose window held more samples than one read returns is answered by the store's
+  # aggregate instead (QA-2310): this many buckets, min/max/last each.
+  @bucketed_points 500
 
   @history_sampling_modes [:raw_series, :bounded_history, :bounded_raw_series]
   @native_decimated_sampling_modes [:decimated_envelope]
@@ -325,15 +330,27 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry do
        ) do
     case TelemetryQuery.run(query, target) do
       {:ok, %Result{} = result} ->
-        bounded_history_success_result(
-          result,
-          request,
-          source_binding,
-          query,
-          data_view_warnings,
-          request_warnings ++ time_warnings,
-          time_warnings
-        )
+        if series_cut?(result, query) do
+          resolve_bucketed(
+            request,
+            source_binding,
+            query,
+            target,
+            data_view_warnings,
+            request_warnings,
+            time_warnings
+          )
+        else
+          bounded_history_success_result(
+            result,
+            request,
+            source_binding,
+            query,
+            data_view_warnings,
+            request_warnings ++ time_warnings,
+            time_warnings
+          )
+        end
 
       {:error, %{point_id: point_id, reason: reason}} ->
         bounded_history_error_result(
@@ -348,7 +365,20 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry do
     end
   end
 
-  defp resolve_decimated(
+  # A point whose raw read came back full at the store's cap may hold more: the window is not
+  # shown cut (oldest-first, newest missing) but bucketed by the store.
+  defp series_cut?(%Result{points: points}, %Query{
+         limit: limit,
+         from: %DateTime{},
+         to: %DateTime{}
+       })
+       when is_integer(limit) do
+    limit >= PointHistory.sample_cap() and Enum.any?(points, &(length(&1.samples) >= limit))
+  end
+
+  defp series_cut?(_result, _query), do: false
+
+  defp resolve_bucketed(
          %PlannedSourceRequest{} = request,
          source_binding,
          %Query{} = query,
@@ -357,7 +387,43 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry do
          request_warnings,
          time_warnings
        ) do
-    aggregate_warnings = Warnings.native_aggregate_semantics(request)
+    width_ms = PointHistory.bucket_width_ms(query.from, query.to, @bucketed_points)
+
+    bucketed = %Query{
+      query
+      | kind: :decimated,
+        target_points: @bucketed_points,
+        bucket_width_ms: width_ms
+    }
+
+    resolve_decimated(
+      request,
+      source_binding,
+      bucketed,
+      target,
+      data_view_warnings,
+      request_warnings,
+      time_warnings,
+      bucketed: width_ms
+    )
+  end
+
+  defp resolve_decimated(
+         %PlannedSourceRequest{} = request,
+         source_binding,
+         %Query{} = query,
+         target,
+         data_view_warnings,
+         request_warnings,
+         time_warnings,
+         opts \\ []
+       ) do
+    # `bucketed:` the series was read raw first and was cut: its line is each bucket's last value.
+    bucketed = Keyword.get(opts, :bucketed)
+
+    aggregate_warnings =
+      Warnings.native_aggregate_semantics(request) ++
+        if(bucketed, do: [Warnings.series_bucketed(request, bucketed)], else: [])
 
     case TelemetryQuery.run(query, target) do
       {:ok, %Result{} = result} ->
@@ -367,7 +433,7 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry do
               request,
               source_binding,
               point.point_id,
-              point.buckets,
+              Enum.map(point.buckets, &representative(&1, bucketed)),
               request_warnings ++ time_warnings ++ aggregate_warnings,
               point.diagnostics,
               FrameContext.source_filter_context(query)
@@ -399,6 +465,14 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry do
     end
   end
 
+  defp representative(bucket, nil), do: bucket
+  defp representative(bucket, _bucketed), do: Map.put(bucket, :value, Map.get(bucket, :last))
+
+  # The read was newest first so a limit keeps the current end; the frame is oldest first.
+  defp history_samples(samples, %PlannedSourceRequest{sampling: sampling}) do
+    if Map.has_key?(sampling, :order), do: samples, else: Enum.reverse(samples)
+  end
+
   defp bounded_history_success_result(
          %Result{} = result,
          %PlannedSourceRequest{} = request,
@@ -415,18 +489,21 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry do
         history_warnings =
           Warnings.history_diagnostics(request, point.point_id, point.diagnostics)
 
+        samples = history_samples(point.samples, request)
+        limited = Warnings.series_limited(request, query.limit, length(samples))
+
         frame =
           FrameBuilder.history(
             request,
             source_binding,
             point.point_id,
-            point.samples,
-            frame_warnings ++ history_warnings,
+            samples,
+            frame_warnings ++ limited ++ history_warnings,
             point.diagnostics,
             context
           )
 
-        {frame, point.identity_ids, history_warnings}
+        {frame, point.identity_ids, limited ++ history_warnings}
       end)
 
     {frames, revision_warnings} =
@@ -511,15 +588,38 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry do
          mission_id,
          opts
        ) do
-    if watermarks_supported?(source_binding) do
-      query = QueryOptions.watermark(request, source_binding, organization_id, mission_id, opts)
+    known = Keyword.get(opts, :known_watermark)
 
-      case TelemetryQuery.run(query, QueryOptions.target(request, source_binding, opts)) do
-        {:ok, %Result{} = result} -> request_watermark(result, request, source_binding)
-        {:error, _failure} -> unknown_watermark(request, source_binding)
-      end
-    else
-      unknown_watermark(request, source_binding)
+    cond do
+      Keyword.get(opts, :durable_watermark?) == true ->
+        unknown_watermark(request, source_binding)
+
+      known_watermark?(known, request, source_binding) ->
+        known
+
+      watermarks_supported?(source_binding) ->
+        scan_watermark(request, source_binding, organization_id, mission_id, opts)
+
+      true ->
+        unknown_watermark(request, source_binding)
+    end
+  end
+
+  # The watermark the caller already read for this very request and binding (the cache lookup's
+  # facts): scanning the store again would repeat that read.
+  defp known_watermark?(%SourceWatermark{} = known, request, source_binding) do
+    known.request_id == request.request_id and
+      known.source_binding_id == source_binding_id(source_binding)
+  end
+
+  defp known_watermark?(_known, _request, _source_binding), do: false
+
+  defp scan_watermark(request, source_binding, organization_id, mission_id, opts) do
+    query = QueryOptions.watermark(request, source_binding, organization_id, mission_id, opts)
+
+    case TelemetryQuery.run(query, QueryOptions.target(request, source_binding, opts)) do
+      {:ok, %Result{} = result} -> request_watermark(result, request, source_binding)
+      {:error, _failure} -> unknown_watermark(request, source_binding)
     end
   end
 

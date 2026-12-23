@@ -58,6 +58,8 @@ defmodule CadenceWeb.MixProject do
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
       {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
       {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
+      # The aged-mission recipe: dev tooling (dev/aged) and fixtures only, never a release.
+      {:cadence_history, path: "../../packages/cadence_history", only: [:dev, :test]},
       {:jason, "~> 1.4"},
       {:opentelemetry_bandit, "~> 0.3.0"},
       {:opentelemetry_phoenix, "~> 2.0"},

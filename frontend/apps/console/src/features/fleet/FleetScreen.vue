@@ -3,7 +3,10 @@ import { computed, ref, type ComponentPublicInstance } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useMissionScope, useSmallScreen } from "@/shell/index.ts";
 import { plural, ApButton, ApEmptyState, ApPageHeader, ApPanel, ApRemote, ApSegmented } from "@/ui";
-import type { Fleet, FleetSpacecraft } from "./api.ts";
+import { useRemoteQuery } from "@/api/index.ts";
+import OmittedNote from "@/api/OmittedNote.vue";
+import { fetchProfiles } from "@/features/profiles/index.ts";
+import type { FleetLayoutRow } from "./api.ts";
 import TelemetryDegraded from "./TelemetryDegraded.vue";
 import FleetFilters from "./FleetFilters.vue";
 import FleetMatrix from "./FleetMatrix.vue";
@@ -11,23 +14,25 @@ import FleetStatStrip from "./FleetStatStrip.vue";
 import FleetRowList from "./FleetRowList.vue";
 import FleetTable from "./FleetTable.vue";
 import {
-  byStateThenName,
   describeFilter,
   filterQuery,
-  matches,
+  isFiltered,
+  fleetQueryOf,
+  matchesLayout,
   NO_FILTER,
   parseFilter,
   type FleetFilter,
 } from "./filters.ts";
-import { fleetSubset } from "./stats.ts";
-import { useFleet } from "./useFleet.ts";
+import { useFleetRoster } from "./useFleetRoster.ts";
 import { useTableBox } from "./useTableBox.ts";
 
 /** Fleet (OpsLists.md §Fleet): the filterable, accessible twin of the Now matrix. */
 const scope = useMissionScope();
 const route = useRoute();
 const router = useRouter();
-const fleet = useFleet(computed(() => scope.value.mission.id));
+const missionId = computed(() => scope.value.mission.id);
+/** A page of the worst-first fleet; Load more adds the next (rule 7: never the whole fleet in the table). */
+const PAGE_SIZE = 50;
 
 type View = "table" | "matrix";
 const view = computed<View>(() => (route.query.view === "matrix" ? "matrix" : "table"));
@@ -71,18 +76,28 @@ const setFilter = (next: FleetFilter) => go({ query: filterQuery(next, route.que
 const setView = (next: View) =>
   go({ query: { ...route.query, view: next === "table" ? undefined : next } });
 
-const test = (sc: FleetSpacecraft) => matches(sc, filter.value);
-function narrowed(value: Fleet) {
-  const rows = value.spacecraft.filter(test).sort(byStateThenName);
-  return { rows, subset: fleetSubset(value, rows) };
-}
-const profileName = (value: Fleet) => (id: string) =>
-  value.spacecraft.find((sc) => sc.profile?.id === id)?.profile?.name ?? id;
+/** The server narrows and orders the page (`state`, `plane`, `profile`, `q`, `contact`). */
+const query = computed(() => fleetQueryOf(filter.value));
+const fleet = useFleetRoster(missionId, {
+  query,
+  pageSize: PAGE_SIZE,
+  layout: () => view.value === "matrix",
+});
+/** The matrix dims what the filters leave out, over the layout it holds (R66: the row names its profile). */
+const test = (sc: FleetLayoutRow) => matchesLayout(sc, filter.value);
+const filtered = computed(() => isFiltered(filter.value));
+const profiles = useRemoteQuery(missionId, (id, signal) => fetchProfiles(id, signal));
+const profileOptions = computed(() =>
+  profiles.state.value.status === "ready"
+    ? profiles.state.value.value.map((p) => ({ id: p.id, name: p.name }))
+    : [],
+);
+const profileName = (id: string) => profileOptions.value.find((p) => p.id === id)?.name ?? id;
 const title = computed(() => {
   const s = fleet.state.value;
   if (s.status !== "ready") return "Fleet";
   const total = s.value.counts.total;
-  const shown = s.value.spacecraft.filter(test).length;
+  const shown = s.value.matched;
   return shown === total
     ? plural(total, "spacecraft", "spacecraft")
     : `${shown} of ${plural(total, "spacecraft", "spacecraft")}`;
@@ -103,8 +118,20 @@ const title = computed(() => {
     <ApRemote :state="fleet.state.value" loading-label="LOADING FLEET…" @retry="fleet.refetch">
       <template #default="{ value }">
         <TelemetryDegraded :telemetry="value.telemetry" />
-        <FleetFilters :filter="filter" :spacecraft="value.spacecraft" @change="setFilter" />
-        <FleetStatStrip :fleet="narrowed(value).subset" />
+        <FleetFilters
+          :filter="filter"
+          :planes="value.planes"
+          :profiles="profileOptions"
+          @change="setFilter"
+        />
+        <FleetStatStrip
+          :fleet="value"
+          v-bind="
+            filtered
+              ? { matched: value.matchedCounts, filterWords: describeFilter(filter, profileName) }
+              : {}
+          "
+        />
         <ApPanel
           ref="panel"
           index="F1"
@@ -113,33 +140,54 @@ const title = computed(() => {
           flush
           :class="panelClass"
         >
-          <ApEmptyState
-            v-if="narrowed(value).rows.length === 0"
-            :headline="`No spacecraft match ${describeFilter(filter, profileName(value))}`"
-          >
-            <ApButton size="compact" @click="setFilter(NO_FILTER)">Clear filters</ApButton>
-          </ApEmptyState>
-          <!-- One list for the viewport, never both: the phone's list renders a link per craft,
-            and hidden with CSS on a desktop it still cost Fleet's first render at 1,000. -->
-          <template v-else-if="view === 'table'">
-            <FleetRowList v-if="small" :rows="narrowed(value).rows" :total="value.counts.total" />
-            <FleetTable
-              v-else
-              :boxed="boxed"
-              :rows="narrowed(value).rows"
-              :total="value.counts.total"
-            />
+          <template v-if="view === 'table'">
+            <ApEmptyState
+              v-if="value.matched === 0"
+              :headline="`No spacecraft match ${describeFilter(filter, profileName)}`"
+            >
+              <ApButton size="compact" @click="setFilter(NO_FILTER)">Clear filters</ApButton>
+            </ApEmptyState>
+            <!-- One list for the viewport, never both: the phone's list renders a link per craft,
+              and hidden with CSS on a desktop it still cost Fleet's first render at 1,000. -->
+            <template v-else>
+              <FleetRowList v-if="small" :rows="value.spacecraft" :total="value.matched" />
+              <FleetTable v-else :boxed="boxed" :rows="value.spacecraft" :total="value.matched" />
+              <div v-if="value.nextCursor !== null" class="flex-none p-3">
+                <ApButton
+                  size="compact"
+                  :disabled="fleet.loadingMore.value"
+                  @click="fleet.loadMore"
+                >
+                  {{
+                    fleet.loadingMore.value
+                      ? "Loading more spacecraft…"
+                      : `Show more (${value.spacecraft.length} of ${value.matched})`
+                  }}
+                </ApButton>
+              </div>
+            </template>
           </template>
-          <div v-else class="p-4">
-            <FleetMatrix
-              :spacecraft="value.spacecraft"
-              :selected-plane="filter.plane"
-              :matches="test"
-              no-plane-picker
-              @open="(sc) => go({ name: 'ops.spacecraft', params: { scId: sc.scid } })"
-              @select-plane="(plane) => setFilter({ ...filter, plane })"
-            />
-          </div>
+          <ApRemote
+            v-else
+            :state="fleet.layout.value"
+            loading-label="LOADING LAYOUT…"
+            @retry="fleet.refetch"
+          >
+            <template #default="{ value: layout }">
+              <OmittedNote :list="layout.rows" noun="spacecraft" />
+              <div class="p-4">
+                <FleetMatrix
+                  :spacecraft="layout.rows"
+                  :selected-plane="filter.plane"
+                  :matches="test"
+                  :heard-at="fleet.heardAt"
+                  no-plane-picker
+                  @open="(sc) => go({ name: 'ops.spacecraft', params: { scId: sc.scid } })"
+                  @select-plane="(plane) => setFilter({ ...filter, plane })"
+                />
+              </div>
+            </template>
+          </ApRemote>
         </ApPanel>
       </template>
     </ApRemote>

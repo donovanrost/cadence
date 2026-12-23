@@ -7,6 +7,7 @@ defmodule Cadence.Commanding.CommandGroups.GroupNotes do
 
   alias Cadence.Commanding.Queue.Groups.GroupStore
   alias Cadence.Commanding.Requests, as: ManagementCommanding
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -29,7 +30,14 @@ defmodule Cadence.Commanding.CommandGroups.GroupNotes do
           }
         ])
 
-      ScopedReadUpdates.publish(:commanding_changed, fresh.organization_id, mission_id)
+      ScopedReadUpdates.publish(
+        :commanding_changed,
+        fresh.organization_id,
+        mission_id,
+        {:group, group_id}
+      )
+
+      Audited.publish(fresh.organization_id, "commanding", mission_id)
     end
   end
 

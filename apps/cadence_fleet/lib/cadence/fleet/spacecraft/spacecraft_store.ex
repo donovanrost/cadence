@@ -339,6 +339,58 @@ defmodule Cadence.Fleet.Spacecraft.SpacecraftStore do
   end
 
   @doc """
+  `name_sample/4` for several id sets at once, in one statement: `%{key => [%{"id", "name"}]}`,
+  each key's first `limit` craft by name then id. Keys with no craft of the mission are absent.
+  """
+  @spec name_samples(binary(), binary(), %{term() => [binary()]}, pos_integer()) :: %{
+          term() => [map()]
+        }
+  def name_samples(organization_id, mission_id, ids_by_key, limit)
+      when is_binary(organization_id) and is_binary(mission_id) and is_map(ids_by_key) and
+             is_integer(limit) and limit > 0 do
+    keyed = for {key, ids} <- ids_by_key, id <- Enum.uniq(ids), do: {key, id}
+
+    if keyed == [] do
+      %{}
+    else
+      indexes = ids_by_key |> Map.keys() |> Enum.with_index() |> Map.new()
+      by_index = Map.new(indexes, fn {key, index} -> {index, key} end)
+      positions = Enum.map(keyed, fn {key, _id} -> Map.fetch!(indexes, key) end)
+      ids = Enum.map(keyed, &elem(&1, 1))
+
+      ranked =
+        from(row in SpacecraftRow,
+          join:
+            pair in fragment(
+              "SELECT * FROM unnest(?::integer[], ?::text[]) AS t(position, id)",
+              ^positions,
+              ^ids
+            ),
+          on: pair.id == row.spacecraft_id,
+          where: row.organization_id == ^organization_id and row.mission_id == ^mission_id,
+          select: %{
+            position: pair.position,
+            id: row.spacecraft_id,
+            name: row.display_name,
+            rank:
+              over(row_number(),
+                partition_by: pair.position,
+                order_by: [asc: row.display_name, asc: row.spacecraft_id]
+              )
+          }
+        )
+
+      from(r in subquery(ranked),
+        where: r.rank <= ^limit,
+        order_by: [asc: r.position, asc: r.rank],
+        select: {r.position, %{"id" => r.id, "name" => r.name}}
+      )
+      |> Repo.all()
+      |> Enum.group_by(&Map.fetch!(by_index, elem(&1, 0)), &elem(&1, 1))
+    end
+  end
+
+  @doc """
   One page of `spacecraft_ids` (the mission's only), as `%{"id", "name", "scid"}` sorted by name
   then id after `after_key` (`{name, id}` or nil), and how many of the ids are the mission's: a
   keyset page over an id set however large (#678).
@@ -369,28 +421,6 @@ defmodule Cadence.Fleet.Spacecraft.SpacecraftStore do
       |> Repo.all()
 
     {rows, Repo.aggregate(scoped, :count)}
-  end
-
-  @doc """
-  One page of the mission's spacecraft names (#847), the rows `display_names/4` returns with
-  `scid: true`, sorted
-  by name then id so pages are stable: the `limit` rows after `after` (`{name, id}`, the previous
-  page's last row; nil for the first). Archived spacecraft included, since plans still name them.
-  """
-  @spec display_names_page(binary(), binary(), {binary(), binary()} | nil, pos_integer()) :: [
-          map()
-        ]
-  def display_names_page(organization_id, mission_id, after_key, limit)
-      when is_binary(organization_id) and is_binary(mission_id) and is_integer(limit) and
-             limit > 0 do
-    from(row in SpacecraftRow,
-      where: row.organization_id == ^organization_id and row.mission_id == ^mission_id,
-      order_by: [asc: fragment(~s(? COLLATE "C"), row.display_name), asc: row.spacecraft_id],
-      limit: ^limit,
-      select: %{"id" => row.spacecraft_id, "name" => row.display_name, "scid" => row.scid}
-    )
-    |> after_name(after_key)
-    |> Repo.all()
   end
 
   defp after_name(query, nil), do: query
@@ -453,7 +483,38 @@ defmodule Cadence.Fleet.Spacecraft.SpacecraftStore do
     |> Repo.all()
   end
 
-  @doc "The SCIDs the mission's spacecraft hold, archived ones included (they keep theirs)."
+  @doc """
+  The mission's spacecraft (archived ones included) whose name, lowered and trimmed, is one of
+  `keys`: one statement whatever the number of keys. QA-5004: names are not unique, so the dry run
+  of an Add warns about these instead of refusing them.
+  """
+  @spec named(binary(), binary(), [String.t()]) :: [
+          %{id: binary(), name: String.t(), scid: non_neg_integer() | nil, archived?: boolean()}
+        ]
+  def named(_organization_id, _mission_id, []), do: []
+
+  def named(organization_id, mission_id, keys)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(keys) do
+    SpacecraftRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        fragment("lower(btrim(?)) = ANY(?)", row.display_name, type(^keys, {:array, :string}))
+    )
+    |> order_by([row], asc: row.scid, asc: row.spacecraft_id)
+    |> select([row], %{
+      id: row.spacecraft_id,
+      name: row.display_name,
+      scid: row.scid,
+      archived?: row.lifecycle_state != "active"
+    })
+    |> Repo.all()
+  end
+
+  @doc """
+  The SCIDs the mission's spacecraft hold, archived ones included (they keep theirs), sorted: one
+  row holding the set (at most 1,023 SCIDs, so the set is bounded whatever the fleet).
+  """
   @spec scids(binary(), binary()) :: [non_neg_integer()]
   def scids(organization_id, mission_id)
       when is_binary(organization_id) and is_binary(mission_id) do
@@ -463,9 +524,11 @@ defmodule Cadence.Fleet.Spacecraft.SpacecraftStore do
       row.organization_id == ^organization_id and row.mission_id == ^mission_id and
         not is_nil(row.scid)
     )
-    |> select([row], row.scid)
-    |> distinct(true)
-    |> Repo.all()
+    |> select(
+      [row],
+      fragment("COALESCE(array_agg(DISTINCT ? ORDER BY ?), '{}')", row.scid, row.scid)
+    )
+    |> Repo.one()
   end
 
   @doc """
@@ -487,6 +550,36 @@ defmodule Cadence.Fleet.Spacecraft.SpacecraftStore do
     |> order_by([row], asc: row.display_name, asc: row.spacecraft_id)
     |> Repo.all()
     |> Enum.map(&SpacecraftRow.to_domain/1)
+  end
+
+  @doc """
+  The ids of the active spacecraft whose pinned profile version has a routing rule over one of the
+  ground stations or transports: the only spacecraft a change to those can re-route (one
+  statement; the profiles that name them are found first, then the craft pinned to those versions).
+  """
+  @spec ids_routing_over(binary(), binary(), [binary()], [binary()]) :: [binary()]
+  def ids_routing_over(_organization_id, _mission_id, [], []), do: []
+
+  def ids_routing_over(organization_id, mission_id, station_ids, transport_ids)
+      when is_binary(organization_id) and is_binary(mission_id) do
+    versions =
+      SpacecraftTypeStore.versions_routing_over_query(
+        organization_id,
+        mission_id,
+        station_ids,
+        transport_ids
+      )
+
+    SpacecraftRow
+    |> join(:inner, [row], type in subquery(versions),
+      on:
+        type.spacecraft_type_id == row.spacecraft_type_id and
+          type.version == row.spacecraft_type_version
+    )
+    |> where([row], row.organization_id == ^organization_id and row.mission_id == ^mission_id)
+    |> active()
+    |> select([row], row.spacecraft_id)
+    |> Repo.all()
   end
 
   @doc """
@@ -543,6 +636,53 @@ defmodule Cadence.Fleet.Spacecraft.SpacecraftStore do
     |> where([row], row.organization_id == ^organization_id and row.mission_id == ^mission_id)
     |> active()
     |> Repo.aggregate(:count, :spacecraft_id)
+  end
+
+  @doc """
+  Which of `spacecraft_ids` are not the mission's active spacecraft (archived, or not the
+  mission's at all), in SQL: one statement over the ids, answering with the exceptions only, so
+  its rows follow the archive and not the fleet.
+  """
+  @spec inactive_ids_among(binary(), binary(), [binary()]) :: [binary()]
+  def inactive_ids_among(_organization_id, _mission_id, []), do: []
+
+  def inactive_ids_among(organization_id, mission_id, spacecraft_ids)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(spacecraft_ids) do
+    active =
+      from(row in SpacecraftRow,
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.lifecycle_state == "active" and row.spacecraft_id == parent_as(:given).id
+      )
+
+    from(given in fragment("SELECT unnest(?::text[]) AS id", ^spacecraft_ids),
+      as: :given,
+      where: not exists(active),
+      select: given.id
+    )
+    |> Repo.all()
+  end
+
+  @doc """
+  The mission's active spacecraft other than `spacecraft_ids` (the ones never heard, to a caller
+  that passes the heard ones): how many there are, and the ids of the first `limit` by SCID (a
+  craft with no SCID after those with one), then id. One statement.
+  """
+  @spec active_excluding_page(binary(), binary(), [binary()], pos_integer()) ::
+          %{count: non_neg_integer(), ids: [binary()]}
+  def active_excluding_page(organization_id, mission_id, spacecraft_ids, limit)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(spacecraft_ids) and
+             is_integer(limit) and limit > 0 do
+    rows =
+      organization_id
+      |> active_fleet_query(mission_id)
+      |> where([row], row.spacecraft_id not in ^spacecraft_ids)
+      |> order_by([row], asc_nulls_last: row.scid, asc: row.spacecraft_id)
+      |> limit(^limit)
+      |> select([row], {row.spacecraft_id, over(count(row.spacecraft_id))})
+      |> Repo.all()
+
+    %{count: rows |> List.first({nil, 0}) |> elem(1), ids: Enum.map(rows, &elem(&1, 0))}
   end
 
   @doc """

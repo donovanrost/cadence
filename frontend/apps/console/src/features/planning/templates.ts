@@ -22,8 +22,10 @@ const { array, boolean, integer, nullable, object, string, token } = decoders;
 const doc: Reader<JsonObject> = jsonObject;
 
 export const templateSchemaReader = (value: unknown, path = "") => {
+  // bound: the form's fixed field list (apps/cadence_contact_planning/lib/cadence/contact_planning/contact_requirements/contracts/template_schema.ex:24)
   const r = object({ fields: array(schemaFieldReader, 500), defaults: nullable(doc) })(value, path);
   const meta = object({
+    // bound: the form's fixed field list (template_schema.ex:24)
     fields: array(object({ path: string, group: token, advanced: boolean }), 500),
   })(value, path).fields;
   return { ...r, meta };

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/fixtures.ts";
 import { expectNameFallback, expectNoFalseSuccess, expectSaid, WORDS } from "./support/outcomes.ts";
 
 /**
@@ -67,7 +67,9 @@ test.describe("outcomes helper self-test", () => {
     await page.setContent(
       `<main><span class="sr-only" style="${SR_ONLY}">${WORDS.unknownSpacecraft}</span></main>`,
     );
-    await expect(expectNameFallback(page, "spacecraft-qa-9")).rejects.toThrow(/shown on screen/);
+    await expect(expectNameFallback(page, "spacecraft-qa-9", quick)).rejects.toThrow(
+      /shown on screen/,
+    );
   });
 
   test("a raw id in an aria-label outside Technical details fails; inside, it passes", async ({

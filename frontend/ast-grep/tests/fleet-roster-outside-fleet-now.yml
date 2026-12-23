@@ -1,0 +1,14 @@
+{
+  "id": "fleet-roster-outside-fleet-now",
+  "valid":
+    [
+      'import { useFleetRows } from "@/features/fleet/index.ts";',
+      'import { useSpacecraftNames, useSpacecraftSearch } from "@/features/fleet/index.ts";',
+    ],
+  "invalid":
+    [
+      'import { useFleetRoster } from "@/features/fleet/index.ts";',
+      'import { throttle, useFleetRoster as roster } from "@/features/fleet/index.ts";',
+      'import { fetchFleetLayout } from "@/features/fleet/api.ts";',
+    ],
+}

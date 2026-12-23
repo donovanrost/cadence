@@ -62,11 +62,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <!-- The slot is drawn before /counts lands (empty, never a nominal) so its arrival moves nothing
+       (QA-5702): the compact posture's width is reserved for three chips of three digits, QA-MS303: it widened 42 px as counts landed. -->
   <div
-    v-if="chips.length"
     data-fleet-posture
     :data-compact="compact ? 'true' : undefined"
-    class="flex items-center whitespace-nowrap gap-2 border-l border-hairline px-4 font-mono text-md max-md:hidden"
+    :data-pending="chips.length ? undefined : 'true'"
+    :aria-hidden="chips.length ? undefined : 'true'"
+    class="flex items-center gap-2 border-l border-hairline px-4 font-mono text-md whitespace-nowrap max-md:hidden"
+    :class="compact ? 'min-w-[14rem]' : 'min-w-[10rem]'"
   >
     <template v-for="(chip, i) in chips" :key="chip.key">
       <span v-if="i > 0" aria-hidden="true" class="text-text-4">·</span>
@@ -87,6 +91,6 @@ onBeforeUnmount(() => {
         <template v-else>{{ compact ? chip.short : chip.word }}</template>
       </RouterLink>
     </template>
-    <span v-if="offline" class="text-stale-text">as of {{ asOf }}</span>
+    <span v-if="chips.length && offline" class="text-stale-text">as of {{ asOf }}</span>
   </div>
 </template>

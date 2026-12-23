@@ -21,57 +21,59 @@ defmodule Cadence.Workspace.OrganizationAudit.SettingsEvents do
   ]
 
   @impl true
-  def entries_since(organization_id, {:mission, mission_id}, _since),
-    do: list(organization_id, mission_id)
+  def entries_since(organization_id, {:missions, mission_ids}, since),
+    do: list(organization_id, mission_ids, since)
 
-  def entries_since(organization_id, :organization, _since), do: list(organization_id, nil)
+  def entries_since(organization_id, :organization, since),
+    do: list(organization_id, [nil], since)
 
-  # Every revision (a section's history is short), so the "migrated" line sums the same ones as
-  # ever; the projection drops what is older than `since`. The events carry no mission: the
-  # projection names the mission of the scope they were read for.
-  defp list(organization_id, mission_id) do
-    entries =
-      for {section, title} <- @settings,
-          entry <- ScopedSettings.history(organization_id, mission_id, section, limit: :all) do
-        {:ok, at, _offset} = DateTime.from_iso8601(entry.saved_at)
-        Map.merge(entry, %{at: at, section: section, title: title})
-      end
+  # One read of the sections' revisions of every scope asked for. Every migration revision comes
+  # back whatever `since` is (the "migrated" line sums the same ones as ever); the projection
+  # drops what is older than `since`. A scope's events keep the order a read of that scope alone
+  # gave: its changes (sections in turn, newest first), then its migrated line. The events carry
+  # no mission but `mission_id`: the projection names the mission of the scope.
+  defp list(organization_id, scopes, since) do
+    by_scope =
+      organization_id
+      |> ScopedSettings.history_many(scopes, Enum.map(@settings, &elem(&1, 0)), since)
+      |> Enum.map(&entry/1)
+      |> Enum.group_by(& &1.mission_id)
 
-    {migrated, changed} = Enum.split_with(entries, &is_map(&1.migration))
-    where = if mission_id, do: "", else: " (organization default)"
+    names = names(organization_id, by_scope)
 
-    names = names(organization_id, mission_id, changed)
-    mission = mission_ref(organization_id, mission_id, changed)
+    Enum.flat_map(scopes, fn mission_id ->
+      entries = by_scope |> Map.get(mission_id, []) |> Enum.sort_by(&section_pos/1)
+      {migrated, changed} = Enum.split_with(entries, &is_map(&1.migration))
+      where = if mission_id, do: "", else: " (organization default)"
+      mission = mission_ref(mission_id, changed, names)
 
-    Enum.map(changed, &changed(&1, where, mission, names)) ++
-      migrated(migrated, mission_id)
+      Enum.map(changed, &changed(&1, where, mission, names)) ++ migrated(migrated, mission_id)
+    end)
   end
 
-  # #430: an organization approval-setting change lists the missions it moved, named under this
-  # organization (read only when an entry has any).
-  defp names(organization_id, nil, entries) do
-    if Enum.any?(entries, &match?(%{audit: %{"missions" => [_ | _]}}, &1)),
+  defp section_pos(entry), do: Enum.find_index(@settings, &(elem(&1, 0) == entry.section))
+
+  # A scope's entry with its time and its section's title.
+  defp entry(entry) do
+    {:ok, at, _offset} = DateTime.from_iso8601(entry.saved_at)
+    {section, title} = List.keyfind(@settings, entry.section_id, 0)
+    Map.merge(entry, %{at: at, section: section, title: title})
+  end
+
+  # #430 and #233: an approval-setting line names the missions it moved, and its own mission, as
+  # the organization names them now (read once, and only when an entry has a line to word).
+  defp names(organization_id, by_scope) do
+    if Enum.any?(by_scope, fn {_scope, entries} -> Enum.any?(entries, &is_map(&1.audit)) end),
       do: Map.new(Missions.list_missions(organization_id), &{&1.mission_id, &1.display_name}),
       else: %{}
   end
 
-  defp names(_organization_id, _mission_id, _entries), do: %{}
+  defp mission_ref(nil, _entries, _names), do: nil
 
-  # An approval-setting line names its mission as the organization names it now (read only when an
-  # entry has a line to word).
-  defp mission_ref(organization_id, mission_id, entries) when is_binary(mission_id) do
-    if Enum.any?(entries, &is_map(&1.audit)) do
-      organization_id
-      |> Missions.list_missions()
-      |> Enum.find(&(&1.mission_id == mission_id))
-      |> case do
-        nil -> %{id: mission_id, name: nil}
-        mission -> %{id: mission_id, name: mission.display_name}
-      end
-    end
+  defp mission_ref(mission_id, entries, names) do
+    if Enum.any?(entries, &is_map(&1.audit)),
+      do: %{id: mission_id, name: Map.get(names, mission_id)}
   end
-
-  defp mission_ref(_organization_id, _mission_id, _entries), do: nil
 
   # #233: an approval setting change says which way it went, with the raw before and after.
   defp changed(%{section: "cadence.governance", audit: audit} = entry, where, mission, names)
@@ -97,6 +99,7 @@ defmodule Cadence.Workspace.OrganizationAudit.SettingsEvents do
       action: "Changed #{entry.title} settings#{where}",
       target: %{kind: "settings", id: entry.section, label: entry.title},
       mission: nil,
+      mission_id: entry.mission_id,
       reason: nil
     }
   end
@@ -116,6 +119,7 @@ defmodule Cadence.Workspace.OrganizationAudit.SettingsEvents do
         action: ScopedSettings.migration_note(governance_kept?),
         target: nil,
         mission: nil,
+        mission_id: mission_id,
         reason: nil
       }
     ]

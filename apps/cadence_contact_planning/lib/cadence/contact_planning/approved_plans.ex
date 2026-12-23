@@ -12,21 +12,28 @@ defmodule Cadence.ContactPlanning.ApprovedPlans do
   alias Cadence.ContactPlanning.Plans.ContactPlans
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  @spec fetch(binary(), binary(), binary()) ::
+  @doc """
+  The approved handoff of a plan. `opts[:records]` is a `%{plan, version}` the caller has read (the
+  plan, and a version of it): they are used instead of read again, and the approved version is
+  read only when it is not that one.
+  """
+  @spec fetch(binary(), binary(), binary(), keyword()) ::
           {:ok, ApprovedContactPlan.t()} | {:error, term()}
-  def fetch(organization_id, mission_id, plan_id) do
-    with {:ok, plan, _current_version} <- ContactPlans.fetch(organization_id, mission_id, plan_id),
+  def fetch(organization_id, mission_id, plan_id, opts \\ []) do
+    records = Keyword.get(opts, :records)
+
+    with {:ok, plan} <- plan(organization_id, mission_id, plan_id, records),
          version when is_integer(version) <- plan.approved_version,
          {:ok, approved_version} <-
-           ContactPlans.fetch_version(organization_id, mission_id, plan_id, version),
+           version(organization_id, mission_id, plan_id, version, records),
          %{} = approval <-
            approved_decision(
              ContactPlanApprovals.list(organization_id, mission_id, plan_id),
              approved_version
            ) do
       snapshot_ids =
-        ContactPlans.bookable_snapshots(organization_id, mission_id, plan_id, version)
-        |> Enum.map(& &1.contact_opportunity_snapshot_id)
+        organization_id
+        |> ContactPlans.bookable_snapshot_ids(mission_id, plan_id, version)
         |> without_skipped(approval)
 
       ApprovedContactPlan.new(plan, approved_version, approval, snapshot_ids)
@@ -35,6 +42,19 @@ defmodule Cadence.ContactPlanning.ApprovedPlans do
       _not_approved -> {:error, :contact_plan_not_approved}
     end
   end
+
+  defp plan(_organization_id, _mission_id, _plan_id, %{plan: plan}), do: {:ok, plan}
+
+  defp plan(organization_id, mission_id, plan_id, nil) do
+    with {:ok, plan, _current_version} <- ContactPlans.fetch(organization_id, mission_id, plan_id),
+         do: {:ok, plan}
+  end
+
+  defp version(_organization_id, _mission_id, _plan_id, number, %{version: %{version: number} = v}),
+       do: {:ok, v}
+
+  defp version(organization_id, mission_id, plan_id, number, _records),
+    do: ContactPlans.fetch_version(organization_id, mission_id, plan_id, number)
 
   @spec approve(
           Scope.t(),
@@ -65,13 +85,12 @@ defmodule Cadence.ContactPlanning.ApprovedPlans do
              opts
            ) do
       snapshot_ids =
-        ContactPlans.bookable_snapshots(
-          plan.organization_id,
+        plan.organization_id
+        |> ContactPlans.bookable_snapshot_ids(
           plan.mission_id,
           plan.contact_plan_id,
           version.version
         )
-        |> Enum.map(& &1.contact_opportunity_snapshot_id)
         |> without_skipped(approval)
 
       ApprovedContactPlan.new(plan, version, approval, snapshot_ids)

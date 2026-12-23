@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MissionId } from "@/api/index.ts";
+import { useRemoteQuery, type MissionId } from "@/api/index.ts";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import {
@@ -13,8 +13,8 @@ import {
   type FormValues,
   useStageFailure,
 } from "@/features/changes/index.ts";
-import { ApButton, ApPanel, ApTextarea, OutcomeCallout } from "@/ui";
-import type { ProfileDetail } from "./api.ts";
+import { ApButton, ApPanel, ApRemote, ApTextarea, OutcomeCallout } from "@/ui";
+import { fetchOverridesPage, type ProfileDetail } from "./api.ts";
 import OverrideTarget from "./OverrideTarget.vue";
 import OverrideValue from "./OverrideValue.vue";
 import {
@@ -47,7 +47,32 @@ const field = computed(() => (chosen.value ? overrideSchemaField(chosen.value) :
 const asText = (v: unknown) => (field.value && v != null ? displayValue(field.value, v) : "");
 const profileText = computed(() => asText(chosen.value?.value));
 /** ux: an override the spacecraft already holds is shown and changed, never replaced silently. */
-const existing = computed(() => existingOverride(props.detail, spacecraftId.value, path.value));
+const held = useRemoteQuery(
+  () =>
+    spacecraftId.value === ""
+      ? null
+      : {
+          missionId: props.missionId,
+          profileId: props.detail.profile.id,
+          spacecraftId: spacecraftId.value,
+        },
+  async (key, signal) => {
+    const r = await fetchOverridesPage(key, null, signal);
+    return r.ok ? { ok: true as const, value: r.value.items } : r;
+  },
+);
+/** What it holds is read for the chosen craft; until that lands, Stage waits (nothing is replaced unseen). */
+const readingText = computed((): string | null => {
+  if (spacecraftId.value === "") return null;
+  const status = held.state.value.status;
+  if (status === "failed") return "Read what it already overrides first: use Retry above.";
+  return status === "loading" ? "Reading what it already overrides…" : null;
+});
+const existing = computed(() =>
+  held.state.value.status === "ready"
+    ? existingOverride(held.state.value.value, spacecraftId.value, path.value)
+    : null,
+);
 const existingText = computed(() =>
   existing.value ? existingLine(existing.value, chosen.value ?? undefined) : null,
 );
@@ -72,6 +97,7 @@ const blocked = computed((): string | null => {
   const text = values.value[path.value] ?? "";
   if (spacecraftId.value === "") return "Choose a spacecraft.";
   if (!typed.value) return "Choose a field.";
+  if (readingText.value) return readingText.value;
   if (!typed.value.ok) return typed.value.message;
   if (text === profileText.value)
     return "Same as the profile's value. Enter the value this spacecraft should use.";
@@ -146,6 +172,13 @@ async function stage() {
         :mission-id="missionId"
         :profile="detail.profile"
         :field-options="fieldOptions"
+      />
+      <ApRemote
+        v-if="spacecraftId !== ''"
+        :state="held.state.value"
+        loading-label="Reading what it already overrides…"
+        acted
+        @retry="held.refetch"
       />
       <OverrideValue
         v-if="field && chosen"

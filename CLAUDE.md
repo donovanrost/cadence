@@ -8,6 +8,7 @@ Read `docs/TEAM.md` first: it is the charter (ground rules, who owns what, how w
 - `mix compile --warnings-as-errors` must pass.
 - `mix credo --strict` — we are burning down violations. Leave the codebase better than you found it.
 - `mix format` on all touched Elixir files.
+- Commit through the precommit hook; never `--no-verify`.
 - Tests: run the tests for the area you touched, per app, from the app's directory
   (`cd apps/cadence_fleet && mix test <files>`; the apps are `cadence_platform`, `cadence_mission_runtime`,
   `cadence_attention`, `cadence_models`, `cadence_fleet`, `cadence_data_connections`, `cadence_ground_network`, `cadence_contacts`, `cadence_contact_planning`, `cadence_telemetry`, `cadence_commanding`, `cadence_workspace`, the root `cadence`, `cadence_web` and
@@ -20,6 +21,26 @@ Read `docs/TEAM.md` first: it is the charter (ground rules, who owns what, how w
   count; `scripts/gate backend` runs it.
 - Frontend: from `frontend/`, lint, format check, workspace typecheck, the structure checks and the
   tests of the projects you touched (commands in `frontend/AGENTS.md`).
+
+## QA (details: `docs/qa/strategy.md`)
+
+- 500 spacecraft is the floor. A change to a read proves it scales with a scaling test
+  (`apps/cadence_web/test/cadence_web/scaling/`, `Scaling.assert_scales`: same statements at 4 and 40).
+  A new or changed GET route also runs `endpoint_sweep_scaling_test.exs` (the gate does not; a route that
+  needs a query gets a line in `@queries` of `test/support/scaling_endpoints.ex`). A scaling world's listen
+  ports come from `Scaling.listen_port_base/1`, never a random draw.
+- No whole-fleet reads outside Fleet and Now: ask for names, ids or a page (`fleet-roster-outside-fleet-now`
+  lint; the crawler's `fleetReads`).
+- Time is the target, query counts are a diagnostic (`x-cadence-db`): add no query ceilings. Time is graded on a
+  quiet machine at a checkpoint, not by each change, with nothing else running; a strict crawl is graded
+  with `CRAWL_WORKERS=1` (three workers are diagnostic).
+- After a migration (yours or one you merged), run `mix db.setup.test` in the app you test (`apps/cadence`
+  for `cadence_web`); a stale test database fails with missing columns the code is not to blame for.
+- Known findings are registered, not hidden: a strict entry keyed by its `QA-n` in `docs/qa/AUDIT.md`. Never skip,
+  weaken or delete a test to pass; when the product passes, the entry fails until you remove it.
+- Tests must be fast: REST setup, saved sessions, no fixed waits, one journey per test, small data; measure a browser
+  test with `--repeat-each=3` against its budget (`docs/apogee/qa/e2e.md`).
+- Rendering is the floor: no `[object Object]`, `undefined`, `NaN` or `Invalid Date` on screen.
 
 ## UI rules (non-negotiable)
 
@@ -118,7 +139,7 @@ specs orchestration pushes into the Mission runtime; runtime plug-ins are
 
 **Per area:** its Postgres schema (`@schema_prefix` on every schema module; Attention has no tables), its
 baseline (`apps/cadence_<area>/priv/repo/<area>/`; `mix cadence.db.migrate` runs the baselines of the apps
-on the code path in baseline order, and `scripts/db/verify_baselines.sh` proves them), test database
+on the code path in baseline order, and `scripts/db/verify_baselines.sh` checks that each area's stack migrates alone; `--adr026-proof` also reruns the one-off comparison with the pre-ADR-026 tree), test database
 (`cadence_test_<app>_<partition>`: a stack of the area's schema and the schemas of the areas it depends on;
 `full` for the root, web and the simulator) and config namespace (`config :cadence_<area>`, in the app's
 `config/layer.exs`; only the root's composition block names a higher area's module).

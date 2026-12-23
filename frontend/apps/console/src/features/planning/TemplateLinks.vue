@@ -2,6 +2,7 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { ApEmptyState, ApRemote, ApSegmented, formatIsoDay } from "@/ui";
 import { templateCountLine } from "./requirements.ts";
 import { fetchByTemplate } from "./api/index.ts";
@@ -59,6 +60,7 @@ const label = computed(
             <span class="font-mono text-sm text-text-2">{{ templateCountLine(t, value.day) }}</span>
           </li>
         </ul>
+        <OmittedNote :list="value.templates" noun="templates" />
       </template>
     </ApRemote>
   </div>

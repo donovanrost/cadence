@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { focusIds } from "../focus.ts";
 import { computed, ref } from "vue";
 import {
   describeApiError,
@@ -6,9 +7,9 @@ import {
   type MissionId,
   type PointId,
   type SpacecraftId,
+  type SpacecraftLocator,
 } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { throttle } from "@/features/fleet/index.ts";
 import {
   ApEmptyState,
   ApRemote,
@@ -46,7 +47,9 @@ import {
 const props = defineProps<{
   missionId: MissionId;
   pointId: PointId;
-  spacecraftId: SpacecraftId;
+  spacecraftId: SpacecraftLocator;
+  /** The id for live focus when `spacecraftId` is only a SCID reference and the row is known. */
+  focusId?: SpacecraftId | null | undefined;
   /** A stable name for the window (its range or bounds); the read resolves it when it pages. */
   windowKey: string;
   resolveWindow: () => Readonly<{ from: Date; to: Date }>;
@@ -81,13 +84,17 @@ const pages = usePagedQuery(
   (o) => o.sample_id,
   { scopeOf: (k) => `${k.missionId}|${k.pointId}|${k.spacecraftId}` },
 );
-const slow = throttle(() => {
-  if (props.live) pages.refetch();
-}, 15_000);
 useMissionInvalidation(
   computed(() => props.missionId),
   ["telemetry"],
-  slow.call,
+  () => {
+    if (props.live) pages.refetch();
+  },
+  {
+    throttleMs: 15_000,
+    together: true,
+    focus: { spacecraftIds: () => focusIds(props.focusId, props.spacecraftId) },
+  },
 );
 
 function flip(v: Validity) {

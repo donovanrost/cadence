@@ -12,7 +12,11 @@ withDefaults(
 </script>
 
 <template>
-  <section class="flex flex-none flex-wrap items-end justify-between gap-4">
+  <!-- Below md the actions sit under the title, always: beside it they would drop under it the moment
+       the title grows from its fallback to its data (QA-2002, 80 px of shift on a phone). -->
+  <section
+    class="flex flex-none flex-wrap items-end justify-between gap-4 max-md:flex-col max-md:items-start"
+  >
     <div class="flex flex-col gap-1.5">
       <p v-if="label" class="ap-label text-readout">{{ label }}</p>
       <div class="flex flex-wrap items-center gap-3.5">

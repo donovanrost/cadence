@@ -4,12 +4,14 @@ defmodule Cadence.Fleet.ActivationRequests.ConfigurationChanges do
   shape 11-18 08:49:52Z): the reviewed spacecraft grouped by IDENTICAL change, so every distinct
   change is sent once, exact and never cut, however large the fleet.
 
-  `{groups: [{rows, first_start, telemetry_enabled, count, spacecraft: [{spacecraft_id, name}]}],
+  `{groups: [{rows, first_start, telemetry_enabled, count, spacecraft: [{spacecraft_id, name, scid}]}],
   total}`. A group is the craft whose `rows`, `first_start` and `telemetry_enabled` are equal.
   Changed groups come first, in the request's order (its sorted spacecraft ids); the group with no
   changed row comes last. Each group names at most 100 craft (`names/4` pages the rest); `count`
   is exact. `total` counts every reviewed craft, so a craft whose reviewed version can't be read is
-  in `total` but in no group (the console says so).
+  in `total` but in no group (the console says so). A craft is named as the fleet directory knows
+  it, name and SCID (`Directory.spacecraft_by_ids/3`, one statement per page), so the console can
+  say which craft it means.
 
   Rows compare the reviewed version with what runs now (the mission's active entry); with nothing
   active (`first_start`), every set field is a row with `before: nil`. That's exact while the
@@ -18,7 +20,7 @@ defmodule Cadence.Fleet.ActivationRequests.ConfigurationChanges do
   (change sets own them, DECISIONS #109); `telemetry_enabled` is the value it will run with.
   """
   alias Cadence.Fleet.ConfigurationReviews
-  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Directory
   alias Cadence.Fleet.SpacecraftConfiguration.Active
   alias Cadence.Fleet.SpacecraftDrafts
   alias Cadence.Models.Catalog
@@ -56,8 +58,8 @@ defmodule Cadence.Fleet.ActivationRequests.ConfigurationChanges do
 
   @doc """
   The reviewed spacecraft of a configuration request, on every state (lead 11-18):
-  `{spacecraft: [{id, name}] (at most 100, the request's order), spacecraft_total}`, or nil for
-  any other request (so the console can link a decided request's craft).
+  `{spacecraft: [{spacecraft_id, name, scid}] (the same craft ref as the change groups; at most
+  100, the request's order), spacecraft_total}`, or nil for any other request (so the console can link a decided request's craft).
   """
   @spec reviewed(map(), map()) :: map() | nil
   def reviewed(mission, %{metadata: %{"configuration_review" => _} = metadata}) do
@@ -67,13 +69,7 @@ defmodule Cadence.Fleet.ActivationRequests.ConfigurationChanges do
            metadata
          ) do
       {:ok, ids} ->
-        shown = Enum.take(ids, @page)
-        names = names_for(mission, shown)
-
-        %{
-          spacecraft: Enum.map(shown, &%{id: &1, name: names[&1]}),
-          spacecraft_total: length(ids)
-        }
+        %{spacecraft: named(mission, Enum.take(ids, @page)), spacecraft_total: length(ids)}
 
       {:error, _unreadable} ->
         nil
@@ -217,25 +213,29 @@ defmodule Cadence.Fleet.ActivationRequests.ConfigurationChanges do
   end
 
   defp name_groups(groups, mission) do
-    names = names_for(mission, Enum.flat_map(groups, & &1.spacecraft))
+    refs = refs_for(mission, Enum.flat_map(groups, & &1.spacecraft))
 
     Enum.map(groups, fn group ->
-      %{group | spacecraft: Enum.map(group.spacecraft, &%{spacecraft_id: &1, name: names[&1]})}
+      %{group | spacecraft: Enum.map(group.spacecraft, &ref(&1, refs))}
     end)
   end
 
   defp named(mission, ids) do
-    names = names_for(mission, ids)
-    Enum.map(ids, &%{spacecraft_id: &1, name: names[&1]})
+    refs = refs_for(mission, ids)
+    Enum.map(ids, &ref(&1, refs))
   end
 
-  defp names_for(mission, ids) do
-    case Spacecraft.fetch_spacecrafts_in_batches(
-           mission.organization_id,
-           mission.mission_id,
-           ids
-         ) do
-      {:ok, found} -> Map.new(found, fn {id, craft} -> {id, craft.display_name} end)
+  # A craft as the console sees it: name and SCID, nil for a craft the fleet no longer knows.
+  defp ref(id, refs) do
+    case Map.get(refs, id) do
+      nil -> %{spacecraft_id: id, name: nil, scid: nil}
+      found -> %{spacecraft_id: id, name: found.display_name, scid: found.scid}
+    end
+  end
+
+  defp refs_for(mission, ids) do
+    case Directory.spacecraft_by_ids(mission.organization_id, mission.mission_id, ids) do
+      {:ok, found} -> found
       {:error, _bounds} -> %{}
     end
   end

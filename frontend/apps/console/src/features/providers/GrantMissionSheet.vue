@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { fieldErrors, type SessionOrganization } from "@/api";
+import { decoders, fieldErrors, type SessionOrganization } from "@/api";
 import { ApButton, ApCallout, ApField, ApSelect, ApSheet, ApTextarea } from "@/ui";
 import { accountFailure, type AccountDetail } from "./grants.ts";
 import { grantToMission } from "./api.ts";
@@ -16,13 +16,15 @@ const reason = ref("");
 const errors = ref<Readonly<Record<string, string>>>({});
 const failure = ref<string | null>(null);
 const busy = ref(false);
-const granted = computed(
-  () => new Set(props.detail.grants.filter((g) => g.state === "active").map((g) => g.mission.id)),
-);
+// The server names the missions without an active grant, from every grant the account has: the
+// listed grants are a page of them, so this sheet never subtracts them itself.
 const missions = computed(() =>
-  props.organization.missions
-    .filter((m) => !granted.value.has(m.id))
-    .map((m) => ({ value: m.id, label: m.name })),
+  props.detail.grantable_missions.map((m) => ({ value: m.id, label: m.name })),
+);
+const moreMissions = computed(() =>
+  props.detail.grantable_total > missions.value.length
+    ? `First ${missions.value.length} of ${props.detail.grantable_total} missions without a grant.`
+    : undefined,
 );
 const quotaValue = computed(() => (/^\d+$/.test(quota.value.trim()) ? Number(quota.value) : null));
 const blocked = computed(() =>
@@ -80,6 +82,7 @@ defineExpose({ open });
         required
         :options="missions"
         placeholder="Choose…"
+        :hint="moreMissions"
         :error="errors['mission_id'] ?? null"
       />
       <ApField
@@ -88,7 +91,7 @@ defineExpose({ open });
         mono
         :hint="
           detail.account.guardrails.allowed_stations
-            ? `Optional, comma-separated; within the account's ${detail.account.guardrails.allowed_stations.join(', ')}.`
+            ? `Optional, comma-separated; within the account's ${decoders.joinCut(detail.account.guardrails.allowed_stations)}.`
             : 'Optional, comma-separated station refs.'
         "
         :error="errors['allowed_stations'] ?? null"

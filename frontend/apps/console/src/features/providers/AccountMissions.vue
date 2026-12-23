@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SessionOrganization } from "@/api";
+import OmittedNote from "@/api/OmittedNote.vue";
 
 /** Provider account detail · the missions using it (links into each mission's Providers tab). */
 const props = defineProps<{
@@ -29,5 +30,6 @@ const slugOf = (id: string) => props.organization.missions.find((m) => m.id === 
         <span v-else>{{ m.name }}</span>
       </li>
     </ul>
+    <OmittedNote :list="missions" noun="missions" />
   </div>
 </template>

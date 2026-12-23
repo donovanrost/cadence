@@ -9,6 +9,7 @@ defmodule Cadence.Platform.OperationalEventsTest do
   alias Cadence.MissionRuntime.Engine.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Platform.Repo
   alias Cadence.Workspace.OperationalEvidence
 
   setup do
@@ -526,5 +527,60 @@ defmodule Cadence.Platform.OperationalEventsTest do
         source_record_kind: :source_capability_posture
       )
     )
+  end
+
+  test "the database names an event's time axis, spacecraft and endpoints (R87)", %{
+    organization_id: organization_id,
+    mission_id: mission_id
+  } do
+    at = DateTime.from_unix!(1_700_060_100, :second)
+    moved = DateTime.add(at, 600)
+
+    events = [
+      {"own", %{spacecraft_id: "craft-1"}, %{}, moved},
+      {"payload", %{}, %{spacecraft_id: "craft-2", source_endpoint_ref: "ep-9"}, nil},
+      {"endpoint", %{source_endpoint_ref: "ep-1"}, %{}, nil},
+      {"listed", %{source_endpoint_refs: ["ep-2", "ep-3"]}, %{source_endpoint_refs: ["ep-4"]},
+       nil}
+    ]
+
+    for {id, scope, payload, effective_at} <- events do
+      assert {:ok, _} =
+               OperationalEvents.persist_event(
+                 Event.new(%{
+                   event_id: "r87-columns-#{id}",
+                   organization_id: organization_id,
+                   mission_id: mission_id,
+                   occurred_at: at,
+                   recorded_at: at,
+                   effective_at: effective_at,
+                   category: :contact,
+                   kind: :scheduled_contact_canceled,
+                   scope: scope,
+                   payload: payload
+                 })
+               )
+    end
+
+    %{rows: rows} =
+      Repo.query!(
+        """
+        SELECT event_id, timeline_at, stamped_spacecraft_id, stamped_endpoint_ref,
+               stamped_endpoint_refs
+        FROM platform.operational_events WHERE mission_id = $1 ORDER BY event_id
+        """,
+        [mission_id]
+      )
+
+    by_id = Map.new(rows, fn [id | rest] -> {id, rest} end)
+
+    naive = fn dt -> %{DateTime.to_naive(dt) | microsecond: {0, 6}} end
+
+    assert [timeline, "craft-1", nil, []] = by_id["r87-columns-own"]
+    assert timeline == naive.(moved)
+    assert [timeline, "craft-2", "ep-9", []] = by_id["r87-columns-payload"]
+    assert timeline == naive.(at)
+    assert [_, nil, "ep-1", []] = by_id["r87-columns-endpoint"]
+    assert [_, nil, nil, ["ep-2", "ep-3", "ep-4"]] = by_id["r87-columns-listed"]
   end
 end

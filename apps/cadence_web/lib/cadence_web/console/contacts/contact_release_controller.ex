@@ -15,10 +15,10 @@ defmodule CadenceWeb.Console.Contacts.ContactReleaseController do
 
   alias Cadence.Commanding.CommandGroups
   alias Cadence.Commanding.Queue
+  alias Cadence.Commanding.UplinkContacts
   alias Cadence.Contacts.Schedule
   alias CadenceWeb.Console.Problem
 
-  @max_groups 50
   @contact_level ~w(command_window_closed unbooked_contact_unconfirmed realized_contact_not_found
                     realized_contact_not_releasable unavailable)a
 
@@ -157,19 +157,26 @@ defmodule CadenceWeb.Console.Contacts.ContactReleaseController do
     end
   end
 
-  defp group_ids(ids) when is_list(ids) and ids != [] and length(ids) <= @max_groups do
+  defp group_ids(ids) when is_list(ids) and ids != [] do
+    if length(ids) <= max_groups(), do: check_ids(ids), else: invalid_ids()
+  end
+
+  defp group_ids(_ids), do: invalid_ids()
+
+  defp check_ids(ids) do
     if Enum.all?(ids, &(is_binary(&1) and &1 != "")) and ids == Enum.uniq(ids),
       do: {:ok, ids},
       else: invalid_ids()
   end
 
-  defp group_ids(_ids), do: invalid_ids()
+  defp max_groups, do: UplinkContacts.max_release_groups()
 
   defp invalid_ids,
     do:
       {:error,
        %{
-         command_group_ids: "Name 1 to #{@max_groups} different command groups, in release order."
+         command_group_ids:
+           "Name 1 to #{max_groups()} different command groups, in release order."
        }}
 
   defp confirm(nil), do: {:ok, false}

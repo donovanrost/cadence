@@ -1,0 +1,1802 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Per-screen ready time against P1's targets, web vitals, long tasks and errors, from Faro data in Loki.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "icon": "dashboard",
+      "title": "Endpoints",
+      "type": "link",
+      "url": "/d/cadence-qa-endpoints/cadence-endpoints",
+      "keepTime": true,
+      "includeVars": false
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 41,
+  "tags": [
+    "cadence",
+    "qa",
+    "faro"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "stack",
+        "label": "Stack",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir"
+        },
+        "definition": "label_values(traces_spanmetrics_calls_total, cadence_stack)",
+        "query": {
+          "query": "label_values(traces_spanmetrics_calls_total, cadence_stack)",
+          "refId": "var"
+        },
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "regex": "",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "sort": 1,
+        "options": []
+      },
+      {
+        "name": "view",
+        "label": "Screen (route name regex)",
+        "type": "textbox",
+        "query": ".*",
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": ".*",
+            "value": ".*"
+          }
+        ]
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Cadence / Screens",
+  "uid": "cadence-qa-screens",
+  "version": 1,
+  "weekStart": "",
+  "panels": [
+    {
+      "type": "text",
+      "title": "What this shows",
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Browser data from Grafana Faro, sent to Alloy and stored in Loki as logfmt (`{service_name=\"cadence-console\"}`). Faro is on only when the stack was started with `CADENCE_DEV_FARO=1`; a stack without it sends nothing and these panels are empty. **Ready** is F2a's mark: route resolved, shell ready, no remote read pending, first live frame applied, frame presented. Target lines are the **reference fleet** (500 spacecraft) numbers in `docs/qa/targets.json`; the alert rules use the same numbers. Cold means the first load of the page; warm means a client-side navigation. Percentiles are over the dashboard's time range window per point."
+      }
+    },
+    {
+      "type": "row",
+      "title": "Ready per view (all views)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 1
+      },
+      "id": 2,
+      "panels": []
+    },
+    {
+      "type": "table",
+      "title": "Ready time per view: p50, p95 and loads, warm and cold (ms)",
+      "description": "One row per view over the selected range. Compare warm p95 with the class target (panels below).",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_cold=\"false\" | unwrap value_ready_ms [$__range]) by (context_view, context_class)",
+          "legendFormat": "",
+          "editorMode": "code",
+          "queryType": "instant"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_cold=\"false\" | unwrap value_ready_ms [$__range]) by (context_view, context_class)",
+          "legendFormat": "",
+          "editorMode": "code",
+          "queryType": "instant"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (context_view, context_class) (count_over_time({service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_cold=\"false\" [$__range]))",
+          "legendFormat": "",
+          "editorMode": "code",
+          "queryType": "instant"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_cold=\"true\" | unwrap value_ready_ms [$__range]) by (context_view, context_class)",
+          "legendFormat": "",
+          "editorMode": "code",
+          "queryType": "instant"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_cold=\"true\" | unwrap value_ready_ms [$__range]) by (context_view, context_class)",
+          "legendFormat": "",
+          "editorMode": "code",
+          "queryType": "instant"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (context_view, context_class) (count_over_time({service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_cold=\"true\" [$__range]))",
+          "legendFormat": "",
+          "editorMode": "code",
+          "queryType": "instant"
+        }
+      ],
+      "id": 3,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "(warm|cold) p(50|95)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "context_view": "View",
+              "context_class": "Class",
+              "Value #A": "warm p50",
+              "Value #B": "warm p95",
+              "Value #C": "warm loads",
+              "Value #D": "cold p50",
+              "Value #E": "cold p95",
+              "Value #F": "cold loads"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "warm p95",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Warm ready p95 against the class target",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 1
+      },
+      "id": 4,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Warm ready, ops class (target 800 ms)",
+      "description": "target-line: warm ops",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"ops\" | context_cold=\"false\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"ops\" | context_cold=\"false\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p50",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 800
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Warm ready, setup class (target 1200 ms)",
+      "description": "target-line: warm setup",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"setup\" | context_cold=\"false\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"setup\" | context_cold=\"false\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p50",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 6,
+      "gridPos": {
+        "x": 6,
+        "y": 14,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1200
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Warm ready, admin class (target 1200 ms)",
+      "description": "target-line: warm admin",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"admin\" | context_cold=\"false\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"admin\" | context_cold=\"false\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p50",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 7,
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1200
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Warm ready, data class (target 2000 ms)",
+      "description": "target-line: warm data",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"data\" | context_cold=\"false\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"data\" | context_cold=\"false\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p50",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 8,
+      "gridPos": {
+        "x": 18,
+        "y": 14,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 2000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Cold ready p95 against the class target",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 1
+      },
+      "id": 9,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Cold ready, ops class (target 2000 ms)",
+      "description": "target-line: cold ops",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"ops\" | context_cold=\"true\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"ops\" | context_cold=\"true\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p50",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 2000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Cold ready, setup class (target 2400 ms)",
+      "description": "target-line: cold setup",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"setup\" | context_cold=\"true\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"setup\" | context_cold=\"true\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p50",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 11,
+      "gridPos": {
+        "x": 6,
+        "y": 23,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 2400
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Cold ready, admin class (target 2400 ms)",
+      "description": "target-line: cold admin",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"admin\" | context_cold=\"true\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"admin\" | context_cold=\"true\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p50",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 12,
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 2400
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Cold ready, data class (target 3200 ms)",
+      "description": "target-line: cold data",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"data\" | context_cold=\"true\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.5, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_class=\"data\" | context_cold=\"true\" | unwrap value_ready_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}} p50",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 13,
+      "gridPos": {
+        "x": 18,
+        "y": 23,
+        "w": 6,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 3200
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Boot and never-ready",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 24,
+        "h": 1
+      },
+      "id": 14,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Boot p95 (target 1000 ms)",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"screen_ready\" | logfmt | type=\"screen_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" | context_cold=\"true\" | unwrap value_boot_ms [$__auto]) by (context_view)",
+          "legendFormat": "{{context_view}}",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Screens never ready (after 15000 ms)",
+      "description": "Empty is the good state: no screen has hit the never-ready limit.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (context_view) (count_over_time({service_name=\"cadence-console\"} |= \"screen_never_ready\" | logfmt | type=\"screen_never_ready\" | session_attr_cadence_stack=~\"$stack\" | context_view=~\"$view\" [$__auto]))",
+          "legendFormat": "{{context_view}}",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 16,
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Web vitals per view (p75 and p95)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 1
+      },
+      "id": 17,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "LCP (ms)",
+      "description": "Largest Contentful Paint. No target in targets.json; shown for the record.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.75, {service_name=\"cadence-console\"} |= \"web-vitals\" | logfmt | type=\"web-vitals\" | session_attr_cadence_stack=~\"$stack\" | value_lcp != \"\" | view_name=~\"$view\" | unwrap value_lcp [$__auto]) by (view_name)",
+          "legendFormat": "{{view_name}} p75",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"web-vitals\" | logfmt | type=\"web-vitals\" | session_attr_cadence_stack=~\"$stack\" | value_lcp != \"\" | view_name=~\"$view\" | unwrap value_lcp [$__auto]) by (view_name)",
+          "legendFormat": "{{view_name}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 18,
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "INP (ms, target 200)",
+      "description": "Interaction to Next Paint; reported when the page is hidden or after an interaction.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.75, {service_name=\"cadence-console\"} |= \"web-vitals\" | logfmt | type=\"web-vitals\" | session_attr_cadence_stack=~\"$stack\" | value_inp != \"\" | view_name=~\"$view\" | unwrap value_inp [$__auto]) by (view_name)",
+          "legendFormat": "{{view_name}} p75",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"web-vitals\" | logfmt | type=\"web-vitals\" | session_attr_cadence_stack=~\"$stack\" | value_inp != \"\" | view_name=~\"$view\" | unwrap value_inp [$__auto]) by (view_name)",
+          "legendFormat": "{{view_name}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 19,
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 200
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "CLS (target 0.1)",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.75, {service_name=\"cadence-console\"} |= \"web-vitals\" | logfmt | type=\"web-vitals\" | session_attr_cadence_stack=~\"$stack\" | value_cls != \"\" | view_name=~\"$view\" | unwrap value_cls [$__auto]) by (view_name)",
+          "legendFormat": "{{view_name}} p75",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"web-vitals\" | logfmt | type=\"web-vitals\" | session_attr_cadence_stack=~\"$stack\" | value_cls != \"\" | view_name=~\"$view\" | unwrap value_cls [$__auto]) by (view_name)",
+          "legendFormat": "{{view_name}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 20,
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "TTFB (ms)",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.75, {service_name=\"cadence-console\"} |= \"web-vitals\" | logfmt | type=\"web-vitals\" | session_attr_cadence_stack=~\"$stack\" | value_ttfb != \"\" | view_name=~\"$view\" | unwrap value_ttfb [$__auto]) by (view_name)",
+          "legendFormat": "{{view_name}} p75",
+          "editorMode": "code",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "quantile_over_time(0.95, {service_name=\"cadence-console\"} |= \"web-vitals\" | logfmt | type=\"web-vitals\" | session_attr_cadence_stack=~\"$stack\" | value_ttfb != \"\" | view_name=~\"$view\" | unwrap value_ttfb [$__auto]) by (view_name)",
+          "legendFormat": "{{view_name}} p95",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 21,
+      "gridPos": {
+        "x": 12,
+        "y": 49,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Long tasks",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 24,
+        "h": 1
+      },
+      "id": 22,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Long tasks per view (max 200 ms)",
+      "description": "Main-thread tasks over 50 ms, one `longtask` event each (console faro/longtasks.ts), counted per view.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (view_name) (count_over_time({service_name=\"cadence-console\"} | logfmt | event_name=~\".*(longtask|long_task|long-task).*\" | session_attr_cadence_stack=~\"$stack\" [$__auto]))",
+          "legendFormat": "{{view_name}}",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 23,
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Errors per view",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 1
+      },
+      "id": 24,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Errors per view",
+      "description": "Exceptions (`kind=exception`): Vue errors, unhandled rejections, window errors, via B2's reportError.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (view_name) (count_over_time({service_name=\"cadence-console\"} |= \"kind=exception\" | logfmt | kind=\"exception\" | session_attr_cadence_stack=~\"$stack\" | view_name=~\"$view\" [$__auto]))",
+          "legendFormat": "{{view_name}}",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 25,
+      "gridPos": {
+        "x": 0,
+        "y": 67,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Failed remote reads per view",
+      "description": "`remote_failed` events: a screen's remote read failed and the screen shows the failure state.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (view_name) (count_over_time({service_name=\"cadence-console\"} |= \"remote_failed\" | logfmt | event_name=\"remote_failed\" | session_attr_cadence_stack=~\"$stack\" [$__auto]))",
+          "legendFormat": "{{view_name}}",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "id": 26,
+      "gridPos": {
+        "x": 12,
+        "y": 67,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "title": "Errors by message",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (view_name, type, value) (count_over_time({service_name=\"cadence-console\"} |= \"kind=exception\" | logfmt | kind=\"exception\" | session_attr_cadence_stack=~\"$stack\" | view_name=~\"$view\" [$__range]))",
+          "legendFormat": "",
+          "editorMode": "code",
+          "queryType": "instant"
+        }
+      ],
+      "id": 27,
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "view_name": "View",
+              "type": "Type",
+              "value": "Message",
+              "Value": "Count"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "logs",
+      "title": "Latest exceptions with mapped stack",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "id": 28,
+      "gridPos": {
+        "x": 12,
+        "y": 75,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{service_name=\"cadence-console\"} |= \"kind=exception\" | logfmt | kind=\"exception\" | session_attr_cadence_stack=~\"$stack\" | view_name=~\"$view\"",
+          "legendFormat": "",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      }
+    },
+    {
+      "type": "row",
+      "title": "Faro receiver (Alloy)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 83,
+        "w": 24,
+        "h": 1
+      },
+      "id": 29,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Payloads received and dropped (per s)",
+      "description": "429 here means the receiver's rate limit dropped a payload.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mimir"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (app_name) (rate(faro_receiver_logs_total[5m]))",
+          "legendFormat": "logs {{app_name}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum(rate(faro_receiver_exceptions_total[5m]))",
+          "legendFormat": "exceptions",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum(rate(faro_receiver_measurements_total[5m]))",
+          "legendFormat": "measurements",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir"
+          },
+          "expr": "sum by (status_code) (rate(faro_receiver_request_duration_seconds_count[5m]))",
+          "legendFormat": "HTTP {{status_code}}",
+          "editorMode": "code",
+          "instant": false,
+          "range": true,
+          "exemplar": false
+        }
+      ],
+      "id": 30,
+      "gridPos": {
+        "x": 0,
+        "y": 84,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "max",
+            "mean"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

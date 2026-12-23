@@ -50,16 +50,17 @@ mix cadence.scale.run --spacecraft 500 --shape average --per-site 16 --duration 
 mix cadence.scale.run --spacecraft 1000 --shape peak --duration 600 --reset
 ```
 
-The command sets `EARENDIL_SPACECRAFT_COUNT`, brings up the worktree stack,
-activates Earendil and opens one TCP ingress path per selected craft. Peak selects
+The command sets `EARENDIL_SPACECRAFT_COUNT`, brings up the worktree stack (the REST
+seed activates the whole fleet through the second-administrator approval, and
+`var/stack/seed.ids` names the organization and mission the harness drives) and opens
+one TCP ingress path per selected craft. Peak selects
 every craft. Average selects up to eight per site by default, or up to sixteen
 with `--per-site 16`. Set `EARENDIL_SITE_COUNT` before starting or resetting the
 stack to change the site count. The simulator offers about ten packets per
 second per selected craft.
 
 Use a fresh worktree stack for a different fleet size, or pass `--reset` to
-discard and reseed this worktree's stack data. Activation uses the Earendil
-single-operator development policy. The command ends its contacts when the
+discard and reseed this worktree's stack data. The command ends its contacts when the
 measurement finishes and leaves the stack running.
 
 The sampler starts after every selected simulator path has sent frames. It writes

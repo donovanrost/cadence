@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { OrganizationId } from "@/api/index.ts";
-import { useRemoteQuery } from "@/api";
+import { decoders, useRemoteQuery } from "@/api";
 import {
   ApEmptyState,
   ApPanel,
   ApRemote,
   ApStatusMark,
   ApTable,
+  formatCount,
   formatShort,
   useNow,
   type ApColumn,
@@ -43,8 +44,21 @@ const columns: readonly ApColumn[] = [
           headline="No service identities"
           sentence="Pipelines and integrations authenticate as service identities."
         />
+        <p
+          v-if="decoders.omittedOf(value.service_identities) > 0"
+          role="status"
+          class="border-b border-hairline px-3 py-2 text-sm text-text-2"
+        >
+          Showing the first {{ formatCount(value.service_identities.length) }} of
+          {{
+            formatCount(
+              value.service_identities.length + decoders.omittedOf(value.service_identities),
+            )
+          }}
+          service identities.
+        </p>
         <ApTable
-          v-else
+          v-if="value.service_identities.length > 0"
           :columns="columns"
           :rows="value.service_identities"
           :row-key="(s) => s.id"

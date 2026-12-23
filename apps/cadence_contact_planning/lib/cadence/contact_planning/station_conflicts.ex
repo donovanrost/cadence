@@ -21,16 +21,19 @@ defmodule Cadence.ContactPlanning.StationConflicts do
           snapshot_ids: [binary()]
         }
 
-  @spec check(binary(), binary(), [map()]) :: %{conflicts: [item()], at_risk: [item()]}
-  def check(_organization_id, _mission_id, []), do: %{conflicts: [], at_risk: []}
+  @spec check(binary(), binary(), [map()], keyword()) :: %{conflicts: [item()], at_risk: [item()]}
+  def check(organization_id, mission_id, snapshots, opts \\ [])
+  def check(_organization_id, _mission_id, [], _opts), do: %{conflicts: [], at_risk: []}
 
-  def check(organization_id, mission_id, snapshots) do
+  def check(organization_id, mission_id, snapshots, opts) do
     from = snapshots |> Enum.map(& &1.starts_at) |> Enum.min(DateTime)
     until = snapshots |> Enum.map(& &1.ends_at) |> Enum.max(DateTime)
 
     evaluate(
       snapshots,
-      GroundStations.station_ref_index(organization_id, mission_id),
+      Keyword.get_lazy(opts, :stations, fn ->
+        GroundStations.station_ref_index(organization_id, mission_id)
+      end),
       GroundStations.planning_windows(organization_id, mission_id, from, until)
     )
   end

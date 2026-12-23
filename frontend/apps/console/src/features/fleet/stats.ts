@@ -1,6 +1,6 @@
 import type { RouteLocationRaw } from "vue-router";
 import { plural, type OpState } from "@/ui";
-import type { Fleet, FleetSpacecraft } from "./api.ts";
+import type { FleetEnvelope, MatchedCounts } from "./api.ts";
 
 /** Fleet stat strip, shared by Now and Fleet (Now spec + ux U10/U13). A count is a number only when it could be non-zero. */
 
@@ -34,8 +34,16 @@ function knowable(value: number, unknownBecause: string | null, caption: string)
     : { value, caption };
 }
 
-export function statTiles(fleet: Fleet): StatTile[] {
-  const c = fleet.counts;
+/**
+ * The tiles of the mission's counts, or, with `matched` (R66: the counts of the rows a filter keeps,
+ * `matched_counts` of `GET /fleet`), of those rows. The mission-wide `passes next 2 h` and `critical in
+ * the last hour` are not per filter, so a filtered strip leaves them out of its captions.
+ */
+export function statTiles(fleet: FleetEnvelope, matched?: MatchedCounts): StatTile[] {
+  const filtered = matched !== undefined;
+  const c = filtered
+    ? { ...fleet.counts, ...matched, passes_next_2h: null, critical_delta_1h: null }
+    : fleet.counts;
   const cmd = fleet.commands;
   // U13 refined: nothing ever heard → "no telemetry yet"; heard but none fresh → "no fresh
   // telemetry"; for limit counts, "limits not configured" wins over both.
@@ -84,8 +92,11 @@ export function statTiles(fleet: Fleet): StatTile[] {
     {
       label: "In contact",
       value: c.in_contact,
-      caption:
-        c.passes_next_2h === null
+      caption: filtered
+        ? c.in_contact === null
+          ? NOT_TRACKED
+          : "in this filter"
+        : c.passes_next_2h === null
           ? NOT_TRACKED
           : `${plural(c.passes_next_2h, "pass", "passes")} next 2 h`,
       state: accent(c.in_contact, "live"),
@@ -103,26 +114,4 @@ export function statTiles(fleet: Fleet): StatTile[] {
       ...(cmd.awaiting_viewer > 0 ? { captionState: "caution" as const } : {}),
     },
   ];
-}
-
-/**
- * A fleet snapshot narrowed to `rows`, with the per-spacecraft counts recomputed so the stat strip
- * describes the filtered set. Mission-wide figures (commands, limits, contact totals) are kept.
- */
-export function fleetSubset(fleet: Fleet, rows: readonly FleetSpacecraft[]): Fleet {
-  const n = (state: FleetSpacecraft["state"]) => rows.filter((sc) => sc.state === state).length;
-  return {
-    ...fleet,
-    counts: {
-      ...fleet.counts,
-      total: rows.length,
-      critical: n("critical"),
-      caution: n("caution"),
-      stale: n("stale"),
-      nominal: n("nominal"),
-      never_heard: n("never_heard"),
-      fresh: rows.filter((sc) => !sc.stale && sc.state !== "never_heard").length,
-    },
-    spacecraft: rows,
-  };
 }

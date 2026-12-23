@@ -77,6 +77,7 @@ export function useDashboardLive(
       board.value = null;
       lastSeq = 0;
     },
+    firstFrame: true,
   });
   useChannelEvent(topic, "version", versionEvent, {
     onEvent: (event) => {

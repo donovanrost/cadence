@@ -5,8 +5,12 @@ defmodule Cadence.Telemetry.FleetReceiptsTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.{DurableReceiptCache, TelemetryReceipts}
+  alias Cadence.Telemetry.Semantics.Observations.FleetAlarmSummaryRow
   alias Cadence.Telemetry.Storage.CurrentValueStore
   alias Cadence.Telemetry.Storage.CurrentValueStore.{ETS, Postgres}
 
@@ -190,6 +194,40 @@ defmodule Cadence.Telemetry.FleetReceiptsTest do
       end
     end
 
+    # QA-2313: a page of the directory, or one spacecraft's detail, reads its own craft's receipts.
+    test "last_received_for/3 is the full read narrowed to the craft asked for", c do
+      Application.put_env(:cadence_telemetry, :durable_receipts_ttl_ms, 60_000)
+
+      rows =
+        for {id, minutes} <- [{"sc-1", 5}, {"sc-2", 9}, {"sc-3", 1}] do
+          %{
+            organization_id: c.org,
+            mission_id: c.mission,
+            spacecraft_id: id,
+            worst_rank: 1,
+            active: 1,
+            last_received_at:
+              DateTime.add(@t0, minutes * 60)
+              |> DateTime.truncate(:microsecond)
+              |> Map.put(:microsecond, {0, 6}),
+            worst_state_id: 1
+          }
+        end
+
+      {3, _} = Repo.insert_all(FleetAlarmSummaryRow, rows)
+
+      at = &(@t0 |> DateTime.add(&1 * 60) |> Map.put(:microsecond, {0, 6}))
+
+      assert {%{"sc-2" => two, "sc-3" => three} = narrowed, status} =
+               TelemetryReceipts.last_received_for(c.org, c.mission, ["sc-2", "sc-3", "sc-nope"])
+
+      assert map_size(narrowed) == 2
+      assert status in [:ok, :degraded]
+      assert DateTime.compare(two, at.(9)) == :eq
+      assert DateTime.compare(three, at.(1)) == :eq
+      assert {%{}, ^status} = TelemetryReceipts.last_received_for(c.org, c.mission, [])
+    end
+
     test "with a TTL, the history store is asked once and then served from the cache", c do
       Application.put_env(:cadence_telemetry, :durable_receipts_ttl_ms, 60_000)
       load = fn -> TelemetryReceipts.last_received_with_status(c.org, c.mission) end
@@ -218,6 +256,72 @@ defmodule Cadence.Telemetry.FleetReceiptsTest do
       # Past its TTL the caller is not made to wait for the store (no grouped read of its own);
       # a task refreshes it.
       assert {_receipts, :ok} = load.()
+    end
+
+    # QA-4203: the first page's "awaiting first AOS" is a count, not a receipt map.
+    test "heard_count/2 counts the active craft heard in memory or by an alarm", c do
+      saved = Application.get_env(:cadence_telemetry, :telemetry_current_value_store)
+      Application.put_env(:cadence_telemetry, :telemetry_current_value_store, module: ETS)
+
+      on_exit(fn ->
+        if saved,
+          do: Application.put_env(:cadence_telemetry, :telemetry_current_value_store, saved),
+          else: Application.delete_env(:cadence_telemetry, :telemetry_current_value_store)
+      end)
+
+      start_supervised!(CurrentValueStore.child_spec(CurrentValueStore.policy(module: ETS)))
+      Application.put_env(:cadence_telemetry, :durable_receipts_ttl_ms, 60_000)
+
+      for {id, state} <- [
+            {"sc-1", "active"},
+            {"sc-2", "active"},
+            {"sc-3", "active"},
+            {"sc-4", "archived"}
+          ] do
+        {:ok, _} =
+          SpacecraftStore.persist_spacecraft(
+            c.org,
+            Spacecraft.new(%{
+              spacecraft_id: id,
+              organization_id: c.org,
+              mission_id: c.mission,
+              display_name: id,
+              scid: String.to_integer(String.last(id)),
+              lifecycle_state: String.to_existing_atom(state)
+            })
+          )
+      end
+
+      %{num_rows: 1} =
+        Repo.query!(
+          "UPDATE fleet.mission_spacecraft SET lifecycle_state = 'archived' WHERE mission_id = $1 AND spacecraft_id = 'sc-4'",
+          [c.mission]
+        )
+
+      assert {0, _} = TelemetryReceipts.heard_count(c.org, c.mission)
+
+      # sc-1 is heard in memory, sc-2 only through an alarm summary, sc-3 not at all; sc-4 is
+      # archived and heard.
+      :ok =
+        CurrentValueStore.record_samples(CurrentValueStore.policy(module: ETS), [
+          sample("sc-1", "HK.a", @t0, c.mission),
+          sample("sc-4", "HK.a", @t0, c.mission)
+        ])
+
+      {1, _} =
+        Repo.insert_all(FleetAlarmSummaryRow, [
+          %{
+            organization_id: c.org,
+            mission_id: c.mission,
+            spacecraft_id: "sc-2",
+            worst_rank: 1,
+            active: 1,
+            last_received_at: Map.put(@t0, :microsecond, {0, 6}),
+            worst_state_id: 1
+          }
+        ])
+
+      assert {2, _} = TelemetryReceipts.heard_count(c.org, c.mission)
     end
   end
 end

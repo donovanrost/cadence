@@ -1,6 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { shallowRef } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { missionId } from "@/api/index.ts";
 import { groupOf, showBody } from "../groups/fixtures.ts";
@@ -11,10 +10,6 @@ import { namelessLine } from "./yourGo.ts";
 import TargetsPanel from "./TargetsPanel.vue";
 import { listsMoved } from "./useRequest.ts";
 
-vi.mock("@/features/fleet/index.ts", async (original) => ({
-  ...(await original<typeof import("@/features/fleet/index.ts")>()),
-  useFleet: () => ({ state: shallowRef({ status: "ready", value: { spacecraft: [] } }) }),
-}));
 afterEach(() => vi.unstubAllGlobals());
 
 /**
@@ -70,12 +65,14 @@ describe("U1 Targets for a group of 1,500 (#795)", () => {
     const asked = server((url) => pageOf(url, (i) => target(i), TOTAL));
     const w = mount(TargetsPanel, { props: { group: group(), missionId: missionId("m-1") } });
     await flushPromises();
-    expect(w.findAll("li")).toHaveLength(100);
+    expect(w.findAll("ul:not([aria-hidden]) > li")).toHaveLength(100);
     expect(w.text()).toContain("100 of 1,500 shown");
+    // QA-5003: the matrix places a target by the plane and slot it came with, not by a fleet read.
+    expect(asked.filter((u) => u.pathname.includes("/fleet"))).toEqual([]);
     const more = w.findAll("button").find((b) => b.text() === "Load more");
     await more?.trigger("click");
     await flushPromises();
-    expect(w.findAll("li")).toHaveLength(200);
+    expect(w.findAll("ul:not([aria-hidden]) > li")).toHaveLength(200);
     expect(w.text()).toContain("200 of 1,500 shown");
     expect(asked.map((u) => u.searchParams.get("cursor"))).toEqual([null, "100"]);
   });
@@ -102,7 +99,9 @@ describe("U1 Targets for a group of 1,500 (#795)", () => {
     );
     const w = mount(TargetsPanel, { props: { group: group(), missionId: missionId("m-1") } });
     await flushPromises();
-    const tagged = w.findAll("li").map((li) => li.text().includes("Approval withdrawn after GO"));
+    const tagged = w
+      .findAll("ul:not([aria-hidden]) > li")
+      .map((li) => li.text().includes("Approval withdrawn after GO"));
     expect(tagged.slice(0, 3)).toEqual([false, true, false]);
     expect(tagged.filter(Boolean)).toHaveLength(1);
   });

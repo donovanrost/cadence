@@ -11,6 +11,7 @@ defmodule Cadence.Platform.Accounts.InvitationResponses do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.OrganizationInvitation
   alias Cadence.Platform.Accounts.OrganizationInvitationRow
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Repo
 
   @doc """
@@ -38,7 +39,13 @@ defmodule Cadence.Platform.Accounts.InvitationResponses do
         {:error, reason} -> Repo.rollback(reason)
       end
     end)
+    |> announce()
   end
+
+  defp announce({:ok, %{organization_id: organization_id}} = result),
+    do: Audited.publish_result(result, organization_id, "access")
+
+  defp announce(result), do: result
 
   defp mark_declined(row, user_id) do
     metadata =

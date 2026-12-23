@@ -123,6 +123,8 @@ describe("KindEditor: U79 errors on their fields, and the kind's own summary", (
           change_id: "c-1",
           version: 1,
           staged_count: 1,
+          op_count: 1,
+          op_limit: 1_000,
           base_revision: 3,
           entity_ids: ["e-1"],
         },

@@ -36,7 +36,7 @@ test.describe("K1 submit loses a race with a contact-rule change", () => {
     await openConsole(page, screen);
 
     const submit = page.getByRole("button", {
-      name: /^(submit and book|accept \d+ gaps? and submit)/i,
+      name: /^(request approval|submit again|accept \d+ gaps? and (request approval|submit again))/i,
     });
     const draft = page.getByRole("button", { name: /^draft (the day|again)/i });
     await expect(submit.or(draft).first()).toBeVisible({ timeout: 45_000 });
@@ -66,7 +66,7 @@ test.describe("K1 submit loses a race with a contact-rule change", () => {
       (r) => r.request().method() === "POST" && /\/contact-plans\/[^/]+\/submit$/.test(r.url()),
     );
     await sheet
-      .getByRole("button", { name: /submit/i })
+      .getByRole("button", { name: /request approval|submit again/i })
       .last()
       .click();
     const response = await answer;

@@ -109,14 +109,22 @@ defmodule CadenceWeb.Console.ContactPlanning.ContactRequirementAPITest do
 
     sc1 = c.sc1.spacecraft_id
 
-    assert %{"requirements" => [%{"id" => ^id}], "next_page" => nil} =
+    assert %{"requirements" => [%{"id" => ^id}], "next_cursor" => nil} =
              json_response(get_json(c, "?spacecraft_id=#{sc1}&state=active"), 200)["data"]
 
     assert %{"requirements" => []} =
              json_response(get_json(c, "?source=template"), 200)["data"]
 
-    assert %{"requirements" => [_], "next_page" => 2} =
+    assert %{"requirements" => [_], "next_cursor" => cursor} =
              json_response(get_json(c, "?source=one_off&limit=1"), 200)["data"]
+
+    assert is_binary(cursor)
+
+    assert %{"requirements" => [_ | _]} =
+             json_response(get_json(c, "?source=one_off&limit=1&after=#{cursor}"), 200)["data"]
+
+    assert %{"error" => %{"code" => "invalid_params"}} =
+             json_response(get_json(c, "?after=nope"), 422)
 
     response =
       post_json(c, "/#{id}", %{

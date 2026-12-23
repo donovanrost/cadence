@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, type Ref } from "vue";
 import { RouterLink } from "vue-router";
 import { useMissionScope } from "@/shell/index.ts";
 import {
@@ -13,50 +13,93 @@ import {
   PagedMore,
 } from "@/ui";
 import { type Alarm } from "@/features/alarms/index.ts";
-import { fleetOpState, type FleetSpacecraft } from "@/features/fleet/index.ts";
+import { fleetOpState, usePlanePeersOf, type FleetSpacecraft } from "@/features/fleet/index.ts";
+import { scidRef, type RemoteState, type Scid } from "@/api/index.ts";
 import { sisters } from "./model.ts";
 import PlaneRing from "./PlaneRing.vue";
 import SisterSpark from "./SisterSpark.vue";
 import { aosShort } from "./sisters.ts";
-import { useSisterAlarms } from "./useInvestigate.ts";
+import { useSisterAlarms, useSistersOfAlarms } from "./useInvestigate.ts";
+import type { Take } from "./useAlarmContext.ts";
+import type { Histories } from "./api.ts";
+import { useSisterSparks } from "./useSisterSparks.ts";
 
 /**
  * B4 · Same plane, same point currently in limits: the plane ring, then each sister with its value,
- * next AOS and a 6 h sparkline (the first 12; each is one M10 read). Titled "same point in limits" because the
+ * next AOS and a 6 h sparkline (the first 12, all in one batched read). Titled "same point in limits" because the
  * backend doesn't compute signature similarity (ux decision). Hidden content without a plane.
  */
+defineEmits<{ "retry-row": [] }>();
 const props = defineProps<{
-  sc: FleetSpacecraft;
-  fleet: readonly FleetSpacecraft[];
+  scid: Scid;
+  /** The row, when it has landed: the panel's reads go by SCID and do not wait for it (QA-9401). */
+  sc: FleetSpacecraft | null;
+  /** The row's own read, so a row that failed is said, not a loading that never ends. */
+  row: RemoteState<unknown>;
   alarm: Alarm | null;
+  /** The link's `?alarm=` and `?point=`: which alarm "the sisters" are of, as the context reads it. */
+  hints: Readonly<{ alarm: string | null; point: string | null }>;
+  /** The alarm context's sparklines, handed over once; `waiting` holds them until it answered. */
+  seed?: Take<Histories>;
+  waiting?: boolean;
 }>();
 const scope = useMissionScope();
 const now = useNow();
 const SPARKS = 12;
-const pointAlarms = useSisterAlarms(
-  computed(() => scope.value.mission.id),
+const craft = computed(() => scidRef(props.scid));
+const missionId = computed(() => scope.value.mission.id);
+// The server finds the plane and the alarm's point from the craft itself, so this read goes out at
+// setup, beside the row and the alarms read, and the panel is one request deep. It names the point
+// it took (`scoped_point_id`): when the alarm shown is on another point (a deep link past the first
+// page, a change since), the panel reads, as it always did, by the alarm's own point and plane.
+const bySister = useSistersOfAlarms(
+  missionId,
+  computed(() => ({ craft: craft.value, alarm: props.hints.alarm, point: props.hints.point })),
+);
+const other = computed(() => {
+  const s = bySister.state.value;
+  return (
+    s.status === "ready" &&
+    props.alarm !== null &&
+    s.value.scoped_point_id !== undefined &&
+    s.value.scoped_point_id !== props.alarm.point.id
+  );
+});
+const byPoint = useSisterAlarms(
+  missionId,
   computed(() =>
-    props.sc.plane === null || !props.alarm
-      ? null
-      : { pointId: props.alarm.point.id, plane: props.sc.plane, spacecraftId: props.sc.id },
+    other.value && props.alarm && props.sc?.plane != null
+      ? { pointId: props.alarm.point.id, plane: props.sc.plane, spacecraftId: props.sc.id }
+      : null,
   ),
 );
-const planeLabel = computed(() => planeWord(props.sc.plane) ?? "Plane");
-const planeSize = computed(() => props.fleet.filter((o) => o.plane === props.sc.plane).length - 1);
+const pointAlarms = computed(() => (other.value ? byPoint : bySister));
+/** The plane's spacecraft for the ring: one plane page of the fleet read, never the whole fleet. */
+const fleet = usePlanePeersOf(missionId, craft as Readonly<Ref<string | null>>).peers;
+const planeLabel = computed(() => planeWord(props.sc?.plane ?? null) ?? "Plane");
+const planeSize = computed(
+  () => fleet.value.filter((o) => o.plane === (props.sc?.plane ?? null)).length - 1,
+);
 const rows = computed(() => {
-  const s = pointAlarms.state.value;
-  return s.status === "ready" && props.alarm
-    ? sisters(s.value.alarms, props.fleet, props.sc, props.alarm.point.id)
+  const s = pointAlarms.value.state.value;
+  return s.status === "ready" && props.alarm && props.sc
+    ? sisters(s.value.alarms, fleet.value, props.sc, props.alarm.point.id)
     : [];
 });
+const sparks = useSisterSparks(
+  computed(() => scope.value.mission.id),
+  computed(() => (props.waiting ? null : (props.alarm?.point.id ?? null))),
+  computed(() => rows.value.slice(0, SPARKS).map((r) => r.sc.id)),
+  props.seed,
+);
 /** How many sisters are in alarm on this point, from the server (all pages, not those loaded). */
 const inAlarm = computed(() => {
-  const s = pointAlarms.state.value;
+  const s = pointAlarms.value.state.value;
   return s.status === "ready" ? s.value.total : rows.value.length;
 });
 /** Set while only part of them is loaded (#827). */
 const partial = computed(() => {
-  const s = pointAlarms.state.value;
+  const s = pointAlarms.value.state.value;
   return s.status === "ready" && s.value.next !== null
     ? { shown: s.value.alarms.length, total: s.value.total }
     : null;
@@ -75,12 +118,18 @@ const tones = computed(
   <ApPanel
     index="B4"
     :title="`${planeLabel} · same point in limits`"
-    v-bind="alarm && sc.plane !== null ? { meta: `${inAlarm} of ${planeSize}` } : {}"
+    v-bind="alarm && sc && sc.plane !== null ? { meta: `${inAlarm} of ${planeSize}` } : {}"
     pane
     flush
   >
+    <ApRemote
+      v-if="sc === null"
+      :state="row"
+      loading-label="LOADING…"
+      @retry="$emit('retry-row')"
+    />
     <ApEmptyState
-      v-if="sc.plane === null"
+      v-else-if="sc.plane === null"
       state="off"
       headline="No plane on record"
       sentence="This spacecraft has no plane, so there are no plane sisters to compare."
@@ -125,9 +174,7 @@ const tones = computed(
           </template>
           <template v-if="i < SPARKS" #action>
             <SisterSpark
-              :mission-id="scope.mission.id"
-              :spacecraft-id="row.sc.id"
-              :point-id="alarm.point.id"
+              :points="sparks.points.value.get(row.sc.id) ?? null"
               :tone="tones.get(row.sc.id) ?? 'caution'"
             />
           </template>

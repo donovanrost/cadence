@@ -6,6 +6,7 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies do
   alias Cadence.Boundary.Ids
   alias Ecto.{Changeset, Multi}
 
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -15,6 +16,7 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies do
     FleetPlanningPolicyVersion
   }
 
+  alias Cadence.ContactPlanning.PlanUpdates
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Platform.Missions
 
@@ -78,6 +80,7 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies do
       |> Multi.insert(:version, FleetPlanningPolicyVersionRow.changeset(version))
       |> Repo.transaction()
       |> normalize_create_result()
+      |> Audited.publish_result(scope.organization_id, "contacts", mission_id)
     end
   end
 
@@ -109,9 +112,12 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies do
         )
       end)
       |> normalize_version_result()
+      |> Audited.publish_result(scope.organization_id, "contacts", mission_id)
     end
   end
 
+  # Only a decision (approve) or a retirement changes the active policy; a draft or a new
+  # version leaves it as it was, so those publish nothing.
   @spec approve(
           Scope.t(),
           binary(),
@@ -255,6 +261,32 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies do
     |> Enum.map(&FleetPlanningPolicyApprovalRow.to_domain/1)
   end
 
+  @doc """
+  The approval decisions of the policies of `mission_ids`, from `since` on (all without it), per
+  mission newest version first: one statement whatever the number of missions.
+  """
+  @spec list_approvals_many(binary(), [binary()], DateTime.t() | nil) :: [
+          FleetPlanningPolicyApproval.t()
+        ]
+  def list_approvals_many(_organization_id, [], _since), do: []
+
+  def list_approvals_many(organization_id, mission_ids, since) do
+    FleetPlanningPolicyApprovalRow
+    |> where(
+      [approval],
+      approval.organization_id == ^organization_id and approval.mission_id in ^mission_ids
+    )
+    |> then(fn query ->
+      if since, do: where(query, [approval], approval.decided_at >= ^since), else: query
+    end)
+    |> order_by([approval],
+      asc: approval.mission_id,
+      desc: approval.fleet_planning_policy_version
+    )
+    |> Repo.all()
+    |> Enum.map(&FleetPlanningPolicyApprovalRow.to_domain/1)
+  end
+
   defp version_transaction(
          organization_id,
          mission_id,
@@ -332,6 +364,8 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies do
         decide_transaction(scope.organization_id, decision_context)
       end)
       |> normalize_decision_result()
+      |> Audited.publish_result(scope.organization_id, "contacts", mission_id)
+      |> PlanUpdates.setup_published(scope.organization_id, mission_id)
     end
   end
 
@@ -421,6 +455,7 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies do
       end
     end)
     |> normalize_single_result()
+    |> PlanUpdates.setup_published(organization_id, mission_id)
   end
 
   defp project_decision(row, version, :approved, actor, reason, now) do

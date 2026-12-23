@@ -2,7 +2,7 @@ defmodule Cadence.Workspace.Readiness.QueueSource do
   @moduledoc """
   Setup issues of the operator's queue (an attention source of the workspace area; ux U11): one
   **P3**, state `off` issue for each readiness finding of severity `blocker` or `not_set_up`
-  (`Cadence.Workspace.Readiness.evaluate/2`). The finding is the wire's `finding`; `count` is the number
+  (`Cadence.Workspace.Readiness.evaluate/2`, kept by `QueueCache`). The finding is the wire's `finding`; `count` is the number
   of things it affects. A finding names no single craft.
 
   The findings of every area arrive through one evaluation, so this stays one source; splitting
@@ -12,7 +12,7 @@ defmodule Cadence.Workspace.Readiness.QueueSource do
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
   alias Cadence.Attention.Issues.Contracts.{Issue, Query}
-  alias Cadence.Workspace.Readiness
+  alias Cadence.Workspace.Readiness.QueueCache
 
   @source "setup"
   @setup_severities [:blocker, :not_set_up]
@@ -25,7 +25,7 @@ defmodule Cadence.Workspace.Readiness.QueueSource do
 
   @impl true
   def issues(%Query{} = query),
-    do: build(Readiness.evaluate(query.organization_id, query.mission_id).findings)
+    do: build(QueueCache.findings(query.organization_id, query.mission_id))
 
   @doc "Pure: the setup issues of readiness `findings`."
   @spec build([map()]) :: [Issue.t()]

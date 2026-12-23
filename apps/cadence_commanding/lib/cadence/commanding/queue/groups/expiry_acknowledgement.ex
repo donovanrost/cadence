@@ -10,6 +10,7 @@ defmodule Cadence.Commanding.Queue.Groups.ExpiryAcknowledgement do
   import Ecto.Query
 
   alias Cadence.Commanding.Queue.Groups.CommandGroupEventRow
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Policy
@@ -52,6 +53,7 @@ defmodule Cadence.Commanding.Queue.Groups.ExpiryAcknowledgement do
            |> Ecto.Changeset.change(payload_document: JsonDocument.wrap_value(seen))
            |> Repo.update() do
       ScopedReadUpdates.publish(:attention_changed, org, mission)
+      Audited.publish(org, "commanding", mission)
       {:ok, %{event: event, actor: actor, at: now}}
     else
       {:error, reason} -> {:error, reason}

@@ -1,4 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
+import { changeSetFullSentence } from "./bounds.ts";
 import { codeOf, isError, decoders, outcomeUnknown, type ApiError, detailsOf } from "@/api";
 const { array, integer, object, string } = decoders;
 export type { SubmitResult } from "./submitResult.ts";
@@ -54,6 +55,7 @@ export function invalidOpDetails(error: ApiError): Readonly<{
 }> | null {
   if (errorCode(error) !== "invalid_op" || !("details" in error)) return null;
   const parsed = decoders.decode(
+    // bound: invalid_op details are read with decode(): a miss reads as no details and never fails a read
     object({ index: integer, errors: array(object({ path: string, message: string }), 200) }),
     error.details,
   );
@@ -94,6 +96,9 @@ export function failureOutcome(
       changed: null,
       sentence: `The server failed while answering, so it isn't clear whether anything was ${verb}. Check Staged changes and Revisions now, before trying again.`,
     };
+  // QA-12701: the set is full, the server's numbers, in words (a rollback past its bound is worded by rollbackErrorText).
+  if (isError(error, "change_set_full"))
+    return { changed: false, sentence: `Nothing was ${verb}. ${changeSetFullSentence(error)}` };
   // Field-level rejections (e.g. DECISIONS #36 catalog refusal) name the field and the route.
   const fields = invalidOpDetails(error);
   if (fields && fields.errors.length > 0)

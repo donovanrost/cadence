@@ -37,7 +37,10 @@ const summaries = useRemoteQuery(() => organization.value?.id ?? null, fetchMiss
 /** B6 (#276): a failure after Retry is an alert; on load, polite. */
 const summariesActed = useActed(() => summaries.state.value.status === "ready");
 const summary = (id: string) =>
-  summaries.state.value.status === "ready" ? summaries.state.value.value.get(id) : undefined;
+  summaries.state.value.status === "ready" ? summaries.state.value.value.byId.get(id) : undefined;
+const omitted = computed(() =>
+  summaries.state.value.status === "ready" ? summaries.state.value.value.omitted : 0,
+);
 const columns: readonly ApColumn[] = [
   { key: "name", label: "Mission" },
   { key: "fleet", label: "Fleet", align: "end", mono: true },
@@ -81,6 +84,10 @@ const columns: readonly ApColumn[] = [
               >Retry</ApButton
             >
           </template>
+        </ApCallout>
+        <ApCallout v-if="omitted > 0" tone="caution">
+          Fleet size and state are read for the first 1,000 missions.
+          {{ formatCount(omitted) }} more have none here.
         </ApCallout>
         <ApTable
           :columns="columns"

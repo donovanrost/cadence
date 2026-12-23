@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId } from "@/api/index.ts";
-import { fetchPasses, MAX_PASS_PAGES } from "./api/index.ts";
+import { fetchPasses, MAX_PASS_PAGES, MAX_PASS_SLICES } from "./api/index.ts";
 
 const pass = (id: string, o: Record<string, unknown> = {}) => ({
   id,
@@ -24,7 +24,7 @@ const pass = (id: string, o: Record<string, unknown> = {}) => ({
   ...o,
 });
 const counts = {
-  total: 1203,
+  total: 4,
   booked: 1100,
   hand_started: 3,
   in_contact: 41,
@@ -94,5 +94,50 @@ describe("fetchPasses walks every page of the window", () => {
     expect(r.ok).toBe(false);
     expect(!r.ok && r.error.kind).toBe("malformed");
     expect(calls).toBe(MAX_PASS_PAGES);
+  });
+
+  /** QA-2406 / DEC-R52-1: a window of many pages is read in parallel slices, not page by page. */
+  it("cuts a long window into parallel slices: bounded requests and serial depth, each pass once", async () => {
+    const total = 5 * 500;
+    let live = 0;
+    let depth = 0;
+    const urls: URL[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      const u = new URL(url, "http://x");
+      urls.push(u);
+      const from = Date.parse(u.searchParams.get("from") ?? "");
+      live += 1;
+      depth = Math.max(depth, live);
+      await Promise.resolve();
+      live -= 1;
+      const first = u.searchParams.get("cursor") === null && urls.length === 1;
+      // The first page: 500 passes; each slice: 100 passes, one of them spanning the cut.
+      const ids = first
+        ? Array.from({ length: 500 }, (_, i) => `h${i}`)
+        : [`span-${from}`, ...Array.from({ length: 99 }, (_, i) => `s${from}-${i}`)];
+      const rowsOut = ids.map((id) => pass(id, { starts_at: "2026-11-17T06:00:00Z" }));
+      const next = first ? "c1" : null;
+      return new Response(
+        JSON.stringify({
+          data: {
+            from: "2026-11-17T00:00:00Z",
+            to: "2026-11-18T00:00:00Z",
+            counts: { ...counts, total },
+            passes: rowsOut,
+          },
+          meta: { next_cursor: next },
+        }),
+      );
+    });
+    const r = await fetchPasses(missionId("m-1"), window);
+    expect(r.ok).toBe(true);
+    // 1 first page + one request per slice (each slice here fits one page).
+    expect(urls.length).toBeLessThanOrEqual(1 + MAX_PASS_SLICES);
+    expect(urls.length).toBe(1 + 4);
+    expect(urls.slice(1).every((u) => u.searchParams.get("cursor") === null)).toBe(true);
+    expect(depth).toBeGreaterThan(1);
+    const ids = r.ok ? r.value.passes.map((p) => p.id) : [];
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(r.ok && r.value.counts.total).toBe(total);
   });
 });

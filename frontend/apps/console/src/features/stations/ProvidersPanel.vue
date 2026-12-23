@@ -2,10 +2,10 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
-import { useRemoteQuery } from "@/api";
+import { decoders, useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { paramText } from "@/shell";
-import { ApButton, ApEmptyState, ApPanel, ApRemote } from "@/ui";
+import { ApButton, ApEmptyState, ApPanel, ApRemote, formatCount } from "@/ui";
 import { fetchProviders } from "./api.ts";
 import ProviderAddSheet from "./ProviderAddSheet.vue";
 import ProviderDetail from "./ProviderDetail.vue";
@@ -53,7 +53,18 @@ const add = ref<InstanceType<typeof ProviderAddSheet> | null>(null);
           headline="No ground-network providers"
           sentence="Providers supply stations, antennas and pass opportunities."
         />
-        <ProvidersTable v-else :providers="value.providers" />
+        <template v-else>
+          <ProvidersTable :providers="value.providers" />
+          <p
+            v-if="decoders.omittedOf(value.providers) > 0"
+            role="status"
+            class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-2"
+          >
+            Showing the first {{ formatCount(value.providers.length) }} of
+            {{ formatCount(value.providers.length + decoders.omittedOf(value.providers)) }}
+            providers. {{ formatCount(decoders.omittedOf(value.providers)) }} are not listed here.
+          </p>
+        </template>
         <p v-if="!value.canManage" class="m-0 px-4 py-3 text-sm text-text-3">
           Mission admins change providers.
         </p>

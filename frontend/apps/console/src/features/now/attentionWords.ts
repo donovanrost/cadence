@@ -134,7 +134,7 @@ export function attentionWords(
   }
   if (a.uplink) {
     // U33: "EARENDIL-001 · Can't command on the SVB-1 pass." / "<reason>. 2 command groups are queued for it."
-    const n = a.uplink.command_group_ids.length;
+    const n = a.uplink.command_group_count;
     const station = a.station?.code ?? a.station?.name ?? "this";
     return {
       what: `Can't command on the ${station} pass.`,

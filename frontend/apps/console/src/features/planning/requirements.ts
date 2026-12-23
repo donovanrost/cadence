@@ -21,7 +21,7 @@ import { templateStates } from "./api/summary.ts";
 import { templateSchemaReader, type TemplateSchema } from "./templates.ts";
 
 /** Contract: docs/apogee/api/scheduling.md "Requirements (one-off; BACKLOG §8 8g)", api fb7510be. */
-const { array, integer, nullable, object, optional, string, timestamp, token } = decoders;
+const { array, cut, integer, nullable, object, optional, string, timestamp, token } = decoders;
 const doc: Reader<JsonObject> = jsonObject;
 
 /** The shared entity (typing §12 A5). */
@@ -55,9 +55,10 @@ const requirementRow = object(requirementRowShape);
 export type RequirementRow = Decoded<typeof requirementRow>;
 
 export const listReader = object({
+  // bound: a page of at most 200 (limit 1-200, apps/cadence_contact_planning/lib/cadence/contact_planning/contact_requirements/planning_requirements.ex:32)
   requirements: array(requirementRow, 200),
-  page: integer,
-  next_page: nullable(integer),
+  /** Opaque: the `after` of the page behind this one, null on the last. */
+  next_cursor: nullable(string),
 });
 export type RequirementPage = Decoded<typeof listReader>;
 
@@ -74,7 +75,12 @@ export type RequirementSchema = ReturnType<typeof requirementSchemaReader>;
 export const detailReader = object({
   ...requirementRowShape,
   permissions: requirementPermissions,
-  versions: array(object({ version: integer, created_at: timestamp, actor }), 500),
+  // A requirement's saved versions grow with its history: read the first 500 and count the rest.
+  versions: cut(
+    object({ version: integer, created_at: timestamp, actor }),
+    500,
+    "Requirement versions",
+  ),
   /**
    * api f2dcc94bd: the plan past draft that holds it (the most recently changed if several), or
    * null; absent until it ships. `day` is the plan's UTC day (its first pass), null when the plan
@@ -96,7 +102,8 @@ export type RequirementDetail = Decoded<typeof detailReader>;
 export type RequirementQuery = Readonly<{
   missionId: MissionId;
   source: "one_off" | "template" | null;
-  page: number;
+  /** The `next_cursor` of the page before; null for the first page. */
+  after: string | null;
 }>;
 
 /** A replayed create (409 duplicate_operation): the id of the row the first attempt made. */
@@ -216,21 +223,6 @@ export function schemaGroups(s: TemplateSchema) {
   }));
 }
 
-/** `spacecraft_id` is a bare reference in the schema; offer the mission's spacecraft by name. */
-export function withSpacecraftChoices(
-  s: TemplateSchema,
-  spacecraft: readonly Readonly<{ id: string; name: string }>[],
-): TemplateSchema {
-  const choices = spacecraft.map((sc) => ({ value: sc.id, label: sc.name }));
-  return {
-    ...s,
-    fields: s.fields.map((f) =>
-      // compared-as-text: a schema field path, an open set the server's schema defines
-      f.path === "spacecraft_id" && choices.length > 0 ? { ...f, enum: choices } : f,
-    ),
-  };
-}
-
 /** 422 details keyed by field path → inline errors (api: `details.max_gap_seconds` etc.). */
 export function fieldErrors(error: ApiError): Record<string, string> {
   if (error.kind !== "invalid" || error.details === null || typeof error.details !== "object")
@@ -284,13 +276,15 @@ const templateStateWord: Readonly<
 };
 export const byTemplateReader = object({
   day: string,
-  templates: array(
+  // One row per authored template: read the first 1,000 and count the rest.
+  templates: cut(
     object({
       template: object({ id: token, name: string, state: decoders.known(templateStates) }),
       count: integer,
       active_count: integer,
     }),
     1000,
+    "Templates of the day",
   ),
 });
 export type TemplateDayCounts = Decoded<typeof byTemplateReader>;

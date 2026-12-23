@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useDebounce } from "@/debounce.ts";
 import { computed, ref, watch } from "vue";
-import { ApButton, ApField, ApSelect } from "@/ui";
+import { SpacecraftPicker } from "@/features/fleet/index.ts";
+import { ApButton, ApField } from "@/ui";
 import {
   qProblem,
   STAGE_FILTER_WORDS,
@@ -14,10 +15,7 @@ import {
  * ux U72 (A5a/b): Search requests · Target · State, all in the URL; Clear filters resets them.
  * The search reaches the URL after a short pause, and never while it's over 100 characters.
  */
-const props = defineProps<{
-  filters: CommandFilters;
-  spacecraft: readonly { id: string; name: string }[];
-}>();
+const props = defineProps<{ filters: CommandFilters }>();
 const emit = defineEmits<{
   q: [q: string | null];
   target: [id: string | null];
@@ -37,10 +35,6 @@ watch(text, (t) => {
   if (qProblem(t)) return;
   debounce.run(() => emit("q", t.trim() || null));
 });
-const targets = computed(() => [
-  { value: "", label: "Any target" },
-  ...props.spacecraft.map((s) => ({ value: s.id, label: s.name })),
-]);
 const target = computed({
   get: () => props.filters.target ?? "",
   set: (v: string) => emit("target", v || null),
@@ -71,7 +65,14 @@ const any = computed(
       />
     </div>
     <div class="w-48">
-      <ApSelect v-model="target" label="Target" hidden-label size="compact" :options="targets" />
+      <SpacecraftPicker
+        v-model="target"
+        label="Target"
+        hidden-label
+        size="compact"
+        clearable
+        placeholder="Any target"
+      />
     </div>
     <!-- Toggle group: the same pattern as Alarms' severity and Timeline's kinds. -->
     <div role="group" aria-label="State" class="flex flex-wrap gap-1.5">

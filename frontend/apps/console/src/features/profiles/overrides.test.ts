@@ -106,7 +106,7 @@ describe("override text", () => {
   });
 
   it("finds and names the override a spacecraft already holds", () => {
-    const detail = { overrides: [held] };
+    const detail = [held];
     expect(existingOverride(detail, "sc_1", "catalog_revision_id")).toBe(held);
     expect(existingOverride(detail, "sc_2", "catalog_revision_id")).toBeNull();
     expect(existingLine(held, catalog)).toBe(

@@ -76,6 +76,10 @@ defmodule Cadence.Fleet.SpacecraftDrafts do
 
   defdelegate latest_for_mission(organization_id, mission_id), to: SpacecraftAssignments
   defdelegate catalog_usage_entries(organization_id, mission_id), to: SpacecraftAssignments
+  defdelegate catalog_usage_counts(organization_id, mission_id), to: SpacecraftAssignments
+
+  defdelegate telemetry_without_managed_endpoint(organization_id, mission_id),
+    to: SpacecraftAssignments
 
   defdelegate saved_on_catalog(organization_id, mission_id, catalog_revision_id),
     to: SpacecraftAssignments

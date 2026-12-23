@@ -519,31 +519,48 @@ defmodule Cadence.Contacts.Bookings.ProviderReservations do
   end
 
   @doc """
-  Reservations in a closing state (`states`) that ended before `now` or were canceled or rejected,
-  whose id is not in the `closed_ids` subquery, oldest end first, at most `limit`; archived
-  providers excluded. One statement: the caller's table is a subquery here.
+  Reservations in a closing state (`states`) whose pass result is not closed (`pass_closed_at`
+  is NULL, the `provider_reservations_unclosed_idx` partial index) that ended before `now` or were
+  canceled or rejected, oldest end first, at most `limit`; archived providers excluded. The read
+  is the open set, whatever the closed history.
   """
-  @spec list_closing_without(
-          [binary()],
-          Ecto.Queryable.t(),
-          binary(),
-          DateTime.t(),
-          pos_integer()
-        ) ::
+  @spec list_closing([binary()], binary(), DateTime.t(), pos_integer()) ::
           [ProviderReservation.t()]
-  def list_closing_without(states, closed_ids, organization_id, %DateTime{} = now, limit) do
+  def list_closing(states, organization_id, %DateTime{} = now, limit) do
+    states
+    |> closing_query(organization_id, now, limit)
+    |> Repo.all()
+    |> Enum.map(&ProviderReservationRow.to_domain/1)
+  end
+
+  @doc false
+  @spec closing_query([binary()], binary(), DateTime.t(), pos_integer()) :: Ecto.Query.t()
+  def closing_query(states, organization_id, %DateTime{} = now, limit) do
     ProviderReservationRow
     |> where(
       [p],
-      p.organization_id == ^organization_id and p.lifecycle_state in ^states and
-        (p.ends_at < ^now or p.lifecycle_state in ["canceled", "rejected"]) and
-        p.provider_reservation_id not in subquery(closed_ids)
+      p.organization_id == ^organization_id and is_nil(p.pass_closed_at) and
+        p.lifecycle_state in ^states and
+        (p.ends_at < ^now or p.lifecycle_state in ["canceled", "rejected"])
     )
     |> ProviderSetup.exclude_archived(organization_id)
     |> order_by([p], asc: p.ends_at)
     |> limit(^limit)
-    |> Repo.all()
-    |> Enum.map(&ProviderReservationRow.to_domain/1)
+  end
+
+  @doc """
+  Records when the reservation's pass result closed (nil reopens it). Called by `PassResults` in
+  the transaction that writes the result.
+  """
+  @spec mark_pass_closed(binary(), DateTime.t() | nil) :: :ok
+  def mark_pass_closed(provider_reservation_id, closed_at) do
+    {_count, _} =
+      from(p in ProviderReservationRow,
+        where: p.provider_reservation_id == ^provider_reservation_id
+      )
+      |> Repo.update_all(set: [pass_closed_at: closed_at])
+
+    :ok
   end
 
   @spec list_due_for_reconciliation(binary(), keyword()) :: [ProviderReservation.t()]
@@ -697,6 +714,9 @@ defmodule Cadence.Contacts.Bookings.ProviderReservations do
         attempt_count: reservation.attempt_count + 1,
         last_reconciled_at: DateTime.utc_now()
       })
+    else
+      {:stale, reservation} -> {:ok, reservation}
+      other -> other
     end
   end
 
@@ -1088,16 +1108,35 @@ defmodule Cadence.Contacts.Bookings.ProviderReservations do
     {:ok, attrs |> Map.put(:organization_id, organization_id) |> ProviderReservation.new()}
   end
 
+  # The first answer Cadence hears is the baseline, whatever its revision (QA-12801): a provider
+  # that confirms before the booking's own answer is recorded (an event or a poll arrives first)
+  # answers revision 2, and diffing that against Cadence's own request would call the provider's
+  # confirmation a change, leave the accepted snapshot at "requested", and read the uplink leg as
+  # dropped.
+  defp observe_provider_revision(
+         %ProviderReservation{response_document: response_document} = reservation,
+         _response
+       )
+       when response_document == %{},
+       do: {:ok, reservation, true}
+
   defp observe_provider_revision(reservation, response) do
     snapshot = ProviderReservationChanges.snapshot(response, reservation)
 
-    if snapshot["provider_revision"] > reservation.provider_revision do
-      case ProviderReservationChanges.observe(reservation, response) do
-        {:ok, _change, updated} -> {:ok, updated, false}
-        {:error, reason} -> {:error, reason}
-      end
-    else
-      {:ok, reservation, reservation.response_document == %{}}
+    cond do
+      snapshot["provider_revision"] > reservation.provider_revision ->
+        case ProviderReservationChanges.observe(reservation, response) do
+          {:ok, _change, updated} -> {:ok, updated, false}
+          {:error, reason} -> {:error, reason}
+        end
+
+      # An answer older than the one recorded (the booking's own, arriving after an event) moves
+      # nothing back.
+      snapshot["provider_revision"] < reservation.provider_revision ->
+        {:stale, reservation}
+
+      true ->
+        {:ok, reservation, false}
     end
   end
 

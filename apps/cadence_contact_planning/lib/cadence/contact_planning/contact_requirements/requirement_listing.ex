@@ -20,56 +20,101 @@ defmodule Cadence.ContactPlanning.ContactRequirements.RequirementListing do
 
   alias Cadence.Platform.Repo
 
+  @type cursor :: {DateTime.t(), binary()}
+
   @type filters :: %{
           optional(:spacecraft_id) => binary() | nil,
           optional(:state) => :active | :closed | :canceled | nil,
           optional(:source) => :one_off | :template | nil,
-          page: pos_integer(),
+          optional(:after) => cursor() | nil,
           limit: pos_integer()
         }
 
+  @doc """
+  A page of `limit` requirements after the cursor `filters[:after]` (the first page without one), and
+  the cursor of the page after it, or nil on the last. The order is the stored `current_version_at`
+  (when the current version was made), newest first, then the id: `contact_requirements_mission_changed_idx`
+  serves it, so a page reads a page of rows whatever the mission's size and however deep the page.
+  """
   @spec page(binary(), binary(), filters()) :: %{
           entries: [{ContactRequirement.t(), ContactRequirementVersion.t()}],
-          next_page: pos_integer() | nil
+          next_cursor: binary() | nil
         }
-  def page(organization_id, mission_id, %{page: page, limit: limit} = filters)
-      when is_binary(organization_id) and is_binary(mission_id) and page > 0 and limit > 0 do
-    rows =
-      ContactRequirementRow
-      |> join(:inner, [requirement], version in ContactRequirementVersionRow,
-        on:
-          version.organization_id == requirement.organization_id and
-            version.mission_id == requirement.mission_id and
-            version.contact_requirement_id == requirement.contact_requirement_id and
-            version.version == requirement.current_version
-      )
-      |> where(
-        [requirement],
-        requirement.organization_id == ^organization_id and requirement.mission_id == ^mission_id
-      )
-      |> spacecraft(filters[:spacecraft_id])
-      |> state(filters[:state])
-      |> source(filters[:source])
-      |> order_by([requirement, version],
-        desc: version.created_at,
-        asc: requirement.contact_requirement_id
-      )
-      |> offset(^((page - 1) * limit))
-      |> limit(^(limit + 1))
-      |> select([requirement, version], {requirement, version})
-      |> Repo.all()
+  def page(organization_id, mission_id, %{limit: limit} = filters)
+      when is_binary(organization_id) and is_binary(mission_id) and limit > 0 do
+    rows = organization_id |> query(mission_id, filters) |> Repo.all()
+    shown = Enum.take(rows, limit)
 
     %{
       entries:
-        rows
-        |> Enum.take(limit)
-        |> Enum.map(fn {requirement, version} ->
+        Enum.map(shown, fn {requirement, version} ->
           {ContactRequirementRow.to_domain(requirement),
            ContactRequirementVersionRow.to_domain(version)}
         end),
-      next_page: if(length(rows) > limit, do: page + 1)
+      next_cursor: if(length(rows) > limit, do: shown |> List.last() |> elem(0) |> cursor())
     }
   end
+
+  @doc false
+  # The list statement, as a query: `page/3` runs it, the plan-shape test explains it.
+  @spec query(binary(), binary(), filters()) :: Ecto.Query.t()
+  def query(organization_id, mission_id, %{limit: limit} = filters) do
+    ContactRequirementRow
+    |> join(:inner, [requirement], version in ContactRequirementVersionRow,
+      on:
+        version.organization_id == requirement.organization_id and
+          version.mission_id == requirement.mission_id and
+          version.contact_requirement_id == requirement.contact_requirement_id and
+          version.version == requirement.current_version
+    )
+    |> where(
+      [requirement],
+      requirement.organization_id == ^organization_id and requirement.mission_id == ^mission_id
+    )
+    |> spacecraft(filters[:spacecraft_id])
+    |> state(filters[:state])
+    |> source(filters[:source])
+    |> after_cursor(filters[:after])
+    |> order_by([requirement],
+      desc: requirement.current_version_at,
+      desc: requirement.contact_requirement_id
+    )
+    |> limit(^(limit + 1))
+    |> select([requirement, version], {requirement, version})
+  end
+
+  @doc "The opaque cursor after `requirement`'s row (its time and id)."
+  @spec cursor(struct()) :: binary()
+  def cursor(%ContactRequirementRow{current_version_at: at, contact_requirement_id: id}),
+    do: Base.url_encode64(DateTime.to_iso8601(at) <> "|" <> id, padding: false)
+
+  @doc "A cursor read back: `{:ok, {at, id}}`, or `:error` for anything `cursor/1` did not make."
+  @spec decode_cursor(binary()) :: {:ok, cursor()} | :error
+  def decode_cursor(value) when is_binary(value) do
+    with {:ok, raw} <- Base.url_decode64(value, padding: false),
+         [at, id] when id != "" <- String.split(raw, "|", parts: 2),
+         {:ok, at, 0} <- DateTime.from_iso8601(at) do
+      {:ok, {at, id}}
+    else
+      _invalid -> :error
+    end
+  end
+
+  defp after_cursor(query, nil), do: query
+
+  defp after_cursor(query, {%DateTime{} = at, id}) when is_binary(id),
+    do:
+      where(
+        query,
+        [requirement],
+        fragment(
+          "(?, ?) < (?, ?)",
+          requirement.current_version_at,
+          requirement.contact_requirement_id,
+          type(^at, :utc_datetime_usec),
+          ^id
+        )
+      )
 
   @doc """
   Template-generated requirements whose window opens in `[from, to)`, counted per template:

@@ -139,7 +139,10 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
 
     assert_receive {:questdb_exec, decimated_sql, decimated_opts}
     assert decimated_sql =~ "FROM telemetry_observations"
-    assert decimated_sql =~ "SAMPLE BY"
+
+    # A receipt-time widget buckets by the receipt column (`SAMPLE BY` follows the generation clock).
+    assert decimated_sql =~ "timestamp_floor("
+    assert decimated_sql =~ "receipt_time) AS bucket_start"
     assert decimated_sql =~ "data_source_id = 'native-decimating-questdb'"
     assert decimated_opts[:exec_fun] == exec_fun
   end

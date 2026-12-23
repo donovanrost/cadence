@@ -32,6 +32,7 @@ export const seriesReader = d.object({
   commanded: d.nullable(d.object({ value_json: d.string, comparison: d.nullable(d.string) })),
   band: d.nullable(d.object({ min_json: d.nullable(d.string), max_json: d.nullable(d.string) })),
   window: d.nullable(d.object({ from: d.timestamp, to: d.timestamp })),
+  // bound: the series selects at most 100 targets (apps/cadence_commanding/lib/cadence/commanding/verifier_series.ex:24,298)
   targets: d.array(
     d.object({
       spacecraft_id: d.token,
@@ -53,6 +54,7 @@ export const seriesReader = d.object({
       /** U69 A4a (api, on u68-r3): the instance's deadline and match time; optional until shipped. */
       timeout_at: d.optional(d.nullable(d.timestamp)),
       matched_at: d.optional(d.nullable(d.timestamp)),
+      // bound: downsampled to at most 300 samples a target (apps/cadence_commanding/lib/cadence/commanding/verifier_series.ex:25,379)
       samples: d.array(d.object({ t: d.timestamp, value_json: d.nullable(d.string) }), 1_000),
     }),
     100,
@@ -67,16 +69,18 @@ export const seriesReader = d.object({
    * watch it, by position then verifier order. Plot one with `?point=`; the default is the first.
    */
   points: d.optional(
-    d.array(
+    d.cut(
       d.object({
         point_id: pointIdReader,
         name: d.string,
         // free-text: the verifier's name ("Mode applied")
         verifier_name: d.string,
         position: d.integer,
+        // bound: targets of one group: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
         spacecraft_ids: d.array(d.token, 10_000),
       }),
       50,
+      "Verifier points",
     ),
   ),
 });

@@ -11,6 +11,7 @@ import {
 import { engineeringValue, sourceStates } from "@/features/alarms/index.ts";
 import { attentionReader, resolvedReader } from "./attention.ts";
 import { changeSetReader } from "./changeSet.ts";
+import { unavailableSources, type UnavailableSource } from "./unavailable.ts";
 import { missedPassReader, nextContactReader, stationIssueReader } from "./sources.ts";
 
 /** Contract: docs/apogee/api/ops.md, `GET /missions/:mission_id/action-queue` (M6). Server-ranked. */
@@ -122,11 +123,14 @@ const itemReader = d.object({
   acknowledged: d.nullable(d.integer),
   since: d.nullable(d.timestamp),
   count: d.integer,
+  /** How many spacecraft the item names in all; `spacecraft` is its first page (at most 10) when a group is larger. */
+  member_count: d.integer,
   /**
-   * Every member: Now's headline counts the spacecraft that need you across items. Bounded like
-   * GET /fleet's rows (20,000), not at 1,000, so an item over 1,000 spacecraft still reads (#847).
+   * The item's members, or the first page of a large group (`member_count` is the total, ops.md).
+   * A display list: over 20,000 only the first are read and the true count is `member_count`
+   * (QA-2416), so growth never fails the queue.
    */
-  spacecraft: d.array(member, 20_000),
+  spacecraft: d.capped(member, 20_000, "Now queue spacecraft"),
   point: d.nullable(
     d.object({
       id: d.token,
@@ -140,14 +144,14 @@ const itemReader = d.object({
   plane: d.nullable(d.integer),
   command: d.nullable(d.object({ id: d.token, name: d.string })),
   outcome: d.nullable(d.oneOf(["failed", "indeterminate"] as const)),
-  command_requests: d.array(commandRequest, 1_000),
+  command_requests: d.capped(commandRequest, 1_000, "Now queue command requests"),
   /** Approval items: command groups awaiting the viewer's GO (one each). */
-  command_groups: d.optional(d.array(commandGroup, 1_000)),
+  command_groups: d.optional(d.capped(commandGroup, 1_000, "Now queue command groups")),
   finding: d.nullable(d.object({ id: d.token, title: d.string, body: d.nullable(d.string) })),
   // U31 (fafe581a): null on other kinds; optional until api ships it. Unreadable: U86 (below).
   attention: d.optional(d.nullable(attentionReader)),
   // Queue sources (ops.md b7008dd6): null on other kinds; optional until api-ops ships them.
-  missed_passes: d.optional(d.nullable(d.array(missedPassReader, 100))),
+  missed_passes: d.optional(d.nullable(d.cut(missedPassReader, 100, "Now missed passes"))),
   next_contact: d.optional(d.nullable(nextContactReader)),
   station_issue: d.optional(d.nullable(stationIssueReader)),
   /** flight_event (02cdde37): the state the spacecraft entered, and when (spacecraft time). */
@@ -159,6 +163,7 @@ const itemReader = d.object({
    * queue kinds that act through their own endpoints. A word this console doesn't know reads as
    * unknown text and acts on nothing.
    */
+  // bound: the attention actions are three words (apps/cadence_attention/lib/cadence/attention/issues/contracts/action.ex:8)
   actions: d.optional(d.array(d.knownText(["acknowledge", "resolve", "retry"] as const), 10)),
 });
 export type ServerItem = Decoded<typeof itemReader>;
@@ -185,6 +190,8 @@ const queueShape = d.object({
   resolved: d.optional(resolved),
   /** U35: a missed pass is P1 with no booked contact within this horizon (6 h). */
   missed_pass_horizon_s: d.optional(d.integer),
+  /** Sources the server could not read for this load: the queue is partial without them. */
+  meta: d.optional(d.object({ unavailable_sources: unavailableSources })),
 });
 export type ActionQueue = Readonly<
   Omit<Decoded<typeof queueShape>, "items" | "resolved"> & {
@@ -192,9 +199,17 @@ export type ActionQueue = Readonly<
     resolved: readonly Decoded<typeof resolvedReader>[] | undefined;
     /** U86: the items left out, for the line at the top of the queue. */
     unshown: readonly Unshown[];
+    /** Sources that raised or ran out of time: never read an empty queue as clear while any. */
+    unavailable: readonly UnavailableSource[];
   }
 >;
 export const actionQueueReader: d.Reader<ActionQueue> = (value, path = "") => {
   const q = queueShape(value, path);
-  return { ...q, items: q.items.items, resolved: q.resolved?.items, unshown: q.items.unshown };
+  return {
+    ...q,
+    items: q.items.items,
+    resolved: q.resolved?.items,
+    unshown: q.items.unshown,
+    unavailable: q.meta?.unavailable_sources ?? [],
+  };
 };

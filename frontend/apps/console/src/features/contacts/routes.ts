@@ -8,7 +8,7 @@ import { formatShort, plural } from "@/ui";
  */
 export const routesReader = d.object({
   spacecraft: spacecraftRef,
-  routes: d.array(
+  routes: d.cut(
     d.object({
       key: d.string,
       // free-text: the routing rule's display name, the path label ('S-band')
@@ -34,8 +34,9 @@ export const routesReader = d.object({
       uplink: d.nullable(d.boolean),
     }),
     500,
+    "Ready routes",
   ),
-  not_ready: d.array(
+  not_ready: d.cut(
     d.object({
       // free-text: a key only, never shown or compared; the message below is what's shown.
       code: d.token,
@@ -43,6 +44,7 @@ export const routesReader = d.object({
       message: d.string,
     }),
     50,
+    "Route findings",
   ),
   limits: d.object({ max_window_s: d.integer, max_reach_s: d.integer, reach_until: d.timestamp }),
 });

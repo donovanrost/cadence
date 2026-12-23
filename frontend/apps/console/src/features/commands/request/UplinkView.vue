@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SettleZone from "@/observability/screen/SettleZone.vue";
+import { createSettleGate, holdWhile } from "@/observability/screen/settle.ts";
 import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, ref, watch } from "vue";
 import { ApButton, ApCallout, ApPanel, ApStatStrip, ApStatTile, useNow, craftName } from "@/ui";
@@ -59,6 +61,13 @@ const series = useVerifierSeries(
   computed(() => props.missionId),
   computed(() => props.group.id),
 );
+/**
+ * QA-MS303: the panels below the pipeline each land on their own read (needs-you targets, the
+ * verifier series, the targets page) and grew 85 px to 205 px under one another. They draw once,
+ * when those reads are quiet; the pipeline above them is already drawn from the group.
+ */
+const gate = createSettleGate();
+holdWhile(gate, () => series.state.value.status === "loading");
 const decisionNote = computed(() => props.group.decision?.note ?? null);
 /** ux U70: a target's History sheet, opened from its line and its N card. */
 const history = ref<InstanceType<typeof HistorySheet> | null>(null);
@@ -149,19 +158,23 @@ const windowText = computed(() => {
         :state="t.value ? t.state : undefined"
       />
     </ApStatStrip>
-    <NeedsYouPanel
-      :group="group"
-      :series="series.ready.value"
-      :mission-id="missionId"
-      @history="(t) => history?.open(t)"
-    />
-    <VerifierPanel
-      :series="series"
-      :mission-id="missionId"
-      :group-id="group.id"
-      :name-of="(id) => craftName(group.targets.find((t) => t.spacecraft_id === id)?.name)"
-    />
-    <TargetsPanel :group="group" :mission-id="missionId" @history="(t) => history?.open(t)" />
+    <SettleZone :gate>
+      <div v-show="gate.settled.value" class="contents">
+        <NeedsYouPanel
+          :group="group"
+          :series="series.ready.value"
+          :mission-id="missionId"
+          @history="(t) => history?.open(t)"
+        />
+        <VerifierPanel
+          :series="series"
+          :mission-id="missionId"
+          :group-id="group.id"
+          :name-of="(id) => craftName(group.targets.find((t) => t.spacecraft_id === id)?.name)"
+        />
+        <TargetsPanel :group="group" :mission-id="missionId" @history="(t) => history?.open(t)" />
+      </div>
+    </SettleZone>
     <HistorySheet ref="history" :group="group" :mission-id="missionId" />
     <ApPanel index="U3" title="Request log" flush>
       <RequestLogList :group="group" :name-of="nameOf" :mission-id="missionId" marked />

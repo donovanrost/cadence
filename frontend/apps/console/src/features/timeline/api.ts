@@ -96,6 +96,7 @@ const event = d.object({
 export const eventsReader = d.object({
   from: d.timestamp,
   to: d.timestamp,
+  // bound: the events page, `limit` 1 to 500 (apps/cadence_web/lib/cadence_web/console/workspace/event_controller.ex:24)
   events: d.array(event, 500),
 });
 export type Events = Decoded<typeof eventsReader>;
@@ -110,6 +111,7 @@ const bucket = d.object({
 });
 export const densityReader = d.object({
   bucket_s: d.integer,
+  // bound: the console asks for at most 96 buckets, or 3,600 s ones over at most 31 days, so at most 744 (src/features/timeline/model.ts:219, apps/cadence_platform/lib/cadence/platform/operational_events.ex:20)
   buckets: d.array(bucket, 2_000),
   truncated: d.boolean,
 });
@@ -212,7 +214,9 @@ export function fetchEvent(
 
 /** GET …/events/raw-kinds (U69 A9b picker, api 4a2f470d8): each raw kind in the window, most first. */
 export const rawKindsReader = d.object({
-  raw_kinds: d.array(
+  // grows with what the mission logs (an open set, no server bound): thins past 500, the count kept (QA-2416)
+  // omitted: the picker says "N rarer event types in this window are not listed" (timeline/EventTypeFilter.vue:138, `omittedOf` on the value `fetchRawKinds` returns)
+  raw_kinds: d.cut(
     d.object({
       // free-text: the event log's own entry kind, an open set (as `raw_kind` on an event).
       raw_kind: d.string,
@@ -220,6 +224,7 @@ export const rawKindsReader = d.object({
       count: d.integer,
     }),
     500,
+    "Raw event kinds",
   ),
 });
 export type RawKinds = Decoded<typeof rawKindsReader>["raw_kinds"];

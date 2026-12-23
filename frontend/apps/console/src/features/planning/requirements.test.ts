@@ -9,7 +9,6 @@ import {
   planningDay,
   occurrenceScope,
   requirementFacts,
-  withSpacecraftChoices,
   withoutBlankConstraints,
 } from "./requirements.ts";
 import { fetchRequirements } from "./api/index.ts";
@@ -63,14 +62,14 @@ describe("one-off requirements (ux P4, api fb7510be)", () => {
       state_changed: byMira,
     };
     const fetchMock = async () =>
-      new Response(JSON.stringify({ data: { requirements: [row], page: 1, next_page: null } }), {
+      new Response(JSON.stringify({ data: { requirements: [row], next_cursor: null } }), {
         status: 200,
       });
     const original = globalThis.fetch;
     globalThis.fetch = fetchMock as typeof fetch;
     try {
       const r = await fetchRequirements(
-        { missionId: missionIdReader("m"), source: "one_off", page: 1 },
+        { missionId: missionIdReader("m"), source: "one_off", after: null },
         new AbortController().signal,
       );
       expect(r.ok && r.value.requirements[0]?.rule_summary).toBeNull();
@@ -107,10 +106,9 @@ describe("one-off requirements (ux P4, api fb7510be)", () => {
     ).toEqual({ max_gap_seconds: "must not be longer than the window", foo: "unknown field" });
   });
 
-  it("offers spacecraft by name and reads an empty gap limit as 'No limit'", () => {
+  it("reads an empty gap limit as 'No limit'", () => {
     if (!schema.ok) throw schema.error;
-    const s = withSpacecraftChoices(schema.value, [{ id: "sc1", name: "EARENDIL-001" }]);
-    expect(s.fields[0]?.enum).toEqual([{ value: "sc1", label: "EARENDIL-001" }]);
+    const s = schema.value;
     const facts = requirementFacts(s, {
       spacecraft: { id: spacecraftId("sc1"), name: "EARENDIL-001", scid: null },
       content: { contact_count: 2, max_gap_seconds: null },

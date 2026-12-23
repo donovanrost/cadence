@@ -12,9 +12,9 @@ defmodule Cadence.Telemetry.AuditSources.AlarmEvents do
   @epoch ~U[2000-01-01 00:00:00Z]
 
   @impl true
-  def entries_since(_organization_id, {:mission, mission_id}, since) do
-    mission_id
-    |> Alarms.list_actions(since || @epoch, DateTime.utc_now(), :all)
+  def entries_since(organization_id, {:missions, mission_ids}, since) do
+    organization_id
+    |> Alarms.list_actions_many(mission_ids, since || @epoch, DateTime.utc_now())
     |> Enum.map(&event/1)
   end
 
@@ -24,6 +24,7 @@ defmodule Cadence.Telemetry.AuditSources.AlarmEvents do
     point = action.point_name || "an alarm"
 
     Event.new("alarms", action.at, Event.actor(action.actor), "#{verb(action.kind)} #{point}",
+      mission_id: action.mission_id,
       target: %{kind: "alarm", id: action.episode_id, label: point},
       reason: (action.payload || %{})["note"]
     )

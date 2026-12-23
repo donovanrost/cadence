@@ -31,30 +31,45 @@ function station(g: Group): number {
   if (p.radiating) return 4;
   return 3;
 }
+const loaded = computed(() =>
+  req.group.state.value.status === "ready" ? req.group.state.value.value : null,
+);
+const title = computed(() => {
+  const g = loaded.value;
+  if (!g) return route.params.view === "review" ? "Review command request" : "Command request";
+  return reviewing(g) ? "Review command request" : "Uplink & verify";
+});
+const context = computed(() => {
+  const g = loaded.value;
+  return g
+    ? `${req.nameOf(g.requested_by.user_id)} · ${statusTag(g.state, g.progress, g.target_count).label}`
+    : undefined;
+});
 const queueRows = computed(() =>
   req.queue.state.value.status === "ready" ? req.queue.state.value.value : [],
 );
 </script>
 
 <template>
+  <!-- QA-MS303: the header does not wait for the group; the shell slot holds its height. -->
+  <TakeoverHeader
+    :title="title"
+    :context="context"
+    :close="{ name: 'ops.commands' }"
+    close-label="Close"
+    title-as="p"
+  >
+    <!-- Seven stations don't fit a phone; the status tag below says where it is. -->
+    <template v-if="loaded" #steps
+      ><ApStationBar
+        class="max-md:hidden"
+        :steps="STATIONS"
+        :current="station(loaded)"
+        label="Request stations"
+    /></template>
+  </TakeoverHeader>
   <ApRemote :state="req.group.state.value" loading-label="LOADING REQUEST…" @retry="req.refetch">
     <template #default="{ value: g }">
-      <TakeoverHeader
-        :title="reviewing(g) ? 'Review command request' : 'Uplink & verify'"
-        :context="`${req.nameOf(g.requested_by.user_id)} · ${statusTag(g.state, g.progress, g.target_count).label}`"
-        :close="{ name: 'ops.commands' }"
-        close-label="Close"
-        title-as="p"
-      >
-        <!-- Seven stations don't fit a phone; the status tag below says where it is. -->
-        <template #steps
-          ><ApStationBar
-            class="max-md:hidden"
-            :steps="STATIONS"
-            :current="station(g)"
-            label="Request stations"
-        /></template>
-      </TakeoverHeader>
       <ApPageHeader
         :label="reviewing(g) ? undefined : g.title"
         :title="reviewing(g) ? g.title : headline(g, req.nameOf)"

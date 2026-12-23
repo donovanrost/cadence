@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vite-plus/test";
-import { scid as scidOf, spacecraftId } from "@/api";
-import type { SpacecraftRow } from "../api/index.ts";
 import {
   checkClashes,
   generateRows,
@@ -18,20 +16,6 @@ const pattern = (source: string) => {
   if (!result.ok) throw new Error(result.message);
   return result.pattern;
 };
-
-const existing = (name: string, scid: number | null): SpacecraftRow => ({
-  id: spacecraftId(`sc-${name}`),
-  name,
-  scid: scid === null ? null : scidOf(scid),
-  noradId: null,
-  plane: null,
-  slot: null,
-  profile: null,
-  routingRuleCount: 0,
-  ready: false,
-  lastReceivedAt: null,
-  approvalWithdrawn: null,
-});
 
 describe("naming patterns", () => {
   it("expands scid and padded index tokens", () => {
@@ -88,21 +72,28 @@ describe("batch", () => {
     expect(rangeLabel(rows.slice(3))).toBe("E-504 to E-505");
   });
 
-  it("proposes the SCID after the highest existing one", () => {
-    expect(nextFreeScid([existing("A", 7), existing("B", null), existing("C", 500)])).toBe(501);
-    expect(nextFreeScid([])).toBe(1);
+  it("proposes the SCID the server says is next, else the first", () => {
+    expect(nextFreeScid(null)).toBe(1);
+    expect(nextFreeScid({ next: 501, inUse: [500] })).toBe(501);
   });
 
-  it("finds clashes within the batch and against the mission", () => {
-    const report = checkClashes(generateRows(pattern("E-{n}"), 3, 499, null), [
-      existing("e-2", 1),
-      existing("Other", 501),
-    ]);
-    expect(report.clashCount).toBe(2);
-    expect(report.rows[1]?.problems).toContain("Name e-2 already exists in this mission");
-    expect(report.rows[2]?.problems).toContain("SCID 501 is already Other");
+  it("finds clashes within the batch and against the SCIDs in use (names are the server's)", () => {
+    const rows = generateRows(pattern("E-{n}"), 3, 499, null);
+    const report = checkClashes(rows, [501]);
+    expect(report.clashCount).toBe(1);
+    expect(report.rows[2]?.problems).toContain("SCID 501 is already used in this mission");
     expect(report.rows[0]?.problems).toEqual([]);
     expect(report.missingNorad).toBe(3);
+  });
+
+  it("does not count a repeated name as a clash: the server's dry run warns (QA-5004)", () => {
+    const parsed = parseCsv("name,scid\nA,1\na,2\n");
+    if (!parsed.ok) throw new Error(parsed.message);
+    const report = checkClashes(
+      manifestRows(readRows(parsed.header, parsed.rows, guessMapping(parsed.header))),
+    );
+    expect(report.clashCount).toBe(0);
+    expect(report.rows.map((r) => r.problems)).toEqual([[], []]);
   });
 
   it("flags duplicate rows inside a manifest", () => {
@@ -110,7 +101,6 @@ describe("batch", () => {
     if (!parsed.ok) throw new Error(parsed.message);
     const report = checkClashes(
       manifestRows(readRows(parsed.header, parsed.rows, guessMapping(parsed.header))),
-      [],
     );
     expect(report.clashCount).toBe(2);
   });
@@ -128,19 +118,18 @@ describe("S9 (#313, U20): the server's SCIDs", () => {
     problems: [],
   });
   const server = (next: number | null, inUse: readonly number[]) => ({ next, inUse });
-  it("suggests the server's next free SCID, null when none is free; never past 1023 without it", () => {
-    expect(nextFreeScid([existing("A", 7)], server(3, [1, 2, 7]))).toBe(3);
-    expect(nextFreeScid([existing("A", 7)], server(null, [7]))).toBeNull();
-    expect(nextFreeScid([existing("A", 1023)])).toBeNull();
-    expect(nextFreeScid([existing("A", 7)])).toBe(8);
+  it("suggests the server's next free SCID, null when none is free; the first without it", () => {
+    expect(nextFreeScid(server(3, [1, 2, 7]))).toBe(3);
+    expect(nextFreeScid(server(null, [7]))).toBeNull();
+    expect(nextFreeScid(null)).toBe(1);
   });
 
-  it("flags a SCID the server says is in use but no live craft holds (archived or staged)", () => {
+  it("flags a SCID the server says is in use (active, archived or staged)", () => {
     const rows = [proposed("NEW-5", 5), proposed("NEW-7", 7), proposed("NEW-9", 9)];
-    const report = checkClashes(rows, [existing("A", 7)], [5, 7]);
+    const report = checkClashes(rows, [5, 7]);
     expect(report.rows.map((r) => r.problems)).toEqual([
       ["SCID 5 is already used in this mission"],
-      ["SCID 7 is already A"],
+      ["SCID 7 is already used in this mission"],
       [],
     ]);
     expect(report.clashCount).toBe(2);

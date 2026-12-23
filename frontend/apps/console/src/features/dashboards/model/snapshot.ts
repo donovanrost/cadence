@@ -50,7 +50,8 @@ const warning = d.object({
   },
   severity: d.known(["info", "warning", "error"] as const),
 });
-const warnings = d.array(warning, 128);
+// Distinct (code, severity) pairs of a placement's resolve warnings; a pathological source thins them, never fails the view.
+const warnings = d.cut(warning, 128, "Placement warnings");
 
 const fieldKinds = d.known(["time", "number", "string", "boolean", "enum"] as const);
 type FieldKind = Decoded<typeof fieldKinds>;
@@ -88,6 +89,7 @@ const fieldShape = d.object({
   name: d.token,
   kind: fieldKinds,
   unit: d.nullable(text(128)),
+  // bound: `@max_values 10_000` (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace_frame.ex:6,52)
   values: d.array(anything, 10_000),
 });
 const field: Reader<{
@@ -105,6 +107,7 @@ const frameShape = d.object({
   role: d.known(["primary", "compare", "limits", "quality", "events", "annotations"] as const),
   shape: d.known(["scalar", "wide", "long", "events", "intervals", "matrix"] as const),
   time_axis: d.nullable(d.known(["generation_time", "receipt_time", "occurred_at"] as const)),
+  // bound: `@max_fields 64` (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace_frame.ex:7,15)
   fields: unique(d.array(field, 64), (f) => f.name),
 });
 const frame: Reader<Decoded<typeof frameShape>> = (value, path = "") => {
@@ -179,7 +182,9 @@ const readyPlacement = d.object({
   status: d.literal("ready"),
   reason: nullValue,
   widget,
+  // bound: six roles x 64 frames (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace_snapshot.ex:129-135)
   frames: d.array(frame, 384),
+  // bound: annotations <= 1000 (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace_snapshot.ex:115)
   annotations: d.array(annotation, 1000),
   warnings,
 });
@@ -225,7 +230,7 @@ export const context = d.object({
     "transport",
     "link",
   ] as const),
-  scope_ids: unique(d.array(d.token, 1024), (id) => id),
+  // `scope_ids` is not read: no screen draws or sends back the scope's ids, and the server does not bound them.
 });
 
 const section = d.object({
@@ -251,7 +256,9 @@ const snapshotShape = d.object({
     gap_px: bounded(0, 128),
   }),
   context,
+  // bound: sections <= 64 (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace_snapshot.ex:36)
   sections: unique(d.array(section, 64), (s) => s.id),
+  // bound: placements <= 1024 (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace_snapshot.ex:36)
   placements: unique(d.array(placement, 1024), (p) => p.id),
   warnings,
 });

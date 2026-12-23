@@ -1,6 +1,12 @@
 defmodule Cadence.Workspace.Application do
   @moduledoc """
-  The Workspace area's OTP application: it starts `Cadence.Workspace.Supervisor` (the projection
+  The Workspace area's OTP application: it starts `Cadence.Workspace.Readiness.QueueCache` (the
+  per-node cache of the readiness findings the operator's queue shows, a named singleton like the
+  Telemetry area's caches, so it is not a child of a composed root), the organization audit's
+  refresh processes (the `Refresher`, its `Task.Supervisor` and the `Trigger`: one per node, the
+  projection is one table per organization built under a database lock, and the reads find the
+  `Refresher` by its module name; QA-11501), then
+  `Cadence.Workspace.Supervisor` (the projection
   fact consumers and the mission-health sampler) and `Cadence.Workspace.Dashboards.Supervisor`
   (the dashboards' cache, breaker and fact consumer), in that order, after every area below it
   and before the composition root.
@@ -22,6 +28,10 @@ defmodule Cadence.Workspace.Application do
     composition = Composition.from_application()
 
     children = [
+      Cadence.Workspace.Readiness.QueueCache,
+      {Task.Supervisor, name: Cadence.Workspace.OrganizationAudit.Refresher.Tasks},
+      Cadence.Workspace.OrganizationAudit.Refresher,
+      {Cadence.Workspace.OrganizationAudit.Trigger, event_bus: composition.event_bus},
       {Cadence.Workspace.Supervisor, composition: composition},
       {Cadence.Workspace.Dashboards.Supervisor, dashboards_supervisor_opts(composition)}
     ]

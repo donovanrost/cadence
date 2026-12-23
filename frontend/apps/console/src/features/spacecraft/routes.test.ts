@@ -35,8 +35,8 @@ function rules(rows: Record<string, unknown>[]): readonly RoutingRule[] {
     profile: null,
     managed_source_endpoint: { id: "spacecraft_runtime:sc-1", exists: true, source_ref: null },
     configuration: null,
-    telemetry: { status: "never", last_received_at: null },
     routing_rules: rows.map((r) => ({ ...base, ...r })),
+    telemetry: "ok",
     readiness: { ready: true, checks: [] },
   });
   if (!result.ok) throw new Error(result.error.message);

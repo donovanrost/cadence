@@ -11,6 +11,7 @@ defmodule Cadence.Fleet.Spacecraft do
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.Bulk
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.Directory
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.FleetPage
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.Overrides
   alias Cadence.Fleet.Spacecraft.StagedScids
   alias Cadence.Platform.Listing.Contracts.Page
@@ -121,13 +122,6 @@ defmodule Cadence.Fleet.Spacecraft do
   def display_names(organization_id, mission_id, spacecraft_ids, opts \\ []),
     do: SpacecraftStore.display_names(organization_id, mission_id, spacecraft_ids, opts)
 
-  @doc "One page of spacecraft names."
-  @spec display_names_page(binary(), binary(), {binary(), binary()} | nil, pos_integer()) :: [
-          map()
-        ]
-  def display_names_page(organization_id, mission_id, after_key, limit),
-    do: SpacecraftStore.display_names_page(organization_id, mission_id, after_key, limit)
-
   @doc "One page of names among `spacecraft_ids`."
   @spec names_page_of(binary(), binary(), [binary()], {binary(), binary()} | nil, pos_integer()) ::
           {[map()], non_neg_integer()}
@@ -139,6 +133,13 @@ defmodule Cadence.Fleet.Spacecraft do
   @spec name_sample(binary(), binary(), [binary()], pos_integer()) :: [map()]
   def name_sample(organization_id, mission_id, spacecraft_ids, limit),
     do: SpacecraftStore.name_sample(organization_id, mission_id, spacecraft_ids, limit)
+
+  @doc "`name_sample/4` for several id sets in one statement: a map of key to samples."
+  @spec name_samples(binary(), binary(), %{term() => [binary()]}, pos_integer()) :: %{
+          term() => [map()]
+        }
+  def name_samples(organization_id, mission_id, ids_by_key, limit),
+    do: SpacecraftStore.name_samples(organization_id, mission_id, ids_by_key, limit)
 
   @doc "The mission's fleet counts."
   @spec fleet_summary(binary(), binary()) :: %{
@@ -165,6 +166,39 @@ defmodule Cadence.Fleet.Spacecraft do
   def count_mission_spacecraft(organization_id, mission_id),
     do: SpacecraftStore.count_mission_spacecraft(organization_id, mission_id)
 
+  @doc "Which of `spacecraft_ids` are not the mission's active spacecraft (the exceptions only)."
+  @spec inactive_ids_among(binary(), binary(), [binary()]) :: [binary()]
+  def inactive_ids_among(organization_id, mission_id, spacecraft_ids),
+    do: SpacecraftStore.inactive_ids_among(organization_id, mission_id, spacecraft_ids)
+
+  @doc """
+  The mission's active spacecraft other than `spacecraft_ids`: their count and the ids of the first
+  `limit` by SCID.
+  """
+  @spec active_excluding_page(binary(), binary(), [binary()], pos_integer()) ::
+          %{count: non_neg_integer(), ids: [binary()]}
+  def active_excluding_page(organization_id, mission_id, spacecraft_ids, limit),
+    do: SpacecraftStore.active_excluding_page(organization_id, mission_id, spacecraft_ids, limit)
+
+  @doc """
+  One worst-first page of the active fleet, with the counts of the fleet and of the filter, in one
+  statement (R73). The caller passes the state facts it holds, as ranks; see `FleetPage`.
+  """
+  @spec fleet_page(binary(), binary(), FleetPage.facts(), FleetPage.filter(), keyword()) :: map()
+  def fleet_page(organization_id, mission_id, facts, filter, opts),
+    do: FleetPage.page(organization_id, mission_id, facts, filter, opts)
+
+  @doc "The ids a fleet filter keeps, worst first: `{ids, truncated?}` (R73)."
+  @spec fleet_ids(binary(), binary(), FleetPage.facts(), FleetPage.filter(), pos_integer()) ::
+          {[binary()], boolean()}
+  def fleet_ids(organization_id, mission_id, facts, filter, limit),
+    do: FleetPage.ids(organization_id, mission_id, facts, filter, limit)
+
+  @doc "Every active spacecraft with only what the layout draws, in one statement (R73)."
+  @spec fleet_layout(binary(), binary()) :: [t()]
+  def fleet_layout(organization_id, mission_id),
+    do: FleetPage.layout_rows(organization_id, mission_id)
+
   @doc "The profile a spacecraft is pinned to."
   def fetch_pinned_profile(mission, spacecraft),
     do: SpacecraftStore.fetch_pinned_profile(mission, spacecraft)
@@ -178,6 +212,20 @@ defmodule Cadence.Fleet.Spacecraft do
         mission_id,
         spacecraft_type_id,
         opts
+      )
+
+  @doc """
+  The ids of the active spacecraft pinned to a profile version that has a routing rule over one of
+  the ground stations or transports (the craft a change to those can re-route).
+  """
+  @spec ids_routing_over(binary(), binary(), [binary()], [binary()]) :: [binary()]
+  def ids_routing_over(organization_id, mission_id, station_ids, transport_ids),
+    do:
+      SpacecraftStore.ids_routing_over(
+        organization_id,
+        mission_id,
+        Enum.uniq(station_ids),
+        Enum.uniq(transport_ids)
       )
 
   @doc "The most spacecraft ids `fetch_spacecrafts/3` takes in one call."
@@ -202,17 +250,60 @@ defmodule Cadence.Fleet.Spacecraft do
   def list_overrides(organization_id, mission_id, spacecraft_ids),
     do: Overrides.list(organization_id, mission_id, spacecraft_ids)
 
+  @doc "The overrides of the active spacecraft pinned to a profile (or of one of them), with the spacecraft's name."
+  @spec list_profile_overrides(String.t(), String.t(), String.t(), String.t() | nil) :: [map()]
+  def list_profile_overrides(
+        organization_id,
+        mission_id,
+        spacecraft_type_id,
+        spacecraft_id \\ nil
+      ),
+      do:
+        Overrides.list_for_profile(organization_id, mission_id, spacecraft_type_id, spacecraft_id)
+
+  @doc "One page of a profile's overrides (name, id, path order), `limit` rows after `after`."
+  @spec page_profile_overrides(String.t(), String.t(), String.t(), keyword()) :: [map()]
+  def page_profile_overrides(organization_id, mission_id, spacecraft_type_id, opts),
+    do: Overrides.page_for_profile(organization_id, mission_id, spacecraft_type_id, opts)
+
+  @doc "How many overrides a profile's active spacecraft (or one of them) hold, by path."
+  @spec profile_override_counts(String.t(), String.t(), String.t(), String.t() | nil) :: %{
+          String.t() => pos_integer()
+        }
+  def profile_override_counts(
+        organization_id,
+        mission_id,
+        spacecraft_type_id,
+        spacecraft_id \\ nil
+      ),
+      do:
+        Overrides.counts_by_path_for_profile(
+          organization_id,
+          mission_id,
+          spacecraft_type_id,
+          spacecraft_id
+        )
+
+  @doc "How many overrides the active spacecraft pinned to each profile hold (`profile id => count`)."
+  @spec override_counts_by_profile(String.t(), String.t()) :: %{String.t() => pos_integer()}
+  def override_counts_by_profile(organization_id, mission_id),
+    do: Overrides.counts_by_profile(organization_id, mission_id)
+
   @doc "The text values overrides set at `path`."
   @spec override_text_values_at(String.t(), String.t(), String.t()) :: [String.t()]
   def override_text_values_at(organization_id, mission_id, path),
     do: Overrides.text_values_at(organization_id, mission_id, path)
 
   @doc "The spacecraft directory's counts."
-  @spec directory_counts(binary(), binary(), [binary()], [binary()]) :: %{
-          atom() => non_neg_integer()
-        }
-  def directory_counts(organization_id, mission_id, heard_ids, routed_ids),
-    do: Directory.counts(organization_id, mission_id, heard_ids, routed_ids)
+  @spec directory_counts(binary(), binary()) :: %{atom() => non_neg_integer()}
+  def directory_counts(organization_id, mission_id),
+    do: Directory.counts(organization_id, mission_id)
+
+  @doc "The spacecraft before and after one in its plane (or the fleet), in one statement."
+  @spec neighbours(binary(), binary(), binary()) ::
+          {:ok, %{prev: map() | nil, next: map() | nil}} | {:error, :spacecraft_not_found}
+  def neighbours(organization_id, mission_id, spacecraft_id),
+    do: Directory.neighbours(organization_id, mission_id, spacecraft_id)
 
   @doc "One page of the spacecraft directory."
   @spec directory_page(binary(), binary(), {binary(), binary()} | nil, pos_integer(), map()) ::

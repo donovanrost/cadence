@@ -195,6 +195,24 @@ defmodule Cadence.Fleet.Governance.BindingSetStorage do
     end
   end
 
+  @doc """
+  One endpoint's slice of a membership version: `load_parts/1`'s checks (the members are exactly the
+  version's; the artifact exists and still hashes to its key), but only the named member and its
+  artifact are returned, so a read of one endpoint does not load the other endpoints' templates.
+  """
+  @spec load_endpoint_parts(BindingSetRow.t(), binary()) ::
+          {:ok, %{members: [member()], templates: %{binary() => map()}}} | {:error, term()}
+  def load_endpoint_parts(%BindingSetRow{} = row, endpoint) when is_binary(endpoint) do
+    members = read_members(row)
+    stored = %{member_count: row.member_count, members_sha256: row.members_sha256}
+
+    with true <- members_digest(members) == stored || {:error, :binding_set_members_mismatch},
+         mine = Enum.filter(members, &(&1.source_endpoint_ref == endpoint)),
+         {:ok, templates} <- read_templates(row, mine) do
+      {:ok, %{members: mine, templates: templates}}
+    end
+  end
+
   defp read_members(%BindingSetRow{} = row) do
     from(member in "governed_binding_set_members",
       prefix: "fleet",

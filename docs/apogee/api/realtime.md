@@ -18,7 +18,7 @@ socket.connect();
 - Sign-out disconnects the socket. When the socket keeps failing to reconnect, call
   `GET /api/v1/session`. A `401` there means the session is gone, so redirect to sign-in.
 - **A channel closes when the person's access ends (#1153).** Every channel (`mission`, `command_group`,
-  `spacecraft`, `dashboard`) re-checks that the person can still operate its mission when their
+  `spacecraft`, `dashboard`, `organization`) re-checks that the person can still operate its mission when their
   membership is removed or their role changes, and (for a platform admin in admin mode) when admin
   mode lapses. If they can't, the server closes that channel (the `phx_close` the client already
   handles), and the client's rejoin goes through the normal join check: `mission_not_found` once the
@@ -40,13 +40,46 @@ Join reply:
 ### Event `invalidate` (server to client)
 
 ```json
-{"resources": ["commanding", "telemetry"]}
+{
+  "resources": ["commanding", "telemetry"],
+  "scopes": {
+    "telemetry": {"spacecraft_ids": ["sc_1", "sc_7"]},
+    "commanding": {"command_group_ids": ["cg_9"]}
+  }
+}
 ```
 
 This means "data in these areas changed; refetch the REST reads that depend on them". Events are
 coalesced: at most one push per 500 ms window per channel, listing every resource that changed in
 that window. Treat it as a hint. The client should also refetch after any reconnect, because
 pushes are not replayed.
+
+**Scopes (additive).** `scopes` is always present (possibly `{}`); `resources` keeps its meaning,
+so a client that ignores `scopes` is correct, only less efficient. The rules, all enforced by the
+server:
+
+1. Only `telemetry` (`spacecraft_ids`) and `commanding` (`command_group_ids`) ever carry a scope.
+   A resource with no entry in `scopes` is **unscoped**: refetch everything that depends on it.
+   Other resources are unscoped until a screen needs more (adding one later is additive).
+2. Within the 500 ms window the server merges the scopes of a resource by union (ids sorted).
+   If any hint for the resource in the window was unscoped, the resource has no entry. If the
+   union names more than 50 ids, the resource has no entry too (the client refetches the
+   aggregate, not 50 rows).
+3. A client refetches a read for a scoped resource only when the read is about a listed id, or is
+   an aggregate over the whole mission (fleet counts, the alarm summary), which always refetches.
+4. After a reconnect the client refetches everything. Scopes are hints about this window only.
+5. `telemetry` scoped to `spacecraft_ids` says which spacecraft's samples were written. The
+   points themselves still arrive through the `spacecraft:` channel, not through `invalidate`.
+6. A change to one command group is scoped to it (`command_group_ids`); one that cannot say which
+   group it concerns (an activation, the expiry sweep, a verification outcome, cancelling a single
+   request) is unscoped.
+
+The server announces a telemetry write once per 250 ms window per source (not once per write),
+so telemetry hints add up to 250 ms to the 500 ms window.
+
+The console follows these rules in `useMissionInvalidation` (`live/mission.ts`): a screen names the
+spacecraft or command groups it shows (`focus`), a hint scoped to others is ignored, an unscoped hint
+and a screen with no focus (an aggregate) refetch, and refetches are coalesced to one per 2 s window.
 
 | resource | fires on |
 | --- | --- |
@@ -63,6 +96,8 @@ pushes are not replayed.
 | `events` | mission event changes |
 | `catalog` | catalog revision changes |
 | `data_sources` | data-source bindings and health |
+| `data_source_runs` | a data-source run (managed provisioning, backend lifecycle) was queued, started, finished, failed, retried or requeued. Unscoped. The source screen re-reads its detail on it instead of polling; Readiness does not follow it (R93). |
+| `planning_setup` | the inputs of the planning setup finding changed: a contact requirement or template was written, or the active fleet planning policy was approved or retired. Plan and run changes do not publish it (they are `contact_plans`). Readiness follows it (R113). |
 | `dashboards` | dashboard documents and versions |
 | `settings` | mission settings |
 | `configuration` | mission change sets and revisions (see changes.md, which also covers `change_set_progress` and `config_runtime`) |
@@ -71,37 +106,73 @@ pushes are not replayed.
 Map these to the endpoint docs: each endpoint doc lists the `invalidate` resources that should
 trigger its refetch.
 
+## Topic `organization:<organization_id>`
+
+Live notifications for organization-level screens (R108c). Join authorization is the audit read's:
+organization admins (`:read_organization`, in the person's own organization, or a platform admin in
+admin mode). A refused join returns `{"reason": "organization_not_found"}`. The channel closes when
+the person's access ends, like the others.
+
+Join reply: `{"organization_id": "org_…", "resources": ["audit"]}`.
+
+### Event `invalidate` (server to client)
+
+The same push as the mission channel (`{"resources": [...], "scopes": {}}`; no resource here is
+scoped). Treat it as a hint, and refetch after any reconnect.
+
+| resource | fires on |
+| --- | --- |
+| `audit` | a build of the organization's audit log ended (the `audit_built` read update). The audit screen reads `GET /organizations/:id/audit` again. A write to an audited record starts a build about 300 ms later (debounced, at most 1 s), so a new entry shows within about a second of the write. |
+
+The console follows this in `useOrganizationInvalidation` (`live/organization.ts`): refetches are
+coalesced to one per 2 s window.
+
 ### Event `fleet` (server to client, opt-in; owner api-ops)
 
-Live fleet state for Now, so the matrix and tiles don't refetch `GET /fleet`.
+Live fleet state for Fleet and Now: the mission's envelope and the compact **layout rows**, never
+row bodies (R50a). A full row (worst point, violating points, contact times) is read again with
+`GET /fleet`, so the push stays small however large the fleet is.
 
 - Start with `channel.push("fleet:subscribe", {})` (reply `ok`); stop with `fleet:unsubscribe`.
   Subscribe only while a screen shows the fleet. The subscription lasts until unsubscribe, leave
   or reconnect. **After every (re)join, subscribe again**, since a new channel process starts from a full snapshot.
-- The first push after subscribing is a **full snapshot**: `full: true`, `seq: 1`, and every row.
-  After that, each push has `full: false` and `seq` one higher than the last. You don't need
-  `GET /fleet` while subscribed. If you ever see a gap in `seq`, unsubscribe and subscribe again.
+- The first push after subscribing is a **full snapshot**: `full: true`, `seq: 1`, and a layout row
+  for every spacecraft. After that, each push has `full: false` and `seq` one higher than the last.
+  If you ever see a gap in `seq`, unsubscribe and subscribe again. A `full` snapshot at `seq: 1`
+  can also arrive later in a stream (the server's per-mission source restarted, or the channel
+  missed a delta): replace every row and carry on from `seq: 1`.
 
 ```json
 {"seq": 7, "full": false,
  "observed_at": "…", "stale_after_s": 900, "last_received_at": "…",
- "counts": {…}, "commands": {…}, "limits": {"configured": true},
- "spacecraft": [<full GET /fleet row>, …],
+ "counts": {…}, "commands": {…}, "limits": {"configured": true}, "planes": [1, 2, 3],
+ "layout": [<GET /fleet/layout row>, …],
  "heard": {"spacecraft-earendil-312": "2026-11-08T02:41:15Z"},
  "removed": ["spacecraft-…"]}
 ```
 
-- `counts`, `commands`, `limits`, `last_received_at` and `observed_at`: the same fields as `GET /fleet`, on
-  **every** push (replace them wholesale). `commands.awaiting_viewer` is for this viewer.
-- `spacecraft`: full rows that changed **materially** (state, limit state, worst point, `stale`, profile,
-  geometry, name), plus new spacecraft. Replace your row by `id`.
+- `counts`, `commands`, `limits`, `planes`, `last_received_at` and `observed_at`: the same fields as
+  `GET /fleet`, on **every** push (replace them wholesale). `commands.awaiting_viewer` is for this
+  viewer.
+- `layout`: the `GET /fleet/layout` row (`id, scid, name, plane, slot, phase_deg, state,
+  in_contact, profile_id, last_received_at, worst_point`; R66 added the last three) of every spacecraft that changed **materially** (state, limit state, worst point,
+  `stale`, profile, geometry, name), plus new spacecraft; on the snapshot, of every spacecraft.
+  Replace your layout row by `id`; `last_received_at` of a row listed here is a receipt too, so a
+  client that compares rows to keep them as they were leaves it out of the comparison. A row may be listed with a layout row identical to the one you
+  hold when what changed is not in the layout (a point turned worse): that is the cue to read the
+  page again. **A table of full rows reads `GET /fleet` again on a push with a non-empty `layout` or
+  `removed`, at most once every two seconds**, keyed by its filters; the push is the cue, not the
+  data.
 - `heard`: `id → last_received_at` for rows whose **only** change is a newer receipt. Set that one
   field. These are batched onto the 10 s tick, so per-row `last_received_at` lags real receipts
-  by up to 10 s (freshness is server-decided and flips arrive as material changes).
-- `removed`: ids of deleted spacecraft. Drop those rows.
+  by up to 10 s (freshness is server-decided and flips arrive as material changes). A client that
+  shows when a spacecraft was last heard (the matrix hover) keeps these beside the layout rows
+  instead of copying the row for a receipt, and takes the newer of that and the row's own
+  `last_received_at` (R66).
+- `removed`: ids of deleted spacecraft. Drop those layout rows.
 - Timing: material pushes come at most once a second, within about a second of an `alarms`,
   `spacecraft`, `commanding`, `limits` or `contacts` change. A **tick every 10 s** always pushes (possibly with no
-  rows), which catches spacecraft going stale with no event. Treat it as a heartbeat too. The
+  layout rows), which catches spacecraft going stale with no event. Treat it as a heartbeat too. The
   server reads the fleet once per mission and shares that read among the mission's subscribers
   (#797), so a new subscriber's snapshot can be up to a second old; the next push brings it up to
   date. While the server can't read the fleet (a database error), it pushes nothing, ticks
@@ -116,8 +187,10 @@ Live Uplink & verify for one group. Join authorization is the same as `mission:<
 group must exist (`{"reason": "command_group_not_found"}` otherwise).
 
 - Event `group`: `{"seq", "group": <GET /command-groups/:id payload without targets and events>}`
-  (#795: `targets_page` and `events_page` stay). Sent once after join (`seq: 1`), then after any
-  commanding change in the mission (at most once a second), **only when the view changed**.
+  (#795: `targets_page` and `events_page` stay). Sent once after join (`seq: 1`; the join reply
+  is `{"command_group_id"}` and the view follows it), then after a commanding change about this
+  group, or one that cannot say which group it is about (at most once a second), **only when the
+  view changed**. A change to another group does not wake the channel.
   Replace your copy of everything else; when `targets_page.revision` or `events_page.total`
   moved, read the target and event pages you show again. `seq` increases by one per push.
 - After a reconnect, rejoin; the first push is the full view again.
@@ -131,21 +204,18 @@ These are the shapes I plan to build, revised with fe-ops' comments (plans/ops.m
   (Investigate B1). It needs the same access as `mission:<id>` (`operate_mission`). Join errors:
   `{"reason": "mission_not_found" | "spacecraft_not_found" | "too_many_points"}`.
   - **Join** payload `{"point_ids": [...]}`, at most 200 (`too_many_points` above that). An
-    empty payload (or no `point_ids`) selects none: the reply has `points: []` and nothing is
-    pushed until `points:set`.
-    Reply `{"spacecraft_id", "mission_id", "points": [{"point_id", "unit", "type"}]}`.
-    `type` is `numeric | enum | text`:
-    - `uint`, `int` and `float` fields are `numeric`;
-    - `bool`, or a parameter whose catalog type is enumerated, is `enum`;
-    - `string` and `binary` are `text`.
-    - An unknown point has `type: null` and `unit: null`.
+    empty payload (or no `point_ids`) selects none: no samples are pushed until `points:set`.
+    Reply `{"spacecraft_id", "mission_id"}`, at once. The channel pushes no point catalog (units
+    and types): nothing in the console read it, and a push nobody reads still costs the read (DEC-R92-1).
   - **`points:set`** (client → server) `{"point_ids": [...]}` replaces the selection without
-    rejoining. Reply `{:ok, {"points": [...]}}` (same shape as the join reply), or
-    `{:error, {"reason": "too_many_points"}}`.
+    rejoining. Reply `{:ok, {}}` at once (no catalog read), or
+    `{:error, {"reason": "too_many_points"}}`; the current values follow as `points`.
   - **Event `points`** `{"seq", "samples": [{"point_id", "value_json", "generation_time",
     "received_at", "limit_state"}]}`:
     - Triggered by the mission's telemetry invalidation and throttled to at most once a second.
-      Latency is the ingest commit plus up to 1 s.
+      Latency is the ingest commit plus up to 250 ms (the server's coalescing window) plus up to
+      1 s. A write that names other spacecraft does not wake this channel (the invalidation
+      carries the spacecraft it is about; one that names none, or `all`, wakes every channel).
     - A point appears when its latest sample differs from the last one pushed. Order is commit
       order, so a backfilled sample can carry an older `generation_time`: insert by
       `generation_time`.

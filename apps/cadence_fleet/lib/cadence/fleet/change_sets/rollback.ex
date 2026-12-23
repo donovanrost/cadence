@@ -22,7 +22,7 @@ defmodule Cadence.Fleet.ChangeSets.Rollback do
   HOLD (`rollback_overwrites_outside_change`) that must be acknowledged.
   """
 
-  alias Cadence.Fleet.ChangeSets.{Kinds, Ledger}
+  alias Cadence.Fleet.ChangeSets.{Kinds, Ledger, Limits}
 
   @type plan :: %{
           target: pos_integer(),
@@ -38,6 +38,7 @@ defmodule Cadence.Fleet.ChangeSets.Rollback do
     head = Ledger.ensure_head(organization_id, mission_id).revision_number
 
     with :ok <- target_in_range(target, head),
+         :ok <- within_bound(mission_id, target, head),
          reverted = revisions_after(mission_id, target, head),
          entries = Ledger.entries_between(mission_id, target, head),
          {:ok, ops, outside} <- inverse_ops(organization_id, mission_id, entries) do
@@ -52,12 +53,29 @@ defmodule Cadence.Fleet.ChangeSets.Rollback do
          reverts: numbers,
          ops: ops,
          outside: outside,
-         summary: "Roll back to r#{target} (reverts #{Enum.map_join(numbers, ", ", &"r#{&1}")})"
+         summary: "Roll back to r#{target} (reverts #{range(numbers)})"
        }}
     end
   end
 
   def plan(_organization_id, _mission_id, _target), do: {:error, :invalid_rollback_target}
+
+  # A rollback undoes at most `Limits.max_rollback_entries/0` ledger entries (QA-12701): every
+  # list it answers with (ops, outside, reverted revisions) is then at most that long. The count is
+  # one aggregate over the revisions' `entry_count`, before anything is loaded.
+  defp within_bound(mission_id, target, head) do
+    entries = Ledger.entry_count_between(mission_id, target, head)
+    limit = Limits.max_rollback_entries()
+
+    if entries <= limit,
+      do: :ok,
+      else: {:error, {:rollback_too_large, %{entries: entries, limit: limit}}}
+  end
+
+  # Revisions are contiguous after the target: "r3", or "r3 to r9" (never every number, so the
+  # summary stays within the 500 bytes a change summary may have).
+  defp range([only]), do: "r#{only}"
+  defp range([first | _] = numbers), do: "r#{first} to r#{List.last(numbers)}"
 
   @doc "Hold items for staged rollback ops whose entity changed outside a change set."
   @spec holds([map()]) :: [map()]

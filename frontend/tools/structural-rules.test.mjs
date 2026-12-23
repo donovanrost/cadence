@@ -68,11 +68,12 @@ void test("typing-migration ignore lists only shrink", async () => {
     "word-map-keyed-by-text",
     "hand-rolled-time-format",
     "request-outside-api",
+    "e2e-no-raised-timeout",
   ]) {
     const text = await readFile(resolve(root, `ast-grep/rules/${rule}.yml`), "utf8");
-    const ignored = [...text.matchAll(/"(apps\/console\/src\/[^"*]+\.(?:ts|vue))"/g)].flatMap(
-      (m) => (m[1] ? [m[1]] : []),
-    );
+    const ignored = [
+      ...text.matchAll(/"(apps\/console\/(?:src|e2e)\/[^"*]+\.(?:ts|vue))"/g),
+    ].flatMap((m) => (m[1] ? [m[1]] : []));
     const allowed = new Set(fixtureArrayAt(baseline, rule).map(fixtureString));
     const added = ignored.filter((file) => !allowed.has(file));
     assert.deepEqual(

@@ -29,6 +29,7 @@ const row = d.object({
   id: dashboardIdReader,
   name: d.string,
   description: d.nullable(d.string),
+  // bound: a dashboard has at most 32 tags (apps/cadence_web/lib/cadence_web/console/workspace/dashboard_settings.ex:18,243)
   tags: d.array(d.string, 64),
   archived: d.boolean,
   starred: d.boolean,
@@ -42,14 +43,21 @@ const row = d.object({
 export type DirectoryRow = Decoded<typeof row>;
 
 const listing = d.object({
+  // bound: a page, `@page_size 50` (apps/cadence_workspace/lib/cadence/workspace/dashboards/directory.ex:16,61)
   dashboards: d.array(row, 200),
-  available_tags: d.array(d.string, 512),
+  // Every tag of the listed dashboards: grows with the mission's dashboards, so it thins, never fails.
+  available_tags: d.cut(d.string, 512, "Dashboard tags"),
   total: d.integer,
   page: d.integer,
   pages: d.integer,
   page_size: d.integer,
   can_create: d.boolean,
-  shortcuts: d.object({ starred: d.array(row, 50), recent: d.array(row, 50) }),
+  shortcuts: d.object({
+    // Every dashboard the viewer starred: the shortcuts thin past 50, the directory itself lists them all.
+    starred: d.cut(row, 50, "Starred dashboards"),
+    // bound: `@recent 5` (apps/cadence_workspace/lib/cadence/workspace/dashboards/directory.ex:17,179)
+    recent: d.array(row, 50),
+  }),
 });
 export type Directory = Decoded<typeof listing>;
 

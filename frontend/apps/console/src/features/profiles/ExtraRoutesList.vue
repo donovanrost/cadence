@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { craftName } from "@/ui";
+import OmittedNote from "@/api/OmittedNote.vue";
+import { craftLabel } from "@/ui";
 import type { ExtraRouteRow } from "./detail.ts";
 import { extraRouteLine } from "./overrides.ts";
 
@@ -20,9 +21,10 @@ defineProps<{ routes: readonly ExtraRouteRow[] }>();
       <RouterLink
         :to="{ name: 'setup.spacecraft.one', params: { spacecraftId: r.spacecraft.id } }"
         class="font-mono text-readout no-underline hover:underline max-md:hit-44"
-        >{{ craftName(r.spacecraft.name) }}</RouterLink
+        >{{ craftLabel(r.spacecraft) }}</RouterLink
       >
       <span class="text-md text-readout">{{ extraRouteLine(r) }}</span>
     </li>
   </ul>
+  <OmittedNote :list="routes" noun="extra routes" />
 </template>

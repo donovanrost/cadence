@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
-import { useRemoteQuery } from "@/api";
+import { decoders, useRemoteQuery } from "@/api";
 import { useConsoleScope } from "@/shell";
-import { ApEmptyState, ApPageHeader, ApPanel, ApRemote, ApSegmented, plural } from "@/ui";
+import {
+  ApEmptyState,
+  ApPageHeader,
+  ApPanel,
+  ApRemote,
+  ApSegmented,
+  formatCount,
+  plural,
+} from "@/ui";
 import CommandPoliciesPanel from "./CommandPoliciesPanel.vue";
 import InvitationsTable from "./InvitationsTable.vue";
 import InvitePanel from "./InvitePanel.vue";
@@ -83,7 +91,20 @@ const canInvite = (p: People) =>
             />
             <ApPanel v-else index="U1" title="Invitations" flush>
               <ApEmptyState v-if="value.invitations.length === 0" headline="No invitations" />
-              <InvitationsTable v-else :rows="value.invitations" />
+              <template v-else>
+                <p
+                  v-if="decoders.omittedOf(value.invitations) > 0"
+                  role="status"
+                  class="border-b border-hairline px-3 py-2 text-sm text-text-2"
+                >
+                  Showing the first {{ formatCount(value.invitations.length) }} of
+                  {{
+                    formatCount(value.invitations.length + decoders.omittedOf(value.invitations))
+                  }}
+                  invitations.
+                </p>
+                <InvitationsTable :rows="value.invitations" />
+              </template>
             </ApPanel>
           </div>
           <InvitePanel

@@ -24,6 +24,8 @@ const set = (extra: Record<string, unknown> = {}) => ({
   opened_at: "2026-11-08T14:02:00Z",
   opened_by: actor,
   staged_count: 1,
+  op_count: 1,
+  op_limit: 1_000,
   changes: [
     {
       id: "c1",

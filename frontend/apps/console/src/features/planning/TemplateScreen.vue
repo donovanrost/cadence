@@ -82,8 +82,9 @@ const crumbs = computed((): readonly ApCrumb[] => [
           :template="value"
           @close="closed"
         />
+        <!-- After the permission read: Pause/Resume/Close would otherwise arrive between two panels. -->
         <TemplateView
-          v-else
+          v-else-if="planning.state.value.status !== 'loading'"
           :mission-id="scope.mission.id"
           :template="value"
           :can-edit="canEdit"

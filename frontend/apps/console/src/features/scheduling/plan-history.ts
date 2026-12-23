@@ -54,7 +54,7 @@ const decisionRow = d.object({
   // free-text: a submit's note or a decision's reason
   text: d.nullable(d.string),
   unchanged: d.nullable(d.boolean),
-  acknowledgements: d.array(
+  acknowledgements: d.cut(
     d.object({
       requirement_id: d.token,
       // free-text: why the author accepted this gap, as they wrote it
@@ -62,8 +62,9 @@ const decisionRow = d.object({
       ...gapNames,
     }),
     2_000,
+    "Decision acknowledgements",
   ),
-  exceptions: d.array(
+  exceptions: d.cut(
     d.object({
       requirement_id: d.token,
       requirement_version: d.nullable(d.integer),
@@ -72,6 +73,7 @@ const decisionRow = d.object({
       ...gapNames,
     }),
     2_000,
+    "Decision exceptions",
   ),
   automation_grant_id: d.nullable(d.token),
   /**
@@ -84,6 +86,7 @@ const decisionRow = d.object({
 export const planHistoryReader = d.object({
   plan_id: d.token,
   latest_version: d.integer,
+  // bound: the server keeps the newest 200 versions and 500 decisions and sets `truncated` (apps/cadence_contact_planning/lib/cadence/contact_planning/plan_history.ex:24-25)
   versions: d.array(versionRow, 200),
   decisions: d.array(decisionRow, 500),
   truncated: d.boolean,
@@ -200,6 +203,14 @@ export function gapText(g: Gap, planDay: string | null = null): string {
   return name ? `${name}: ${g.reason}` : g.reason;
 }
 
+/** The list's last line when the reader cut it: how many more the decision recorded (QA-2416). */
+function moreDetail(list: readonly unknown[], noun: string) {
+  const omitted = d.omittedOf(list);
+  return omitted > 0
+    ? [{ id: `more-${noun}`, text: `and ${formatCount(omitted)} more ${noun} are not listed here` }]
+    : [];
+}
+
 export function decisionLine(
   e: DecisionRow,
   now: Date = new Date(),
@@ -216,7 +227,7 @@ export function decisionLine(
     skipped: null,
   };
   if (e.kind === "submitted") {
-    const n = e.acknowledgements.length;
+    const n = d.cutTotal(e.acknowledgements);
     const lead = e.unchanged
       ? `Resubmitted ${r} unchanged by ${who(e.actor, "the author")} at ${t}`
       : `Submitted ${r} for approval by ${who(e.actor, "the author")} at ${t}`;
@@ -224,12 +235,15 @@ export function decisionLine(
       ...base,
       line: n > 0 ? `${lead} · ${formatCount(n)} ${n === 1 ? "gap" : "gaps"} accepted` : lead,
       quote: quote(e.text),
-      details: e.acknowledgements.map((a) => ({ id: a.requirement_id, text: gapText(a, planDay) })),
+      details: [
+        ...e.acknowledgements.map((a) => ({ id: a.requirement_id, text: gapText(a, planDay) })),
+        ...moreDetail(e.acknowledgements, "gaps"),
+      ],
       detailsLabel: n > 0 ? `Show ${formatCount(n)}` : null,
     };
   }
   if (e.kind === "approved") {
-    const n = e.exceptions.length;
+    const n = d.cutTotal(e.exceptions);
     // No policy name on the wire yet: "under an automation policy" (U73's fallback).
     const lead = e.automation_grant_id
       ? `Approved ${r} automatically under an automation policy at ${t}`
@@ -241,7 +255,10 @@ export function decisionLine(
       ...base,
       line: skipped ? `${line} · ${skipped.clause}` : line,
       quote: quote(e.text),
-      details: e.exceptions.map((x) => ({ id: x.requirement_id, text: gapText(x, planDay) })),
+      details: [
+        ...e.exceptions.map((x) => ({ id: x.requirement_id, text: gapText(x, planDay) })),
+        ...moreDetail(e.exceptions, "exceptions"),
+      ],
       detailsLabel: n > 0 ? `Show ${formatCount(n)}` : null,
       skipped: skipped?.list ?? null,
     };

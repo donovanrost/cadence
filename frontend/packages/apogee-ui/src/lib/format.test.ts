@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   formatAbsolute,
   formatBytes,
@@ -22,6 +22,7 @@ import {
   formatWhen,
   isSameUtcDay,
   initials,
+  NOT_KNOWN,
   plural,
 } from "./format.ts";
 
@@ -122,5 +123,81 @@ describe("format", () => {
     expect(formatBytes(4_100_000_000)).toBe("4.1 GB");
     expect(formatMiB(52_428_800)).toBe("50 MiB");
     expect(formatMiB(1_572_864)).toBe("1.5 MiB");
+  });
+});
+
+/** The edge inputs of the audit's formatter probe, as asserts (QA-2501 to 2503). */
+describe("format edges", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const production = () => vi.stubEnv("DEV", false);
+
+  it("prints a value that is not a time as Not known in production, never 1970 or NaN", () => {
+    production();
+    const bad = [
+      "",
+      "2026",
+      "1",
+      "2026-10-23 02:41:17",
+      "2026-10-23T02:41:17",
+      true,
+      null,
+      [],
+      NaN,
+    ];
+    for (const value of bad) {
+      // The runtime inputs a typed caller can't pass; the formatter must not trust them.
+      const when = value as never;
+      expect(formatAbsolute(when)).toBe(NOT_KNOWN);
+      expect(formatShort(when)).toBe(NOT_KNOWN);
+      expect(formatClockMillis(when)).toBe(NOT_KNOWN);
+      expect(formatCountdown(when, at)).toBe(NOT_KNOWN);
+    }
+    expect(formatCountdown(null as never, at)).not.toContain("20749");
+    expect(formatWhen("x", at)).toBe(NOT_KNOWN);
+    expect(isSameUtcDay("x", "x")).toBe(false);
+  });
+
+  it("throws on a value that is not a time in dev, so the caller is fixed", () => {
+    expect(() => formatAbsolute("" as never)).toThrow(/not known/);
+    expect(() => formatCountdown(null as never, at)).toThrow(/not known/);
+  });
+
+  it("reads a zone-less time as not known and an offset as an instant", () => {
+    production();
+    expect(formatAbsolute("2026-10-23 02:41:17")).toBe(NOT_KNOWN);
+    expect(formatAbsolute("2026-10-23T02:41:17+02:00")).toBe("2026-10-23 00:41:17Z");
+    expect(formatAbsolute("2026-10-23")).toBe("2026-10-23 00:00:00Z");
+  });
+
+  it("moves a size that rounds up to the next unit", () => {
+    expect(formatBytes(999_999)).toBe("1.0 MB");
+    expect(formatBytes(999_500)).toBe("1.0 MB");
+    expect(formatBytes(999_499)).toBe("999 KB");
+    expect(formatBytes(999_999_999)).toBe("1.0 GB");
+    expect(formatBytes(999.6)).toBe("1 KB");
+  });
+
+  it("never prints −0, and a unit of one stays singular after rounding", () => {
+    expect(formatCount(-0.0004)).toBe("0");
+    expect(formatCount(-0)).toBe("0");
+    expect(formatCount(-3)).toBe("−3");
+    expect(plural(1.0000001, "pass")).toBe("1 pass");
+    expect(plural(2, "pass", "passes")).toBe("2 passes");
+  });
+
+  it("prints Not known for a number that is not finite", () => {
+    production();
+    expect(formatDuration(Infinity)).toBe(NOT_KNOWN);
+    expect(formatMinuteSecond(NaN)).toBe(NOT_KNOWN);
+    expect(formatCount(NaN)).toBe(NOT_KNOWN);
+    expect(formatBytes(-1)).toBe(NOT_KNOWN);
+    expect(formatMiB(Infinity)).toBe(NOT_KNOWN);
+  });
+
+  it("keeps the edges that were right", () => {
+    expect(formatDuration(59.6)).toBe("1m 00s");
+    expect(formatDuration(-5)).toBe("0s");
+    expect(formatCountdown("2026-10-23T02:41:17Z", "2026-10-23T02:41:17Z")).toBe("T+00:00:00");
+    expect(initials(" ")).toBe("?");
   });
 });

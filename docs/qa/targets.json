@@ -1,0 +1,189 @@
+{
+  "$comment": "QA performance targets (P1, approved by the user 2026-12-16; DEC-P1-1). Single source for the crawler, the scale spec, AU1/AU2 and the F3 alert rules. Only the user changes a number.",
+  "version": 1,
+  "reference": {
+    "spacecraft": 500,
+    "stress_spacecraft": 1000,
+    "client_only_stress_spacecraft": 2000,
+    "stack": "dev/stack measurement mode (K1): production console build served by Phoenix, CADENCE_CI_SERVER=1, REST seed",
+    "history": "aged mission (H1) for data-class screens and endpoints; fresh seed + 15 min of simulator otherwise",
+    "faro": "off for timed runs; one Faro-on run per audit for overhead and F3 cross-check"
+  },
+  "screen": {
+    "ready_definition": "route resolved; shell ready; no remote read pending; first live frame applied (or the screen is marked stale); frame presented. DOM mark body[data-screen-ready=<route name>]; diagnostic mark screen-rest without the live frame.",
+    "gating": "warm",
+    "never_ready_ms": 15000,
+    "warm_ready_p95_ms": {
+      "reference": {
+        "ops": 800,
+        "setup": 1200,
+        "admin": 1200,
+        "data": 2000
+      },
+      "stress": {
+        "ops": 1500,
+        "setup": 2000,
+        "admin": 1200,
+        "data": 3000
+      }
+    },
+    "cold_ready_p95_ms": {
+      "ops": 2000,
+      "setup": 2400,
+      "admin": 2400,
+      "data": 3200
+    },
+    "boot_ms": 1000,
+    "long_task_max_ms": 200,
+    "total_blocking_time_ms": {
+      "ops": 200,
+      "setup": 200,
+      "admin": 200,
+      "data": 300
+    },
+    "inp_ms": 200,
+    "steady_state": {
+      "long_task_max_ms": 200,
+      "full_fleet_push_apply_ms": 100
+    },
+    "heap_after_gc_mb": 150,
+    "cls": 0.1,
+    "browser_allowance_ms": 300,
+    "classes": {
+      "ops": "meta.mode ops or takeover",
+      "setup": "meta.mode setup (including org screens)",
+      "admin": "meta.mode admin, account, auth.*",
+      "data": [
+        "ops.dashboard",
+        "ops.telemetry history views",
+        "ops.timeline",
+        "ops.contacts.history",
+        "org.audit",
+        "admin.audit"
+      ]
+    },
+    "crawler_statistic": "max of 3 loads against the target; an offender is confirmed with 20+ loads"
+  },
+  "endpoint": {
+    "measure": "server time: duration of the Phoenix endpoint span",
+    "statistic": "p95, n >= 30 after 3 discarded warm-ups (writes: n = 10, max)",
+    "p95_ms": {
+      "detail": {
+        "reference": 100,
+        "stress": 100
+      },
+      "list_page": {
+        "reference": 150,
+        "stress": 200
+      },
+      "aggregate": {
+        "reference": 250,
+        "stress": 400
+      },
+      "data": {
+        "reference": 500,
+        "stress": 750
+      },
+      "write": {
+        "reference": 300,
+        "stress": 300
+      },
+      "write_long_running_ack": {
+        "reference": 300,
+        "stress": 300
+      },
+      "channel_join": {
+        "reference": 100,
+        "stress": 150
+      },
+      "first_snapshot": {
+        "reference": 300,
+        "stress": 500
+      }
+    },
+    "default_class": "detail",
+    "long_running_write_exceptions": []
+  },
+  "scaling": {
+    "sizes": [
+      4,
+      40
+    ],
+    "recipe": "every spacecraft (or history row) made by the same recipe at both sizes",
+    "statements": "exactly equal",
+    "rows_allowance": 8,
+    "page": "rows <= limit; page 2 costs the same as page 1",
+    "output_class": "statements equal; rows <= ceil(rows(N1) * N2 / N1) + 8; reviewed list",
+    "repeat": "one discarded warm-up, two measured, max",
+    "quantities": [
+      "spacecraft",
+      "history length (command history, contacts, events, audit, observations)",
+      "named per endpoint (group members, widgets, plan contacts)"
+    ],
+    "suite_budget_s": 60
+  },
+  "test_performance": {
+    "$comment": "T1, approved (DEC-T1-1). Per-test fail / warn in seconds; wall budgets per project at the default workers.",
+    "per_test_s": {
+      "journey": {
+        "fail": 5,
+        "warn": 3
+      },
+      "a11y": {
+        "fail": 8,
+        "warn": 5
+      },
+      "scale": {
+        "fail": 10,
+        "warn": 6
+      },
+      "setup": {
+        "fail": 5,
+        "warn": 1
+      },
+      "mutate": {
+        "fail": 20,
+        "warn": 10
+      },
+      "crawl": {
+        "fail": 20,
+        "warn": 5,
+        "$comment": "per crawl visit (DEC-D1-1)"
+      },
+      "confirm": {
+        "fail": 120,
+        "warn": 60,
+        "$comment": "@confirm tests: 20-load confirmation of one offender (D2b)"
+      }
+    },
+    "timeouts_s": {
+      "test": 30,
+      "expect": 5,
+      "loading_wait": 15
+    },
+    "max_failures": 10,
+    "workers": {
+      "default": 3,
+      "loaded": 2,
+      "loaded_when_load1_over_cpus_x": 0.75,
+      "desktop_serial": 1,
+      "scale": 1,
+      "$comment": "DEC-T2-1: 3 on this 8-core machine (4 and 6 doubled a11y test times); 2 when load1 > 0.75 x cores; E2E_WORKERS wins."
+    },
+    "wall_s": {
+      "desktop": 30,
+      "a11y_desktop": 50,
+      "a11y_phone": 40,
+      "desktop_serial": 15,
+      "scale_routine": 60,
+      "scale_full": 120,
+      "routine_run": 180,
+      "full_run": 300
+    },
+    "crawler_s": {
+      "target": 150,
+      "fail": 240,
+      "timing_grade_fail": 600
+    }
+  }
+}

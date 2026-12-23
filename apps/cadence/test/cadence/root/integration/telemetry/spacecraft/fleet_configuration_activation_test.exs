@@ -78,7 +78,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
       assert {:ok, config} =
                TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, craft.spacecraft_id)
 
-      assert config.applied_binding_set_version == active.binding_set.version
+      assert config.applied_binding_set_version == active.activation.binding_set_version
       assert config.applied_at
 
       assert Activations.latest_spacecraft_request(

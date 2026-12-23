@@ -18,6 +18,7 @@ describe("audit kinds the console doesn't know yet", () => {
         },
       ],
       sources: { included: ["config", "people"], missing: ["provider_accounts"] },
+      built_at: "2026-11-10T05:00:00Z",
       next_cursor: null,
     });
     if (!r.ok) throw r.error;
@@ -48,6 +49,7 @@ describe("audit kinds the console doesn't know yet", () => {
         { ...base, id: "c", kind: "provider_changes" },
       ],
       sources: { included: ["config"], missing: [] },
+      built_at: "2026-11-10T05:00:00Z",
       next_cursor: null,
     });
     if (!r.ok) throw r.error;
@@ -70,6 +72,7 @@ describe("audit kinds the console doesn't know yet", () => {
         },
       ],
       sources: { included: ["config"], missing: [] },
+      built_at: "2026-11-10T05:00:00Z",
       next_cursor: null,
     });
     if (!first.ok) throw first.error;

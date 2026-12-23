@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { useOrganizationInvalidation } from "@/live";
 import { canAdministerOrganization, useConsoleScope, useSession } from "@/shell";
 import { ApPageHeader, ApRemote, ApSegmented } from "@/ui";
 import AuditFilters from "./AuditFilters.vue";
@@ -49,6 +50,12 @@ const query = computed(() =>
     : null,
 );
 const log = useAuditLog(query);
+/** R108c: a finished build of the log moves its entries; an open screen reads them again. */
+useOrganizationInvalidation(
+  computed(() => (query.value ? query.value.organizationId : null)),
+  ["audit"],
+  () => log.refetch(),
+);
 const exporter = useAuditExport(
   query,
   computed(() => organization.value?.slug ?? "organization"),
@@ -117,6 +124,7 @@ const missionOptions = computed(() => [
         <AuditResults
           :events="value.items"
           :sources="value.meta.sources"
+          :built-at="value.meta.built_at"
           :unshown="value.metas.flatMap((meta) => meta.unshown)"
           :has-more="value.next !== null"
           :loading="log.moreBusy.value"

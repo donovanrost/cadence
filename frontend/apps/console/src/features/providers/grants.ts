@@ -1,4 +1,4 @@
-import { isError, type ApiError, type Decoded } from "@/api";
+import { decoders, isError, type ApiError, type Decoded } from "@/api";
 import { failureOutcome } from "@/features/changes/index.ts";
 import { plural } from "@/ui";
 import { detailReader, type AccountGrant } from "./api.ts";
@@ -13,8 +13,8 @@ export const revokedLine = (flagged: number) =>
 /** "Stations SVB, NLT · quota 40" or "Everything the account allows". */
 export function restrictionText(g: AccountGrant): string {
   const parts = [
-    g.allowed_stations?.length ? `Stations ${g.allowed_stations.join(", ")}` : null,
-    g.allowed_services?.length ? `Services ${g.allowed_services.join(", ")}` : null,
+    g.allowed_stations?.length ? `Stations ${decoders.joinCut(g.allowed_stations)}` : null,
+    g.allowed_services?.length ? `Services ${decoders.joinCut(g.allowed_services)}` : null,
     g.max_quota !== null ? `quota ${g.max_quota}` : null,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(" · ") : "Everything the account allows";

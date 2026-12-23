@@ -1,11 +1,14 @@
 defmodule Cadence.ContactPlanning.Plans.ContactPlansTest do
   use Cadence.DataCase, async: false
 
+  import Ecto.Query
+
   alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
   alias Cadence.ContactPlanning.Planner.Planner
   alias Cadence.ContactPlanning.Plans.ContactPlans
   alias Cadence.ContactPlanning.Plans.Store.ContactPlanOpportunityRefRow
   alias Cadence.ContactPlanning.Plans.Store.ContactPlanRow
+  alias Cadence.ContactPlanning.Plans.Store.ContactPlanVersionRow
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
@@ -422,6 +425,324 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlansTest do
       },
       overrides
     )
+  end
+
+  defp totals(row),
+    do: %{
+      passes: row.passes,
+      starts_at: row.starts_at,
+      ends_at: row.ends_at,
+      minutes: div(row.seconds, 60)
+    }
+
+  test "list_summaries reads each plan's pass totals as the per-plan reads give them",
+       context do
+    run_id = context.planning.run.contact_planning_run_id
+    [first, second] = Enum.map(context.planning.snapshots, & &1.contact_opportunity_snapshot_id)
+
+    create = fn ids ->
+      {:ok, plan, _version} =
+        ContactPlans.create(
+          context.member_scope,
+          @mission_id,
+          %{planning_run_ids: [run_id], selected_snapshot_ids: ids, rationale: "Totals"},
+          now: @now
+        )
+
+      plan
+    end
+
+    both = create.([first, second])
+    none = create.([])
+
+    rows = ContactPlans.list_summaries(@organization_id, @mission_id)
+    assert length(rows) == 2
+
+    for row <- rows do
+      stats = totals(row)
+
+      passes =
+        ContactPlans.selected_snapshots(
+          @organization_id,
+          @mission_id,
+          row.contact_plan_id,
+          row.version
+        )
+
+      assert stats.passes == length(passes)
+
+      assert stats.starts_at ==
+               passes |> Enum.map(& &1.starts_at) |> Enum.min(DateTime, fn -> nil end)
+
+      assert stats.ends_at ==
+               passes |> Enum.map(& &1.ends_at) |> Enum.max(DateTime, fn -> nil end)
+
+      assert stats.minutes ==
+               passes
+               |> Enum.map(&DateTime.diff(&1.ends_at, &1.starts_at))
+               |> Enum.sum()
+               |> div(60)
+    end
+
+    assert rows |> Enum.find(&(&1.contact_plan_id == both.contact_plan_id)) |> totals() ==
+             %{
+               passes: 2,
+               starts_at: DateTime.add(@now, 3_600),
+               ends_at: DateTime.add(@now, 8_100),
+               minutes: 30
+             }
+
+    assert rows |> Enum.find(&(&1.contact_plan_id == none.contact_plan_id)) |> totals() ==
+             %{passes: 0, starts_at: nil, ends_at: nil, minutes: 0}
+
+    # The window and the limit apply in SQL: a plan without passes is outside any window.
+    day =
+      DateTime.new!(DateTime.to_date(DateTime.add(@now, 3_600)), ~T[00:00:00.000000], "Etc/UTC")
+
+    assert [%{contact_plan_id: id}] =
+             ContactPlans.list_summaries(@organization_id, @mission_id,
+               window: {day, DateTime.add(day, 86_400)}
+             )
+
+    assert id == both.contact_plan_id
+
+    assert [] ==
+             ContactPlans.list_summaries(@organization_id, @mission_id,
+               window: {DateTime.add(day, 86_400), DateTime.add(day, 172_800)}
+             )
+
+    assert [_one] = ContactPlans.list_summaries(@organization_id, @mission_id, limit: 1)
+  end
+
+  # R59 (DEC-R59-1): the totals stored with a version equal R41's aggregate over the refs (the
+  # count, the first start, the last end and the whole seconds of its selected and locked passes),
+  # for a version with both kinds, for a later version that drops one, and for a version with none.
+  test "list_summaries reads the totals stored with the version, as the refs give them",
+       context do
+    run_id = context.planning.run.contact_planning_run_id
+    [first, second] = Enum.map(context.planning.snapshots, & &1.contact_opportunity_snapshot_id)
+
+    {:ok, mixed, _version} =
+      ContactPlans.create(
+        context.member_scope,
+        @mission_id,
+        %{
+          planning_run_ids: [run_id],
+          selected_snapshot_ids: [first],
+          locked_snapshot_ids: [second],
+          rationale: "Mixed"
+        },
+        now: @now
+      )
+
+    {:ok, dropped, _version} =
+      ContactPlans.create(
+        context.member_scope,
+        @mission_id,
+        %{
+          planning_run_ids: [run_id],
+          selected_snapshot_ids: [first],
+          locked_snapshot_ids: [second],
+          rationale: "Dropped"
+        },
+        now: @now
+      )
+
+    {:ok, _plan, _version} =
+      ContactPlans.version(
+        context.member_scope,
+        @mission_id,
+        dropped.contact_plan_id,
+        1,
+        %{selected_snapshot_ids: [second], locked_snapshot_ids: []},
+        now: @now
+      )
+
+    {:ok, empty, _version} =
+      ContactPlans.create(
+        context.member_scope,
+        @mission_id,
+        %{planning_run_ids: [run_id], selected_snapshot_ids: [], rationale: "Empty"},
+        now: @now
+      )
+
+    rows = ContactPlans.list_summaries(@organization_id, @mission_id)
+    assert length(rows) == 3
+
+    for row <- rows do
+      %{rows: [[passes, starts_at, ends_at, seconds]]} =
+        Repo.query!(
+          """
+          SELECT count(*), min(s.starts_at), max(s.ends_at),
+                 coalesce(sum(floor(extract(epoch from s.ends_at - s.starts_at)))::bigint, 0)
+            FROM contact_planning.contact_plan_opportunity_refs r
+            JOIN contact_planning.contact_opportunity_snapshots s
+              ON s.contact_opportunity_snapshot_id = r.contact_opportunity_snapshot_id
+           WHERE r.contact_plan_id = $1 AND r.contact_plan_version = $2
+             AND r.disposition IN ('selected', 'locked')
+          """,
+          [row.contact_plan_id, row.version]
+        )
+
+      assert totals(row) == %{
+               passes: passes,
+               starts_at: starts_at && DateTime.from_naive!(starts_at, "Etc/UTC"),
+               ends_at: ends_at && DateTime.from_naive!(ends_at, "Etc/UTC"),
+               minutes: div(seconds, 60)
+             }
+    end
+
+    stats = fn plan ->
+      rows |> Enum.find(&(&1.contact_plan_id == plan.contact_plan_id)) |> totals()
+    end
+
+    assert stats.(mixed).passes == 2
+    assert stats.(dropped).passes == 1
+    assert stats.(dropped).starts_at == DateTime.add(@now, 7_200)
+    assert stats.(empty) == %{passes: 0, starts_at: nil, ends_at: nil, minutes: 0}
+  end
+
+  # R63: the list reads columns, not the version's documents. What it says of a version (the counts
+  # of its conflicts, unsatisfied requirements and locked passes, whether it is clear, and the
+  # requirement refs of a plan still open) equals what the whole version's documents say.
+  test "list_summaries says what the whole version says, without reading its documents",
+       context do
+    run_id = context.planning.run.contact_planning_run_id
+    [first, second] = Enum.map(context.planning.snapshots, & &1.contact_opportunity_snapshot_id)
+
+    create = fn attrs ->
+      {:ok, plan, _version} =
+        ContactPlans.create(
+          context.member_scope,
+          @mission_id,
+          Map.merge(%{planning_run_ids: [run_id], rationale: "Summary"}, attrs),
+          now: @now
+        )
+
+      plan
+    end
+
+    open = create.(%{selected_snapshot_ids: [first], locked_snapshot_ids: [second]})
+    booked = create.(%{selected_snapshot_ids: [first, second]})
+
+    Repo.update_all(
+      from(p in ContactPlanRow, where: p.contact_plan_id == ^booked.contact_plan_id),
+      set: [lifecycle_state: "canceled"]
+    )
+
+    Repo.update_all(
+      from(v in ContactPlanVersionRow, where: v.contact_plan_id == ^open.contact_plan_id),
+      set: [
+        conflict_document: %{
+          "value" => %{"items" => [%{"code" => "overlap"}, %{"code" => "overlap"}]}
+        },
+        unsatisfied_document: %{
+          "value" => %{"clear" => false, "requirements" => [%{"id" => "r"}]}
+        }
+      ]
+    )
+
+    rows = ContactPlans.list_summaries(@organization_id, @mission_id)
+    assert length(rows) == 2
+
+    for {plan, version} <- ContactPlans.list(@organization_id, @mission_id) do
+      row = Enum.find(rows, &(&1.contact_plan_id == plan.contact_plan_id))
+
+      assert row.lifecycle_state == plan.lifecycle_state
+      assert row.created_by == plan.created_by
+      assert row.updated_at == plan.updated_at
+      assert row.version == version.version
+      assert row.version_created_by == version.created_by
+      assert row.conflicts == length(version.conflict_document["items"])
+      assert row.unsatisfied == length(version.unsatisfied_document["requirements"])
+      assert row.clear == (version.unsatisfied_document["clear"] == true)
+      assert row.locked == length(version.locked_snapshot_ids)
+
+      # Only a plan still open carries its refs (supersession reads them); others none.
+      if plan.lifecycle_state in [:draft, :pending_approval],
+        do: assert(row.requirement_refs == version.requirement_refs_document["requirements"]),
+        else: assert(is_nil(row.requirement_refs))
+    end
+
+    open_row = Enum.find(rows, &(&1.contact_plan_id == open.contact_plan_id))
+
+    assert {open_row.conflicts, open_row.unsatisfied, open_row.clear, open_row.locked} ==
+             {2, 1, false, 1}
+
+    refute Map.has_key?(open_row, :coverage_document)
+    refute Map.has_key?(open_row, :policy_snapshot_document)
+  end
+
+  test "bookable_snapshot_ids are the selected passes in order, not the locked ones", context do
+    [first, second] = Enum.map(context.planning.snapshots, & &1.contact_opportunity_snapshot_id)
+
+    {:ok, plan, _version} =
+      ContactPlans.create(
+        context.member_scope,
+        @mission_id,
+        %{
+          planning_run_ids: [context.planning.run.contact_planning_run_id],
+          selected_snapshot_ids: [second],
+          locked_snapshot_ids: [first],
+          rationale: "Bookable"
+        },
+        now: @now
+      )
+
+    assert [^second] =
+             ContactPlans.bookable_snapshot_ids(
+               @organization_id,
+               @mission_id,
+               plan.contact_plan_id,
+               1
+             )
+
+    assert [%{contact_opportunity_snapshot_id: ^second} | _] =
+             ContactPlans.selected_expiries(
+               @organization_id,
+               @mission_id,
+               plan.contact_plan_id,
+               1
+             )
+             |> Enum.sort_by(&(&1.contact_opportunity_snapshot_id != second))
+
+    assert [%{contact_opportunity_snapshot_id: ^first}] =
+             ContactPlans.selected_snapshots_among(
+               @organization_id,
+               @mission_id,
+               plan.contact_plan_id,
+               1,
+               [first]
+             )
+  end
+
+  test "selected_snapshots_page pages selected_snapshots in order and count_ matches", context do
+    [first, second] = Enum.map(context.planning.snapshots, & &1.contact_opportunity_snapshot_id)
+
+    {:ok, plan, _version} =
+      ContactPlans.create(
+        context.member_scope,
+        @mission_id,
+        %{
+          planning_run_ids: [context.planning.run.contact_planning_run_id],
+          selected_snapshot_ids: [second, first],
+          rationale: "Paging"
+        },
+        now: @now
+      )
+
+    args = [@organization_id, @mission_id, plan.contact_plan_id, 1]
+    all = apply(ContactPlans, :selected_snapshots, args)
+    assert length(all) == 2
+    assert apply(ContactPlans, :selected_snapshot_count, args) == 2
+
+    pages =
+      for offset <- [0, 1, 2],
+          do: apply(ContactPlans, :selected_snapshots_page, args ++ [offset, 1])
+
+    assert Enum.concat(pages) == all
+    assert [[_], [_], []] = pages
+    assert apply(ContactPlans, :selected_snapshots_page, args ++ [0, 5]) == all
   end
 
   defp scope(organization, role) do

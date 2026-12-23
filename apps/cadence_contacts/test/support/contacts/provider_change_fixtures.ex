@@ -218,8 +218,8 @@ defmodule Cadence.ProviderChangeFixtures do
                   "mode" => "provider_connects",
                   "host" => "127.0.0.1",
                   # One mission's listen port (ListenClaims): each fixture mission gets its own,
-                  # near the old fixed 5100 and clear of live dev listeners (42100-42209).
-                  "port" => 5100 + rem(suffix, 800)
+                  # which the OS chose, so no other worktree's test or listener holds it.
+                  "port" => os_free_port()
                 },
                 "framing" => %{
                   "family" => "ccsds_tm",
@@ -234,6 +234,15 @@ defmodule Cadence.ProviderChangeFixtures do
 
     {:ok, provider} = ProviderSetup.persist_provider(organization_id, provider)
     provider
+  end
+
+  # The OS picks a free loopback port (bind port 0, read it back, release it). The product
+  # refuses a configured port of 0, so the number is read first and configured after.
+  defp os_free_port do
+    {:ok, socket} = :gen_tcp.listen(0, ip: {127, 0, 0, 1})
+    {:ok, port} = :inet.port(socket)
+    :ok = :gen_tcp.close(socket)
+    port
   end
 
   defp admin_scope(organization, suffix) do

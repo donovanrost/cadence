@@ -27,8 +27,12 @@ run in CI.
 - the tests of every project you touched: `../../node_modules/.bin/vp test --run <files>`, run from
   the project
 
-Playwright specs (`apps/console/e2e`) run in CI. Run one locally only while writing or fixing that
-spec.
+Playwright specs (`apps/console/e2e`): from `apps/console`, under `mise exec --` and against a stack
+that is up, `corepack pnpm test:e2e` is the routine run (3 min budget), `test:e2e:full` the milestone
+run (5 min) and `test:e2e:scale` the scale project alone, `test:crawl` the crawler (`CRAWL_MODE=timing` for timing-grade numbers; see `docs/apogee/qa/e2e.md`). Every test has a time budget and the ast-grep
+rules ban fixed waits, `networkidle`, raw timers, sign-in in tests, raised timeouts and `test` imported
+around `support/fixtures.ts`; see `docs/apogee/qa/e2e.md` ("Speed"). A test you add or touch is measured
+with `--repeat-each=3`.
 
 Never run `corepack pnpm exec vp ...`: `pnpm exec` puts a relative `./node_modules/.bin` first on
 `PATH`, and vp then can't resolve `node` ("Cannot find binary path for command 'node'"). Call

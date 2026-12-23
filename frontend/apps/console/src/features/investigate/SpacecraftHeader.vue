@@ -17,18 +17,24 @@ import {
   planeWord,
   planeSlotLabel,
 } from "@/ui";
+import type { Scid } from "@/api/index.ts";
 import { spacecraftTabs, type SpacecraftTab } from "@/shell";
 import { useCommandAccess } from "@/features/commands/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
+import type { FleetNeighbour, FleetSpacecraft } from "@/features/fleet/index.ts";
 import { usePrevNextKeys } from "./usePrevNextKeys.ts";
 
-/** Shared spacecraft header (Investigate spec): breadcrumb, title + state, actions, facts, tabs. */
+/**
+ * Shared spacecraft header (Investigate spec): breadcrumb, title + state, actions, facts, tabs.
+ * With `sc` null (the row read has not landed, QA-MS301) it renders the same structure from the
+ * route's SCID alone, so the tab below it does not shift when the row arrives.
+ */
 const props = defineProps<{
-  sc: FleetSpacecraft;
-  /** Worst active state (alarm first), computed by the owner from the alarms read. */
-  hero: { state: OpState; label: string };
-  prev: FleetSpacecraft | null;
-  next: FleetSpacecraft | null;
+  sc: FleetSpacecraft | null;
+  scid: Scid;
+  /** Worst active state (alarm first), from the alarms read; null while there is no row. */
+  hero: { state: OpState; label: string } | null;
+  prev: FleetNeighbour | null;
+  next: FleetNeighbour | null;
   tab: SpacecraftTab;
 }>();
 const router = useRouter();
@@ -36,7 +42,7 @@ const router = useRouter();
 const access = useCommandAccess();
 const now = useNow();
 
-const at = (sc: FleetSpacecraft): RouteLocationRaw => ({
+const at = (sc: FleetNeighbour): RouteLocationRaw => ({
   name: "ops.spacecraft",
   params: { scId: sc.scid, tab: props.tab },
 });
@@ -47,23 +53,26 @@ usePrevNextKeys(
 );
 
 const crumbs = computed((): readonly ApCrumb[] => {
+  const sc = props.sc;
+  if (sc === null) return [{ label: "Fleet", to: { name: "ops.fleet" } }];
   const plane: readonly ApCrumb[] =
-    props.sc.plane === null
+    sc.plane === null
       ? []
       : [
           {
-            label: planeWord(props.sc.plane),
-            to: { name: "ops.fleet", query: { plane: String(props.sc.plane) } },
+            label: planeWord(sc.plane),
+            to: { name: "ops.fleet", query: { plane: String(sc.plane) } },
           },
         ];
-  return [{ label: "Fleet", to: { name: "ops.fleet" } }, ...plane, { label: props.sc.name }];
+  return [{ label: "Fleet", to: { name: "ops.fleet" } }, ...plane, { label: sc.name }];
 });
 
 const facts = computed(() => {
   const sc = props.sc;
   const list: { label: string; value: string; next?: boolean }[] = [
-    { label: "SCID", value: String(sc.scid) },
+    { label: "SCID", value: String(props.scid) },
   ];
+  if (sc === null) return list;
   if (sc.profile?.name)
     list.push({
       label: "Profile",
@@ -94,8 +103,16 @@ const tabs = computed((): readonly ApTabLink[] =>
   spacecraftTabs.map((key) => ({
     key,
     label: key[0]?.toUpperCase() + key.slice(1),
-    to: { name: "ops.spacecraft", params: { scId: props.sc.scid, tab: key } },
+    to: { name: "ops.spacecraft", params: { scId: props.scid, tab: key } },
   })),
+);
+const title = computed(() => props.sc?.name ?? `SCID ${String(props.scid)}`);
+const place = computed(() => (props.sc?.plane == null ? "the fleet" : "its plane"));
+/** The Command link needs the row's id; until it lands the button holds its place, disabled. */
+const commandTo = computed((): RouteLocationRaw | undefined =>
+  props.sc === null
+    ? undefined
+    : { name: "ops.commands.new", query: { targets: `sc:${props.sc.id}` } },
 );
 </script>
 
@@ -103,35 +120,45 @@ const tabs = computed((): readonly ApTabLink[] =>
   <div class="flex flex-none flex-col gap-2.5">
     <div class="flex items-center justify-between gap-3">
       <ApBreadcrumb :crumbs="crumbs" />
+      <!-- The SCID digits are kept, invisible, when a neighbour is missing or not read yet, so the
+           buttons keep their width when the row lands (QA-MS301). -->
       <div class="flex gap-1.5">
         <ApButton
           size="compact"
           variant="ghost"
           :to="prev ? at(prev) : undefined"
           :disabled="!prev"
-          :disabled-reason="`First in ${sc.plane === null ? 'the fleet' : 'its plane'}`"
+          :disabled-reason="`First in ${place}`"
           :aria-label="
             prev ? `${prev.scid}, previous spacecraft ${prev.name}` : 'Previous spacecraft'
           "
-          ><span aria-hidden="true">[</span> {{ prev?.scid ?? "" }}</ApButton
+          ><span aria-hidden="true">[</span>
+          <span :class="{ invisible: !prev }">{{ prev?.scid ?? scid }}</span></ApButton
         >
         <ApButton
           size="compact"
           variant="ghost"
           :to="next ? at(next) : undefined"
           :disabled="!next"
-          :disabled-reason="`Last in ${sc.plane === null ? 'the fleet' : 'its plane'}`"
+          :disabled-reason="`Last in ${place}`"
           :aria-label="next ? `${next.scid}, next spacecraft ${next.name}` : 'Next spacecraft'"
-          >{{ next?.scid ?? "" }} <span aria-hidden="true">]</span></ApButton
+          ><span :class="{ invisible: !next }">{{ next?.scid ?? scid }}</span>
+          <span aria-hidden="true">]</span></ApButton
         >
       </div>
     </div>
-    <ApPageHeader :title="sc.name">
-      <template #status><ApTag :state="hero.state" :label="hero.label" /></template>
+    <ApPageHeader :title="title">
+      <template #status>
+        <ApTag v-if="hero" :state="hero.state" :label="hero.label" />
+        <!-- Holds the tag's place while the row is read. -->
+        <span v-else class="inline-block h-5 w-20" aria-hidden="true" />
+      </template>
       <ApButton
         v-if="access.request"
         size="compact"
-        :to="{ name: 'ops.commands.new', query: { targets: `sc:${sc.id}` } }"
+        :to="commandTo"
+        :disabled="commandTo === undefined"
+        disabled-reason="Loading the spacecraft"
         >Command</ApButton
       >
     </ApPageHeader>
@@ -142,7 +169,11 @@ const tabs = computed((): readonly ApTabLink[] =>
         :label="fact.label"
         :value="fact.value"
         :next="fact.next ?? false"
-      />
+      >
+        <!-- One line however long the value: a wrapped profile name would grow the strip when the
+             row lands and shift the tab (QA-MS301). The full text stays in the tooltip. -->
+        <span class="block truncate" :title="fact.value">{{ fact.value }}</span>
+      </ApFact>
     </ApStatStrip>
     <ApTabLinks :links="tabs" :active="tab" label="Spacecraft sections" />
   </div>

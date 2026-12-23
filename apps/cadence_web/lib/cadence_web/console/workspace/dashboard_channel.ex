@@ -24,11 +24,16 @@ defmodule CadenceWeb.Console.Workspace.DashboardChannel do
   alias Cadence.Workspace.Dashboards.RuntimeInvalidation
   alias CadenceWeb.Console.{Access, ChannelAccess}
   alias CadenceWeb.Console.Workspace.DashboardRuntime
+  alias CadenceWeb.Observability.RequestCost
 
   @coalesce_ms 250
 
   @impl true
-  def join("dashboard:" <> rest, _payload, socket) do
+  def join("dashboard:" <> rest, _payload, socket),
+    do:
+      RequestCost.channel(:join, "dashboard", __MODULE__, fn -> join_dashboard(rest, socket) end)
+
+  defp join_dashboard(rest, socket) do
     with [mission_id, dashboard_id] <- String.split(rest, ":", parts: 2),
          {:ok, scope, mission} <-
            Access.authorize_mission(socket.assigns.console_credentials, mission_id),
@@ -69,7 +74,10 @@ defmodule CadenceWeb.Console.Workspace.DashboardChannel do
   def handle_in(event, %{} = payload, socket) when event in ["view:subscribe", "view:set"] do
     with {:ok, runtime} <- DashboardRuntime.admit(Map.get(payload, "runtime") || %{}),
          {:ok, refresh_ms} <- refresh_ms(Map.get(payload, "refresh_ms")),
-         {:ok, view} <- load(socket.assigns, runtime) do
+         {:ok, view} <-
+           RequestCost.channel(:snapshot, "view", __MODULE__, fn ->
+             load(socket.assigns, runtime)
+           end) do
       # Resolved here so a foreign spacecraft is an error reply; the first full view follows.
       send(self(), {:full, view.snapshot})
 

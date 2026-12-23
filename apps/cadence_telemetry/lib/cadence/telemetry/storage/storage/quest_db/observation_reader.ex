@@ -10,6 +10,7 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader do
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
   alias Cadence.Telemetry.Storage.Contracts.{EffectiveSelection, SelectionPolicy, SourceFilters}
 
+  alias Cadence.Telemetry.Storage.HistoryStore
   alias Cadence.Telemetry.Storage.Storage.ObservationIdentityStates
   alias Cadence.Telemetry.Storage.Storage.QuestDB.{ObservationProvenance, RestClient, SQL}
 
@@ -50,7 +51,8 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader do
     "bucket_max",
     "bucket_mean",
     "sample_count",
-    "worst_quality_state"
+    "worst_quality_state",
+    "bucket_last"
   ]
 
   @watermark_select_columns [
@@ -238,6 +240,7 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader do
       |> maybe_filter("validity_state = ?", validity_state_filter(opts))
       |> maybe_filter("organization_id = ?", Keyword.get(opts, :organization_id))
       |> maybe_filter("spacecraft_id = ?", Keyword.get(opts, :spacecraft_id))
+      |> maybe_filter_spacecraft_ids(opts)
       |> maybe_filter("data_source_id = ?", Keyword.get(opts, :data_source_id))
       |> maybe_filter("binding_id = ?", SourceFilters.binding_id(opts))
       |> maybe_filter("replay_run_id = ?", SourceFilters.replay_run_id(opts))
@@ -249,22 +252,51 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader do
 
     {where_sql, params} = where_sql_and_params(filters, ["value_kind IN ('double', 'long')"])
 
-    bucket = sample_by_bucket(opts)
+    {String.trim(decimated_sql(where_sql, opts)), params}
+  end
 
-    sql = """
-    SELECT
-      observed_at AS bucket_start,
-      min(coalesce(value_double, value_long)) AS bucket_min,
-      max(coalesce(value_double, value_long)) AS bucket_max,
-      avg(coalesce(value_double, value_long)) AS bucket_mean,
+  # One aggregate statement: min, max, mean, last and count per bucket. On the generation axis the
+  # buckets are QuestDB `SAMPLE BY` (the designated timestamp); on the receipt axis (`time_axis:
+  # :receipt_time`) the buckets are `timestamp_floor` of the receipt column, since `SAMPLE BY` can
+  # only follow the designated one. With `spacecraft_ids` the rows carry their spacecraft and each
+  # spacecraft is its own bucket series (one statement for a panel's sisters).
+  defp decimated_sql(where_sql, opts) do
+    value = "coalesce(value_double, value_long)"
+    width = "#{bucket_width_ms(opts)}T"
+    by_spacecraft? = spacecraft_ids(opts) != []
+    craft_column = if by_spacecraft?, do: "spacecraft_id,", else: ""
+
+    aggregates = """
+      min(#{value}) AS bucket_min,
+      max(#{value}) AS bucket_max,
+      avg(#{value}) AS bucket_mean,
       count() AS sample_count,
-      first(quality_state) AS worst_quality_state
-    FROM telemetry_observations
-    WHERE #{where_sql}
-    SAMPLE BY #{bucket} ALIGN TO CALENDAR
+      first(quality_state) AS worst_quality_state,
+      last(#{value}) AS bucket_last
     """
 
-    {String.trim(sql), params}
+    if Keyword.get(opts, :time_axis) == :receipt_time do
+      """
+      SELECT
+        timestamp_floor('#{width}', receipt_time) AS bucket_start,
+        #{craft_column}
+        #{aggregates}
+      FROM telemetry_observations
+      WHERE #{where_sql}
+      GROUP BY bucket_start#{if by_spacecraft?, do: ", spacecraft_id", else: ""}
+      ORDER BY bucket_start
+      """
+    else
+      """
+      SELECT
+        observed_at AS bucket_start,
+        #{craft_column}
+        #{aggregates}
+      FROM telemetry_observations
+      WHERE #{where_sql}
+      SAMPLE BY #{width} ALIGN TO CALENDAR
+      """
+    end
   end
 
   @spec decimated_query_sql(binary(), binary(), keyword()) :: binary()
@@ -345,6 +377,8 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader do
         min: get(row, "bucket_min"),
         max: get(row, "bucket_max"),
         mean: get(row, "bucket_mean"),
+        last: get(row, "bucket_last"),
+        spacecraft_id: get(row, "spacecraft_id"),
         sample_count: get(row, "sample_count"),
         worst_quality_state: quality_state(get(row, "worst_quality_state"))
       }
@@ -423,6 +457,24 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader do
   def maybe_filter(filters, _sql, nil), do: filters
   def maybe_filter(filters, _sql, ""), do: filters
   def maybe_filter(filters, sql, value), do: filters ++ [{sql, value}]
+
+  defp spacecraft_ids(opts) do
+    case Keyword.get(opts, :spacecraft_ids) do
+      ids when is_list(ids) -> Enum.filter(ids, &(is_binary(&1) and &1 != ""))
+      _none -> []
+    end
+  end
+
+  defp maybe_filter_spacecraft_ids(filters, opts) do
+    case spacecraft_ids(opts) do
+      [] ->
+        filters
+
+      ids ->
+        sql = ids |> Enum.map_join(" OR ", fn _id -> "spacecraft_id = ?" end) |> then(&"(#{&1})")
+        filters ++ [{sql, ids}]
+    end
+  end
 
   @doc false
   def maybe_filter_source_endpoints(filters, opts) do
@@ -593,7 +645,7 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader do
 
   defp limit(opts) do
     case Keyword.get(opts, :limit, 100) do
-      limit when is_integer(limit) and limit > 0 -> min(limit, 10_000)
+      limit when is_integer(limit) and limit > 0 -> min(limit, HistoryStore.read_limit())
       _other -> 100
     end
   end
@@ -612,14 +664,14 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader do
 
     case explicit_candidate_limit do
       limit when is_integer(limit) and limit > 0 ->
-        min(limit, 10_000)
+        min(limit, HistoryStore.read_limit())
 
       _other ->
         opts
         |> limit()
         |> Kernel.*(10)
         |> max(100)
-        |> min(10_000)
+        |> min(HistoryStore.read_limit())
     end
   end
 
@@ -681,12 +733,8 @@ defmodule Cadence.Telemetry.Storage.Storage.QuestDB.ObservationReader do
     end
   end
 
-  # QuestDB's millisecond unit is `T`; `ms` is not a SAMPLE BY unit and is
-  # silently read as one-second buckets.
-  defp sample_by_bucket(opts) do
-    "#{bucket_width_ms(opts)}T"
-  end
-
+  # QuestDB's millisecond unit is `T`; `ms` is not a SAMPLE BY unit and is silently read as
+  # one-second buckets (`decimated_sql/2`).
   defp bucket_end(nil, _bucket_width_ms), do: nil
 
   defp bucket_end(%DateTime{} = bucket_start, bucket_width_ms) do

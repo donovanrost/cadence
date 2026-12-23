@@ -59,7 +59,7 @@ const width = computed(() => (small.value ? "phone" : wide.value ? "wide" : "mid
 /** The drawer shows only what the URL names: History has no 'next AOS' default (fe-ops). */
 const selectedId = computed(() => h.query.value.contact);
 const noDefault = computed<readonly Pass[]>(() => []);
-const pick = useSelectedPass(missionId, h.passes, noDefault, selectedId, look.byId, now);
+const pick = useSelectedPass(missionId, h.passes, noDefault, selectedId, now);
 const sheet = ref<InstanceType<typeof ApSheet> | null>(null);
 const shownRow = computed(() => pick.selected.value ?? pick.handStarted.value);
 // A row named by another id (a Timeline link) keys on its own id and shows its week.
@@ -120,7 +120,6 @@ const clear = () => go({ spacecraft: undefined, station: undefined, state: undef
     />
     <HistoryFilters
       :query="h.query.value"
-      :spacecraft="look.spacecraftOptions.value"
       :stations="look.stationOptions.value"
       :names="look.names.value"
       :counts="counts"

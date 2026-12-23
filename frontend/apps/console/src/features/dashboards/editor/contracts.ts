@@ -60,6 +60,7 @@ const layoutEdit = d.object({
 });
 export type LayoutEdit = Decoded<typeof layoutEdit>;
 const section = { title: text(512), description: text(4096), collapsed_by_default: d.boolean };
+// bound: at most 24 observables per widget (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/contracts/authoring_input.ex:124)
 const widget = { fields: widgetFields, observables: d.array(id, 24) };
 
 const command = <E extends string, I>(event: E, input: Reader<I>) =>
@@ -82,6 +83,7 @@ export const commandReader = d.variant("event", {
     "add_library_widget",
     d.object({ placement_id: id, library_item_id: id, version: d.integer, section_id: d.string }),
   ),
+  // bound: 1..1024 layouts, one per placement (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/contracts/authoring_input.ex:76)
   layout: command("layout", d.object({ layouts: d.array(layoutEdit, 1024) })),
   runtime_defaults: command("runtime_defaults", d.object({ defaults_json: text(32_768) })),
 });
@@ -95,7 +97,8 @@ const change = d.object({
   label: d.string,
   detail: d.nullable(d.string),
 });
-export const changes = d.array(change, 2048);
+// A comparison lists a difference per placement, section and layout move: a big dashboard thins it, never fails it.
+export const changes = d.cut(change, 2048, "Version comparison");
 export type VersionChange = Decoded<typeof change>;
 
 const constraints = d.object({
@@ -115,10 +118,12 @@ export const outline = d.object({
   defaults: widgetFields,
   runtime_defaults_json: d.string,
   grid: d.object({ columns: d.integer, row_height_px: d.integer, gap_px: d.integer }),
+  // bound: sections <= 64 (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace.ex:59)
   sections: d.array(
     d.object({ id, title: d.string, description: d.string, collapsed_by_default: d.boolean }),
     64,
   ),
+  // bound: placements <= 1024 (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace.ex:59)
   placements: d.array(
     d.object({
       id,
@@ -128,6 +133,7 @@ export const outline = d.object({
       // domain 73e5f126e (api passes it through): null for embedded placements.
       library: d.nullable(d.object({ item_id: id, version: d.integer, retired: d.boolean })),
       fields: d.nullable(widgetFields),
+      // bound: at most 24 observables per widget (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/contracts/authoring_input.ex:124)
       observables: d.array(id, 24),
       layout: d.object({
         x: d.nullable(d.integer),
@@ -194,7 +200,9 @@ export type SkippedEvent = Decoded<typeof commandEvent>;
 export const rebaseReply = d.object({
   ...staged,
   base_version: d.integer,
+  // bound: a rebase replays at most `@max_commands 256` (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/stateless_authoring.ex:39)
   applied: d.array(commandReader, 256),
+  // bound: a subset of the replayed commands, `@max_commands 256` (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/stateless_authoring.ex:39)
   skipped: d.array(
     d.object({ index: d.integer, event: commandEvent, reason: d.nullable(commandCode) }),
     256,
@@ -223,6 +231,7 @@ export const SOURCE_REASONS = [
 const sourceFacts = {
   logical_source: d.knownText(LOGICAL_SOURCES),
   realm: d.nullable(d.knownText(REALMS)),
+  // bound: each reason word at most once (`SOURCE_REASONS`, five words, uniq in apps/cadence_workspace/lib/cadence/workspace/dashboards/save_warnings.ex:46)
   reasons: d.array(d.knownText(SOURCE_REASONS), 16),
   observed_at: d.nullable(d.timestamp),
 };
@@ -230,12 +239,14 @@ const sourceFacts = {
 export const sourceWarning = d.object({
   code: d.knownText(["source_unavailable", "source_degraded"] as const),
   ...sourceFacts,
+  // bound: placements <= 1024 (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace.ex:59)
   placement_ids: d.array(id, 1024),
   // free-text: the server's sentence, a fallback only; the console words it from the fields.
   message: d.string,
 });
 export type SourceWarning = Decoded<typeof sourceWarning>;
 // [] when none (api c16236516, live since restart 5).
+// bound: one per (code, logical source, realm): 2 codes x 4 sources x 4 realms (apps/cadence_workspace/lib/cadence/workspace/dashboards/save_warnings.ex:41-47)
 const warnings = d.array(sourceWarning, 64);
 
 export const savedReply = d.object({ version: d.integer, warnings });
@@ -244,7 +255,8 @@ export const copiedReply = d.object({ id, version: d.integer, warnings });
 
 export const versionsReply = d.object({
   current_version: d.integer,
-  versions: d.array(
+  // Every version the dashboard has had: history grows without bound, so the list thins, never fails.
+  versions: d.cut(
     d.object({
       version: d.integer,
       kind: d.known(["create", "save", "revert"] as const),
@@ -255,6 +267,7 @@ export const versionsReply = d.object({
       current: d.boolean,
     }),
     200,
+    "Dashboard versions",
   ),
 });
 export type Versions = Decoded<typeof versionsReply>;
@@ -275,6 +288,7 @@ export const versionConflict = d.object({
 });
 export const notReady = d.object({
   // domain 124c1d6f: a dashboard-level issue has no placement.
+  // bound: placements <= 1024 (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace.ex:59)
   placements: d.array(
     d.object({
       placement_id: d.nullable(id),

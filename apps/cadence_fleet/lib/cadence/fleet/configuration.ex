@@ -5,8 +5,8 @@ defmodule Cadence.Fleet.Configuration do
 
   Every call takes the caller's scope and an explicit `mission_id`, and authorizes against the
   mission. Mutations publish `:configuration_changed` read invalidations after commit. An apply
-  also broadcasts its step list on `"change-sets:" <> change_set_id`, and the runtime outcome as
-  `{:config_runtime, map}` on `"config:" <> org <> ":" <> mission`.
+  also broadcasts its steps as `{:change_set_progress, change_set_id, step}`, and the runtime
+  outcome as `{:config_runtime, map}`, both on `"config:" <> org <> ":" <> mission`.
   """
 
   require Logger
@@ -28,6 +28,7 @@ defmodule Cadence.Fleet.Configuration do
   alias Cadence.Fleet.Configuration.ScidSharingView
   alias Cadence.Fleet.MissionControl, as: ControlMissions
   alias Cadence.Fleet.MissionControl.Reconciler
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.ScopedReadUpdates
 
   @pubsub Cadence.PubSub
@@ -199,7 +200,7 @@ defmodule Cadence.Fleet.Configuration do
   @spec submit(Scope.t(), String.t(), String.t(), map()) :: {:ok, map()} | {:error, term()}
   def submit(%Scope{} = scope, mission_id, change_set_id, params) do
     with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :apply) do
-      progress(change_set_id, "validate", :running)
+      progress(mission, change_set_id, "validate", :running)
 
       fn ->
         ManagedConfiguration.submit(
@@ -221,7 +222,7 @@ defmodule Cadence.Fleet.Configuration do
           {:ok, map()} | {:error, term()}
   def review(%Scope{} = scope, mission_id, change_set_id, decision, params) do
     with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :review) do
-      if decision == :approve, do: progress(change_set_id, "validate", :running)
+      if decision == :approve, do: progress(mission, change_set_id, "validate", :running)
 
       fn ->
         ManagedConfiguration.review(
@@ -265,73 +266,52 @@ defmodule Cadence.Fleet.Configuration do
             ManagedConfiguration.list_revisions(mission.organization_id, mission.mission_id, opts)}
   end
 
-  @spec get_revision(Scope.t(), String.t(), pos_integer()) :: {:ok, map()} | {:error, term()}
-  def get_revision(%Scope{} = scope, mission_id, number) do
+  @doc "One revision with a page of its entries (`opts`: `limit`, `after`), see `ChangeSets.get_revision/4`."
+  @spec get_revision(Scope.t(), String.t(), pos_integer(), keyword()) ::
+          {:ok, map()} | {:error, term()}
+  def get_revision(%Scope{} = scope, mission_id, number, opts \\ []) do
     with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
          do:
-           ManagedConfiguration.get_revision(mission.organization_id, mission.mission_id, number)
+           ManagedConfiguration.get_revision(
+             mission.organization_id,
+             mission.mission_id,
+             number,
+             opts
+           )
   end
 
-  @spec compare(Scope.t(), String.t(), pos_integer(), pos_integer()) ::
-          {:ok, [map()]} | {:error, term()}
-  def compare(%Scope{} = scope, mission_id, from, to) do
+  @doc "What changed between two revisions, a page of entities (`opts`: `limit`, `after`)."
+  @spec compare(Scope.t(), String.t(), pos_integer(), pos_integer(), keyword()) ::
+          {:ok, map()} | {:error, term()}
+  def compare(%Scope{} = scope, mission_id, from, to, opts \\ []) do
     with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
-         do: ManagedConfiguration.compare(mission.mission_id, from, to)
-  end
-
-  @spec entity_history(Scope.t(), String.t(), String.t(), String.t()) ::
-          {:ok, [map()]} | {:error, term()}
-  def entity_history(%Scope{} = scope, mission_id, kind, entity_id) do
-    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
-         do: {:ok, ManagedConfiguration.entity_history(mission.mission_id, kind, entity_id)}
+         do: ManagedConfiguration.compare(mission.mission_id, from, to, opts)
   end
 
   @doc """
   The revisions whose entries touch one entity, newest first (fe-setup, Profile History): each
-  revision's summary (as `list_revisions/3`) plus `entries`, that entity's entries in it (as
-  `get_revision/3`'s). At most `opts[:limit]` (default 25) revisions.
+  revision's summary (as `list_revisions/3`) plus `entries`, that entity's entries in it. A page
+  of `opts[:limit]` (default 25) revisions below `opts[:before]`, with `next_before`.
   """
   @spec entity_revisions(Scope.t(), String.t(), String.t(), String.t(), keyword()) ::
-          {:ok, [map()]} | {:error, term()}
+          {:ok, %{revisions: [map()], next_before: integer() | nil}} | {:error, term()}
   def entity_revisions(%Scope{} = scope, mission_id, kind, entity_id, opts \\ []) do
     with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read) do
-      by_revision =
-        mission.mission_id
-        |> ManagedConfiguration.entity_history(kind, entity_id)
-        |> Enum.group_by(& &1.revision)
-
-      numbers =
-        by_revision |> Map.keys() |> Enum.sort(:desc) |> Enum.take(Keyword.get(opts, :limit, 25))
-
-      recent =
-        mission.organization_id
-        |> ManagedConfiguration.list_revisions(mission.mission_id, limit: 200)
-        |> Map.new(&{&1.revision, &1})
-
-      revisions =
-        for number <- numbers,
-            %{} = summary <- [summary(mission, recent, number)],
-            do: Map.put(summary, :entries, Enum.reverse(by_revision[number]))
-
-      {:ok, revisions}
+      {:ok,
+       ManagedConfiguration.entity_revisions(
+         mission.organization_id,
+         mission.mission_id,
+         kind,
+         entity_id,
+         opts
+       )}
     end
   end
 
-  # Most entity histories fall within the 200 newest revisions; an older one is read alone.
-  defp summary(mission, recent, number) do
-    Map.get_lazy(recent, number, fn ->
-      case ManagedConfiguration.get_revision(mission.organization_id, mission.mission_id, number) do
-        {:ok, revision} -> Map.delete(revision, :entries)
-        _missing -> nil
-      end
-    end)
-  end
-
-  @doc "Topic carrying `{:change_set_progress, change_set_id, step}` for one change set."
-  @spec progress_topic(String.t()) :: String.t()
-  def progress_topic(change_set_id), do: "change-sets:" <> change_set_id
-
-  @doc "Topic carrying `{:config_runtime, map}` for a mission."
+  @doc """
+  Topic of a mission's configuration: `{:config_runtime, map}` and
+  `{:change_set_progress, change_set_id, step}`.
+  """
   @spec runtime_topic(String.t(), String.t()) :: String.t()
   def runtime_topic(organization_id, mission_id), do: "config:#{organization_id}:#{mission_id}"
 
@@ -346,24 +326,32 @@ defmodule Cadence.Fleet.Configuration do
   defp changed(error, _mission), do: error
 
   defp after_apply({:ok, %{state: :applied} = result}, mission, change_set_id) do
-    progress(change_set_id, "validate", :done)
-    progress(change_set_id, "write_config", :done)
-    progress(change_set_id, "notify_runtime", :running)
+    progress(mission, change_set_id, "validate", :done)
+    progress(mission, change_set_id, "write_config", :done)
+    progress(mission, change_set_id, "notify_runtime", :running)
     result = post_commit(mission, change_set_id, result)
-    progress(change_set_id, "notify_runtime", :done)
-    progress(change_set_id, "verify", if(result.runtime == :degraded, do: :failed, else: :done))
+    progress(mission, change_set_id, "notify_runtime", :done)
+
+    progress(
+      mission,
+      change_set_id,
+      "verify",
+      if(result.runtime == :degraded, do: :failed, else: :done)
+    )
+
     broadcast_runtime(mission, result)
     publish_entity_updates(mission, result.kinds)
+    Audited.publish(mission.organization_id, "config", mission.mission_id)
     changed({:ok, Map.drop(result, [:impacts, :kinds, :activation_payload, :committed])}, mission)
   end
 
   defp after_apply({:ok, _result} = ok, mission, change_set_id) do
-    progress(change_set_id, "validate", :done)
+    progress(mission, change_set_id, "validate", :done)
     changed(ok, mission)
   end
 
   defp after_apply({:error, reason} = error, mission, change_set_id) do
-    progress(change_set_id, "validate", :failed)
+    progress(mission, change_set_id, "validate", :failed)
     if reopened?(reason), do: changed({:ok, :reopened}, mission)
     error
   end
@@ -490,13 +478,13 @@ defmodule Cadence.Fleet.Configuration do
     end)
   end
 
-  defp progress(change_set_id, key, state) do
+  defp progress(mission, change_set_id, key, state) do
     {^key, label} = List.keyfind(@steps, key, 0)
     step = %{key: key, label: label, state: state, at: DateTime.utc_now()}
 
     Phoenix.PubSub.broadcast(
       @pubsub,
-      progress_topic(change_set_id),
+      runtime_topic(mission.organization_id, mission.mission_id),
       {:change_set_progress, change_set_id, step}
     )
   end

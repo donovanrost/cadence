@@ -18,8 +18,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements do
     PlanningRequirements,
     PlanningTemplates,
     TemplateDayReview,
-    TemplateSupersession,
-    TemplateTargets
+    TemplateSupersession
   }
 
   @doc "The requirement form's fields and defaults."
@@ -116,6 +115,12 @@ defmodule Cadence.ContactPlanning.ContactRequirements do
   def list_current_requirements(organization_id, mission_id, opts),
     do: ContactRequirements.list(organization_id, mission_id, opts)
 
+  def count_current_requirements(organization_id, mission_id, opts),
+    do: ContactRequirements.count(organization_id, mission_id, opts)
+
+  def count_requirement_templates(organization_id, mission_id, opts),
+    do: ContactRequirementTemplates.count(organization_id, mission_id, opts)
+
   def list_requirement_templates(organization_id, mission_id),
     do: ContactRequirementTemplates.list(organization_id, mission_id)
 
@@ -127,7 +132,4 @@ defmodule Cadence.ContactPlanning.ContactRequirements do
 
   def preview_template_occurrences(version, from, until, now),
     do: ContactRequirementTemplates.preview_occurrences(version, from, until, now)
-
-  def resolve_template_targets(organization_id, mission_id, target_document),
-    do: TemplateTargets.resolve(organization_id, mission_id, target_document)
 end

@@ -8,47 +8,13 @@ defmodule CadenceWeb.Console.Fleet.FleetPushTest do
   alias Cadence.Platform.ScopedReadUpdates
   import ExUnit.CaptureLog
 
-  alias CadenceWeb.Console.Fleet.FleetPush
   alias CadenceWeb.Console.Fleet.FleetSource
   alias CadenceWeb.Console.FleetSources
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures
 
-  @t0 ~U[2026-11-08 02:00:00Z]
-  @t1 ~U[2026-11-08 02:00:05Z]
   # A push the mission's source drives: its read runs in another process, so wait for it.
   @load_ms 2_000
-
-  defp row(id, fields \\ %{}),
-    do: Map.merge(%{id: id, state: "nominal", stale: false, last_received_at: @t0}, fields)
-
-  describe "diff/3" do
-    test "reports material changes, new rows and removals; heard-only changes wait for the tick" do
-      baseline = Map.new([row("a"), row("b"), row("gone")], &{&1.id, &1})
-
-      rows = [
-        row("a", %{state: "critical", last_received_at: @t1}),
-        row("b", %{last_received_at: @t1}),
-        row("new")
-      ]
-
-      {changed, heard, removed, next} = FleetPush.diff(baseline, rows, false)
-
-      assert Enum.map(changed, & &1.id) == ["a", "new"]
-      assert heard == %{}
-      assert removed == ["gone"]
-      # b keeps its old row so the newer receipt is reported on the next tick.
-      assert next["b"].last_received_at == @t0
-
-      assert {[], %{"b" => @t1}, [], next} = FleetPush.diff(next, rows, true)
-      assert next["b"].last_received_at == @t1
-    end
-
-    test "unchanged rows produce nothing" do
-      baseline = %{"a" => row("a")}
-      assert {[], %{}, [], ^baseline} = FleetPush.diff(baseline, [row("a")], true)
-    end
-  end
 
   describe "fleet push on mission:<id>" do
     setup do
@@ -69,11 +35,18 @@ defmodule CadenceWeb.Console.Fleet.FleetPushTest do
 
       assert_push(
         "fleet",
-        %{seq: 1, full: true, spacecraft: [row], counts: %{total: 1}} = payload,
+        %{seq: 1, full: true, layout: [row], counts: %{total: 1}} = payload,
         @load_ms
       )
 
       assert row.name == "EARENDIL-001"
+      # R50a: no row bodies. The push is the envelope and the compact layout rows.
+      refute Map.has_key?(payload, :spacecraft)
+
+      assert row |> Map.keys() |> Enum.sort() ==
+               ~w(id in_contact last_received_at name phase_deg plane profile_id scid slot state worst_point)a
+
+      assert is_list(payload.planes)
       assert payload.heard == %{}
       assert payload.removed == []
       assert %{awaiting_viewer: 0} = payload.commands
@@ -83,7 +56,7 @@ defmodule CadenceWeb.Console.Fleet.FleetPushTest do
       subscribed!(c.socket)
 
       tick!(c)
-      assert_push("fleet", %{seq: 2, full: false, spacecraft: [], heard: heard}, @load_ms)
+      assert_push("fleet", %{seq: 2, full: false, layout: [], heard: heard}, @load_ms)
       assert heard == %{}
 
       TestFixtures.persist_spacecraft!(c.mission, display_name: "EARENDIL-002")
@@ -97,7 +70,7 @@ defmodule CadenceWeb.Console.Fleet.FleetPushTest do
 
       assert_push(
         "fleet",
-        %{seq: 3, spacecraft: [%{name: "EARENDIL-002"}], counts: %{total: 2}},
+        %{seq: 3, layout: [%{name: "EARENDIL-002"}], counts: %{total: 2}},
         2_000
       )
     end
@@ -187,7 +160,8 @@ defmodule CadenceWeb.Console.Fleet.FleetPushTest do
       assert_loads(c.mission, 1)
     end
 
-    test "a source that goes down is followed again, without a second snapshot", c do
+    test "a source that goes down is followed again: its first delta is answered with a snapshot at seq 1",
+         c do
       socket = join!(c.token, c.mission)
       subscribed!(socket)
       assert_loads(c.mission, 1)
@@ -195,11 +169,11 @@ defmodule CadenceWeb.Console.Fleet.FleetPushTest do
       old = source(c)
       Process.exit(old, :kill)
 
-      # The channel subscribes again, which starts a fresh source; the stream carries on from seq 1.
-      new = wait_for_new_source(c, old)
-      send(new, :tick)
-      assert_push("fleet", %{seq: 2, full: false}, @load_ms)
-      refute_push("fleet", %{seq: 1}, 200)
+      # The channel subscribes again, which starts a fresh source (another epoch): the socket
+      # cannot follow its deltas, so it starts over with a full snapshot at seq 1.
+      _new = wait_for_new_source(c, old)
+      assert_push("fleet", %{seq: 1, full: true, layout: [%{name: "EARENDIL-001"}]}, @load_ms)
+      refute_push("fleet", %{seq: 2}, 200)
     end
   end
 
@@ -216,7 +190,21 @@ defmodule CadenceWeb.Console.Fleet.FleetPushTest do
 
     test "keeps the source and its subscriber, logs once, skips ticks, and recovers", c do
       reads = :counters.new(1, [])
-      row = %{id: "spacecraft-qa-1", name: "QA-1", state: "nominal", last_received_at: nil}
+
+      row = %{
+        id: "spacecraft-qa-1",
+        name: "QA-1",
+        scid: 1,
+        plane: nil,
+        slot: nil,
+        phase_deg: nil,
+        in_contact: nil,
+        state: "nominal",
+        last_received_at: nil,
+        profile: nil,
+        worst_point: nil
+      }
+
       shared = %{counts: %{total: 1}, limits: %{configured: false}, spacecraft: [row]}
 
       # Fails twice, then reads.
@@ -247,7 +235,7 @@ defmodule CadenceWeb.Console.Fleet.FleetPushTest do
 
           assert_push(
             "fleet",
-            %{seq: 1, full: true, spacecraft: [%{id: "spacecraft-qa-1"}]},
+            %{seq: 1, full: true, layout: [%{id: "spacecraft-qa-1"}]},
             @load_ms
           )
         end)

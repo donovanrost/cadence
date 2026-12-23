@@ -2,7 +2,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref, watch, type Ref } from "vue";
 import { useDebounce } from "@/debounce.ts";
 import { useRemoteQuery } from "@/api/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
+import type { SpacecraftName } from "@/features/fleet/index.ts";
 import { fetchPoints } from "@/features/telemetry/index.ts";
 import { parseQuery, PER_GROUP, type PaletteItem } from "./results.ts";
 import { pointItems, telemetryQuery, type TelemetryQuery } from "./telemetry.ts";
@@ -17,17 +17,17 @@ const DEBOUNCE_MS = 120;
 export function usePointSearch(
   missionId: Ref<MissionId | null>,
   raw: Ref<string>,
-  fleet: Ref<readonly FleetSpacecraft[]>,
+  spacecraft: Ref<readonly SpacecraftName[]>,
 ): { items: Ref<PaletteItem[]>; pending: Ref<boolean> } {
   const settled = ref<{ m: MissionId; tq: TelemetryQuery } | null>(null);
   /** True from a keystroke that will ask the server until the debounce settles. */
   const waiting = ref(false);
   const debounce = useDebounce(DEBOUNCE_MS);
   watch(
-    [raw, missionId, fleet],
+    [raw, missionId, spacecraft],
     () => {
       const { only } = parseQuery(raw.value);
-      const tq = only === null ? telemetryQuery(raw.value, fleet.value) : null;
+      const tq = only === null ? telemetryQuery(raw.value, spacecraft.value) : null;
       const m = missionId.value;
       waiting.value = Boolean(m && tq);
       debounce.run(() => {

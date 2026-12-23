@@ -2,21 +2,23 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { useMissionScope } from "@/shell/index.ts";
-import { useNow, ApButton, ApEmptyState, ApGantt, ApPanel, ApRemote } from "@/ui";
-import { passGantt, usePasses } from "@/features/contacts/index.ts";
+import { ApButton, ApEmptyState, ApGantt, ApPanel, ApRemote } from "@/ui";
+import { passGantt, usePassClock, usePasses } from "@/features/contacts/index.ts";
 import UnshownCallout from "./UnshownCallout.vue";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 
 /**
  * A4 · Passes in the next 2 h (now − 15 min → now + 2 h), stations × time from the booked
  * reservations (M7), refetched on `contacts` (usePasses).
  */
-const props = defineProps<{ spacecraft: readonly FleetSpacecraft[] }>();
 const scope = useMissionScope();
-const now = useNow();
 const missionId = computed(() => scope.value.mission.id);
 const query = usePasses(missionId, 15 * 60_000, 2 * 3_600_000);
 const router = useRouter();
+const passList = computed(() =>
+  query.state.value.status === "ready" ? query.state.value.value.passes : [],
+);
+/** Status moves only at a pass's start and end, so the schedule is built then, not each second. */
+const clock = usePassClock(passList);
 /** A bar opens that pass in the Contacts drawer (backlog §2 Now). */
 function open(id: string) {
   router
@@ -24,14 +26,14 @@ function open(id: string) {
     .catch((e: unknown) => console.error("Navigation failed", e));
 }
 
-const byId = computed(() => new Map(props.spacecraft.map((sc) => [sc.id, sc])));
 const view = computed(() => {
   const s = query.state.value;
   if (s.status !== "ready") return null;
   const window = { from: Date.parse(s.value.from), to: Date.parse(s.value.to) };
   return {
     window,
-    ...passGantt(s.value.passes, (id) => byId.value.get(id) ?? null, now.value.getTime()),
+    // A pass carries its own spacecraft name and SCID: no fleet lookup.
+    ...passGantt(s.value.passes, () => null, clock.statusAt.value),
     synthetic: s.value.passes.some((p) => p.source.synthetic),
   };
 });
@@ -70,7 +72,7 @@ const unshown = computed(() =>
           :rows="view.rows"
           :bars="view.bars"
           :window="view.window"
-          :now="now.getTime()"
+          :now="clock.line.value"
           :lane-height="24"
           @select="open"
         />

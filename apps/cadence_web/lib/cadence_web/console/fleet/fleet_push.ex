@@ -4,31 +4,42 @@ defmodule CadenceWeb.Console.Fleet.FleetPush do
 
   After the client sends `fleet:subscribe`, the channel replies `ok` at once and then pushes one
   full snapshot (`full: true`, `seq: 1`), and then deltas with `seq` increasing by one per push.
-  Rows are full `GET /fleet` rows and replace the client's row by `id`. Contract:
-  `docs/apogee/api/realtime.md`.
+
+  **No row bodies (R50a).** A push carries the mission's envelope (counts, commands, limits,
+  planes) and `layout` rows (`FleetJSON.layout_row/1`: id, SCID, name, plane, slot, phase, state,
+  in contact): every spacecraft on the snapshot, the changed ones on a delta. The full row (worst
+  point, violating points, contact times) is read again with `GET /fleet`, one throttled page per
+  material push. The source's diff runs on full rows, so a change that leaves the layout row as it
+  was (a point turning worse, say) is pushed too. Contract: `docs/apogee/api/realtime.md`.
 
   The fleet itself is read once per mission by `CadenceWeb.Console.Fleet.FleetSource` (#797), not per
   socket. The source owns the timing: material changes (state, limits, worst point, profile,
   geometry, the `stale` flag) arrive within about a second of an `alarms`, `spacecraft`,
   `commanding`, `limits` or `contacts` change, and a tick every 10 s batches rows whose only
   change is `last_received_at` into the `heard` map. The tick always pushes, possibly with no
-  rows, so it doubles as a heartbeat. This module keeps what is per socket: `seq`, the rows last
-  pushed, the diff, and the viewer's command counts.
+  rows, so it doubles as a heartbeat. The source diffs each read once (R105a) and sends every socket
+  the same delta; this module keeps what is per socket: `seq`, the source's `epoch` and `version`
+  it last followed (no rows, no diff), and the viewer's command counts. A delta that does not
+  follow the version, or comes from another epoch (the source restarted), is answered with a full
+  snapshot at `seq: 1`.
 
   The `:fleet` assign is `nil` (off); `:pending` (subscribed, the subscription to the source
-  queued so the reply never waits on it); or a map with the source's monitor ref, `seq` and
-  `rows`. `seq` is 0 while waiting for the source's first load, which becomes the snapshot.
+  queued so the reply never waits on it); or a map with the source's monitor ref, `seq`, `epoch`
+  and `version`. `epoch` is `nil` while waiting for the source's first delta, which is answered with
+  the snapshot.
   """
 
   alias Cadence.Commanding.CommandCounts
+  alias CadenceWeb.Console.Fleet.FleetJSON
   alias CadenceWeb.Console.Fleet.FleetSource
+  alias CadenceWeb.Observability.RequestCost
   alias Phoenix.{Channel, Socket}
 
   @material_resources ~w(alarms spacecraft commanding limits contacts)
 
   @type message ::
           :fleet_snapshot
-          | {:fleet_loaded, map(), boolean()}
+          | {:fleet_delta, map()}
           | {:DOWN, reference(), :process, pid(), term()}
 
   @spec join(Socket.t()) :: Socket.t()
@@ -77,123 +88,112 @@ defmodule CadenceWeb.Console.Fleet.FleetPush do
   """
   @spec handle(message(), Socket.t()) :: Socket.t()
   def handle(:fleet_snapshot, %Socket{assigns: %{fleet: :pending}} = socket),
-    do: follow(socket, %{seq: 0, rows: %{}})
+    do: follow(socket)
 
   # Unsubscribed before it ran, or already following: nothing to do.
   def handle(:fleet_snapshot, socket), do: socket
 
-  def handle(
-        {:fleet_loaded, shared, _heard_due?},
-        %Socket{assigns: %{fleet: %{seq: 0}}} = socket
-      ),
-      do: start(socket, shared)
-
-  def handle({:fleet_loaded, shared, heard_due?}, %Socket{assigns: %{fleet: %{}}} = socket),
-    do: refresh(socket, shared, heard_due?)
+  # The source's delta: applied when it follows what this socket last pushed (same epoch, `from`
+  # is its version), dropped when it is older, and answered with a full snapshot otherwise (a socket
+  # still waiting for its first one, a missed version, another epoch after a source restart).
+  def handle({:fleet_delta, delta}, %Socket{assigns: %{fleet: %{} = fleet}} = socket) do
+    cond do
+      fleet.epoch == delta.epoch and delta.version <= fleet.version -> socket
+      fleet.epoch == delta.epoch and delta.from == fleet.version -> apply_delta(socket, delta)
+      true -> restart(socket)
+    end
+  end
 
   def handle(
         {:DOWN, ref, :process, _pid, _reason},
         %Socket{assigns: %{fleet: %{source: ref}}} = socket
       ),
-      do: follow(socket, Map.take(socket.assigns.fleet, [:seq, :rows]))
+      do: follow(socket)
 
   # A load that was already on its way when the socket unsubscribed.
   def handle(_message, socket), do: socket
 
-  # Subscribes to the mission's source and starts at once when it has a fresh load to share.
-  defp follow(socket, position) do
+  # Subscribes to the mission's source and starts at once when it has a fresh read to share. A
+  # socket that waits (`epoch: nil`) takes its snapshot when the next delta arrives.
+  defp follow(socket) do
     {source, latest} =
       FleetSource.subscribe(socket.assigns.organization_id, socket.assigns.mission_id)
 
-    socket = Socket.assign(socket, :fleet, Map.put(position, :source, Process.monitor(source)))
+    seq = socket.assigns.fleet |> position() |> Map.fetch!(:seq)
+    waiting = %{seq: seq, epoch: nil, version: 0, source: Process.monitor(source)}
+    socket = Socket.assign(socket, :fleet, waiting)
 
-    case {latest, position.seq} do
-      {nil, _seq} -> socket
-      {shared, 0} -> start(socket, shared)
-      {shared, _seq} -> refresh(socket, shared, false)
+    case latest do
+      nil -> socket
+      snapshot -> start(socket, snapshot)
+    end
+  end
+
+  defp position(%{seq: _seq} = fleet), do: fleet
+  defp position(_pending), do: %{seq: 0}
+
+  # A full snapshot from the source's latest position, or wait for the next delta.
+  defp restart(socket) do
+    case FleetSource.snapshot(socket.assigns.organization_id, socket.assigns.mission_id) do
+      nil -> socket
+      snapshot -> start(socket, snapshot)
     end
   end
 
   # The full snapshot (seq 1).
-  defp start(socket, shared) do
-    snapshot = with_commands(socket, shared)
+  defp start(socket, %{epoch: epoch, version: version, shared: shared}) do
+    snapshot =
+      RequestCost.channel(:snapshot, "fleet", __MODULE__, fn -> with_commands(socket, shared) end)
 
     Channel.push(
       socket,
       "fleet",
-      Map.merge(snapshot, %{seq: 1, full: true, heard: %{}, removed: []})
+      snapshot
+      |> lean(snapshot.spacecraft)
+      |> Map.merge(%{seq: 1, full: true, heard: %{}, removed: []})
     )
 
-    update_fleet(
-      socket,
-      &%{&1 | seq: 1, rows: Map.new(snapshot.spacecraft, fn row -> {row.id, row} end)}
+    :telemetry.execute(
+      [:cadence_web, :console, :fleet_push, :apply],
+      %{rows_compared: 0, rows: length(snapshot.spacecraft)},
+      %{mission_id: socket.assigns.mission_id, full: true}
     )
+
+    update_fleet(socket, &%{&1 | seq: 1, epoch: epoch, version: version})
   end
 
-  @doc """
-  Diffs wire rows against the last pushed rows. Returns `{changed_rows,
-  heard, removed_ids, baseline}`. A row whose only change is
-  `last_received_at` goes into `heard` only when `heard_due?`; otherwise the
-  baseline keeps its old row so the change is reported on the next tick.
-  """
-  @spec diff(%{binary() => map()}, [map()], boolean()) ::
-          {[map()], %{binary() => DateTime.t() | nil}, [binary()], %{binary() => map()}}
-  def diff(baseline, rows, heard_due?) do
-    {changed, heard, next} =
-      Enum.reduce(rows, {[], %{}, %{}}, fn row, {changed, heard, next} ->
-        case classify(Map.get(baseline, row.id), row, heard_due?) do
-          {:same, kept} ->
-            {changed, heard, Map.put(next, row.id, kept)}
-
-          :heard ->
-            {changed, Map.put(heard, row.id, row.last_received_at), Map.put(next, row.id, row)}
-
-          :changed ->
-            {[row | changed], heard, Map.put(next, row.id, row)}
-        end
-      end)
-
-    removed = baseline |> Map.keys() |> Enum.reject(&Map.has_key?(next, &1)) |> Enum.sort()
-    {Enum.reverse(changed), heard, removed, next}
-  end
-
-  defp classify(nil, _row, _heard_due?), do: :changed
-  defp classify(row, row, _heard_due?), do: {:same, row}
-
-  defp classify(old, row, heard_due?) do
-    cond do
-      not heard_only?(old, row) -> :changed
-      heard_due? -> :heard
-      true -> {:same, old}
-    end
-  end
-
-  defp heard_only?(old, row),
-    do: Map.delete(old, :last_received_at) == Map.delete(row, :last_received_at)
-
-  defp refresh(%Socket{assigns: %{fleet: fleet}} = socket, shared, heard_due?) do
-    {changed, heard, removed, rows} = diff(fleet.rows, shared.spacecraft, heard_due?)
-
-    if changed == [] and heard == %{} and removed == [] and not heard_due? do
-      socket
+  # A delta, pushed as this socket's next: the rows it lists, nothing compared (the source diffed
+  # the read once for every socket). A delta with nothing to say outside a tick is not pushed.
+  defp apply_delta(%Socket{assigns: %{fleet: fleet}} = socket, delta) do
+    if delta.changed == [] and delta.heard == %{} and delta.removed == [] and not delta.tick do
+      update_fleet(socket, &%{&1 | version: delta.version})
     else
       seq = fleet.seq + 1
 
       payload =
         socket
-        |> with_commands(shared)
-        |> Map.merge(%{
-          seq: seq,
-          full: false,
-          spacecraft: changed,
-          heard: heard,
-          removed: removed
-        })
+        |> with_commands(delta.envelope)
+        |> lean(delta.changed)
+        |> Map.merge(%{seq: seq, full: false, heard: delta.heard, removed: delta.removed})
 
       Channel.push(socket, "fleet", payload)
-      update_fleet(socket, &%{&1 | seq: seq, rows: rows})
+
+      :telemetry.execute(
+        [:cadence_web, :console, :fleet_push, :apply],
+        %{rows_compared: 0, rows: length(delta.changed)},
+        %{mission_id: socket.assigns.mission_id, full: false}
+      )
+
+      update_fleet(socket, &%{&1 | seq: seq, version: delta.version})
     end
   end
+
+  # The push body: the envelope and the layout rows of `rows`, never the rows themselves.
+  defp lean(payload, rows),
+    do:
+      payload
+      |> Map.delete(:spacecraft)
+      |> Map.put(:layout, Enum.map(rows, &FleetJSON.layout_row/1))
 
   # The viewer's own counts: `awaiting_viewer` leaves out what they requested themselves.
   defp with_commands(%Socket{assigns: %{scope: scope, mission_id: mission_id}}, shared),

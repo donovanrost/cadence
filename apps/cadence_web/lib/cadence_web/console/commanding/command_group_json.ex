@@ -6,7 +6,6 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupJSON do
   """
 
   alias Cadence.Commanding.CommandGroups
-  alias Cadence.Commanding.CommandGroupViews.Page
 
   @doc "M26 verifier series (atoms to strings; values already JSON text)."
   @spec verifier_series(map()) :: map()
@@ -43,19 +42,19 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupJSON do
   def summary(group), do: encode(group)
 
   @doc """
-  The group read (#795): the summary, its commands, the first targets and the latest events, with
-  `targets_page` (`{total, revision, next_cursor}`) and `events_page` (`{total, next_cursor}`) to
+  The group read (#795): the summary, its commands, the first targets and the latest events (as
+  `CommandGroupViews.get/4` read them), with `targets_page` (`{total, revision, next_cursor}`) and `events_page` (`{total, next_cursor}`) to
   page the rest (`GET …/targets`, `GET …/events`).
   """
   @spec show_first_page(map()) :: map()
-  def show_first_page(view), do: view |> Page.first() |> render()
+  def show_first_page(view), do: render(view)
 
   @doc """
   The `group` push for a paged client (#795): `show_first_page/1` without the targets and events,
   which the client refetches when `targets_page.revision` or `events_page.total` changes.
   """
   @spec push(map()) :: map()
-  def push(view), do: view |> Page.first() |> Map.drop([:targets, :events]) |> render()
+  def push(view), do: view |> Map.drop([:targets, :events]) |> render()
 
   @doc """
   The answer to a decision (#1051): the group as it now stands in the six fields a decider acts on

@@ -1,5 +1,6 @@
 import type { Page, Request } from "@playwright/test";
 import { jsonProblem, missionApi } from "./console.ts";
+import { detailBody, lifecycleEpisode } from "./episode-body.ts";
 
 /**
  * A stateful alarm-episode fixture (contract: docs/apogee/api/alarms-console.md). The dev seed has
@@ -25,42 +26,15 @@ export async function routeEpisodes(
   page: Page,
   options: { permissions?: readonly string[] } = {},
 ): Promise<EpisodeServer> {
-  const opened = "2026-11-08T22:55:20Z";
-  const episode: Json = {
-    id: "alarm_episode_qa_1",
-    source: "ground_limit",
-    status: "new",
-    cleared_unacknowledged: false,
-    severity: "critical",
-    peak_severity: "critical",
-    source_state: "red_low",
-    spacecraft_id: "spacecraft-earendil-001",
-    spacecraft: { id: "spacecraft-earendil-001", name: "EARENDIL-001", scid: 1 },
-    point: { id: "EPS.sa1_current", name: "sa1_current", unit: "A" },
-    thresholds: { red_low: -5.5, yellow_low: -5, yellow_high: 5, red_high: 6 },
-    context: {
-      limit_set_name: "DEFAULT",
-      limit_definition_id: "limit_qa",
-      limit_definition_version: 1,
-    },
-    opened_at: opened,
-    cleared_at: null,
-    first_value: -5.8,
-    last_value: -6.1,
-    last_observed_at: "2026-11-08T22:55:57Z",
-    last_evaluated_at: new Date(Date.now() - 120_000).toISOString(),
-    acknowledged_at: null,
-    acknowledged_by: null,
-    assignee: null,
-    assigned_at: null,
-  };
+  const episode = lifecycleEpisode();
+  const opened = String(episode["opened_at"]);
   const events: Json[] = [
     { id: "event_qa_1", kind: "raised", actor: null, at: opened, payload: {} },
   ];
   const commands: { command: string; body: Json }[] = [];
   let failure: { status: number; code: string } | null = null;
   const permissions = options.permissions ?? ["alarm.acknowledge", "alarm.assign"];
-  const show = () => ({ data: { ...episode, events } });
+  const show = () => ({ data: detailBody(episode, events) });
 
   await page.route(`${missionApi("alarm-episodes")}**`, async (route) => {
     const request: Request = route.request();
@@ -69,7 +43,8 @@ export async function routeEpisodes(
     if (request.method() === "GET" && (rest === "" || rest === "/")) {
       const sc = url.searchParams.get("spacecraft_id");
       const active = episode["status"] !== "cleared";
-      const match = (!sc || sc === episode["spacecraft_id"]) && active;
+      // R94: the console reads by `scid:<n>`, which the server resolves.
+      const match = (!sc || sc === episode["spacecraft_id"] || sc === "scid:1") && active;
       const status = episode["status"] === "new" ? "new" : "acknowledged";
       await route.fulfill({
         json: {
@@ -168,6 +143,9 @@ function seeded(seed: EpisodeSeed, index: number): Json {
       id: `spacecraft-earendil-${String(seed.scid).padStart(3, "0")}`,
       name: seed.nameless ? null : name,
       scid: seed.scid,
+      plane: null,
+      in_contact: null,
+      next_aos_at: null,
     },
     point: { id: seed.point, name: seed.point.split(".").pop() ?? seed.point, unit: "A" },
     thresholds: { red_low: -5.5, yellow_low: -5, yellow_high: 5, red_high: 6 },

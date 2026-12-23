@@ -6,18 +6,18 @@ defmodule Cadence.ContactPlanning.ContactRequirements.TemplateTargets do
 
   - `%{"kind" => "profile", "spacecraft_type_id" => id}`: every spacecraft
     pinned to that profile (any version);
-  - `%{"kind" => "plane", "plane" => n}`: spacecraft whose `metadata.plane`
-    is the integer `n`. **Interim:** `metadata.plane` is free-form until plane
+  - `%{"kind" => "plane", "plane" => n}`: spacecraft whose plane (the
+    integer `metadata.plane` Fleet reads everywhere, DEC-R76-2) is `n`. **Interim:** `metadata.plane` is free-form until plane
     is first-class, so a missing or non-integer plane never matches;
   - `%{"kind" => "spacecraft_ids", "spacecraft_ids" => [id, ...]}` (1 to
     10,000, unique).
 
   Profile and plane targets may add `"exclude_spacecraft_ids"`. Membership
   resolves when materializing, so it follows pins, metadata and new
-  spacecraft. `normalize/1` and `select/2` are pure.
+  spacecraft. `normalize/1` is pure; membership is answered in SQL (`TemplateTargets.Reads`).
   """
 
-  alias Cadence.Fleet.Spacecraft
+  alias Cadence.ContactPlanning.ContactRequirements.TemplateTargets.Reads
   alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.Platform.JsonDocument
 
@@ -56,50 +56,21 @@ defmodule Cadence.ContactPlanning.ContactRequirements.TemplateTargets do
   def single(%{"kind" => "spacecraft_ids", "spacecraft_ids" => [id]}), do: id
   def single(_target), do: nil
 
-  @doc "The ids of `spacecraft` that `target` applies to, in input order (pure)."
-  @spec select(map(), [Spacecraft.t()]) :: [binary()]
-  def select(target, spacecraft) do
-    excluded = MapSet.new(Map.get(target, "exclude_spacecraft_ids", []))
-
-    spacecraft
-    |> Enum.filter(&member?(target, &1))
-    |> Enum.map(& &1.spacecraft_id)
-    |> Enum.reject(&MapSet.member?(excluded, &1))
-  end
-
-  @doc "Excluded ids the target wouldn't include anyway (preview says so)."
-  @spec excluded_outside(map(), [Spacecraft.t()]) :: [binary()]
-  def excluded_outside(target, spacecraft) do
-    included = spacecraft |> Enum.filter(&member?(target, &1)) |> MapSet.new(& &1.spacecraft_id)
-    target |> Map.get("exclude_spacecraft_ids", []) |> Enum.reject(&MapSet.member?(included, &1))
-  end
-
-  @doc "Resolves a target against the mission's spacecraft now."
+  @doc """
+  The ids of the active spacecraft `target` applies to now, sorted by id (a rename doesn't change a
+  reviewed start's hash). One statement; a reader of several targets calls `Reads.ids/3`.
+  """
   @spec resolve(binary(), binary(), map()) :: [binary()]
   def resolve(organization_id, mission_id, target),
-    # Sorted by id, so a rename doesn't change a reviewed start's hash.
-    do: target |> select(candidates(organization_id, mission_id, target)) |> Enum.sort()
-
-  @doc "The spacecraft a target is evaluated over (profile pins via the store)."
-  @spec candidates(binary(), binary(), map()) :: [Spacecraft.t()]
-  def candidates(organization_id, mission_id, %{"kind" => "profile", "spacecraft_type_id" => id}),
-    do: Spacecraft.list_pinned_to_profile(organization_id, mission_id, id)
-
-  def candidates(organization_id, mission_id, _target),
-    do: Spacecraft.list_spacecraft(organization_id, mission_id)
+    do: organization_id |> Reads.ids(mission_id, [{"target", target}]) |> Map.fetch!("target")
 
   @doc "Checks references: the profile exists and every listed or excluded id is a mission spacecraft."
   @spec validate(binary(), binary(), map()) :: :ok | {:error, term()}
   def validate(organization_id, mission_id, target) do
-    known =
-      organization_id
-      |> Spacecraft.list_spacecraft(mission_id)
-      |> MapSet.new(& &1.spacecraft_id)
-
     ids = Map.get(target, "spacecraft_ids", []) ++ Map.get(target, "exclude_spacecraft_ids", [])
 
     with :ok <- profile_exists(organization_id, mission_id, target) do
-      case Enum.reject(ids, &MapSet.member?(known, &1)) do
+      case Reads.unknown_ids(organization_id, mission_id, ids) do
         [] -> :ok
         unknown -> {:error, {:template_target_unknown_spacecraft, unknown}}
       end
@@ -118,15 +89,6 @@ defmodule Cadence.ContactPlanning.ContactRequirements.TemplateTargets do
   end
 
   defp profile_exists(_organization_id, _mission_id, _target), do: :ok
-
-  defp member?(%{"kind" => "profile", "spacecraft_type_id" => id}, craft),
-    do: craft.spacecraft_type_id == id
-
-  defp member?(%{"kind" => "plane", "plane" => plane}, craft),
-    do: (craft.metadata || %{})["plane"] === plane
-
-  defp member?(%{"kind" => "spacecraft_ids", "spacecraft_ids" => ids}, craft),
-    do: craft.spacecraft_id in ids
 
   defp kind(%{"kind" => "profile", "spacecraft_type_id" => id}) when is_binary(id) and id != "",
     do: {:ok, %{"kind" => "profile", "spacecraft_type_id" => id}}

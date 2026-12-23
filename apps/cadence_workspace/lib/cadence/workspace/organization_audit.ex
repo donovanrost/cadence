@@ -6,21 +6,19 @@ defmodule Cadence.Workspace.OrganizationAudit do
   (`OrganizationAudit.Projection`), which is built from each domain's own records
   (`OrganizationAudit.Sources`: `config`, `commanding`, `access`, `alarms`, `contacts`, `data`,
   `provider_accounts`, `account` and `platform`). Actors are named here, once, per page, under the
-  organization's own Audit rule. `sources.missing` is empty; it stays so the console can say when a
+  organization's own Audit rule. A read never builds: it returns the projection as it is with the time it was
+  built (`built_at`, nil until the first build ends) and asks `Refresher` for a build when the entries
+  are past their bound. `sources.missing` is empty; it stays so the console can say when a
   source is absent.
   """
 
   alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
-  alias Cadence.Workspace.OrganizationAudit.Projection
+  alias Cadence.Workspace.OrganizationAudit.{Projection, Refresher}
 
-  @included ~w(config commanding access alarms contacts data provider_accounts account platform)
   @missing []
-
-  @doc "The event kinds the log can contain (the `kinds` filter's values)."
-  @spec kinds() :: [String.t()]
-  def kinds, do: @included
 
   @doc """
   Options: `from`, `to` (DateTimes), `actor_id`, `mission_id`, `kinds` (list), `limit`,
@@ -28,22 +26,23 @@ defmodule Cadence.Workspace.OrganizationAudit do
   """
   @spec list(binary(), map()) :: map()
   def list(organization_id, opts) do
-    :ok = Projection.ensure_fresh(organization_id)
+    built_at = Projection.built_at(organization_id)
+    if Projection.stale?(built_at), do: Refresher.request(organization_id)
     {page, more?} = Projection.page(organization_id, opts)
     names = mission_names(organization_id, page)
 
     %{
       events: page |> Enum.map(&live_mission(&1, names)) |> named(organization_id),
-      sources: %{included: @included, missing: @missing},
+      sources: %{included: Audited.kinds(), missing: @missing},
+      built_at: built_at,
       next_offset: if(more?, do: opts.offset + length(page))
     }
   end
 
   # An event of a mission's own sources names its mission as the organization names it now.
   defp mission_names(organization_id, page) do
-    if Enum.any?(page, &Map.get(&1, :mission_live?)),
-      do: Map.new(Missions.list_missions(organization_id), &{&1.mission_id, &1.display_name}),
-      else: %{}
+    ids = for %{mission_live?: true, mission: %{id: id}} <- page, uniq: true, do: id
+    Missions.display_names(organization_id, ids)
   end
 
   defp live_mission(%{mission_live?: true, mission: %{id: id} = mission} = event, names),

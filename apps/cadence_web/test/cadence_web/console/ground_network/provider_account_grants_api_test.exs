@@ -110,6 +110,45 @@ defmodule CadenceWeb.Console.GroundNetwork.ProviderAccountGrantsAPITest do
     assert c |> admin() |> get(c.base <> "-nope") |> json_response(404)
   end
 
+  test "PA2 names the missions a grant can still go to, from every grant, not the listed ones",
+       c do
+    other = TestFixtures.persist_mission!(c.org)
+    granted = grant!(c)
+
+    grantable = fn ->
+      data = c |> admin() |> get(c.base) |> json_response(200) |> Map.fetch!("data")
+      {Enum.map(data["grantable_missions"], & &1["id"]), data["grantable_total"]}
+    end
+
+    # The granted mission is not offered again; the other one is, by id and name.
+    assert grantable.() == {[other.mission_id], 1}
+
+    assert [%{"id" => id, "name" => name}] =
+             c
+             |> admin()
+             |> get(c.base)
+             |> json_response(200)
+             |> get_in(["data", "grantable_missions"])
+
+    assert id == other.mission_id
+    assert is_binary(name) and name != ""
+
+    # Revoked, the mission can be granted again.
+    revoke = %{
+      "expected_account_version" => 1,
+      "expected_grant_version" => granted["version"],
+      "reason" => "done"
+    }
+
+    c
+    |> admin()
+    |> post(c.base <> "/grants/#{granted["id"]}/revoke", revoke)
+    |> json_response(200)
+
+    assert {ids, 2} = grantable.()
+    assert Enum.sort(ids) == Enum.sort([c.mission.mission_id, other.mission_id])
+  end
+
   test "PA2: a reference with no registered credential reads status missing, version null", c do
     # Accounts can't be created on an unregistered reference; an older account's record can be gone.
     Repo.query!(

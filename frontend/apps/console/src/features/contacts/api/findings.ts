@@ -26,6 +26,7 @@ const finding = d.object({
   at: d.nullable(d.timestamp),
   station,
   message: d.string,
+  // bound: a finding names two passes (apps/cadence_contacts/lib/cadence/contacts/contact_findings.ex:132,148)
   passes: d.array(d.object({ id: d.token, starts_at: d.timestamp }), 100),
   /** Coverage gaps name the spacecraft and the gap; D4 folds same-cause gaps by them (ux §7). */
   spacecraft: d.optional(d.nullable(spacecraftRef)),
@@ -42,6 +43,7 @@ export const tooManyPages = {
 /** One page; `counts` are the whole window's on every page (#793, api #845). */
 export const findingsPageReader = d.object({
   counts: d.object({ conflicts: d.integer, gaps: d.integer }),
+  // bound: the findings page limit, at most 500 (apps/cadence_web/lib/cadence_web/console/window_page_params.ex:6)
   findings: d.array(finding, FINDINGS_PAGE_LIMIT),
 });
 export type Findings = Decoded<typeof findingsPageReader>;

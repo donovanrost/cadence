@@ -33,6 +33,7 @@ const diff = object({
     total_before: count,
     breaking: nullable(count),
   }),
+  // bound: @max_changes 500 (apps/cadence_models/lib/cadence/models/catalog_diff.ex:29,97)
   changes: array(
     object({
       op: oneOf(["added", "changed", "removed"]),
@@ -63,7 +64,7 @@ export const importRunReader = object({
   // free-text: the importer's sentence for why the run failed.
   failure_reason: nullable(string),
   declaration_count: nullable(count),
-  diagnostics: array(
+  diagnostics: decoders.cut(
     object({
       severity: oneOf(["error", "warning", "info"]),
       // free-text: importer diagnostic codes, an open vocabulary per importer, shown mono.
@@ -72,6 +73,7 @@ export const importRunReader = object({
       path: nullable(string),
     }),
     20000,
+    "Import diagnostics",
   ),
   revision: nullable(
     object({

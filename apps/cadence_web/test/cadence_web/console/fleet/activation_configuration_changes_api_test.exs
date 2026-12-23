@@ -40,7 +40,7 @@ defmodule CadenceWeb.Console.Fleet.ActivationConfigurationChangesAPITest do
 
     # Two craft run on rev A (one direct activation), then drafts move both to rev B: the same
     # change, one group. A third starts for the first time on rev B.
-    second = CatalogFixtures.persist_spacecraft!(o, m, display_name: "Second")
+    second = CatalogFixtures.persist_spacecraft!(o, m, display_name: "Second", scid: 22)
     policy!(scope, m, "direct")
     for craft <- [first, second], do: save!(scope, mission, craft, rev_a.catalog_revision_id)
 
@@ -50,7 +50,7 @@ defmodule CadenceWeb.Console.Fleet.ActivationConfigurationChangesAPITest do
 
     policy!(scope, m, "independent")
     for craft <- [first, second], do: save!(scope, mission, craft, rev_b.catalog_revision_id)
-    third = CatalogFixtures.persist_spacecraft!(o, m, display_name: "Third")
+    third = CatalogFixtures.persist_spacecraft!(o, m, display_name: "Third", scid: 33)
     save!(scope, mission, third, rev_b.catalog_revision_id)
 
     {:ok, fleet} = Review.request_many(scope, m, tokens(mission, [first, second, third]))
@@ -94,6 +94,12 @@ defmodule CadenceWeb.Console.Fleet.ActivationConfigurationChangesAPITest do
     assert Enum.map(names, & &1["spacecraft_id"]) |> Enum.sort() ==
              Enum.sort([c.first.spacecraft_id, c.second.spacecraft_id])
 
+    # QA-5601: a craft is named with its SCID (the first has none).
+    assert Map.new(names, &{&1["name"], &1["scid"]}) == %{
+             "Second" => 22,
+             c.first.display_name => nil
+           }
+
     assert {rev_a, rev_b} == {c.rev_a.catalog_revision_id, c.rev_b.catalog_revision_id}
     assert {number_a, number_b} == {1, 2}
 
@@ -114,7 +120,11 @@ defmodule CadenceWeb.Console.Fleet.ActivationConfigurationChangesAPITest do
     assert is_binary(later_id)
 
     # From nothing: every set field is a row with before null; the switches never are.
-    assert %{"count" => 1, "first_start" => true, "spacecraft" => [%{"name" => "Third"}]} =
+    assert %{
+             "count" => 1,
+             "first_start" => true,
+             "spacecraft" => [%{"name" => "Third", "scid" => 33}]
+           } =
              started
 
     assert Enum.all?(started["rows"], &is_nil(&1["before"]))
@@ -129,7 +139,7 @@ defmodule CadenceWeb.Console.Fleet.ActivationConfigurationChangesAPITest do
     index = Enum.find_index(groups, &(&1["count"] == 2))
     assert is_integer(index)
 
-    assert %{"data" => %{"spacecraft" => [_, _], "next_offset" => nil}} =
+    assert %{"data" => %{"spacecraft" => [%{"scid" => _}, %{"scid" => _}], "next_offset" => nil}} =
              names(c, c.fleet, "group=#{index}") |> json_response(200)
 
     assert %{"data" => %{"spacecraft" => [_], "next_offset" => nil}} =
@@ -150,9 +160,22 @@ defmodule CadenceWeb.Console.Fleet.ActivationConfigurationChangesAPITest do
     second_id = c.second.spacecraft_id
 
     assert %{"spacecraft" => decided, "spacecraft_total" => 2} = direct
-    assert Enum.map(decided, & &1["id"]) |> Enum.sort() == Enum.sort([first_id, second_id])
 
-    assert %{"spacecraft_total" => 3, "spacecraft" => [_, _, _]} = detail(c, c.fleet)
+    assert Enum.map(decided, & &1["spacecraft_id"]) |> Enum.sort() ==
+             Enum.sort([first_id, second_id])
+
+    # QA-6403: the same craft ref as the change groups: Name + SCID, no private `id` shape.
+    for ref <- decided do
+      assert %{"name" => name, "scid" => scid} = ref
+      assert is_binary(name) and (is_nil(scid) or is_integer(scid))
+      refute Map.has_key?(ref, "id")
+    end
+
+    assert %{
+             "spacecraft_total" => 3,
+             "spacecraft" => [%{"scid" => _, "spacecraft_id" => _}, _, _]
+           } =
+             detail(c, c.fleet)
   end
 
   defp detail(c, id) do

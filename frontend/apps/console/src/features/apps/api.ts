@@ -28,9 +28,11 @@ const app = object({
   status: (v: unknown, path = "") => (v === undefined ? null : nullable(appStatus)(v, path)),
 });
 export const appsReader = object({
+  // bound: the shipped application definitions, a registry in code (apps/cadence_fleet/lib/cadence/fleet/applications/registry.ex:19)
   apps: array(app, 200),
   /** Spacecraft an installation covers: the mission's active spacecraft, 1 under a spacecraft. */
   spacecraft_count: decoders.integer,
+  // bound: fixed list: permission words the server grants (the viewer's own), a closed vocabulary
   permissions: array(token, 50),
 });
 export type Apps = Decoded<typeof appsReader>;

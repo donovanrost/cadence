@@ -3,10 +3,10 @@ defmodule Cadence.Workspace.OrganizationAudit.Sources do
   Runs the registered organization audit sources (`Contracts.Source`, listed in
   `config :cadence_workspace, :organization_audit_sources`, in the order the log merges them).
 
-  `collect/2` asks every source for every mission of the organization and for the organization
-  itself, drops what is before `since`, gives a mission's events its mission (named as the
-  organization names it now, kept live by the screen), and returns each with where it sits in the
-  merge: the mission's position, the source's position and the event's position in that source's
+  `collect/2` asks every source once for all of the organization's missions and once for the
+  organization itself, drops what is before `since`, gives a mission's events its mission (from the
+  `mission_id` each carries, named as the organization names it now, kept live by the screen), and
+  returns each with where it sits in the merge: the mission's position, the source's position and the event's position in that source's
   answer. `OrganizationAudit.Projection` stores that, so events at one instant read in the order
   the merge always gave them.
   """
@@ -33,47 +33,76 @@ defmodule Cadence.Workspace.OrganizationAudit.Sources do
   def collect(organization_id, since) do
     sources = Enum.with_index(modules())
     missions = Missions.list_missions(organization_id)
+    ids = Enum.map(missions, & &1.mission_id)
+
+    by_source =
+      for {source, source_pos} <- sources do
+        grouped =
+          organization_id
+          |> source.entries_since({:missions, ids}, since)
+          |> Enum.filter(&since?(&1, since))
+          |> Enum.map(&mission_id!(&1, source))
+          |> Enum.group_by(& &1.mission_id)
+
+        {source, source_pos, grouped}
+      end
 
     mission_entries =
       for {mission, mission_pos} <- Enum.with_index(missions),
           ref = %{id: mission.mission_id, name: mission.display_name},
+          {source, source_pos, grouped} <- by_source,
           entry <-
-            run(sources, organization_id, {:mission, mission.mission_id}, since, mission_pos, ref),
+            entries(
+              {source, source_pos},
+              Map.get(grouped, mission.mission_id, []),
+              {mission.mission_id, mission_pos, ref}
+            ),
           do: entry
 
-    mission_entries ++
-      run(sources, organization_id, :organization, since, @organization_position, nil)
+    organization_entries =
+      for {source, source_pos} <- sources,
+          events =
+            organization_id
+            |> source.entries_since(:organization, since)
+            |> Enum.filter(&since?(&1, since)),
+          entry <- entries({source, source_pos}, events, {nil, @organization_position, nil}),
+          do: entry
+
+    mission_entries ++ organization_entries
   end
 
-  defp run(sources, organization_id, scope, since, mission_pos, ref) do
-    scope_mission_id = scope_mission_id(scope)
+  defp mission_id!(%{mission_id: id} = event, _source) when is_binary(id), do: event
 
-    Enum.flat_map(sources, fn {source, source_pos} ->
-      organization_id
-      |> source.entries_since(scope, since)
-      |> Enum.filter(&since?(&1, since))
-      |> Enum.map(&%{&1 | mission: &1.mission || ref})
-      |> Enum.with_index()
-      |> Enum.map_reduce(%{}, fn {event, seq}, seen ->
-        nth = Map.get(seen, event.id, 0)
+  defp mission_id!(event, source) do
+    raise ArgumentError,
+          "#{inspect(source)} returned an event without a mission_id: #{inspect(event.id)}"
+  end
 
-        entry = %{
-          key: "#{inspect(source)}|#{scope_mission_id}|#{event.id}|#{nth}",
-          scope_mission_id: scope_mission_id,
-          mission_pos: mission_pos,
-          source_pos: source_pos,
-          seq: seq,
-          event: event
-        }
-
-        {entry, Map.put(seen, event.id, nth + 1)}
-      end)
-      |> elem(0)
+  # One source's events for one scope, in the order the source gave them, each with where it sits
+  # in the merge. A mission's events with a mission id the organization no longer lists never get
+  # here (they have no entry in `grouped`).
+  defp entries({source, source_pos}, events, {scope_mission_id, mission_pos, ref}) do
+    events
+    |> Enum.map(fn event ->
+      event |> Map.delete(:mission_id) |> Map.update(:mission, ref, &(&1 || ref))
     end)
-  end
+    |> Enum.with_index()
+    |> Enum.map_reduce(%{}, fn {event, seq}, seen ->
+      nth = Map.get(seen, event.id, 0)
 
-  defp scope_mission_id({:mission, id}), do: id
-  defp scope_mission_id(:organization), do: nil
+      entry = %{
+        key: "#{inspect(source)}|#{scope_mission_id}|#{event.id}|#{nth}",
+        scope_mission_id: scope_mission_id,
+        mission_pos: mission_pos,
+        source_pos: source_pos,
+        seq: seq,
+        event: event
+      }
+
+      {entry, Map.put(seen, event.id, nth + 1)}
+    end)
+    |> elem(0)
+  end
 
   defp since?(_event, nil), do: true
   defp since?(event, since), do: not DateTime.before?(event.at, since)

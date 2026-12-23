@@ -47,6 +47,8 @@ function placeholderFor(item: PreviewItem, preview: Preview): string | null {
         : "Why it's safe to change them while it's raised";
     case "scid_shared_in_organization":
       return scidPlaceholder(item);
+    case "spacecraft_name_exists":
+      return "Why the same name is intended";
     // Reasons with no placeholder of their own (blocking, or worded elsewhere), and any other.
     case "telemetry_app_not_installed":
     case "derived_point_in_use":

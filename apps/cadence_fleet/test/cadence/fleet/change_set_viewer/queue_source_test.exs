@@ -16,7 +16,7 @@ defmodule Cadence.Fleet.ChangeSetViewer.QueueSourceTest do
       opened_at: hd(staged_ats ++ [@now]),
       submitted_at: nil,
       authors: [@author],
-      changes: Enum.map(staged_ats, &%{staged_at: &1})
+      oldest_staged_at: if(staged_ats == [], do: nil, else: Enum.min(staged_ats, DateTime))
     }
   end
 

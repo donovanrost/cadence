@@ -6,7 +6,7 @@ defmodule Cadence.Telemetry.PointHistory.States do
   A boolean draws as a two-state step from these; a text point lists them.
 
   One craft only: interleaving two spacecraft's values has no meaning, so the caller asks for one
-  (`spacecraft_id`). The window is read raw, bounded (`@raw_sample_limit`) on the chosen clock
+  (`spacecraft_id`). The window is read raw, bounded (`HistoryStore.max_samples/0`, the store's cap) on the chosen clock
   (`:generation_time` or `:receipt_time`) and collapsed here; `truncated` says the cap cut the read
   or that older changes were dropped to fit `max_points`. **When the cap cuts, it keeps the newest
   samples** (the read is newest-first with the limit, then put back in order): the current state is
@@ -14,9 +14,8 @@ defmodule Cadence.Telemetry.PointHistory.States do
   """
 
   alias Cadence.MissionRuntime.Engine.Contracts.Sample
+  alias Cadence.Telemetry.Storage.HistoryStore
   alias Cadence.Telemetry.TelemetryViews, as: TelemetryReads
-
-  @raw_sample_limit 20_000
 
   @type change :: %{
           t: DateTime.t(),
@@ -28,14 +27,19 @@ defmodule Cadence.Telemetry.PointHistory.States do
   @spec load(binary(), binary(), binary(), map()) :: {:ok, map()}
   def load(organization_id, mission_id, point_id, %{from: from, to: to, kind: kind} = q) do
     axis = q[:time_axis] || :generation_time
-    cap = q[:raw_sample_limit] || @raw_sample_limit
+    cap = q[:raw_sample_limit] || HistoryStore.max_samples()
 
     samples =
       TelemetryReads.sample_history(
         organization_id,
         mission_id,
         point_id,
-        [spacecraft_id: q[:spacecraft_id], limit: cap + 1, order: :desc] ++
+        [
+          spacecraft_id: q[:spacecraft_id],
+          limit: cap + 1,
+          order: :desc,
+          history_store_policy: q[:history_store_policy]
+        ] ++
           window_opts(axis, from, to)
       )
 
@@ -52,6 +56,7 @@ defmodule Cadence.Telemetry.PointHistory.States do
        samples: min(length(samples), cap),
        truncated: capped? or dropped?,
        bucket_width_ms: nil,
+       resolution: :raw,
        buckets: []
      }}
   end

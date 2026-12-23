@@ -106,6 +106,8 @@ const preview = decode(previewReader, {
         },
         { spacecraft: { id: "sc_6", name: "E-6" }, reason: "something new" },
       ],
+      keeps_total: 4,
+      keeps_by_code: { older_profile_version: 2, catalog_override: 1, brand_new_code: 1 },
     },
   ],
 });
@@ -118,6 +120,33 @@ describe("C3 dry-run counts", () => {
       ["older_profile_version", 2],
       ["catalog_override", 1],
       ["other", 1],
+    ]);
+  });
+
+  it("counts every craft by the server's totals, not the sample's length", () => {
+    const sampled = decode(previewReader, {
+      verdict: "go",
+      checks: [],
+      effects: [
+        {
+          op_id: "o1",
+          changes: 0,
+          keeps: [
+            {
+              spacecraft: { id: "sc_3", name: "E-3" },
+              reason: "stays on v3",
+              code: "older_profile_version",
+            },
+          ],
+          keeps_total: 312,
+          keeps_by_code: { older_profile_version: 300, framing_governed: 12 },
+        },
+      ],
+    });
+    if (!sampled.ok) throw sampled.error;
+    expect([...rolloutKeeps(sampled.value)]).toEqual([
+      ["older_profile_version", 300],
+      ["framing_governed", 12],
     ]);
   });
 

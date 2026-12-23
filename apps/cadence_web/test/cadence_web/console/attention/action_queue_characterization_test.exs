@@ -12,6 +12,9 @@ defmodule CadenceWeb.Console.Attention.ActionQueueCharacterizationTest do
 
   import Ecto.Query, only: [from: 2]
 
+  alias Cadence.Attention.Issues
+  alias Cadence.Attention.Issues.Contracts.{Query, Source}
+  alias Cadence.Attention.Issues.Registry
   alias Cadence.Contacts.Bookings.BookingResolutions.Row, as: BookingRow
   alias Cadence.Contacts.Bookings.ProviderReservations
   alias Cadence.Contacts.Settlement.PassResults.Row, as: PassResult
@@ -76,6 +79,32 @@ defmodule CadenceWeb.Console.Attention.ActionQueueCharacterizationTest do
 
     assert kinds ==
              ~w(alarm approval attention change_set_stale command_failed flight_event limits_not_configured missed_pass never_heard setup stale station)
+  end
+
+  # The cheap count (`/counts`, which reads no issue) must say what the queue lists: for every
+  # source that counts, in the mission that holds every kind, `counts/2` equals the open and the
+  # acknowledged issues of `issues/1`. A count that drifts from its source's rule fails here, not in
+  # the badge. (Per-source worlds with a non-zero count: each source's own test asserts its count.)
+  test "every counting source counts what its issues list", c do
+    scope = get(c.conn, "/api/v1/missions/#{c.mission}/counts").assigns.current_scope
+    query = Query.new(scope, c.mission, DateTime.utc_now())
+
+    counting =
+      Enum.filter(Registry.sources(), &Source.implements?(&1, :counts, 2))
+
+    assert length(counting) > 10
+
+    for source <- counting do
+      issues = source.issues(query)
+      acknowledged = Enum.count(issues, & &1.acknowledged?)
+      expected = %{open: length(issues) - acknowledged, acknowledged: acknowledged}
+
+      assert source.counts(c.org, c.mission) == expected,
+             "#{source.source()}: counts/2 differs from its issues"
+    end
+
+    # The engine's own counts sum what the sources count (less the superseded), and never read an issue.
+    assert %{degraded: []} = Issues.counts(c.org, c.mission)
   end
 
   # -- seeds -------------------------------------------------------------------

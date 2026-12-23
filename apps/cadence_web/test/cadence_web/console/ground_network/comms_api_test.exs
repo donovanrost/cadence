@@ -127,6 +127,14 @@ defmodule CadenceWeb.Console.GroundNetwork.CommsAPITest do
     assert json_response(conn, 422)["error"]["details"]["limit"]
   end
 
+  test "routing rules reject a group outside the vocabulary", c do
+    conn = c.user |> TestFixtures.member_conn() |> get(c.base <> "/routing-rules?role=boss")
+    assert json_response(conn, 422)["error"]["details"]["role"]
+
+    conn = c.user |> TestFixtures.member_conn() |> get(c.base <> "/routing-rules?direction=up")
+    assert json_response(conn, 422)["error"]["details"]["direction"]
+  end
+
   test "kind schemas generate station and transport forms", c do
     station = get_data(c, "/config/kinds/ground_station/schema")
 

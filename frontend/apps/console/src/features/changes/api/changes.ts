@@ -1,12 +1,15 @@
 import type { MissionId } from "@/api/index.ts";
-import { decoders, request, type ApiResult } from "@/api";
+import { decoders, request, type ApiResult, type Page } from "@/api";
 import { formatCount } from "@/ui";
 import {
   configStateReader,
   revisionDetailReader,
+  revisionPageReader,
   revisionsReader,
   type ConfigState,
   type RevisionDetail,
+  type RevisionEntry,
+  type RevisionPage,
   type RevisionSummary,
 } from "../shapes.ts";
 
@@ -30,13 +33,29 @@ export async function fetchRevisions(
   return result.ok ? { ok: true, value: result.value.revisions } : result;
 }
 
-export function fetchRevision(
-  key: Readonly<{ missionId: MissionId; revision: number }>,
+/** What a revision's entry pages carry beside the entries: its summary and how many it holds. */
+export type RevisionMeta = Omit<RevisionPage, "entries" | "next_after">;
+export type RevisionKey = Readonly<{ missionId: MissionId; revision: number }>;
+
+/** One page of a revision's entries (50 a page), after the position `cursor`. */
+export async function fetchRevisionPage(
+  key: RevisionKey,
+  cursor: string | null,
   signal: AbortSignal,
-): Promise<ApiResult<RevisionDetail>> {
-  return request(`${base(key.missionId)}/revisions/${key.revision}`, revisionDetailReader, {
-    signal,
-  });
+): Promise<ApiResult<Page<RevisionEntry, RevisionMeta>>> {
+  const q = new URLSearchParams({ limit: "50" });
+  if (cursor !== null) q.set("after", cursor);
+  const r = await request(
+    `${base(key.missionId)}/revisions/${key.revision}?${q.toString()}`,
+    revisionPageReader,
+    { signal },
+  );
+  if (!r.ok) return r;
+  const { entries, next_after, ...meta } = r.value;
+  return {
+    ok: true,
+    value: { items: entries, next: next_after === null ? null : String(next_after), meta },
+  };
 }
 
 /** Field values are raw JSON; show them compactly and exactly. */
@@ -70,18 +89,33 @@ export const afterText = (f: DiffSide) =>
 
 /**
  * The revisions touching one entity, newest first, each with just that entity's labelled entries
- * (api c3b07440d; Profile History). An unknown kind is 422 details.entity_kind.
+ * (Profile History), 25 a page, below the revision number `cursor`. An unknown kind is 422
+ * details.entity_kind.
  */
-export async function fetchEntityRevisions(
-  key: Readonly<{ missionId: MissionId; kind: string; entityId: string; limit?: number }>,
+export async function fetchEntityRevisionsPage(
+  key: Readonly<{ missionId: MissionId; kind: string; entityId: string }>,
+  cursor: string | null,
   signal: AbortSignal,
-): Promise<ApiResult<readonly RevisionDetail[]>> {
-  const q = new URLSearchParams({ entity_kind: key.kind, entity_id: key.entityId });
-  if (key.limit) q.set("limit", String(key.limit));
+): Promise<ApiResult<Page<RevisionDetail, undefined>>> {
+  const q = new URLSearchParams({ entity_kind: key.kind, entity_id: key.entityId, limit: "25" });
+  if (cursor !== null) q.set("before", cursor);
   const r = await request(
     `${base(key.missionId)}/revisions?${q.toString()}`,
-    decoders.object({ revisions: decoders.array(revisionDetailReader, 200) }),
+    decoders.object({
+      // bound: limit 1..100 (apps/cadence_web/lib/cadence_web/console/fleet/config_params.ex:69)
+      revisions: decoders.array(revisionDetailReader, 100),
+      next_before: decoders.nullable(decoders.integer),
+    }),
     { signal },
   );
-  return r.ok ? { ok: true, value: r.value.revisions } : r;
+  if (!r.ok) return r;
+  const { revisions, next_before } = r.value;
+  return {
+    ok: true,
+    value: {
+      items: revisions,
+      next: next_before === null ? null : String(next_before),
+      meta: undefined,
+    },
+  };
 }

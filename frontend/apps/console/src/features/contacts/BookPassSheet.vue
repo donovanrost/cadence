@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, ref, useId } from "vue";
-import { describeApiError, isError, useRemoteQuery } from "@/api/index.ts";
+import OmittedNote from "@/api/OmittedNote.vue";
+import { describeApiError, isError, spacecraftIdParam, useRemoteQuery } from "@/api/index.ts";
 import {
   formatDuration,
   plural,
@@ -9,18 +10,16 @@ import {
   ApButton,
   ApCallout,
   ApSegmented,
-  ApSelect,
   ApSheet,
   ApTag,
   ApTextarea,
   ApTimeRange,
   type TimeRange,
-  craftLabel,
 } from "@/ui";
 import RoutePicker from "./RoutePicker.vue";
 import { rangePresets, uplinkBlock, viaWords, windowProblem } from "./routes.ts";
 import { fetchRoutes } from "./api/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
+import { SpacecraftPicker, useSpacecraftNames } from "@/features/fleet/index.ts";
 import type { Pass } from "./api/index.ts";
 import {
   confirmLine,
@@ -47,7 +46,7 @@ import { useMissionInvalidation } from "@/live/index.ts";
  * its token expires, book it outside a plan. Reserving is idempotent, so "unclear" offers Try again.
  * `booked` hands the new pass to Contacts so D3 shows the bar and D2 opens on it.
  */
-const props = defineProps<{ missionId: MissionId; fleet: readonly FleetSpacecraft[] }>();
+const props = defineProps<{ missionId: MissionId }>();
 const emit = defineEmits<{ booked: [pass: Pass] }>();
 const now = useNow();
 const sheet = ref<InstanceType<typeof ApSheet> | null>(null);
@@ -82,16 +81,21 @@ const unclear = ref<string | null>(null);
 const presets = computed(() =>
   rangePresets(now.value.getTime(), routeData.value?.limits.reach_until ?? null),
 );
-const scOptions = computed(() =>
-  props.fleet.map((sc) => ({ value: sc.id, label: craftLabel(sc) })),
-);
 const directions = [
   { value: "downlink", label: "Downlink" },
   { value: "uplink", label: "With uplink" },
 ] as const;
-const scName = computed(
-  () => props.fleet.find((sc) => sc.id === spacecraftId.value)?.name ?? "this spacecraft",
+const names = useSpacecraftNames(
+  computed(() => props.missionId),
+  () => {
+    const id = spacecraftIdParam(spacecraftId.value || undefined);
+    return id === null ? [] : [id];
+  },
 );
+const scName = computed(() => {
+  const id = spacecraftIdParam(spacecraftId.value || undefined);
+  return (id === null ? null : names.nameOf(id)?.name) ?? "this spacecraft";
+});
 
 function open(prefill: { spacecraftId?: string; from?: number; to?: number } = {}) {
   spacecraftId.value = prefill.spacecraftId ?? spacecraftId.value;
@@ -212,9 +216,9 @@ const keys = computed(() => (search.value ? offerKeys(search.value.offers) : [])
 </script>
 
 <template>
-  <ApSheet ref="sheet" title="Book a pass" width="wide" initial-focus="select">
+  <ApSheet ref="sheet" title="Book a pass" width="wide" initial-focus="input[role=combobox]">
     <div class="flex flex-wrap items-end gap-3">
-      <ApSelect v-model="spacecraftId" label="Spacecraft" :options="scOptions" />
+      <SpacecraftPicker v-model="spacecraftId" label="Spacecraft" :mission-id="missionId" />
       <ApTimeRange v-model="range" label="Window" :presets="presets" :span="track" />
       <ApSegmented v-model="direction" :options="directions" label="Direction" />
     </div>
@@ -238,6 +242,7 @@ const keys = computed(() => (search.value ? offerKeys(search.value.offers) : [])
       :with-uplink="direction === 'uplink'"
       :spacecraft="scName"
     />
+    <OmittedNote v-if="routeData" :list="routeData.routes" noun="routes" />
     <ApButton
       variant="secondary"
       :disabled="blocked !== null || searching"

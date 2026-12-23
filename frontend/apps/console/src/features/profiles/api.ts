@@ -4,8 +4,10 @@ import {
   decoders,
   orNull,
   request,
+  requestPageMeta,
   type ApiResult,
   type Decoded,
+  type Page,
   type Reader,
   spacecraftRef,
 } from "@/api";
@@ -13,7 +15,8 @@ import { formatShort } from "@/ui";
 import { compositionKey, type Composition } from "@/features/catalog/composition.ts";
 
 /** Contract: docs/apogee/api/setup.md, `GET /api/v1/missions/:mission_id/profiles`. */
-const { array, boolean, integer, nullable, object, oneOf, string, timestamp, token } = decoders;
+const { array, boolean, cut, integer, nullable, object, oneOf, string, timestamp, token } =
+  decoders;
 /**
  * The catalog revision a profile's latest version sets (setup.md): number and label are null when
  * the revision isn't among the mission's (#246; #247: the detail read sent only its id).
@@ -110,7 +113,7 @@ const profile: Reader<ProfileSummary> = (value, path = "") => {
 };
 
 export const profilesReader: Reader<readonly ProfileSummary[]> = (value, path = "") =>
-  object({ profiles: array(profile, 1000) })(value, path).profiles;
+  object({ profiles: cut(profile, 1000, "Profiles") })(value, path).profiles;
 
 export function fetchProfiles(
   missionId: MissionId,
@@ -154,7 +157,8 @@ export const field = object({
   // known, not oneOf: a new field type (handled_apids brought `list`, domain 9251b745) never fails the page.
   type: decoders.known(["integer", "boolean", "enum", "string", "reference", "list"] as const),
   unit: nullable(string),
-  enum: nullable(array(object({ value: raw, label: string }), 200)),
+  // The choices (catalog revisions among them) grow with the catalog: read the first 200.
+  enum: nullable(cut(object({ value: raw, label: string }), 200, "Field choices")),
   range: nullable(object({ min: nullable(decoders.number), max: nullable(decoders.number) })),
   default: raw,
   overridable: boolean,
@@ -170,6 +174,7 @@ export const rule = object({
   label: string,
   name_template: string,
   enabled: boolean,
+  // bound: a rule routes through 1 to 64 stations (@max_stations, apps/cadence_fleet/lib/cadence/fleet/spacecraft_types/contracts/spacecraft_type/routing_rule.ex:26,109)
   stations: array(
     object({
       id: token,
@@ -178,7 +183,7 @@ export const rule = object({
       name: string,
       transport_id: nullable(token),
     }),
-    500,
+    64,
   ),
   legs: array(
     object({
@@ -248,14 +253,26 @@ export const profileDetailReader = object({
   inherit_count: integer,
   on_older_versions: integer,
   override_count: integer,
-  sections: array(object({ key: token, label: string, fields: array(field, 500) }), 50),
+  // bound: two fixed sections of the profile schema (apps/cadence_fleet/lib/cadence/fleet/spacecraft_types/contracts/spacecraft_type/schema.ex:26)
+  sections: array(
+    object({
+      key: token,
+      label: string,
+      // bound: the section's fixed field list (schema.ex:26)
+      fields: array(field, 500),
+    }),
+    50,
+  ),
   applications: raw,
-  rules: array(rule, 200),
-  overrides: array(override, 5000),
+  // bound: a profile holds at most 32 routing rules (@max_rules, routing_rule.ex:25,39,47); a cut here would drop rules from the editor's save
+  rules: array(rule, 32),
   /** Optional until api serves it (U79 C); absent reads as none. */
-  extra_routes: decoders.optional(array(extraRoute, 5000)),
+  // One entry per extra route of every craft on the profile: read the first 5,000 and count the rest.
+  // omitted: ExtraRoutesList.vue draws the note over the routes it is given (OverridesPanel.vue passes this list)
+  extra_routes: decoders.optional(cut(extraRoute, 5000, "Extra routes")),
   routing_model: oneOf(["per_spacecraft", "profile"]),
-  versions: array(
+  // A profile's saved versions grow with its history: read the first 500 and count the rest.
+  versions: cut(
     object({
       version: integer,
       created_at: timestamp,
@@ -264,6 +281,7 @@ export const profileDetailReader = object({
       spacecraft_count: decoders.optional(integer),
     }),
     500,
+    "Profile versions",
   ),
 });
 
@@ -278,4 +296,37 @@ export function fetchProfileDetail(
     profileDetailReader,
     { signal },
   );
+}
+
+/** One page of a profile's overrides (R95: a profile holds up to one per craft, so a page at a time). */
+export const OVERRIDES_PAGE = 100;
+// bound: a page of at most 200 (limit 1-200, apps/cadence_workspace/lib/cadence/workspace/profile_detail.ex:77)
+const overridesPageReader = object({ overrides: array(override, 200) });
+export type OverridesKey = Readonly<{
+  missionId: MissionId;
+  profileId: string;
+  /** Only this spacecraft's overrides, or null for the profile's. */
+  spacecraftId: string | null;
+}>;
+
+/** `GET …/profiles/:profile_id/overrides` (setup.md): by name, id and path, the whole count in `meta.total`. */
+export async function fetchOverridesPage(
+  key: OverridesKey,
+  cursor: string | null,
+  signal: AbortSignal,
+): Promise<ApiResult<Page<Decoded<typeof override>, Readonly<{ total: number }>>>> {
+  const params = new URLSearchParams({ limit: String(OVERRIDES_PAGE) });
+  if (cursor !== null) params.set("cursor", cursor);
+  if (key.spacecraftId !== null) params.set("spacecraft_id", key.spacecraftId);
+  const r = await requestPageMeta(
+    `/missions/${encodeURIComponent(key.missionId)}/profiles/${encodeURIComponent(key.profileId)}/overrides?${params.toString()}`,
+    overridesPageReader,
+    object({ total: integer }),
+    { signal },
+  );
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    value: { items: r.value.value.overrides, next: r.value.nextCursor, meta: r.value.meta },
+  };
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useNamesOnDemand } from "@/features/fleet/index.ts";
 import { computed, ref } from "vue";
-import { useRemoteQuery, type ApiError } from "@/api";
+import { decoders, useRemoteQuery, type ApiError } from "@/api";
 import { canAdministerOrganization, TakeoverHeader, useMissionScope, useSession } from "@/shell";
 import { ApButton, ApCallout, ApPanel, ApRemote, ApStationBar, plural } from "@/ui";
 import {
@@ -14,7 +15,6 @@ import {
   planPrimary,
   repairableStates,
   spacecraftNotCovered,
-  useSpacecraftNames,
   type Acknowledgement,
   type PlanView,
   fetchAvailability,
@@ -52,12 +52,11 @@ const {
   execute,
   refresh,
 } = useReplan(missionId);
-const nameOf = useSpacecraftNames(missionId);
+const nameOf = useNamesOnDemand(missionId);
 // Station-down entry (S7): resolves the plan to repair into ?plan=, then the plan flow continues.
 const station = useStationEntry(missionId);
 const availability = useRemoteQuery(missionId, (id, signal) => fetchAvailability(id, signal));
 const liveSource = computed(() => (source.value.status === "ready" ? source.value.value : null));
-const lost = useLostBookings(missionId, liveSource);
 /** qa #30: a later applied repair heads the day's chain, so r{n}'s own state no longer decides. */
 const repaired = computed(() => {
   const head = liveSource.value?.chain_head;
@@ -103,6 +102,7 @@ const proposal = computed(() =>
     ? repair.value.value
     : null,
 );
+const lost = useLostBookings(missionId, liveSource, proposal);
 /** The repair read embeds the proposal with its derived state (`interrupted` included, 5b49faeb). */
 const footerPlan = computed(() => proposal.value?.plan ?? null);
 /** Apply is the current step once the proposal has left draft / pending approval. */
@@ -150,9 +150,9 @@ const changeWords = computed(() => {
   if (!d) return "";
   return (
     [
-      d.moved.length > 0 ? plural(d.moved.length, "move") : null,
-      d.dropped.length > 0 ? `${d.dropped.length} dropped` : null,
-      d.added.length > 0 ? `${d.added.length} added` : null,
+      decoders.cutTotal(d.moved) > 0 ? plural(decoders.cutTotal(d.moved), "move") : null,
+      decoders.cutTotal(d.dropped) > 0 ? `${decoders.cutTotal(d.dropped)} dropped` : null,
+      decoders.cutTotal(d.added) > 0 ? `${decoders.cutTotal(d.added)} added` : null,
     ]
       .filter(Boolean)
       .join(" · ") || "no changes"

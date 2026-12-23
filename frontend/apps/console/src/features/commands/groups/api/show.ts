@@ -54,12 +54,14 @@ export const groupShape = {
     }),
   ),
   policy: d.nullable(
+    // bound: at most 4 reason kinds (twoPersonReasonKeys) for each of 16 commands (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
     d.object({ second_go_required: d.boolean, reasons: d.optional(d.array(reason, 100)) }),
   ),
   decision: d.nullable(
     d.object({
       kind: d.knownText(decisionKinds),
       // The size guard's max_targets (5,000) bounds it; the server validates each id.
+      // bound: a decision excludes targets of the group: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
       excluded: d.optional(d.array(d.token, MAX_TARGETS)),
       note: d.nullable(d.string),
     }),
@@ -85,7 +87,9 @@ export const groupShape = {
  */
 export const groupReader = d.object({
   ...groupShape,
+  // bound: the first targets page, at most 500 (apps/cadence_commanding/lib/cadence/commanding/command_group_views/page.ex:31)
   targets: d.array(targetReader, 500),
+  // bound: the first events page, at most 200 (apps/cadence_commanding/lib/cadence/commanding/command_group_views/page.ex:33)
   events: d.array(eventReader, 200),
 });
 

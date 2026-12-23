@@ -3,21 +3,21 @@ defmodule Cadence.Fleet.SpacecraftNames do
   Spacecraft id → name and SCID for a mission (#847): what a screen needs to name the craft its
   own rows carry (Plan, Re-plan), without the fleet read's telemetry and limits.
 
-  Two shapes, both bounded per request:
-  - **By ids** (`by_ids/3`): at most 100 ids, the small sets a screen already knows.
-  - **The whole mission in pages** (`page/4`): sorted by name then id, a page of at most 500
-    after an opaque cursor, so a screen that needs every name walks a few bounded pages; there is
-    no unpaged list.
+  Shapes, each bounded per request:
+  - **By ids** (`by_ids/3`) or **by SCIDs** (`by_scids/3`): at most 100, the small sets a screen
+    already knows (archived spacecraft are named too: a saved scope may hold one).
+  - **Search** (`search/4`): name contains the text or SCID starts with it (blank: every active
+    spacecraft), at most 50 a page, with the
+    number of matches (`Directory.search_spacecraft/3`, the rule of a dashboard's scope picker).
+    There is no unbounded form.
 
   Rows are `%{"id", "name", "scid"}` from `SpacecraftStore` (no metadata loaded).
   """
 
+  alias Cadence.Fleet.Directory
   alias Cadence.Fleet.Spacecraft
-  alias Cadence.Fleet.SpacecraftCursor
 
   @max_ids 100
-  @default_limit 500
-  @max_limit 500
 
   @doc "The names of the given spacecraft (unknown ids are left out); more than #{@max_ids} is refused."
   @spec by_ids(binary(), binary(), [binary()]) ::
@@ -32,31 +32,41 @@ defmodule Cadence.Fleet.SpacecraftNames do
     end
   end
 
+  @doc "The names of the spacecraft that hold `scids` (unknown ones are left out); more than #{@max_ids} is refused."
+  @spec by_scids(binary(), binary(), [non_neg_integer()]) ::
+          {:ok, [map()]} | {:error, {:invalid_params, map()}}
+  def by_scids(_org, _mission, scids) when length(scids) > @max_ids,
+    do: {:error, {:invalid_params, %{"scids" => "at most #{@max_ids}"}}}
+
+  def by_scids(org, mission, scids) do
+    names =
+      org
+      |> Directory.spacecraft_by_scids(mission, scids)
+      |> Map.values()
+      |> Enum.sort_by(& &1.scid)
+      |> Enum.map(&name/1)
+
+    {:ok, names}
+  end
+
   @doc """
-  One page of the mission's names: `%{names, next_cursor}`, `next_cursor` nil on the last page.
-  `limit` 1–#{@max_limit} (default #{@default_limit}).
+  One page of the active spacecraft whose name contains `q` (any case) or whose SCID starts with
+  it, by name then id: `%{names, matched, next_cursor}`. `limit` 1-50 (default 20); `matched`
+  counts every match, so a picker can say "20 of 312".
   """
-  @spec page(binary(), binary(), binary() | nil, term()) ::
-          {:ok, %{names: [map()], next_cursor: binary() | nil}} | {:error, :invalid_cursor}
-  def page(org, mission, cursor, limit) do
-    size = page_size(limit)
-
-    with {:ok, after_key} <- SpacecraftCursor.decode(cursor) do
-      # One row more than the page says whether another page follows.
-      rows = Spacecraft.display_names_page(org, mission, after_key, size + 1)
-      {names, more} = Enum.split(rows, size)
-
+  @spec search(binary(), binary(), binary(), keyword()) ::
+          {:ok, %{names: [map()], matched: non_neg_integer(), next_cursor: binary() | nil}}
+          | {:error, :invalid_cursor}
+  def search(org, mission, q, opts) do
+    with {:ok, page} <- Directory.search_spacecraft(org, mission, [q: q] ++ opts) do
       {:ok,
        %{
-         names: names,
-         next_cursor:
-           if(more != [], do: names |> List.last() |> cursor_key() |> SpacecraftCursor.encode())
+         names: Enum.map(page.spacecraft, &name/1),
+         matched: page.matched,
+         next_cursor: page.next_cursor
        }}
     end
   end
 
-  defp page_size(limit) when is_integer(limit) and limit in 1..@max_limit, do: limit
-  defp page_size(_limit), do: @default_limit
-
-  defp cursor_key(%{"name" => name, "id" => id}), do: {name, id}
+  defp name(ref), do: %{"id" => ref.spacecraft_id, "name" => ref.display_name, "scid" => ref.scid}
 end

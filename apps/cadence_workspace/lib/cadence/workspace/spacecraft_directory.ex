@@ -48,7 +48,11 @@ defmodule Cadence.Workspace.SpacecraftDirectory do
         |> Enum.split(size)
 
       {last_received, telemetry} =
-        TelemetryReceipts.last_received_with_status(organization_id, mission_id)
+        TelemetryReceipts.last_received_for(
+          organization_id,
+          mission_id,
+          Enum.map(craft, & &1.spacecraft_id)
+        )
 
       rules =
         Comms.usable_rule_counts(
@@ -76,21 +80,21 @@ defmodule Cadence.Workspace.SpacecraftDirectory do
          next_cursor: if(more != [], do: craft |> List.last() |> cursor_key()),
          telemetry: telemetry
        }
-       |> Map.merge(first_page_only(after_key, organization_id, mission_id, last_received))}
+       |> Map.merge(first_page_only(after_key, organization_id, mission_id))}
     end
   end
 
   # The whole mission's counts and SCIDs are read once, with the first page (no cursor): a Load
   # more costs the page's own queries, not the mission's counts again (#933).
-  defp first_page_only(nil, organization_id, mission_id, last_received),
+  defp first_page_only(nil, organization_id, mission_id),
     do:
       Map.put(
         scids(organization_id, mission_id),
         :summary,
-        summary(organization_id, mission_id, last_received)
+        summary(organization_id, mission_id)
       )
 
-  defp first_page_only(_after_key, _organization_id, _mission_id, _last_received), do: %{}
+  defp first_page_only(_after_key, _organization_id, _mission_id), do: %{}
 
   defp page_size(limit) when is_integer(limit) and limit in 1..@max_limit, do: limit
   defp page_size(_limit), do: @default_limit
@@ -117,19 +121,19 @@ defmodule Cadence.Workspace.SpacecraftDirectory do
 
   # The mission's counts for the subtitle, whatever page or filter is shown. "Awaiting first AOS"
   # is the active craft not among those with a telemetry receipt (the cached last-received map).
-  defp summary(organization_id, mission_id, last_received) do
-    routed = Comms.spacecraft_ids_with_usable_rule(organization_id, mission_id)
-
-    counts =
-      Spacecraft.directory_counts(organization_id, mission_id, Map.keys(last_received), routed)
+  # Each count is one statement of its own area; the craft without a routing rule is Ground
+  # network's.
+  defp summary(organization_id, mission_id) do
+    counts = Spacecraft.directory_counts(organization_id, mission_id)
+    {heard, _telemetry} = TelemetryReceipts.heard_count(organization_id, mission_id)
 
     %{
       total: counts.total,
       profiles: counts.profiles,
       without_profile: counts.without_profile,
       without_scid: counts.without_scid,
-      without_routing_rule: counts.without_routing_rule,
-      awaiting_first_aos: counts.total - counts.heard
+      without_routing_rule: Comms.count_without_usable_rule(organization_id, mission_id),
+      awaiting_first_aos: counts.total - heard
     }
   end
 

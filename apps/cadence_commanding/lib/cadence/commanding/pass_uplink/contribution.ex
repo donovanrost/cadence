@@ -45,7 +45,8 @@ defmodule Cadence.Commanding.PassUplink.Contribution do
         state: "blocked",
         reason: PassUplink.reason_key(item.reason),
         since: item.raised_at,
-        command_group_ids: Map.get(item, :command_group_ids, [])
+        command_group_ids: Map.get(item, :command_group_ids, []),
+        command_group_count: Map.get(item, :command_group_count, 0)
       }
     }
   end

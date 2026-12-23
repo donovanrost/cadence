@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApButton, ApCallout, ApListRow, ApPanel, plural } from "@/ui";
+import { decoders } from "@/api";
+import { ApButton, ApCallout, ApListRow, ApPanel, formatCount, plural } from "@/ui";
 import type { Readiness } from "./api.ts";
 import { fixLink, groupedMeta, orderedFindings, severityState, severityWord } from "./present.ts";
 
@@ -18,6 +19,7 @@ const meta = computed(() =>
     findings.value.length,
   ),
 );
+const omitted = computed(() => decoders.omittedOf(props.readiness.findings));
 const others = computed(() => findings.value.filter((f) => f.severity !== "blocker").length);
 </script>
 
@@ -32,6 +34,14 @@ const others = computed(() => findings.value.filter((f) => f.severity !== "block
       {{ plural(blockers, "blocker") }} {{ blockers === 1 ? "stops" : "stop" }} commanding or
       contacts.
     </ApCallout>
+    <p
+      v-if="omitted > 0"
+      role="status"
+      class="m-0 border-t border-hairline px-3 py-2 text-sm text-text-2"
+    >
+      Showing the first {{ formatCount(props.readiness.findings.length) }} of
+      {{ formatCount(props.readiness.findings.length + omitted) }} findings.
+    </p>
     <ul v-if="findings.length > 0" class="m-0 list-none border-t border-hairline p-0">
       <ApListRow
         v-for="finding in findings"

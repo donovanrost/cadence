@@ -11,7 +11,6 @@ import {
   craftName,
   PagedMore,
 } from "@/ui";
-import { useFleet } from "@/features/fleet/index.ts";
 import type { Group } from "../groups/api/index.ts";
 import type { GroupTarget } from "../groups/show.ts";
 import { memberStageWord, STAGE_STATE } from "../groups/words.ts";
@@ -34,11 +33,6 @@ const missionId = toRef(props, "missionId");
 const pages = useGroupTargets(missionId, toRef(props, "group"));
 const loaded = computed(() =>
   pages.state.value.status === "ready" ? pages.state.value.value.items : [],
-);
-/** U1 matrix places targets by plane and slot from the fleet read. */
-const fleet = useFleet(missionId);
-const fleetRows = computed(() =>
-  fleet.state.value.status === "ready" ? fleet.state.value.value.spacecraft : [],
 );
 const pos = (n: number) => String(n + 1).padStart(2, "0");
 /** U46 (b): a member's latest named-release stop, under its target. */
@@ -63,7 +57,7 @@ const ownOf = (t: GroupTarget) =>
       @retry="pages.refetch"
     >
       <template #default="{ value: page }">
-        <TargetMatrix :group="group" :targets="loaded" :fleet="fleetRows" />
+        <TargetMatrix :group="group" :targets="loaded" />
         <p
           v-if="pages.refreshError.value"
           role="status"

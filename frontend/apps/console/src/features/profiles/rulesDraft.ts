@@ -78,7 +78,7 @@ export function unknownTokens(nameTemplate: string): string[] {
 /** #307: "token {plane}" / "tokens {a} and {b}" / "tokens {a}, {b} and {c}"; every token named. */
 export function unknownTokenWords(unknown: readonly string[]): string {
   if (unknown.length <= 1) return `token ${unknown.join("")}`;
-  return `tokens ${unknown.slice(0, -1).join(", ")} and ${unknown[unknown.length - 1]}`;
+  return `tokens ${unknown.slice(0, -1).join(", ")} and ${unknown[unknown.length - 1] ?? ""}`;
 }
 
 /** Profile.md P2 (#307): the Route name field's error, naming each unknown token; null when none. */

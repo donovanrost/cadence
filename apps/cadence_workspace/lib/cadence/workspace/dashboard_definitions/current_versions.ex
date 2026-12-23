@@ -19,6 +19,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.CurrentVersions do
 
   alias Cadence.Workspace.DashboardDefinitions.Contracts.Facts
 
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -112,6 +113,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.CurrentVersions do
 
   defp notify(%Document{} = document) do
     ScopedReadUpdates.publish(:dashboards_changed, document.organization_id, document.mission_id)
+    Audited.publish(document.organization_id, "config", document.mission_id)
 
     Facts.publish_version_changed(%{
       organization_id: document.organization_id,

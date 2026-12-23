@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
+import { decoders } from "@/api";
 import { organizationCapabilities, useMissionScope, useSession } from "@/shell";
 import { ApButton, ApCallout, ApEmptyState, ApPageHeader, ApRemote } from "@/ui";
 import { setStarred, unarchive, type DirectoryRow } from "./api.ts";
@@ -65,6 +66,11 @@ async function onAction(
   <DirectoryToolbar
     :query="query"
     :tags="listing.state.value.status === 'ready' ? listing.state.value.value.available_tags : []"
+    :tags-note="
+      listing.state.value.status === 'ready'
+        ? decoders.cutSuffix(listing.state.value.value.available_tags)
+        : ''
+    "
     @set="set"
   />
   <ApCallout v-if="failure" tone="crit">{{ failure }}</ApCallout>

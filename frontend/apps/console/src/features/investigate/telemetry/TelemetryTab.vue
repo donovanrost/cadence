@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
-import { useRemoteQuery, pointIdParam, type PointId } from "@/api/index.ts";
+import { useRemoteQuery, pointIdParam, scidRef, type PointId, type Scid } from "@/api/index.ts";
+import { focusIds } from "../focus.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import {
@@ -40,9 +41,14 @@ import {
 } from "./model.ts";
 
 /** Tab · Telemetry (Investigate.md): every value now, and up to 3 plotted. Reads M23/M10/M11/M8. */
-const props = defineProps<{ sc: FleetSpacecraft }>();
+const props = defineProps<{ scid: Scid; sc: FleetSpacecraft | null }>();
+/** The reads go by SCID and do not wait for the row (R94). */
+const craft = computed(() => scidRef(props.scid));
+const label = computed(() => props.sc?.name ?? `SCID ${String(props.scid)}`);
 /** 'EARENDIL-014 (SCID 21)': the sample's origin craft when it was relayed (#1078 E1a). */
-const originLabel = computed(() => craftLabel(props.sc, "sentence"));
+const originLabel = computed(() =>
+  craftLabel(props.sc ?? { name: null, scid: props.scid }, "sentence"),
+);
 const scope = useMissionScope();
 const route = useRoute();
 const router = useRouter();
@@ -50,11 +56,13 @@ const now = useNow();
 const missionId = computed(() => scope.value.mission.id);
 
 const points = useRemoteQuery(
-  computed(() => ({ m: missionId.value, sc: props.sc.id })),
+  computed(() => ({ m: missionId.value, sc: craft.value })),
   (k, signal) => fetchPoints(k.m, { q: "", spacecraftId: k.sc, limit: 200 }, signal),
 );
 useMissionInvalidation(missionId, ["telemetry", "limits", "catalog"], points.refetch, {
   throttleMs: 10_000,
+  together: true,
+  focus: { spacecraftIds: () => focusIds(props.sc?.id, craft.value) },
 });
 const all = computed(() =>
   points.state.value.status === "ready" ? points.state.value.value.points : [],
@@ -104,11 +112,7 @@ const at = computed(() => {
 });
 /** ux U80: ?sample= opens the Sample aside in T1's place (a sheet below 1100px). */
 const wide = useConsoleWide();
-const sample = useSample(
-  missionId,
-  computed(() => props.sc.id),
-  focusId,
-);
+const sample = useSample(missionId, craft, focusId);
 const sampleRead = computed(() => sample.read.state.value);
 const sampleTitle = computed(() => {
   const s = sampleRead.value;
@@ -134,12 +138,12 @@ const ranges = RANGES.map((r) => ({ value: r.value, label: r.label }));
 
 /** Pass spans on every plot (kit bands): this spacecraft's passes in the range, by station code. */
 const passes = useRemoteQuery(
-  computed(() => (pinned.value.length ? `${missionId.value}|${props.sc.id}|${range.value}` : null)),
+  computed(() => (pinned.value.length ? `${missionId.value}|${craft.value}|${range.value}` : null)),
   (_k, signal) => {
     const w = rangeWindow(range.value, new Date());
     return fetchPasses(
       missionId.value,
-      { from: new Date(w.from), to: new Date(w.to), spacecraftId: props.sc.id },
+      { from: new Date(w.from), to: new Date(w.to), spacecraftId: craft.value },
       signal,
     );
   },
@@ -162,7 +166,7 @@ const hoverT = ref<number | null>(null);
 /** M8 live tail for the plotted points. */
 const tail = useSpacecraftTail(
   missionId,
-  computed(() => props.sc.id),
+  computed(() => props.sc?.id ?? null),
   computed(() => pinned.value),
   () => undefined,
 );
@@ -180,7 +184,7 @@ const valuesMode = computed<"buckets" | "raw">({
 const exploreTo = computed((): RouteLocationRaw => ({
   name: "ops.telemetry",
   query: {
-    sc: String(props.sc.scid),
+    sc: String(props.scid),
     ...(pinned.value.length ? { p: pinned.value.join(",") } : {}),
     range: range.value,
     ...(axis.value === "receipt" ? { axis: "receipt" } : {}),
@@ -195,7 +199,7 @@ const latest = (p: (typeof all.value)[number]) =>
     <ApPanel v-if="all.length === 0" index="T1" title="Points" flush>
       <ApEmptyState
         state="off"
-        :headline="`${sc.name} has no telemetry points yet (its profile defines none).`"
+        :headline="`${label} has no telemetry points yet (its profile defines none).`"
       />
     </ApPanel>
     <div
@@ -301,7 +305,8 @@ const latest = (p: (typeof all.value)[number]) =>
               </p>
               <PointPlot
                 :mission-id="missionId"
-                :spacecraft-id="sc.id"
+                :spacecraft-id="craft"
+                :focus-id="sc?.id ?? null"
                 :point="p"
                 :range="range"
                 :range-label="rangeLabel"
@@ -319,7 +324,9 @@ const latest = (p: (typeof all.value)[number]) =>
           v-if="focused"
           v-model:mode="valuesMode"
           :mission-id="missionId"
-          :sc="sc"
+          :craft="craft"
+          :label="label"
+          :focus-id="sc?.id ?? null"
           :point="focused"
           :range="range"
           :range-label="rangeLabel"

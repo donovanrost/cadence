@@ -11,7 +11,7 @@ Each is `Cadence.Telemetry.<Feature>`, reached only through its top module and i
 - **authoring** (4): `DerivedTelemetryKind`, `PacketBindingInputs`, `PacketBindings`, `TelemetryDecom`
 - **orchestration** (5): `AlarmActions`, `DerivedTelemetryHandoff`, `Monitoring`, `Probes`, `ReplayRuns`
 - **runtime** (6): `Alarms`, `DerivedTelemetry`, `Limits`, `Query`, `Semantics`, `Storage`
-- **read** (28): `AlarmEpisodes`, `AlarmEvents`, `AlarmHistory`, `AlarmList`, `Application`, `AuditSources`, `DerivedPoints`, `DurableReceiptCache`, `LimitBands`, `LimitViews`, `MonitoredParameters`, `PointCatalog`, `PointConditions`, `PointHistory`, `PointInfo`, `PointLimitState`, `PointParameters`, `PointSearch`, `RawObservations`, `RelayRefusalAttention`, `SampleOrigin`, `SpacecraftLive`, `TelemetryDecomConfigs`, `TelemetryDecomViews`, `TelemetryLatest`, `TelemetryObservables`, `TelemetryReceipts`, `TelemetryViews`
+- **read** (29): `AlarmContext`, `AlarmEpisodes`, `AlarmEvents`, `AlarmHistory`, `AlarmList`, `Application`, `AuditSources`, `DerivedPoints`, `DurableReceiptCache`, `LimitBands`, `LimitViews`, `MonitoredParameters`, `PointCatalog`, `PointConditions`, `PointHistory`, `PointInfo`, `PointLimitState`, `PointParameters`, `PointSearch`, `RawObservations`, `RelayRefusalAttention`, `SampleOrigin`, `SpacecraftLive`, `TelemetryDecomConfigs`, `TelemetryDecomViews`, `TelemetryLatest`, `TelemetryObservables`, `TelemetryReceipts`, `TelemetryViews`
 
 ## Contracts
 

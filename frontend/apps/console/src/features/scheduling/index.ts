@@ -9,6 +9,8 @@ export {
   sourceLabel,
   type ContactState,
 } from "./contact.ts";
+export { default as AvailabilityNote } from "./AvailabilityNote.vue";
+export { availabilityCutText } from "./availabilityCut.ts";
 export { useBookingStopped } from "./useBookingStopped.ts";
 export { default as UnconfirmedCallout } from "./UnconfirmedCallout.vue";
 export {
@@ -34,7 +36,7 @@ export {
   type Repair,
 } from "./api/index.ts";
 export { coverage, spacecraftNotCovered } from "./coverage.ts";
-export { useSpacecraftNames, type SpacecraftName } from "./names.ts";
+export { type SpacecraftName } from "./names.ts";
 export { planErrorText } from "./errors.ts";
 export type { RepairInfo } from "./repair-info.ts";
 export { planPrimary } from "./plan-primary.ts";

@@ -1,0 +1,15 @@
+{
+  "id": "e2e-test-from-fixtures",
+  "valid":
+    [
+      "import { expect, test } from './support/fixtures.ts';",
+      "import type { Page } from '@playwright/test';",
+      "import { type Page, devices } from '@playwright/test';",
+    ],
+  "invalid":
+    [
+      "import { expect, test } from '@playwright/test';",
+      "import { type Page, test } from '@playwright/test';",
+      "import { test as setup } from '@playwright/test';",
+    ],
+}

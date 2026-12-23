@@ -2,51 +2,23 @@ import { effectScope, nextTick, ref } from "vue";
 import { describe, expect, it } from "vite-plus/test";
 import type { ApiResult } from "./http.ts";
 import { usePagedQuery, type Page } from "./use-paged-query.ts";
-
-type Row = Readonly<{ id: string; v: number }>;
-type Call = Readonly<{
-  key: string;
-  cursor: string | null;
-  signal: AbortSignal;
-  resolve: (value: ApiResult<Page<Row, string>>) => void;
-}>;
-
-/** Every page request waits until the test answers it. */
-function harness() {
-  const calls: Call[] = [];
-  const fetchPage = (key: string, cursor: string | null, signal: AbortSignal) =>
-    new Promise<ApiResult<Page<Row, string>>>((resolve) =>
-      calls.push({ key, cursor, signal, resolve }),
-    );
-  return { calls, fetchPage };
-}
-
-const rows = (...ids: string[]) => ids.map((id) => ({ id, v: 1 }));
-const page = (items: Row[], next: string | null, meta = "m"): ApiResult<Page<Row, string>> => ({
-  ok: true,
-  value: { items, next, meta },
-});
-const failed: ApiResult<never> = {
-  ok: false,
-  error: { kind: "unavailable", status: 503, message: "down" },
-};
-const flush = async () => {
-  for (let i = 0; i < 4; i++) await Promise.resolve();
-  await nextTick();
-};
-
-function start(key = ref<string | null>("k")) {
-  const h = harness();
-  const scope = effectScope();
-  const query = scope.run(() => usePagedQuery(key, h.fetchPage, (r) => r.id));
-  if (!query) throw new Error("no query");
-  return { ...h, key, scope, query };
-}
-
-const items = (q: ReturnType<typeof start>["query"]) =>
-  q.state.value.status === "ready" ? q.state.value.value.items.map((r) => r.id) : null;
+import { failed, flush, items, page, rows, start, type Row } from "./paged-query-harness.ts";
 
 describe("usePagedQuery (#176)", () => {
+  it("a refetch while the first page is on its way asks for nothing more (BUG-ORCH-6)", async () => {
+    const t = start();
+    t.query.refetch();
+    t.query.refetch();
+    expect(t.calls).toHaveLength(1);
+    expect(t.calls[0]?.signal.aborted).toBe(false);
+    t.calls[0]?.resolve(page(rows("a"), null));
+    await flush();
+    expect(items(t.query)).toEqual(["a"]);
+    t.query.refetch();
+    expect(t.calls).toHaveLength(2);
+    t.scope.stop();
+  });
+
   it("loads the first page, then Load more appends the next", async () => {
     const t = start();
     expect(t.query.state.value.status).toBe("loading");
@@ -105,28 +77,6 @@ describe("usePagedQuery (#176)", () => {
       { id: "b", v: 2 },
       { id: "c", v: 1 },
     ]);
-    t.scope.stop();
-  });
-
-  it("a refetch walks from the first page until the rows shown are back, keeping them meanwhile", async () => {
-    const t = start();
-    t.calls[0]?.resolve(page(rows("a", "b"), "c2"));
-    await flush();
-    const more = t.query.more();
-    t.calls[1]?.resolve(page(rows("c", "d"), "c3"));
-    await more;
-
-    t.query.refetch();
-    expect(t.calls[2]).toMatchObject({ cursor: null });
-    expect(items(t.query)).toEqual(["a", "b", "c", "d"]);
-    t.calls[2]?.resolve(page(rows("new", "a"), "r2"));
-    await flush();
-    expect(t.calls[3]).toMatchObject({ cursor: "r2" });
-    t.calls[3]?.resolve(page(rows("b", "c"), "r3"));
-    await flush();
-    expect(items(t.query)).toEqual(["new", "a", "b", "c"]);
-    const s = t.query.state.value;
-    expect(s.status === "ready" && s.value.next).toBe("r3");
     t.scope.stop();
   });
 

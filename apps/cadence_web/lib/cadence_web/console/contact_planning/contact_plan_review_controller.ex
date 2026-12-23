@@ -55,9 +55,10 @@ defmodule CadenceWeb.Console.ContactPlanning.ContactPlanReviewController do
              plan_version.content_sha256,
              reason
            ),
-         {:ok, plan} <- ContactPlanOverview.plan(scope.organization_id, mission_id, plan_id) do
+         {:ok, plan, records} <-
+           ContactPlanOverview.plan_with_records(scope.organization_id, mission_id, plan_id) do
       # The same plan detail as the other plan writes (drift sweep; lead's K1 reader).
-      json(conn, %{data: ConfigJSON.encode(PlanDetail.build(conn, plan))})
+      json(conn, %{data: ConfigJSON.encode(PlanDetail.build(conn, plan, records))})
     else
       {:error, reason} -> error(conn, reason)
     end

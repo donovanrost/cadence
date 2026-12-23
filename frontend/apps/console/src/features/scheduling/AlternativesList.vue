@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { RemoteState } from "@/api";
-import { ApButton, ApEmptyState, ApRemote, plural, formatHourMinuteRange } from "@/ui";
+import { decoders, type RemoteState } from "@/api";
+import { ApButton, ApEmptyState, ApRemote, plural, formatCount, formatHourMinuteRange } from "@/ui";
 import { distinctWindows, stationCode, type Alternative, type Alternatives } from "./api/index.ts";
 import { gapEffect } from "./focus-day.ts";
 import { geometryLine } from "./geometry.ts";
@@ -63,7 +63,7 @@ const when = (a: Alternative) => formatHourMinuteRange(a.starts_at, a.ends_at);
               >
                 {{
                   alt.effect.clashes_with.length > 0
-                    ? `Clashes with ${plural(alt.effect.clashes_with.length, "drafted pass", "drafted passes")}`
+                    ? `Clashes with ${plural(decoders.cutTotal(alt.effect.clashes_with), "drafted pass", "drafted passes")}`
                     : alt.effect.rule_met_after
                       ? "Meets the rule"
                       : `${alt.effect.contacts_after.have} / ${alt.effect.contacts_after.need ?? "?"} contacts after adding`
@@ -81,6 +81,15 @@ const when = (a: Alternative) => formatHourMinuteRange(a.starts_at, a.ends_at);
             >
           </li>
         </ul>
+        <p
+          v-if="decoders.omittedOf(value.alternatives) > 0"
+          role="status"
+          class="m-0 border-t border-hairline-faint py-2 text-sm text-text-2"
+        >
+          Showing the first {{ formatCount(value.alternatives.length) }} of
+          {{ formatCount(value.alternatives.length + decoders.omittedOf(value.alternatives)) }}
+          windows. {{ formatCount(decoders.omittedOf(value.alternatives)) }} are not listed here.
+        </p>
       </template>
     </ApRemote>
   </section>

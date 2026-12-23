@@ -8,7 +8,9 @@ import type { Attention } from "./attention.ts";
 import DiscardSheet from "./DiscardSheet.vue";
 import JobSheets from "./JobSheets.vue";
 import StuckSheet from "./StuckSheet.vue";
+import UnavailableCallout from "./UnavailableCallout.vue";
 import UnshownCallout from "./UnshownCallout.vue";
+import type { UnavailableSource } from "./unavailable.ts";
 import { stuckAction } from "./stuckRow.ts";
 import QueueListSheet from "./QueueListSheet.vue";
 import QueueReveal from "./QueueReveal.vue";
@@ -27,6 +29,8 @@ const props = defineProps<{
   nominal: number;
   /** U86: items this console couldn't read; the total counts them, the rows can't. */
   unshown: readonly Unshown[];
+  /** Sources the server could not read: the queue is partial, so no all-clear. */
+  unavailable?: readonly UnavailableSource[];
 }>();
 const emit = defineEmits<{ retry: []; retried: [row: QueueItem, outcome: RetryOutcome] }>();
 const now = useNow();
@@ -128,8 +132,12 @@ function metaProps(item: QueueItem): { meta: string; metaLive: boolean } | Recor
     <p class="sr-only" role="alert">{{ command.said.value.alert }}</p>
     <ApRemote :state="state" loading-label="LOADING QUEUE…" @retry="$emit('retry')">
       <template #default="{ value: items }">
+        <UnavailableCallout :sources="unavailable ?? []" @retry="$emit('retry')" />
         <UnshownCallout :unshown="unshown" />
-        <ApCallout v-if="items.length === 0 && unshown.length === 0" tone="nominal">
+        <ApCallout
+          v-if="items.length === 0 && unshown.length === 0 && (unavailable ?? []).length === 0"
+          tone="nominal"
+        >
           Nothing needs you. {{ nominal }} spacecraft fresh and in limits.
         </ApCallout>
         <ul v-else-if="items.length > 0" ref="list" class="m-0 list-none p-0">

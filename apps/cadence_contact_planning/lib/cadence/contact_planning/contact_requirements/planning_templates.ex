@@ -22,6 +22,8 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
     TemplateTargets
   }
 
+  alias Cadence.ContactPlanning.ContactRequirements.TemplateTargets.Reads
+
   alias Cadence.ContactPlanning.ContactRequirements.PlanningOperations
   alias Cadence.ContactPlanning.PlanningPolicies.PlanningPolicy
   alias Cadence.Fleet.Spacecraft
@@ -34,19 +36,37 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
   @doc "Templates that aren't closed, each with its target and rule in words."
   @spec list(binary(), binary()) :: [map()]
   def list(organization_id, mission_id) do
-    names = names(organization_id, mission_id)
-
     organization_id
     |> ContactRequirementTemplates.list(mission_id)
     |> Enum.reject(fn {template, _version} -> template.lifecycle_state == :closed end)
-    |> Enum.map(fn {template, version} -> row(template, version, names) end)
+    |> rows(organization_id, mission_id)
+  end
+
+  # Each template with its target in words and how many craft it applies to: one count statement
+  # and the names of the craft the targets name, whatever the fleet.
+  defp rows(templates, organization_id, mission_id) do
+    counts = counts(organization_id, mission_id, templates)
+    names = names(organization_id, mission_id, Enum.map(templates, &elem(&1, 1)))
+
+    Enum.map(templates, fn {template, version} ->
+      row(template, version, names, counts[template.contact_requirement_template_id].count)
+    end)
+  end
+
+  defp counts(organization_id, mission_id, templates) do
+    targets =
+      Enum.map(templates, fn {template, version} ->
+        {template.contact_requirement_template_id, version.target_document}
+      end)
+
+    Reads.counts(organization_id, mission_id, targets)
   end
 
   @spec get(binary(), binary(), binary()) :: {:ok, map()} | {:error, :template_not_found}
   def get(organization_id, mission_id, template_id) do
     case ContactRequirementTemplates.fetch(organization_id, mission_id, template_id) do
       {:ok, template, version} ->
-        names = names(organization_id, mission_id)
+        [listed_row] = rows([{template, version}], organization_id, mission_id)
 
         listed =
           ContactRequirementTemplates.list_versions(organization_id, mission_id, template_id)
@@ -54,8 +74,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
         people = Accounts.member_names(organization_id, actor_ids(template, listed))
 
         {:ok,
-         template
-         |> row(version, names)
+         listed_row
          |> Map.merge(%{
            document: document(version),
            versions: Enum.map(listed, &version_row(&1, people)),
@@ -209,7 +228,12 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
   def preview(%Scope{organization_id: organization_id}, mission_id, params, from, until) do
     with {:ok, version} <- draft_version(organization_id, mission_id, params),
          :ok <- TemplateTargets.validate(organization_id, mission_id, version.target_document) do
-      {:ok, effect(organization_id, mission_id, version, from, until)}
+      %{count: count, outside: outside} =
+        organization_id
+        |> Reads.counts(mission_id, [{"preview", version.target_document}])
+        |> Map.fetch!("preview")
+
+      {:ok, effect(count, outside, version, from, until)}
     end
   end
 
@@ -218,23 +242,30 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
   def summary(%Scope{organization_id: organization_id} = scope, mission_id) do
     from = DateTime.utc_now() |> DateTime.truncate(:second)
     until = DateTime.add(from, @day, :second)
-    spacecraft = Spacecraft.list_spacecraft(organization_id, mission_id)
 
     templates =
       ContactRequirementTemplates.list(organization_id, mission_id, lifecycle_state: :active)
 
+    counts = counts(organization_id, mission_id, templates)
+
     effects =
-      Enum.map(templates, fn {_template, version} ->
-        effect(organization_id, mission_id, version, from, until)
+      Enum.map(templates, fn {template, version} ->
+        %{count: count, outside: outside} = counts[template.contact_requirement_template_id]
+        effect(count, outside, version, from, until)
       end)
 
-    covered = effects |> Enum.flat_map(& &1.spacecraft_ids) |> MapSet.new()
+    targets =
+      Enum.map(templates, fn {template, version} ->
+        {template.contact_requirement_template_id, version.target_document}
+      end)
+
+    coverage = Reads.coverage(organization_id, mission_id, targets)
 
     %{
       policy: policy(organization_id, mission_id),
       coverage: %{
-        spacecraft_total: length(spacecraft),
-        covered: MapSet.size(covered),
+        spacecraft_total: coverage.total,
+        covered: coverage.covered,
         contacts_per_day: effects |> Enum.map(& &1.contacts) |> Enum.sum(),
         uplink_passes_per_day:
           templates
@@ -245,17 +276,14 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
           |> Enum.map(fn {_, effect} -> effect.contacts end)
           |> Enum.sum()
       },
-      templates: list(organization_id, mission_id),
-      not_covered: not_covered(organization_id, mission_id, spacecraft, covered),
+      templates: rows(templates, organization_id, mission_id),
+      not_covered: not_covered(organization_id, mission_id, coverage.uncovered),
       permissions: PlanningPolicy.permissions(scope, mission_id)
     }
   end
 
-  defp effect(organization_id, mission_id, version, from, until) do
-    target = version.target_document
-    candidates = TemplateTargets.candidates(organization_id, mission_id, target)
-    ids = TemplateTargets.select(target, candidates)
-
+  # `count` craft the target applies to; `outside` the excluded ids it wouldn't include anyway.
+  defp effect(count, outside, version, from, until) do
     # The whole window, not the catch-up bounds (lookback, occurrences per run) that limit
     # one materialization.
     occurrences =
@@ -263,20 +291,18 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
       |> RequirementSchedule.occurrences_between(from, until, @max_preview_occurrences)
       |> Enum.count(&DateTime.before?(&1, until))
 
-    contacts = occurrences * length(ids) * (version.requirement_document["contact_count"] || 1)
+    contacts = occurrences * count * (version.requirement_document["contact_count"] || 1)
     days = max(DateTime.diff(until, from), 1) / @day
-    outside = TemplateTargets.excluded_outside(target, candidates)
 
     %{
-      spacecraft_count: length(ids),
-      spacecraft_ids: ids,
+      spacecraft_count: count,
       occurrences: occurrences,
       contacts: contacts,
       contacts_per_day: Float.round(contacts / days, 1),
       warnings:
         Enum.reject(
           [
-            if(ids == [], do: %{code: "applies_to_nobody"}),
+            if(count == 0, do: %{code: "applies_to_nobody"}),
             if(outside != [], do: %{code: "excluded_outside_target", spacecraft_ids: outside})
           ],
           &is_nil/1
@@ -284,7 +310,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
     }
   end
 
-  defp row(template, %ContactRequirementTemplateVersion{} = version, names) do
+  defp row(template, %ContactRequirementTemplateVersion{} = version, names, applies_to_count) do
     %{
       id: template.contact_requirement_template_id,
       name: version.name,
@@ -292,14 +318,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
       version: version.version,
       target: version.target_document,
       applies_to: TemplateDescriptions.applies_to(version.target_document, names),
-      applies_to_count:
-        length(
-          TemplateTargets.resolve(
-            version.organization_id,
-            version.mission_id,
-            version.target_document
-          )
-        ),
+      applies_to_count: applies_to_count,
       rule_summary: TemplateDescriptions.rule_summary(version),
       priority: version.requirement_document["priority"]
     }
@@ -342,28 +361,27 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
     error in ArgumentError -> {:error, {:invalid_contact_requirement_template, error.message}}
   end
 
-  defp not_covered(organization_id, mission_id, spacecraft, covered) do
+  # The craft no active template covers, by profile pin: `uncovered` is `{type_id | nil, count}`.
+  defp not_covered(organization_id, mission_id, uncovered) do
     profiles =
       organization_id
       |> SpacecraftTypes.list_spacecraft_types(mission_id)
       |> Map.new(&{&1.spacecraft_type_id, &1.display_name})
 
-    spacecraft
-    |> Enum.reject(&MapSet.member?(covered, &1.spacecraft_id))
-    |> Enum.group_by(& &1.spacecraft_type_id)
+    uncovered
     |> Enum.map(fn
-      {nil, crafts} ->
-        %{group: "none", label: "No profile", count: length(crafts), suggested_target: nil}
+      {nil, count} ->
+        %{group: "none", label: "No profile", count: count, suggested_target: nil}
 
-      {profile_id, crafts} ->
+      {profile_id, count} ->
         %{
           group: "profile",
           label: Map.get(profiles, profile_id, profile_id),
-          count: length(crafts),
+          count: count,
           suggested_target: %{"kind" => "profile", "spacecraft_type_id" => profile_id}
         }
     end)
-    |> Enum.sort_by(&(-&1.count))
+    |> Enum.sort_by(&{-&1.count, &1.label})
   end
 
   defp policy(organization_id, mission_id) do
@@ -376,11 +394,18 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningTemplates do
     end
   end
 
-  defp names(organization_id, mission_id) do
+  # Profile names (a row per profile) and the names of the craft the targets name: only a
+  # one-craft target says a craft's name (`TemplateDescriptions.applies_to/2`).
+  defp names(organization_id, mission_id, versions) do
+    ids =
+      for %{target_document: %{"kind" => "spacecraft_ids", "spacecraft_ids" => [id]}} <- versions,
+          do: id
+
     crafts =
-      organization_id
-      |> Spacecraft.list_spacecraft(mission_id)
-      |> Map.new(&{&1.spacecraft_id, &1.display_name})
+      case Spacecraft.display_names(organization_id, mission_id, Enum.uniq(ids)) do
+        {:ok, rows} -> Map.new(rows, &{&1["id"], &1["name"]})
+        {:error, _too_many} -> %{}
+      end
 
     organization_id
     |> SpacecraftTypes.list_spacecraft_types(mission_id)

@@ -71,15 +71,17 @@ export function offerKeys(offers: readonly Offer[]): readonly string[] {
 export const searchReader = d.object({
   spacecraft: spacecraftRef,
   window: d.object({ from: d.timestamp, to: d.timestamp }),
+  // bound: a search answers within 60 KB of JSON, an offer is over 120 bytes (apps/cadence_contacts/lib/cadence/contacts/bookings/search_output_bound.ex:9)
   offers: d.array(offerReader, 500),
   hidden: d.object({ no_uplink_route: d.integer }),
-  not_ready: d.array(
+  not_ready: d.cut(
     d.object({
       // free-text: the route finding's code is only a list key; the message is what's shown
       code: d.token,
       message: d.string,
     }),
     50,
+    "Route findings",
   ),
   truncated: d.boolean,
 });

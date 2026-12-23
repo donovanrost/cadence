@@ -13,6 +13,10 @@ defmodule Cadence.Boundary.ContentBasis do
   """
 
   @name ~r/\A[a-z][a-z0-9_]*\z/
+  # Maps and lists this small are encoded again rather than remembered: remembering one costs a hash
+  # of the whole term and a store, more than encoding it again (measured, QA-14501: 25 percent less
+  # time to hash a 3,000-rule set at 12 than at 3).
+  @memo_min 12
 
   @spec digest(binary(), pos_integer(), keyword()) :: binary()
   def digest(name, version, fields) do
@@ -37,6 +41,25 @@ defmodule Cadence.Boundary.ContentBasis do
     end
 
     prefix <> encode_object(fields)
+  end
+
+  defmodule Fragment do
+    @moduledoc "The canonical bytes of one term, encoded once (`ContentBasis.fragment/1`)."
+    @enforce_keys [:bytes]
+    defstruct [:bytes]
+    @type t :: %__MODULE__{bytes: binary()}
+  end
+
+  @doc """
+  The bytes `term` has inside a basis, encoded now and placed unchanged wherever the returned
+  fragment appears in a later `digest/3` or `encoded/3`. A term that repeats (one packet definition
+  in thousands of instances) is found again by a cheap key and costs one encoding, the digest is
+  the same as when the term is inlined each time.
+  """
+  @spec fragment(term()) :: Fragment.t()
+  def fragment(term) do
+    {bytes, _memo} = encode(term, %{})
+    %Fragment{bytes: bytes}
   end
 
   @doc "Explicitly encode a non-UTF-8 binary without confusing it with text."
@@ -68,7 +91,16 @@ defmodule Cadence.Boundary.ContentBasis do
   defp prefix!(_name, _version),
     do: raise(ArgumentError, "content basis requires a name and positive integer version")
 
+  # The encoder threads a memo of the bytes of every map and list it has already encoded, keyed by
+  # the term itself: a binding set repeats one packet definition across thousands of instances, and
+  # equal terms encode to equal bytes, so each distinct one is encoded once and the cost follows the
+  # distinct content, not the repeats. The bytes are the ones the unmemoized walk produced.
   defp encode_object(entries) do
+    {bytes, _memo} = encode_object(entries, %{})
+    bytes
+  end
+
+  defp encode_object(entries, memo) do
     fields =
       Enum.map(entries, fn {key, value} ->
         key = object_key!(key)
@@ -77,16 +109,25 @@ defmodule Cadence.Boundary.ContentBasis do
       end)
       |> Enum.sort_by(&elem(&1, 0))
 
-    if fields |> Enum.map(&elem(&1, 0)) |> Enum.uniq() |> length() != length(fields) do
+    if has_duplicate_key?(fields) do
       raise ArgumentError, "duplicate content basis object key"
     end
 
-    inner =
-      Enum.map_join(fields, ",", fn {key, value} ->
-        Jason.encode!(escape_key(key)) <> ":" <> encode(value)
+    {inner, memo} =
+      Enum.map_reduce(fields, memo, fn {key, value}, memo ->
+        {encoded, memo} = encode(value, memo)
+        {[Jason.encode!(escape_key(key)), ":", encoded], memo}
       end)
 
-    "{" <> inner <> "}"
+    {IO.iodata_to_binary(["{", Enum.intersperse(inner, ","), "}"]), memo}
+  end
+
+  # The fields are sorted by key, so a duplicate is adjacent.
+  defp has_duplicate_key?(fields) do
+    fields
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.any?(fn [a, b] -> a == b end)
   end
 
   defp object_key!(key) when is_atom(key), do: key |> Atom.to_string() |> object_key!()
@@ -100,36 +141,63 @@ defmodule Cadence.Boundary.ContentBasis do
   defp escape_key("$" <> _rest = key), do: "$" <> key
   defp escape_key(key), do: key
 
-  defp encode(nil), do: "null"
-  defp encode(true), do: "true"
-  defp encode(false), do: "false"
-  defp encode(value) when is_integer(value), do: Integer.to_string(value)
+  defp encode(%Fragment{bytes: bytes}, memo), do: {bytes, memo}
+  defp encode(nil, memo), do: {"null", memo}
+  defp encode(true, memo), do: {"true", memo}
+  defp encode(false, memo), do: {"false", memo}
+  defp encode(value, memo) when is_integer(value), do: {Integer.to_string(value), memo}
 
-  defp encode(value) when is_float(value) do
+  defp encode(value, memo) when is_float(value) do
     value = if value == 0.0, do: 0.0, else: value
 
-    "{\"$cadence_float\":" <>
-      Jason.encode!(:erlang.float_to_binary(value, [:short])) <> "}"
+    {"{\"$cadence_float\":" <> Jason.encode!(:erlang.float_to_binary(value, [:short])) <> "}",
+     memo}
   end
 
-  defp encode(value) when is_binary(value) do
+  defp encode(value, memo) when is_binary(value) do
     if String.valid?(value),
-      do: Jason.encode!(value),
+      do: {Jason.encode!(value), memo},
       else: raise(ArgumentError, "content basis binary must be UTF-8; use raw_bytes/1")
   end
 
-  defp encode(value) when is_atom(value),
-    do: "{\"$cadence_atom\":" <> encode(Atom.to_string(value)) <> "}"
+  defp encode(value, memo) when is_atom(value) do
+    {text, memo} = encode(Atom.to_string(value), memo)
+    {"{\"$cadence_atom\":" <> text <> "}", memo}
+  end
 
-  defp encode(value) when is_list(value),
-    do: "[" <> Enum.map_join(value, ",", &encode/1) <> "]"
+  defp encode(value, memo) when is_list(value) and length(value) < @memo_min,
+    do: encode_list(value, memo)
 
-  defp encode(%{:"$cadence_bytes" => bytes} = value)
+  defp encode(value, memo) when is_list(value), do: memoized(value, memo, &encode_list/2)
+
+  defp encode(%{:"$cadence_bytes" => bytes} = value, memo)
        when map_size(value) == 1 and is_binary(bytes),
-       do: "{\"$cadence_bytes\":" <> Jason.encode!(Base.encode64(bytes, padding: false)) <> "}"
+       do:
+         {"{\"$cadence_bytes\":" <> Jason.encode!(Base.encode64(bytes, padding: false)) <> "}",
+          memo}
 
-  defp encode(%{} = value) when not is_struct(value), do: encode_object(Map.to_list(value))
+  defp encode(%{} = value, memo) when not is_struct(value) and map_size(value) < @memo_min,
+    do: encode_object(Map.to_list(value), memo)
 
-  defp encode(value),
+  defp encode(%{} = value, memo) when not is_struct(value),
+    do: memoized(value, memo, &encode_object(Map.to_list(&1), &2))
+
+  defp encode(value, _memo),
     do: raise(ArgumentError, "unsupported content basis value: #{inspect(value)}")
+
+  defp encode_list(value, memo) do
+    {parts, memo} = Enum.map_reduce(value, memo, &encode/2)
+    {IO.iodata_to_binary(["[", Enum.intersperse(parts, ","), "]"]), memo}
+  end
+
+  defp memoized(value, memo, encoder) do
+    case memo do
+      %{^value => bytes} ->
+        {bytes, memo}
+
+      _ ->
+        {bytes, memo} = encoder.(value, memo)
+        {bytes, Map.put(memo, value, bytes)}
+    end
+  end
 end

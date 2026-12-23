@@ -610,16 +610,17 @@ defmodule Cadence.Fleet.Configuration.Generation do
 
   @doc false
   # Shared with Fleet.Configuration.MonitoringGeneration (P3 M2, #451).
-  def next_binding_set(_mission, active, []), do: {:ok, active.binding_set}
+  def next_binding_set(mission, active, []), do: Active.binding_set(mission, active.activation)
 
   # Hashed and applied as it reads back, like Fleet.Activations: the in-memory build carries
   # packet field ids the store doesn't keep, so its hash could never re-admit after a restart
   # (2026-11-12, catalog-generations.md).
   def next_binding_set(mission, active, items) do
-    with {:ok, persisted} <-
+    with {:ok, existing} <- Active.binding_set(mission, active.activation),
+         {:ok, persisted} <-
            Governance.persist_binding_set(
              mission.organization_id,
-             Review.binding_set(mission, active, items)
+             Review.binding_set(mission, active, existing, items)
            ) do
       Governance.fetch_binding_set(
         mission.organization_id,

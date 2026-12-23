@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import {
   FailureOutcomeCallout,
   failureOutcome,
@@ -8,7 +8,8 @@ import {
   stageChange,
   type FailureOutcome,
 } from "@/features/changes/index.ts";
-import { ApButton, ApCallout, formatShort, craftName } from "@/ui";
+import { ApButton, ApCallout, formatShort, craftLabel, craftName, useRowWindow } from "@/ui";
+import { useSmallScreen } from "@/shell";
 import type { ProfileField, ProfileOverride } from "./detail.ts";
 import { overrideOp, valueText } from "./overrides.ts";
 import { compositionInSentence, isComposed } from "@/features/catalog/composition.ts";
@@ -21,11 +22,49 @@ const props = defineProps<{
   fields: readonly ProfileField[];
   canStage: boolean;
 }>();
+/**
+ * A page at a time can add up to one per craft, so the rows are windowed like Fleet's phone list:
+ * every row is ROW_HEIGHT tall (what differs reads in two lines at most, the full text on the
+ * row's title), and only the rows in view plus overscan are in the page.
+ */
+const small = useSmallScreen();
+/** On a phone the name and Reset share a line and the text takes the next two. */
+const ROW_HEIGHT = computed(() => (small.value ? 104 : 64));
+const FIRST_PAINT = 20;
+const list = ref<HTMLElement | null>(null);
+const win = useRowWindow(
+  list,
+  computed(() => props.overrides.length),
+  computed(() => ({ rowHeight: ROW_HEIGHT.value })),
+  ref(null),
+);
+const shown = computed(() => {
+  const w = win.value ?? {
+    start: 0,
+    end: Math.min(props.overrides.length, FIRST_PAINT),
+    before: 0,
+    after: Math.max(0, props.overrides.length - FIRST_PAINT) * ROW_HEIGHT.value,
+  };
+  return { ...w, rows: props.overrides.slice(w.start, w.end) };
+});
 const busy = ref<string | null>(null);
 const note = ref<string | null>(null);
 const failure = ref<FailureOutcome | null>(null);
 const fieldOf = (o: ProfileOverride) => props.fields.find((f) => f.path === o.path);
 const key = (o: ProfileOverride) => `${o.spacecraft.id}:${o.path}`;
+
+/** The row's sentence, whole, for the title of its clamped text. */
+const rowText = (o: ProfileOverride) =>
+  [
+    `${fieldOf(o)?.label ?? "Other setting"} ${
+      isComposed(o.composition)
+        ? compositionInSentence(o.composition)
+        : valueText(fieldOf(o), o.spacecraft_value)
+    } instead of ${valueText(fieldOf(o), o.profile_value)}`,
+    o.reason,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
 async function reset(o: ProfileOverride) {
   busy.value = key(o);
@@ -50,18 +89,30 @@ async function reset(o: ProfileOverride) {
 <template>
   <ApCallout v-if="note" tone="info">{{ note }}</ApCallout>
   <FailureOutcomeCallout v-if="failure" :outcome="failure" />
-  <ul class="m-0 list-none p-0">
+  <ul
+    ref="list"
+    class="m-0 list-none p-0"
+    :style="{ paddingTop: `${shown.before}px`, paddingBottom: `${shown.after}px` }"
+  >
     <li
-      v-for="o in overrides"
+      v-for="(o, i) in shown.rows"
       :key="key(o)"
-      class="grid grid-cols-[150px_minmax(0,1fr)_auto] items-center gap-3 border-t border-hairline px-4 py-2.5 first:border-t-0 max-md:grid-cols-1"
+      :data-row-index="shown.start + i"
+      :aria-posinset="shown.start + i + 1"
+      :aria-setsize="overrides.length"
+      class="grid grid-cols-[150px_minmax(0,1fr)_auto] items-center gap-3 overflow-hidden border-t border-hairline px-4 py-1 max-md:grid-cols-[minmax(0,1fr)_auto]"
+      :class="{ 'border-t-0': shown.start + i === 0 }"
+      :style="{ height: `${ROW_HEIGHT}px` }"
     >
       <RouterLink
         :to="{ name: 'setup.spacecraft.one', params: { spacecraftId: o.spacecraft.id } }"
         class="font-mono text-readout no-underline hover:underline max-md:hit-44"
-        >{{ craftName(o.spacecraft.name) }}</RouterLink
+        >{{ craftLabel(o.spacecraft) }}</RouterLink
       >
-      <span class="text-md text-readout">
+      <span
+        class="line-clamp-2 text-md text-readout max-md:order-last max-md:col-span-2"
+        :title="rowText(o)"
+      >
         <!-- #308 (U25): a path with no field label reads "Other setting"; the path isn't shown. -->
         <span :class="fieldOf(o) ? 'text-text-2' : 'text-text-3'">{{
           fieldOf(o)?.label ?? "Other setting"

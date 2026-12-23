@@ -9,6 +9,10 @@ defmodule Cadence.Commanding.CommandGroupViews.ReleaseRefusals do
 
   alias Cadence.Commanding.CommandGroups, as: ControlCommandGroups
 
+  @doc """
+  `targets` (a page of them) with each member's `release_refusal`, from the group's
+  `released_on_contact` events (`events`, oldest first).
+  """
   @spec put([map()], [map()], binary(), binary()) :: [map()]
   def put(targets, events, org, mission) do
     releases = Enum.filter(events, &(&1.kind in [:released_on_contact, "released_on_contact"]))

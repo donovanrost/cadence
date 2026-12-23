@@ -33,7 +33,9 @@ const columns = [
     (c) => (linked || (c.key !== "transports" && c.key !== "rules")) && (coded || c.key !== "code"),
   ),
   // ux U82: Archive… in the row's ⋯ menu, for whoever can stage.
-  ...(props.canEdit === true ? [{ key: "actions", label: "", align: "end" as const }] : []),
+  ...(props.canEdit === true
+    ? [{ key: "actions", label: "Actions", hiddenLabel: true, align: "end" as const }]
+    : []),
 ];
 </script>
 

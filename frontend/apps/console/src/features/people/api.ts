@@ -14,7 +14,7 @@ import {
 } from "@/api";
 
 /** Requested shapes: docs/apogee/plans/setup-shapes.md §O (final contract in api/setup.md). */
-const { array, nullable, object, oneOf, string, timestamp, token } = decoders;
+const { array, cut, nullable, object, oneOf, string, timestamp, token } = decoders;
 
 /** Roles are the shared entity vocabulary (typing §12 A5); re-exported for People's own callers. */
 export { roles, type Role } from "@/api";
@@ -24,6 +24,7 @@ const member = object({
   display_name: nullable(string),
   email: string,
   role,
+  // bound: the fixed capability catalogue a scope can hold (apps/cadence_web/lib/cadence_web/console/capabilities.ex:25)
   capabilities: array(token, 100),
   joined_at: nullable(timestamp),
 });
@@ -40,8 +41,10 @@ const invitation = object({
 });
 
 export const peopleReader = object({
-  members: array(member, 10000),
-  invitations: array(invitation, 10000),
+  // A list that grows with the organization's members: read the first 10,000 and count the rest.
+  members: cut(member, 10_000, "People"),
+  invitations: cut(invitation, 10_000, "Invitations"),
+  // bound: the fixed organization capability catalogue (apps/cadence_platform/lib/cadence/platform/organization_people.ex:22)
   permissions: array(token, 50),
 });
 export type People = Decoded<typeof peopleReader>;
@@ -105,13 +108,14 @@ const serviceIdentity = object({
   id: token,
   name: string,
   scope_summary: string,
+  // bound: the fixed capability catalogue a service identity is issued from (capabilities.ex:25)
   capabilities: array(token, 100),
   mission: nullable(object({ id: token, name: string })),
   last_used_at: nullable(timestamp),
   key_created_at: nullable(timestamp),
 });
 export const serviceIdentitiesReader = object({
-  service_identities: array(serviceIdentity, 1000),
+  service_identities: cut(serviceIdentity, 1000, "Service identities"),
   rotation_policy_days: nullable(decoders.integer),
 });
 export type ServiceIdentities = Decoded<typeof serviceIdentitiesReader>;
@@ -215,6 +219,7 @@ export const policyKeys = [
 ] as const;
 
 export const policiesReader = d.object({
+  // bound: four fixed policies (apps/cadence_commanding/lib/cadence/commanding/requests/contracts/command_policy.ex:63)
   policies: d.array(
     d.object({
       key: d.knownText(policyKeys),

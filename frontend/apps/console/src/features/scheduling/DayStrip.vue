@@ -37,6 +37,22 @@ const MARK: Readonly<Record<MarkState, string>> = {
 </script>
 
 <template>
+  <!-- While the days load: seven empty cells of the same size, so the strip's arrival pushes nothing
+       (QA-2002: on a phone three rows of cells moved the picker and the plan down 160 px). -->
+  <ul
+    v-if="read.state.value.status === 'loading'"
+    aria-hidden="true"
+    class="m-0 flex min-w-0 list-none flex-wrap gap-1 p-0"
+  >
+    <li
+      v-for="n in 7"
+      :key="n"
+      class="flex min-w-[112px] flex-col gap-0.5 border border-hairline px-3 py-1.5"
+    >
+      <span class="font-mono text-xs">&nbsp;</span>
+      <span class="text-sm">&nbsp;</span>
+    </li>
+  </ul>
   <!-- #1027: the days wrap where they don't fit (3 a row at 390), never a sideways strip: a browser
        doesn't scroll a focused link into view while a sliver of it shows, so Tab left two cut off. -->
   <nav v-if="cells.length > 0" aria-label="Next 7 days" class="min-w-0">

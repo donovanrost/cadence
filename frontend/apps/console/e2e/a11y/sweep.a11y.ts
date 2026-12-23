@@ -1,9 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
 import { a11yPersona } from "../support/a11y-projects.ts";
 import { missionPath, openConsole } from "../support/console.ts";
 import { DEMO } from "../support/env.ts";
+import { axeViolations } from "../support/accessibility.ts";
 import { expect, test } from "../support/fixtures.ts";
-import { DEV_ONLY, expectKeyboardPass, waitForScreen } from "../support/keyboard.ts";
+import { DEV_ONLY, expectKeyboardPass } from "../support/keyboard.ts";
+import { ANY_STATE, waitForScreen } from "../support/screen.ts";
 import { guardReadOnly } from "../support/read-only.ts";
 
 // #189 inventory: every console screen gets axe (WCAG 2.1 A/AA) and the run-2 keyboard pass, at
@@ -87,12 +88,10 @@ interface AxeFinding {
 test.describe("Console sweep · a11y", () => {
   for (const [name, path] of screens) {
     test(name, async ({ page }, info) => {
-      await openConsole(page, path);
-      await waitForScreen(page);
+      await test.step("open", () => openConsole(page, path, "domcontentloaded"));
+      await test.step("ready", () => waitForScreen(page, undefined, ANY_STATE));
 
-      let builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]);
-      for (const selector of DEV_ONLY) builder = builder.exclude(selector);
-      const { violations } = await builder.analyze();
+      const violations = await test.step("axe", () => axeViolations(page, DEV_ONLY));
       const axe: AxeFinding[] = violations.map((v) => ({
         rule: v.id,
         impact: v.impact ?? null,
@@ -102,7 +101,7 @@ test.describe("Console sweep · a11y", () => {
 
       let keyboard: string | null = null;
       try {
-        await expectKeyboardPass(page);
+        await test.step("keyboard", () => expectKeyboardPass(page));
       } catch (error) {
         keyboard = plain(error instanceof Error ? error.message : String(error));
       }

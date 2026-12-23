@@ -1,8 +1,8 @@
 defmodule Cadence.Fleet.AuditSources.RevisionEvents do
   @moduledoc """
-  A mission's applied configuration revisions for the organization audit (`kind: "config"`):
+  The missions' applied configuration revisions for the organization audit (`kind: "config"`):
   "Applied r6 · 2 changes" or "Rolled back to r4". Owned by Fleet (`Fleet.ChangeSets`).
-  Pages back through the ledger newest first until a page reaches back past `since`.
+  One read of the applied revisions of all the organization's missions, from `since`.
   """
 
   @behaviour Cadence.Contribution.Audit.Source
@@ -10,29 +10,14 @@ defmodule Cadence.Fleet.AuditSources.RevisionEvents do
   alias Cadence.Contribution.Audit.Event
   alias Cadence.Fleet.ChangeSets
 
-  @page 200
-
   @impl true
-  def entries_since(organization_id, {:mission, mission_id}, since),
-    do: organization_id |> revisions(mission_id, since, nil) |> Enum.map(&event/1)
-
-  def entries_since(_organization_id, :organization, _since), do: []
-
-  defp revisions(organization_id, mission_id, since, before) do
-    opts = if before, do: [limit: @page, before: before], else: [limit: @page]
-    page = ChangeSets.list_revisions(organization_id, mission_id, opts)
-    oldest = List.last(page)
-
-    applied = Enum.filter(page, & &1.applied_at)
-
-    if length(page) < @page or reaches_back?(oldest, since),
-      do: applied,
-      else: applied ++ revisions(organization_id, mission_id, since, oldest.revision)
+  def entries_since(organization_id, {:missions, mission_ids}, since) do
+    organization_id
+    |> ChangeSets.applied_revisions(mission_ids, since)
+    |> Enum.map(&event/1)
   end
 
-  defp reaches_back?(_oldest, nil), do: false
-  defp reaches_back?(%{applied_at: nil}, _since), do: false
-  defp reaches_back?(%{applied_at: at}, since), do: DateTime.compare(at, since) == :lt
+  def entries_since(_organization_id, :organization, _since), do: []
 
   defp event(revision) do
     action =
@@ -46,7 +31,8 @@ defmodule Cadence.Fleet.AuditSources.RevisionEvents do
         id: Integer.to_string(revision.revision),
         label: "r#{revision.revision}"
       },
-      reason: revision.reason
+      reason: revision.reason,
+      mission_id: revision.mission_id
     )
   end
 

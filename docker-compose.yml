@@ -1,4 +1,7 @@
-name: cadence
+# One fixed project name: the observability stack is shared by every worktree on this machine, so
+# `docker compose up -d mimir alloy tempo loki grafana` addresses the same containers and the same
+# volumes from any checkout (without `name:` compose would derive one project per directory).
+name: cadence-observability
 
 services:
   questdb:
@@ -28,48 +31,47 @@ services:
     volumes:
       - ./var/questdb_customer:/var/lib/questdb
 
-  # Observability stack: apps emit OTLP to the collector, which routes each
-  # signal to its own backend — metrics to GreptimeDB (PromQL), logs to Loki,
-  # traces to Tempo. Grafana's drilldown apps query the three backends.
-  greptimedb:
-    image: greptime/greptimedb:v1.1.2
-    command:
-      - standalone
-      - start
-      - --http-addr=0.0.0.0:4000
-      - --rpc-bind-addr=0.0.0.0:4001
-      - --mysql-addr=0.0.0.0:4002
-      - --postgres-addr=0.0.0.0:4003
+  # Observability stack (LGTM): apps send OTLP to Alloy, which routes each signal to its own
+  # backend: metrics to Mimir (PromQL), logs to Loki, traces to Tempo. The browser (Grafana Faro)
+  # posts to Alloy's Faro receiver. Tempo derives span metrics and service graphs and writes them
+  # to Mimir. Grafana's drilldown apps query the three backends.
+  #
+  # Start:  docker compose up -d mimir alloy tempo loki grafana
+  # Stop:   docker compose stop mimir alloy tempo loki grafana      (data stays in the volumes)
+  # Wipe:   docker compose rm -sf mimir alloy tempo loki grafana && docker volume rm \
+  #           cadence-obs-mimir cadence-obs-alloy cadence-obs-tempo cadence-obs-loki cadence-obs-grafana
+  #
+  # Data lives in named Docker volumes, not under ./var, so it does not depend on which worktree
+  # started the stack and survives that worktree being removed. No healthchecks: the Mimir and
+  # Alloy images ship neither curl nor wget.
+  mimir:
+    image: grafana/mimir:3.2.7
+    command: ["-config.file=/etc/mimir/mimir.yaml"]
     ports:
-      # HTTP API: OTLP ingest, PromQL, web dashboard
-      - "4000:4000"
-      # gRPC (:4001) is not published — it would collide with the Phoenix dev
-      # server, and only in-network services need it.
-      # MySQL wire protocol
-      - "4002:4002"
-      # Postgres wire protocol
-      - "4003:4003"
+      # Query (/prometheus), OTLP (/otlp) and remote write (/api/v1/push). gRPC (9095) stays
+      # internal; 9090 here because 9009 is QuestDB's ILP port.
+      - "127.0.0.1:9090:8080"
     volumes:
-      - ./var/greptimedb:/greptimedb_data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:4000/health"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+      - ./dev/mimir/mimir.yaml:/etc/mimir/mimir.yaml:ro
+      - mimir_data:/data
+    mem_limit: 1g
 
-  # Tempo is the traces backend; Grafana's Traces Drilldown app only speaks
+  # Tempo is the trace system of record; Grafana's Traces Drilldown app only speaks
   # Tempo/TraceQL.
   tempo:
     # 2.x, not 3.x: Tempo 3 moved TraceQL metrics (which Traces Drilldown
-    # needs) behind its Kafka-based live-store — too heavy for local dev.
+    # needs) behind its Kafka-based live-store, too heavy for local dev.
     image: grafana/tempo:2.10.7
     command: ["-target=all", "-config.file=/etc/tempo/tempo.yaml"]
     ports:
-      # Query API (OTLP receivers stay internal; the collector fronts them)
+      # Query API (OTLP receivers stay internal; Alloy fronts them)
       - "3200:3200"
     volumes:
       - ./dev/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
-      - ./var/tempo:/var/tempo
+      - tempo_data:/var/tempo
+    depends_on:
+      - mimir
+    mem_limit: 1536m
 
   # Loki is the logs backend; Grafana's Logs Drilldown app only speaks
   # Loki/LogQL.
@@ -77,29 +79,41 @@ services:
     image: grafana/loki:3.7.3
     command: ["-config.file=/etc/loki/loki.yaml"]
     ports:
-      # Query API (log ingest arrives via the collector's OTLP export)
+      # Query API (log ingest arrives via Alloy)
       - "3100:3100"
     volumes:
       - ./dev/loki/loki.yaml:/etc/loki/loki.yaml:ro
-      - ./var/loki:/loki
+      - loki_data:/loki
+    mem_limit: 512m
 
-  otel_collector:
-    image: otel/opentelemetry-collector-contrib:0.156.0
-    command: ["--config=/etc/otel-collector/config.yaml"]
+  alloy:
+    image: grafana/alloy:v1.22.1
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
     ports:
-      # OTLP gRPC
+      # OTLP gRPC and HTTP on all interfaces: the chaos lab reaches them via host.docker.internal.
       - "4317:4317"
-      # OTLP HTTP
       - "4318:4318"
+      # Faro receiver. CORS allows any origin (the console origin carries the slot port), so it is
+      # published on loopback only.
+      - "127.0.0.1:12347:12347"
+      # Alloy UI, /metrics and /-/ready
+      - "127.0.0.1:12345:12345"
     volumes:
-      - ./dev/otel-collector/config.yaml:/etc/otel-collector/config.yaml:ro
+      - ./dev/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      # Source maps for the Faro receiver, laid out as <release>/<path>.map. A fixed host path, outside
+      # every worktree (DEC-F3-1): the console build and dev/stack copy var/faro-sourcemaps/<release>
+      # there, so maps built in any checkout are visible to the one shared Alloy.
+      - ${CADENCE_FARO_SOURCEMAPS_DIR:-${HOME}/.cache/cadence/faro-sourcemaps}:/sourcemaps:ro
+      - alloy_data:/var/lib/alloy/data
     depends_on:
-      greptimedb:
-        condition: service_healthy
-      tempo:
-        condition: service_started
-      loki:
-        condition: service_started
+      - mimir
+      - tempo
+      - loki
+    mem_limit: 512m
 
   grafana:
     image: grafana/grafana:12.2.10
@@ -112,7 +126,21 @@ services:
       GF_AUTH_DISABLE_LOGIN_FORM: "true"
     volumes:
       - ./dev/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./var/grafana:/var/lib/grafana
+      - grafana_data:/var/lib/grafana
     depends_on:
-      greptimedb:
-        condition: service_healthy
+      - mimir
+      - tempo
+      - loki
+    mem_limit: 512m
+
+volumes:
+  mimir_data:
+    name: cadence-obs-mimir
+  tempo_data:
+    name: cadence-obs-tempo
+  loki_data:
+    name: cadence-obs-loki
+  alloy_data:
+    name: cadence-obs-alloy
+  grafana_data:
+    name: cadence-obs-grafana

@@ -27,6 +27,7 @@ defmodule Cadence.Fleet.ModelRevisionDecisions do
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Fleet.Governance.Contracts.DecisionRecord
   alias Cadence.Platform.Accountability
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -117,6 +118,7 @@ defmodule Cadence.Fleet.ModelRevisionDecisions do
       MissionModels.with_locked_revision(organization_id, mission_id, revision_id, fn row ->
         approve_locked(row, actor, comparison_report_id, opts)
       end)
+      |> Audited.publish_result(organization_id, "config", mission_id)
     end
   end
 
@@ -178,6 +180,7 @@ defmodule Cadence.Fleet.ModelRevisionDecisions do
         revision_id,
         &reject_locked(&1, actor, reason, opts)
       )
+      |> Audited.publish_result(scope.organization_id, "config", mission_id)
     end
   end
 

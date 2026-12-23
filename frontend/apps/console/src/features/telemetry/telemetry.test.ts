@@ -70,7 +70,16 @@ const history = (buckets: [string, number][]): History => ({
   to: "2026-11-08T06:00:00Z",
   bucket_width_ms: 60_000,
   truncated: false,
-  buckets: buckets.map(([t, v]) => ({ t, t_end: t, min: v - 1, mean: v, max: v + 1, count: 1 })),
+  resolution: "raw",
+  buckets: buckets.map(([t, v]) => ({
+    t,
+    t_end: t,
+    min: v - 1,
+    last: v,
+    mean: v,
+    max: v + 1,
+    count: 1,
+  })),
 });
 const data = (scid: number, buckets: [string, number][]): SeriesData => ({
   key: { scid: scidReader(scid), pointId: pointIdReader("EPS.VBAT") },

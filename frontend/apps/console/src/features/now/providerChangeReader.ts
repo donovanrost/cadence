@@ -41,6 +41,7 @@ const providerChangeFields = {
   // The decision's guard, sent back verbatim with approve / reject / acknowledge.
   proposal_hash: d.string,
   already_effective: d.boolean,
+  // bound: one entry per changed field of a closed set of nine (`changeFields` above)
   fields: d.array(
     d.object({
       field: d.knownText(changeFields),

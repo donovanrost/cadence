@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from "vue-router";
-import { isKnown, type RemoteState } from "@/api/index.ts";
+import { decoders, isKnown, type RemoteState } from "@/api/index.ts";
 import { ApEmptyState, ApListRow, ApPanel, ApRemote, formatCount } from "@/ui";
 import type { AnomalySummary, Finding } from "./api.ts";
 import { endpointName, findingCrafts, findingHeadline } from "./words.ts";
@@ -34,7 +34,15 @@ const sentence = (f: Finding) =>
           :headline="`No protocol anomalies · ${windowWords.toLowerCase()}`"
           sentence="The protocol layer refused nothing and made sense of every frame in this window."
         />
-        <ul v-else class="m-0 list-none p-0">
+        <p
+          v-if="decoders.omittedOf(value.groups) > 0"
+          role="status"
+          class="m-0 border-b border-hairline px-3 py-2 text-sm text-text-2"
+        >
+          Showing the first {{ formatCount(value.groups.length) }} of
+          {{ formatCount(value.groups.length + decoders.omittedOf(value.groups)) }} findings.
+        </p>
+        <ul v-if="value.groups.length > 0" class="m-0 list-none p-0">
           <ApListRow
             v-for="f in value.groups"
             :key="`${isKnown(f.kind) ? f.kind : f.kind.unrecognized}|${f.cause === null ? '' : isKnown(f.cause) ? f.cause : f.cause.unrecognized}`"

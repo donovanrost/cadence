@@ -1,8 +1,8 @@
 defmodule Cadence.Workspace.BootTest do
   @moduledoc """
   The Workspace area boots with Platform and the areas below it alone (X0 design 5.4): no plane app and
-  nothing above it. Its application starts the projection supervisor and the dashboards' supervisor
-  under a supervisor of its own, in that order, and none of another area's processes is among them.
+  nothing above it. Its application starts the readiness queue cache, the projection supervisor and the
+  dashboards' supervisor under a supervisor of its own, in that order, and none of another area's processes is among them.
   """
 
   use ExUnit.Case, async: false
@@ -37,6 +37,8 @@ defmodule Cadence.Workspace.BootTest do
     assert is_pid(Process.whereis(Cadence.Workspace.ApplicationSupervisor))
     assert is_pid(Process.whereis(Cadence.Workspace.Supervisor))
     assert is_pid(Process.whereis(Cadence.Workspace.Dashboards.Supervisor))
+    assert is_pid(Process.whereis(Cadence.Workspace.OrganizationAudit.Refresher))
+    assert is_pid(Process.whereis(Cadence.Workspace.OrganizationAudit.Trigger))
 
     workspace_children =
       Cadence.Workspace.Supervisor |> Supervisor.which_children() |> Enum.map(&elem(&1, 0))
@@ -62,7 +64,17 @@ defmodule Cadence.Workspace.BootTest do
       |> Enum.reverse()
 
     assert is_pid(Process.whereis(Cadence.Models.RevisionPlans))
-    assert ids == [Cadence.Workspace.Supervisor, Cadence.Workspace.Dashboards.Supervisor]
+    # The readiness cache of the operator's queue (R49a) is a per-node singleton: the area's
+    # application starts it first, so two composed roots do not each start one.
+    assert ids == [
+             Cadence.Workspace.Readiness.QueueCache,
+             Cadence.Workspace.OrganizationAudit.Refresher.Tasks,
+             Cadence.Workspace.OrganizationAudit.Refresher,
+             Cadence.Workspace.OrganizationAudit.Trigger,
+             Cadence.Workspace.Supervisor,
+             Cadence.Workspace.Dashboards.Supervisor
+           ]
+
     assert is_pid(Process.whereis(Cadence.Telemetry.DurableReceiptCache))
     assert is_pid(Process.whereis(Cadence.Telemetry.PointParameters))
   end

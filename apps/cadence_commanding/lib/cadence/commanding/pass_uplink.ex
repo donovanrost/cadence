@@ -13,8 +13,10 @@ defmodule Cadence.Commanding.PassUplink do
   the groups it holds back; none listed means none queued) and `nil` otherwise.
   """
 
-  alias Cadence.Commanding.{CommandGroupViews, UplinkContacts}
+  alias Cadence.Commanding.CommandEndpoints
+  alias Cadence.Commanding.CommandGroupViews.Waiting
   alias Cadence.Commanding.GroupPasses
+  alias Cadence.Commanding.UplinkContacts
   alias Cadence.Contacts.Bookings
   alias Cadence.Contacts.Passes
   alias Cadence.Contacts.UplinkPasses
@@ -103,7 +105,7 @@ defmodule Cadence.Commanding.PassUplink do
 
   defp queued(%{state: :blocked}, pass, blocked) do
     case Map.get(blocked, pass.scheduled_contact_id) do
-      %{command_group_ids: ids} -> length(ids)
+      %{command_group_count: count} -> count
       _none -> 0
     end
   end
@@ -121,22 +123,28 @@ defmodule Cadence.Commanding.PassUplink do
         }
   def queued_for_pass(org, mission, %{scheduled_contact_id: contact_id} = pass)
       when is_binary(contact_id) do
+    # Groups with members still queued on the spacecraft's lanes, one indexed read; their
+    # passes decide whether this one is theirs.
     group_ids =
-      for %{finished: false, id: id} <-
-            CommandGroupViews.list(org, mission, nil, states: [:queued]),
-          do: id
+      Waiting.queued_on(org, mission, CommandEndpoints.lanes(org, mission, pass.spacecraft_id))
 
-    count =
-      org
-      |> GroupPasses.for_command_groups(mission, group_ids)
-      |> Enum.count(fn {_id, %{targets: targets}} ->
-        Enum.any?(targets, &(target_pass_id(&1) == contact_id))
-      end)
-
-    %{count: count, next_pass: next_after(org, mission, pass)}
+    %{
+      count: waiting_on_pass(org, mission, group_ids, contact_id),
+      next_pass: next_after(org, mission, pass)
+    }
   end
 
   def queued_for_pass(_org, _mission, _pass), do: %{count: 0, next_pass: nil}
+
+  defp waiting_on_pass(_org, _mission, [], _contact_id), do: 0
+
+  defp waiting_on_pass(org, mission, group_ids, contact_id) do
+    org
+    |> GroupPasses.for_command_groups(mission, group_ids)
+    |> Enum.count(fn {_id, %{targets: targets}} ->
+      Enum.any?(targets, &(target_pass_id(&1) == contact_id))
+    end)
+  end
 
   defp target_pass_id(%{contact: %{scheduled_contact_id: id}}), do: id
   defp target_pass_id(%{next_contact: %{scheduled_contact_id: id}}), do: id
@@ -158,6 +166,41 @@ defmodule Cadence.Commanding.PassUplink do
     end
   end
 
+  @doc """
+  The groups with commands still queued, under the pass each waits on (R80, QA-5501): `%{passes:
+  [%{reservation_id, groups: [%{id, title, command_count}]}], unplaced: [%{id, title,
+  command_count}], groups: n, more: boolean}`. No
+  member progress is read. `limit:` caps the groups (newest request first). A group with no pass is
+  `unplaced`.
+  """
+  @spec waiting(binary(), binary(), keyword()) :: map()
+  def waiting(org, mission, opts) do
+    {groups, more?} = Waiting.queued_groups(org, mission, limit: Keyword.fetch!(opts, :limit))
+    uplinks = for_groups(org, mission, Enum.map(groups, & &1.command_group_id))
+
+    {placed, unplaced} =
+      groups
+      |> Enum.map(fn g ->
+        view = %{id: g.command_group_id, title: g.title, command_count: length(g.commands)}
+
+        case uplinks[g.command_group_id] do
+          %{pass: %{reservation_id: id}} when is_binary(id) -> {id, view}
+          _none -> {nil, view}
+        end
+      end)
+      |> Enum.split_with(&elem(&1, 0))
+
+    passes =
+      placed
+      |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+      |> Enum.map(fn {id, groups} -> %{reservation_id: id, groups: groups} end)
+      |> Enum.sort_by(& &1.reservation_id)
+
+    unplaced = Enum.map(unplaced, &elem(&1, 1))
+
+    %{passes: passes, unplaced: unplaced, groups: length(groups), more: more?}
+  end
+
   @doc "`%{group_id => uplink | nil}` for the given (queued) groups."
   @spec for_groups(binary(), binary(), [binary()]) :: %{binary() => map() | nil}
   def for_groups(_org, _mission, []), do: %{}
@@ -169,7 +212,7 @@ defmodule Cadence.Commanding.PassUplink do
     # view can still hold it until the driver forgets it).
     waiting =
       org
-      |> GroupPasses.for_command_groups(mission, group_ids)
+      |> GroupPasses.for_command_groups(mission, group_ids, targets: :first)
       |> Map.new(fn {id, entry} -> {id, drop_ended(entry, now)} end)
 
     passes = waiting |> Map.values() |> Enum.flat_map(&[&1.contact, &1.next_contact])

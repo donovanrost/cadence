@@ -8,7 +8,7 @@ import {
   type Decoded,
   type MissionId,
   type Page,
-  type SpacecraftId,
+  type SpacecraftLocator,
 } from "@/api/index.ts";
 
 /**
@@ -98,12 +98,13 @@ export type Anomaly = Decoded<typeof anomaly>;
 
 /** A page of the list holds at most this many (ops.md: limit 1–200). */
 export const ANOMALY_PAGE_LIMIT = 100;
+// bound: a page of at most 200 (limit 1-200, apps/cadence_web/lib/cadence_web/console/telemetry/protocol_anomaly_controller.ex:101)
 const anomaliesPage = d.object({ anomalies: d.array(anomaly, 200) });
 
 export type AnomalyKey = Readonly<{
   missionId: MissionId;
   kinds: readonly AnomalyKind[];
-  spacecraftId: SpacecraftId | null;
+  spacecraftId: SpacecraftLocator | null;
   sourceEndpointId: string | null;
   /** ISO-8601; the server's default is the last 24 h, at most 31 days. */
   from: string | null;
@@ -143,6 +144,7 @@ const group = d.object({
   cause,
   anomalies: d.integer,
   spacecraft_count: d.integer,
+  // bound: at most 20 named per group ([1:20], apps/cadence_mission_runtime/lib/cadence/mission_runtime/protocol_anomalies.ex:144,150)
   spacecraft: d.array(craft, 20),
   source_endpoints: d.array(endpoint, 20),
   first_seen: d.timestamp,
@@ -152,7 +154,8 @@ export type Finding = Decoded<typeof group>;
 const summaryReader = d.object({
   from: d.timestamp,
   to: d.timestamp,
-  groups: d.array(group, 500),
+  // One group per (kind, cause) and the causes are an open set: read the first 500 and count the rest.
+  groups: d.cut(group, 500, "Protocol findings"),
 });
 export type AnomalySummary = Decoded<typeof summaryReader>;
 
@@ -187,6 +190,7 @@ const openRefusalsReader = d.object({
   /** `degraded`: the durable history couldn't be read, so the list may be stale (ops.md). */
   receipts: d.knownText(["ok", "degraded"] as const),
   truncated: d.boolean,
+  // bound: the server shows at most 200 and says `truncated` past them (apps/cadence_telemetry/lib/cadence/telemetry/relay_refusal_attention/open_refusals.ex:23)
   refusals: d.array(refusal, 200),
 });
 export type OpenRefusals = Decoded<typeof openRefusalsReader>;

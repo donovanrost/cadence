@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import {
   array,
+  capped,
+  cut,
+  omittedOf,
   DecodeError,
   decode,
   isKnown,
@@ -12,6 +15,7 @@ import {
   oneOf,
   optional,
   string,
+  timestamp,
   token,
   variant,
   literal,
@@ -113,5 +117,60 @@ describe("session contract", () => {
     const result = decode(sessionReader, broken);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.path).toBe("organizations[0].missions[0].slug");
+  });
+});
+
+describe("timestamp", () => {
+  it("reads a time with a Z or an offset, and keeps the text", () => {
+    expect(timestamp("2026-10-23T02:41:17Z")).toBe("2026-10-23T02:41:17Z");
+    expect(timestamp("2026-10-23T02:41:17.250+02:00")).toBe("2026-10-23T02:41:17.250+02:00");
+  });
+
+  it("refuses a time with no offset, a bare day and loose text (QA-2502)", () => {
+    for (const text of [
+      "2026-10-23T02:41:17",
+      "2026-10-23 02:41:17",
+      "2026-10-23",
+      "2026",
+      "1",
+      "",
+    ])
+      expect(() => timestamp(text, "at")).toThrow(DecodeError);
+    expect(() => timestamp("2026-13-45T99:99:99Z")).toThrow(DecodeError);
+  });
+});
+
+describe("capped", () => {
+  it("reads the first items and leaves the rest out instead of failing", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const read = capped(string, 3, "Things");
+    expect(read(["a", "b", "c", "d", "e"])).toEqual(["a", "b", "c"]);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(() => read("a")).toThrow(DecodeError);
+    warn.mockRestore();
+  });
+});
+
+describe("cut", () => {
+  it("reads the first items and keeps the count of the rest for the screen", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const read = cut(string, 3, "Things");
+    const list = read(["a", "b", "c", "d", "e"]);
+    expect(list).toEqual(["a", "b", "c"]);
+    expect(omittedOf(list)).toBe(2);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(() => read("a")).toThrow(DecodeError);
+    warn.mockRestore();
+  });
+
+  it("reads a list within its cap as a plain list that omits nothing", () => {
+    const list = cut(string, 3, "Things")(["a", "b", "c"]);
+    expect(list).toEqual(["a", "b", "c"]);
+    expect(omittedOf(list)).toBe(0);
+    expect(omittedOf(["x"])).toBe(0);
+  });
+
+  it("still fails on an item that does not read, within the cap", () => {
+    expect(() => cut(string, 3, "Things")(["a", 1])).toThrow(DecodeError);
   });
 });

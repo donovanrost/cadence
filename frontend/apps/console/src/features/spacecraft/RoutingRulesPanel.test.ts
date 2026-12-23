@@ -30,7 +30,6 @@ function rules() {
     profile: null,
     managed_source_endpoint: { id: "spacecraft_runtime:sc-1", exists: true, source_ref: null },
     configuration: null,
-    telemetry: { status: "never", last_received_at: null },
     routing_rules: [
       rule({ id: "p-1", name: "SVB primary", origin: "profile", route_id: null, station: null }),
       rule({ id: "leg-1", origin: "spacecraft", route_id: "route-1", station: inu }),
@@ -42,6 +41,7 @@ function rules() {
         direction: "outbound",
       }),
     ],
+    telemetry: "ok",
     readiness: { ready: true, checks: [] },
   });
   if (!result.ok) throw new Error(result.error.message);
@@ -59,6 +59,8 @@ async function render(canStage = true) {
           change_id: "c-1",
           version: 1,
           staged_count: 1,
+          op_count: 1,
+          op_limit: 1_000,
           base_revision: 3,
           entity_ids: ["route-1"],
         }

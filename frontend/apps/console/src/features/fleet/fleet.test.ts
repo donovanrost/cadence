@@ -1,65 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { computed, nextTick, ref, watch } from "vue";
 import { floorTo } from "./coarseClock.ts";
-import { decode, pointId as pointIdReader } from "@/api/index.ts";
-import { fleetReader } from "./api.ts";
-import { fleetOf, spacecraftRow } from "./fixtures.test-support.ts";
+import { layoutOf, spacecraftRow } from "./fixtures.test-support.ts";
 import { fitCell, fitMatrix, layoutMatrix, splitRows } from "./matrix.ts";
-import { throttle } from "./useFleet.ts";
+import { throttle } from "./useFleetRoster.ts";
 import {
-  byStateThenName,
   describeFilter,
   filterQuery,
-  matches,
+  fleetQueryOf,
+  matchesLayout,
   NO_FILTER,
   parseFilter,
   nextContact,
 } from "./filters.ts";
-import { fleetSubset } from "./stats.ts";
 
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
-
-describe("fleetReader", () => {
-  it("accepts a consistent snapshot", () => {
-    const fleet = fleetOf(range(1, 3).map((scid) => spacecraftRow(scid)));
-    expect(decode(fleetReader, fleet).ok).toBe(true);
-  });
-
-  it("rejects counts that don't partition the fleet", () => {
-    const fleet = fleetOf([spacecraftRow(1)]);
-    const result = decode(fleetReader, { ...fleet, counts: { ...fleet.counts, nominal: 0 } });
-    expect(result.ok).toBe(false);
-  });
-
-  it("rejects a total that doesn't match the rows", () => {
-    const fleet = fleetOf([spacecraftRow(1)]);
-    const result = decode(fleetReader, { ...fleet, spacecraft: [] });
-    expect(result.ok).toBe(false);
-  });
-
-  it("rejects an unknown state", () => {
-    const fleet = fleetOf([spacecraftRow(1)]);
-    const row = { ...spacecraftRow(1), state: "green" };
-    expect(decode(fleetReader, { ...fleet, spacecraft: [row] }).ok).toBe(false);
-  });
-
-  it("keeps text values as text", () => {
-    const point = {
-      point_id: pointIdReader("HK.mode"),
-      point_name: "MODE",
-      value: "SAFE",
-      limit_state: "critical",
-      raw_limit_state: null,
-      received_at: null,
-      source: "ground_limit",
-      evaluated_at: "2026-11-08T02:40:00Z",
-    } as const;
-    const fleet = fleetOf([spacecraftRow(1, { state: "critical", worst_point: point })]);
-    const result = decode(fleetReader, fleet);
-    expect(result.ok && result.value.spacecraft[0]?.worst_point?.value).toBe("SAFE");
-  });
-});
 
 describe("layoutMatrix (U8)", () => {
   it("uses rows = planes and columns = max slot", () => {
@@ -196,9 +152,9 @@ describe("fleet filters", () => {
     const now = new Date("2026-11-12T00:00:00Z");
     const live = spacecraftRow(1, { in_contact: true });
     const later = spacecraftRow(2, { in_contact: false, next_aos_at: "2026-11-12T00:38:00Z" });
-    expect([live, later].filter((sc) => matches(sc, { ...NO_FILTER, contact: true }))).toEqual([
-      live,
-    ]);
+    expect(
+      [live, later].filter((sc) => matchesLayout(layoutOf(sc), { ...NO_FILTER, contact: true })),
+    ).toEqual([live]);
     expect([
       nextContact(live, now),
       nextContact(later, now),
@@ -206,34 +162,29 @@ describe("fleet filters", () => {
     ]).toEqual(["In contact", "T−38m", null]);
   });
 
-  it("matches plane, state, profile and name or SCID prefix", () => {
-    const sc = spacecraftRow(312, { plane: 7, state: "critical" });
-    expect(matches(sc, { ...NO_FILTER, plane: 7, states: ["critical"] })).toBe(true);
-    expect(matches(sc, { ...NO_FILTER, q: "31" })).toBe(true);
-    expect(matches(sc, { ...NO_FILTER, q: "99" })).toBe(false);
-    expect(matches(sc, { ...NO_FILTER, q: "earendil-312" })).toBe(true);
-    expect(matches(sc, { ...NO_FILTER, profile: "other" })).toBe(false);
+  it("the matrix dims by plane, state, profile, contact and name or SCID prefix (R66)", () => {
+    const sc = layoutOf(spacecraftRow(312, { plane: 7, state: "critical" }));
+    expect(matchesLayout(sc, { ...NO_FILTER, plane: 7, states: ["critical"] })).toBe(true);
+    expect(matchesLayout(sc, { ...NO_FILTER, plane: 8 })).toBe(false);
+    expect(matchesLayout(sc, { ...NO_FILTER, states: ["nominal"] })).toBe(false);
+    expect(matchesLayout(sc, { ...NO_FILTER, q: "31" })).toBe(true);
+    expect(matchesLayout(sc, { ...NO_FILTER, q: "99" })).toBe(false);
+    expect(matchesLayout(sc, { ...NO_FILTER, q: "earendil-312" })).toBe(true);
+    // The profile the filter names is the row's own; another profile, or none, is dimmed.
+    expect(matchesLayout(sc, { ...NO_FILTER, profile: "profile-earendil-block-1" })).toBe(true);
+    expect(matchesLayout(sc, { ...NO_FILTER, profile: "other" })).toBe(false);
+    expect(matchesLayout({ ...sc, profile_id: null }, { ...NO_FILTER, profile: "other" })).toBe(
+      false,
+    );
   });
 
-  it("describes the filter and sorts by state precedence then name", () => {
+  it("describes the filter, and the server is asked for it as the screen holds it", () => {
     expect(describeFilter({ ...NO_FILTER, plane: 7, states: ["critical"] }, (id) => id)).toBe(
       "plane 07 + critical",
     );
-    const rows = [
-      spacecraftRow(2),
-      spacecraftRow(1, { state: "stale" }),
-      spacecraftRow(3, { state: "critical" }),
-    ];
-    expect([...rows].sort(byStateThenName).map((sc) => sc.scid)).toEqual([3, 1, 2]);
-  });
-
-  it("recomputes counts for a subset", () => {
-    const fleet = fleetOf([spacecraftRow(1), spacecraftRow(2, { state: "critical" })]);
-    const subset = fleetSubset(
-      fleet,
-      fleet.spacecraft.filter((sc) => sc.state === "critical"),
-    );
-    expect(subset.counts).toMatchObject({ total: 1, critical: 1, nominal: 0 });
+    expect(
+      fleetQueryOf({ plane: 7, states: ["critical"], profile: "p1", contact: true, q: "31" }),
+    ).toEqual({ plane: 7, states: ["critical"], profile: "p1", contact: true, q: "31" });
   });
 });
 

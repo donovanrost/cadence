@@ -1,12 +1,12 @@
-import type { GroupRow, GroupState } from "../groups/api/index.ts";
-import { finished } from "../groups/words.ts";
+import { COMMAND_TABS, type CommandTab, type TabCounts } from "../groups/api/index.ts";
 
 /**
- * Commands (IA rail 04): requests grouped by state. `?awaiting=me` is the GO-poll entry from Now
- * and Mobile; it filters on the server's `awaiting_me`, never on a local guess.
+ * Commands (IA rail 04): requests grouped by state. The tabs are the server's: it says which
+ * request is in which tab and how many each holds (`TabCounts`), so a count, the headline and
+ * "Nothing awaits your GO" never come from the pages loaded so far. `?awaiting=me` is the GO-poll
+ * entry from Now and Mobile.
  */
-export const COMMAND_TABS = ["awaiting", "pending", "queued", "closed"] as const;
-export type CommandTab = (typeof COMMAND_TABS)[number];
+export { COMMAND_TABS, type CommandTab };
 
 export const TAB_LABELS: Readonly<Record<CommandTab, string>> = {
   awaiting: "Awaiting your GO",
@@ -15,39 +15,30 @@ export const TAB_LABELS: Readonly<Record<CommandTab, string>> = {
   closed: "Closed",
 };
 
-const CLOSED: readonly GroupState[] = ["rejected", "sent_back", "aborted"];
-const done = (row: GroupRow) => row.finished ?? finished(row.state, row.progress, row.target_count);
+/** What an empty tab says, once the server's count for it is 0. */
+const EMPTY: Readonly<Record<CommandTab, string>> = {
+  awaiting: "Nothing awaits your GO.",
+  pending: "No requests are waiting for a GO.",
+  queued: "No released requests.",
+  closed: "Nothing closed yet.",
+};
 
-export function inTab(row: GroupRow, tab: CommandTab): boolean {
-  switch (tab) {
-    case "awaiting":
-      return row.awaiting_me;
-    case "pending":
-      return row.state === "approval_pending";
-    // A released request leaves Released once every target is final (qa #28); its approval
-    // state stays `queued`, so this reads the row's progress.
-    case "queued":
-      return row.state === "queued" && !done(row);
-    case "closed":
-      return CLOSED.includes(row.state) || done(row);
-  }
+/**
+ * The headline from the server's counts. Without counts (loading, a refresh that failed, the link
+ * down) it claims nothing: "No requests waiting" is said only from a count of 0.
+ */
+export function headlineOf(counts: TabCounts | null): string {
+  if (!counts) return "Commands";
+  if (counts.awaiting) return `${counts.awaiting} await your GO`;
+  return counts.pending ? `${counts.pending} waiting for a GO` : "No requests waiting";
 }
 
-/** Newest first, except the GO queue: oldest first, so nobody waits longest. */
-export function tabRows(rows: readonly GroupRow[], tab: CommandTab): GroupRow[] {
-  const sign = tab === "awaiting" ? 1 : -1;
-  return rows
-    .filter((r) => inTab(r, tab))
-    .sort((a, b) => sign * (Date.parse(a.requested_at) - Date.parse(b.requested_at)));
-}
-
-export function tabCounts(rows: readonly GroupRow[]): Record<CommandTab, number> {
-  return {
-    awaiting: rows.filter((r) => inTab(r, "awaiting")).length,
-    pending: rows.filter((r) => inTab(r, "pending")).length,
-    queued: rows.filter((r) => inTab(r, "queued")).length,
-    closed: rows.filter((r) => inTab(r, "closed")).length,
-  };
+/**
+ * What a tab with no rows says: that it is empty only when the server counted 0 in it; otherwise
+ * that it can't be confirmed (counts missing, or rows and count disagree).
+ */
+export function emptyTabLine(tab: CommandTab, counts: TabCounts | null): string {
+  return counts?.[tab] === 0 ? EMPTY[tab] : "Can't confirm what this tab holds right now.";
 }
 
 /** `?awaiting=me` maps to the first tab; `?tab=` picks the others. */

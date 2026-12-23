@@ -6,7 +6,12 @@ import { onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
  * rows' height. A table's rows carry `aria-rowindex` (ApTable); a list's items carry
  * `data-row-index`, their 0-based index (Fleet's phone list, #868).
  */
-export type VirtualOptions = Readonly<{ rowHeight: number; overscan?: number | undefined }>;
+export type VirtualOptions = Readonly<{
+  rowHeight: number;
+  overscan?: number | undefined;
+  /** ApTable only: a table of this many rows or fewer renders plainly, all rows (default 0). */
+  above?: number | undefined;
+}>;
 
 export type RowWindow = Readonly<{
   /** First rendered row (inclusive). */

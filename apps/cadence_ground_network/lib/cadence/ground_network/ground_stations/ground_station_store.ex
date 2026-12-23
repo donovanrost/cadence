@@ -119,7 +119,8 @@ defmodule Cadence.GroundNetwork.GroundStations.GroundStationStore do
 
   # Every station write in the mission shares this lock, including archives that release refs.
   # Reuse the apply transaction so a field refusal can be reported by the caller.
-  defp with_reference_lock(mission_id, fun) do
+  @doc false
+  def with_reference_lock(mission_id, fun) do
     locked = fn ->
       Repo.query!("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
         "ground_station_refs:" <> mission_id
@@ -164,6 +165,22 @@ defmodule Cadence.GroundNetwork.GroundStations.GroundStationStore do
       [row],
       row.organization_id == ^organization_id and row.mission_id == ^mission_id and
         row.lifecycle_state in ^states
+    )
+    |> order_by([row], asc: row.display_name, asc: row.ground_station_id)
+    |> Repo.all()
+    |> Enum.map(&GroundStationRow.to_domain/1)
+  end
+
+  @doc "The active ground stations of several missions in one statement."
+  @spec list_ground_stations_in(binary(), [binary()]) :: [GroundStation.t()]
+  def list_ground_stations_in(_organization_id, []), do: []
+
+  def list_ground_stations_in(organization_id, mission_ids) do
+    GroundStationRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id in ^mission_ids and
+        row.lifecycle_state == "active"
     )
     |> order_by([row], asc: row.display_name, asc: row.ground_station_id)
     |> Repo.all()

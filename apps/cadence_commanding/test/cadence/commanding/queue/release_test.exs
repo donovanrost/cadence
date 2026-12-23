@@ -17,6 +17,7 @@ defmodule Cadence.Commanding.Queue.ReleaseTest do
   alias Cadence.Models.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.ScopedReadUpdates
 
   alias Cadence.Models.Catalog.Contracts.Artifact
   alias CCSDS.SpacePacket.Codec, as: SpacePacketCodec
@@ -889,10 +890,21 @@ defmodule Cadence.Commanding.Queue.ReleaseTest do
     assert release_attempt.verification_state == :pending
     assert released_request.verification_state == :pending
 
+    :ok =
+      ScopedReadUpdates.subscribe(
+        :commanding_changed,
+        @organization_id,
+        @mission_id
+      )
+
     assert {:ok, [%CommandVerifierInstance{} = timed_out_verifier_instance]} =
              Release.timeout_command_verifier_instances(
                DateTime.add(release_attempt.released_at, 10, :second)
              )
+
+    # QA-4803: the outcome names the group of its request, not every group of the mission.
+    assert_received {:commanding_changed, @organization_id, @mission_id, {:groups, [_group_id]}}
+    refute_received {:commanding_changed, @organization_id, @mission_id, :all}
 
     assert timed_out_verifier_instance.lifecycle_state == :timed_out
     assert timed_out_verifier_instance.failure_reason == "timed_out"

@@ -89,9 +89,13 @@ const pageShape = object({
   /** U86 follow-up: read event by event; one this console can't read is left out and counted. */
   events: perItem(event, 1000, { label: "Org Audit", kindOf: (raw) => [raw["kind"]] }),
   sources: object({
+    // bound: the audit sources registered in code (apps/cadence_workspace/lib/cadence/workspace/organization_audit)
     included: array(token, 20),
+    // bound: the audit sources registered in code (apps/cadence_workspace/lib/cadence/workspace/organization_audit)
     missing: array(token, 20),
   }),
+  /** When the server last built the log from its sources; null until the first build ends (R88). */
+  built_at: nullable(timestamp),
   next_cursor: nullable(string),
 });
 export type AuditPage = Readonly<

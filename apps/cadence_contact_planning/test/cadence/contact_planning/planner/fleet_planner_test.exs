@@ -492,12 +492,7 @@ defmodule Cadence.ContactPlanning.Planner.FleetPlannerTest do
              )
 
     source_snapshots =
-      ContactPlans.bookable_snapshots(
-        @organization_id,
-        @mission_id,
-        source.plan.contact_plan_id,
-        source.plan_version.version
-      )
+      bookable_snapshots(source)
 
     locked_snapshot =
       Enum.find(source_snapshots, fn snapshot ->
@@ -628,12 +623,7 @@ defmodule Cadence.ContactPlanning.Planner.FleetPlannerTest do
       ContactPlans.fetch(@organization_id, @mission_id, source.plan.contact_plan_id)
 
     snapshots =
-      ContactPlans.bookable_snapshots(
-        @organization_id,
-        @mission_id,
-        source.plan.contact_plan_id,
-        source.plan_version.version
-      )
+      bookable_snapshots(source)
 
     alpha =
       Enum.find(
@@ -698,6 +688,33 @@ defmodule Cadence.ContactPlanning.Planner.FleetPlannerTest do
     assert diff.totals.kept == 1 and diff.totals.added == 0 and diff.totals.moved == 0
   end
 
+  defp count_statements(fun) do
+    me = self()
+    handler = "chain-statements-#{System.unique_integer([:positive])}"
+
+    :telemetry.attach(
+      handler,
+      [:cadence, :repo, :query],
+      fn _event, _measure, _meta, _cfg -> if self() == me, do: send(me, :statement) end,
+      nil
+    )
+
+    try do
+      result = fun.()
+      {drain_statements(0), result}
+    after
+      :telemetry.detach(handler)
+    end
+  end
+
+  defp drain_statements(count) do
+    receive do
+      :statement -> drain_statements(count + 1)
+    after
+      0 -> count
+    end
+  end
+
   # A live booking that no plan made (a single booking), overlapping `starts_at..ends_at`.
   defp insert_single_booking!(spacecraft_id, starts_at, ends_at) do
     id = "provider_reservation_single_#{System.unique_integer([:positive])}"
@@ -758,7 +775,24 @@ defmodule Cadence.ContactPlanning.Planner.FleetPlannerTest do
 
     mark_execution_item!(source_plan, alpha, :rejected)
 
-    {:ok, chain} = RepairChain.load(@organization_id, @mission_id, source.plan.contact_plan_id)
+    # R63: a chain of two plans is loaded in the reads a chain of one takes: the repair links, the
+    # plans they reach (the root, when the caller has it, is not read again) and the items.
+    {statements, {:ok, chain}} =
+      count_statements(fn ->
+        RepairChain.load(@organization_id, @mission_id, source.plan.contact_plan_id)
+      end)
+
+    assert chain.plans == [source.plan.contact_plan_id, repaired.plan.contact_plan_id]
+    assert statements == 3
+
+    {statements, {:ok, ^chain}} =
+      count_statements(fn ->
+        RepairChain.load(@organization_id, @mission_id, source.plan.contact_plan_id,
+          plan: source_plan
+        )
+      end)
+
+    assert statements == 3
     assert chain.head == repaired.plan.contact_plan_id
     alpha_id = alpha.contact_opportunity_snapshot_id
     assert [%{contact_opportunity_snapshot_id: ^alpha_id}] = RepairChain.lost_bookings(chain)
@@ -1016,6 +1050,23 @@ defmodule Cadence.ContactPlanning.Planner.FleetPlannerTest do
         "automatic_submission" => false
       }
     }
+  end
+
+  # The plan's bookable passes (disposition `selected`) as snapshots.
+  defp bookable_snapshots(%{plan: plan, plan_version: version}) do
+    ids =
+      MapSet.new(
+        ContactPlans.bookable_snapshot_ids(
+          @organization_id,
+          @mission_id,
+          plan.contact_plan_id,
+          version.version
+        )
+      )
+
+    @organization_id
+    |> ContactPlans.selected_snapshots(@mission_id, plan.contact_plan_id, version.version)
+    |> Enum.filter(&MapSet.member?(ids, &1.contact_opportunity_snapshot_id))
   end
 
   defp spacecraft_id(suffix), do: "spacecraft-#{suffix}"

@@ -3,7 +3,7 @@ title: How-To Guides
 tags: [how-to, developer, operations, tooling]
 status: active
 created: 2026-04-03
-updated: 2026-10-20
+updated: 2026-12-18
 ---
 
 # How-To Guides
@@ -25,6 +25,9 @@ out. Use these guides when you need to accomplish a specific task.
 - [Manage Dashboards as Code](manage-dashboards-as-code.md)
 - [Profile Cadence Telemetry Ingress](profile-cadence-telemetry-ingress.md)
 - [Benchmark Simulator Throughput Against a Dumb Sink](benchmark-simulator-throughput.md)
+- [Run the Crawler](run-the-crawler.md) — visit every console route, judge it against the QA targets, register known findings.
+- [Aged Snapshots and Timing Sweeps](aged-snapshots-and-timing-sweeps.md) — build and restore 30 days of history, time every endpoint on it.
+- [Find Slow SQL with Statement Stats](find-slow-sql-with-statement-stats.md) — `pg_stat_statements` reports and attributing one route.
 
 ## Contribution Guides
 
@@ -38,6 +41,8 @@ out. Use these guides when you need to accomplish a specific task.
 ## Reference and Operations
 
 - [Configuration Reference](configuration-reference.md)
+- [Local Observability Stack](local-observability-stack.md) — Grafana, Tempo, Loki, Mimir, Faro, and the QA dashboards.
+- [QA Strategy](../qa/strategy.md) — which instrument catches which problem, the targets, how to measure.
 - [Archive Backlog and Backpressure](archive-backlog-and-backpressure.md)
 - [BEAM-Native Improvement Inventory](beam-native-improvement-inventory.md)
 

@@ -92,14 +92,19 @@ defmodule Cadence.Contacts.Bookings.UplinkLegs do
 
   @doc """
   Filters offer keys `{spacecraft_id, station_ref, provider_id}` to those with a bookable
-  primary uplink. The returned keys retain the offer's station ref.
+  primary uplink. The returned keys retain the offer's station ref. `opts[:stations]` is the
+  caller's mission station index, so a read that already has it does not read it again.
   """
-  def booking_keys(_org, _mission, []), do: MapSet.new()
+  def booking_keys(org, mission, offer_keys, opts \\ [])
 
-  def booking_keys(org, mission, offer_keys) do
+  def booking_keys(_org, _mission, [], _opts), do: MapSet.new()
+
+  def booking_keys(org, mission, offer_keys, opts) do
     ids = for {id, _ref, _provider} <- offer_keys, is_binary(id), uniq: true, do: id
     pins = booking_pins(org, mission, ids)
-    stations = GroundStations.station_ref_index(org, mission)
+
+    stations =
+      Keyword.get_lazy(opts, :stations, fn -> GroundStations.station_ref_index(org, mission) end)
 
     for {id, ref, provider} = key <- offer_keys,
         MapSet.member?(pins, {id, offer_station_id(ref, stations), provider}),
@@ -108,12 +113,8 @@ defmodule Cadence.Contacts.Bookings.UplinkLegs do
   end
 
   defp booking_pins(org, mission, ids) do
-    rules =
-      org
-      |> Comms.list_routing_rules_for_spacecrafts(mission, ids)
-      |> Map.values()
-      |> List.flatten()
-      |> Enum.filter(&primary_uplink?/1)
+    # Only the primary uplink rules are read (and built): a fleet's other rules are not the offer's.
+    rules = Comms.list_primary_uplink_rules_for_spacecrafts(org, mission, ids)
 
     transports =
       Comms.fetch_transport_versions(
@@ -208,8 +209,9 @@ defmodule Cadence.Contacts.Bookings.UplinkLegs do
   def dropped?(%ProviderReservation{} = reservation) do
     status = uplink_status(reservation.cadence_accepted_snapshot_document)
 
+    # "requested" is Cadence's own pre-answer state, not the provider taking the leg out (QA-12801).
     is_map(get_in(reservation.request_document || %{}, ["uplink"])) and
-      status not in [nil, "included"]
+      status not in [nil, "requested", "included"]
   end
 
   @doc """

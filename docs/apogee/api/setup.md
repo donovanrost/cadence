@@ -144,10 +144,19 @@ has none yet. Archived spacecraft are included (plans still name them).
 
 - **By ids**: `?ids=a,b,c`, at most 100 (the small sets a screen already knows). Unknown ids are
   left out. `next_cursor` is null. More than 100 is `422 invalid_params` (`details.ids`).
-- **The whole mission, in pages**: no `ids`. Sorted by name, then id, so pages are stable. `limit`
-  1–500 (default 500; a limit outside 1–500 falls back to 500); pass the previous `meta.next_cursor` as `?cursor=` for the next page, null
-  on the last. There is no unpaged list. A cursor the server didn't make is `422 invalid_params`
-  (`details.cursor`).
+- **By SCIDs** (R50a): `?scids=312,313`, at most 100, the same answer and bounds
+  (`details.scids`; a value that is not a whole number is `422 invalid_params` too). A URL that
+  holds a SCID names its spacecraft with this read.
+- **Search** (R50a): `?q=text` is a page of the **active** spacecraft whose name contains the text
+  (any case) or whose SCID starts with it, sorted by name then id (the rule of a dashboard's scope
+  picker, `GET /dashboards/scope-spacecraft`). `limit` 1-50 (default 20; outside that falls back to
+  20), `cursor` as below. `data.matched` is how many spacecraft match, not the page, so a picker can
+  say "20 of 312". An empty `q` matches all. Archived spacecraft are found by `ids` and `scids`,
+  not by search.
+- **No `q`, `ids` or `scids`** is the search with an empty `q`: every active spacecraft, a page of
+  20 (`limit` 1-50), with `data.matched`. There is no form that answers more than 100 names (R50a;
+  it was a page of up to 500 with no count). A cursor the server didn't make is `422
+  invalid_params` (`details.cursor`).
 
 ## `GET /api/v1/missions/:mission_id/spacecraft/:spacecraft_id`
 
@@ -658,7 +667,7 @@ Profile detail with **schema-driven sections** (`Cadence.Fleet.SpacecraftTypes.C
     {"key": "catalog", "label": "Catalog", "fields": [{"path": "catalog_revision_id", "type": "reference", "value": null, "…": "…"}]}
   ],
   "applications": {"telemetry_decom": {}},
-  "rules": [], "overrides": [], "routing_model": "per_spacecraft",
+  "rules": [], "routing_model": "per_spacecraft",
   "versions": [{"version": 4, "created_at": "2026-10-19T02:29:00Z", "actor": null,
                 "spacecraft_count": 497}]
 }}
@@ -670,11 +679,12 @@ Profile detail with **schema-driven sections** (`Cadence.Fleet.SpacecraftTypes.C
   field diffs per revision come from `GET /config/revisions?entity_kind=spacecraft_profile&entity_id=`.
   `type` is `integer | boolean | enum | string | reference`; `runtime_impact` is
   `generation | routes | none`. Enum options come as `[{value, label}]`.
-- `rules` and `overrides` come from domain's profile routing (DECISIONS #3, shapes in domain.md
-  "P2 additions"). `routing_model` is `"profile"` when the profile has rules, else
+- `rules` comes from domain's profile routing (DECISIONS #3, shapes in domain.md "P2 additions");
+  the overrides are a page of their own, `GET .../profiles/:profile_id/overrides` below (R95: a
+  profile can hold one per craft, so the detail sends only the counts). `routing_model` is `"profile"` when the profile has rules, else
   `"per_spacecraft"` (legacy per-spacecraft rules not yet lifted). `override_count` and each
   field's `overridden_by` count the spacecraft overriding that path.
-  - `overrides[].composition` (D2, #543): for a `catalog_revision_id` override, the composition
+  - `overrides[].composition` (D2, #543; on the overrides page): for a `catalog_revision_id` override, the composition
     behind the catalog revision it sets (shape in setup.md's 'Compositions' section); null for
     any other override or a revision without one.
 - `extra_routes` (ux U79), beside `overrides`: one entry per extra route a spacecraft on this
@@ -697,6 +707,25 @@ Profile detail with **schema-driven sections** (`Cadence.Fleet.SpacecraftTypes.C
   app's declared contract; that's planned.
 
 Errors: `404 profile_not_found`.
+
+## `GET /api/v1/missions/:mission_id/profiles/:profile_id/overrides`
+
+The overrides of the active spacecraft on the profile (R95, QA-2518), a page at a time by
+spacecraft name, spacecraft id, then path. `?limit=` 1-200 (default 100), `?cursor=` the previous
+`meta.next_cursor`, `?spacecraft_id=` only that spacecraft's. Refetch on `invalidate` with
+`spacecraft` or `configuration`.
+
+```json
+{"data": {"overrides": [
+   {"spacecraft": {"id": "…", "name": "EARENDIL-001"}, "section": "catalog",
+    "path": "catalog_revision_id", "profile_value": "…", "spacecraft_value": "…",
+    "composition": null, "reason": null, "since_revision": 3, "set_at": "…",
+    "actor": null, "redundant": false}]},
+ "meta": {"total": 500, "next_cursor": "…" }}
+```
+
+`total` is the whole count under the same filter. An unreadable cursor is `422 invalid_params`; a
+profile that isn't the mission's is `404 profile_not_found`.
 
 ## `GET /api/v1/missions/:mission_id/catalog` (C1)
 
@@ -1146,7 +1175,11 @@ provider_account_not_found`. A stale view answers which thing changed, with its 
 
 - `GET /` (PA2) → `{account: <PA1 row> + {version, credential: {ref, version: int | null, status:
   "active" | "revoked" | "missing"}, guardrails: {allowed_services: [..] | null, allowed_stations:
-  [..] | null}}, grants: [<grant>], permissions}`.
+  [..] | null}}, grants: [<grant>], grantable_missions: [{id, name}], grantable_total: int,
+  permissions}`.
+  - `grantable_missions` are the missions with no active grant on the account, by name, at most
+    50; `grantable_total` counts them all. The grant sheet offers these, never the listed grants
+    subtracted from the org's missions (QA-13301).
   - `credential.status` is `missing` (and `version` `null`, only then) when no credential is
     registered under the account's reference (older accounts). There's nothing to revoke.
   - `credential.ref` is masked (`"…"` and the last 6 characters). The reference isn't a secret,
@@ -1192,8 +1225,17 @@ platform`), `limit` (default 100; clamped to 1–200), and `cursor` (from `next_
 access, provider accounts, account, platform) are always included.
 
 `{events: [{id, at, actor: {kind, id, name} | null, kind, action, target: {kind, id, label} |
-null, mission: {id, name} | null, reason}], sources: {included, missing}, next_cursor}`, newest
-first.
+null, mission: {id, name} | null, reason}], sources: {included, missing}, built_at, next_cursor}`,
+newest first.
+
+- `built_at` (R88): when the server last built the log from its sources (UTC, or `null` until the
+  organization's first build ends, with `events: []`). The read never builds: it returns the
+  entries as built, and asks for a background build when they are older than 5 s (one in flight per
+  organization). An audited write starts a build itself (R108c: a debounced trigger, about 300 ms
+  after the write, at most 1 s while writes keep coming), so the entry shows within about a second
+  and an open screen is told to refetch (`audit` on the `organization:<id>` channel, realtime.md).
+  The 5 s bound stays as the backstop for a write that announced nothing. The console says "as of
+  <built_at>"; a `null` is "being built", never an empty log.
 
 - Who's named (#470): a current member of this organization by display name (`null` without
   one), with their id; a former member by display name with `id: null` (ca-security). This is
@@ -1223,11 +1265,8 @@ first.
     changed" / ": EARENDIL-004 was archived" ("3 of its spacecraft were archived") / ":
     commanding was turned off for EARENDIL-004" ("for 3 of its spacecraft"), else
     "Canceled 12 uplinks of <label>." Notes and members' outcomes (failed, completed) aren't
-    audit entries. A standalone request (no group) keeps "Requested X" and "Approved X" /
-    "Rejected X", target `{kind: "command_request", …}`, and adds "Canceled X" (an operator, with
-    the reason) or "Canceled X on <spacecraft>: it expired before release" (Cadence). The window
-    is applied in SQL and each part is capped at 200 per mission, so a 1,000-target group is a
-    handful of rows;
+    audit entries. Every command request belongs to a group, so a request has no entry of its own
+    (R108c). The window is applied in SQL, so a 1,000-target group is a handful of rows;
   - `access`: invitations sent, accepted (by the new member) and revoked; members joining
     without an invitation; role changes and removals (by the admin who made them). Each carries
     its actor, so `actor_id` finds a person's own access events;
@@ -1639,7 +1678,7 @@ writes nothing:
 `{groups: [{transport: {id, name}, direction, role, enabled_count, disabled_count,
 spacecraft_count}]}`: active routing rules grouped by transport, direction and role, sorted by
 transport name. A thousand per-spacecraft rules read as a few lines; `GET /routing-rules` with
-`transport_id` lists one group's rules.
+`transport_id`, `direction` and `role` lists one group's rules.
 
 Edits go through change sets (`ground_station` and `transport` kinds; see changes.md). Refetch on
 `invalidate` with `configuration` or `spacecraft`.
@@ -1694,9 +1733,12 @@ Edits go through change sets (`ground_station` and `transport` kinds; see change
   direct one. `delivery_auth` is `mtls` or `plaintext` for a
   provider-managed transport (how its deliveries authenticate, #1105) and `null` for any other
   origin. `404 transport_not_found`.
-- `GET .../routing-rules?spacecraft_id=&transport_id=&limit=&cursor=` → `{rules: [{id, display_name,
+- `GET .../routing-rules?spacecraft_id=&transport_id=&direction=&role=&limit=&cursor=` → `{rules: [{id, display_name,
   purpose, direction, role, enabled, active, spacecraft: {id, name}, transport: {id, display_name,
-  version}}], total, next_cursor}`. Sorted by spacecraft name, then rule name. `limit` is 1–500
+  version}}], total, next_cursor}`. Sorted by spacecraft name, then rule name; `total` counts the
+  rules the filters match. `direction` (`inbound`, `outbound`, `bidirectional`) and `role`
+  (`primary`, `candidate`, `contributing`) name a routing group with `transport_id`; another value is
+  `422`. `limit` is 1–500
   (default 100); pass `next_cursor` back as `cursor`, and `null` means the last page. This changes with
   DECISIONS #3 (rules on the profile).
 

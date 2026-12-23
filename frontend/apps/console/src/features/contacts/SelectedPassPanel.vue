@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SettleZone from "@/observability/screen/SettleZone.vue";
+import { createSettleGate, type SettleGate } from "@/observability/screen/settle.ts";
 import type { MissionId, Scid } from "@/api/index.ts";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
@@ -48,15 +50,13 @@ import PassTechnical from "./PassTechnical.vue";
 import BookedRow from "./BookedRow.vue";
 import ReservationRecord from "./ReservationRecord.vue";
 import { passAttentions, passAttentionTag, passUnshown } from "./passAttention.ts";
-import { noRecoverText, readinessTag, reasonKey, reasonLink, recoverable } from "./readiness.ts";
-import RecoverUplink from "./RecoverUplink.vue";
+import PassReadiness from "./PassReadiness.vue";
 import ReleasePass from "./ReleasePass.vue";
 import ContactEndAction from "./ContactEndAction.vue";
 import { endedCode, endedLine, endedTag } from "./contactEnd.ts";
 import PassUplinks from "./PassUplinks.vue";
 import { contactTrail } from "./trail.ts";
 import { offPlanLine } from "./singleBookings.ts";
-import { useCommandAccess } from "@/features/commands/index.ts";
 import { stationLabel } from "./gantt.ts";
 import { elevationFact } from "@/features/scheduling/geometry.ts";
 
@@ -77,9 +77,14 @@ const props = defineProps<{
   failed?: boolean;
   /** Why it couldn't load (the error's own words), under the headline. */
   failedWhy?: string | null;
+  /** QA-MS303: held by the screen while the pass and the reads inside the zone below are out. */
+  gate?: SettleGate | undefined;
 }>();
 defineEmits<{ changed: [] }>();
 const now = useNow();
+/** Without a screen gate (the history drawer) nothing is held back. */
+const zoneGate = props.gate ?? createSettleGate(0);
+const settled = computed(() => (props.gate ? props.gate.settled.value : true));
 /** The live provider change on this pass (its attention item), for the decision block. */
 /** U45: every open item on the pass, top first; each block finds its own. */
 const items = computed(() => (props.pass ? passAttentions(props.pass) : []));
@@ -126,20 +131,10 @@ const tag = computed(() => {
       : contactStateWord[state.value];
   return { state: contactOpState(state.value), label };
 });
-/** U33: readiness in the drawer ("Uplink ready" too); Recover while blocked or recovering. */
-const readiness = computed(() => {
-  const r = props.pass?.uplink_readiness;
-  const p = props.pass;
-  if (!r || !p) return null;
-  const tag = readinessTag(r, "drawer", { provider: p.source.provider_name, los: p.ends_at });
-  return { ...r, tag, link: reasonLink(r.reason) };
-});
 const releaseIssue = computed(() => {
   const a = itemOf("pass_release");
   return a ? attentionWords(a) : null;
 });
-// Recover is operate_mission, the same policy as abort (DECISIONS #42).
-const access = useCommandAccess();
 /** false only: null means no uplink leg was asked for (downlink only). */
 const uplinkUnconfirmed = computed(() => props.pass?.uplink_confirmed === false);
 const replan = computed(() => replanLink(props.pass, now.value.getTime()));
@@ -259,140 +254,109 @@ const countdown = computed(() => {
         :now="now"
         @changed="$emit('changed')"
       />
-      <SettlementBlock :mission-id="missionId" :pass-id="pass.id" />
-      <CutOffNote :cut-off="pass.incomplete_at_end" />
-      <ScidMismatchNote
-        :mismatch="pass.scid_mismatch"
-        :spacecraft="spacecraft?.name ?? pass.spacecraft?.name ?? null"
-      />
-      <ListenerOverlapNote :overlap="pass.listener_overlap" />
-      <AttentionBlock
-        v-if="resolutionItem"
-        :mission-id="missionId"
-        :attention="resolutionItem"
-        @changed="$emit('changed')"
-      />
-      <!-- §11 L14 (ux U44): a provider's change to this pass, decided here. -->
-      <ProviderChangeBlock
-        v-if="liveChange"
-        :key="liveChange.target.id"
-        :mission-id="missionId"
-        :target="liveChange.target"
-        :conflict="liveChange.conflict"
-        :fields="liveChange.fields"
-        :title="liveChange.title"
-        :evidence="liveChange.evidence"
-        :now="now"
-        @changed="$emit('changed')"
-      />
-      <!-- ux U44 pass history (api, L14 flown passes): every change and its outcome. -->
-      <PassChangeHistory
-        :mission-id="missionId"
-        :pass-id="pass.id"
-        :provider="pass.source.provider_name ?? null"
-        :live-change-id="liveChange?.target.id ?? null"
-        :now="now"
-        @changed="$emit('changed')"
-      />
-      <div class="flex flex-wrap items-center gap-3">
-        <RouterLink
-          v-if="spacecraft && spacecraft.scid !== null"
-          :to="{ name: 'ops.spacecraft', params: { scId: spacecraft.scid } }"
-          class="max-md:hit-44 font-display text-lg font-semibold text-readout no-underline hover:underline"
-          >{{ spacecraft.name }}</RouterLink
-        >
-        <span v-else-if="spacecraft" class="font-display text-lg font-semibold text-readout">{{
-          spacecraft.name
-        }}</span>
-        <ApTag v-if="tag" :state="tag.state" :label="tag.label" />
-        <!-- U45: the top attention item, the rest counted beside it. -->
-        <template v-if="attentionTag">
-          <ApTag :state="attentionTag.state" :label="attentionTag.label" />
-          <span v-if="attentionTag.more" class="font-mono text-sm text-text-3"
-            >+{{ attentionTag.more }}</span
-          >
-        </template>
-        <ApTag v-if="uplinkUnconfirmed" state="caution" label="Uplink unconfirmed" />
-        <ApTag v-if="pass.off_plan" state="neutral" label="Off-plan" />
-      </div>
-      <p v-if="pass.off_plan" class="m-0 text-sm text-text-2">
-        {{ offPlanLine(pass.off_plan, now) }}
-      </p>
-      <BookedRow v-else :mission-id="missionId" :pass="pass" />
-      <p v-if="pass.contact_ended" class="m-0 text-sm text-text-2">
-        {{ endedLine(pass.contact_ended, pass.source.provider_name, now) }}
-      </p>
-      <!-- U56: a provider's reason code is worded or left out; the raw key lives here. -->
-      <details v-if="endedCode(pass.contact_ended)" class="text-xs text-text-3">
-        <summary class="cursor-pointer font-mono uppercase">Technical details</summary>
-        <p class="m-0 pt-1 font-mono">reason: {{ endedCode(pass.contact_ended) }}</p>
-      </details>
-      <p class="m-0 font-mono text-md text-text-2 uppercase">
-        {{ pass.station.name ?? stationLabel(pass) }} ·
-        <span class="text-readout">{{ countdown }}</span>
-      </p>
-      <div v-if="readiness?.tag" class="flex flex-col gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <ApTag :state="readiness.tag.state" :label="readiness.tag.label" />
-          <span v-if="readiness.tag.sentence" class="text-sm text-text-2">{{
-            readiness.tag.sentence
-          }}</span>
-          <RouterLink
-            v-if="readiness.link"
-            :to="readiness.link.to"
-            class="max-md:hit-44 text-sm text-readout underline hover:text-bright"
-            >{{ readiness.link.label }}</RouterLink
-          >
-        </div>
-        <p
-          v-if="
-            readiness.state === 'blocked' &&
-            !recoverable(readiness.reason) &&
-            noRecoverText(readiness.reason)
-          "
-          class="m-0 text-sm text-text-2"
-        >
-          {{ noRecoverText(readiness.reason) }}
-        </p>
-        <RecoverUplink
-          v-else-if="readiness.state === 'blocked' && recoverable(readiness.reason)"
+      <!-- QA-MS303: the settlement read lands after the pass; what is below waits for it, once. -->
+      <SettleZone :gate="zoneGate">
+        <SettlementBlock :mission-id="missionId" :pass-id="pass.id" />
+        <CutOffNote :cut-off="pass.incomplete_at_end" />
+        <ScidMismatchNote
+          :mismatch="pass.scid_mismatch"
+          :spacecraft="spacecraft?.name ?? pass.spacecraft?.name ?? null"
+        />
+        <ListenerOverlapNote :overlap="pass.listener_overlap" />
+        <AttentionBlock
+          v-if="resolutionItem"
           :mission-id="missionId"
-          :pass-id="pass.id"
-          :recovering="false"
-          :can-recover="access.abort"
+          :attention="resolutionItem"
           @changed="$emit('changed')"
         />
-        <!-- U33 amendment 2: the raw key lives here only, never in the copy. -->
-        <details v-if="readiness.reason" class="text-xs text-text-3">
+        <!-- §11 L14 (ux U44): a provider's change to this pass, decided here. -->
+        <ProviderChangeBlock
+          v-if="liveChange"
+          :key="liveChange.target.id"
+          :mission-id="missionId"
+          :target="liveChange.target"
+          :conflict="liveChange.conflict"
+          :fields="liveChange.fields"
+          :title="liveChange.title"
+          :evidence="liveChange.evidence"
+          :now="now"
+          @changed="$emit('changed')"
+        />
+        <!-- ux U44 pass history (api, L14 flown passes): every change and its outcome. -->
+        <PassChangeHistory
+          :mission-id="missionId"
+          :pass-id="pass.id"
+          :provider="pass.source.provider_name ?? null"
+          :live-change-id="liveChange?.target.id ?? null"
+          :now="now"
+          @changed="$emit('changed')"
+        />
+      </SettleZone>
+      <div v-show="settled" class="contents">
+        <div class="flex flex-wrap items-center gap-3">
+          <RouterLink
+            v-if="spacecraft && spacecraft.scid !== null"
+            :to="{ name: 'ops.spacecraft', params: { scId: spacecraft.scid } }"
+            class="max-md:hit-44 font-display text-lg font-semibold text-readout no-underline hover:underline"
+            >{{ spacecraft.name }}</RouterLink
+          >
+          <span v-else-if="spacecraft" class="font-display text-lg font-semibold text-readout">{{
+            spacecraft.name
+          }}</span>
+          <ApTag v-if="tag" :state="tag.state" :label="tag.label" />
+          <!-- U45: the top attention item, the rest counted beside it. -->
+          <template v-if="attentionTag">
+            <ApTag :state="attentionTag.state" :label="attentionTag.label" />
+            <span v-if="attentionTag.more" class="font-mono text-sm text-text-3"
+              >+{{ attentionTag.more }}</span
+            >
+          </template>
+          <ApTag v-if="uplinkUnconfirmed" state="caution" label="Uplink unconfirmed" />
+          <ApTag v-if="pass.off_plan" state="neutral" label="Off-plan" />
+        </div>
+        <p v-if="pass.off_plan" class="m-0 text-sm text-text-2">
+          {{ offPlanLine(pass.off_plan, now) }}
+        </p>
+        <BookedRow v-else :mission-id="missionId" :pass="pass" />
+        <p v-if="pass.contact_ended" class="m-0 text-sm text-text-2">
+          {{ endedLine(pass.contact_ended, pass.source.provider_name, now) }}
+        </p>
+        <!-- U56: a provider's reason code is worded or left out; the raw key lives here. -->
+        <details v-if="endedCode(pass.contact_ended)" class="text-xs text-text-3">
           <summary class="cursor-pointer font-mono uppercase">Technical details</summary>
-          <p class="m-0 pt-1 font-mono">reason: {{ reasonKey(readiness.reason) }}</p>
+          <p class="m-0 pt-1 font-mono">reason: {{ endedCode(pass.contact_ended) }}</p>
         </details>
+        <p class="m-0 font-mono text-md text-text-2 uppercase">
+          {{ pass.station.name ?? stationLabel(pass) }} ·
+          <span class="text-readout">{{ countdown }}</span>
+        </p>
+        <PassReadiness :mission-id="missionId" :pass="pass" @changed="$emit('changed')" />
+        <ApStateTrail v-if="state" :steps="contactTrail(state)" label="Contact state" />
+        <ApKeyValue :items="facts" />
+        <PassTechnical :mission-id="missionId" :pass-id="pass.id" />
+        <ReservationRecord
+          :mission-id="missionId"
+          :pass-id="pass.id"
+          :provider-name="pass.source.provider_name"
+          :plan="pass.plan"
+        />
+        <PassUplinks :mission-id="missionId" :pass-id="pass.id" />
+        <ApButton v-if="replan" size="compact" :to="replan">Re-plan</ApButton>
+        <ContactEndAction
+          :mission-id="missionId"
+          :pass="pass"
+          :spacecraft="spacecraft?.name ?? craftName(pass.spacecraft?.name)"
+          :now="now"
+          @changed="$emit('changed')"
+        />
+        <ReleasePass
+          :mission-id="missionId"
+          :pass="pass"
+          :spacecraft="spacecraft?.name ?? craftName(pass.spacecraft?.name)"
+          :now="now"
+          @changed="$emit('changed')"
+        />
       </div>
-      <ApStateTrail v-if="state" :steps="contactTrail(state)" label="Contact state" />
-      <ApKeyValue :items="facts" />
-      <PassTechnical :mission-id="missionId" :pass-id="pass.id" />
-      <ReservationRecord
-        :mission-id="missionId"
-        :pass-id="pass.id"
-        :provider-name="pass.source.provider_name"
-        :plan="pass.plan"
-      />
-      <PassUplinks :mission-id="missionId" :pass-id="pass.id" />
-      <ApButton v-if="replan" size="compact" :to="replan">Re-plan</ApButton>
-      <ContactEndAction
-        :mission-id="missionId"
-        :pass="pass"
-        :spacecraft="spacecraft?.name ?? craftName(pass.spacecraft?.name)"
-        :now="now"
-        @changed="$emit('changed')"
-      />
-      <ReleasePass
-        :mission-id="missionId"
-        :pass="pass"
-        :spacecraft="spacecraft?.name ?? craftName(pass.spacecraft?.name)"
-        :now="now"
-        @changed="$emit('changed')"
-      />
     </div>
   </ApPanel>
 </template>

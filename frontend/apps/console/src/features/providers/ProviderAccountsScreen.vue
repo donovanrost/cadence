@@ -2,6 +2,8 @@
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useRemoteQuery } from "@/api";
+import SettleZone from "@/observability/screen/SettleZone.vue";
+import { createSettleGate, holdWhile } from "@/observability/screen/settle.ts";
 import { canAdministerOrganization, useConsoleScope, useSession } from "@/shell";
 import { ApButton, ApEmptyState, ApPageHeader, plural } from "@/ui";
 import AddAccountPanel from "./AddAccountPanel.vue";
@@ -40,6 +42,10 @@ const selected = computed(() => {
     ? (state.value.value.accounts.find((a) => a.id === id) ?? null)
     : null;
 });
+/** QA-2002: the account's detail, history and add form load above the list; the list waits for them. */
+const gate = createSettleGate();
+const detailAhead = computed(() => Boolean(route.params.accountId));
+holdWhile(gate, () => detailAhead.value && state.value.status === "loading");
 const canManage = computed(
   () =>
     state.value.status === "ready" &&
@@ -68,28 +74,32 @@ const notProvided = computed(
         >Add provider account</ApButton
       >
     </ApPageHeader>
-    <ProviderAccountDetail
-      v-if="selected && organization && state.status === 'ready'"
-      :key="selected.id"
-      :organization="organization"
-      :account="selected"
-      :can-manage="canManage"
-      @changed="onChanged"
-    />
-    <AccountHistory
-      v-if="selected && organization && state.status === 'ready'"
-      :key="`history-${selected.id}`"
-      ref="history"
-      :org-id="organization.id"
-      :account-id="selected.id"
-    />
-    <AddAccountPanel
-      v-if="adding && canManage && organization && state.status === 'ready'"
-      :organization="organization"
-      :adapters="state.value.adapters"
-      @added="refetch"
-    />
-    <AccountsPanel v-if="isAdmin" :state="state" :not-provided="notProvided" @retry="refetch" />
+    <SettleZone :gate>
+      <ProviderAccountDetail
+        v-if="selected && organization && state.status === 'ready'"
+        :key="selected.id"
+        :organization="organization"
+        :account="selected"
+        :can-manage="canManage"
+        @changed="onChanged"
+      />
+      <AccountHistory
+        v-if="selected && organization && state.status === 'ready'"
+        :key="`history-${selected.id}`"
+        ref="history"
+        :org-id="organization.id"
+        :account-id="selected.id"
+      />
+      <AddAccountPanel
+        v-if="adding && canManage && organization && state.status === 'ready'"
+        :organization="organization"
+        :adapters="state.value.adapters"
+        @added="refetch"
+      />
+    </SettleZone>
+    <div v-if="isAdmin" v-show="!detailAhead || gate.settled.value" class="contents">
+      <AccountsPanel :state="state" :not-provided="notProvided" @retry="refetch" />
+    </div>
     <ApEmptyState v-else state="off" headline="Org admins see this." />
   </div>
 </template>

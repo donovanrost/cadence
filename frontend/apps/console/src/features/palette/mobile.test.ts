@@ -8,7 +8,7 @@ import { grouped } from "./results.ts";
 
 const now = Date.parse("2026-11-13T03:00:00Z");
 const fleet = [spacecraftRow(312, { state: "critical" }), spacecraftRow(31)];
-const byId = new Map(fleet.map((sc) => [sc.id, sc]));
+const byId = (id: string) => fleet.find((sc) => sc.id === id) ?? null;
 
 const alarm = (id: string, sc: string, point: string, extra: Partial<Alarm> = {}): Alarm => ({
   id,
@@ -98,7 +98,7 @@ describe("phone search (Mobile.md › Search)", () => {
     const sc = phoneSpacecraftItems(fleet, "312");
     expect(sc[0]).toMatchObject({
       title: "EARENDIL-312",
-      subtitle: "SCID 312 · P13 · critical",
+      subtitle: "SCID 312",
       to: { name: "ops.spacecraft", params: { scId: 312, tab: "investigate" } },
       commandTo: null,
     });
@@ -113,6 +113,22 @@ describe("phone search (Mobile.md › Search)", () => {
       "Spacecraft",
     ]);
     expect(phoneSpacecraftItems(fleet, "")).toEqual([]);
+  });
+
+  it("adds the plane and the state to a phone spacecraft row once its row is read (R66)", () => {
+    const critical = fleet[0];
+    if (!critical) throw new Error("fleet");
+    const withRow = phoneSpacecraftItems(fleet, "312", (id) =>
+      id === critical.id ? critical : null,
+    );
+    expect(withRow[0]).toMatchObject({
+      subtitle: "SCID 312 · P13 · critical",
+      state: "crit",
+    });
+    expect(phoneSpacecraftItems(fleet, "312")[0]).toMatchObject({
+      subtitle: "SCID 312",
+      state: null,
+    });
   });
 
   it("says age in the largest whole unit", () => {

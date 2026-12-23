@@ -24,6 +24,7 @@ export async function routeHistory(page: Page, centre = 2): Promise<void> {
         t_end: new Date(t + width).toISOString(),
         min: mean - 0.2,
         max: mean + 0.2,
+        last: mean,
         mean,
         count: 60,
       });
@@ -39,6 +40,7 @@ export async function routeHistory(page: Page, centre = 2): Promise<void> {
           to: new Date(to).toISOString(),
           bucket_width_ms: width,
           truncated: false,
+          resolution: "raw",
           buckets,
         },
       },

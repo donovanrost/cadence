@@ -302,13 +302,21 @@ defmodule Cadence.GroundNetwork.Comms.ChangeSetsTest do
       {:ok, %{revision: 3}} =
         Configuration.submit(alice, mission, staged.change_set_id, params(staged))
 
-      assert {:ok, [%{op: :create, revisions: [2, 3], fields: fields}]} =
+      assert {:ok,
+              %{entries: [%{op: :create, revisions: [2, 3], fields: fields}], entry_total: 1}} =
                Configuration.compare(alice, mission, 1, 3)
 
       assert %{path: "region", before: nil, after: "Patagonia"} in fields
 
-      assert {:ok, [%{revision: 3, op: :update}, %{revision: 2, op: :create}]} =
-               Configuration.entity_history(alice, mission, "ground_station", station_id)
+      assert {:ok,
+              %{
+                revisions: [
+                  %{revision: 3, entries: [%{op: :update}]},
+                  %{revision: 2, entries: [%{op: :create}]}
+                ],
+                next_before: nil
+              }} =
+               Configuration.entity_revisions(alice, mission, "ground_station", station_id)
     end
   end
 

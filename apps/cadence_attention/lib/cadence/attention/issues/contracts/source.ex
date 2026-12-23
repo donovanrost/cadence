@@ -20,15 +20,38 @@ defmodule Cadence.Attention.Issues.Contracts.Source do
     * `resolved/2`: `resolved_since/3` for a source whose answer depends on the query's `now`.
     * `pass_attached?/0` (and `pass_issues/1` when the pass read sees more than `issues/1`): the
       source's issues carry `pass_refs` and show on pass rows.
+    * `pass_issues_for/2`: the same issues for given passes only, read by key (`%{reservation_ids,
+      scheduled_contact_ids}`) so the pass read costs the page, not the mission's open set. A source
+      that has it is asked this and neither of the two above.
     * `issue/2`: one issue by key, when that is cheaper than filtering `issues/1`.
     * `outcome/4` and `error/3`: build the answer to an action from what the `Actor` wrote. Reads
       builds the item; it writes nothing.
     * `superseded_by/0`: sources whose open issues hide this source's in `/counts` too.
+    * `timeout_ms/0`: how long the source has to answer one read (default: the configured
+      `:source_timeout_ms`, 3 s). A source that is not done in time is left out of the load and
+      named in its `degraded` list.
+
+  Rules every source keeps (a load reads the sources in parallel, `Issues.Run`):
+
+    * Callbacks run in a process of their own, with others' callbacks running at the same time.
+      Keep nothing in the process dictionary; a read two sources (or a source's `issues/1` and
+      `resolved/2`) share goes through `Cadence.Platform.ReadMemo.fetch/2`, which is single-flight
+      across them.
+    * `counts/2` must not build issues: it reads a count (a `COUNT`, a `GROUP BY`, a small
+      memoized read). A source that cannot count cheaply leaves `counts/2` out. A root test holds
+      each count equal to the open and acknowledged issues of the same world.
+    * A callback may raise or run out of time: the load then shows what the other sources said and
+      says which could not be read. It never shows the empty queue as nominal.
 
   Inversion (DEC-SP-4): config :cadence_attention, :attention_sources
   """
 
   alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Resolution}
+
+  @type pass_keys :: %{
+          reservation_ids: [binary()],
+          scheduled_contact_ids: [binary()]
+        }
 
   @callback source() :: String.t()
   @callback actions() :: [Action.t()]
@@ -41,6 +64,7 @@ defmodule Cadence.Attention.Issues.Contracts.Source do
   @callback resolved(Query.t(), since :: DateTime.t()) :: [map()]
   @callback pass_attached?() :: boolean()
   @callback pass_issues(Query.t()) :: [Issue.t()]
+  @callback pass_issues_for(Query.t(), pass_keys()) :: [Issue.t()]
   @callback issue(Query.t(), key :: binary()) :: Issue.t() | nil
   @callback outcome(Action.name(), Query.t(), before :: Issue.t() | nil, outcome :: term()) ::
               {:ok, Issue.t() | Resolution.t()}
@@ -49,6 +73,7 @@ defmodule Cadence.Attention.Issues.Contracts.Source do
   @callback error(Action.name(), Query.t(), reason :: term()) :: term()
   @callback superseded_by() :: [String.t()]
   @callback wire_keys() :: [atom()]
+  @callback timeout_ms() :: pos_integer()
 
   @optional_callbacks counts: 2,
                       resolved_since: 3,
@@ -56,11 +81,13 @@ defmodule Cadence.Attention.Issues.Contracts.Source do
                       resolved: 2,
                       pass_attached?: 0,
                       pass_issues: 1,
+                      pass_issues_for: 2,
                       issue: 2,
                       outcome: 4,
                       error: 3,
                       superseded_by: 0,
-                      wire_keys: 0
+                      wire_keys: 0,
+                      timeout_ms: 0
 
   @doc "Whether `module` implements the optional callback `function/arity` (loads the module first)."
   @spec implements?(module(), atom(), arity()) :: boolean()

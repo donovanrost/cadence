@@ -51,6 +51,9 @@ defmodule CadenceWeb.Console.Fleet.ConfigJSON do
     rollback_unknown_kind: 422,
     change_set_open: 409,
     rollback_in_progress: 409,
+    # QA-12701: a stored set holds at most `Limits.max_set_ops/0` ops; a rollback undoes at most as many entries.
+    change_set_full: 409,
+    rollback_too_large: 422,
     # U82: an archive refused because the transport or station is still used (stage, submit, review).
     in_use: 409
   }
@@ -95,6 +98,9 @@ defmodule CadenceWeb.Console.Fleet.ConfigJSON do
     change_set_open: "Finish or discard the open change set first.",
     rollback_in_progress:
       "A rollback is staged; apply or discard it before staging other changes.",
+    change_set_full: "The change set is full. Submit and apply it, then stage the rest.",
+    rollback_too_large:
+      "That rollback would undo too many changes at once. Roll back to a more recent revision.",
     in_use: "It's still in use, so it can't be archived."
   }
 

@@ -2,8 +2,10 @@ defmodule Cadence.CI.DevScriptCheck do
   @moduledoc false
 
   # Chaos is a paused lab; OTP cluster scripts run in their own CI test, and the
-  # ingress benchmark is a separate project with its own dependencies.
-  @excluded ~w(chaos ingress-benchmark otp_cluster)
+  # ingress benchmark is a separate project with its own dependencies. The aged-mission scripts
+  # (dev/aged, H1) run inside apps/cadence_web (`mix run`), whose modules and `cadence_history` this
+  # simulator-side check does not load; `dev/stack aged build` compiles them when it runs them.
+  @excluded ~w(aged chaos ingress-benchmark otp_cluster)
 
   def run(argv) do
     root =

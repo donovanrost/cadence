@@ -15,33 +15,19 @@ defmodule Cadence.ContactPlanning.AuditSources.PolicyEvents do
   alias Cadence.Platform.Repo
 
   @impl true
-  def entries_since(organization_id, {:mission, mission_id}, _since),
-    do: list(organization_id, mission_id)
+  def entries_since(organization_id, {:missions, mission_ids}, since) do
+    versions = list_versions(organization_id, mission_ids, since)
+    approvals = PlanningPolicies.list_policy_approvals_many(organization_id, mission_ids, since)
+
+    Enum.map(versions, &proposed/1) ++ Enum.map(approvals, &decided/1)
+  end
 
   def entries_since(_organization_id, :organization, _since), do: []
 
-  defp list(organization_id, mission_id) do
-    case PlanningPolicies.fetch_policy(organization_id, mission_id) do
-      {:ok, policy, _current} ->
-        id = policy.fleet_planning_policy_id
-
-        Enum.map(
-          list_versions(organization_id, mission_id, id),
-          &proposed(&1, id)
-        ) ++
-          Enum.map(
-            PlanningPolicies.list_policy_approvals(organization_id, mission_id, id),
-            &decided(&1, id)
-          )
-
-      {:error, _none} ->
-        []
-    end
-  end
-
-  defp proposed(version, id) do
+  defp proposed(version) do
     event(
-      id,
+      version.mission_id,
+      version.fleet_planning_policy_id,
       "proposed:#{version.version}",
       version.created_at,
       version.created_by,
@@ -50,11 +36,12 @@ defmodule Cadence.ContactPlanning.AuditSources.PolicyEvents do
     )
   end
 
-  defp decided(approval, id) do
+  defp decided(approval) do
     verb = if approval.decision in [:approved, "approved"], do: "Approved", else: "Rejected"
 
     event(
-      id,
+      approval.mission_id,
+      approval.fleet_planning_policy_id,
       "#{approval.decision}:#{approval.fleet_planning_policy_version}",
       approval.decided_at,
       approval.actor_user_id,
@@ -63,7 +50,7 @@ defmodule Cadence.ContactPlanning.AuditSources.PolicyEvents do
     )
   end
 
-  defp event(policy_id, key, at, actor_id, action, reason) do
+  defp event(mission_id, policy_id, key, at, actor_id, action, reason) do
     %{
       id: "contacts:planning_policy:#{policy_id}:#{key}",
       at: at,
@@ -72,19 +59,25 @@ defmodule Cadence.ContactPlanning.AuditSources.PolicyEvents do
       action: action,
       target: %{kind: "planning_policy", id: policy_id, label: "Planning policy"},
       mission: nil,
+      mission_id: mission_id,
       reason: reason
     }
   end
 
   # Moved here from the policy store (Z1-S5c): only this audit asks, and Reads may read its rows.
-  defp list_versions(organization_id, mission_id, policy_id) do
+  # One statement for every mission, newest version first within a mission.
+  defp list_versions(_organization_id, [], _since), do: []
+
+  defp list_versions(organization_id, mission_ids, since) do
     FleetPlanningPolicyVersionRow
     |> where(
       [version],
-      version.organization_id == ^organization_id and version.mission_id == ^mission_id and
-        version.fleet_planning_policy_id == ^policy_id
+      version.organization_id == ^organization_id and version.mission_id in ^mission_ids
     )
-    |> order_by([version], desc: version.version)
+    |> then(fn query ->
+      if since, do: where(query, [version], version.created_at >= ^since), else: query
+    end)
+    |> order_by([version], asc: version.mission_id, desc: version.version)
     |> Repo.all()
     |> Enum.map(&FleetPlanningPolicyVersionRow.to_domain/1)
   end

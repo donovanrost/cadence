@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApCallout, ApPanel } from "@/ui";
+import OmittedNote from "@/api/OmittedNote.vue";
 import InvitationRow from "./InvitationRow.vue";
 import { fetchMyInvitations } from "./api.ts";
 
@@ -33,5 +34,6 @@ function changed(text: string | null, failed: boolean) {
         @changed="changed"
       />
     </ul>
+    <OmittedNote :list="list.state.value.value" noun="invitations" />
   </ApPanel>
 </template>

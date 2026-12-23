@@ -2,6 +2,7 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, ref } from "vue";
 import { useHeldNewest } from "./useHeldNewest.ts";
+import { useTimelineScope } from "./useTimelineScope.ts";
 import { useRoute, useRouter } from "vue-router";
 import { describeApiError, usePagedQuery, useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
@@ -20,7 +21,7 @@ import {
   type TimeRange,
   formatWhen,
 } from "@/ui";
-import { useFleet } from "@/features/fleet/index.ts";
+import { SpacecraftPicker } from "@/features/fleet/index.ts";
 import {
   parseWindow,
   resolveWindow,
@@ -47,15 +48,7 @@ import EventTypeFilter from "./EventTypeFilter.vue";
 import SeverityFloor from "./SeverityFloor.vue";
 import EventLog from "./EventLog.vue";
 import { useTimelineDetail } from "./useTimelineDetail.ts";
-import {
-  densityBucketS,
-  scopeOptions,
-  scopeQuery,
-  scopeValue,
-  staleLine,
-  timelineScope,
-  withAlertingData,
-} from "./model.ts";
+import { densityBucketS, staleLine, withAlertingData } from "./model.ts";
 
 /** Timeline (OpsLists §Timeline): fleet-wide events, newest first, with a density strip. */
 const mission = useMissionScope();
@@ -83,21 +76,11 @@ const pickerWindow = computed<TimeRange>({
 const presets = windowPresets(new Date());
 /** E1 brush: drag across the strip to narrow the window to that span. */
 const brushTo = (r: TimeRange) => setWindow({ kind: "custom", from: r.from, to: r.to });
-const fleet = useFleet(missionId);
-const fleetRows = computed(() =>
-  fleet.state.value.status === "ready" ? fleet.state.value.value.spacecraft : [],
+const { scid, named, scope, scopeModel, scopeChoices, scopeHint, pickScope } = useTimelineScope(
+  missionId,
+  route,
+  router,
 );
-/** ?sc= / ?plane= (backlog §2); Investigate's History tab and B2 link pass ?sc=. */
-const scope = computed(() => timelineScope(route.query, fleetRows.value));
-const scopeModel = computed<string>({
-  get: () => scopeValue(scope.value),
-  set: (v) => {
-    router
-      .replace({ query: { ...route.query, ...scopeQuery(v) } })
-      .catch((e: unknown) => console.error("Navigation failed", e));
-  },
-});
-const scopeChoices = computed(() => scopeOptions(fleetRows.value, scope.value));
 const scopeWords = computed(() =>
   scope.value.kind === "spacecraft"
     ? ` · ${scope.value.name}`
@@ -122,7 +105,7 @@ function setKinds(next: EventKind[]) {
     .replace({ query: { ...route.query, kind: isDefault ? undefined : next.join(",") } })
     .catch((e: unknown) => console.error("Navigation failed", e));
 }
-// While ?sc= waits on the fleet read to resolve, don't fetch fleet-wide events by mistake.
+// While ?sc= waits on its lookup, don't fetch fleet-wide events by mistake.
 /** A typed key (§12 A4; compared by value): no JSON round trip, and the MissionId stays one. */
 /** U71 A9b: the Event type filter's choices; EventTypeFilter writes them. */
 const rawKinds = computed(() =>
@@ -147,7 +130,7 @@ type Key = Readonly<{
   sev: Floor | null;
 }>;
 const key = computed((): Key | null =>
-  typeof route.query.sc === "string" && fleet.state.value.status !== "ready"
+  scid.value !== null && named.state.value.status === "loading"
     ? null
     : {
         m: missionId.value,
@@ -266,7 +249,14 @@ const short = (iso: string) => formatWhen(iso, new Date());
   <div class="flex min-h-0 flex-1 flex-col gap-3 max-console:overflow-auto">
     <ApPageHeader :label="`${mission.mission.name} · timeline`" :title="title">
       <div class="flex flex-wrap items-end gap-3">
-        <ApSelect v-model="scopeModel" :options="scopeChoices" label="Scope" />
+        <ApSelect v-model="scopeModel" :options="scopeChoices" label="Scope" :hint="scopeHint" />
+        <SpacecraftPicker
+          :model-value="scope.kind === 'spacecraft' ? scope.id : ''"
+          label="Spacecraft"
+          clearable
+          placeholder="Search by name or SCID"
+          @chosen="pickScope"
+        />
         <ApTimeRange v-model="pickerWindow" label="Window" :presets="presets" />
       </div>
     </ApPageHeader>

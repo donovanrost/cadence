@@ -485,7 +485,7 @@ defmodule Cadence.Workspace.Dashboards.SourceRequestExecution do
             plan_result,
             source_request,
             freshness_now,
-            opts,
+            known_watermark_opts(opts, source_facts),
             server,
             cache_key,
             %{status: :stale, reasons: preflight.reasons, details: preflight.details}
@@ -499,7 +499,7 @@ defmodule Cadence.Workspace.Dashboards.SourceRequestExecution do
           plan_result,
           source_request,
           freshness_now,
-          opts,
+          known_watermark_opts(opts, source_facts),
           server,
           cache_key,
           %{status: :miss, reasons: []}
@@ -507,6 +507,10 @@ defmodule Cadence.Workspace.Dashboards.SourceRequestExecution do
         )
     end
   end
+
+  # The facts the cache lookup read stand for the resolve of a miss: the watermark is not scanned again.
+  defp known_watermark_opts(opts, %SourceFacts{} = source_facts),
+    do: Keyword.put(opts, :known_watermark, source_facts.watermark)
 
   defp resolve_and_store_source_result(
          %DashboardResolveRequest{} = resolve_request,

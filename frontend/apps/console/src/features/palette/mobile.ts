@@ -1,8 +1,8 @@
 import { SEVERITY_STATE, scidLabel, planeCode } from "@/ui";
 import type { Alarm } from "@/features/alarms/index.ts";
 import type { GroupRow } from "@/features/commands/index.ts";
-import { fleetOpState, fleetStateWord, type FleetSpacecraft } from "@/features/fleet/index.ts";
-import { spacecraftRank, type Group, type PaletteItem } from "./results.ts";
+import { fleetOpState, fleetStateWord, type SpacecraftName } from "@/features/fleet/index.ts";
+import { spacecraftRank, type Group, type PaletteItem, type SpacecraftFacts } from "./results.ts";
 
 /**
  * Phone search (Mobile.md › Search, ux 68d12603): Alarms → Requests → Spacecraft, matched here
@@ -22,7 +22,8 @@ export function ago(iso: string | null, now: number): string | null {
 /** Active alarms whose spacecraft (name or SCID) or point matches; critical first, newest first. */
 export function alarmItems(
   alarms: readonly Alarm[],
-  fleet: ReadonlyMap<string, FleetSpacecraft>,
+  /** The alarm's spacecraft by id (the names read of the alarms held). */
+  spacecraftOf: (id: string) => SpacecraftName | null,
   text: string,
   now: number,
 ): PaletteItem[] {
@@ -30,7 +31,7 @@ export function alarmItems(
   return alarms
     .filter((a) => a.active)
     .flatMap((a) => {
-      const sc = a.spacecraft_id ? fleet.get(a.spacecraft_id) : undefined;
+      const sc = a.spacecraft_id ? spacecraftOf(a.spacecraft_id) : null;
       const scHit = sc ? spacecraftRank(sc, text) : null;
       const pointHit = a.point.name.toLowerCase().includes(text) ? 30 : null;
       const rank = scHit ?? pointHit;
@@ -113,27 +114,36 @@ export function requestItems(
     });
 }
 
-/** Spacecraft by name or SCID; ↵ opens Investigate. */
+/** Spacecraft by name or SCID (the server's search); ↵ opens Investigate. */
 export function phoneSpacecraftItems(
-  fleet: readonly FleetSpacecraft[],
+  spacecraft: readonly SpacecraftName[],
   text: string,
+  /** The rows of the spacecraft found, when read (R66): SCID, plane and state, as the phone showed. */
+  factsOf: SpacecraftFacts = () => null,
 ): PaletteItem[] {
   if (text === "") return [];
-  return fleet
+  return spacecraft
     .map((sc) => ({ sc, rank: spacecraftRank(sc, text) }))
-    .filter((m): m is { sc: FleetSpacecraft; rank: number } => m.rank !== null)
+    .filter((m): m is { sc: SpacecraftName; rank: number } => m.rank !== null)
     .sort((a, b) => a.rank - b.rank || a.sc.scid - b.sc.scid)
-    .map(({ sc, rank }) => ({
-      key: `sc-${sc.id}`,
-      group: "Spacecraft" as const,
-      title: sc.name,
-      subtitle: [scidLabel(sc.scid), planeCode(sc.plane), fleetStateWord(sc.state).toLowerCase()]
-        .filter((p): p is string => p !== null)
-        .join(" · "),
-      hint: "",
-      state: fleetOpState(sc.state),
-      to: { name: "ops.spacecraft", params: { scId: sc.scid, tab: "investigate" } },
-      commandTo: null,
-      rank,
-    }));
+    .map(({ sc, rank }) => {
+      const row = factsOf(sc.id);
+      return {
+        key: `sc-${sc.id}`,
+        group: "Spacecraft" as const,
+        title: sc.name,
+        subtitle: [
+          scidLabel(sc.scid),
+          row === null ? null : planeCode(row.plane),
+          row === null ? null : fleetStateWord(row.state).toLowerCase(),
+        ]
+          .filter((p): p is string => p !== null)
+          .join(" · "),
+        hint: "",
+        state: row === null ? null : fleetOpState(row.state),
+        to: { name: "ops.spacecraft", params: { scId: sc.scid, tab: "investigate" } },
+        commandTo: null,
+        rank,
+      };
+    });
 }

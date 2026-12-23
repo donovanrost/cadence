@@ -4,8 +4,14 @@ defmodule Cadence.Fleet.CatalogRolloutTest do
 
   alias Cadence.Fleet.CatalogRollout
 
-  defp sc(id, type, version),
-    do: %{spacecraft_id: id, spacecraft_type_id: type, spacecraft_type_version: version}
+  defp row(version, count, override_pinned, already),
+    do: %{
+      spacecraft_type_id: "p1",
+      spacecraft_type_version: version,
+      count: count,
+      override_pinned: override_pinned,
+      already_on_revision: already
+    }
 
   test "override first, then already on the revision, else movable; default moves only the current version" do
     profile = %{
@@ -15,24 +21,15 @@ defmodule Cadence.Fleet.CatalogRolloutTest do
       catalog_revision_id: "rev-a"
     }
 
-    spacecraft = [
-      sc("cur-move", "p1", 3),
-      sc("cur-on", "p1", 3),
-      sc("cur-own", "p1", 3),
-      sc("old-move", "p1", 2),
-      # Pinned to its own catalog AND already on the target AND on an older version: once, as override.
-      sc("old-own-on", "p1", 1),
-      sc("loose", nil, nil)
-    ]
-
+    # The buckets of the old fixture: current version (cur-move, cur-on, cur-own), older (old-move,
+    # old-own-on pinned to its own catalog AND already on the target: once, as override).
     rollout =
       CatalogRollout.build(%{
         revision_id: "rev-b",
         numbers: %{"rev-a" => 3, "rev-b" => 4},
         profiles: [profile],
-        spacecraft: spacecraft,
-        own_catalog: MapSet.new(["cur-own", "old-own-on"]),
-        configured: %{"cur-on" => "rev-b", "old-own-on" => "rev-b", "cur-move" => "rev-a"}
+        counts: [row(3, 3, 1, 1), row(2, 1, 0, 0), row(1, 1, 1, 0)],
+        unprofiled_count: 1
       })
 
     assert rollout.revision == %{id: "rev-b", number: 4, label: "rev 4"}
@@ -69,9 +66,8 @@ defmodule Cadence.Fleet.CatalogRolloutTest do
                revision_id: "rev-b",
                numbers: %{},
                profiles: [profile],
-               spacecraft: [],
-               own_catalog: MapSet.new(),
-               configured: %{}
+               counts: [],
+               unprofiled_count: 0
              })
   end
 end

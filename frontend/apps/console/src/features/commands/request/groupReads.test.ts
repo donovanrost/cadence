@@ -34,6 +34,7 @@ const targetsOf = (n: number) =>
       verify_by: null,
       occurred_at: null,
     })),
+    placement: { plane: i % 4, slot: i + 1, phase_deg: null },
     last_event_at: null,
     blocked: null,
     withdrawn_after_go: null,

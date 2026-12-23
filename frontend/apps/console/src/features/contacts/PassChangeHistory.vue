@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useRemoteQuery, type MissionId } from "@/api/index.ts";
+import { decoders, useRemoteQuery, type MissionId } from "@/api/index.ts";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { ApCallout, ApStatusMark, ApTag } from "@/ui";
 import { historyEntry } from "@/features/now/index.ts";
@@ -39,7 +40,16 @@ const changes = computed(() => {
 });
 const shownAll = computed(() => {
   const s = read.state.value;
-  return s.status === "ready" ? (s.value.provider_changes ?? []).length : 0;
+  return s.status === "ready" ? decoders.cutTotal(s.value.provider_changes ?? []) : 0;
+});
+/** The lists as the server sent them, for the line that says some were left out (QA-2416). */
+const rawChanges = computed(() => {
+  const s = read.state.value;
+  return s.status === "ready" ? (s.value.provider_changes ?? []) : [];
+});
+const rawMoves = computed(() => {
+  const s = read.state.value;
+  return s.status === "ready" ? (s.value.window_moves ?? []) : [];
 });
 const entries = computed(() =>
   changes.value.map((c) => ({ c, e: historyEntry(c, props.provider, props.now) })),
@@ -139,6 +149,8 @@ function changed() {
         </template>
       </li>
     </ol>
+    <OmittedNote :list="rawMoves" noun="window moves" />
+    <OmittedNote :list="rawChanges" noun="provider changes" />
     <p v-if="shownAll >= MAX" class="m-0 text-xs text-text-3">Showing the latest 50 changes.</p>
   </section>
 </template>

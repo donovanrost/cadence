@@ -78,7 +78,7 @@ Cadence already has several useful measurement surfaces:
 - [`CadenceSimulator.SimulatorMetrics`](../apps/cadence_simulator/lib/cadence_simulator/simulator_metrics.ex)
   counts generated and transmitted bytes and supports sampled stage timings.
 - The [local observability stack](how-to/local-observability-stack.md) routes
-  OTLP metrics, logs, and traces into GreptimeDB, Loki, Tempo, and Grafana.
+  OTLP metrics, logs, and traces into Mimir, Loki, Tempo, and Grafana (through Alloy).
 
 These surfaces now answer whether the source and current semantic path are
 saturated, including socket-boundary bytes, executor byte/age backlog, semantic
@@ -308,7 +308,7 @@ shows receive distributions, byte backlog and age, backpressure, processing and
 persistence latency, semantic output, BEAM pressure, and metric-export health.
 
 When running on a laptop, include the same Compose overlay while starting the
-observability services. It replaces GreptimeDB, Tempo, Loki, and Grafana data
+observability services. It replaces Mimir, Tempo, Loki, Alloy, and Grafana data
 directories with size-capped tmpfs mounts, so the test cannot write telemetry
 history into host `./var` paths. Dashboard annotations should mark explicit
 phase transitions from the run manifest.
@@ -322,8 +322,8 @@ The executable semantic-path profile lives in
 [`compose.full-flow-tmpfs.yaml`](../dev/ingress-benchmark/compose.full-flow-tmpfs.yaml)
 with the exact workload in
 [`full-flow-500mbps-manifest.yaml`](../dev/ingress-benchmark/full-flow-500mbps-manifest.yaml).
-It starts an isolated source, Cadence, PostgreSQL, metrics-only collector,
-GreptimeDB, and Grafana. Every mutable data directory is a size-capped tmpfs;
+It starts an isolated source, Cadence, PostgreSQL, metrics-only Alloy,
+Mimir, and Grafana. Every mutable data directory is a size-capped tmpfs;
 the only published port is Grafana on `3300`; all bind mounts are read-only.
 Its container limits total 6.5 GiB inside an 8,394,457,088-byte Docker budget,
 leaving a 768 MiB Docker overhead reserve.
@@ -617,7 +617,8 @@ size-capped tmpfs. Filesystem and Postgres archive adapters have focused
 durability and idempotency tests, but their sustained storage throughput is not
 qualified by these runs.
 
-Grafana was verified through its provisioned API after the run. GreptimeDB
+Grafana was verified through its provisioned API after the run (metrics were
+still in GreptimeDB then; Mimir has since replaced it). GreptimeDB
 contained the raw-archive acknowledgement, attempt, batch-size, duration, and
 queue series, and the live dashboard returned the corrected exported
 `cadence_telemetry_ingress_archive_batch_size_bucket` query. This check caught
@@ -1258,7 +1259,7 @@ The protected paths include, when enabled:
 - filesystem ingress and protocol archives;
 - generated-corpus scratch space;
 - benchmark-mutated Postgres, QuestDB, or other history-store data;
-- GreptimeDB, Loki, Tempo, and Grafana data;
+- Mimir, Loki, Tempo, and Grafana data;
 - raw metric, trace, log, and result-sample staging; and
 - any temporary decompression or replay workspace.
 
@@ -1341,7 +1342,7 @@ summary.json
 - reasons the run cannot be used for qualification.
 
 Raw samples remain available so summary calculations can be reproduced. The
-bundle may link to retained Grafana, GreptimeDB, Loki, or Tempo data, but those
+bundle may link to retained Grafana, Mimir, Loki, or Tempo data, but those
 external systems are not the only copy of the qualification result.
 
 ## 18. Analysis And Qualification Rules

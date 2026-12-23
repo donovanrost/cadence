@@ -33,3 +33,48 @@ describe("ApRemote's failure role", () => {
     expect(roleOf(w)).toBe("alert");
   });
 });
+
+describe("ApRemote with a stale value (QA-2509, QA-2412)", () => {
+  const stale: RemoteState<string> = {
+    status: "ready",
+    value: "old body",
+    receivedAt: new Date("2026-12-17T09:40:02Z"),
+    stale: {
+      reason: "refresh_failed",
+      error: { kind: "unavailable", status: 503, message: "Cadence is unavailable." },
+      at: new Date("2026-12-17T09:41:05Z"),
+    },
+  };
+  const mountStale = (state: RemoteState<string>) =>
+    mount(ApRemote, {
+      props: { state },
+      slots: { default: (p: { value: unknown }) => `body:${String(p.value)}` },
+    });
+
+  it("keeps the body, says the refresh failed and when the data was read, and Retry emits", async () => {
+    const w = mountStale(stale);
+    const text = w.text().replace(/\s+/g, " ");
+    expect(text).toContain("body:old body");
+    expect(text).toContain("Couldn't refresh: Cadence is unavailable.. Showing data read at");
+    expect(w.find('[role="status"]').exists()).toBe(true);
+    await w.get("button").trigger("click");
+    expect(w.emitted("retry")).toHaveLength(1);
+    expect(w.find('[role="alert"]').exists()).toBe(true);
+  });
+
+  it("says the live updates stopped, with no Retry", () => {
+    const w = mountStale({
+      status: "ready",
+      value: "old body",
+      receivedAt: new Date(0),
+      stale: { reason: "no_heartbeat", since: new Date(0) },
+    });
+    expect(w.text()).toContain("Live updates stopped. Showing data read at");
+    expect(w.text()).toContain("body:old body");
+    expect(w.find("button").exists()).toBe(false);
+  });
+
+  it("shows no callout for a fresh value", () => {
+    expect(mountStale(ready).text()).toBe("body:x");
+  });
+});

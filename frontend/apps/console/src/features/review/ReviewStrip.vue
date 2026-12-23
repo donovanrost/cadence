@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApStatStrip, ApStatTile } from "@/ui";
+import { decoders } from "@/api";
+import { ApStatStrip, ApStatTile, formatCount } from "@/ui";
 import type { ReviewSummary } from "./api.ts";
 import { bytes, minutes, ownerCaption } from "./format.ts";
 
@@ -11,6 +12,8 @@ import { bytes, minutes, ownerCaption } from "./format.ts";
 const props = defineProps<{ summary: ReviewSummary }>();
 const counted = computed(() => props.summary.planned - props.summary.canceled);
 const flown = computed(() => props.summary.by_station.reduce((n, s) => n + s.flown_seconds, 0));
+/** Station lines the reader left out: the sums below cover the lines shown only (QA-2416). */
+const omitted = computed(() => decoders.omittedOf(props.summary.by_station));
 const volume = computed(() => props.summary.volume ?? null);
 const planned = computed(() => props.summary.by_station.reduce((n, s) => n + s.planned_seconds, 0));
 const plannedCaption = computed(() =>
@@ -65,8 +68,12 @@ const volumeTile = computed(() => {
     />
     <ApStatTile
       label="Minutes flown"
-      :value="minutes(flown)"
-      :caption="`of ${minutes(planned)} planned`"
+      :value="omitted > 0 ? `At least ${minutes(flown)}` : minutes(flown)"
+      :caption="
+        omitted > 0
+          ? `first ${formatCount(summary.by_station.length)} of ${formatCount(summary.by_station.length + omitted)} stations`
+          : `of ${minutes(planned)} planned`
+      "
     />
   </ApStatStrip>
 </template>

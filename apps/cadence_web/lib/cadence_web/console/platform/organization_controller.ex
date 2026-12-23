@@ -7,6 +7,7 @@ defmodule CadenceWeb.Console.Platform.OrganizationController do
 
   use CadenceWeb, :controller
 
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Policy
   alias Cadence.Workspace.{OrganizationAudit, OrganizationMissions}
   alias CadenceWeb.Console.Fleet.ConfigJSON
@@ -33,6 +34,7 @@ defmodule CadenceWeb.Console.Platform.OrganizationController do
           ConfigJSON.encode(%{
             events: data.events,
             sources: data.sources,
+            built_at: data.built_at,
             next_cursor: data.next_offset && Integer.to_string(data.next_offset)
           })
       })
@@ -77,11 +79,10 @@ defmodule CadenceWeb.Console.Platform.OrganizationController do
   defp kinds(value) do
     list = value |> to_string() |> String.split(",", trim: true)
 
-    if Enum.all?(list, &(&1 in OrganizationAudit.kinds())),
+    if Enum.all?(list, &(&1 in Audited.kinds())),
       do: {:ok, list},
       else:
-        {:error,
-         {:invalid_params, %{kinds: "must be from #{Enum.join(OrganizationAudit.kinds(), ", ")}"}}}
+        {:error, {:invalid_params, %{kinds: "must be from #{Enum.join(Audited.kinds(), ", ")}"}}}
   end
 
   defp non_negative(nil, default, _key), do: {:ok, default}

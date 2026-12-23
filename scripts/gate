@@ -107,6 +107,7 @@ backend() {
     mx workspace.run -t cadence.extensions.check -p cadence --order postorder --early-stop \
     --env-var MIX_ENV=test --
   step "backend: architecture check (0 new)" architecture_check
+  step "backend: baselines migrate per area stack" "$root/scripts/db/verify_baselines.sh"
   step "backend: dev scripts compile" \
     in_dir apps/cadence_simulator mx run --no-start --no-compile ../../scripts/ci/check_dev_scripts.exs
   local dir
@@ -157,6 +158,12 @@ frontend() {
   if frontend_changed frontend/apps/console || frontend_changed frontend/packages/apogee-ui; then
     step "frontend: console tests" \
       in_dir frontend/apps/console mise exec -- env -u CONSOLE_VITE_PORT -u CONSOLE_VITE_ORIGIN ../../node_modules/.bin/vp test --run
+    # The production build compiles templates the typecheck and the tests don't (a dangling v-else
+    # passed both, QA-101). It builds into a throwaway directory, so a running review stack keeps its build.
+    console_build_out=$(mktemp -d)
+    step "frontend: console build" \
+      in_dir frontend/apps/console mise exec -- env -u CONSOLE_VITE_PORT -u CONSOLE_VITE_ORIGIN ../../node_modules/.bin/vp build --outDir "$console_build_out" --emptyOutDir
+    rm -rf "$console_build_out"
   fi
 }
 

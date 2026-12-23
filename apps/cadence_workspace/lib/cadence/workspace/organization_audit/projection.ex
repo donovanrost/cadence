@@ -4,16 +4,17 @@ defmodule Cadence.Workspace.OrganizationAudit.Projection do
 
   The table holds every entry of every registered source (`Contracts.Source`), never a capped
   window. `refresh/1` is the build: the first one for an organization reads everything (the
-  backfill, run by its first read), a later one asks each source only for entries since the
+  backfill, run by the refresher), a later one asks each source only for entries since the
   organization's watermark less an overlap (`:organization_audit_overlap_ms`, 60 s, for late
   commits and clock skew) and upserts them by their stable entry key, so an entry read twice is one
   row. Entries each keep their place in the merge (`mission_pos`, `source_pos`, `seq`), so events at
   one instant read in the order the merge always gave them. `page/2` is the screen's one statement:
   window, actor, kinds and mission filters, order and paging all happen in SQL.
 
-  `ensure_fresh/1` bounds staleness: entries last built longer ago than
-  `config :cadence_workspace, :organization_audit_ttl_ms` are refreshed by the next read (0 refreshes on
-  every read). What an incremental refresh does not do, and a full `rebuild/1` does: drop an entry
+  A read never builds (R88, DEC-R88-1): `OrganizationAudit.list/2` reads `page/2` and `built_at/1`,
+  and when the entries are older than `config :cadence_workspace, :organization_audit_ttl_ms`
+  (`stale?/1`) asks `OrganizationAudit.Refresher` for a build, which runs outside the request.
+  What an incremental refresh does not do, and a full `rebuild/1` does: drop an entry
   whose source row was deleted, re-word an old sentence that bakes in a name (a spacecraft, a
   mission's name inside an approval-setting line) after the name changed, and fold a command
   group's cancels that arrived after the first build into the one entry per group and reason. Fact
@@ -23,6 +24,7 @@ defmodule Cadence.Workspace.OrganizationAudit.Projection do
   import Ecto.Query
 
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Workspace.OrganizationAudit.{BuildRow, EntryRow, Sources}
 
   @default_ttl_ms 5_000
@@ -31,15 +33,20 @@ defmodule Cadence.Workspace.OrganizationAudit.Projection do
   @keys ~w(kind id name label)a
   @fields ~w(id at actor kind action target mission reason)a
 
-  @doc "Refreshes the organization's entries when it has none yet or they are older than the bound."
-  @spec ensure_fresh(binary()) :: :ok
-  def ensure_fresh(organization_id) do
-    built_at = built_at(organization_id)
-
-    if built_at && DateTime.diff(DateTime.utc_now(), built_at, :millisecond) < ttl_ms(),
-      do: :ok,
-      else: refresh(organization_id)
+  @doc "When the organization's entries were last built (`nil`: never built)."
+  @spec built_at(binary()) :: DateTime.t() | nil
+  def built_at(organization_id) do
+    Repo.one(
+      from(b in BuildRow, where: b.organization_id == ^organization_id, select: b.built_at)
+    )
   end
+
+  @doc "Whether entries built at `built_at` are past the bound (never built is past it)."
+  @spec stale?(DateTime.t() | nil) :: boolean()
+  def stale?(nil), do: true
+
+  def stale?(built_at),
+    do: DateTime.diff(DateTime.utc_now(), built_at, :millisecond) >= ttl_ms()
 
   @doc "Builds the organization's entries: everything the first time, then what is new."
   @spec refresh(binary()) :: :ok
@@ -87,13 +94,8 @@ defmodule Cadence.Workspace.OrganizationAudit.Projection do
         :ok
       end)
 
-    :ok
-  end
-
-  defp built_at(organization_id) do
-    Repo.one(
-      from(b in BuildRow, where: b.organization_id == ^organization_id, select: b.built_at)
-    )
+    # An open console audit screen refetches (realtime.md, resource `audit`).
+    ScopedReadUpdates.publish(:audit_built, organization_id, nil)
   end
 
   @doc """

@@ -4,15 +4,20 @@ defmodule Cadence.Workspace.MissionHealthSampler do
 
   Silence is only classified as unavailable when a live realized contact
   explicitly expects downlink telemetry.
+
+  The sample is bounded (R60, QA-CPA01): per mission it asks Contacts and Commanding for their
+  health samples (`Schedule.health_sample/2`, `Queue.health_sample/4`), which read the open set
+  and the last `@seen_retention_seconds` (the window the sampler already dedups over), never the
+  mission's contact and command history.
   """
 
   use GenServer
 
   alias Cadence.Commanding.Queue
   alias Cadence.Contacts.Schedule
-  alias Cadence.Contacts.Schedule.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Fleet.MissionControl
   alias Cadence.MissionRuntime.Engine
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Observability
   alias Cadence.Telemetry.Query
 
@@ -28,12 +33,14 @@ defmodule Cadence.Workspace.MissionHealthSampler do
   @impl true
   def init(opts) do
     state = %{
-      command_entries_fun: Keyword.get(opts, :command_entries_fun, &command_entries/2),
-      contacts_fun: Keyword.get(opts, :contacts_fun, &contacts/1),
+      command_sample_fun: Keyword.get(opts, :command_sample_fun, &command_sample/4),
+      contacts_fun: Keyword.get(opts, :contacts_fun, &contacts/2),
       freshness_grace_seconds:
         Keyword.get(opts, :freshness_grace_seconds, @default_freshness_grace_seconds),
       interval_ms: Keyword.get(opts, :interval_ms, @default_interval_ms),
       latest_values_fun: Keyword.get(opts, :latest_values_fun, &latest_values/1),
+      organization_id_fun:
+        Keyword.get(opts, :organization_id_fun, &Missions.organization_id_for_mission/1),
       mission_ids_fun: Keyword.get(opts, :mission_ids_fun, &active_mission_ids/0),
       now_fun: Keyword.get(opts, :now_fun, &DateTime.utc_now/0),
       reporter: Keyword.get(opts, :reporter, Observability.metrics_reporter()),
@@ -84,11 +91,9 @@ defmodule Cadence.Workspace.MissionHealthSampler do
   end
 
   defp sample_mission(state, mission_id, now) do
-    %{realized: realized_contacts, scheduled: scheduled_contacts} =
-      state.contacts_fun.(mission_id)
-
-    expected_contacts = Enum.filter(realized_contacts, &expects_live_downlink?/1)
-    expected? = expected_contacts != []
+    contacts = state.contacts_fun.(mission_id, window_start(now))
+    expected_count = contacts.expected_live_downlink
+    expected? = expected_count > 0
     mission_attributes = %{"cadence.mission.id" => mission_id}
 
     record(state, "cadence.telemetry.expected", boolean_number(expected?), mission_attributes)
@@ -96,7 +101,7 @@ defmodule Cadence.Workspace.MissionHealthSampler do
     record(
       state,
       "cadence.contact.expected",
-      length(expected_contacts),
+      expected_count,
       mission_attributes
     )
 
@@ -124,9 +129,8 @@ defmodule Cadence.Workspace.MissionHealthSampler do
       )
     end
 
-    organization_id = organization_id(realized_contacts, scheduled_contacts)
-    state = sample_commands(state, organization_id, mission_id, now)
-    sample_contact_realizations(state, scheduled_contacts, realized_contacts, now)
+    state = sample_commands(state, state.organization_id_fun.(mission_id), mission_id, now)
+    sample_contact_realizations(state, mission_id, contacts.realizations, now)
   rescue
     _exception -> state
   end
@@ -134,15 +138,12 @@ defmodule Cadence.Workspace.MissionHealthSampler do
   defp sample_commands(state, nil, _mission_id, _now), do: state
 
   defp sample_commands(state, organization_id, mission_id, now) do
-    entries = state.command_entries_fun.(organization_id, mission_id)
-    pending = Enum.filter(entries, &(&1.lifecycle_state == :pending))
+    sample = state.command_sample_fun.(organization_id, mission_id, now, window_start(now))
     attributes = %{"cadence.mission.id" => mission_id}
 
-    record(state, "cadence.commanding.queue.pending", length(pending), attributes)
+    record(state, "cadence.commanding.queue.pending", sample.pending, attributes)
 
-    pending
-    |> Enum.filter(&eligible?(&1, now))
-    |> oldest_enqueued_at()
+    sample.oldest_eligible_enqueued_at
     |> age_seconds(now)
     |> case do
       age when is_number(age) ->
@@ -152,7 +153,7 @@ defmodule Cadence.Workspace.MissionHealthSampler do
         :ok
     end
 
-    Enum.reduce(entries, state, fn entry, acc ->
+    Enum.reduce(sample.deadlines, state, fn entry, acc ->
       record_command_deadline(acc, entry, mission_id, now)
     end)
   end
@@ -180,45 +181,31 @@ defmodule Cadence.Workspace.MissionHealthSampler do
     end
   end
 
-  defp sample_contact_realizations(state, scheduled_contacts, realized_contacts, now) do
-    scheduled_by_id =
-      Map.new(scheduled_contacts, &{&1.scheduled_contact_id, &1})
+  defp sample_contact_realizations(state, mission_id, realizations, now) do
+    Enum.reduce(realizations, state, fn realization, acc ->
+      realized_contact_id = realization.realized_contact_id
 
-    Enum.reduce(realized_contacts, state, fn realized_contact, acc ->
-      realized_contact_id = realized_contact.realized_contact_id
-
-      with false <- Map.has_key?(acc.seen_realized_contacts, realized_contact_id),
-           scheduled_contact_id when is_binary(scheduled_contact_id) <-
-             realized_contact.scheduled_contact_id,
-           %ScheduledContact{} = scheduled_contact <-
-             Map.get(scheduled_by_id, scheduled_contact_id),
-           %DateTime{} = realized_at <- realized_contact.realized_at do
+      if Map.has_key?(acc.seen_realized_contacts, realized_contact_id) do
+        acc
+      else
         delay_seconds =
-          max(DateTime.diff(realized_at, scheduled_contact.starts_at, :millisecond), 0) / 1_000
+          max(
+            DateTime.diff(realization.realized_at, realization.scheduled_starts_at, :millisecond),
+            0
+          ) /
+            1_000
 
         record(
           acc,
           "cadence.contact.realization.delay",
           delay_seconds,
-          %{"cadence.mission.id" => realized_contact.mission_id}
+          %{"cadence.mission.id" => mission_id}
         )
 
         put_in(acc.seen_realized_contacts[realized_contact_id], now)
-      else
-        _not_new_or_unlinked -> acc
       end
     end)
   end
-
-  defp expects_live_downlink?(%RealizedContact{
-         lifecycle_state: :active,
-         clock_mode: :live,
-         contact_intents: intents
-       }) do
-    :telemetry_downlink in intents
-  end
-
-  defp expects_live_downlink?(%RealizedContact{}), do: false
 
   defp newest_receipt_time(samples) do
     samples
@@ -227,21 +214,10 @@ defmodule Cadence.Workspace.MissionHealthSampler do
     |> Enum.max(DateTime, fn -> nil end)
   end
 
-  defp oldest_enqueued_at(entries) do
-    entries
-    |> Enum.map(& &1.enqueued_at)
-    |> Enum.filter(&match?(%DateTime{}, &1))
-    |> Enum.min(DateTime, fn -> nil end)
-  end
-
   defp age_seconds(nil, _now), do: nil
 
   defp age_seconds(%DateTime{} = timestamp, %DateTime{} = now) do
     max(DateTime.diff(now, timestamp, :millisecond), 0) / 1_000
-  end
-
-  defp eligible?(entry, now) do
-    is_nil(entry.not_before) or DateTime.compare(entry.not_before, now) in [:lt, :eq]
   end
 
   defp command_deadline_outcome(%{expires_at: nil}, _now), do: nil
@@ -254,11 +230,6 @@ defmodule Cadence.Workspace.MissionHealthSampler do
 
   defp command_deadline_outcome(_entry, _now), do: nil
 
-  defp organization_id(realized_contacts, scheduled_contacts) do
-    (realized_contacts ++ scheduled_contacts)
-    |> Enum.find_value(& &1.organization_id)
-  end
-
   defp boolean_number(true), do: 1
   defp boolean_number(false), do: 0
 
@@ -267,7 +238,7 @@ defmodule Cadence.Workspace.MissionHealthSampler do
   end
 
   defp prune_seen(state, now) do
-    cutoff = DateTime.add(now, -@seen_retention_seconds, :second)
+    cutoff = window_start(now)
 
     %{
       state
@@ -286,18 +257,15 @@ defmodule Cadence.Workspace.MissionHealthSampler do
 
   defp active_mission_ids, do: Engine.running_mission_ids()
 
-  defp contacts(mission_id) do
-    %{
-      scheduled: Schedule.list_scheduled_contacts(mission_id),
-      realized: Schedule.list_realized_contacts(mission_id)
-    }
-  end
+  defp contacts(mission_id, since), do: Schedule.health_sample(mission_id, since)
+
+  defp window_start(now), do: DateTime.add(now, -@seen_retention_seconds, :second)
 
   defp latest_values(mission_id) do
     Query.latest_values_for_mission(mission_id)
   end
 
-  defp command_entries(organization_id, mission_id) do
-    Queue.list_command_queue_entries(organization_id, mission_id)
+  defp command_sample(organization_id, mission_id, now, since) do
+    Queue.health_sample(organization_id, mission_id, now, since)
   end
 end

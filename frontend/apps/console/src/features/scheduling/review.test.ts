@@ -151,6 +151,13 @@ describe("not ready, gaps and partial approval (U97, ux's #257 check)", () => {
       "Not approved: R41 isn't ready to approve. Your approval wasn't recorded. Reload to see what's missing.",
     );
   });
+  it("still reads a refusal whose conflict list passes its cap, and says at least", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const conflicts = Array.from({ length: 5_001 }, (_, n) => ({ snapshot_ids: [`s${n}`] }));
+    const refusal = approveRefusal(notReady({ conflicts, unmet: [] }), who);
+    expect(refusal.text).toContain("at least 5,000 of R41's passes conflict");
+    warn.mockRestore();
+  });
   it("counts the gaps that need a reason by spacecraft (U23)", () => {
     const unmet = [
       { requirement_id: "r1", spacecraft_id: "sc1" },

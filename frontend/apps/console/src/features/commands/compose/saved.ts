@@ -1,5 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
 import { PRIORITY_NORMAL } from "../priority.ts";
+import { MAX_TARGETS } from "../groups/bounds.ts";
 import { DecodeError, decoders as d, decode, type Decoded } from "@/api/index.ts";
 import { fleetStates, type FleetState } from "@/features/fleet/index.ts";
 import { catalogRevisionWords, fetchCommand } from "../api.ts";
@@ -36,17 +37,21 @@ const perTargetText = (
 };
 const isFleetState = (s: string): s is FleetState => (fleetStates as readonly string[]).includes(s);
 
+export const targetQueryReader = d.object({
+  plane: d.nullable(d.integer),
+  profile: d.nullable(d.token),
+  states: d.array(d.token, 10),
+  // bound: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
+  explicit: d.array(d.token, MAX_TARGETS),
+});
+
 const documentReader = d.object({
   schema_version: d.literal(1),
   title: d.string,
   log_entry: d.string,
-  target_query: d.object({
-    plane: d.nullable(d.integer),
-    profile: d.nullable(d.token),
-    states: d.array(d.token, 10),
-    explicit: d.array(d.token, 1_000),
-  }),
+  target_query: targetQueryReader,
   endpoints: text,
+  // bound: the operator's own saved draft, no server cap on its body; a request admits 16 commands (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
   stack: d.array(
     d.object({
       command_id: d.token,

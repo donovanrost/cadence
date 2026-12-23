@@ -1,5 +1,6 @@
 import { onScopeDispose, shallowRef, watch, type Ref } from "vue";
 import { decode, decoders as d, type Decoded, pointId as pointIdReader } from "@/api/index.ts";
+import { useScreenFrames } from "@/observability/screen/scope.ts";
 import { acquireChannel, onReconnect, type ChannelHandle } from "@/live/socket.ts";
 import type { SeriesPoint } from "@/ui";
 
@@ -18,6 +19,7 @@ const sample = d.object({
   /** Reads.SpacecraftLive: red → critical, yellow → caution, green/blue → nominal. */
   limit_state: d.nullable(d.known(["critical", "caution", "nominal"] as const)),
 });
+// bound: one changed sample per selected point, `@max_points 200` (apps/cadence_telemetry/lib/cadence/telemetry/spacecraft_live.ex:18)
 export const pointsPush = d.object({ seq: d.integer, samples: d.array(sample, 2_000) });
 export type TailSample = Decoded<typeof sample>;
 
@@ -59,6 +61,13 @@ export function useSpacecraftTail(
 ) {
   const tails = shallowRef(new Map<string, TailSample[]>());
   let current: { handle: ChannelHandle; stop: () => void } | null = null;
+  // The first push after a join is the current value of each selected point: the screen waits for it.
+  const frames = useScreenFrames();
+  let frame: ((outcome: "ok" | "malformed" | "cancelled") => void) | null = null;
+  const settle = (outcome: "ok" | "malformed" | "cancelled") => {
+    frame?.(outcome);
+    frame = null;
+  };
   const select = (h: ChannelHandle) => {
     if (h.joined()) h.channel.push("points:set", { point_ids: [...pointIds.value] });
   };
@@ -71,13 +80,16 @@ export function useSpacecraftTail(
     (topic) => {
       current?.stop();
       current = null;
+      settle("cancelled");
       tails.value = new Map();
       if (topic === null) return;
+      if (pointIds.value.length > 0) frame = frames.begin("points");
       const handle = acquireChannel(topic);
       const stopJoin = handle.onJoin(() => select(handle));
       select(handle);
       const ref = handle.channel.on("points", (payload: unknown) => {
         const r = decode(pointsPush, payload);
+        settle(r.ok ? "ok" : "malformed");
         if (r.ok) tails.value = mergeSamples(tails.value, r.value.samples);
       });
       const stopResync = onReconnect(() => {
@@ -102,6 +114,7 @@ export function useSpacecraftTail(
     stopPoints();
     current?.stop();
     current = null;
+    settle("cancelled");
   });
   return { tails };
 }

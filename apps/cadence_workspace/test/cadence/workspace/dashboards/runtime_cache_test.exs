@@ -773,6 +773,196 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCacheTest do
     assert {:ok, ^current_frames} = RuntimeCache.get_frame(current_key, cache)
   end
 
+  describe "reads from the caller" do
+    test "a get answers while the owner is suspended, and misses once it is gone" do
+      cache = start_supervised!({RuntimeCache, name: nil}, id: :cache)
+      key = source_result_key(:telemetry)
+      result = source_result(:telemetry)
+      assert :ok = RuntimeCache.put_source_result(key, result, cache)
+
+      :ok = :sys.suspend(cache)
+      assert {:ok, ^result} = RuntimeCache.get_source_result(key, cache)
+      :ok = :sys.resume(cache)
+
+      stop_supervised!(:cache)
+      assert RuntimeCache.get_source_result(key, cache) == :miss
+    end
+
+    test "a named cache is read by name" do
+      name = :"cache_#{System.unique_integer([:positive])}"
+      start_supervised!({RuntimeCache, name: name})
+      key = source_result_key(:telemetry)
+      result = source_result(:telemetry)
+
+      assert :ok = RuntimeCache.put_source_result(key, result, name)
+      assert {:ok, ^result} = RuntimeCache.get_source_result(key, name)
+    end
+  end
+
+  describe "invalidation by observable" do
+    setup do
+      cache = start_supervised!({RuntimeCache, name: nil})
+      ref = make_ref()
+      me = self()
+
+      :telemetry.attach(
+        {__MODULE__, ref},
+        [:cadence, :workspace, :runtime_cache, :invalidate],
+        fn _event, measurements, metadata, _config -> send(me, {ref, measurements, metadata}) end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach({__MODULE__, ref}) end)
+      %{cache: cache, ref: ref}
+    end
+
+    defp put_observables(cache, count) do
+      for n <- 1..count do
+        opts = [request_id: "req_#{n}", observables: ["obs_#{n}"]]
+        key = source_result_key(:telemetry, opts)
+        :ok = RuntimeCache.put_source_result(key, source_result(:telemetry, opts), cache)
+        {"obs_#{n}", key}
+      end
+    end
+
+    test "examines the entries that name the observable, whatever else is cached", ctx do
+      for count <- [2, 20] do
+        RuntimeCache.reset(ctx.cache)
+        entries = put_observables(ctx.cache, count)
+
+        assert {:ok, 1} =
+                 RuntimeCache.invalidate_source_results(ctx.cache, observables: ["obs_1"])
+
+        assert_receive {_ref, %{examined: 1, deleted: 1},
+                        %{layer: :source_result, indexed?: true}}
+
+        assert RuntimeCache.get_source_result(elem(hd(entries), 1), ctx.cache) == :miss
+      end
+    end
+
+    test "any of the observables, and none of the others", ctx do
+      [{_, k1}, {_, k2}, {_, k3}] = put_observables(ctx.cache, 3)
+
+      assert {:ok, 2} =
+               RuntimeCache.invalidate_source_results(ctx.cache, observables: ["obs_1", "obs_2"])
+
+      assert_receive {_ref, %{examined: 2, deleted: 2}, _metadata}
+      assert RuntimeCache.get_source_result(k1, ctx.cache) == :miss
+      assert RuntimeCache.get_source_result(k2, ctx.cache) == :miss
+      assert {:ok, _} = RuntimeCache.get_source_result(k3, ctx.cache)
+    end
+
+    test "the index keeps up with deletes and resets", ctx do
+      put_observables(ctx.cache, 3)
+      assert {:ok, 1} = RuntimeCache.invalidate_source_results(ctx.cache, observables: ["obs_1"])
+      assert_receive {_ref, %{examined: 1}, _metadata}
+
+      assert {:ok, 0} = RuntimeCache.invalidate_source_results(ctx.cache, observables: ["obs_1"])
+      assert_receive {_ref, %{examined: 0, deleted: 0}, _metadata}
+
+      RuntimeCache.reset(ctx.cache)
+      assert {:ok, 0} = RuntimeCache.invalidate_source_results(ctx.cache, observables: ["obs_2"])
+      assert_receive {_ref, %{examined: 0}, _metadata}
+    end
+
+    test "a filter without observables scans the layer", ctx do
+      put_observables(ctx.cache, 3)
+
+      assert {:ok, 3} =
+               RuntimeCache.invalidate_source_results(ctx.cache, logical_source: :telemetry)
+
+      assert_receive {_ref, %{examined: 3, deleted: 3}, %{indexed?: false}}
+    end
+
+    @tag capture_log: true
+    test "an invalidation the owner fails is an error, not zero" do
+      name = :"unresponsive_#{System.unique_integer([:positive])}"
+
+      {:ok, pid} =
+        Agent.start(fn -> :ok end, name: name)
+
+      # An Agent answers `{:invalidate, ...}` calls with a crash: the caller sees an exit.
+      assert {:error, {:invalidate_failed, :source_result, _reason}} =
+               RuntimeCache.invalidate_source_results(name, observables: ["x"])
+
+      Process.exit(pid, :kill)
+    end
+  end
+
+  describe "a read that began before an invalidation (QA-4801)" do
+    test "its put is dropped when the invalidation concerns the entry" do
+      cache = start_supervised!({RuntimeCache, name: nil})
+      opts = [observables: ["obs_1"]]
+      key = source_result_key(:telemetry, opts)
+
+      reader = RuntimeCache.begin_read(cache)
+      assert RuntimeCache.get_source_result(key, reader) == :miss
+      # The data changes while the reader computes from what it read.
+      assert {:ok, 0} = RuntimeCache.invalidate_source_results(cache, observables: ["obs_1"])
+      assert :ok = RuntimeCache.put_source_result(key, source_result(:telemetry, opts), reader)
+
+      assert RuntimeCache.get_source_result(key, cache) == :miss
+    end
+
+    test "its put is kept when the invalidation was about something else" do
+      cache = start_supervised!({RuntimeCache, name: nil})
+      opts = [observables: ["obs_1"]]
+      key = source_result_key(:telemetry, opts)
+      result = source_result(:telemetry, opts)
+
+      reader = RuntimeCache.begin_read(cache)
+      assert {:ok, 0} = RuntimeCache.invalidate_source_results(cache, observables: ["obs_9"])
+      assert :ok = RuntimeCache.put_source_result(key, result, reader)
+
+      assert {:ok, ^result} = RuntimeCache.get_source_result(key, cache)
+    end
+
+    test "a read begun after the invalidation stores" do
+      cache = start_supervised!({RuntimeCache, name: nil})
+      opts = [observables: ["obs_1"]]
+      key = source_result_key(:telemetry, opts)
+      result = source_result(:telemetry, opts)
+
+      assert {:ok, 0} = RuntimeCache.invalidate_source_results(cache, observables: ["obs_1"])
+      reader = RuntimeCache.begin_read(cache)
+      assert :ok = RuntimeCache.put_source_result(key, result, reader)
+
+      assert {:ok, ^result} = RuntimeCache.get_source_result(key, cache)
+    end
+
+    test "the layers are separate: a frame invalidation does not drop a source result" do
+      cache = start_supervised!({RuntimeCache, name: nil})
+      key = source_result_key(:telemetry)
+      result = source_result(:telemetry)
+
+      reader = RuntimeCache.begin_read(cache)
+      assert {:ok, 0} = RuntimeCache.invalidate_frames(cache, logical_source: :telemetry)
+      assert :ok = RuntimeCache.put_source_result(key, result, reader)
+
+      assert {:ok, ^result} = RuntimeCache.get_source_result(key, cache)
+    end
+
+    test "a read older than the owner's log is dropped, since it cannot be told" do
+      cache = start_supervised!({RuntimeCache, name: nil})
+      key = source_result_key(:telemetry)
+
+      reader = RuntimeCache.begin_read(cache)
+
+      for n <- 1..300,
+          do: RuntimeCache.invalidate_source_results(cache, observables: ["other_#{n}"])
+
+      assert :ok = RuntimeCache.put_source_result(key, source_result(:telemetry), reader)
+      assert RuntimeCache.get_source_result(key, cache) == :miss
+    end
+
+    test "begin_read keeps the generations of the earliest read" do
+      cache = start_supervised!({RuntimeCache, name: nil})
+      first = RuntimeCache.begin_read(cache)
+      assert {:ok, 0} = RuntimeCache.invalidate_source_results(cache, logical_source: :telemetry)
+      assert RuntimeCache.begin_read(first) == first
+    end
+  end
+
   defp resolve_request(%Document{} = document, opts \\ []) do
     %DashboardResolveRequest{
       organization_id: document.organization_id,

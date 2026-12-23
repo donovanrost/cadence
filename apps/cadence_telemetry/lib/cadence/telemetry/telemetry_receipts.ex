@@ -62,6 +62,48 @@ defmodule Cadence.Telemetry.TelemetryReceipts do
     {received, telemetry}
   end
 
+  @doc """
+  `last_received_with_status/2` for `spacecraft_ids` only: the receipts of the craft a page shows,
+  without reading the alarm summaries of the others (the live and durable receipts are the node's
+  memory and the cache, so they are narrowed, not read again).
+  """
+  @spec last_received_for(binary(), binary(), [binary()]) ::
+          {%{binary() => DateTime.t()}, :ok | :degraded}
+  def last_received_for(organization_id, mission_id, spacecraft_ids) do
+    durable = durable(organization_id, mission_id)
+
+    received =
+      merge_newest([
+        Semantics.alarm_receipts(organization_id, mission_id, spacecraft_ids),
+        organization_id
+        |> TelemetryReads.last_receipts(mission_id)
+        |> Map.take(spacecraft_ids),
+        Map.take(durable.receipts, spacecraft_ids)
+      ])
+
+    {received, durable.telemetry}
+  end
+
+  @doc """
+  How many of the mission's active spacecraft have been heard, and whether the durable history store
+  answered: `{count, :ok | :degraded}`. The node's memory and the durable cache give the ids; the
+  alarm summaries are an `EXISTS` inside the one counting statement, so no receipt map of the
+  fleet is built.
+  """
+  @spec heard_count(binary(), binary()) :: {non_neg_integer(), :ok | :degraded}
+  def heard_count(organization_id, mission_id) do
+    durable = durable(organization_id, mission_id)
+
+    memory_ids =
+      organization_id
+      |> TelemetryReads.last_receipts(mission_id)
+      |> Map.keys()
+      |> Kernel.++(Map.keys(durable.receipts))
+      |> Enum.uniq()
+
+    {Semantics.heard_count(organization_id, mission_id, memory_ids), durable.telemetry}
+  end
+
   defp durable(organization_id, mission_id) do
     DurableReceiptCache.get({__MODULE__, :durable, organization_id, mission_id}, fn ->
       Query.receipts_by_spacecraft(organization_id, mission_id)

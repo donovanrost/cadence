@@ -1,13 +1,13 @@
 import { inject, provide, type InjectionKey } from "vue";
 import type { ProfileSummary } from "@/features/profiles/index.ts";
-import type { SpacecraftDirectory } from "../api/index.ts";
+import type { MissionScids } from "../api/index.ts";
 import type { Draft, Proposal } from "./draft.ts";
 
 /** The wizard's draft owner (AddSpacecraftScreen) shares it with the step components. */
 export type DraftContext = Readonly<{
   draft: Readonly<Draft>;
   set: <K extends keyof Draft>(key: K, value: Draft[K]) => void;
-  directory: () => SpacecraftDirectory;
+  directory: () => MissionScids;
   profiles: () => readonly ProfileSummary[];
   proposal: () => Proposal;
 }>;

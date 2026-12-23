@@ -15,7 +15,6 @@ defmodule Cadence.Commanding.Queue.RequestQueueStore do
   alias Cadence.Commanding.Queue.Contracts.CommandQueueEntry
 
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates
 
   defp lock_request(organization_id, mission_id, command_request_id) do
     row =
@@ -249,11 +248,9 @@ defmodule Cadence.Commanding.Queue.RequestQueueStore do
         {:error, reason} -> Repo.rollback(reason)
       end
     end)
-    |> ReadUpdates.publish_result(
-      :commanding_changed,
-      expected_queue.organization_id,
-      expected_queue.mission_id
-    )
+
+    # Does not publish: `ReleaseStore.claim/4`, which owns the transaction, announces the change
+    # with the request's group (QA-6401).
   end
 
   defp release_basis_matches(queue, expected_queue, request, opts) do

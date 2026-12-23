@@ -88,7 +88,16 @@ defmodule Cadence.Contacts.ArchiveQuarantineAttention do
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   @impl true
-  def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
+  def counts(_org, mission) do
+    # One per (contact, code), as `items/2` groups them; naming the contact and booking of each
+    # (a read per group) is for the row, not the count.
+    groups =
+      mission
+      |> DataProtocol.quarantine_rows()
+      |> MapSet.new(&{&1.realized_contact_id, &1.error_code})
+
+    %{open: MapSet.size(groups), acknowledged: 0}
+  end
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
   @impl true

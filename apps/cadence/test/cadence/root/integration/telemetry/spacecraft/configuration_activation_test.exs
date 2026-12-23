@@ -75,6 +75,7 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
     assert {:ok, request} = review(c, c.second)
     assert {:ok, activation} = activate(c, request)
     assert {:ok, active} = ConfigurationActive.load(c.mission)
+    assert {:ok, binding_set} = ConfigurationActive.binding_set(c.mission, active.activation)
 
     assert active.entries[c.first.spacecraft_id]["configuration_revision_id"] ==
              first.configuration_revision_id
@@ -91,10 +92,10 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
           organization_id: c.org,
           mission_id: c.mission.mission_id,
           generation: activation.generation,
-          binding_set_id: active.binding_set.binding_set_id,
-          binding_set_version: active.binding_set.version,
-          binding_set_content_sha256: MissionRuntimeSpec.content_sha256(active.binding_set),
-          binding_set: active.binding_set,
+          binding_set_id: binding_set.binding_set_id,
+          binding_set_version: binding_set.version,
+          binding_set_content_sha256: MissionRuntimeSpec.content_sha256(binding_set),
+          binding_set: binding_set,
           activated_at: activation.activated_at
         })
       )
@@ -176,7 +177,7 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
 
     assert is_nil(first_config.applied_generation)
     assert second_config.applied_generation == activation.generation
-    assert second_config.applied_binding_set_version == active.binding_set.version
+    assert second_config.applied_binding_set_version == binding_set.version
 
     assert {:ok, %{review: %{state: "active"}}} =
              ConfigurationRead.load(
@@ -196,8 +197,8 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
     assert {:error, :spacecraft_configuration_review_required} =
              ActivationGenerations.record_binding_set_activation(
                c.mission.mission_id,
-               active.binding_set.binding_set_id,
-               active.binding_set.version,
+               binding_set.binding_set_id,
+               binding_set.version,
                binding_set_content_sha256: activation.binding_set_content_sha256
              )
 

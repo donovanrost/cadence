@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useRemoteQuery } from "@/api";
+import { decoders, useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
 import { useCanStage } from "@/features/changes/index.ts";
-import { ApButton, ApEmptyState, ApPageHeader, ApPanel, ApRemote, plural } from "@/ui";
+import { ApButton, ApEmptyState, ApPageHeader, ApPanel, ApRemote, formatCount, plural } from "@/ui";
 import ProfilesTable from "./ProfilesTable.vue";
 import { fetchProfiles } from "./api.ts";
 
@@ -42,7 +42,17 @@ const title = computed(() =>
             headline="No profiles yet"
             sentence="A profile holds the configuration a block of spacecraft shares. Every spacecraft pins one."
           />
-          <ProfilesTable v-else :rows="value" />
+          <template v-else>
+            <p
+              v-if="decoders.omittedOf(value) > 0"
+              role="status"
+              class="m-0 border-b border-hairline px-3 py-2 text-sm text-text-2"
+            >
+              Showing the first {{ formatCount(value.length) }} of
+              {{ formatCount(value.length + decoders.omittedOf(value)) }} profiles.
+            </p>
+            <ProfilesTable :rows="value" />
+          </template>
         </template>
       </ApRemote>
     </ApPanel>

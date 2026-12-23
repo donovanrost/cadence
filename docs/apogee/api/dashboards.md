@@ -20,7 +20,7 @@ up to 31 days; both or neither) and `spacecraft_id` (one of this mission's space
   "dashboard": {"id": "…", "name": "Bus overview", "description": null, "tags": ["power"],
                 "current_version": 12, "updated_at": "2026-11-13T02:51:00Z"},
   "can_edit": true,
-  "scope_options": [{"id": "spacecraft-earendil-312", "name": "EARENDIL-312"}],
+  "scope_options": [{"id": "spacecraft-earendil-312", "name": "EARENDIL-312", "scid": 312}],
   "snapshot": {…} | null,
   "resolved_at": "2026-11-13T02:52:10Z"}}
 ```
@@ -31,8 +31,10 @@ up to 31 days; both or neither) and `spacecraft_id` (one of this mission's space
   dashboard was never made current and the viewer isn't an author: "This dashboard has no saved
   version yet."
 - `current_version` is the current (published) version. `can_edit` means the viewer may author it.
-  `tags` come from the document's `metadata.tags` (`[]` when absent). `scope_options` holds at
-  most 1000 spacecraft.
+  `tags` come from the document's `metadata.tags` (`[]` when absent). `scope_options` is the **first page** (10) of the
+  mission's active spacecraft by name, plus the selected one if it is not on it; never the fleet.
+  The scope itself is a point lookup: any active spacecraft of the mission is valid, whatever its rank.
+  To find one, use the scope search below.
 - Reading doesn't record the dashboard as recently viewed. That's D6's record-view write.
 - Errors:
   - `404 not_found`: unknown, archived, or another mission's dashboard.
@@ -41,6 +43,21 @@ up to 31 days; both or neither) and `spacecraft_id` (one of this mission's space
   - `503 dashboard_unavailable`: the resolve failed.
 - Invalidation: refetch on `invalidate` with `dashboards`, `telemetry`, `limits`, `alarms` or
   `events`.
+
+## `GET /api/v1/missions/:mission_id/dashboards/scope-spacecraft`
+
+The spacecraft a dashboard can be scoped to, searched and paged (QA-2316; a picker with a combobox).
+Query: `q` (name contains it in any case, or SCID starts with it; blank matches all), `limit` (1 to
+50, default 20), `cursor` (the previous page's `meta.next_cursor`). Active spacecraft of the mission,
+by name then id.
+
+```json
+{"data": {"spacecraft": [{"id": "…", "name": "EARENDIL-312", "scid": 312}], "matched": 312},
+ "meta": {"next_cursor": "…" | null}}
+```
+
+`matched` counts every match, so the picker can say "20 of 312. Keep typing to narrow."
+`422 invalid_params` `details.cursor` for a bad cursor.
 
 ## D7-D13: editing (owner: api)
 

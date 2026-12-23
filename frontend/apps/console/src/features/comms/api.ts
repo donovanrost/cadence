@@ -44,6 +44,8 @@ export type RoutingRule = Decoded<typeof rule>;
 
 const base = (missionId: MissionId) => `/missions/${encodeURIComponent(missionId)}`;
 
+export const transportsReader = object({ transports: decoders.cut(transport, 5000, "Transports") });
+
 /** Active transports; with `includeArchived`, archived ones too, after them (ux U82, api). */
 export async function fetchTransports(
   missionId: MissionId,
@@ -52,21 +54,44 @@ export async function fetchTransports(
 ): Promise<ApiResult<readonly Transport[]>> {
   const result = await request(
     `${base(missionId)}/transports${includeArchived ? "?include_archived=true" : ""}`,
-    object({ transports: array(transport, 5000) }),
+    transportsReader,
     { signal },
   );
   return result.ok ? { ok: true, value: result.value.transports } : result;
 }
 
-export const rulesReader = object({ rules: array(rule, 500), total: integer });
+/** A group's rules are read a page at a time; the server's default page size. */
+export const RULES_PAGE_LIMIT = 100;
+
+export const rulesReader = object({
+  // bound: the request sends limit=RULES_PAGE_LIMIT, 100, within the 500 maximum (apps/cadence_ground_network/lib/cadence/ground_network/comms_directory.ex:27,349)
+  rules: array(rule, RULES_PAGE_LIMIT),
+  total: integer,
+  next_cursor: nullable(string),
+});
 export type RulesPage = Decoded<typeof rulesReader>;
 
-/** One group's rules (first 500); the groups read is the overview (pass-2 #10). */
+/** Which rules: one routing group, a transport's direction and role (the groups read is the overview). */
+export type RulesKey = Readonly<{
+  missionId: MissionId;
+  transportId: string;
+  direction: Decoded<typeof direction>;
+  role: Decoded<typeof role>;
+}>;
+
+/** One page of a group's rules after `cursor` (null: the first); the server filters by group. */
 export function fetchRoutingRules(
-  key: Readonly<{ missionId: MissionId; transportId: string }>,
+  key: RulesKey,
+  cursor: string | null,
   signal: AbortSignal,
 ): Promise<ApiResult<RulesPage>> {
-  const query = new URLSearchParams({ transport_id: key.transportId, limit: "500" });
+  const query = new URLSearchParams({
+    transport_id: key.transportId,
+    direction: key.direction,
+    role: key.role,
+    limit: String(RULES_PAGE_LIMIT),
+  });
+  if (cursor !== null) query.set("cursor", cursor);
   return request(`${base(key.missionId)}/routing-rules?${query.toString()}`, rulesReader, {
     signal,
   });
@@ -82,16 +107,18 @@ const group = object({
 });
 export type RoutingGroup = Decoded<typeof group>;
 
+export const routingGroupsReader = object({
+  groups: decoders.cut(group, 5000, "Routing rule groups"),
+});
+
 /** Active rules grouped by transport, direction and role, sorted by transport name. */
 export async function fetchRoutingGroups(
   missionId: MissionId,
   signal: AbortSignal,
 ): Promise<ApiResult<readonly RoutingGroup[]>> {
-  const result = await request(
-    `${base(missionId)}/routing-rules/groups`,
-    object({ groups: array(group, 5000) }),
-    { signal },
-  );
+  const result = await request(`${base(missionId)}/routing-rules/groups`, routingGroupsReader, {
+    signal,
+  });
   return result.ok ? { ok: true, value: result.value.groups } : result;
 }
 
@@ -183,11 +210,12 @@ export const providerErrorPaths = [
 ] as const;
 
 export const providerOptionsReader = d.object({
-  providers: d.array(choice, 200),
-  services: d.array(choice, 200),
-  deliveries: d.array(delivery, 200),
+  providers: d.cut(choice, 200, "Providers"),
+  services: d.cut(choice, 200, "Service profiles"),
+  deliveries: d.cut(delivery, 200, "Delivery profiles"),
   preview: d.nullable(
     d.object({
+      // bound: derive reports at most one error or row per setting of the transport kind, a schema fixed in code (apps/cadence_ground_network/lib/cadence/ground_network/comms/transport_kinds)
       configuration: d.array(row, 64),
       direction_capability: d.knownText(["inbound", "outbound", "bidirectional"] as const),
       /** #202: a derived listening downlink, which may choose Own or Shared. */
@@ -196,6 +224,7 @@ export const providerOptionsReader = d.object({
       summary: d.array(row, 16),
     }),
   ),
+  // bound: derive reports at most one error or row per setting of the transport kind, a schema fixed in code (apps/cadence_ground_network/lib/cadence/ground_network/comms/transport_kinds)
   errors: d.array(
     d.object({
       path: d.nullable(d.knownText(providerErrorPaths)),

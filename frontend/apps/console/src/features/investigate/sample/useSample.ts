@@ -1,6 +1,11 @@
 import { computed, onBeforeUnmount, ref, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useRemoteQuery, type MissionId, type SpacecraftId, type PointId } from "@/api/index.ts";
+import {
+  useRemoteQuery,
+  type MissionId,
+  type SpacecraftLocator,
+  type PointId,
+} from "@/api/index.ts";
 import { fetchSample } from "./api.ts";
 
 /**
@@ -11,7 +16,7 @@ import { fetchSample } from "./api.ts";
  */
 export function useSample(
   missionId: Ref<MissionId>,
-  spacecraftId: Ref<SpacecraftId>,
+  spacecraftId: Ref<SpacecraftLocator>,
   pointId: Ref<PointId | null>,
 ) {
   const route = useRoute();

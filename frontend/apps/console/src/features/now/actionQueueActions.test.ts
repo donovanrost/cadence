@@ -13,6 +13,7 @@ const item = (overrides: Record<string, unknown>) => ({
   since: null,
   due_at: null,
   count: 0,
+  member_count: 0,
   spacecraft: [],
   point: null,
   condition: null,

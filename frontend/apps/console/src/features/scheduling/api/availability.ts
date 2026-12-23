@@ -25,7 +25,7 @@ const availabilityWindow = d.object({
 });
 export const availabilityReader = d.object({
   at: d.timestamp,
-  stations: d.array(
+  stations: d.cut(
     d.object({
       // §12C: a StationId, so it can't be confused with a code or a provider ref.
       ground_station_id: stationIdReader,
@@ -33,9 +33,10 @@ export const availabilityReader = d.object({
       since: d.nullable(d.timestamp),
       eta: d.nullable(d.timestamp),
       basis: d.nullable(d.string),
-      windows: d.array(availabilityWindow, 500),
+      windows: d.cut(availabilityWindow, 500, "Station availability windows"),
     }),
     500,
+    "Station availability",
   ),
 });
 export type Availability = Decoded<typeof availabilityReader>;

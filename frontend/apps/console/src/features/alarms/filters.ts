@@ -104,7 +104,7 @@ export function filteredEmpty(
   f: EpisodeFilters,
   inSentence: (id: string) => string | null,
 ): string | null {
-  const sev = f.severities.length === 1 ? `${f.severities[0]} ` : "";
+  const sev = f.severities.length === 1 ? `${f.severities[0] ?? ""} ` : "";
   if (f.spacecraftId === null) return `No ${sev}alarms.`;
   // ux on #652: while the fleet read loads, the headline waits rather than guess a name.
   const name = inSentence(f.spacecraftId);

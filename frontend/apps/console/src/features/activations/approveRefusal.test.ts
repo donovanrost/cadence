@@ -157,6 +157,8 @@ describe("the decide panel after a refused Approve (U95)", () => {
     comparison: null,
     permissions: undefined,
     configuration_changes: undefined,
+    spacecraft: null,
+    spacecraft_total: null,
   };
 
   it("shows the line, turns Approve off with it, and keeps Reject", async () => {

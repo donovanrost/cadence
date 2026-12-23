@@ -780,6 +780,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: packages/cadence_flight_types
         run: mix test
+      - name: cadence_history
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        working-directory: packages/cadence_history
+        run: mix test
       - name: cadence_contributions
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: packages/cadence_contributions

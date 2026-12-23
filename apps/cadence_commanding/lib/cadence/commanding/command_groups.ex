@@ -58,6 +58,14 @@ defmodule Cadence.Commanding.CommandGroups do
   def fetch(organization_id, mission_id, group_id),
     do: GroupStore.fetch(organization_id, mission_id, group_id)
 
+  @doc "Several groups in one read, by id; see `GroupStore.fetch_many/3`."
+  def fetch_many(organization_id, mission_id, group_ids),
+    do: GroupStore.fetch_many(organization_id, mission_id, group_ids)
+
+  @doc "Titles of several groups in one read; see `GroupStore.titles/3`."
+  def titles(organization_id, mission_id, group_ids),
+    do: GroupStore.titles(organization_id, mission_id, group_ids)
+
   @doc "One group by its submit operation id; see `GroupStore.fetch_by_operation/3`."
   def fetch_by_operation(organization_id, mission_id, operation_id),
     do: GroupStore.fetch_by_operation(organization_id, mission_id, operation_id)
@@ -65,6 +73,14 @@ defmodule Cadence.Commanding.CommandGroups do
   @doc "A group's members in target order; see `GroupStore.members/3`."
   def members(organization_id, mission_id, group_id),
     do: GroupStore.members(organization_id, mission_id, group_id)
+
+  @doc "The ids of a group's members, without their rows; see `GroupStore.member_ids/3`."
+  def member_ids(organization_id, mission_id, group_id),
+    do: GroupStore.member_ids(organization_id, mission_id, group_id)
+
+  @doc "A group's members at some target indexes; see `GroupStore.members_at/5`."
+  def members_at(organization_id, mission_id, group_id, target_indexes),
+    do: GroupStore.members_at(organization_id, mission_id, group_id, target_indexes, nil)
 
   @doc "The pending queue entry of each request; see `GroupStore.pending_entry_ids/3`."
   def pending_entry_ids(organization_id, mission_id, request_ids),

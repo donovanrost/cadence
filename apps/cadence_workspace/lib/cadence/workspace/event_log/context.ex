@@ -36,7 +36,7 @@ defmodule Cadence.Workspace.EventLog.Context do
         else: %{}
 
     %{
-      spacecraft: spacecraft_names(organization_id, mission_id),
+      spacecraft: spacecraft_names(organization_id, mission_id, entries),
       users: users,
       # #488: every actor on the page (people, services, Cadence) through ActorRef, once.
       actors: Accounts.actor_names(organization_id, Enum.map(entries, &actor_document(&1.actor))),
@@ -48,11 +48,13 @@ defmodule Cadence.Workspace.EventLog.Context do
   defp actor_document(%{"value" => value}), do: value
   defp actor_document(value), do: value
 
-  defp spacecraft_names(organization_id, mission_id) do
-    organization_id
-    # Archived craft keep their name (L22): their past events still name them, and a Timeline row
-    # never goes out with a known craft unnamed.
-    |> Directory.spacecraft(mission_id, include_archived: true)
-    |> Map.new(&{&1.spacecraft_id, {&1.display_name, &1.scid}})
+  # Only the page's own spacecraft, by id from the fleet directory view, never the roster.
+  # Archived craft keep their name (L22): their past events still name them, and a Timeline row
+  # never goes out with a known craft unnamed.
+  defp spacecraft_names(organization_id, mission_id, entries) do
+    ids = entries |> Enum.map(& &1.spacecraft_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+
+    {:ok, refs} = Directory.spacecraft_by_ids(organization_id, mission_id, ids)
+    Map.new(refs, fn {id, ref} -> {id, {ref.display_name, ref.scid}} end)
   end
 end

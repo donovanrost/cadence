@@ -24,6 +24,7 @@ defmodule Cadence.Commanding.Commands.QueueSource do
   @source "command_queue"
   @default_failure_lookback_s 86_400
   @failed_statuses [:failed, :indeterminate]
+  @approval_limit 100
 
   @impl true
   def source, do: @source
@@ -37,12 +38,18 @@ defmodule Cadence.Commanding.Commands.QueueSource do
   @impl true
   def issues(%Query{} = query) do
     org = query.organization_id
-    requests = Queue.list_command_requests(org, query.mission_id)
+    lookback_s = failure_lookback_s()
 
-    rows =
-      org
-      |> Commands.snapshot(query.mission_id, requests: fn _org, _mission, _opts -> requests end)
-      |> Map.fetch!(:rows)
+    # Only the requests that can be failed or uncertain inside the window are read, with their
+    # own queue entries, releases and verifiers; `failed/4` decides the exact status and window.
+    ids =
+      Queue.failed_command_request_ids(
+        org,
+        query.mission_id,
+        DateTime.add(query.now, -lookback_s)
+      )
+
+    rows = org |> Commands.snapshot_of(query.mission_id, ids) |> Map.fetch!(:rows)
 
     endpoints =
       SourceEndpoints.spacecraft_for_source_endpoints(
@@ -51,10 +58,20 @@ defmodule Cadence.Commanding.Commands.QueueSource do
         Enum.map(rows, & &1.target)
       )
 
-    failed(rows, query.now, failure_lookback_s(), endpoints) ++
-      approval(
-        CommandGroupViews.list(org, query.mission_id, query.viewer_user_id, awaiting_me: true)
+    failed(rows, query.now, lookback_s, endpoints) ++ approval(awaiting_groups(query))
+  end
+
+  # The groups awaiting the viewer's second GO, chosen in SQL (`Search.page`'s `awaiting_me`),
+  # so no group of another state is read and no member of any group is.
+  defp awaiting_groups(query) do
+    {:ok, %{groups: groups}} =
+      CommandGroupViews.page(query.organization_id, query.mission_id, query.viewer_user_id,
+        states: [:approval_pending],
+        awaiting_me: true,
+        limit: @approval_limit
       )
+
+    groups
   end
 
   @doc "Lookback for failed commands, in seconds."

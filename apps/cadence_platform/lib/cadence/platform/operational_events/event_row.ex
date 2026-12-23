@@ -41,6 +41,12 @@ defmodule Cadence.Platform.OperationalEvents.EventRow do
     field(:current_document, :map, default: %{})
     field(:metadata_document, :map, default: %{})
 
+    # Generated columns (R87): the timeline's time axis and the spacecraft and source endpoint an
+    # event is stamped with. The database computes them; nothing writes them.
+    field(:timeline_at, :utc_datetime_usec, writable: :never)
+    field(:stamped_spacecraft_id, :string, writable: :never)
+    field(:stamped_endpoint_ref, :string, writable: :never)
+
     timestamps()
   end
 

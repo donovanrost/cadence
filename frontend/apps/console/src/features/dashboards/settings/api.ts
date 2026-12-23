@@ -73,6 +73,7 @@ export const snapshotRow = d.object({
 export type Share = Decoded<typeof shareRow>;
 export type Snapshot = Decoded<typeof snapshotRow>;
 const page = <T>(row: Reader<T>) =>
+  // bound: a page of 25 (apps/cadence_workspace/lib/cadence/workspace/dashboards/settings.ex:264)
   d.object({ rows: d.array(row, 200), next: d.nullable(d.string) });
 
 export const settingsReader = d.object({
@@ -80,6 +81,7 @@ export const settingsReader = d.object({
     id: d.token,
     name: d.string,
     description: d.string,
+    // bound: at most 32 tags (apps/cadence_web/lib/cadence_web/console/workspace/dashboard_settings.ex:18,243)
     tags: d.array(d.string, 64),
     lifecycle: d.known(["active", "archived"] as const),
     current_version: d.integer,
@@ -172,6 +174,7 @@ export const activityKinds = [
   "exported",
 ] as const;
 const activityReader = d.object({
+  // bound: a page of 25 (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/document_store/history.ex:12,74)
   events: d.array(
     d.object({
       id: d.token,
@@ -221,6 +224,7 @@ const source = d.object({
   // free-text: what the operator can do, as the server's sentence.
   operator_action: d.nullable(d.string),
   // free-text: domain warning codes, for Technical details (the tab shows `message`).
+  // bound: a row's warning codes come from the evidence rows, at most 50 per collection (apps/cadence_workspace/lib/cadence/workspace/dashboards/execution_evidence.ex:13,49-56)
   warning_codes: d.array(d.string, 50),
   // Not recorded yet (gap 5): stay null; the console shows no numbers (ux, U20).
   duration_ms: d.nullable(d.integer),
@@ -230,12 +234,15 @@ const source = d.object({
 const diagnosticsReader = d.object({
   version: d.integer,
   loaded_at: d.timestamp,
+  // bound: diagnostics rows are `@limit 50` per collection (apps/cadence_workspace/lib/cadence/workspace/dashboards/execution_evidence.ex:13,49-56)
   widgets: d.array(
     d.object({
       placement_id: d.token,
       title: d.nullable(d.string),
       status: d.known(diagnosticStates),
+      // bound: rows are `@limit 50` per collection (apps/cadence_workspace/lib/cadence/workspace/dashboards/execution_evidence.ex:13,49-56)
       sources: d.array(source, 50),
+      // bound: rows are `@limit 50` per collection (apps/cadence_workspace/lib/cadence/workspace/dashboards/execution_evidence.ex:13,49-56)
       warnings: d.array(
         d.object({
           // free-text: domain warning codes; the tab shows `message` and keeps the code for details.

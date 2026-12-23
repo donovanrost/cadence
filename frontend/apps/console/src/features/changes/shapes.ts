@@ -14,6 +14,7 @@ import {
  */
 const {
   array,
+  capped,
   boolean,
   integer,
   known,
@@ -112,7 +113,7 @@ export const revisionSummary = object({
   entry_count: integer,
   change_set_id: nullable(token),
   rolls_back_to: nullable(revisionNumber),
-  approvals: array(revisionApproval, 20),
+  approvals: decoders.capped(revisionApproval, 20, "Revision approvals"),
 });
 
 const op = object({
@@ -120,7 +121,7 @@ const op = object({
   kind: configKind,
   entity_id: nullable(token),
   action: oneOf(["create", "update", "delete"]),
-  paths: array(string, 500),
+  paths: decoders.capped(string, 500, "Entry paths"),
   payload: raw,
 });
 
@@ -131,6 +132,7 @@ export const change = object({
   staged_at: timestamp,
   source: raw,
   state: known(["staged", "withdrawn"] as const),
+  // bound: @max_ops 1_000 ops per staged change (apps/cadence_fleet/lib/cadence/fleet/change_sets/staging.ex:23,36)
   ops: array(op, 1000),
 });
 
@@ -144,15 +146,19 @@ export const changeSet = object({
   opened_at: timestamp,
   opened_by: actor,
   staged_count: integer,
-  changes: array(change, 500),
-  withdrawn: array(change, 500),
-  authors: array(actor, 100),
+  /** Ops the staged changes hold, and the most one set holds (Limits.max_set_ops, QA-12701). */
+  op_count: integer,
+  op_limit: integer,
+  // Display lists: `staged_count` carries the true count, so growth thins them, never fails the read.
+  changes: decoders.cut(change, 500, "Change set changes"),
+  withdrawn: capped(change, 500, "Change set withdrawn"),
+  authors: capped(actor, 100, "Change set authors"),
   submitted_by: nullable(actor),
   submitted_at: nullable(timestamp),
   // free-text: the reason given when submitting the change set.
   reason: nullable(string),
   approval_required: nullable(boolean),
-  reviews: array(
+  reviews: decoders.capped(
     object({
       decision: oneOf(["approved", "sent_back"]),
       actor,
@@ -160,6 +166,7 @@ export const changeSet = object({
       decided_at: timestamp,
     }),
     50,
+    "Change set reviews",
   ),
   failure: nullable(raw),
   applied_revision: nullable(revisionNumber),
@@ -189,6 +196,7 @@ export type ConfigCapability = (typeof configCapabilities)[number];
 /** Unknown capability strings are dropped: the server may add some before the client knows them. */
 const capabilities: Reader<ReadonlySet<ConfigCapability>> = (value, path = "") =>
   new Set(
+    // bound: the viewer's config.* capabilities, a fixed vocabulary (configCapabilities above)
     array(string, 64)(value, path).flatMap((c) =>
       configCapabilities.flatMap((known) => (known === c ? [known] : [])),
     ),
@@ -207,7 +215,7 @@ export const configStateReader = (value: unknown, path = "") => {
       `${path ? `${path}.` : ""}change_set.state`,
       "open or in_review",
     );
-  if (set && set.staged_count !== set.changes.length)
+  if (set && set.staged_count !== set.changes.length + decoders.omittedOf(set.changes))
     throw new decoders.DecodeError(
       `${path ? `${path}.` : ""}change_set.staged_count`,
       "changes.length",
@@ -215,6 +223,7 @@ export const configStateReader = (value: unknown, path = "") => {
   return state;
 };
 
+// bound: limit 1..100 (apps/cadence_web/lib/cadence_web/console/fleet/config_params.ex:69)
 export const revisionsReader = object({ revisions: array(revisionSummary, 200) });
 
 /** label/unit/entity_name arrive from the server with the readable-diff work (ux review #3). */
@@ -236,15 +245,32 @@ export const entry = object({
   entity_id: nullable(token),
   entity_name: optional(nullable(string)),
   op: decoders.knownText(entryOps),
-  paths: array(string, 500),
-  fields: array(field, 2000),
+  paths: decoders.capped(string, 500, "Entry paths"),
+  // bound: the union of two documents' paths, 2 x max_document_paths 500 (apps/cadence_fleet/lib/cadence/fleet/change_sets/limits.ex: max_diff_fields)
+  fields: array(field, 1_000),
 });
 
 /** revision_summary + entries (GET /config/revisions/:n). */
 export const revisionDetailReader = (value: unknown, path = "") => ({
   ...revisionSummary(value, path),
+  // bound: an entry page: @entry_page 50, at most 200 (apps/cadence_fleet/lib/cadence/fleet/change_sets/status.ex:118,135; apps/cadence_web/lib/cadence_web/console/fleet/config_params.ex:78)
   entries: object({ entries: array(entry, 5000) })(value, path).entries,
 });
+
+/**
+ * One page of a revision's entries (GET /config/revisions/:n?limit=&after=): the summary, the
+ * page's entries, how many the revision holds, and the position to continue after (null on the
+ * last page). A page is at most the server's 200 entries.
+ */
+export const revisionPageReader = (value: unknown, path = "") => {
+  const page = object({
+    // bound: an entry page: @entry_page 50, at most 200 (apps/cadence_fleet/lib/cadence/fleet/change_sets/status.ex:118,135; apps/cadence_web/lib/cadence_web/console/fleet/config_params.ex:78)
+    entries: array(entry, 200),
+    entry_total: decoders.integer,
+    next_after: nullable(decoders.integer),
+  })(value, path);
+  return { ...revisionSummary(value, path), ...page };
+};
 
 export type Actor = Decoded<typeof actor>;
 export type RevisionSummary = Decoded<typeof revisionSummary>;
@@ -253,4 +279,5 @@ export type Change = Decoded<typeof change>;
 export type ChangeSet = Decoded<typeof changeSet>;
 export type ConfigState = ReturnType<typeof configStateReader>;
 export type RevisionDetail = ReturnType<typeof revisionDetailReader>;
+export type RevisionPage = ReturnType<typeof revisionPageReader>;
 export type RevisionEntry = Decoded<typeof entry>;

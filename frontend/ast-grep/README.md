@@ -44,3 +44,27 @@ expressions inside a `.vue` template are not seen.**
 `(SCID ${…})` labels built by hand in `apps/console/src`; use `craftName`, `craftLabel` or
 `scidLabel` from `@/ui`. Sentences that only mention an SCID are listed in its `ignores`, each with
 its reason; that list is not a migration baseline and does not shrink to zero.
+
+## E2E speed rules (QA T2)
+
+Six rules over `apps/console/e2e/**` keep the browser suite fast (the budgets and the reasoning are in
+`docs/apogee/qa/e2e.md`, "Speed"). Each fails with what to do instead.
+
+| Rule                      | Bans                                                                                                  | Instead                                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `e2e-no-fixed-wait`       | `page.waitForTimeout(...)`                                                                            | a role or text locator, `waitForScreen`, a specific response            |
+| `e2e-no-networkidle`      | the string `networkidle` (`waitForLoadState`, `waitUntil`)                                            | `waitForScreen` (the screen-ready mark)                                 |
+| `e2e-no-raw-timer`        | `setTimeout(...)` and `setInterval(...)`, also inside `page.evaluate`                                 | wait for a state; for a push cost, `PerformanceObserver.takeRecords()`  |
+| `e2e-no-sign-in-in-tests` | calling `signIn` or `signInByApi`                                                                     | the persona's saved `storageState` (`auth.setup.ts`)                    |
+| `e2e-no-raised-timeout`   | `test.setTimeout(...)` and `test.slow()`                                                              | make the test faster                                                    |
+| `e2e-test-from-fixtures`  | importing `test` or `expect` from `@playwright/test` in a spec (`*.e2e.ts`, `*.a11y.ts`, `*.perf.ts`) | `support/fixtures.ts` (diagnostics guard, rendering sweep, time budget) |
+
+Ignores. `e2e-no-sign-in-in-tests` skips `auth.setup.ts`, `support/sign-in.ts` and `shell.e2e.ts` (the
+spec whose subject is the session); that list is permanent and is not a baseline. The ignores of
+`e2e-no-raised-timeout` (`planning-policy.e2e.ts`, `planning-submit-race.e2e.ts`, mutate specs that drive a
+long server job) are a shrink-only baseline in `migration-baselines.json`, checked by
+`tools/structural-rules.test.mjs`. The other four have no ignores.
+
+**Limit:** ast-grep matches syntax. A wait hidden in a helper that does not itself use a banned call is
+not seen; the per-test time budget catches the effect (a slow test). A `while` loop that polls with
+`waitForFunction` is not a fixed wait and is allowed.

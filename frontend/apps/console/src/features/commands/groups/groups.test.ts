@@ -333,7 +333,7 @@ describe("group list", () => {
     globalThis.fetch = () =>
       Promise.resolve(new Response(JSON.stringify({ data: { groups: [] } }), { status: 200 }));
     try {
-      const r = await fetchGroups(missionIdReader("m"), {});
+      const r = await fetchGroups(missionIdReader("m"), { limit: 25 });
       expect(r).toEqual({ ok: true, value: [] });
     } finally {
       globalThis.fetch = original;

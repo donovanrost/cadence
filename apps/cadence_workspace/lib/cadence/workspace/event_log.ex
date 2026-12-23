@@ -23,10 +23,9 @@ defmodule Cadence.Workspace.EventLog do
   alias Cadence.Workspace.EventLog.DensityCounts, as: EventDensityCounts
 
   alias Cadence.Contacts.{EventContacts, OffPlanBookingEvents}
-  alias Cadence.Fleet.SpacecraftMetadata
   alias Cadence.Workspace.{EventSentences, MissionTimeline}
 
-  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Directory
 
   @kinds ~w(limit flight_event contact command config operator data)
   @no_names %{spacecraft: %{}, users: %{}, dashboards: %{}, contacts: %{}, stations: %{}}
@@ -49,6 +48,10 @@ defmodule Cadence.Workspace.EventLog do
   @spec page(binary(), binary(), map()) :: {:ok, map()} | {:error, :invalid_cursor}
   def page(organization_id, mission_id, opts) do
     with {:ok, cursor} <- decode_cursor(opts[:cursor]) do
+      # The plane's spacecraft are read once for the page, not once per round.
+      opts =
+        Map.put(opts, :spacecraft_filter, spacecraft_filter(organization_id, mission_id, opts))
+
       {entries, next_cursor} =
         collect(organization_id, mission_id, opts, cursor, opts.limit, [], @max_rounds)
 
@@ -77,10 +80,12 @@ defmodule Cadence.Workspace.EventLog do
     end
   end
 
-  # Kinds are derived per entry, so they can't be pushed into the source reads. Read timeline
-  # pages until `limit` selected entries or the end (fe-ops: housekeeping rows used to starve
-  # an unfiltered page), at most @max_rounds pages. Each round asks only for what's still
-  # needed, so a page never exceeds `limit`; the cursor continues where reading stopped.
+  # The console kind, the spacecraft, the raw kinds and the severity floor are part of each store's
+  # read (`MissionTimeline`), so a page is full in one round. The severity floor and the raw kinds
+  # are supersets there; the exact rule (the severity the row shows is its sentence's, else the
+  # entry's) is decided per entry on the rows read, so a round that drops one reads another, at
+  # most @max_rounds pages. Each round asks only for what's still needed, so a page never exceeds
+  # `limit`; the cursor continues where reading stopped.
   defp collect(_org, _mission, _opts, cursor, remaining, acc, rounds)
        when remaining <= 0 or rounds <= 0,
        do: {acc, cursor}
@@ -90,12 +95,16 @@ defmodule Cadence.Workspace.EventLog do
       MissionTimeline.page_for_mission(organization_id, mission_id,
         from_occurred_at: opts.from,
         to_occurred_at: opts.to,
-        spacecraft_id: spacecraft_filter(organization_id, mission_id, opts),
+        spacecraft_id: opts.spacecraft_filter,
+        console_kinds: opts[:kinds],
         config_revisions: true,
         off_plan_bookings: true,
         exclude_housekeeping: skip_housekeeping?(opts[:kinds]),
-        # U69 A9b: exact raw kinds filter in SQL; prefixes per page, above.
+        # U69 A9b: exact raw kinds, prefixes and the severity floor are part of each store's read
+        # (supersets of the per-entry rules below, R87).
         kind: RawKinds.exact(opts[:raw_kinds]),
+        raw_kinds: RawKinds.sql(opts[:raw_kinds]),
+        severity_at_least: opts[:severity_at_least],
         limit: remaining,
         cursor: cursor
       )
@@ -103,8 +112,7 @@ defmodule Cadence.Workspace.EventLog do
     selected =
       Enum.filter(
         page.entries,
-        &(kind_selected?(%{kind: Classify.kind(&1)}, opts[:kinds]) and
-            RawKinds.selected?(&1.kind, opts[:raw_kinds]) and
+        &(RawKinds.selected?(&1.kind, opts[:raw_kinds]) and
             severe_enough?(&1, opts[:severity_at_least]))
       )
 
@@ -294,10 +302,7 @@ defmodule Cadence.Workspace.EventLog do
 
   defp spacecraft_filter(organization_id, mission_id, %{plane: plane} = opts)
        when is_integer(plane) do
-    in_plane =
-      for craft <- Spacecraft.list_spacecraft(organization_id, mission_id),
-          SpacecraftMetadata.integer(craft.metadata || %{}, "plane") == plane,
-          do: craft.spacecraft_id
+    in_plane = Directory.ids_in_plane(organization_id, mission_id, plane)
 
     case opts[:spacecraft_id] do
       nil -> in_plane

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { ref } from "vue";
-import type { ApiError } from "@/api";
+import { decoders, type ApiError } from "@/api";
 import { ApButton, ApCallout, ApSheet } from "@/ui";
 import { archiveDashboard } from "../settings/api.ts";
 import { usedByPlaylists } from "../settings/present.ts";
@@ -50,8 +50,12 @@ defineExpose({ open });
         Archived dashboards leave the directory; their links stop working.
       </p>
       <ApCallout v-if="playlists.length" tone="caution">
-        Used in {{ playlists.length === 1 ? "a playlist" : `${playlists.length} playlists` }}:
-        {{ playlists.join(", ") }}. Present mode will skip it until it's restored.
+        Used in
+        {{
+          decoders.cutTotal(playlists) === 1
+            ? "a playlist"
+            : `${decoders.cutTotal(playlists)} playlists`
+        }}: {{ decoders.joinCut(playlists) }}. Present mode will skip it until it's restored.
       </ApCallout>
       <ApCallout v-if="error" tone="crit">{{
         error.kind === "unauthenticated" ? "Signed out." : error.message

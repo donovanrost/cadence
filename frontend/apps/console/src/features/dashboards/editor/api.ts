@@ -180,6 +180,7 @@ export function editFailure(error: ApiError, draft: Draft): EditFailure {
  * document); at most 50 results, `more` when there are others.
  */
 const reply = d.object({
+  // bound: `@limit 50` (apps/cadence_workspace/lib/cadence/workspace/dashboards/observable_choices.ex:15,86)
   observables: d.array(
     d.object({ id: d.token, label: d.nullable(d.string), description: d.nullable(d.string) }),
     50,

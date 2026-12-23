@@ -27,28 +27,33 @@ defmodule Cadence.Workspace.SpacecraftDetail do
   def load(organization_id, mission_id, spacecraft_id) do
     with {:ok, %Spacecraft{} = craft} <-
            Spacecraft.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
-      rules =
-        organization_id
-        |> Comms.list_routing_rules(mission_id)
-        |> Enum.filter(&(&1.spacecraft_id == spacecraft_id))
-
-      {last_received, telemetry} =
-        TelemetryReceipts.last_received_with_status(organization_id, mission_id)
-
-      {:ok,
-       %{
-         spacecraft: craft,
-         profiles: SpacecraftTypes.list_spacecraft_types(organization_id, mission_id),
-         routing_rules: rules,
-         transports: Comms.list_transports(organization_id, mission_id),
-         stations: GroundStations.list_ground_stations(organization_id, mission_id),
-         managed_endpoint: managed_endpoint(organization_id, mission_id, spacecraft_id),
-         last_received_at: Map.get(last_received, spacecraft_id)
-       }
-       |> build()
-       # :degraded: the durable store didn't answer in time; last_received_at is live-only.
-       |> Map.put(:telemetry, telemetry)}
+      {:ok, load_craft(organization_id, mission_id, craft)}
     end
+  end
+
+  @doc """
+  `load/3` for a spacecraft the caller has read already. Reads this spacecraft's routing rules
+  and receipts only, never the mission's.
+  """
+  @spec load_craft(binary(), binary(), Spacecraft.t()) :: map()
+  def load_craft(organization_id, mission_id, %Spacecraft{spacecraft_id: spacecraft_id} = craft) do
+    rules = Comms.list_routing_rules_for_spacecraft(organization_id, mission_id, spacecraft_id)
+
+    {last_received, telemetry} =
+      TelemetryReceipts.last_received_for(organization_id, mission_id, [spacecraft_id])
+
+    %{
+      spacecraft: craft,
+      profiles: SpacecraftTypes.list_spacecraft_types(organization_id, mission_id),
+      routing_rules: rules,
+      transports: Comms.list_transports(organization_id, mission_id),
+      stations: GroundStations.list_ground_stations(organization_id, mission_id),
+      managed_endpoint: managed_endpoint(organization_id, mission_id, spacecraft_id),
+      last_received_at: Map.get(last_received, spacecraft_id)
+    }
+    |> build()
+    # :degraded: the durable store didn't answer in time; last_received_at is live-only.
+    |> Map.put(:telemetry, telemetry)
   end
 
   @doc "Pure builder; see `load/3` for the inputs."

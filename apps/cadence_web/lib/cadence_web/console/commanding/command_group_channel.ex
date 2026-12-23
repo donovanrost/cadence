@@ -1,10 +1,10 @@
 defmodule CadenceWeb.Console.Commanding.CommandGroupChannel do
   @moduledoc """
   `command_group:<mission_id>:<command_group_id>`: live progress for one
-  command group (Uplink & verify). On join it pushes the full group view
-  (`group`, `seq: 1`); after any commanding change in the mission it
-  recomputes, at most once a second, and pushes the view again only when it
-  changed. The view is the `GET /command-groups/:id` payload.
+  command group (Uplink & verify). Joining checks that the group exists (one lookup) and
+  pushes the full group view after the reply (`group`, `seq: 1`); after a commanding change
+  about this group, or one that cannot say which group it is about, it recomputes, at most
+  once a second, and pushes the view again only when it changed. The view is the `GET /command-groups/:id` payload.
   Contract: docs/apogee/api/realtime.md.
   """
 
@@ -14,26 +14,26 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupChannel do
   alias Cadence.Platform.ScopedReadUpdates
   alias CadenceWeb.Console.{Access, ChannelAccess}
   alias CadenceWeb.Console.Commanding.CommandGroupJSON
+  alias CadenceWeb.Observability.RequestCost
 
-  @refresh_ms 1_000
+  @default_refresh_ms 1_000
 
   @impl true
-  def join("command_group:" <> rest, _payload, socket) do
+  def join("command_group:" <> rest, _payload, socket),
+    do:
+      RequestCost.channel(:join, "command_group", __MODULE__, fn -> join_group(rest, socket) end)
+
+  defp join_group(rest, socket) do
     with [mission_id, group_id] <- String.split(rest, ":", parts: 2),
          {:ok, scope, mission} <-
            Access.authorize_mission(socket.assigns.console_credentials, mission_id),
-         {:ok, _view} <-
-           CommandGroupViews.get(
-             scope.organization_id,
-             mission.mission_id,
-             group_id,
-             viewer(scope)
-           ) do
+         :ok <- CommandGroupViews.exists?(scope.organization_id, mission.mission_id, group_id) do
       :ok =
-        ScopedReadUpdates.subscribe(
+        ScopedReadUpdates.subscribe_group(
           :commanding_changed,
           scope.organization_id,
-          mission.mission_id
+          mission.mission_id,
+          group_id
         )
 
       send(self(), :push)
@@ -63,10 +63,14 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupChannel do
   def handle_info(:admin_mode_expired, socket),
     do: ChannelAccess.handle_changed(socket, :admin_mode_expired)
 
-  def handle_info({:commanding_changed, _org, _mission}, %{assigns: %{timer: nil}} = socket),
-    do: {:noreply, assign(socket, :timer, Process.send_after(self(), :push, @refresh_ms))}
+  # The group's own topic and `group:*` (a change that cannot say which group): both mean refresh.
+  def handle_info(
+        {:commanding_changed, _org, _mission, _scope},
+        %{assigns: %{timer: nil}} = socket
+      ),
+      do: {:noreply, assign(socket, :timer, Process.send_after(self(), :push, refresh_ms()))}
 
-  def handle_info({:commanding_changed, _org, _mission}, socket), do: {:noreply, socket}
+  def handle_info({:commanding_changed, _org, _mission, _scope}, socket), do: {:noreply, socket}
 
   # Every push re-checks that the person can still operate the mission (#1153): this channel
   # carries a group's live commanding state.
@@ -82,7 +86,15 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupChannel do
   defp push_view(socket) do
     %{scope: scope, mission_id: mission, group_id: id} = socket.assigns
 
-    case CommandGroupViews.get(scope.organization_id, mission, id, viewer(scope)) do
+    read = fn -> CommandGroupViews.get(scope.organization_id, mission, id, viewer(scope)) end
+
+    # The first push of a join is the snapshot.
+    result =
+      if socket.assigns.seq == 0,
+        do: RequestCost.channel(:snapshot, "group", __MODULE__, read),
+        else: RequestCost.channel(:push, "group", __MODULE__, read)
+
+    case result do
       {:ok, view} ->
         {:noreply, maybe_push(assign(socket, :timer, nil), CommandGroupJSON.push(view))}
 
@@ -102,6 +114,9 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupChannel do
       assign(socket, seq: seq, digest: digest)
     end
   end
+
+  defp refresh_ms,
+    do: Application.get_env(:cadence_web, :group_refresh_ms, @default_refresh_ms)
 
   defp viewer(scope), do: scope.user && scope.user.user_id
 end

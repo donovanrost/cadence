@@ -3,7 +3,8 @@ import { onPhone } from "../support/a11y-projects.ts";
 import { expectAccessible } from "../support/accessibility.ts";
 import { missionPath, openConsole } from "../support/console.ts";
 import { expect, test } from "../support/fixtures.ts";
-import { DEV_ONLY, expectKeyboardPass, waitForScreen } from "../support/keyboard.ts";
+import { DEV_ONLY, expectKeyboardPass } from "../support/keyboard.ts";
+import { ANY_STATE, waitForScreen } from "../support/screen.ts";
 import { expectSheetChecks } from "../support/sheet.ts";
 
 // qa's :4011 condition: only reads reach the server (support/read-only.ts).
@@ -14,8 +15,8 @@ test.beforeEach(({ page }) => guardReadOnly(page));
 // closes, and never acts. Checklist: docs/apogee/ux/a11y-checklist.md (A, B, D).
 test.describe("Now · a11y", () => {
   test.beforeEach(async ({ page }) => {
-    await openConsole(page, missionPath("now"));
-    await waitForScreen(page);
+    await openConsole(page, missionPath("now"), "domcontentloaded");
+    await waitForScreen(page, undefined, ANY_STATE);
   });
 
   test("axe, one h1, landmarks and the keyboard pass (B1, §6)", async ({ page }, info) => {

@@ -44,7 +44,7 @@ const perTarget = d.object({
   result,
   reason: d.optional(d.nullable(failureReason)),
   next_contact: d.optional(d.nullable(nextContact)),
-  routes: d.optional(d.array(route, 100)),
+  routes: d.optional(d.cut(route, 100, "Uplink routes")),
   ...withdrawnTargetFields,
 });
 
@@ -65,10 +65,12 @@ const twoPersonReason = d.object({
 export type TwoPersonReason = Decoded<typeof twoPersonReason>;
 
 /** One reader for every check's evidence: each check fills its own keys (the rest are absent). */
-const evidence = d.object({
+export const evidence = d.object({
   count: d.optional(d.integer),
-  command_request_ids: d.optional(d.array(d.token, 5_000)),
+  // The conflicting request ids are not read: no screen draws them (the check says the `count`), so
+  // there is no list here to cut (QA-2416, R133).
   until: d.optional(d.nullable(d.timestamp)),
+  // bound: at most 4 reason kinds (twoPersonReasonKeys) for each of 16 commands (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
   reasons: d.optional(d.array(twoPersonReason, 100)),
   max_targets: d.optional(d.integer),
   max_commands: d.optional(d.integer),
@@ -99,6 +101,7 @@ export const checkKeyText = (key: CheckKey | Unrecognized): string =>
 const check = d.object({
   key: d.knownText(checkKeys),
   result,
+  // bound: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
   per_target: d.array(perTarget, MAX_TARGETS),
   evidence,
   /** DECISIONS #60: null unless HOLD. false = hard (clear it); true = an operator may ack it. */
@@ -122,8 +125,11 @@ const verifier = d.object({
  * verifier". Targets with that command's Catalog NO-GO are in no group.
  */
 export const verifierGroupReader = d.object({
-  verifiers: d.array(verifier, 100),
-  catalog_revisions: d.array(revision, 100),
+  // bound: at most 64 verifiers per command, refused at import (see commands/api.ts)
+  verifiers: d.array(verifier, 64),
+  // bound: at most one catalog revision per target, and a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
+  catalog_revisions: d.array(revision, MAX_TARGETS),
+  // bound: targets of one request: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
   spacecraft_ids: d.array(d.token, 10_000),
 });
 export type VerifierGroup = Decoded<typeof verifierGroupReader>;
@@ -134,6 +140,7 @@ export const preflightReader = d.object({
   digest: d.nullable(d.string),
   members: d.integer,
   second_go_required: d.nullable(d.boolean),
+  // bound: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
   targets: d.array(
     d.object({
       index: d.integer,
@@ -155,7 +162,8 @@ export const preflightReader = d.object({
       d.object({
         position: d.integer,
         command_id: d.token,
-        verifier_groups: d.array(verifierGroupReader, 100),
+        // bound: one group per distinct verifier set, at most one per target: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
+        verifier_groups: d.array(verifierGroupReader, MAX_TARGETS),
         resolved_arguments: resolvedArgumentsReader,
       }),
       16,

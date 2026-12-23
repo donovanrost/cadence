@@ -12,6 +12,7 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPoliciesTest do
   alias Cadence.ContactPlanning.PlanningPolicies.Store.FleetPlanningPolicyApprovalRow
   alias Cadence.Fleet.ActivationPolicy
   alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.PolicyReviewer
 
   @organization_id "org-fleet-planning-policy"
@@ -74,6 +75,42 @@ defmodule Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPoliciesTest do
 
     assert {:error, :active_fleet_planning_policy_not_found} =
              FleetPlanningPolicies.fetch_active(@organization_id, @mission_id)
+  end
+
+  # QA-10901: Readiness's "Contact planning isn't set up" finding reads the active policy.
+  test "activating and retiring a policy publish planning_setup_changed", context do
+    :ok = ScopedReadUpdates.subscribe(:planning_setup_changed, @organization_id, @mission_id)
+
+    assert {:ok, policy, version} =
+             FleetPlanningPolicies.create(context.admin_scope, @mission_id, policy_attrs(),
+               now: @now
+             )
+
+    refute_receive {:planning_setup_changed, _, _}, 100
+
+    assert {:ok, _active, _version, _approval} =
+             FleetPlanningPolicies.approve(
+               PolicyReviewer.reviewer(context.admin_scope),
+               @mission_id,
+               policy.fleet_planning_policy_id,
+               1,
+               version.content_sha256,
+               "Approved",
+               now: DateTime.add(@now, 60, :second)
+             )
+
+    assert_receive {:planning_setup_changed, @organization_id, @mission_id}, 2_000
+
+    assert {:ok, _retired} =
+             FleetPlanningPolicies.retire(
+               context.admin_scope,
+               @mission_id,
+               policy.fleet_planning_policy_id,
+               1,
+               "Retired"
+             )
+
+    assert_receive {:planning_setup_changed, @organization_id, @mission_id}, 2_000
   end
 
   test "approval activates one exact hash with named administrator evidence", context do

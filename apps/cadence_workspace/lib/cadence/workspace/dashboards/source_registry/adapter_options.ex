@@ -43,6 +43,8 @@ defmodule Cadence.Workspace.Dashboards.SourceRegistry.AdapterOptions do
     |> maybe_put(:freshness_policy, Keyword.get(opts, :freshness_policy))
     |> maybe_put(:freshness_now, Keyword.get(opts, :freshness_now))
     |> maybe_put(:persisted?, Keyword.get(opts, :persisted?))
+    |> maybe_put(:durable_watermark?, Keyword.get(opts, :durable_watermark?))
+    |> maybe_put(:known_watermark, Keyword.get(opts, :known_watermark))
     |> put_source_capabilities(capabilities)
     |> Keyword.put(:source_binding, resolved_binding)
     |> put_source_connection_opts(resolved_binding, opts)

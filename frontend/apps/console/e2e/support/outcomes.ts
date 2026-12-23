@@ -17,6 +17,14 @@ export const WORDS = {
   // it isn't clear …"): add those real sentences, cited, when a spec needs one (ux on #648).
   /** U25 and #237: a spacecraft whose name Cadence can't read, never its id. */
   unknownSpacecraft: "Unknown spacecraft",
+  /**
+   * design-language §4 (words: say what happened, in flight words, never "items") and §8 (content: a
+   * failure is one sentence with what is still shown): ApRemote's stale callout when a refresh fails
+   * after a good read (QA-2509). The sentence continues with the cause and "Showing data read at <time>Z.".
+   */
+  refreshFailed: "Couldn't refresh:",
+  /** The same callout when the live push goes silent (QA-2412). */
+  liveStopped: "Live updates stopped.",
   /** U97: "Approved. Booking 40 passes." only on the 202 with outcome approved; N is the count. */
   approved: (passes: number) => `Approved. Booking ${passes} passes.`,
   /**
@@ -124,12 +132,17 @@ export async function expectNoFalseSuccess(
  * U25: a nameless spacecraft reads as "Unknown spacecraft", and its raw id appears only inside a
  * Technical details disclosure: not in the text, nor in an aria-* or title attribute, elsewhere.
  */
-export async function expectNameFallback(page: Page, rawId: string): Promise<void> {
+export async function expectNameFallback(
+  page: Page,
+  rawId: string,
+  how: { timeout?: number } = {},
+): Promise<void> {
   // On screen, by shown() (ux on #652): Playwright's "visible" counts sr-only text, and the words can
   // also sit in a hidden <option> of a closed picker.
   await expect
     .poll(() => shown(page, WORDS.unknownSpacecraft), {
       message: `"${WORDS.unknownSpacecraft}" is shown on screen`,
+      ...(how.timeout === undefined ? {} : { timeout: how.timeout }),
     })
     .toBe(true);
   const leaks = await page.locator("body").evaluate((body, id) => {

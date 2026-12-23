@@ -15,7 +15,9 @@ defmodule CadenceWeb.Console.Telemetry.AlarmJSON do
     }
   end
 
-  defp alarm(row) do
+  @doc "One alarm row, as the list carries it (the alarm context sends the same shape)."
+  @spec alarm(map()) :: map()
+  def alarm(row) do
     %{
       id: row.id,
       spacecraft_id: row.spacecraft_id,

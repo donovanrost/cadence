@@ -6,6 +6,7 @@ defmodule Cadence.Fleet.ActivationExecution.Preflight do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Fleet.ActivationGenerations.SpacecraftAdmission, as: ConfigurationActivation
   alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.BindingSetHash
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.ModelPromotion
 
@@ -26,6 +27,19 @@ defmodule Cadence.Fleet.ActivationExecution.Preflight do
   """
   @spec run(map(), keyword()) :: :ok | {:error, term()}
   def run(request, opts \\ []) do
+    with {:ok, %{binding_set: binding_set, content_sha256: sha256}} <- prepared(request, opts) do
+      run_checks(request, binding_set, [content_sha256: sha256] ++ opts)
+    end
+  end
+
+  @doc """
+  What the checks read of `request`'s binding set and nothing else needs the database for: the
+  immutable version (its id and version never change) and its content hash, expanded and hashed
+  here. That is CPU work in proportion to the fleet, so an approval prepares it BEFORE it opens its
+  transaction and passes it as `prepared:`: no connection or lock is held while it runs.
+  """
+  @spec prepare(map()) :: {:ok, map()} | {:error, term()}
+  def prepare(request) do
     with {:ok, %BindingSet{} = binding_set} <-
            Governance.fetch_binding_set(
              request.organization_id,
@@ -33,14 +47,32 @@ defmodule Cadence.Fleet.ActivationExecution.Preflight do
              request.binding_set_id,
              request.binding_set_version
            ) do
-      run_checks(request, binding_set, opts)
+      {:ok,
+       %{
+         binding_set_id: request.binding_set_id,
+         binding_set_version: request.binding_set_version,
+         binding_set: binding_set,
+         content_sha256: BindingSetHash.content_sha256(binding_set)
+       }}
+    end
+  end
+
+  # A prepared set is used only for the version it was read for.
+  defp prepared(request, opts) do
+    case Keyword.get(opts, :prepared) do
+      %{binding_set_id: id, binding_set_version: version} = prepared
+      when id == request.binding_set_id and version == request.binding_set_version ->
+        {:ok, prepared}
+
+      _none ->
+        prepare(request)
     end
   end
 
   @doc "The deterministic checks, in order: what both an apply and an approval's preflight run."
   def checks,
     do: [
-      &exact_approved_content/2,
+      &__MODULE__.exact_approved_content/2,
       &model_gate/2,
       &__MODULE__.policy_current/2,
       &__MODULE__.configuration_current/2
@@ -60,6 +92,7 @@ defmodule Cadence.Fleet.ActivationExecution.Preflight do
     opts
     |> Keyword.get(:checks, checks())
     |> Enum.reject(&(Keyword.get(opts, :executing?, false) and &1 in @admitted_in_transaction))
+    |> Enum.map(&hashed(&1, Keyword.get(opts, :content_sha256)))
     |> Enum.reduce_while(:ok, fn check, :ok ->
       case check.(activation, binding_set) do
         :ok -> {:cont, :ok}
@@ -107,11 +140,23 @@ defmodule Cadence.Fleet.ActivationExecution.Preflight do
     end
   end
 
-  defp exact_approved_content(approved_activation, binding_set) do
-    if BindingSet.content_sha256(binding_set) == approved_activation.binding_set_content_sha256 do
-      :ok
-    else
-      {:error, :approved_activation_content_mismatch}
-    end
+  # The content check compares a hash computed once by whoever holds the set (`prepare/1`), not
+  # one more pass over thousands of rules.
+  defp hashed(check, sha256) when is_binary(sha256) do
+    if check == (&__MODULE__.exact_approved_content/2),
+      do: fn activation, _binding_set -> exact_content(activation, sha256) end,
+      else: check
+  end
+
+  defp hashed(check, _none), do: check
+
+  @doc false
+  def exact_approved_content(approved_activation, binding_set),
+    do: exact_content(approved_activation, BindingSetHash.content_sha256(binding_set))
+
+  defp exact_content(approved_activation, sha256) do
+    if sha256 == approved_activation.binding_set_content_sha256,
+      do: :ok,
+      else: {:error, :approved_activation_content_mismatch}
   end
 end

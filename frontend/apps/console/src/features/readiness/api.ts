@@ -214,8 +214,11 @@ export const readinessReader: Reader<Readiness> = (value, path = "") => {
   const raw = object({
     evaluated_at: timestamp,
     verdict,
+    // bound: the six fixed areas (apps/cadence_workspace/lib/cadence/workspace/readiness/rules.ex:32)
     areas: array(area, areaKeys.length),
-    findings: array(finding, 500),
+    // One finding per cause and per profile: read the first 500 and count the rest.
+    findings: decoders.cut(finding, 500, "Readiness findings"),
+    // bound: the last five revisions (apps/cadence_web/lib/cadence_web/console/fleet/readiness_controller.ex:41)
     recent_changes: nullable(array(recentChange, 50)),
     /** #1160: the header's Import catalog (the check an upload makes). */
     permissions: array(known(["catalog.import"] as const), 10),
@@ -236,8 +239,10 @@ export const readinessReader: Reader<Readiness> = (value, path = "") => {
   };
   for (const item of raw.findings) tally[item.severity] += 1;
   const stated: Record<Severity, number> = raw.verdict;
+  // Past the cap the findings shown are only the first: the server's verdict counts them all.
+  const cutShort = decoders.omittedOf(raw.findings) > 0;
   for (const severity of severities)
-    if (stated[severity] !== tally[severity])
+    if (!cutShort && stated[severity] !== tally[severity])
       throw new decoders.DecodeError(
         `${path ? `${path}.` : ""}verdict`,
         `counts matching findings (${severity}: ${tally[severity]})`,
@@ -245,7 +250,7 @@ export const readinessReader: Reader<Readiness> = (value, path = "") => {
 
   return {
     evaluatedAt: raw.evaluated_at,
-    verdict: tally,
+    verdict: cutShort ? stated : tally,
     areas: raw.areas,
     findings: raw.findings,
     recentChanges: raw.recent_changes,

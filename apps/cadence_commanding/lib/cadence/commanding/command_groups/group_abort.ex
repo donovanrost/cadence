@@ -14,6 +14,7 @@ defmodule Cadence.Commanding.CommandGroups.GroupAbort do
   alias Cadence.Commanding.Queue.{Cancellation, Dispatcher}
   alias Cadence.Commanding.Queue.Groups.{GroupStore, Timeline}
   alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
@@ -84,7 +85,7 @@ defmodule Cadence.Commanding.CommandGroups.GroupAbort do
           }
         ])
 
-      %{value: updated, lanes: outcome.lanes}
+      %{value: updated, lanes: outcome.lanes, scopes: [{:group, group_id}]}
     else
       {:error, reason} -> Repo.rollback(reason)
     end
@@ -92,9 +93,14 @@ defmodule Cadence.Commanding.CommandGroups.GroupAbort do
 
   defp cancel_locked(org, mission, request_id, reason, actor) do
     case Cancellation.cancel(org, mission, [request_id], reason, actor) do
-      %{canceled: [^request_id], lanes: lanes} ->
+      %{canceled: [^request_id], lanes: lanes, scopes: scopes} ->
         :ok = record_member_cancel(org, mission, request_id, reason, actor)
-        %{value: %{command_request_id: request_id, state: :canceled}, lanes: lanes}
+
+        %{
+          value: %{command_request_id: request_id, state: :canceled},
+          lanes: lanes,
+          scopes: scopes
+        }
 
       %{already_started: [^request_id]} ->
         Repo.rollback(:command_request_already_started)
@@ -182,8 +188,11 @@ defmodule Cadence.Commanding.CommandGroups.GroupAbort do
 
   defp actor(fresh), do: %{"actor_kind" => "user", "user_id" => fresh.user.user_id}
 
-  defp after_commit({:ok, %{value: value, lanes: lanes}}, org, mission) do
-    ScopedReadUpdates.publish(:commanding_changed, org, mission)
+  # What the transaction touched names its groups: an abort its group, a single cancel the scopes
+  # of the row it canceled (`Cancellation.cancel/5`); no read.
+  defp after_commit({:ok, %{value: value, lanes: lanes, scopes: scopes}}, org, mission) do
+    ScopedReadUpdates.publish(:commanding_changed, org, mission, scopes)
+    Audited.publish(org, "commanding", mission)
     settle_timeline(value, org, mission)
     Dispatcher.kick_lanes(ProcessNamespace.default(), org, mission, lanes)
     {:ok, value}

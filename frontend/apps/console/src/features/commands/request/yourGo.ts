@@ -1,77 +1,38 @@
-import type { MissionId } from "@/api/index.ts";
+import type { MissionId, Scid } from "@/api/index.ts";
 import { computed, type Ref } from "vue";
-import { useRemoteQuery, type ApiResult } from "@/api/index.ts";
+import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { formatClock, formatCount, formatRelative, plural, craftName } from "@/ui";
-import { fetchGroups, type Preflight } from "../groups/api/index.ts";
+import { fetchAwaitingGo, type Group, type Preflight } from "../groups/api/index.ts";
 import { goHoldReason } from "../groups/checks.ts";
-import { fetchAllEvents } from "../groups/pages.ts";
-import { fetchTargetsPage } from "../groups/api/index.ts";
-import { fetchGroup, fetchReview, type Group } from "../groups/api/index.ts";
 import type { GroupEvent } from "../groups/show.ts";
 import type { PersonName } from "../groups/words.ts";
 import { cannotDecide, noGoAfter } from "./decision.ts";
 
 /**
  * Mobile.md §3 "Your GO is requested" on the paged alarm view: the oldest request awaiting the
- * viewer's GO that targets this spacecraft, with its re-check. The list rows don't carry targets,
- * so up to MAX_LOOKED of the awaiting requests are asked whether they target it (#795: a targets
- * page searched by the spacecraft's id, never the whole request).
+ * viewer's GO that targets this spacecraft, with its re-check and its HOLD acknowledgements. One
+ * read answers it (QA-11701; `GET /command-groups/awaiting-go?target=scid:<n>`), so the block waits
+ * for one round trip, not a list and then the request.
  */
-const MAX_LOOKED = 5;
-
-export async function requestFor(
-  missionId: MissionId,
-  spacecraftId: string,
-  signal?: AbortSignal,
-): Promise<ApiResult<Group | null>> {
-  const rows = await fetchGroups(missionId, { awaitingMe: true }, signal);
-  if (!rows.ok) return rows;
-  const oldest = [...rows.value]
-    .filter((r) => r.state === "approval_pending")
-    .sort((a, b) => Date.parse(a.requested_at) - Date.parse(b.requested_at))
-    .slice(0, MAX_LOOKED);
-  for (const row of oldest) {
-    // q is a substring match, so the page is checked for this exact id.
-    const hit = await fetchTargetsPage(
-      { missionId, groupId: row.id, q: spacecraftId, limit: 100 },
-      null,
-      signal ?? new AbortController().signal,
-    );
-    if (!hit.ok) return hit;
-    if (!hit.value.items.some((t) => t.spacecraft_id === spacecraftId)) continue;
-    const g = await fetchGroup(missionId, row.id, signal);
-    return g.ok ? { ok: true, value: g.value } : g;
-  }
-  return { ok: true, value: null };
-}
-
-export function useYourGo(missionId: Ref<MissionId>, spacecraftId: Ref<string | null>) {
+export function useYourGo(missionId: Ref<MissionId>, scid: Ref<Scid | null>) {
   const found = useRemoteQuery(
     // A typed key (§12 A4; useRemoteQuery compares by value), so the MissionId stays one.
-    computed(() => (spacecraftId.value ? { m: missionId.value, sc: spacecraftId.value } : null)),
-    (k, signal) => requestFor(k.m, k.sc, signal),
+    computed(() => (scid.value === null ? null : { m: missionId.value, scid: scid.value })),
+    (k, signal) => fetchAwaitingGo(k.m, k.scid, signal),
   );
-  const group = computed(() =>
+  const answer = computed(() =>
     found.state.value.status === "ready" ? found.state.value.value : null,
   );
-  const review = useRemoteQuery(
-    computed(() => (group.value ? { m: missionId.value, id: group.value.id } : null)),
-    (k, signal) => fetchReview(k.m, k.id, signal),
-  );
-  /** #795: the HOLD acknowledgements, read on their own (written at submit, so the oldest). */
-  const holds = useRemoteQuery(
-    computed(() => (group.value ? { missionId: missionId.value, groupId: group.value.id } : null)),
-    (k, signal) => fetchAllEvents({ ...k, kinds: ["hold_acknowledged"] }, signal),
-  );
-  const refetch = () => {
-    found.refetch();
-    review.refetch();
-    holds.refetch();
-  };
+  const group = computed(() => answer.value?.group ?? null);
+  const review = computed(() => answer.value?.review ?? null);
+  const holds = computed(() => answer.value?.holds ?? null);
+  const refetch = () => found.refetch();
   useMissionInvalidation(missionId, ["commanding"], refetch);
   return { group, review, holds, refetch };
 }
+
+export type YourGo = ReturnType<typeof useYourGo>;
 
 /**
  * ux #237, lead's ruling: a target with no name doesn't block GO. The caution says how many across

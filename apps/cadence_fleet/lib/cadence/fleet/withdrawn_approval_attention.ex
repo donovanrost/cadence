@@ -41,20 +41,28 @@ defmodule Cadence.Fleet.WithdrawnApprovalAttention do
   @doc "Open items, one per affected craft."
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
+    case withdrawn(org, mission) do
+      {_affected, pins} when map_size(pins) == 0 ->
+        []
+
+      {affected, pins} ->
+        revisions = Map.keys(affected)
+        compositions = CompositionKeys.for_list(org, mission, revisions)
+        catalogs = Catalog.catalogs_of_model_revisions(org, mission, revisions)
+
+        for {spacecraft_id, pin} <- Enum.sort(pins) do
+          item(spacecraft_id, pin, compositions, catalogs)
+        end
+    end
+  end
+
+  # The revisions withdrawn and the craft pinned to them: what makes an item, and all a count needs.
+  defp withdrawn(org, mission) do
     affected = ModelPromotion.withdrawn_affected(org, mission)
-    craft = affected |> Map.values() |> List.flatten()
 
-    if craft == [] do
-      []
-    else
-      pins = ModelPromotion.withdrawn_pins(org, mission, craft)
-      revisions = Map.keys(affected)
-      compositions = CompositionKeys.for_list(org, mission, revisions)
-      catalogs = Catalog.catalogs_of_model_revisions(org, mission, revisions)
-
-      for {spacecraft_id, pin} <- Enum.sort(pins) do
-        item(spacecraft_id, pin, compositions, catalogs)
-      end
+    case affected |> Map.values() |> List.flatten() do
+      [] -> {affected, %{}}
+      craft -> {affected, ModelPromotion.withdrawn_pins(org, mission, craft)}
     end
   end
 
@@ -64,7 +72,10 @@ defmodule Cadence.Fleet.WithdrawnApprovalAttention do
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   @impl true
-  def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
+  def counts(org, mission) do
+    {_affected, pins} = withdrawn(org, mission)
+    %{open: map_size(pins), acknowledged: 0}
+  end
 
   defp item(spacecraft_id, pin, compositions, catalogs) do
     decision = pin.decision

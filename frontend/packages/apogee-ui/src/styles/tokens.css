@@ -72,8 +72,9 @@
 
   /* ---- type ---------------------------------------------------------------- */
   --font-display:
-    "Saira Condensed", "Arial Narrow", sans-serif; /* labels, headings, buttons, tags: ALWAYS uppercase */
-  --font-sans: "Saira", system-ui, sans-serif; /* sentences and every live number (tabular-nums) */
+    "Saira Condensed", "Saira Condensed Fallback", "Arial Narrow", sans-serif; /* labels, headings, buttons, tags: ALWAYS uppercase */
+  --font-sans:
+    "Saira", "Saira Fallback", system-ui, sans-serif; /* sentences and every live number (tabular-nums) */
   --font-mono:
     "Azeret Mono", ui-monospace, monospace; /* literal ids, commands, timestamps, console meta */
   /* Azeret Mono's contextual alternates turn the x in hex (0x2A) into ×; literals read as typed (ux U94). */

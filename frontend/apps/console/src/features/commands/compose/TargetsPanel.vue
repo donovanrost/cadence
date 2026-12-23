@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from "vue";
+import { computed, ref, useId } from "vue";
 import { RouterLink } from "vue-router";
 import {
   formatCount,
@@ -8,56 +8,68 @@ import {
   ApCallout,
   ApChip,
   ApPanel,
+  ApRemote,
   ApSelect,
-  craftLabel,
   planeWord,
 } from "@/ui";
 import {
   FleetMatrix,
+  SpacecraftPicker,
   fleetStates,
   fleetStateWord,
+  type FleetLayout,
   type FleetSpacecraft,
 } from "@/features/fleet/index.ts";
+import type { RemoteState } from "@/api/index.ts";
+import OmittedNote from "@/api/OmittedNote.vue";
+import { firstOfText } from "@/api/omittedText.ts";
 import { chipWords, leftQueryWords, type TargetQuery } from "./targets.ts";
 
 /** C1 · Targets by live query (R02); identity on every line (R01). */
 const props = defineProps<{
-  fleet: readonly FleetSpacecraft[];
   query: TargetQuery;
   targets: readonly FleetSpacecraft[];
+  /** Spacecraft that were targets under this query and no longer match it. */
+  left: readonly FleetSpacecraft[];
+  /** More spacecraft match the chips than one request may name (2,000). */
+  truncated: boolean;
+  planes: readonly number[];
+  profiles: readonly Readonly<{ id: string; name: string }>[];
+  /** A target's row (name, SCID), or null while it is read. */
+  rowOf: (id: string) => FleetSpacecraft | null;
   /** U51: each target's catalog revision, only when the targets span more than one. */
   revisions?: ReadonlyMap<string, string> | null | undefined;
+  /** The target matrix: the compact layout of the fleet and the ids the query names (R66). */
+  matrix: Readonly<{ layout: RemoteState<FleetLayout>; ids: ReadonlySet<string> }>;
 }>();
-const emit = defineEmits<{ change: [query: TargetQuery] }>();
+const emit = defineEmits<{
+  change: [query: TargetQuery];
+  drop: [];
+  /** The matrix was opened: read the layout. */
+  matrix: [];
+  retryMatrix: [];
+}>();
 const set = (patch: Partial<TargetQuery>) => emit("change", { ...props.query, ...patch });
 
-/**
- * The query stays live until release (Command.md C1): a spacecraft that was a target and left it
- * (e.g. back in limits) is offered back with Keep / Drop. Editing the query starts over.
- */
-const seen = ref<ReadonlySet<string>>(new Set());
-const dropped = ref<ReadonlySet<string>>(new Set());
-watch(
-  () => [props.query, props.targets] as const,
-  ([q, now], before) => {
-    const ids = now.map((sc) => sc.id);
-    if (!before || before[0] !== q) {
-      seen.value = new Set(ids);
-      dropped.value = new Set();
-    } else seen.value = new Set([...seen.value, ...ids]);
-  },
-  { immediate: true },
-);
-const left = computed(() => {
-  const now = new Set(props.targets.map((sc) => sc.id));
-  return props.fleet.filter(
-    (sc) => seen.value.has(sc.id) && !now.has(sc.id) && !dropped.value.has(sc.id),
-  );
-});
 const keepLeft = () =>
-  set({ explicit: [...props.query.explicit, ...left.value.map((sc) => sc.id)] });
-const dropLeft = () =>
-  (dropped.value = new Set([...dropped.value, ...left.value.map((sc) => sc.id)]));
+  set({ explicit: [...props.query.explicit, ...props.left.map((sc) => sc.id)] });
+
+/**
+ * The target matrix (R66): one cell per spacecraft over the layout, filled where the query names it.
+ * A click adds the spacecraft as an explicit target, or removes it when it was added that way; a
+ * plane's label picks the plane chip, which the server resolves to ids like the Plane select.
+ * Explicit ids are what the approver sees (DEC-ORCH-14).
+ */
+function toggle(id: string) {
+  set({
+    explicit: explicit.value.has(id)
+      ? props.query.explicit.filter((x) => x !== id)
+      : [...props.query.explicit, id],
+  });
+}
+const onMatrixToggle = (e: Event) => {
+  if (e.target instanceof HTMLDetailsElement && e.target.open) emit("matrix");
+};
 
 /**
  * The target list (lead, scale 11-15): rendered only while its <details> is open, and capped at
@@ -76,17 +88,6 @@ const onToggle = (e: Event) => {
 };
 const listed = computed(() => (showAll.value ? props.targets : props.targets.slice(0, LIST_CAP)));
 
-const planes = computed(() =>
-  [...new Set(props.fleet.flatMap((sc) => (sc.plane === null ? [] : [sc.plane])))].sort(
-    (a, b) => a - b,
-  ),
-);
-const profiles = computed(() => {
-  const m = new Map<string, string>();
-  for (const sc of props.fleet)
-    if (sc.profile) m.set(sc.profile.id, sc.profile.name ?? sc.profile.id);
-  return m;
-});
 const planeModel = computed({
   get: () => (props.query.plane === null ? "" : String(props.query.plane)),
   set: (v: string) => set({ plane: v === "" ? null : Number(v) }),
@@ -99,31 +100,29 @@ const stateModel = computed({
   get: () => props.query.states[0] ?? "",
   set: (v: string) => set({ states: fleetStates.filter((s) => s === v) }),
 });
-const ids = computed(() => new Set(props.targets.map((sc) => sc.id)));
-const words = computed(() => chipWords(props.query, (id) => profiles.value.get(id) ?? id));
-// Target ids come from the draft and the URL as text, so the lookup is by text.
-const byId = computed(() => new Map<string, FleetSpacecraft>(props.fleet.map((sc) => [sc.id, sc])));
-/** The keyboard path to one craft (the matrix is aria-hidden; qa note on #25). */
-const addOptions = computed(() => [
-  { value: "", label: "Add spacecraft…" },
-  ...props.fleet
-    .filter((sc) => !props.query.explicit.includes(sc.id))
-    .map((sc) => ({ value: sc.id, label: craftLabel(sc) })),
-]);
+const words = computed(() =>
+  chipWords(props.query, (id) => props.profiles.find((p) => p.id === id)?.name ?? id),
+);
+const explicit = computed(() => new Set(props.query.explicit));
+/** The keyboard path to one craft: a search, never the fleet's list. */
 function addOne(id: string) {
-  if (id && !props.query.explicit.includes(id)) set({ explicit: [...props.query.explicit, id] });
+  if (id && !explicit.value.has(id)) set({ explicit: [...props.query.explicit, id] });
 }
 </script>
 
 <template>
   <ApPanel index="C1" title="Targets · live query" :meta="plural(targets.length, 'target')" flush>
     <div class="flex flex-col gap-3 p-4">
+      <ApCallout v-if="truncated" tone="caution" role="alert">
+        More than 2,000 spacecraft match these chips. Narrow the query: a request can't name them
+        all.
+      </ApCallout>
       <ApCallout v-if="left.length" tone="caution">
         {{ leftQueryWords(left) }}
         <template #action>
           <span class="flex gap-1">
             <ApButton size="compact" @click="keepLeft">Keep</ApButton>
-            <ApButton size="compact" variant="ghost" @click="dropLeft">Drop</ApButton>
+            <ApButton size="compact" variant="ghost" @click="emit('drop')">Drop</ApButton>
           </span>
         </template>
       </ApCallout>
@@ -132,6 +131,7 @@ function addOne(id: string) {
           v-model="planeModel"
           label="Plane"
           size="compact"
+          :hint="firstOfText(planes, 'planes')"
           :options="[
             { value: '', label: 'Any plane' },
             ...planes.map((p) => ({
@@ -146,7 +146,7 @@ function addOne(id: string) {
           size="compact"
           :options="[
             { value: '', label: 'Any profile' },
-            ...[...profiles].map(([value, label]) => ({ value, label })),
+            ...profiles.map((p) => ({ value: p.id, label: p.name })),
           ]"
         />
         <ApSelect
@@ -158,11 +158,13 @@ function addOne(id: string) {
             ...fleetStates.map((s) => ({ value: s, label: fleetStateWord(s) })),
           ]"
         />
-        <ApSelect
+        <SpacecraftPicker
           model-value=""
-          label="Spacecraft"
+          label="Add spacecraft"
           size="compact"
-          :options="addOptions"
+          placeholder="Name or SCID"
+          :disabled-ids="explicit"
+          disabled-reason="Already a target"
           @update:model-value="addOne"
         />
       </div>
@@ -172,31 +174,34 @@ function addOne(id: string) {
           v-for="id in query.explicit"
           :key="id"
           removable
-          :remove-label="`Remove ${byId.get(id)?.name ?? id}`"
+          :remove-label="`Remove ${rowOf(id)?.name ?? 'spacecraft'}`"
           @remove="set({ explicit: query.explicit.filter((x) => x !== id) })"
-          >{{ byId.get(id)?.name ?? id }}</ApChip
+          >{{ rowOf(id)?.name ?? "Loading…" }}</ApChip
         >
       </div>
-      <details :open="targets.length === 0">
+      <details @toggle="onMatrixToggle">
         <summary class="ap-label cursor-pointer">
           Fleet matrix · click a cell to add or remove
         </summary>
         <div class="pt-2">
-          <FleetMatrix
-            mode="selection"
-            :spacecraft="fleet"
-            :selected-plane="query.plane"
-            :matches="(sc) => ids.has(sc.id)"
-            no-plane-picker
-            @open="
-              (sc) =>
-                set({
-                  explicit: query.explicit.includes(sc.id)
-                    ? query.explicit
-                    : [...query.explicit, sc.id],
-                })
-            "
-          />
+          <ApRemote
+            :state="matrix.layout"
+            loading-label="LOADING MATRIX…"
+            @retry="emit('retryMatrix')"
+          >
+            <template #default="{ value: layout }">
+              <OmittedNote :list="layout.rows" noun="spacecraft" />
+              <FleetMatrix
+                mode="selection"
+                :spacecraft="layout.rows"
+                :selected-plane="query.plane"
+                :matches="(sc) => matrix.ids.has(sc.id)"
+                no-plane-picker
+                @open="(sc) => toggle(sc.id)"
+                @select-plane="(plane) => set({ plane })"
+              />
+            </template>
+          </ApRemote>
         </div>
       </details>
       <details v-if="targets.length" @toggle="onToggle">

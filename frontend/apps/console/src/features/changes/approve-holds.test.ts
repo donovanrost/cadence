@@ -79,6 +79,8 @@ function set() {
     opened_at: "2026-11-16T19:00:00Z",
     opened_by: actor,
     staged_count: 0,
+    op_count: 0,
+    op_limit: 1_000,
     changes: [],
     withdrawn: [],
     authors: [actor],

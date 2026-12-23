@@ -17,20 +17,23 @@ defmodule Cadence.Fleet.ActivationExecution do
   alias Cadence.Fleet.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Fleet.ActivationParticipants
   alias Cadence.Fleet.Activations.Contracts.ApprovedActivation
+  alias Cadence.Fleet.BindingSetHash
   alias Cadence.Fleet.Governance
   alias Cadence.Fleet.MissionControl, as: ControlMissions
   alias Cadence.Fleet.MissionControl.Reconciler
   alias Cadence.Fleet.Snapshot
-  alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @spec execute(ApprovedActivation.t(), keyword()) ::
           {:ok, Execution.t()} | {:error, term()}
   def execute(%ApprovedActivation{} = approved_activation, opts \\ []) when is_list(opts) do
-    approved_activation.activation_request_id
-    |> ExecutionLock.run(fn -> execute_locked(approved_activation, opts) end)
-    |> settle(opts)
+    # The set is read and hashed for the check, the record and the runtime spec: one hash (QA-14501).
+    BindingSetHash.scoped(fn ->
+      approved_activation.activation_request_id
+      |> ExecutionLock.run(fn -> execute_locked(approved_activation, opts) end)
+      |> settle(opts)
+    end)
   rescue
     # No connection to run on, or the database dropped before the execution was recorded.
     _exception in [DBConnection.ConnectionError, Postgrex.Error] ->
@@ -111,8 +114,13 @@ defmodule Cadence.Fleet.ActivationExecution do
   @doc false
   def list_active_bases, do: ActivationGenerations.list_active_activations()
 
-  defp execute_activation(organization_id, mission_id, %BindingSet{} = binding_set, opts) do
-    content_sha256 = MissionRuntimeSpec.content_sha256(binding_set)
+  defp execute_activation(
+         organization_id,
+         mission_id,
+         %BindingSet{} = binding_set,
+         content_sha256,
+         opts
+       ) do
     persistence_opts = Keyword.put(opts, :binding_set_content_sha256, content_sha256)
 
     with {:ok, %BindingSetActivation{} = activation} <-
@@ -130,26 +138,44 @@ defmodule Cadence.Fleet.ActivationExecution do
     end
   end
 
+  # The set the apply runs, and its hash: the one the approval already read and hashed when it
+  # was handed down for this very version (immutable), else read and hashed here. Hashed once: the
+  # content check, the recorded activation and the runtime spec all name the same set.
+  defp binding_set_of(
+         %{binding_set_id: id, binding_set_version: version},
+         %{binding_set_id: id, binding_set_version: version} = prepared
+       ),
+       do: {:ok, prepared.binding_set, prepared.content_sha256}
+
+  defp binding_set_of(approved_activation, _prepared) do
+    with {:ok, %BindingSet{} = binding_set} <-
+           Governance.fetch_binding_set(
+             approved_activation.organization_id,
+             approved_activation.mission_id,
+             approved_activation.binding_set_id,
+             approved_activation.binding_set_version
+           ) do
+      {:ok, binding_set, BindingSetHash.content_sha256(binding_set)}
+    end
+  end
+
   defp execute_and_record(execution_row, approved_activation, opts) do
     result =
-      with {:ok, %BindingSet{} = binding_set} <-
-             Governance.fetch_binding_set(
-               approved_activation.organization_id,
-               approved_activation.mission_id,
-               approved_activation.binding_set_id,
-               approved_activation.binding_set_version
-             ),
+      with {:ok, %BindingSet{} = binding_set, content_sha256} <-
+             binding_set_of(approved_activation, Keyword.get(opts, :prepared)),
+           opts = Keyword.delete(opts, :prepared),
            :ok <-
              Preflight.run_checks(
                approved_activation,
                binding_set,
-               [executing?: true] ++ opts
+               [executing?: true, content_sha256: content_sha256] ++ opts
              ),
            {:ok, %BindingSetActivation{} = activation} <-
              execute_activation(
                approved_activation.organization_id,
                approved_activation.mission_id,
                binding_set,
+               content_sha256,
                opts
                |> Keyword.put(
                  :activation_request_id,

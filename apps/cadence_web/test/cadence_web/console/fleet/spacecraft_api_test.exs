@@ -150,7 +150,7 @@ defmodule CadenceWeb.Console.Fleet.SpacecraftAPITest do
     assert data["profile"]["protocols"]["downlink"] == %{"value" => "tm", "label" => "CCSDS TM"}
     assert data["inherit_count"] == 1
     assert data["routing_model"] == "per_spacecraft"
-    assert data["rules"] == [] and data["overrides"] == []
+    assert data["rules"] == [] and not Map.has_key?(data, "overrides")
 
     assert [%{"version" => 1, "created_at" => _, "actor" => nil, "spacecraft_count" => _}] =
              data["versions"]

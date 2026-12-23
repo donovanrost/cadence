@@ -70,6 +70,7 @@ const metaReader = d.object({
 });
 export type PointsMeta = Decoded<typeof metaReader>;
 
+// bound: `limit` 1..200 (apps/cadence_web/lib/cadence_web/console/telemetry/telemetry_point_controller.ex:30-35)
 export const pointsReader = d.array(rowReader, 200);
 
 export type PointsQuery = Readonly<{

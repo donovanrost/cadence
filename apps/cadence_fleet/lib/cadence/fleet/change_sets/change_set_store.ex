@@ -54,6 +54,36 @@ defmodule Cadence.Fleet.ChangeSets.ChangeSetStore do
     |> Map.new()
   end
 
+  @doc """
+  What the queue needs of a set's staged changes, in two statements whatever their number: how
+  many, the oldest `staged_at`, and the distinct authors in the order they first staged.
+  """
+  @spec staged_summary(String.t()) :: %{
+          count: non_neg_integer(),
+          oldest_staged_at: DateTime.t() | nil,
+          authors: [map()]
+        }
+  def staged_summary(change_set_id) do
+    staged =
+      where(
+        ChangeRow,
+        [change],
+        change.change_set_id == ^change_set_id and change.state == "staged"
+      )
+
+    {count, oldest} =
+      Repo.one(select(staged, [change], {count(change.change_id), min(change.staged_at)}))
+
+    authors =
+      staged
+      |> group_by([change], change.author)
+      |> order_by([change], asc: min(change.position))
+      |> select([change], change.author)
+      |> Repo.all()
+
+    %{count: count, oldest_staged_at: oldest, authors: authors}
+  end
+
   @doc "Locks the active set in `lane` for update. Must run inside a transaction."
   @spec lock_active(String.t(), String.t()) :: ChangeSetRow.t() | nil
   def lock_active(mission_id, lane \\ "configuration") do
@@ -200,12 +230,33 @@ defmodule Cadence.Fleet.ChangeSets.ChangeSetStore do
     end)
   end
 
+  @doc "How many ops the set's staged changes hold: one aggregate however many there are."
+  @spec staged_op_count(String.t()) :: non_neg_integer()
+  def staged_op_count(change_set_id) do
+    OpRow
+    |> join(:inner, [op], change in ChangeRow, on: change.change_id == op.change_id)
+    |> where([op, change], op.change_set_id == ^change_set_id and change.state == "staged")
+    |> Repo.aggregate(:count)
+  end
+
   @spec ops_for_change(String.t()) :: [OpRow.t()]
   def ops_for_change(change_id) do
     OpRow
     |> where([op], op.change_id == ^change_id)
     |> order_by([op], asc: op.position)
     |> Repo.all()
+  end
+
+  @doc "The ops of several changes in one statement: `%{change_id => [op]}`, each in position order."
+  @spec ops_for_changes([String.t()]) :: %{String.t() => [OpRow.t()]}
+  def ops_for_changes([]), do: %{}
+
+  def ops_for_changes(change_ids) do
+    OpRow
+    |> where([op], op.change_id in ^change_ids)
+    |> order_by([op], asc: op.change_id, asc: op.position)
+    |> Repo.all()
+    |> Enum.group_by(& &1.change_id)
   end
 
   @spec next_change_position(String.t()) :: non_neg_integer()

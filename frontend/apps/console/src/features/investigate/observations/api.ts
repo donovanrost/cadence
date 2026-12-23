@@ -8,7 +8,7 @@ import {
   type MissionId,
   type Page,
   type PointId,
-  type SpacecraftId,
+  type SpacecraftLocator,
 } from "@/api/index.ts";
 import { valueReader } from "../sample/api.ts";
 
@@ -61,13 +61,14 @@ export const OBSERVATION_PAGE_LIMIT = 100;
 const pageReader = d.object({
   // free-text: the point's unit
   unit: d.nullable(d.string),
+  // bound: `limit` 1..200 (apps/cadence_web/lib/cadence_web/console/telemetry/observation_controller.ex:98)
   observations: d.array(observation, 200),
 });
 
 export type ObservationsKey = Readonly<{
   missionId: MissionId;
   pointId: PointId;
-  spacecraftId: SpacecraftId;
+  spacecraftId: SpacecraftLocator;
   from: string;
   to: string;
   axis: TimeAxis;

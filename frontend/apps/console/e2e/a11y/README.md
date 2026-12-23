@@ -48,12 +48,23 @@ The sweep runs every screen as both personas: `admin` sees the most controls, an
 the 403 state of the admin-only screens. Each `A11Y-SWEEP` line names its persona. A per-screen
 spec reads the persona with `a11yPersona(info)` when the screen differs by role.
 
+**Which projects run (DEC-T1-1).** The routine run (`pnpm test:e2e`) runs the diagonal pair,
+`a11y-desktop-admin` and `a11y-phone-member`: both widths and both personas, half the cost. All four
+run in a full run (`pnpm test:e2e:full`) and whenever the diff against the base touches
+`e2e/a11y/`, the a11y helpers (`accessibility`, `keyboard`, `probe-stop`, `a11y-*`), the shell
+(`src/shell`), `src/ui.ts` or `@cadence/apogee-ui`; `e2e/run.ts` reads that from `git diff` (a diff it
+cannot read runs all four), and `--a11y=full|diagonal` overrides. What the pair can miss: a control
+hidden by role that breaks the phone layout only for an admin, or an admin-only screen's 403 state at 1440. `--project=a11y-desktop-member` (or any one) works whenever you want it. A test here is held to
+8 s (warn 5 s), so give each tab or state its own test.
+
 ## What each check does
 
 - **Read-only** (`support/read-only.ts`): the specs load pages, press Tab, and open and close
   sheets. Any write is aborted, so they never act on data.
-- **Rendered first** (`waitForScreen`): checks wait for `body[data-shell-ready]`, a quiet network
-  (best effort, since live pushes may never go idle), and no "Loading…" left in `<main>`.
+- **Rendered first** (`waitForScreen` from `support/screen.ts`, with `ANY_STATE`): checks wait for the
+  console's screen-ready mark (`body[data-screen-ready]`: route resolved, no read pending, first live
+  frame applied). A screen that landed degraded or stale is still checked as shown. No `networkidle`,
+  no sleeps. After a client-side navigation, read `readScreenSeq(page)` first and pass `after`.
 - **axe** (`expectAccessible`, or the sweep's own call): WCAG 2.1 A/AA (`wcag2a`, `wcag2aa`,
   `wcag21a`, `wcag21aa`). This includes 4.5:1 text contrast and `scrollable-region-focusable`.
 - **Keyboard pass** (`expectKeyboardPass`):

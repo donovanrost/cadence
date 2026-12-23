@@ -19,6 +19,7 @@ export type SubmitState =
   | { status: "unclear"; message: string };
 
 const duplicate = d.object({ command_group_id: d.token });
+// bound: one per preflight check key, 8 keys (checkKeys in groups/api/preflight.ts)
 const unacked = d.object({ holds: d.array(d.object({ key: d.token }), 50) });
 
 /** 422 holds_unacknowledged (#60): which HOLDs the server still counts as open. */
@@ -79,7 +80,7 @@ export function useSubmit(missionId: Ref<MissionId>, onStale: () => void) {
   async function check() {
     if (operationId === null) return;
     state.value = { status: "checking" };
-    const result = await fetchGroups(missionId.value, { operationId });
+    const result = await fetchGroups(missionId.value, { operationId, limit: 1 });
     if (!result.ok) {
       state.value = { status: "unclear", message: describeApiError(result.error) };
       return;

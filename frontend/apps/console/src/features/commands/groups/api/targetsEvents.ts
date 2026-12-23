@@ -5,7 +5,7 @@ import { withdrawnAfterGoReader } from "../withdrawn.ts";
 import { significance } from "../../api.ts";
 import { verifierGroupReader } from "./preflight.ts";
 import { resolvedArgumentsReader } from "../resolved.ts";
-import { MAX_TARGETS } from "../bounds.ts";
+import { MAX_MEMBERS, MAX_TARGETS } from "../bounds.ts";
 import { releaseCode, raw } from "./release.ts";
 
 /** commanding.md: why a member ended without radiating (or null). */
@@ -71,6 +71,12 @@ export const targetReader = d.object({
   spacecraft_id: d.token,
   name: d.nullable(d.string),
   scid: d.nullable(scidReader),
+  /** Where the matrix draws it (QA-5003): the craft's plane, slot and phase; null when it has none. */
+  placement: d.object({
+    plane: d.nullable(d.integer),
+    slot: d.nullable(d.integer),
+    phase_deg: d.nullable(d.number),
+  }),
   stage,
   members: d.array(member, 16),
   last_event_at: d.nullable(d.timestamp),
@@ -96,11 +102,13 @@ export const command = d.object({
   hazardous: d.boolean,
   argument_values_json: d.string,
   /** U51 (api): how each group of targets verifies it, from each member's pinned revision. */
-  verifier_groups: d.optional(d.array(verifierGroupReader, 100)),
+  // bound: one group per distinct verifier set, at most one per target: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
+  verifier_groups: d.optional(d.array(verifierGroupReader, MAX_TARGETS)),
   /** U68 R1: where the server's value differs from what was entered. */
   resolved_arguments: resolvedArgumentsReader,
   // api f1bed1880: each target's own values ([] when none); optional for older reads.
   per_target: d.optional(
+    // bound: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
     d.array(d.object({ spacecraft_id: d.token, argument_values_json: d.string }), MAX_TARGETS),
   ),
 });
@@ -160,10 +168,12 @@ export const eventReader = d.object({
       reason: d.optional(d.nullable(d.knownText(outcomeKeys))),
       members: d.optional(eventMembers),
       approved: d.optional(d.integer),
+      // bound: a decision excludes targets of the group: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
       excluded: d.optional(d.array(d.token, MAX_TARGETS)),
       /** A count; `already_started` lists the request ids that kept running. */
       canceled: d.optional(d.integer),
-      already_started: d.optional(d.array(d.token, 5_000)),
+      // bound: request ids that kept running, at most one per member, max_members 20000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
+      already_started: d.optional(d.array(d.token, MAX_MEMBERS)),
       command_request_id: d.optional(d.token),
       // hold_acknowledged (#60)
       key: d.optional(d.token),
@@ -171,6 +181,7 @@ export const eventReader = d.object({
       at_decision: d.optional(d.boolean),
       // #546 (ca-engineer): the HOLD's evidence as acknowledged; the Composition check names its targets.
       evidence: d.optional(
+        // bound: targets of the group: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
         d.nullable(d.object({ spacecraft_ids: d.optional(d.array(d.token, MAX_TARGETS)) })),
       ),
       // expired (U75): how many went out, and how many it ended.
@@ -182,8 +193,10 @@ export const eventReader = d.object({
       later_members_stopped: d.optional(d.integer),
       // released_on_contact (U46)
       booked: d.optional(d.boolean),
-      released_entry_ids: d.optional(d.array(d.token, 1_000)),
-      not_attempted_entry_ids: d.optional(d.array(d.token, 1_000)),
+      // bound: a release names at most max_members entries, 20000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
+      released_entry_ids: d.optional(d.array(d.token, MAX_MEMBERS)),
+      // bound: a release names at most max_members entries, 20000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
+      not_attempted_entry_ids: d.optional(d.array(d.token, MAX_MEMBERS)),
       realized_contact_id: d.optional(d.token),
       stopped: d.optional(
         d.nullable(

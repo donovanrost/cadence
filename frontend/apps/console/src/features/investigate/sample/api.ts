@@ -7,7 +7,7 @@ import {
   spacecraftId as spacecraftIdReader,
   type ApiResult,
   type Decoded,
-  type SpacecraftId,
+  type SpacecraftLocator,
   pointId as pointIdReader,
 } from "@/api/index.ts";
 
@@ -118,7 +118,7 @@ export type SampleRead = Decoded<typeof sampleReadReader>;
 export type SampleKey = Readonly<{
   sampleId: string;
   pointId: PointId;
-  spacecraftId: SpacecraftId;
+  spacecraftId: SpacecraftLocator;
   /** The exact match (±1 s on the receipt clock). */
   receiptTime: string | null;
   /** Without a receipt time: the sample's generation time, so api searches ±60 s, not 24 h. */

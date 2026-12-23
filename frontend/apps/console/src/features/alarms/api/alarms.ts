@@ -71,6 +71,9 @@ const alarm = d.object({
   received_at: d.nullable(d.timestamp),
 });
 
+/** One alarm row, for reads that carry the same row beside other data (the alarm context). */
+export const alarmReader = alarm;
+
 export const alarmsReader = d.object({
   observed_at: d.timestamp,
   summary: d.object({
@@ -81,6 +84,12 @@ export const alarmsReader = d.object({
   }),
   /** The rows matching the query, whatever the page (a count needs no more than this). */
   total: d.integer,
+  /**
+   * `sisters_of` reads only (R120): the point the server took the sisters of ("" when the spacecraft
+   * has no alarm or no plane). A screen whose own alarm is on another point reads by its own.
+   */
+  scoped_point_id: d.optional(d.nullable(d.string)),
+  // bound: limit 1..200 (apps/cadence_web/lib/cadence_web/console/telemetry/alarm_controller.ex:71)
   alarms: d.array(alarm, 200),
 });
 
@@ -100,6 +109,14 @@ export type AlarmQuery = Readonly<{
   pointId?: PointId;
   plane?: number;
   excludeSpacecraftId?: string;
+  /**
+   * The sisters of this spacecraft's alarm (`scid:<n>` or an id): the server takes its plane and the
+   * point of its alarm (`alarm` and `point` say which, as the alarm context's hints do) and leaves
+   * the spacecraft out, so the read needs neither its plane nor its point (R120).
+   */
+  sistersOf?: string;
+  alarm?: string;
+  point?: string;
   limit?: number;
   /** A previous page's next cursor. */
   cursor?: string;
@@ -114,6 +131,9 @@ export function alarmQueryString(query: AlarmQuery): string {
   if (query.pointId) params.set("point_id", query.pointId);
   if (query.plane !== undefined) params.set("plane", String(query.plane));
   if (query.excludeSpacecraftId) params.set("exclude_spacecraft_id", query.excludeSpacecraftId);
+  if (query.sistersOf) params.set("sisters_of", query.sistersOf);
+  if (query.alarm) params.set("alarm", query.alarm);
+  if (query.point) params.set("point", query.point);
   if (query.limit !== undefined) params.set("limit", String(query.limit));
   if (query.cursor) params.set("cursor", query.cursor);
   const text = params.toString();

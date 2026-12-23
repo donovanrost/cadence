@@ -77,6 +77,7 @@ const codeWords: Readonly<Record<ListenerCode, string>> = {
 };
 
 const refusal = d.object({
+  // bound: derive reports at most one error or row per setting of the transport kind, a schema fixed in code (apps/cadence_ground_network/lib/cadence/ground_network/comms/transport_kinds)
   errors: d.array(
     d.object({
       /** Only the listener's path matters here; any other reads as unrecognized. */

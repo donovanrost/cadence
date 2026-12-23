@@ -63,6 +63,19 @@ defmodule Cadence.Contacts.Bookings.UplinkLegsTest do
              })
   end
 
+  test "a leg Cadence asked for and the provider has not answered is not dropped; a refused one is (QA-12801)" do
+    accepted = fn status ->
+      %{
+        reservation(@leg, nil)
+        | cadence_accepted_snapshot_document: %{"uplink" => %{"status" => status}}
+      }
+    end
+
+    refute UplinkLegs.dropped?(accepted.("requested"))
+    refute UplinkLegs.dropped?(accepted.("included"))
+    assert UplinkLegs.dropped?(accepted.("rejected"))
+  end
+
   defp reservation(leg, confirmed) do
     %ProviderReservation{
       request_document: if(leg, do: %{"uplink" => leg}, else: %{}),

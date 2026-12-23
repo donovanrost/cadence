@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
-import { useRemoteQuery } from "@/api";
+import { decoders, useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
-import { ApCallout, ApPanel, ApRemote } from "@/ui";
+import { ApCallout, ApPanel, ApRemote, formatCount } from "@/ui";
 import type { DataSource } from "./api/index.ts";
 import BindingHistorySheet from "./BindingHistorySheet.vue";
 import BindingSwitchSheet from "./BindingSwitchSheet.vue";
@@ -82,6 +82,15 @@ function done(n: { tone: "nominal" | "crit"; text: string }) {
           @switch="openSwitch"
           @history="history?.open($event)"
         />
+        <p
+          v-if="decoders.omittedOf(value) > 0"
+          role="status"
+          class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-2"
+        >
+          Showing the first {{ formatCount(value.length) }} of
+          {{ formatCount(value.length + decoders.omittedOf(value)) }} bindings.
+          {{ formatCount(decoders.omittedOf(value)) }} are not listed here.
+        </p>
         <p
           v-if="showPlatform && sharedCount(value) > 0 && !platformAdmin"
           class="m-0 px-4 py-2 text-sm text-text-3"

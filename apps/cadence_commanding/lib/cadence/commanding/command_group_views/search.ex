@@ -10,6 +10,7 @@ defmodule Cadence.Commanding.CommandGroupViews.Search do
       resolved here through `Fleet.ModelPromotion.WithdrawnPins.affected/2` for the mission (a revision of
       another mission, or one no craft runs, resolves to no craft and an empty page).
     * `states`, `mine`, `awaiting_me`: in SQL, so a page is exact.
+    * `tab` (`Tabs`): the Commands tab, in SQL; `awaiting` is oldest first, the rest newest first.
     * `stages`: groups where ANY target is at one of `release_failed | verify_failed |
       indeterminate | in_flight | queued_for_contact` (`in_flight` = `radiating` or `executed`).
       A target's stage depends on its members' order, so SQL keeps the groups with a member in a
@@ -21,11 +22,13 @@ defmodule Cadence.Commanding.CommandGroupViews.Search do
   import Ecto.Query
 
   alias Cadence.Commanding.CommandGroupViews
+  alias Cadence.Commanding.CommandGroupViews.{MemberStages, Tabs}
   alias Cadence.Commanding.Queue.Groups.CommandGroupRow
   alias Cadence.Fleet.ModelPromotion
   alias Cadence.Platform.Repo
 
   @rounds 10
+  @page 100
   @in_flight [:radiating, :executed]
 
   @stages ~w(release_failed verify_failed indeterminate in_flight queued_for_contact)
@@ -36,11 +39,22 @@ defmodule Cadence.Commanding.CommandGroupViews.Search do
   def page(org, mission, viewer_id, opts) do
     with {:ok, cursor} <- decode(opts[:cursor]) do
       query =
-        org |> base(mission, viewer_id, opts) |> withdrawn(withdrawn_craft(org, mission, opts))
+        org
+        |> base(mission, viewer_id, opts)
+        |> tab(org, mission, viewer_id, opts[:tab])
+        |> withdrawn(withdrawn_craft(org, mission, opts))
 
-      limit = Keyword.get(opts, :limit, 100)
+      limit = Keyword.get(opts, :limit, @page)
 
-      ctx = %{org: org, mission: mission, viewer: viewer_id, query: query, stages: opts[:stages]}
+      ctx = %{
+        org: org,
+        mission: mission,
+        viewer: viewer_id,
+        query: query,
+        stages: opts[:stages],
+        order: Tabs.order(opts[:tab])
+      }
+
       {rows, next} = collect(ctx, cursor, limit, [], @rounds)
       {:ok, %{groups: rows, next_cursor: encode(next)}}
     end
@@ -52,8 +66,8 @@ defmodule Cadence.Commanding.CommandGroupViews.Search do
   defp collect(ctx, cursor, remaining, acc, rounds) do
     batch =
       ctx.query
-      |> after_cursor(cursor)
-      |> order_by([g], desc: g.requested_at, desc: g.command_group_id)
+      |> after_cursor(cursor, ctx.order)
+      |> order_page(ctx.order)
       |> limit(^(remaining + 1))
       |> Repo.all()
 
@@ -157,18 +171,23 @@ defmodule Cadence.Commanding.CommandGroupViews.Search do
   defp mine(query, _all, _viewer), do: query
 
   # CommandGroups.awaiting?/2 in SQL: pending, not mine, and I'm the named approver or none was.
-  defp awaiting(query, true, viewer) when is_binary(viewer) do
-    where(
-      query,
-      [g],
-      g.state == "approval_pending" and
-        fragment("COALESCE(?->'value'->>'user_id', '')", g.requested_by_document) != ^viewer and
-        (is_nil(g.requested_approver_user_id) or g.requested_approver_user_id == ^viewer)
-    )
+  defp awaiting(query, true, viewer), do: where(query, ^Tabs.awaiting(viewer))
+  defp awaiting(query, _all, _viewer), do: query
+
+  defp tab(query, _org, _mission, _viewer, nil), do: query
+
+  defp tab(query, org, mission, viewer, tab) do
+    unfinished =
+      if tab in [:queued, :closed], do: MemberStages.unfinished_groups(org, mission), else: []
+
+    where(query, ^Tabs.membership(tab, viewer, unfinished))
   end
 
-  defp awaiting(query, true, _no_viewer), do: where(query, false)
-  defp awaiting(query, _all, _viewer), do: query
+  defp order_page(query, :desc),
+    do: order_by(query, [g], desc: g.requested_at, desc: g.command_group_id)
+
+  defp order_page(query, :asc),
+    do: order_by(query, [g], asc: g.requested_at, asc: g.command_group_id)
 
   # Stage filters apply to delivery, so only queued groups; SQL keeps the groups with a member
   # in a state that can put its target at the stage (a superset; the progress decides).
@@ -220,11 +239,15 @@ defmodule Cadence.Commanding.CommandGroupViews.Search do
         )
       )
 
-  defp after_cursor(query, nil), do: query
+  defp after_cursor(query, nil, _order), do: query
 
-  defp after_cursor(query, {at, id}),
+  defp after_cursor(query, {at, id}, :desc),
     do:
       where(query, [g], fragment("(?, ?) < (?, ?)", g.requested_at, g.command_group_id, ^at, ^id))
+
+  defp after_cursor(query, {at, id}, :asc),
+    do:
+      where(query, [g], fragment("(?, ?) > (?, ?)", g.requested_at, g.command_group_id, ^at, ^id))
 
   defp encode(nil), do: nil
 

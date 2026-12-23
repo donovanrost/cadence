@@ -26,6 +26,7 @@ const failed = (id: string, o: Record<string, unknown> = {}) => ({
   acknowledged: null,
   since: "2026-11-17T12:00:00Z",
   count: 1,
+  member_count: 1,
   spacecraft: [],
   point: null,
   condition: null,

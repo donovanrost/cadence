@@ -32,7 +32,8 @@ const station = object({
     object({ status: oneOf(["nominal", "degraded", "down"]), since: nullable(string) }),
   ),
 });
-export const stationsReader = object({ stations: array(station, 5000) });
+// grows with the mission's stations (no server bound): thins past 5,000, the count kept (QA-2416)
+export const stationsReader = object({ stations: decoders.cut(station, 5000, "Ground stations") });
 export type Station = Decoded<typeof station>;
 
 /** Active stations; with `includeArchived`, archived ones too, after them (ux U82, api). */
@@ -89,6 +90,11 @@ export type MissionProviders = Readonly<{
   canManage: boolean;
 }>;
 
+export const providersReader = object({
+  providers: decoders.cut(provider, 500, "Mission providers"),
+  permissions: array(known(["providers.manage"] as const), 10),
+});
+
 /** `GET /missions/:id/providers`: `{providers, permissions}`; `providers.manage` gates the writes. */
 export async function fetchProviders(
   missionId: MissionId,
@@ -96,10 +102,7 @@ export async function fetchProviders(
 ): Promise<ApiResult<MissionProviders>> {
   const result = await request(
     `/missions/${encodeURIComponent(missionId)}/providers`,
-    object({
-      providers: array(provider, 500),
-      permissions: array(known(["providers.manage"] as const), 10),
-    }),
+    providersReader,
     { signal },
   );
   return result.ok
@@ -147,6 +150,7 @@ export async function fetchMembersPage(
   if (key.reason !== null) params.set("reason", key.reason);
   if (cursor !== null) params.set("cursor", cursor);
   const path = `/missions/${encodeURIComponent(key.missionId)}/providers/${encodeURIComponent(key.providerId)}/ephemeris/spacecraft?${params.toString()}`;
+  // bound: the ephemeris spacecraft page, `limit` 1 to 200 (apps/cadence_web/lib/cadence_web/console/ground_network/provider_ephemeris_controller.ex:61)
   const r = await requestPage(path, d.array(memberReader, 200), { signal });
   if (!r.ok) return r;
   return { ok: true, value: { items: r.value.value, next: r.value.nextCursor, meta: undefined } };
@@ -162,16 +166,17 @@ export const policyModes = ["approval_required", "bounded_automatic"] as const;
 
 const option = d.object({ key: d.token, label: d.string });
 
+// The grant's allowed stations and services are not read: this sheet never draws them (the server
+// checks them when the grant is bound), so there is no list here to cut (QA-2416, R133).
 export const optionsReader = d.object({
-  grants: d.array(
+  grants: d.cut(
     d.object({
       id: d.token,
       version: d.integer,
       account: d.object({ id: d.token, name: d.string, provider: option }),
-      allowed_stations: d.nullable(d.array(d.string, 500)),
-      allowed_services: d.nullable(d.array(d.string, 500)),
     }),
     200,
+    "Provider grants",
   ),
   policy_modes: d.array(d.object({ key: d.known(policyModes), label: d.string }), 10),
   deadline_behaviors: d.array(option, 10),

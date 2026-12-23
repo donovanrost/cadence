@@ -57,7 +57,7 @@ export const planCoverageFields = {
   /** null: the day has no plan yet. */
   plan: d.optional(d.nullable(coveragePlan)),
   /** Who can approve it, never the author. */
-  approvers: d.optional(d.nullable(d.array(actor, 200))),
+  approvers: d.optional(d.nullable(d.cut(actor, 200, "Now plan approvers"))),
   /** Per request: the viewer is an approver and not the author. */
   viewer_can_approve: d.optional(d.nullable(d.boolean)),
   /** Per request: the viewer may POST …/execute (operate_mission): Start / Continue booking. */

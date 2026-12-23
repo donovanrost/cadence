@@ -287,9 +287,17 @@ Body: the draft plus `preflight_digest` (from the preflight the operator saw) an
   it among their targets), `stage=` (comma list of `release_failed | verify_failed | indeterminate
   | in_flight | queued_for_contact`: groups where ANY target is at one; `in_flight` = `radiating`
   or `executed`; queued groups only; decided by the same progress the row shows, so the filter
-  and the badge agree), `limit` (1..200, default 100), `cursor` (opaque, from `meta.next_cursor`;
-  `null` = no more). Newest first (`requested_at`, then id). `awaiting_me` and `mine` filter in the
-  database, so a page is exact. The response gains `meta: {next_cursor}`. With `stage=` a page
+  and the badge agree), `tab` (`awaiting | pending | queued | closed`: the Commands tabs, decided by the server:
+  `awaiting` = waiting for a second GO that I may give, oldest first; `pending` = waiting for a
+  second GO; `queued` = GO given and a target not yet at a final stage; `closed` = rejected, sent
+  back, aborted, or GO given and every target final), `limit` (1..200, default 100; the Commands list
+  asks for 25, a screen of rows: a queued group's progress costs its members, and is read for the
+  page's groups only), `cursor` (opaque, from
+  `meta.next_cursor`; `null` = no more). Newest first (`requested_at`, then id), except
+  `tab=awaiting`. With `tab=` and no `cursor`, `meta.counts` is `{awaiting, pending, queued,
+  closed}`: how many groups of the mission each tab holds for me, whatever the page (otherwise
+  `null`). `awaiting_me` and `mine` filter in the
+  database, so a page is exact. The response gains `meta: {next_cursor, counts}`. With `stage=` a page
   can hold fewer than `limit` while `next_cursor` is set; keep following it. Bad `state`, `stage`,
   `limit`, `q` or `cursor` → `422 invalid_params` naming the field (an unknown `state` used to be
   ignored).
@@ -373,6 +381,12 @@ Body: the draft plus `preflight_digest` (from the preflight the operator saw) an
     list of event kinds (the vocabulary under Timeline events); `meta.total` and the cursor count
     only those, so a screen that wants one kind (`hold_acknowledged`, written at submit, so the
     oldest) asks for exactly it.
+  - `GET /command-groups/awaiting-go?target=<spacecraft id | scid:n>` (QA-11701): the phone's "Your
+    GO" in one read. `data` is `null` when no request awaits the viewer's GO on that craft, else
+    `{group, review, holds}`: the oldest such request as `GET /command-groups/:id` returns it, its
+    re-check as `GET /command-groups/:id/preflight` does, and its `hold_acknowledged` events (oldest
+    first) as `/events?kind=hold_acknowledged` does. `target` is required (422 `invalid_params`); an
+    unknown SCID is `404 spacecraft_not_found`.
   - A cursor is opaque and belongs to its mission, group and list: another group's, another
     mission's, the other list's or a malformed one is `422 invalid_params`
     (`details.cursor`); a bad `limit`, `stage` or `q` names its own field. Same authorization as
@@ -862,3 +876,10 @@ it as one of them is refused with the same reason as approving your own,
 `command_request_self_approval_not_allowed`. Before, a service requester had no `user_id`, so
 that check passed. This REST envelope carries no `details`, so the service isn't named here; the
 console's refusals name it (`details.via_service`).
+
+## Group target placement (R97, QA-5003)
+
+Each target of `GET /command-groups/:id` (the first page) and `GET /command-groups/:id/targets`
+carries `placement: {plane, slot, phase_deg}` (integer, integer, number; each `null` when the
+craft has none or is gone), what the Targets matrix draws by. The page's craft are read by id in
+one bounded statement per 100 targets; no fleet read is needed.

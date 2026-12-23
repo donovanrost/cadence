@@ -20,6 +20,7 @@ defmodule Cadence.GroundNetwork.Comms.ListenClaims do
   """
 
   import Ecto.Query
+  import Cadence.GroundNetwork.Comms.ListenClaims.Columns, only: [claim_configuration: 1]
 
   alias Cadence.Flight.Comms.ListenEndpoint
   alias Cadence.GroundNetwork.Comms.Contracts.ListenerChoice
@@ -99,6 +100,109 @@ defmodule Cadence.GroundNetwork.Comms.ListenClaims do
       {:error, reason} -> Repo.rollback(reason)
     end
   end
+
+  @typedoc "The claims of one batched run: what is held on its ports, as each op in order leaves it."
+  @opaque run :: %{
+            mission_id: binary(),
+            by_port: %{pos_integer() => [map()]},
+            held: %{binary() => [pos_integer()]}
+          }
+
+  @doc """
+  The ports a configuration claims, for the locks of a batched run: `[]` for one that listens on no
+  fixed port.
+  """
+  @spec ports([term()]) :: [pos_integer()]
+  def ports(configurations) do
+    configurations
+    |> Enum.flat_map(fn configuration ->
+      case endpoint(configuration) do
+        nil -> []
+        %{port: port} -> [port]
+      end
+    end)
+    |> Enum.uniq()
+  end
+
+  @doc """
+  Starts a batched run (QA-13401): the claims held on `ports` now. A transport of the run keeps
+  what it holds until its own op replaces it (`admit/4`, `release/2`), so an op sees what the ones
+  before it left and what the ones after it have not yet changed, as one by one. The caller holds
+  the ports' locks (`OrderedLocks`) before reading, so what another run committed while it waited
+  is seen, as `guard/4` sees it.
+  """
+  @spec start_run(binary(), [pos_integer()]) :: run()
+  def start_run(mission_id, ports) do
+    claims = claims_on_ports(ports)
+
+    # `held` lists the ports each transport holds a claim on, so an op releases its own claims
+    # without scanning every port of the run.
+    held =
+      for %{projected?: false, owner: {:transport, id}} = claim <- claims,
+          claim.mission_id == mission_id,
+          reduce: %{} do
+        held -> Map.update(held, id, [claim.endpoint.port], &[claim.endpoint.port | &1])
+      end
+
+    %{mission_id: mission_id, by_port: Enum.group_by(claims, & &1.endpoint.port), held: held}
+  end
+
+  @doc """
+  Admits (or refuses) the next op of a batched run: transport `id` would hold `configuration`, and
+  its materialized profile `profile_configuration` (nil: the op claims nothing, as an archive).
+  Both are checked as `guard/4` checks them, in the order a one-by-one write checks them, against
+  the claims as the ops before this one left them. An admitted op replaces what the transport held;
+  a refused one leaves the run as it was.
+  """
+  @spec admit(run(), binary(), term(), term()) :: {:ok, run()} | {:error, reason()}
+  def admit(%{mission_id: mission_id, by_port: by_port} = run, id, configuration, profile) do
+    owner = {:transport, id}
+    candidate = claim(mission_id, configuration, owner)
+
+    with :ok <- check_run_claim(candidate, by_port),
+         :ok <- check_run_claim(claim(mission_id, profile, owner), by_port) do
+      {:ok, run |> release(id) |> hold(candidate)}
+    end
+  end
+
+  @doc "A transport of the run that holds nothing from here on (an archive, or a moved port)."
+  @spec release(run(), binary()) :: run()
+  def release(%{by_port: by_port, held: held} = run, id) do
+    owner = {:transport, id}
+
+    by_port =
+      held
+      |> Map.get(id, [])
+      |> Enum.uniq()
+      |> Enum.reduce(by_port, fn port, by_port ->
+        Map.update(by_port, port, [], fn claims ->
+          Enum.reject(claims, &(&1.owner == owner and not &1.projected?))
+        end)
+      end)
+
+    %{run | by_port: by_port, held: Map.delete(held, id)}
+  end
+
+  defp hold(run, nil), do: run
+
+  defp hold(
+         %{by_port: by_port, held: held, mission_id: mission_id} = run,
+         %{endpoint: %{port: port}, owner: {:transport, id}} = claim
+       ) do
+    # Only this run's mission holds claims through its transports.
+    true = claim.mission_id == mission_id
+
+    %{
+      run
+      | by_port: Map.update(by_port, port, [claim], &[claim | &1]),
+        held: Map.update(held, id, [port], &[port | &1])
+    }
+  end
+
+  defp check_run_claim(nil, _by_port), do: :ok
+
+  defp check_run_claim(%{endpoint: %{port: port}} = candidate, by_port),
+    do: check_candidate(candidate, Map.get(by_port, port, []))
 
   @doc "Checks new claims together with the other staged transport claims on those ports."
   def check_staged(mission_id, proposed, request) do
@@ -204,7 +308,55 @@ defmodule Cadence.GroundNetwork.Comms.ListenClaims do
   defp claims(port), do: claims_on_ports([port])
 
   defp claims_on_ports([]), do: []
-  defp claims_on_ports(ports), do: profile_claims(ports) ++ transport_claims(ports)
+
+  defp claims_on_ports(ports),
+    do: (ports |> profile_claims() |> current_projections()) ++ transport_claims(ports)
+
+  # A materialized profile claims its endpoint only while it is the one its transport's latest
+  # version points at (QA-13601): an update writes a new profile and leaves the old one stored for
+  # the contacts booked on it, but the old one no longer holds the port. A projection whose
+  # transport can't be found stays a claim (fail closed).
+  defp current_projections(claims) do
+    case Enum.filter(claims, & &1.projected?) do
+      [] ->
+        claims
+
+      projected ->
+        current = current_profiles(projected)
+
+        Enum.filter(claims, &current_projection?(&1, current))
+    end
+  end
+
+  defp current_projection?(%{projected?: true, owner: {:transport, id}} = claim, current) do
+    case Map.fetch(current, {claim.mission_id, id}) do
+      {:ok, profile_id} -> profile_id == claim.source_id
+      :error -> true
+    end
+  end
+
+  defp current_projection?(_claim, _current), do: true
+
+  defp current_profiles(projected) do
+    pairs = projected |> Enum.map(&{&1.mission_id, elem(&1.owner, 1)}) |> Enum.uniq()
+    {missions, ids} = Enum.unzip(pairs)
+
+    from(row in TransportRow,
+      where:
+        fragment(
+          "(?, ?) IN (SELECT m, t FROM unnest(?::text[], ?::text[]) AS u(m, t))",
+          row.mission_id,
+          row.transport_id,
+          ^missions,
+          ^ids
+        ),
+      distinct: [row.mission_id, row.transport_id],
+      order_by: [row.mission_id, row.transport_id, desc: row.version],
+      select: {{row.mission_id, row.transport_id}, row.materialized_provider_profile_id}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
 
   defp check_mission(mission_id, endpoint, claims) do
     exclusive_mission(
@@ -289,7 +441,7 @@ defmodule Cadence.GroundNetwork.Comms.ListenClaims do
         mission_id: row.mission_id,
         owner_id: row.transport_id,
         lifecycle_state: row.lifecycle_state,
-        configuration: row.configuration
+        configuration: claim_configuration(row.configuration)
       }
     )
     |> Repo.all()
@@ -301,7 +453,11 @@ defmodule Cadence.GroundNetwork.Comms.ListenClaims do
     for %{lifecycle_state: state, configuration: configuration} = row <- latest_rows,
         state in ["active", :active],
         entry = claim(row.mission_id, configuration, claim_owner(row, kind)),
-        do: %{entry | projected?: is_binary(Map.get(row, :materialized_transport))}
+        do: %{
+          entry
+          | projected?: is_binary(Map.get(row, :materialized_transport)),
+            source_id: row.owner_id
+        }
   end
 
   defp claim_owner(%{materialized_transport: id}, _kind) when is_binary(id), do: {:transport, id}
@@ -317,7 +473,8 @@ defmodule Cadence.GroundNetwork.Comms.ListenClaims do
         bind: ListenEndpoint.bind(get(configuration, :host), endpoint.port),
         mode: auth_mode(configuration),
         shared?: ListenerChoice.shared?(configuration),
-        configuration: configuration
+        configuration: configuration,
+        source_id: nil
       }
     end
   end

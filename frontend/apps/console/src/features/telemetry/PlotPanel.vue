@@ -17,7 +17,7 @@ import { AXIS_WORDS, timeAxes, TrendChart, type TimeAxis } from "@/features/inve
 import { windowPresets } from "./window.ts";
 import type { RecentPlot } from "./recent.ts";
 import { cappedLine, type PlotView } from "./plot.ts";
-import type { RefreshFailed, SeriesData } from "./useSeries.ts";
+import type { SeriesData } from "./useSeries.ts";
 
 /** T2 · Plot: one series per spacecraft × point (max 6), grays and dashes, never status hues. */
 const QUESTIONS = [
@@ -36,11 +36,8 @@ const props = defineProps<{
   suggested?: readonly RecentPlot[];
   /** Points chosen with no spacecraft (a redirected bookmark): ux's 'Pick a spacecraft' state. */
   pointsWithoutSc?: readonly string[];
-  /** A re-read failed; the last plot of this selection stays (ux, §11c(D)). */
-  refreshFailed?: RefreshFailed | null;
 }>();
 defineEmits<{ retry: []; suggest: [plot: RecentPlot]; pickSc: [] }>();
-const clock = (d: Date) => `${formatClock(d).slice(0, 5)}Z`;
 /** D11: the capped-read line, once per state. */
 const capped = computed(() =>
   props.state.status === "ready" ? cappedLine(props.state.value) : null,
@@ -123,15 +120,6 @@ const toneClass = {
         :sentence="`The telemetry history store can't be reached (${state.error.message}).`"
       />
       <ApRemote v-else :state="state" loading-label="LOADING HISTORY…" @retry="$emit('retry')">
-        <p
-          v-if="refreshFailed"
-          role="status"
-          class="m-0 flex flex-wrap items-center gap-2 text-sm text-caution-text"
-        >
-          Couldn't refresh at {{ clock(refreshFailed.at) }}; showing data read at
-          {{ clock(refreshFailed.readAt) }}.
-          <ApButton size="compact" variant="secondary" @click="$emit('retry')">Try again</ApButton>
-        </p>
         <TrendChart
           v-if="view"
           :series="view.primary"

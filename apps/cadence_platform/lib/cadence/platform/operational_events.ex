@@ -86,9 +86,14 @@ defmodule Cadence.Platform.OperationalEvents do
   @spec list_events(binary(), keyword()) :: [Event.t()]
   def list_events(mission_id, opts \\ []), do: EventQuery.list_events(mission_id, opts)
 
-  @spec list_events(binary(), binary(), keyword()) :: [Event.t()]
+  @spec list_events(binary(), binary() | [binary()], keyword()) :: [Event.t()]
   def list_events(organization_id, mission_id, opts),
     do: EventQuery.list_events(organization_id, mission_id, opts)
+
+  @doc false
+  @spec explain_events(binary(), binary(), keyword()) :: term()
+  def explain_events(organization_id, mission_id, opts),
+    do: EventQuery.explain_events(organization_id, mission_id, opts)
 
   @doc "The vocabulary modules registered with the event store (composition config)."
   @spec vocabularies() :: [module()]

@@ -62,6 +62,52 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecisionTest do
            )
   end
 
+  # QA-2211: the token check, the count check and the decision share one read of the members (and
+  # one hash), inside the lock transaction.
+  test "a GO reads the group's members once", c do
+    token = GroupDecision.review_token(c.group)
+
+    {reads, result} =
+      member_reads(fn -> decide(c, c.approver, %{kind: :go, expected_review: token}) end)
+
+    assert {:ok, %{state: :queued}} = result
+    assert reads == 1
+  end
+
+  # The select that lists a group's members (`GroupStore.members/3`), counted by the Repo's
+  # telemetry in this process.
+  defp member_reads(fun) do
+    ref = make_ref()
+    me = self()
+    handler = "group-member-reads-#{inspect(ref)}"
+
+    :telemetry.attach(
+      handler,
+      [:cadence, :repo, :query],
+      fn _event, _measure, meta, _cfg ->
+        if self() == me and meta.query =~ ~r/^SELECT .* FROM .*command_requests/ and
+             meta.query =~ "command_group_id" and meta.query =~ "group_target_index",
+           do: send(me, {:members_read, ref})
+      end,
+      nil
+    )
+
+    try do
+      result = fun.()
+      {drain_reads(ref, 0), result}
+    after
+      :telemetry.detach(handler)
+    end
+  end
+
+  defp drain_reads(ref, n) do
+    receive do
+      {:members_read, ^ref} -> drain_reads(ref, n + 1)
+    after
+      0 -> n
+    end
+  end
+
   test "GO excluding a target rejects only its members", c do
     assert {:ok, _group} =
              decide(c, c.approver, %{

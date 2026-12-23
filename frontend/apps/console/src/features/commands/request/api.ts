@@ -102,8 +102,10 @@ const verifier = d.object({
 export const historyReader = d.object({
   request_id: d.token,
   spacecraft_id: d.token,
+  // bound: the history page size, 25 (apps/cadence_commanding/lib/cadence/commanding/command_request_history.ex:26)
   attempts: d.array(attempt, 25),
   attempts_next: d.nullable(d.token),
+  // bound: the history page size, 25 (apps/cadence_commanding/lib/cadence/commanding/command_request_history.ex:26)
   verifiers: d.array(verifier, 25),
   verifiers_next: d.nullable(d.token),
 });

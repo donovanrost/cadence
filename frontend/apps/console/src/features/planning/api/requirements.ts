@@ -29,7 +29,8 @@ export function fetchRequirements(
   q: RequirementQuery,
   signal: AbortSignal,
 ): Promise<ApiResult<RequirementPage>> {
-  const params = new URLSearchParams({ page: String(q.page), limit: "50" });
+  const params = new URLSearchParams({ limit: "50" });
+  if (q.after) params.set("after", q.after);
   if (q.source) params.set("source", q.source);
   return request(`${base(q.missionId)}?${params.toString()}`, listReader, { signal });
 }

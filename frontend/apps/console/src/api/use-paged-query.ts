@@ -7,6 +7,7 @@ import {
   type ShallowRef,
 } from "vue";
 import type { ApiError, ApiResult } from "./http.ts";
+import { failureOf, useScreenReads } from "@/observability/screen/scope.ts";
 import type { RemoteState } from "./remote-state.ts";
 
 /** One page of a cursor-paged read: its items, the next page's cursor (null on the last), and the rest of the page. */
@@ -22,6 +23,12 @@ export type Paged<Item, Meta> = Readonly<{
   next: string | null;
   meta: Meta;
   metas: readonly Meta[];
+  /**
+   * When the oldest rows after the first page were last read (QA-5202): a live refresh reads the
+   * first page only, so the rows below it are as old as the read that brought them. Null when
+   * every row was read with the first page.
+   */
+  tailReadAt: Date | null;
 }>;
 
 /** Fetches one page after `cursor` (null: the first), at the server's page size. */
@@ -43,7 +50,7 @@ export type PagedQuery<Item, Meta> = Readonly<{
   moreError: Readonly<ShallowRef<ApiError | null>>;
   /** Why the last live refresh failed while rows were shown (they stay); null after a success. */
   refreshError: Readonly<ShallowRef<ApiError | null>>;
-  /** Reloads from the first page up to the rows shown, so nothing vanishes (a live change). */
+  /** Reads the first page and folds it into the rows shown, so nothing vanishes (a live change). */
   refetch: () => void;
   /**
    * True while a filter change's first page is on its way and the previous filter's rows are still
@@ -64,14 +71,49 @@ export type PagedQueryOptions<K> = Readonly<{
 }>;
 
 /**
+ * A live refresh reads the first page only (QA-2409: one change costs one request, however many
+ * pages are loaded) and folds it into the rows shown. The newest page leads. The last row of it
+ * that was already shown anchors the merge: the old rows before the anchor that the page no
+ * longer lists are gone or moved past it, so they go; the rows after it are kept as loaded and the
+ * Load more cursor stays where it was. With no anchor (the whole page is new) the order can't be
+ * bridged, so the list is the page alone and Load more continues from it. A last page ends the list.
+ */
+function mergeFirstPage<Item, Meta>(
+  shown: Paged<Item, Meta>,
+  page: readonly Item[],
+  next: string | null,
+  meta: Meta,
+  idOf: (item: Item) => string,
+  shownAt: Date,
+): Paged<Item, Meta> {
+  const alone = { items: page, next, meta, metas: [meta], tailReadAt: null };
+  if (next === null) return alone;
+  const ids = new Set(page.map(idOf));
+  const at = new Map(shown.items.map((item, index) => [idOf(item), index]));
+  let anchored = -1;
+  for (const item of page) anchored = at.get(idOf(item)) ?? anchored;
+  if (anchored < 0) return alone;
+  const tail = shown.items.slice(anchored + 1).filter((it) => !ids.has(idOf(it)));
+  return {
+    items: [...page, ...tail],
+    next: shown.next,
+    meta,
+    metas: [meta, ...shown.metas.slice(1)],
+    // The old first page's rows that now sit below the new one were read at `shownAt`; rows
+    // that were already tail keep their older read.
+    tailReadAt: tail.length === 0 ? null : (shown.tailReadAt ?? shownAt),
+  };
+}
+
+/**
  * A cursor-paged read (ux U72), the paged counterpart of useRemoteQuery, with its rules: a `key`
  * change (null pauses) starts over at the first page and aborts what was in flight, a late answer
  * is ignored, and a refetch while one is in flight asks for one more when it lands.
  *
  * - **Load more** appends the next page.
- * - **Refetch** (a live change) walks from the first page until the rows already shown are back,
- *   showing the old rows until then, so a row that moved between pages while the list was open
- *   comes back by itself. A refetch drops a Load more still on its way.
+ * - **Refetch** (a live change) reads the first page only and folds it into the rows shown
+ *   (`mergeFirstPage`), showing the old rows until then: one request however many pages are
+ *   loaded. A refetch drops a Load more still on its way.
  * - Items are kept once by `idOf`: a row that moves between pages shows once, at its first place,
  *   with its newest value.
  * - A first page that fails is the state's failure (ApRemote shows it with Retry); a Retry from
@@ -100,17 +142,43 @@ export function usePagedQuery<K, Item, Meta>(
   let generation = 0;
   let refreshing = false;
   let again = false;
+  const reads = useScreenReads();
 
   const dedupe = (items: readonly Item[]) => [
     ...new Map(items.map((item) => [idOf(item), item])).values(),
   ];
 
   /**
-   * Pages from the first until `upTo` items are back (at least one page). `fresh` shows loading;
+   * Pages from the first until `upTo` items are back (at least one page; a refresh asks for just
+   * the first, which `mergeFirstPage` folds into the rows shown). `fresh` shows loading;
    * `refresh` keeps the rows and a failure is `refreshError`; `filter` keeps the rows while
    * `pending` and a failure is the state's.
    */
   async function load(current: K, upTo: number, mode: "fresh" | "refresh" | "filter") {
+    const done = reads.begin();
+    const settled: {
+      outcome: "ok" | "failed" | "cancelled";
+      detail?: { kind: string; status: number };
+    } = {
+      outcome: "cancelled",
+    };
+    try {
+      await loadPages(current, upTo, mode, settled);
+    } catch (error) {
+      if (settled.outcome === "cancelled" && !(error instanceof DOMException))
+        settled.outcome = "failed";
+      throw error;
+    } finally {
+      done(settled.outcome, settled.detail);
+    }
+  }
+
+  async function loadPages(
+    current: K,
+    upTo: number,
+    mode: "fresh" | "refresh" | "filter",
+    settled: { outcome: "ok" | "failed" | "cancelled"; detail?: { kind: string; status: number } },
+  ) {
     controller?.abort();
     const mine = new AbortController();
     controller = mine;
@@ -129,6 +197,8 @@ export function usePagedQuery<K, Item, Meta>(
       const result = await fetchPage(current, cursor, mine.signal);
       if (id !== generation) return;
       if (!result.ok) {
+        settled.outcome = "failed";
+        settled.detail = failureOf(result.error);
         pending.value = false;
         if (mode === "refresh" && state.value.status === "ready") refreshError.value = result.error;
         else {
@@ -143,12 +213,18 @@ export function usePagedQuery<K, Item, Meta>(
       cursor = result.value.next;
     } while (cursor !== null && items.length < upTo);
     if (first === null) return;
+    settled.outcome = "ok";
     refreshError.value = null;
     pending.value = false;
     shownScope = scopeSignature(current);
+    const shown = state.value;
+    const fresh = dedupe(items);
     state.value = {
       status: "ready",
-      value: { items: dedupe(items), next: cursor, meta: first.meta, metas },
+      value:
+        mode === "refresh" && shown.status === "ready"
+          ? mergeFirstPage(shown.value, fresh, cursor, first.meta, idOf, shown.receivedAt)
+          : { items: fresh, next: cursor, meta: first.meta, metas, tailReadAt: null },
       receivedAt: new Date(),
       requestedAt,
     };
@@ -161,7 +237,7 @@ export function usePagedQuery<K, Item, Meta>(
       // change the rows shown are the old filter's: it is still that change's first page.
       const s = state.value;
       if (pending.value) await load(current, 0, "filter");
-      else if (s.status === "ready") await load(current, s.value.items.length, "refresh");
+      else if (s.status === "ready") await load(current, 0, "refresh");
       else await load(current, 0, "fresh");
     } catch {
       // An aborted request (a key change started over): that load owns the state now.
@@ -204,6 +280,7 @@ export function usePagedQuery<K, Item, Meta>(
           next: result.value.next,
           meta: s.value.meta,
           metas: [...s.value.metas, result.value.meta],
+          tailReadAt: s.value.tailReadAt,
         },
         // `receivedAt` stays the first page's: older pages don't make the newest rows any fresher.
       };
@@ -259,6 +336,9 @@ export function usePagedQuery<K, Item, Meta>(
     refetch: () => {
       const current = toValue(key);
       if (current === null) return;
+      // The first page is still on its way and nothing is shown: a live change or a resync now
+      // would abort it and ask again for the same page (BUG-ORCH-6). The read in flight answers.
+      if (state.value.status === "loading" && controller !== null && !refreshing) return;
       if (refreshing) again = true;
       else void refresh(current);
     },

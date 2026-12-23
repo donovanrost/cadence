@@ -14,13 +14,14 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
 
   alias Cadence.Boundary.Ids
 
-  alias Cadence.Fleet.ChangeSets.{ChangeRow, ChangeSetStore, Kinds, OpRow, Translation}
+  alias Cadence.Fleet.ChangeSets.{ChangeRow, ChangeSetStore, Kinds, Limits, OpRow, Translation}
   alias Cadence.Fleet.ChangeSets.Contracts.Document
 
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.RunMemo
 
   @actions ~w(create update delete)
-  @max_ops 1_000
+  @max_ops Limits.max_set_ops()
 
   @type op_input :: %{
           required(:kind) => String.t(),
@@ -61,12 +62,30 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
 
   defp write(set, actor, summary, source, prepared) do
     entity_ids = Enum.map(prepared, & &1.entity_id)
-    held = Enum.map(prepared, &staged_delete(&1, set, actor))
+    # The set's staged ops are read once, whatever the number of deletes.
+    staged =
+      if Enum.any?(prepared, &(&1.action == "delete")),
+        do: ChangeSetStore.staged_ops(set.change_set_id),
+        else: []
+
+    held = Enum.map(prepared, &staged_delete(&1, staged, actor))
 
     case for {op, nil} <- Enum.zip(prepared, held), do: op do
       [] -> result(set, set.version, hd(held), entity_ids)
-      fresh -> insert_change(set, actor, summary, source, fresh, entity_ids)
+      fresh -> insert_bounded(set, actor, summary, source, fresh, entity_ids)
     end
+  end
+
+  # A stored set holds at most `Limits.max_set_ops/0` ops (QA-12701), counted under the set lock
+  # after this author's overlaps are replaced; past it the whole stage is refused and rolls back.
+  defp insert_bounded(set, actor, summary, source, fresh, entity_ids) do
+    staged = ChangeSetStore.staged_op_count(set.change_set_id)
+    limit = Limits.max_set_ops()
+
+    if staged + length(fresh) > limit,
+      do:
+        Repo.rollback({:change_set_full, %{limit: limit, staged: staged, adding: length(fresh)}}),
+      else: insert_change(set, actor, summary, source, fresh, entity_ids)
   end
 
   # A rollback is its set's only change (DECISIONS #49 review 3/4), decided under the set lock: it
@@ -131,13 +150,22 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
     do: {:error, {:invalid_op, 0, [%{path: "summary", message: "Enter a short summary"}]}}
 
   defp prepare_all(organization_id, mission_id, ops, lane) do
+    # The reads the kinds repeat for each op (a catalog, a composition) are made once for the call.
+    RunMemo.with_memo(fn -> prepare_each(organization_id, mission_id, ops, lane) end)
+  end
+
+  defp prepare_each(organization_id, mission_id, ops, lane) do
     deleting = deleting(mission_id, ops, lane)
-    documents = prefetch_documents(organization_id, mission_id, ops)
+
+    prefetched = %{
+      documents: prefetch_documents(organization_id, mission_id, ops),
+      checks: prefetch_checks(organization_id, mission_id, ops, deleting)
+    }
 
     ops
     |> Enum.with_index()
     |> Enum.reduce_while({:ok, []}, fn {op, index}, {:ok, acc} ->
-      case prepare(organization_id, mission_id, op, deleting, documents) do
+      case prepare(organization_id, mission_id, op, deleting, prefetched) do
         {:ok, prepared} -> {:cont, {:ok, [prepared | acc]}}
         {:error, errors} when is_list(errors) -> {:halt, {:error, {:invalid_op, index, errors}}}
         # A kind's own refusal with details (e.g. {:in_use, uses}, ux U82) passes through as is.
@@ -165,12 +193,30 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
     |> Map.new(fn {kind, ids} -> {kind, kind.load(org, mission, ids)} end)
   end
 
-  defp prepare(organization_id, mission_id, op, deleting, documents) do
+  # A kind that answers `stage_checks/4` is asked once for every update and delete of the call.
+  defp prefetch_checks(org, mission, ops, deleting) do
+    ops
+    |> Enum.flat_map(fn op ->
+      with {:ok, action} <- action(op),
+           true <- action in ["update", "delete"],
+           true <- is_binary(Map.get(op, :entity_id)),
+           {:ok, kind} <- kind(op),
+           true <- function_exported?(kind, :stage_checks, 4) do
+        [{kind, {action_atom(action), op.entity_id}}]
+      else
+        _other -> []
+      end
+    end)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Map.new(fn {kind, edits} -> {kind, kind.stage_checks(org, mission, edits, deleting)} end)
+  end
+
+  defp prepare(organization_id, mission_id, op, deleting, prefetched) do
     with {:ok, kind} <- kind(op),
          {:ok, action} <- action(op),
          {:ok, options} <- options(kind, action, Map.get(op, :options)),
          {:ok, prepared} <-
-           prepare(kind, action, organization_id, mission_id, op, deleting, documents) do
+           prepare(kind, action, organization_id, mission_id, op, deleting, prefetched) do
       {:ok, put_options(prepared, options)}
     end
   end
@@ -192,7 +238,7 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
   defp put_options(prepared, options),
     do: %{prepared | payload: Map.put(prepared.payload, "options", options)}
 
-  defp prepare(kind, "create", organization_id, mission_id, op, _deleting, _documents) do
+  defp prepare(kind, "create", organization_id, mission_id, op, _deleting, _prefetched) do
     entity_id = Map.get(op, :entity_id) || Ids.new(kind.id_prefix())
 
     with {:ok, document} <-
@@ -203,17 +249,20 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
              Document.normalize(op[:document])
            ),
          {:ok, document} <- kind.normalize(:create, entity_id, document),
+         :ok <- Limits.check_document(document),
          entity_id = Map.get(op, :entity_id) || create_entity_id(kind, document, entity_id),
          :ok <- not_live(kind, organization_id, mission_id, entity_id, document) do
       {:ok, op_attrs(kind, "create", entity_id, %{"document" => document}, %{}, [])}
     end
   end
 
-  defp prepare(kind, action, organization_id, mission_id, op, deleting, documents) do
+  defp prepare(kind, action, organization_id, mission_id, op, deleting, prefetched) do
     entity_id = Map.get(op, :entity_id)
 
-    with {:ok, current} <- current(kind, organization_id, mission_id, entity_id, documents),
-         :ok <- stage_check(kind, organization_id, mission_id, action, entity_id, deleting) do
+    with {:ok, current} <-
+           current(kind, organization_id, mission_id, entity_id, prefetched.documents),
+         :ok <-
+           stage_check(kind, organization_id, mission_id, action, entity_id, deleting, prefetched) do
       prepare_existing(kind, action, {organization_id, mission_id}, entity_id, current, op)
     end
   end
@@ -249,7 +298,8 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
     with {:ok, changes} <- changes(op, current),
          {:ok, changes} <-
            Translation.changes(kind, organization_id, mission_id, current, changes),
-         {:ok, proposed} <- kind.normalize(:update, entity_id, Document.patch(current, changes)) do
+         {:ok, proposed} <- kind.normalize(:update, entity_id, Document.patch(current, changes)),
+         :ok <- Limits.check_document(proposed) do
       changes = Enum.map(changes, &%{&1 | "value" => Document.get(proposed, &1["path"])})
       paths = Enum.map(changes, & &1["path"])
       base = %{"values" => Map.new(paths, &{&1, Document.get(current, &1)})}
@@ -288,7 +338,14 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
 
   # A kind can refuse an update or delete at stage, before anything is staged
   # (ConfigKind.stage_check/4): e.g. archiving a transport something still uses.
-  defp stage_check(kind, organization_id, mission_id, action, entity_id, deleting) do
+  defp stage_check(kind, organization_id, mission_id, action, entity_id, deleting, prefetched) do
+    case prefetched.checks do
+      %{^kind => %{^entity_id => result}} -> result
+      _unasked -> stage_check_one(kind, organization_id, mission_id, action, entity_id, deleting)
+    end
+  end
+
+  defp stage_check_one(kind, organization_id, mission_id, action, entity_id, deleting) do
     if function_exported?(kind, :stage_check, 5),
       do: kind.stage_check(organization_id, mission_id, action_atom(action), entity_id, deleting),
       else: :ok
@@ -471,18 +528,16 @@ defmodule Cadence.Fleet.ChangeSets.Staging do
   defp staged_value(_other, _path), do: nil
 
   # The change holding this author's identical staged delete, if any.
-  defp staged_delete(%{action: "delete"} = op, set, actor) do
+  defp staged_delete(%{action: "delete"} = op, staged, actor) do
     key = actor_key(actor)
 
-    set.change_set_id
-    |> ChangeSetStore.staged_ops()
-    |> Enum.find_value(fn other ->
+    Enum.find_value(staged, fn other ->
       if other.author_key == key and other.action == "delete" and same_entity?(op, other),
         do: other.change_id
     end)
   end
 
-  defp staged_delete(_op, _set, _actor), do: nil
+  defp staged_delete(_op, _staged, _actor), do: nil
 
   defp result(set, version, change_id, entity_ids),
     do: %{

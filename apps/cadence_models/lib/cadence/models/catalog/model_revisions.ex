@@ -20,12 +20,17 @@ defmodule Cadence.Models.Catalog.ModelRevisions do
 
   @doc "`%{mission_model_revision_id => catalog_revision}` for `ids` (absent: none recorded)."
   @spec for_models(binary(), binary(), [binary()]) :: %{binary() => catalog_revision()}
-  def for_models(_organization_id, _mission_id, []), do: %{}
+  def for_models(organization_id, mission_id, ids),
+    do: for_models_in(organization_id, [mission_id], ids)
 
-  def for_models(organization_id, mission_id, ids) do
+  @doc "`for_models/3` over several missions at once (model revision ids are unique)."
+  @spec for_models_in(binary(), [binary()], [binary()]) :: %{binary() => catalog_revision()}
+  def for_models_in(_organization_id, _mission_ids, []), do: %{}
+
+  def for_models_in(organization_id, mission_ids, ids) do
     from(row in RevisionRow,
       where:
-        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        row.organization_id == ^organization_id and row.mission_id in ^mission_ids and
           row.mission_model_revision_id in ^ids,
       order_by: [asc: row.inserted_at, asc: row.catalog_revision_id],
       select: %{

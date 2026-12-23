@@ -42,3 +42,7 @@ npm-debug.log
 
 # Per-worktree ports and secrets; never commit.
 /mise.local.toml
+
+# Python bytecode
+__pycache__/
+*.pyc

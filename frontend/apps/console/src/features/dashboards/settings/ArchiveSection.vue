@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
+import { decoders } from "@/api";
 import { failureOutcome } from "@/features/changes/index.ts";
 import { ApButton, ApInlineConfirm, ApPanel } from "@/ui";
 import { archiveDashboard, type SettingsKey } from "./api.ts";
@@ -19,7 +20,7 @@ const failure = ref<string | null>(null);
 const busy = ref(false);
 const refusal = computed(() =>
   playlists.value
-    ? `Used in ${playlists.value.length === 1 ? "a playlist" : `${playlists.value.length} playlists`}: ${playlists.value.join(", ")}. Archiving skips it there until it's restored.`
+    ? `Used in ${decoders.cutTotal(playlists.value) === 1 ? "a playlist" : `${decoders.cutTotal(playlists.value)} playlists`}: ${decoders.joinCut(playlists.value)}. Archiving skips it there until it's restored.`
     : failure.value,
 );
 

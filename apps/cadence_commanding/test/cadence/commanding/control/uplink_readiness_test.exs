@@ -198,6 +198,7 @@ defmodule Cadence.Contacts.UplinkReadinessTest do
                state: "open",
                reason: "protocol_state_restore_required",
                command_group_ids: [^group_id],
+               command_group_count: 1,
                spacecraft_id: spacecraft_id
              }
            ] = UplinkBlockedAttention.items(c.org, c.mission, c.table)
@@ -234,6 +235,11 @@ defmodule Cadence.Contacts.UplinkReadinessTest do
     assert %{scheduled_contact_id: "contact-live", readiness: %{state: :blocked}} = live
     assert next.scheduled_contact_id == reservation.scheduled_contact_id
     assert live.ground_station_ref == "earendil-kiruna"
+
+    # R107: the groups queued on the spacecraft's lanes, under the pass each waits on.
+    assert %{"contact-live" => 1} ==
+             GroupPasses.queued_on_spacecraft(c.org, c.mission, c.sc, table: c.table)
+
     assert Map.has_key?(next, :ground_station_ref)
     assert next.starts_at == reservation.starts_at
 
@@ -335,7 +341,8 @@ defmodule Cadence.Contacts.UplinkReadinessTest do
              %{
                source: "uplink_blocked",
                reason: "unverified_peer_connected",
-               command_group_ids: [^group_id]
+               command_group_ids: [^group_id],
+               command_group_count: 1
              }
            ] = UplinkBlockedAttention.items(c.org, c.mission, c.table)
   end

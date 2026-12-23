@@ -5,8 +5,8 @@ import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { formatCount, formatDuration, useNow, ApPageHeader } from "@/ui";
 import { useStationCodes } from "@/features/contacts/useStationCodes.ts";
-import type { Fleet } from "@/features/fleet/index.ts";
-import { fetchAvailability } from "@/features/scheduling/index.ts";
+import type { FleetEnvelope } from "@/features/fleet/index.ts";
+import { availabilityCutText, fetchAvailability } from "@/features/scheduling/index.ts";
 import { worstStationIssue } from "./stationMeta.ts";
 
 /** Header: computed situation h1 + freshness meta. Unknown parts are omitted, never guessed. */
@@ -14,7 +14,7 @@ const props = defineProps<{
   missionId: MissionId;
   missionName: string;
   headline: string;
-  fleet: Fleet | null;
+  fleet: FleetEnvelope | null;
 }>();
 const now = useNow();
 /** S7 station availability for the worst station issue (Now.md Header). */
@@ -39,6 +39,11 @@ const meta = computed(() => {
     parts.push(`last pkt ${formatDuration(age)}`);
   }
   if (stationIssue.value) parts.push(stationIssue.value.line);
+  // QA-2416: the worst station issue is the worst of the stations the read listed.
+  const cut = availabilityCutText(
+    availability.state.value.status === "ready" ? availability.state.value.value : null,
+  );
+  if (cut) parts.push(cut);
   return parts.join(" · ");
 });
 </script>

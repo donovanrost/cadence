@@ -1,0 +1,1 @@
+/missions/:mission_id/command-groups/awaiting-go|target={spacecraft_id}|list_page

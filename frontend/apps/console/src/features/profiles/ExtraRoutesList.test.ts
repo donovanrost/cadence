@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { spacecraftId } from "@/api/index.ts";
+import { decoders, scid, spacecraftId } from "@/api/index.ts";
 import ExtraRoutesList from "./ExtraRoutesList.vue";
 import { extraRouteLine } from "./overrides.ts";
 
@@ -85,5 +85,51 @@ describe("U79 P3 extra-route rows", () => {
     const link = w.get("a");
     expect(link.text()).toBe("Unknown spacecraft");
     expect(link.attributes("href")).toBe("/spacecraft/sc-1");
+  });
+
+  it("names the spacecraft with its SCID on the row (QA-2517)", () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: "/spacecraft/:spacecraftId",
+          name: "setup.spacecraft.one",
+          component: { render: () => null },
+        },
+      ],
+    });
+    const w = mount(ExtraRoutesList, {
+      props: {
+        routes: [
+          {
+            spacecraft: { id: sc, name: "EARENDIL-312", scid: scid(312) },
+            route_id: "route-3",
+            name: "INU · route 3",
+            station: inu,
+            legs: [{ direction: "uplink", role: "primary" }],
+          },
+        ],
+      },
+      global: { plugins: [router] },
+    });
+    expect(w.get("a").text()).toBe("EARENDIL-312 · SCID 312");
+  });
+});
+
+// QA-2416 (R133): a profile's extra routes grow with its spacecraft and the server sends them all.
+describe("extra routes the reader cut", () => {
+  it("says the first 1 of 4 extra routes under the list", () => {
+    const route = {
+      spacecraft: { id: sc, name: "EARENDIL-389", scid: null },
+      route_id: "route-1",
+      name: "INU · EARENDIL-389",
+      station: inu,
+      legs: [],
+    };
+    const w = mount(ExtraRoutesList, {
+      props: { routes: decoders.withOmitted([route], 3) },
+      global: { stubs: { RouterLink: true } },
+    });
+    expect(w.text()).toContain("Showing the first 1 of 4 extra routes.");
   });
 });

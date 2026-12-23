@@ -2,6 +2,10 @@ import Config
 
 config :cadence_web, :request_cost, :test
 
+# Spans reach the test process only after a test points the simple processor's exporter at itself
+# (`RequestCostTest`); until then it exports nowhere.
+config :opentelemetry, processors: [{:otel_simple_processor, %{}}]
+
 config :cadence_web, CadenceWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: 4101],
   check_origin: :conn,

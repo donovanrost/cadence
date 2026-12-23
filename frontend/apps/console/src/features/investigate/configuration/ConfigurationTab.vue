@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
-import { useRemoteQuery } from "@/api/index.ts";
+import { decoders, scidRef, useRemoteQuery, type Scid } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import { useCanStage } from "@/features/changes/index.ts";
@@ -17,7 +17,6 @@ import {
   planeSlotLabel,
   formatShort,
 } from "@/ui";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import {
   catalogCaution,
   fetchConfiguration,
@@ -28,13 +27,13 @@ import {
 } from "./api.ts";
 
 /** Tab · Configuration (Investigate.md): what is it running, and what changed? Read-only in Ops. */
-const props = defineProps<{ sc: FleetSpacecraft }>();
+const props = defineProps<{ scid: Scid }>();
 const scope = useMissionScope();
 /** #1160: Edit in Setup is for those who may stage the change (config.stage, operate_mission). */
 const canEdit = useCanStage(scope.value.mission.id);
 const missionId = computed(() => scope.value.mission.id);
 const config = useRemoteQuery(
-  computed(() => ({ m: missionId.value, sc: props.sc.id })),
+  computed(() => ({ m: missionId.value, sc: scidRef(props.scid) })),
   (k, signal) => fetchConfiguration(k.m, k.sc, signal),
 );
 useMissionInvalidation(missionId, ["spacecraft", "catalog", "configuration"], config.refetch);
@@ -153,6 +152,14 @@ const facts = (c: SpacecraftConfiguration) => [
                 </template>
               </ApListRow>
             </ul>
+            <p
+              v-if="decoders.omittedOf(c.overrides) > 0"
+              class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-3"
+            >
+              First {{ c.overrides.length }} of
+              {{ c.overrides.length + decoders.omittedOf(c.overrides) }} overrides;
+              {{ decoders.omittedOf(c.overrides) }} more are not shown.
+            </p>
           </ApPanel>
           <ApPanel index="G3" title="Routing" flush class="max-md:hidden">
             <ApEmptyState
@@ -176,6 +183,14 @@ const facts = (c: SpacecraftConfiguration) => [
                 <ApTag v-if="!r.enabled || !r.active" label="Inactive" state="off" />
               </li>
             </ul>
+            <p
+              v-if="decoders.omittedOf(c.routing_rules) > 0"
+              class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-3"
+            >
+              First {{ c.routing_rules.length }} of
+              {{ c.routing_rules.length + decoders.omittedOf(c.routing_rules) }} rules;
+              {{ decoders.omittedOf(c.routing_rules) }} more are not shown.
+            </p>
           </ApPanel>
           <ApPanel v-if="c.pending.length" index="G4" title="Pending" flush class="max-md:hidden">
             <ul class="m-0 list-none p-0">
@@ -192,6 +207,14 @@ const facts = (c: SpacecraftConfiguration) => [
                     >
                   </template>
                 </ApListRow>
+                <li
+                  v-if="decoders.omittedOf(cs.changes) > 0"
+                  class="border-t border-hairline-faint px-4 py-2 text-sm text-text-3"
+                >
+                  First {{ cs.changes.length }} of
+                  {{ cs.changes.length + decoders.omittedOf(cs.changes) }} staged changes;
+                  {{ decoders.omittedOf(cs.changes) }} more are on the Changes screen.
+                </li>
               </template>
             </ul>
           </ApPanel>

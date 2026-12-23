@@ -6,7 +6,9 @@ import {
   failureOutcome,
   invalidOpDetails,
   refreshConfigState,
+  setRoomSentence,
   stageChange,
+  useConfigState,
   type FailureOutcome,
 } from "@/features/changes/index.ts";
 import { useMissionScope } from "@/shell";
@@ -23,6 +25,7 @@ const scope = useMissionScope();
 const router = useRouter();
 const busy = ref(false);
 const failure = ref<FailureOutcome | null>(null);
+const config = useConfigState(scope.value.mission.id);
 
 const ready = computed(() => {
   const p = proposal();
@@ -45,7 +48,12 @@ const reason = computed((): string | null => {
     // unknown profile name) keeps its own sentence rather than claim zero NO-GO checks.
     return noGoReason(noGoCount.value, ops.value.message);
   }
-  return null;
+  // QA-12701: a set holds at most op_limit ops; say so before staging, with the numbers.
+  const state = config.state.value;
+  return setRoomSentence(
+    state.status === "ready" ? state.value.change_set : null,
+    ops.value.ops.length,
+  );
 });
 const label = computed(() =>
   ready.value

@@ -129,7 +129,8 @@ export const alternativesReader = d.object({
   contacts: d.object({ have: d.integer, need: d.nullable(d.integer) }),
   /** The spacecraft's longest gap today (domain c38bb5de), for "6h10 → 3h05". */
   longest_gap: longestGapReader,
-  alternatives: d.array(
+  // grows with the fleet's opportunities for one craft: thins past 2,000, the count kept (QA-2416)
+  alternatives: d.cut(
     d.object({
       snapshot_id: d.token,
       requirement_id: d.nullable(d.token),
@@ -142,11 +143,12 @@ export const alternativesReader = d.object({
       effect: d.object({
         rule_met_after: d.boolean,
         contacts_after: d.object({ have: d.integer, need: d.nullable(d.integer) }),
-        clashes_with: d.array(d.token),
+        clashes_with: d.cut(d.token, 1_000, "Clashing passes"),
         longest_gap_after_seconds: d.optional(d.nullable(d.integer)),
       }),
     }),
     2_000,
+    "Plan alternatives",
   ),
 });
 export type Alternatives = Decoded<typeof alternativesReader>;
@@ -177,42 +179,45 @@ const repairPass = d.object({
   ends_at: d.timestamp,
 });
 
+/** What a repair would change, pass by pass; each list thins past its cap, the count kept (QA-2416). */
+export const repairDiffReader = d.object({
+  kept: d.cut(repairPass, 5_000, "Repair kept passes"),
+  moved: d.cut(
+    d.object({
+      spacecraft_id: d.nullable(d.token),
+      from: repairPass,
+      to: repairPass,
+      offset_s: d.integer,
+    }),
+    5_000,
+    "Repair moved passes",
+  ),
+  dropped: d.cut(repairPass, 5_000, "Repair dropped passes"),
+  added: d.cut(repairPass, 5_000, "Repair added passes"),
+  /** #56: lost passes a live single booking already covers (sent nothing); absent → []. */
+  covered: (value: unknown, path?: string) =>
+    value === undefined
+      ? []
+      : d.cut(
+          d.object({
+            snapshot_id: d.token,
+            spacecraft_id: d.nullable(d.token),
+            station: stationReader,
+            starts_at: d.timestamp,
+            ends_at: d.timestamp,
+            covered_by: d.token,
+          }),
+          5_000,
+          "Repair covered passes",
+        )(value, path),
+  totals: (value: unknown) => value,
+});
+
 export const repairReader = d.object({
   run: draftRunReader,
   plan: d.nullable(planDetailReader),
   source_plan: d.object({ id: d.token, version: d.integer }),
-  diff: d.nullable(
-    d.object({
-      kept: d.array(repairPass, 5_000),
-      moved: d.array(
-        d.object({
-          spacecraft_id: d.nullable(d.token),
-          from: repairPass,
-          to: repairPass,
-          offset_s: d.integer,
-        }),
-        5_000,
-      ),
-      dropped: d.array(repairPass, 5_000),
-      added: d.array(repairPass, 5_000),
-      /** #56: lost passes a live single booking already covers (sent nothing); absent → []. */
-      covered: (value: unknown, path?: string) =>
-        value === undefined
-          ? []
-          : d.array(
-              d.object({
-                snapshot_id: d.token,
-                spacecraft_id: d.nullable(d.token),
-                station: stationReader,
-                starts_at: d.timestamp,
-                ends_at: d.timestamp,
-                covered_by: d.token,
-              }),
-              5_000,
-            )(value, path),
-      totals: (value: unknown) => value,
-    }),
-  ),
+  diff: d.nullable(repairDiffReader),
 });
 export type Repair = Decoded<typeof repairReader>;
 

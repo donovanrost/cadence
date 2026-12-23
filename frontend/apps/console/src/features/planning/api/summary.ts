@@ -3,7 +3,7 @@ import { actor, decoders, request, type ApiResult, type Decoded, type Reader, or
 import { formatCount } from "@/ui";
 
 /** Requested shape: docs/apogee/plans/setup-shapes.md §CP1 (final contract in api/setup.md). */
-const { array, integer, nullable, object, string, token } = decoders;
+const { array, cut, integer, nullable, object, string, token } = decoders;
 
 const raw: Reader<unknown> = (value) => (value === undefined ? null : value);
 
@@ -30,7 +30,7 @@ export const templateRow = object({
 });
 export type TemplateRow = Decoded<typeof templateRow>;
 
-const summary = object({
+export const summaryReader = object({
   policy: nullable(object({ version: integer, mode: decoders.knownText(automationModes) })),
   coverage: object({
     spacecraft_total: integer,
@@ -38,20 +38,23 @@ const summary = object({
     contacts_per_day: nullable(integer),
     uplink_passes_per_day: nullable(integer),
   }),
-  templates: array(templateRow, 1000),
-  not_covered: array(
+  // Authored templates and the profile groups no template covers: read the first and count the rest.
+  templates: cut(templateRow, 1000, "Contact templates"),
+  not_covered: cut(
     object({ group: token, label: string, count: integer, suggested_target: nullable(raw) }),
     500,
+    "Craft no template covers",
   ),
+  // bound: the viewer's planning permission words, a fixed list ("apps/cadence_contact_planning/lib/cadence/contact_planning/planning_policies/planning_policy.ex:45)
   permissions: array(token, 50),
 });
-export type PlanningSummary = Decoded<typeof summary>;
+export type PlanningSummary = Decoded<typeof summaryReader>;
 
 export function fetchPlanning(
   missionId: MissionId,
   signal: AbortSignal,
 ): Promise<ApiResult<PlanningSummary>> {
-  return request(`/missions/${encodeURIComponent(missionId)}/contact-planning`, summary, {
+  return request(`/missions/${encodeURIComponent(missionId)}/contact-planning`, summaryReader, {
     signal,
   });
 }
@@ -68,13 +71,15 @@ const templateDetail = (value: unknown, path = "") => ({
   ...templateRow(value, path),
   ...object({
     document: raw,
-    versions: array(
+    // A template's saved versions grow with its history: read the first 500 and count the rest.
+    versions: cut(
       object({
         version: integer,
         created_at: decoders.timestamp,
         actor: orNull(actor),
       }),
       500,
+      "Template versions",
     ),
     /** L2 (api agreed 11-13): the last lifecycle move; null while active since create. */
     state_changed: decoders.optional(

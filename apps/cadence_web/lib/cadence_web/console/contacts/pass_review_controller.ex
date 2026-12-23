@@ -94,8 +94,7 @@ defmodule CadenceWeb.Console.Contacts.PassReviewController do
     outcomes = params |> Map.get("outcome", "") |> String.split(",", trim: true)
 
     with :ok <- known_outcomes(outcomes),
-         {:ok, limit} <- int(params["limit"], 50, 1..@max_limit, "limit"),
-         {:ok, offset} <- int(params["cursor"], 0, 0..1_000_000, "cursor") do
+         {:ok, limit} <- int(params["limit"], 50, 1..@max_limit, "limit") do
       {:ok,
        %{
          outcome: outcomes,
@@ -103,7 +102,7 @@ defmodule CadenceWeb.Console.Contacts.PassReviewController do
          spacecraft_id: blank(params["spacecraft_id"]),
          plan: blank(params["plan"]),
          limit: limit,
-         offset: offset
+         cursor: blank(params["cursor"])
        }}
     end
   end

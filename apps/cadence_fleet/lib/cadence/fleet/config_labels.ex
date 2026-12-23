@@ -33,20 +33,24 @@ defmodule Cadence.Fleet.ConfigLabels do
     relay_names = relay_names(organization_id, mission_id, items)
     transport_effects = Map.new(Map.get(preview, :effects, []), &{&1.op_id, &1})
 
+    samples =
+      spacecraft_samples(organization_id, mission_id, Enum.flat_map(preview.checks, & &1.items))
+
+    {checks, _next} =
+      Enum.map_reduce(preview.checks, 0, fn check, index ->
+        items =
+          check.items
+          |> Enum.with_index(index)
+          |> Enum.map(fn {item, at} ->
+            item |> decorate(names, fields, relay_names) |> spacecraft_sample(at, samples)
+          end)
+
+        {%{check | items: items}, index + length(items)}
+      end)
+
     %{
       preview
-      | checks:
-          Enum.map(preview.checks, fn check ->
-            %{
-              check
-              | items:
-                  Enum.map(check.items, fn item ->
-                    item
-                    |> decorate(names, fields, relay_names)
-                    |> spacecraft_sample(organization_id, mission_id)
-                  end)
-            }
-          end),
+      | checks: checks,
         diffs:
           Enum.map(preview.diffs, fn diff ->
             diff
@@ -71,21 +75,24 @@ defmodule Cadence.Fleet.ConfigLabels do
 
   # An item that moves or names a fleet carries `spacecraft_count` and the first few craft by name
   # (`spacecraft_sample`), never the whole id list: the screen says "EARENDIL-001 and 1,199
-  # more", not a 1,200-name read (#796).
-  defp spacecraft_sample(%{spacecraft_ids: ids} = item, organization_id, mission_id)
-       when is_list(ids) do
+  # more", not a 1,200-name read (#796). One statement names the samples of every item.
+  defp spacecraft_samples(organization_id, mission_id, items) do
+    ids_by_key =
+      for {%{spacecraft_ids: ids}, index} <- Enum.with_index(items), is_list(ids), into: %{} do
+        {index, ids}
+      end
+
+    Spacecraft.name_samples(organization_id, mission_id, ids_by_key, @sample)
+  end
+
+  defp spacecraft_sample(%{spacecraft_ids: ids} = item, index, samples) when is_list(ids) do
     item
     |> Map.delete(:spacecraft_ids)
     |> Map.put(:spacecraft_count, length(ids))
-    |> Map.put(
-      :spacecraft_sample,
-      organization_id
-      |> Spacecraft.name_sample(mission_id, ids, @sample)
-      |> Enum.map(&sample_entry/1)
-    )
+    |> Map.put(:spacecraft_sample, samples |> Map.get(index, []) |> Enum.map(&sample_entry/1))
   end
 
-  defp spacecraft_sample(item, _organization_id, _mission_id), do: item
+  defp spacecraft_sample(item, _index, _samples), do: item
 
   defp sample_entry(%{"id" => id, "name" => name}), do: %{id: id, name: name}
 
@@ -204,17 +211,36 @@ defmodule Cadence.Fleet.ConfigLabels do
   defp lookup_kind(kind), do: kind
 
   defp load_names(organization_id, mission_id, kind, ids, items) do
-    loaded =
+    names =
       case ChangeSets.fetch_kind(kind) do
-        {:ok, module} -> module.load(organization_id, mission_id, ids)
+        {:ok, module} -> kind_names(module, organization_id, mission_id, ids)
         _unknown -> %{}
       end
 
     for item <- items,
         lookup_kind(item.kind) == kind,
-        name = name_of(Map.get(loaded, item.entity_id)),
+        name = Map.get(names, item.entity_id),
         into: %{},
         do: {{item.kind, item.entity_id}, name}
+  end
+
+  # A kind that can name its entities without loading them does (`ConfigKind.names/3`).
+  defp kind_names(module, organization_id, mission_id, ids) do
+    if function_exported?(module, :names, 3) do
+      module.names(organization_id, mission_id, ids)
+    else
+      organization_id
+      |> module.load(mission_id, ids)
+      |> Enum.flat_map(&document_name/1)
+      |> Map.new()
+    end
+  end
+
+  defp document_name({id, document}) do
+    case name_of(document) do
+      nil -> []
+      name -> [{id, name}]
+    end
   end
 
   defp schemas(organization_id, mission_id, items) do

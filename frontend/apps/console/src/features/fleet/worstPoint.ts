@@ -1,6 +1,9 @@
 import { formatDuration } from "@/ui";
 import type { FleetWorstPoint } from "./api.ts";
 
+/** What the words need of a worst point: a full row has it, and so does a layout row (R66). */
+export type WorstPointFacts = Pick<FleetWorstPoint, "point_name" | "source" | "evaluated_at">;
+
 /**
  * #927 (#926; ops.md fleet): whether a craft's worst point is a live alarm or a ground-limit
  * result checked at a time, in words. A live alarm (catalog_monitoring) reads "Live alarm": it
@@ -9,7 +12,7 @@ import type { FleetWorstPoint } from "./api.ts";
  * "Checked 3m 12s ago" from when its evaluation ran (never "evaluated", a developer word), and is
  * never said to be live. A source this console doesn't know claims neither.
  */
-export function worstPointWhen(p: FleetWorstPoint, now: number): string | null {
+export function worstPointWhen(p: WorstPointFacts, now: number): string | null {
   if (p.source === "catalog_monitoring") return "Live alarm";
   if (p.source !== "ground_limit") return null;
   if (p.evaluated_at === null) return "Check time not reported";
@@ -17,7 +20,7 @@ export function worstPointWhen(p: FleetWorstPoint, now: number): string | null {
 }
 
 /** 'VBAT · Live alarm' / 'T1 · Checked 3m 12s ago': the point and what it is or when it was checked. */
-export function worstPointLabel(p: FleetWorstPoint, now: number): string {
+export function worstPointLabel(p: WorstPointFacts, now: number): string {
   const when = worstPointWhen(p, now);
   return when ? `${p.point_name} · ${when}` : p.point_name;
 }

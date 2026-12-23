@@ -3,11 +3,19 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementsTest do
 
   alias Cadence.ContactPlanning.ContactRequirements.ContactRequirements
   alias Cadence.ContactPlanning.ContactRequirements.Contracts.ContactRequirementVersion
+
+  alias Cadence.ContactPlanning.ContactRequirements.Store.{
+    ContactRequirementRow,
+    ContactRequirementVersionRow
+  }
+
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Repo
+  alias Cadence.Platform.ScopedReadUpdates
 
   @organization_id "org-contact-requirements"
   @mission_id "mission-contact-requirements"
@@ -34,6 +42,17 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementsTest do
       member_scope: scope(organization, :member),
       admin_scope: scope(organization, :organization_admin)
     }
+  end
+
+  test "creating a requirement publishes planning_setup_changed (QA-10901)", %{
+    member_scope: member_scope
+  } do
+    :ok = ScopedReadUpdates.subscribe(:planning_setup_changed, @organization_id, @mission_id)
+
+    assert {:ok, _requirement, _version} =
+             ContactRequirements.create(member_scope, @mission_id, requirement_attrs(), now: @now)
+
+    assert_receive {:planning_setup_changed, @organization_id, @mission_id}, 2_000
   end
 
   test "an authenticated mission member creates and reads exact Requirement version one", %{
@@ -331,6 +350,68 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementsTest do
              ContactRequirements.list(@organization_id, @mission_id, lifecycle_state: :closed)
 
     assert listed.lifecycle_state == :closed
+  end
+
+  # R103: the list's sort key is stored beside `current_version`; every writer of the version keeps it.
+  test "current_version_at is the current version's time after create, a new version, close and cancel",
+       %{member_scope: member_scope} do
+    stored = fn requirement_id ->
+      row = Repo.get!(ContactRequirementRow, requirement_id)
+
+      version =
+        Repo.get_by!(ContactRequirementVersionRow,
+          contact_requirement_id: requirement_id,
+          version: row.current_version
+        )
+
+      {row.current_version_at, version.created_at}
+    end
+
+    assert {:ok, requirement, _version} =
+             ContactRequirements.create(member_scope, @mission_id, requirement_attrs(), now: @now)
+
+    id = requirement.contact_requirement_id
+    assert {at, at} = stored.(id)
+    assert at == @now
+
+    later = DateTime.add(@now, 60, :second)
+
+    assert {:ok, _requirement, _version} =
+             ContactRequirements.version(
+               member_scope,
+               @mission_id,
+               id,
+               1,
+               %{"priority" => "high"},
+               now: later
+             )
+
+    assert {at, at} = stored.(id)
+    assert at == later
+
+    assert {:ok, _closed} =
+             ContactRequirements.close(member_scope, @mission_id, id, 2, "done",
+               now: DateTime.add(later, 60, :second)
+             )
+
+    # A close changes the state, not the version: the list keeps its place.
+    assert {^at, ^at} = stored.(id)
+
+    assert {:ok, other, _version} =
+             ContactRequirements.create(member_scope, @mission_id, requirement_attrs(), now: @now)
+
+    assert {:ok, _canceled} =
+             ContactRequirements.cancel(
+               member_scope,
+               @mission_id,
+               other.contact_requirement_id,
+               1,
+               "not needed",
+               now: DateTime.add(@now, 120, :second)
+             )
+
+    assert {at, at} = stored.(other.contact_requirement_id)
+    assert at == @now
   end
 
   defp requirement_attrs(overrides \\ %{}) do

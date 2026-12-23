@@ -26,6 +26,7 @@ defmodule Cadence.Commanding.CommandGroups.GroupSubmission do
   alias Cadence.Commanding.Requests, as: ManagementCommanding
   alias Cadence.Commanding.Requests.Contracts.ApprovedCommand
   alias Cadence.GroundNetwork.Comms
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.ScopedReadUpdates
 
   @spec submit(Scope.t(), binary(), map(), keyword()) ::
@@ -293,7 +294,8 @@ defmodule Cadence.Commanding.CommandGroups.GroupSubmission do
   end
 
   defp after_commit({:ok, %{group: group, lanes: lanes}}, org, mission) do
-    ScopedReadUpdates.publish(:commanding_changed, org, mission)
+    ScopedReadUpdates.publish(:commanding_changed, org, mission, {:group, group.command_group_id})
+    Audited.publish(org, "commanding", mission)
     Dispatcher.kick_lanes(ProcessNamespace.default(), org, mission, lanes)
     {:ok, group}
   end

@@ -16,10 +16,16 @@ defmodule Cadence.Platform.Observability.RepoTracing do
   - otherwise the first `$callers` process's, via `process_info(pid, {:dictionary, key})`
     (OTP 26+), which returns only that key.
 
+  Each span also carries `cadence.area`, the area whose schema the statement reads
+  (`AreaAttribution.of_statement/1`; `unknown` when it names none), so a request's database time
+  splits by the area whose data it read (QA F3b).
+
   Spans are otherwise the library's: the same name, kind, attributes and error status, with
   `db_statement: :disabled` as configured. The repo's config is read once per query, not three
   times.
   """
+
+  alias Cadence.Platform.Observability.AreaAttribution
 
   require OpenTelemetry.Tracer
 
@@ -78,6 +84,7 @@ defmodule Cadence.Platform.Observability.RepoTracing do
     %{
       "db.type": db_type(type),
       source: source,
+      "cadence.area": AreaAttribution.of_statement(query),
       "db.instance": database,
       "db.name": database,
       "db.url": db_url(repo_config)

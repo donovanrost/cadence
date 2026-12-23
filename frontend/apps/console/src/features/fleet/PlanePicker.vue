@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ApSelect } from "@/ui";
+import { firstOfText } from "@/api/omittedText.ts";
 
 /**
  * Full-size control for choosing a plane: the accessible equivalent of clicking a matrix row
@@ -21,5 +22,13 @@ const model = computed({
 </script>
 
 <template>
-  <ApSelect v-model="model" label="Plane" hidden-label size="compact" mono :options="options" />
+  <ApSelect
+    v-model="model"
+    label="Plane"
+    hidden-label
+    size="compact"
+    mono
+    :options="options"
+    :hint="firstOfText(planes, 'planes')"
+  />
 </template>

@@ -8,6 +8,7 @@ defmodule Cadence.Platform.ScopedSettings do
   """
   import Ecto.Query
   alias Cadence.Boundary.Ids
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
@@ -203,6 +204,7 @@ defmodule Cadence.Platform.ScopedSettings do
       end
     end)
     |> ScopedReadUpdates.publish_result(:settings_changed, organization_id, mission_id)
+    |> Audited.publish_result(organization_id, "config", mission_id)
   end
 
   # #429: a rule-guarded section without its rule would run no who-may-change check at all. The
@@ -280,6 +282,52 @@ defmodule Cadence.Platform.ScopedSettings do
     )
   end
 
+  @doc """
+  `history/4` (every revision) for several scopes and sections at once, in one statement. `scopes`
+  are mission ids, or `nil` for the organization's defaults. Each entry is `history/4`'s plus
+  `mission_id` (nil: the organization) and `section_id`; within one scope and section they are
+  newest version first. `since` keeps the revisions saved at or after it and every migration
+  revision (the audit's "migrated" line sums all of a mission's, so it never reads a part).
+  """
+  @spec history_many(binary(), [binary() | nil], [binary()], DateTime.t() | nil) :: [map()]
+  def history_many(organization_id, scopes, section_ids, since \\ nil) do
+    keys = Enum.map(scopes, &scope_key/1)
+
+    from(row in RevisionRow,
+      where: row.organization_id == ^organization_id and row.scope_key in ^keys,
+      where: row.section_id in ^section_ids,
+      order_by: [asc: row.scope_key, asc: row.section_id, desc: row.version]
+    )
+    |> history_since_or_migration(since)
+    |> Repo.all()
+    |> Enum.map(
+      &%{
+        id: &1.revision_id,
+        version: &1.version,
+        actor_id: &1.actor_id,
+        saved_at: DateTime.to_iso8601(&1.inserted_at),
+        migration: &1.document["migration"],
+        audit: &1.document["audit"],
+        mission_id: scope_mission_id(&1.scope_key),
+        section_id: &1.section_id
+      }
+    )
+  end
+
+  defp scope_mission_id("organization"), do: nil
+  defp scope_mission_id("mission:" <> mission_id), do: mission_id
+
+  defp history_since_or_migration(query, nil), do: query
+
+  defp history_since_or_migration(query, %DateTime{} = since) do
+    where(
+      query,
+      [row],
+      row.inserted_at >= ^since or
+        fragment("jsonb_typeof(? -> 'migration') = 'object'", row.document)
+    )
+  end
+
   defp history_limit(query, :all), do: query
   defp history_limit(query, limit), do: limit(query, ^limit)
 
@@ -329,6 +377,7 @@ defmodule Cadence.Platform.ScopedSettings do
       end
     end)
     |> ScopedReadUpdates.publish_result(:settings_changed, organization_id, mission_id)
+    |> Audited.publish_result(organization_id, "config", mission_id)
   end
 
   @migration_note "Settings now follow the organization except the fields set for this mission."

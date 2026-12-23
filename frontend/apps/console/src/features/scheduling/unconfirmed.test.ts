@@ -42,6 +42,7 @@ const plan = (state: PlanDetail["state"], providers: readonly string[]): PlanDet
     pass("b", "sc-2", "2026-11-10T03:00:00Z"),
     pass("c", "sc-3", "2026-11-10T05:00:00Z"),
   ],
+  passes_page: { total: 3, offset: 0, limit: 500 },
   demand: { rule_met: 3, rule_total: 3, coverage: NO_GAPS, spacecraft: [], rules: [] },
   unmet: [],
   conflicts: [],

@@ -31,6 +31,21 @@ defmodule Cadence.Telemetry.AlarmEpisodes.Triggers do
     end)
   end
 
+  @doc """
+  The same sample for each event of a page read on its own (QA-13201: older events of an episode):
+  `events` of an episode of `source`.
+  """
+  @spec put_events(binary(), binary(), atom(), [map()]) :: [map()]
+  def put_events(org, mission, source, events) do
+    refs =
+      if source == :ground_limit,
+        do: events |> Enum.map(& &1[:source_ref]) |> Enum.filter(&is_binary/1) |> Enum.uniq(),
+        else: []
+
+    limit_events = limit_events(org, mission, refs)
+    Enum.map(events, &event_sample(&1, limit_events))
+  end
+
   defp refs(episodes) do
     episodes
     |> Enum.filter(&(&1.source == :ground_limit))

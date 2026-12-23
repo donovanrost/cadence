@@ -1,24 +1,57 @@
 <script setup lang="ts">
+import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
-import { formatCountdown, useNow, ApStatusMark } from "@/ui";
+import { ApStatusMark, useRowWindow } from "@/ui";
+import AlarmAge from "./AlarmAge.vue";
 import { conditionWords } from "./api/index.ts";
 import { formatLimitLike, formatValue, withUnit } from "./format.ts";
 import { craftOrMission, type AlarmListRow } from "./list.ts";
 
 /** Alarms under 768px: two lines (spacecraft + severity; point · condition · value / limit · opened · owner). */
-defineProps<{ rows: readonly AlarmListRow[] }>();
+const props = defineProps<{ rows: readonly AlarmListRow[] }>();
 defineEmits<{ toggle: [key: string] }>();
-const now = useNow();
+/**
+ * Windowed like Fleet's phone list (R95: loaded pages stay in the list): only the rows in view plus
+ * overscan render, each ROW_HEIGHT tall (name line 44 + two lines of the clamped detail + padding).
+ */
+const ROW_HEIGHT = 100;
+const FIRST_PAINT = 20;
+const list = ref<HTMLElement | null>(null);
+const win = useRowWindow(
+  list,
+  computed(() => props.rows.length),
+  ref({ rowHeight: ROW_HEIGHT }),
+  ref(null),
+);
+const shown = computed(() => {
+  const w = win.value ?? {
+    start: 0,
+    end: Math.min(props.rows.length, FIRST_PAINT),
+    before: 0,
+    after: Math.max(0, props.rows.length - FIRST_PAINT) * ROW_HEIGHT,
+  };
+  return { ...w, rows: props.rows.slice(w.start, w.end) };
+});
 const tint = (row: AlarmListRow) =>
   row.episode.severity === "critical" ? "text-crit-text" : "text-caution-text";
 </script>
 
 <template>
-  <ul class="m-0 list-none p-0" aria-label="Alarms">
+  <ul
+    ref="list"
+    class="m-0 list-none p-0"
+    aria-label="Alarms"
+    :style="{ paddingTop: `${shown.before}px`, paddingBottom: `${shown.after}px` }"
+  >
     <li
-      v-for="row in rows"
+      v-for="(row, i) in shown.rows"
       :key="row.key"
-      class="border-t border-hairline px-4 py-1 first:border-t-0"
+      :data-row-index="shown.start + i"
+      :aria-posinset="shown.start + i + 1"
+      :aria-setsize="rows.length"
+      class="overflow-hidden border-t border-hairline px-4 py-1"
+      :class="{ 'border-t-0': shown.start + i === 0 }"
+      :style="{ height: `${ROW_HEIGHT}px` }"
     >
       <button
         v-if="row.group"
@@ -59,7 +92,7 @@ const tint = (row: AlarmListRow) =>
             }}
           </span>
         </div>
-        <p class="m-0 pb-1.5 text-md text-text-3">
+        <p class="m-0 line-clamp-2 pb-1.5 text-md text-text-3">
           <span class="font-mono text-readout">{{ row.episode.point.name }}</span>
           · {{ conditionWords(row.episode.source_state) ?? "out of limits" }} ·
           <span class="font-mono" :class="tint(row)">{{
@@ -75,7 +108,7 @@ const tint = (row: AlarmListRow) =>
             }}</span
           >
           ·
-          <span class="font-mono">{{ formatCountdown(new Date(row.episode.opened_at), now) }}</span>
+          <AlarmAge class="font-mono" :at="row.episode.opened_at" />
           ·
           <span class="font-mono text-xs uppercase">{{ row.owner }}</span>
         </p>

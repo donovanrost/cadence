@@ -158,6 +158,8 @@ defmodule CadenceWeb.Console.Platform.AccountAPITest do
            })
            |> response(204)
 
+    TestFixtures.build_audit!(c.org.organization_id)
+
     body =
       admin
       |> TestFixtures.member_conn()

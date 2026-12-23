@@ -86,6 +86,7 @@ export function latestMark(l: PointLatest | null | undefined): OpState {
   return isHistorical(l) && mark !== "crit" && mark !== "caution" ? "stale" : mark;
 }
 
+// bound: the points page, `limit` 1 to 200 (apps/cadence_web/lib/cadence_web/console/telemetry/telemetry_point_controller.ex:34)
 export const pointsReader = d.object({ points: d.array(point, 200) });
 export type TelemetryPoint = Decoded<typeof point>;
 
@@ -109,6 +110,7 @@ export function fetchPoints(
  * rule; a spacecraft with no value yet has value_json null.
  */
 export const latestValuesReader = d.object({
+  // bound: the answer is held under 8,000,000 bytes and each value takes at least 112, so at most 71,428 (apps/cadence_telemetry/lib/cadence/telemetry/telemetry_latest.ex:19-21)
   values: d.array(
     d.object({
       spacecraft_id: spacecraftIdReader,
@@ -117,7 +119,7 @@ export const latestValuesReader = d.object({
       received_at: d.nullable(d.timestamp),
       stale: d.boolean,
     }),
-    5_000,
+    72_000,
   ),
 });
 export type LatestValues = Decoded<typeof latestValuesReader>;

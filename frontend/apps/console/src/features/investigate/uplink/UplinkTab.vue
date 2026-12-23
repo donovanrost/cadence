@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
-import { useRemoteQuery } from "@/api/index.ts";
+import { decoders, scidRef, useRemoteQuery, type Scid } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import {
@@ -38,13 +38,15 @@ import {
 } from "./api.ts";
 
 /** Tab · Uplink (Investigate.md): can I command this spacecraft now, and what's going up? */
-const props = defineProps<{ sc: FleetSpacecraft }>();
+const props = defineProps<{ scid: Scid; sc: FleetSpacecraft | null }>();
+/** What names the craft until its row lands (R94: the read goes by SCID). */
+const label = computed(() => props.sc?.name ?? `SCID ${String(props.scid)}`);
 const scope = useMissionScope();
 const now = useNow();
 const access = useCommandAccess();
 const missionId = computed(() => scope.value.mission.id);
 const uplink = useRemoteQuery(
-  computed(() => ({ m: missionId.value, sc: props.sc.id })),
+  computed(() => ({ m: missionId.value, sc: scidRef(props.scid) })),
   (k, signal) => fetchSpacecraftUplink(k.m, k.sc, signal),
 );
 useMissionInvalidation(missionId, ["commanding", "contacts", "attention"], uplink.refetch);
@@ -68,10 +70,9 @@ const blockedLine = (u: SpacecraftUplink) =>
 /** ux #12: U2 says "other" only when U1's pass is itself inside the 24 h it counts. */
 const nowWithin24h = (u: SpacecraftUplink) =>
   u.now !== null && Date.parse(u.now.pass.starts_at) - now.value.getTime() <= 86_400_000;
-const composeTo = computed((): RouteLocationRaw => ({
-  name: "ops.commands.new",
-  query: { targets: `sc:${props.sc.id}` },
-}));
+const composeTo = computed((): RouteLocationRaw | null =>
+  props.sc === null ? null : { name: "ops.commands.new", query: { targets: `sc:${props.sc.id}` } },
+);
 </script>
 
 <template>
@@ -80,7 +81,7 @@ const composeTo = computed((): RouteLocationRaw => ({
       <div class="flex min-h-0 flex-1 flex-col gap-3">
         <ApPanel index="U1" title="Now" :meta="routeMeta(u)" flush class="flex-none">
           <ApCallout v-if="!u.now" tone="caution">
-            No pass with uplink is booked for {{ sc.name }}.
+            No pass with uplink is booked for {{ label }}.
             <template #action
               ><ApButton size="compact" :to="{ name: 'ops.contacts' }"
                 >Open Contacts</ApButton
@@ -122,8 +123,12 @@ const composeTo = computed((): RouteLocationRaw => ({
               }}</span>
             </template>
             <span aria-hidden="true" class="flex-1" />
-            <ApButton v-if="access.request" class="max-md:hidden" variant="primary" :to="composeTo"
-              >Command {{ sc.name }}</ApButton
+            <ApButton
+              v-if="access.request && composeTo"
+              class="max-md:hidden"
+              variant="primary"
+              :to="composeTo"
+              >Command {{ label }}</ApButton
             >
           </div>
         </ApPanel>
@@ -156,7 +161,7 @@ const composeTo = computed((): RouteLocationRaw => ({
             <ApEmptyState
               v-if="u.queue.length === 0"
               state="off"
-              :headline="`Nothing is queued for ${sc.name}.`"
+              :headline="`Nothing is queued for ${label}.`"
             />
             <template v-else>
               <p
@@ -190,6 +195,14 @@ const composeTo = computed((): RouteLocationRaw => ({
                   </template>
                 </ApListRow>
               </ul>
+              <p
+                v-if="decoders.omittedOf(u.queue) > 0"
+                class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-3"
+              >
+                First {{ u.queue.length }} of
+                {{ u.queue.length + decoders.omittedOf(u.queue) }} queued;
+                {{ decoders.omittedOf(u.queue) }} more are not shown.
+              </p>
             </template>
           </ApPanel>
         </div>
@@ -203,7 +216,7 @@ const composeTo = computed((): RouteLocationRaw => ({
           <ApEmptyState
             v-if="u.released.length === 0"
             state="off"
-            :headline="`Nothing was released to ${sc.name} in the last 24 h.`"
+            :headline="`Nothing was released to ${label} in the last 24 h.`"
           />
           <ul v-else class="m-0 list-none p-0">
             <ApListRow
@@ -231,6 +244,14 @@ const composeTo = computed((): RouteLocationRaw => ({
               </template>
             </ApListRow>
           </ul>
+          <p
+            v-if="decoders.omittedOf(u.released) > 0"
+            class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-3"
+          >
+            First {{ u.released.length }} of
+            {{ u.released.length + decoders.omittedOf(u.released) }} releases;
+            {{ decoders.omittedOf(u.released) }} more are not shown.
+          </p>
         </ApPanel>
       </div>
     </template>

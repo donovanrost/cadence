@@ -189,23 +189,6 @@ defmodule Cadence.Contacts.PassListenerOverlapTest do
     assert result["offer-2"] == nil
   end
 
-  # A real reservation needs a requirement and a plan behind it (foreign keys), so the rule that
-  # leaves a plan's own bookings out is tested directly; for_plan/4 calls it.
-  test "a plan's own bookings are recognised by their reservation's snapshot (domain, api-ops)" do
-    reservations = [
-      %{contact_opportunity_snapshot_id: "snap-own", scheduled_contact_id: "contact-own"},
-      %{
-        contact_opportunity_snapshot_id: "snap-other-plan",
-        scheduled_contact_id: "contact-rival"
-      },
-      %{contact_opportunity_snapshot_id: nil, scheduled_contact_id: "contact-direct"},
-      %{contact_opportunity_snapshot_id: "snap-own", scheduled_contact_id: nil}
-    ]
-
-    assert PassListenerOverlap.own_booking_ids(reservations, MapSet.new(["snap-own"])) ==
-             MapSet.new(["contact-own"])
-  end
-
   test "an offer without a readable time is left unflagged, not a crash (api-ops)", c do
     _booked = book!(c, "006", 0, 600)
     untimed = %{"id" => "offer-x", "starts_at" => "not a time", "ends_at" => nil}

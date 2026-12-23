@@ -95,15 +95,17 @@ export const passStation = stationRef;
 /** A path's refused frames (domain: settlement scid_mismatch; sorted scids, at most 8). */
 const scidMismatch = d.object({
   expected_scid: scidReader,
-  paths: d.array(
+  paths: d.cut(
     d.object({
       station: d.nullable(passStation),
       frames: d.integer,
-      scids: d.array(scidReader),
+      scids: d.array(scidReader, 8),
       scid_count: d.integer,
       path_id: d.token,
       provider_binding_id: d.nullable(d.token),
     }),
+    100,
+    "SCID mismatch paths",
   ),
 });
 
@@ -231,7 +233,7 @@ const pass = withPassAttentions(
      * newest first; [] when never moved.
      */
     window_moves: d.optional(
-      d.array(
+      d.cut(
         d.object({
           at: d.timestamp,
           // qa 11-16: an approval_required revision can carry no window (null); see windowMoves.ts.
@@ -241,12 +243,13 @@ const pass = withPassAttentions(
           provider_change_id: d.nullable(d.token),
         }),
         100,
+        "Window moves",
       ),
     ),
     /** U58 (b), #361: a single-connection listener overlap with another pass; absent before #640. */
     listener_overlap: listenerOverlapKey,
     /** GET /passes/:id only (api, L14 flown passes): the pass's open changes, newest first. */
-    provider_changes: d.optional(d.array(passChangeReader, 100)),
+    provider_changes: d.optional(d.cut(passChangeReader, 100, "Provider changes")),
   }),
 );
 export const passReader = pass;
@@ -350,8 +353,8 @@ export function fetchPass(
 }
 
 /** Active ground stations (api setup.md G1); only what Contacts needs: id, name, code. */
-const stationsReader = d.object({
-  stations: d.array(
+export const stationsReader = d.object({
+  stations: d.cut(
     d.object({
       id: stationIdReader,
       display_name: d.nullable(d.string),
@@ -361,6 +364,7 @@ const stationsReader = d.object({
       provider: d.optional(d.nullable(d.string)),
     }),
     1_000,
+    "Ground stations",
   ),
 });
 export type GroundStation = Decoded<typeof stationsReader>["stations"][number];

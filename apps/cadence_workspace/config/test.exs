@@ -4,8 +4,11 @@ import Config
 config :cadence_commanding, command_dispatcher: [enabled: false]
 config :cadence_commanding, command_verifier_scheduler: [enabled: false]
 
-# The organization audit builds its entries on every read in tests (the bound is tested on its own).
+# In tests the organization audit's entries are always past their bound (the bound is tested on its own).
 config :cadence_workspace, organization_audit_ttl_ms: 0
+
+# ... and no build starts on its own: a test builds with `OrganizationAudit.Refresher.refresh_now/1`.
+config :cadence_workspace, organization_audit_refresh: :manual
 
 # ... and reads the whole history again (an overlap of ten years): tests insert rows at any time.
 config :cadence_workspace, organization_audit_overlap_ms: 315_360_000_000

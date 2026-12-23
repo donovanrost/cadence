@@ -10,20 +10,7 @@ import {
   newItem,
   secondGoReasons,
 } from "./stack.ts";
-import {
-  chipWords,
-  EMPTY_QUERY,
-  leftQueryWords,
-  queryFromRoute,
-  resolveTargets,
-} from "./targets.ts";
-
-const fleet = [
-  spacecraftRow(1),
-  spacecraftRow(26, { state: "caution" }),
-  spacecraftRow(27),
-  spacecraftRow(312, { plane: 13, state: "critical" }),
-];
+import { chipWords, hasChips, EMPTY_QUERY, leftQueryWords, queryFromRoute } from "./targets.ts";
 
 function command(overrides: Partial<CommandDetail> = {}): CommandDetail {
   return {
@@ -79,18 +66,18 @@ function command(overrides: Partial<CommandDetail> = {}): CommandDetail {
 describe("compose targets", () => {
   it("takes explicit spacecraft from ?targets=sc:<id>", () => {
     const q = queryFromRoute({ targets: "sc:spacecraft-earendil-312,junk" });
-    expect(resolveTargets(fleet, q).map((sc) => sc.scid)).toEqual([312]);
+    expect(q.explicit).toEqual(["spacecraft-earendil-312"]);
+    expect(hasChips(q)).toBe(false);
   });
 
-  it("narrows by chips (AND) and adds explicit ones", () => {
+  it("says the chips in words and tells a chip query from explicit ones", () => {
     const q = {
       ...EMPTY_QUERY,
       plane: 2,
       states: ["caution" as const],
       explicit: ["spacecraft-earendil-001"],
     };
-    expect(resolveTargets(fleet, q).map((sc) => sc.scid)).toEqual([1, 26]);
-    expect(resolveTargets(fleet, EMPTY_QUERY)).toEqual([]);
+    expect(hasChips(q)).toBe(true);
     expect(chipWords(q, (id) => id)).toEqual(["plane 02", "state caution"]);
   });
 });

@@ -110,9 +110,9 @@ export function reviewLine(s: ConfigurationSnapshot): string | null {
   }
 }
 
-const notApproved = d.object({
-  mission_model_revision_ids: d.array(d.token, 100),
-  catalog_revision_numbers: d.array(d.nullable(d.integer), 100),
+export const notApprovedReader = d.object({
+  mission_model_revision_ids: d.cut(d.token, 100, "Unapproved model revisions"),
+  catalog_revision_numbers: d.cut(d.nullable(d.integer), 100, "Unapproved catalog revisions"),
 });
 
 export type SendRefusal = Readonly<{
@@ -165,14 +165,17 @@ export function sendRefusal(e: ApiError, s: ConfigurationSnapshot): SendRefusal 
       text: "Not sent: another change saved a packet definition at the same moment. Send it again.",
     };
   if (isError(e, "mission_model_revision_not_approved")) {
-    const det = detailsOf(e, notApproved);
+    const det = detailsOf(e, notApprovedReader);
     const ns = det?.catalog_revision_numbers ?? [];
     const n = ns.length === 1 ? (ns[0] ?? null) : null;
     const id = det?.mission_model_revision_ids[0] ?? null;
+    // The reader cut the lists at 100: say how many more there are (QA-13301).
+    const left = Math.max(d.omittedOf(ns), d.omittedOf(det?.mission_model_revision_ids ?? []));
+    const more = left > 0 ? ` and ${left} more` : "";
     const text =
       ns.length > 1
-        ? `Not sent: ${revsWord(ns)} aren't approved yet. An org admin approves them in Setup › Catalog first.`
-        : `Not sent: ${revsWord(ns)} isn't approved yet. An org admin approves it in Setup › Catalog first.`;
+        ? `Not sent: ${revsWord(ns)}${more} aren't approved yet. An org admin approves them in Setup › Catalog first.`
+        : `Not sent: ${revsWord(ns)}${more} isn't approved yet. An org admin approves it in Setup › Catalog first.`;
     return n !== null && id !== null
       ? { text, openRevision: { number: n, revisionId: id } }
       : { text };

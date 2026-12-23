@@ -106,7 +106,12 @@ defmodule Cadence.Fleet.CatalogOverview do
           Enum.take(runs, 50),
           revision_by_run,
           labels,
-          %{artifact.artifact_id => artifact}
+          %{
+            artifact.artifact_id => %{
+              name: artifact.artifact_name,
+              format_key: artifact.format_key
+            }
+          }
         )
     }
   end
@@ -227,9 +232,7 @@ defmodule Cadence.Fleet.CatalogOverview do
   defp artifacts_by_id(organization_id, mission_id, runs) do
     ids = runs |> Enum.map(& &1.artifact_id) |> Enum.uniq()
 
-    organization_id
-    |> Catalog.list_artifacts(mission_id, artifact_ids: ids)
-    |> Map.new(&{&1.artifact_id, &1})
+    Catalog.artifact_labels(organization_id, mission_id, ids)
   end
 
   defp run_row(%ImportRun{} = run, revision_by_run, labels, names, artifacts_by_id) do
@@ -237,7 +240,7 @@ defmodule Cadence.Fleet.CatalogOverview do
 
     %{
       id: run.import_run_id,
-      file_name: artifact && artifact.artifact_name,
+      file_name: artifact && artifact.name,
       format_label: artifact && Map.get(labels, artifact.format_key),
       status: status(run.status),
       diagnostic_counts: diagnostic_counts(run.diagnostics),
@@ -345,9 +348,7 @@ defmodule Cadence.Fleet.CatalogOverview do
   end
 
   defp usage_by_revision(organization_id, mission_id) do
-    organization_id
-    |> SpacecraftDrafts.catalog_usage_entries(mission_id)
-    |> Enum.frequencies_by(& &1.catalog_revision_id)
+    SpacecraftDrafts.catalog_usage_counts(organization_id, mission_id)
   end
 
   defp importer_labels do

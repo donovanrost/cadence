@@ -17,11 +17,17 @@ defmodule Cadence.Commanding.Queue.Cancellation do
   alias Cadence.Commanding.Queue.Groups.ExpiryEvent
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.ScopedReadUpdates
 
   @cancelable_request_states ~w(validated approval_pending approved)
   @ended_unstarted_states ~w(canceled rejected)
 
-  @type outcome :: %{canceled: [binary()], already_started: [binary()], lanes: [binary()]}
+  @type outcome :: %{
+          canceled: [binary()],
+          already_started: [binary()],
+          lanes: [binary()],
+          scopes: [ScopedReadUpdates.scope()]
+        }
 
   @doc """
   Cancels whichever of `request_ids` haven't started. Returns the canceled ids,
@@ -77,6 +83,8 @@ defmodule Cadence.Commanding.Queue.Cancellation do
 
     %{
       canceled: Enum.map(cancelable, & &1.command_request_id),
+      # The groups of the canceled rows, which this already holds: no read for the announcement.
+      scopes: ScopedReadUpdates.scopes_of(Enum.map(cancelable, & &1.command_group_id)),
       already_started: Enum.map(started, & &1.command_request_id),
       lanes: canceled_entries |> Enum.map(& &1.queue_lane_key) |> Enum.uniq()
     }
@@ -90,10 +98,12 @@ defmodule Cadence.Commanding.Queue.Cancellation do
   that never started (the same cancelable states as `cancel/5`), at most
   #{@sweep_limit} requests per sweep. Release already skips expired entries;
   this makes them end visibly instead of staying queued. Returns
-  `%{{organization_id, mission_id} => canceled_count}` so the caller can publish
-  read updates.
+  `%{{organization_id, mission_id} => %{canceled: count, scopes: scopes}}` so the caller can
+  publish read updates for the groups it touched.
   """
-  @spec expire_due(DateTime.t()) :: %{{binary(), binary()} => pos_integer()}
+  @spec expire_due(DateTime.t()) :: %{
+          {binary(), binary()} => %{canceled: pos_integer(), scopes: [ScopedReadUpdates.scope()]}
+        }
   def expire_due(now \\ DateTime.utc_now()) do
     unqueued =
       CommandRequestRow
@@ -115,10 +125,12 @@ defmodule Cadence.Commanding.Queue.Cancellation do
       id
     end)
     |> Enum.reduce(%{}, fn {{org, mission} = key, ids}, acc ->
-      {:ok, %{canceled: canceled}} =
+      {:ok, %{canceled: canceled, scopes: scopes}} =
         Repo.transaction(fn -> cancel(org, mission, ids, "expired", @system_actor) end)
 
-      if canceled == [], do: acc, else: Map.put(acc, key, length(canceled))
+      if canceled == [],
+        do: acc,
+        else: Map.put(acc, key, %{canceled: length(canceled), scopes: scopes})
     end)
   end
 
@@ -127,16 +139,22 @@ defmodule Cadence.Commanding.Queue.Cancellation do
   before it picks the lane's head: a member past `expires_at` ends visibly at dispatch,
   not on the next sweep. The release claim refuses expired work on its own (under the
   request and lane locks); this only makes the outcome immediate. Returns the canceled
-  request ids. Owns its transaction.
+  request ids and the scopes of their groups. Owns its transaction.
   """
-  @spec expire_lane(binary(), binary(), binary(), DateTime.t()) :: [binary()]
+  @spec expire_lane(binary(), binary(), binary(), DateTime.t()) :: %{
+          canceled: [binary()],
+          scopes: [ScopedReadUpdates.scope()]
+        }
   def expire_lane(org, mission, queue_lane_key, now \\ DateTime.utc_now()),
     do: expire_queued(org, mission, now, dynamic([q], q.queue_lane_key == ^queue_lane_key))
 
   @doc "As `expire_lane/4`, for the queued entries of `request_ids` (a named-contact release)."
   @spec expire_requests(binary(), binary(), [binary()], DateTime.t()) :: [binary()]
   def expire_requests(org, mission, request_ids, now \\ DateTime.utc_now()),
-    do: expire_queued(org, mission, now, dynamic([q], q.command_request_id in ^request_ids))
+    do:
+      org
+      |> expire_queued(mission, now, dynamic([q], q.command_request_id in ^request_ids))
+      |> Map.fetch!(:canceled)
 
   defp expire_queued(org, mission, now, scope) do
     ids =
@@ -157,13 +175,13 @@ defmodule Cadence.Commanding.Queue.Cancellation do
     expire_ids(org, mission, ids)
   end
 
-  defp expire_ids(_org, _mission, []), do: []
+  defp expire_ids(_org, _mission, []), do: %{canceled: [], scopes: []}
 
   defp expire_ids(org, mission, ids) do
-    {:ok, %{canceled: canceled}} =
+    {:ok, outcome} =
       Repo.transaction(fn -> cancel(org, mission, ids, "expired", @system_actor) end)
 
-    canceled
+    Map.take(outcome, [:canceled, :scopes])
   end
 
   @doc "Cancels the request behind a pending queue entry whose basis no longer resolves."

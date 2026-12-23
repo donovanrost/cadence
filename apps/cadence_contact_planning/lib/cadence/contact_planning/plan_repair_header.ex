@@ -14,11 +14,22 @@ defmodule Cadence.ContactPlanning.PlanRepairHeader do
   alias Cadence.ContactPlanning.Plans, as: PlanRecords
   alias Cadence.ContactPlanning.Plans.Contracts.PlanningBasis
 
-  @spec for_plan(binary(), binary(), binary(), DateTime.t()) :: map() | nil
-  def for_plan(organization_id, mission_id, plan_id, %DateTime{} = now) do
-    with {:ok, run} <- Planner.repair_source_run(organization_id, mission_id, plan_id),
-         {:ok, chain} <- Planner.load_repair_chain(organization_id, mission_id, plan_id),
-         {:ok, next} <- Planner.next_repair_attempt(organization_id, mission_id, run),
+  @doc """
+  The header of `plan_id`. `opts[:chain]` is the plan's repair chain when the caller has loaded it
+  (`Planner.load_repair_chain/4`'s result): the chain is then read once for the caller and here.
+  """
+  @spec for_plan(binary(), binary(), binary(), DateTime.t(), keyword()) :: map() | nil
+  def for_plan(organization_id, mission_id, plan_id, %DateTime{} = now, opts \\ []) do
+    chain =
+      Keyword.get_lazy(opts, :chain, fn ->
+        Planner.load_repair_chain(organization_id, mission_id, plan_id)
+      end)
+
+    with {:ok, run} <-
+           Planner.repair_source_run(organization_id, mission_id, plan_id, chain: chain),
+         {:ok, chain} <- chain,
+         {:ok, next} <-
+           Planner.next_repair_attempt(organization_id, mission_id, run, runs: chain.runs),
          {:ok, %{policy: policy}} <-
            PlanRecords.planning_basis(organization_id, mission_id, %PlanningBasis.Query{
              policy: :active

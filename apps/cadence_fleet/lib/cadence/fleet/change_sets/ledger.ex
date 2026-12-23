@@ -95,12 +95,181 @@ defmodule Cadence.Fleet.ChangeSets.Ledger do
     |> Repo.all()
   end
 
-  @spec entries(String.t()) :: [RevisionEntryRow.t()]
-  def entries(revision_id) do
+  @doc """
+  The applied revisions of all of `mission_ids` (applied at or after `since`; all for nil), newest
+  first within each mission, in one statement.
+  """
+  @spec applied_revisions(String.t(), [String.t()], DateTime.t() | nil) :: [RevisionRow.t()]
+  def applied_revisions(organization_id, mission_ids, since) do
+    RevisionRow
+    |> where(
+      [revision],
+      revision.organization_id == ^organization_id and revision.mission_id in ^mission_ids and
+        not is_nil(revision.applied_at)
+    )
+    |> applied_since(since)
+    |> order_by([revision], asc: revision.mission_id, desc: revision.revision_number)
+    |> Repo.all()
+  end
+
+  defp applied_since(query, nil), do: query
+  defp applied_since(query, since), do: where(query, [revision], revision.applied_at >= ^since)
+
+  @doc """
+  One page of a revision's entries, by `position`: up to `limit` rows after position `after`
+  (nil: from the start), and the position to continue from (nil on the last page).
+  """
+  @spec entries_page(String.t(), integer() | nil, pos_integer()) ::
+          {[RevisionEntryRow.t()], integer() | nil}
+  def entries_page(revision_id, after_position, limit) do
+    rows =
+      RevisionEntryRow
+      |> where([entry], entry.revision_id == ^revision_id)
+      |> after_position(after_position)
+      |> order_by([entry], asc: entry.position)
+      |> limit(^(limit + 1))
+      |> Repo.all()
+
+    case Enum.split(rows, limit) do
+      {page, []} -> {page, nil}
+      {page, _more} -> {page, List.last(page).position}
+    end
+  end
+
+  defp after_position(query, nil), do: query
+  defp after_position(query, position), do: where(query, [entry], entry.position > ^position)
+
+  @doc "How many entries a revision holds."
+  @spec entry_count(String.t()) :: non_neg_integer()
+  def entry_count(revision_id) do
     RevisionEntryRow
     |> where([entry], entry.revision_id == ^revision_id)
-    |> order_by([entry], asc: entry.position)
+    |> Repo.aggregate(:count)
+  end
+
+  @doc "The kinds a revision's entries touch."
+  @spec kinds(String.t()) :: [String.t()]
+  def kinds(revision_id) do
+    RevisionEntryRow
+    |> where([entry], entry.revision_id == ^revision_id)
+    |> select([entry], entry.kind)
+    |> distinct(true)
     |> Repo.all()
+  end
+
+  @doc """
+  The entities changed between revisions `from` (exclusive) and `to`, one row per entity ordered
+  by `(kind, entity_id)`: the revisions that touched it, its first `before` and its last `after`
+  (the intermediate documents stay in the database). An entity whose two ends are the same
+  document is left out. `after_key` is the `{kind, entity_id}` to continue after; the second
+  element is the key to continue from, nil on the last page.
+  """
+  @spec compare_page(
+          String.t(),
+          integer(),
+          integer(),
+          {String.t(), String.t()} | nil,
+          pos_integer()
+        ) ::
+          {[map()], {String.t(), String.t()} | nil}
+  def compare_page(mission_id, from, to, after_key, limit) do
+    rows =
+      from(group in subquery(range_groups(mission_id, from, to, after_key)),
+        where:
+          fragment(
+            "NOT (? IS NOT NULL AND ? IS NOT NULL AND ? = ?)",
+            group.first_before,
+            group.last_after,
+            group.first_before,
+            group.last_after
+          ),
+        order_by: [asc: group.kind, asc: group.entity_id],
+        limit: ^(limit + 1)
+      )
+      |> Repo.all()
+
+    case Enum.split(rows, limit) do
+      {page, []} -> {page, nil}
+      {page, _more} -> {page, key_of(List.last(page))}
+    end
+  end
+
+  @doc "How many entities `compare_page/5` pages over."
+  @spec compare_count(String.t(), integer(), integer()) :: non_neg_integer()
+  def compare_count(mission_id, from, to) do
+    from(group in subquery(range_groups(mission_id, from, to, nil)),
+      where:
+        fragment(
+          "NOT (? IS NOT NULL AND ? IS NOT NULL AND ? = ?)",
+          group.first_before,
+          group.last_after,
+          group.first_before,
+          group.last_after
+        )
+    )
+    |> Repo.aggregate(:count)
+  end
+
+  defp key_of(%{kind: kind, entity_id: entity_id}), do: {kind, entity_id}
+
+  defp range_groups(mission_id, from, to, after_key) do
+    RevisionEntryRow
+    |> where(
+      [entry],
+      entry.mission_id == ^mission_id and entry.revision_number > ^from and
+        entry.revision_number <= ^to
+    )
+    |> after_key(after_key)
+    |> group_by([entry], [entry.kind, entry.entity_id])
+    |> order_by([entry], asc: entry.kind, asc: entry.entity_id)
+    |> select([entry], %{
+      kind: entry.kind,
+      entity_id: entry.entity_id,
+      revisions:
+        fragment(
+          "array_agg(DISTINCT ? ORDER BY ?)",
+          entry.revision_number,
+          entry.revision_number
+        ),
+      first_before:
+        fragment(
+          "(array_agg(? ORDER BY ?, ?))[1]",
+          entry.before,
+          entry.revision_number,
+          entry.position
+        ),
+      last_after:
+        fragment(
+          "(array_agg(? ORDER BY ? DESC, ? DESC))[1]",
+          entry.after,
+          entry.revision_number,
+          entry.position
+        )
+    })
+  end
+
+  defp after_key(query, nil), do: query
+
+  defp after_key(query, {kind, entity_id}) do
+    where(
+      query,
+      [entry],
+      fragment("(?, ?) > (?, ?)", entry.kind, entry.entity_id, ^kind, ^entity_id)
+    )
+  end
+
+  @doc "How many entries revisions `from < n <= to` hold: one aggregate over their `entry_count`."
+  @spec entry_count_between(String.t(), integer(), integer()) :: non_neg_integer()
+  def entry_count_between(mission_id, from, to) do
+    RevisionRow
+    |> where(
+      [revision],
+      revision.mission_id == ^mission_id and revision.revision_number > ^from and
+        revision.revision_number <= ^to
+    )
+    |> select([revision], coalesce(sum(revision.entry_count), 0))
+    |> Repo.one()
+    |> Kernel.||(0)
   end
 
   @doc "Entries with `from < revision_number <= to`, oldest first."
@@ -116,6 +285,68 @@ defmodule Cadence.Fleet.ChangeSets.Ledger do
     |> Repo.all()
   end
 
+  @doc """
+  The newest revision numbers (below `before`, when given) that touch any of `kinds` of one
+  entity: up to `limit`, and whether more follow.
+  """
+  @spec entity_revision_numbers(
+          String.t(),
+          [String.t()],
+          String.t(),
+          integer() | nil,
+          pos_integer()
+        ) ::
+          {[integer()], boolean()}
+  def entity_revision_numbers(mission_id, kinds, entity_id, before, limit) do
+    numbers =
+      RevisionEntryRow
+      |> where(
+        [entry],
+        entry.mission_id == ^mission_id and entry.kind in ^kinds and entry.entity_id == ^entity_id
+      )
+      |> before_number(before)
+      |> select([entry], entry.revision_number)
+      |> distinct(true)
+      |> order_by([entry], desc: entry.revision_number)
+      |> limit(^(limit + 1))
+      |> Repo.all()
+
+    {Enum.take(numbers, limit), length(numbers) > limit}
+  end
+
+  defp before_number(query, nil), do: query
+  defp before_number(query, before), do: where(query, [entry], entry.revision_number < ^before)
+
+  @doc "One entity's entries (of `kinds`) in the given revisions, oldest first."
+  @spec entity_entries_in(String.t(), [String.t()], String.t(), [integer()]) ::
+          [RevisionEntryRow.t()]
+  def entity_entries_in(_mission_id, _kinds, _entity_id, []), do: []
+
+  def entity_entries_in(mission_id, kinds, entity_id, numbers) do
+    RevisionEntryRow
+    |> where(
+      [entry],
+      entry.mission_id == ^mission_id and entry.kind in ^kinds and entry.entity_id == ^entity_id and
+        entry.revision_number in ^numbers
+    )
+    |> order_by([entry], asc: entry.revision_number, asc: entry.position)
+    |> Repo.all()
+  end
+
+  @doc "The revisions with these numbers: `number => row`."
+  @spec revisions_by_numbers(String.t(), [integer()]) :: %{integer() => RevisionRow.t()}
+  def revisions_by_numbers(_mission_id, []), do: %{}
+
+  def revisions_by_numbers(mission_id, numbers) do
+    RevisionRow
+    |> where(
+      [revision],
+      revision.mission_id == ^mission_id and revision.revision_number in ^numbers
+    )
+    |> Repo.all()
+    |> Map.new(&{&1.revision_number, &1})
+  end
+
   @spec entity_entries(String.t(), String.t(), String.t()) :: [RevisionEntryRow.t()]
   def entity_entries(mission_id, kind, entity_id) do
     RevisionEntryRow
@@ -125,6 +356,26 @@ defmodule Cadence.Fleet.ChangeSets.Ledger do
     )
     |> order_by([entry], desc: entry.revision_number, desc: entry.position)
     |> Repo.all()
+  end
+
+  @doc """
+  `entity_entries/3` for several entities in one statement: `entity_id => entries`, each list
+  newest first; an entity with no entry is absent.
+  """
+  @spec entity_entries_many(String.t(), String.t(), [String.t()]) :: %{
+          String.t() => [RevisionEntryRow.t()]
+        }
+  def entity_entries_many(_mission_id, _kind, []), do: %{}
+
+  def entity_entries_many(mission_id, kind, entity_ids) do
+    RevisionEntryRow
+    |> where(
+      [entry],
+      entry.mission_id == ^mission_id and entry.kind == ^kind and entry.entity_id in ^entity_ids
+    )
+    |> order_by([entry], desc: entry.revision_number, desc: entry.position)
+    |> Repo.all()
+    |> Enum.group_by(& &1.entity_id)
   end
 
   defp create_baseline(organization_id, mission_id) do

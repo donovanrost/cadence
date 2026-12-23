@@ -12,21 +12,22 @@ defmodule Cadence.Contacts.ContactStartAttention.Unrealized do
 
   alias Cadence.Contacts.ContactStartAttention.Passes
   alias Cadence.Contacts.Schedule.ContactStore.ScheduledContactRow
-  alias Cadence.Contacts.Schedule.Contracts.{ContactStartFailure, ScheduledContact}
+  alias Cadence.Contacts.Schedule.Contracts.ScheduledContact
   alias Cadence.Contacts.Settlement
   alias Cadence.Platform.Repo
 
   @source "contact_start"
 
-  @spec items(binary(), binary(), DateTime.t()) :: [map()]
-  def items(org, mission, %DateTime{} = now) do
-    contacts = open(org, mission)
+  @spec items(binary(), binary(), DateTime.t(), [binary()] | :all) :: [map()]
+  def items(org, mission, %DateTime{} = now, contact_ids \\ :all) do
+    contacts = open(org, mission, contact_ids)
     reservations = Passes.reservations(org, mission, contacts)
     Enum.map(contacts, &item(&1, Map.get(reservations, &1.scheduled_contact_id), now))
   end
 
   @spec count(binary(), binary()) :: non_neg_integer()
-  def count(org, mission), do: length(open(org, mission))
+  def count(org, mission),
+    do: org |> open_query(mission) |> select([row], count(row.scheduled_contact_id)) |> Repo.one()
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
   def resolved_since(org, mission, %DateTime{} = since) do
@@ -61,20 +62,38 @@ defmodule Cadence.Contacts.ContactStartAttention.Unrealized do
     })
   end
 
-  defp open(org, mission), do: org |> with_failure(mission) |> Enum.filter(&open?/1)
+  defp open(org, mission, contact_ids) do
+    org
+    |> open_query(mission)
+    |> keyed(contact_ids)
+    |> Repo.all()
+    |> Enum.map(&ScheduledContactRow.to_domain/1)
+  end
 
-  defp open?(%ScheduledContact{} = contact) do
-    case ContactStartFailure.open_failure(contact) do
-      %{} = failure -> not Map.has_key?(failure, "acknowledged_at")
-      nil -> false
-    end
+  defp keyed(query, :all), do: query
+  defp keyed(query, ids), do: where(query, [row], row.scheduled_contact_id in ^ids)
+
+  # The predicate of `scheduled_contacts_start_open_idx` (QA-2212): the failures neither realized
+  # nor acknowledged, never the mission's scheduled contacts.
+  defp open_query(org, mission) do
+    from(row in ScheduledContactRow,
+      where:
+        row.organization_id == ^org and row.mission_id == ^mission and
+          fragment(
+            "jsonb_typeof(? -> 'value' -> 'start_failure') = 'object' AND NOT jsonb_exists(? -> 'value' -> 'start_failure', 'started_at') AND NOT jsonb_exists(? -> 'value' -> 'start_failure', 'realized_at') AND NOT jsonb_exists(? -> 'value' -> 'start_failure', 'acknowledged_at')",
+            row.metadata,
+            row.metadata,
+            row.metadata,
+            row.metadata
+          )
+    )
   end
 
   defp with_failure(org, mission) do
     from(row in ScheduledContactRow,
       where:
         row.organization_id == ^org and row.mission_id == ^mission and
-          fragment("? -> 'value' -> 'start_failure' IS NOT NULL", row.metadata)
+          fragment("(? -> 'value' -> 'start_failure') IS NOT NULL", row.metadata)
     )
     |> Repo.all()
     |> Enum.map(&ScheduledContactRow.to_domain/1)

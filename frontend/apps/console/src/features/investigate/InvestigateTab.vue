@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { useRemoteQuery, type RemoteState, pointIdParam } from "@/api/index.ts";
-import { useMissionInvalidation } from "@/live/index.ts";
+import { pointIdParam, scidRef, type RemoteState, type Scid } from "@/api/index.ts";
 import { ApKeyValue } from "@/ui";
-import { episodeFor, fetchEpisodes, type AlarmsPage } from "@/features/alarms/index.ts";
+import { episodeFor, type AlarmsPage } from "@/features/alarms/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import AlarmTrendPanel from "./AlarmTrendPanel.vue";
@@ -14,20 +13,31 @@ import SistersPanel from "./SistersPanel.vue";
 import { SpacecraftProtocolPanel } from "@/features/protocol/index.ts";
 import { logLines } from "./eventLog.ts";
 import { sampleLink } from "./sample/link.ts";
-import { useEpisodeDetail, useSpacecraftEpisodes, useSpacecraftEvents } from "./useInvestigate.ts";
-import { DEFAULT_RANGE, lastCleared, pickAlarm, wantsMorePages, type RangeKey } from "./model.ts";
+import {
+  useEpisodeDetail,
+  useResolvedEpisode,
+  useSpacecraftEpisodes,
+  useSpacecraftEvents,
+} from "./useInvestigate.ts";
+import { useAlarmContext } from "./useAlarmContext.ts";
+import { useEpisodeEvents } from "./useEpisodeEvents.ts";
+import { DEFAULT_RANGE, pickAlarm, wantsMorePages, type RangeKey } from "./model.ts";
 
 /** J2 · Investigate tab: B1 trend, B2 events, B4 same point in limits, technical details. */
 const props = defineProps<{
-  sc: FleetSpacecraft;
-  fleet: readonly FleetSpacecraft[];
+  scid: Scid;
+  /** The row; null until its read lands (the reads here go by SCID and do not wait for it). */
+  sc: FleetSpacecraft | null;
+  /** The row's own read (the sisters panel says a failed one). */
+  row: RemoteState<unknown>;
   alarms: RemoteState<AlarmsPage>;
   /** Load more of this spacecraft's alarms (#827). */
   more: { load: () => void; busy: boolean; failed: boolean };
   limitsConfigured: boolean;
 }>();
-defineEmits<{ retry: [] }>();
+defineEmits<{ retry: []; retryRow: [] }>();
 const route = useRoute();
+const craft = computed(() => scidRef(props.scid));
 const range = ref<RangeKey>(DEFAULT_RANGE);
 
 const alarm = computed(() => {
@@ -73,43 +83,76 @@ watch(
 
 const scope = useMissionScope();
 const missionId = computed(() => scope.value.mission.id);
-const episodes = useSpacecraftEpisodes(
-  missionId,
-  computed(() => props.sc.id),
-);
-/** The lifecycle episode behind the shown alarm (same spacecraft and point). */
+const episodes = useSpacecraftEpisodes(missionId, craft);
+/**
+ * QA-9401: the point the screen is about (the alarm's, else the newest cleared episode's) is learned
+ * on the server, and its history, intervals and episode come back with it: one read at setup, beside
+ * the ones that need no point. The reads below that wait for the point stay paused until it answers;
+ * they take what it holds once and are plain reads after (a refetch, a retry, another range).
+ */
+const hints = computed(() => ({
+  alarm: typeof route.query.alarm === "string" ? route.query.alarm : null,
+  point: typeof route.query.point === "string" ? route.query.point : null,
+}));
+const context = useAlarmContext(missionId, craft, hints, { sisters: "panel" });
+/**
+ * The lifecycle episode behind the shown alarm (same spacecraft and point). The episodes list is the
+ * truth once it has answered, so a clear and a re-raise on the same point shows the new episode; the
+ * context's open episode only stands in for the first paint, while the list is still being read.
+ */
 const episodeId = computed(() => {
+  if (!context.settled.value || !alarm.value) return null;
   const s = episodes.state.value;
-  return s.status === "ready" && alarm.value
-    ? (episodeFor(s.value.episodes, props.sc.id, alarm.value.point.id)?.id ?? null)
+  if (s.status === "ready")
+    return episodeFor(s.value.episodes, null, alarm.value.point.id)?.id ?? null;
+  if (s.status !== "loading") return null;
+  const held = context.value.value?.episode;
+  return held && held.status !== "cleared" && held.point.id === alarm.value.point.id
+    ? held.id
     : null;
 });
-const detail = useEpisodeDetail(missionId, episodeId);
+const detail = useEpisodeDetail(missionId, episodeId, context.seed.episode);
 const episode = computed(() =>
   episodeId.value && detail.state.value.status === "ready" ? detail.state.value.value : null,
 );
-/** §B1: with no active alarm, the latest cleared one shows "back in limits" (read only then). */
-const clearedRead = useRemoteQuery(
-  computed(() =>
-    props.alarms.status === "ready" && alarm.value === null
-      ? { m: missionId.value, sc: props.sc.id }
-      : null,
-  ),
-  (k, signal) => fetchEpisodes(k.m, { spacecraftId: k.sc, state: "cleared" }, signal),
-);
-useMissionInvalidation(missionId, ["alarms"], clearedRead.refetch);
+/**
+ * §B1: with no active alarm, the latest cleared one shows "back in limits". Its first value is the
+ * context's; a change of alarms refetches it in place (never back to loading).
+ */
+const resolvedRead = useResolvedEpisode(missionId, craft, context.settled, context.seed.resolved);
 const resolved = computed(() =>
-  alarm.value === null && clearedRead.state.value.status === "ready"
-    ? lastCleared(clearedRead.state.value.value.episodes)
+  alarm.value === null && resolvedRead.state.value.status === "ready"
+    ? resolvedRead.state.value.value
     : null,
+);
+// The first paint is done once the alarms, the context and the cleared read have answered: what no read took by then
+// is dropped, never handed over to a later read.
+watch(
+  () =>
+    context.settled.value &&
+    props.alarms.status !== "loading" &&
+    resolvedRead.state.value.status !== "loading",
+  (done) => {
+    if (done) context.settleFirstPaint();
+  },
+  { immediate: true, flush: "post" },
 );
 const permissions = computed(() =>
   episodes.state.value.status === "ready" ? episodes.state.value.value.permissions : [],
 );
-const events = useSpacecraftEvents(
-  missionId,
-  computed(() => props.sc.id),
+const episodeEvents = useEpisodeEvents(missionId, episode);
+const episodeNote = computed(() =>
+  episode.value
+    ? {
+        loaded: episodeEvents.shown.value.length,
+        total: episodeEvents.total.value,
+        canLoadOlder: episodeEvents.canLoadOlder.value,
+        busy: episodeEvents.busy.value,
+        failed: episodeEvents.failed.value,
+      }
+    : undefined,
 );
+const events = useSpacecraftEvents(missionId, craft);
 const lines = computed(() =>
   logLines(
     events.state.value.status === "ready" ? events.state.value.value.events : null,
@@ -118,12 +161,12 @@ const lines = computed(() =>
           pointId: episode.value.point.id,
           openedAt: episode.value.opened_at,
           clearedAt: episode.value.cleared_at,
-          events: episode.value.events,
+          events: episodeEvents.shown.value,
         }
       : null,
     // ux U71 A7 / U80: 'Show sample' opens Telemetry on the alarm's point, centred and ringed,
     // with the Sample aside open on it.
-    (s) => (episode.value ? sampleLink(props.sc.scid, episode.value.point.id, s) : null),
+    (s) => (episode.value ? sampleLink(props.scid, episode.value.point.id, s) : null),
   ),
 );
 function refreshEpisode() {
@@ -132,8 +175,8 @@ function refreshEpisode() {
 }
 
 const details = computed(() => [
-  { key: "sc", label: "Spacecraft id", value: props.sc.id, mono: true },
-  ...(props.sc.profile
+  ...(props.sc ? [{ key: "sc", label: "Spacecraft id", value: props.sc.id, mono: true }] : []),
+  ...(props.sc?.profile
     ? [{ key: "profile", label: "Profile id", value: props.sc.profile.id, mono: true }]
     : []),
   ...(alarm.value
@@ -152,6 +195,7 @@ const details = computed(() => [
     <div class="flex flex-col gap-2.5 console:min-h-0">
       <AlarmTrendPanel
         v-model:range="range"
+        :scid="scid"
         :sc="sc"
         :alarms="alarms"
         :more="more"
@@ -159,6 +203,8 @@ const details = computed(() => [
         :alarm="alarm"
         :episode="episode"
         :resolved="resolved"
+        :waiting="!context.settled.value"
+        :seed="context.seed"
         @retry="$emit('retry')"
       >
         <template v-if="episode" #lifecycle>
@@ -169,19 +215,32 @@ const details = computed(() => [
         class="min-h-[120px] flex-1"
         :state="events.state.value"
         :lines="lines"
-        :scid="sc.scid"
+        :scid="scid"
+        :episode-events="episodeNote"
         @retry="events.refetch"
+        @older="episodeEvents.older"
       />
     </div>
     <aside class="flex flex-col gap-2.5 console:min-h-0" aria-label="Context">
-      <SistersPanel class="min-h-[120px] flex-1" :sc="sc" :fleet="fleet" :alarm="alarm" />
+      <SistersPanel
+        class="min-h-[120px] flex-1"
+        :scid="scid"
+        :sc="sc"
+        :row="row"
+        :alarm="alarm"
+        :hints="hints"
+        :seed="context.seed.sparks"
+        :waiting="!context.settled.value"
+        @retry-row="$emit('retryRow')"
+      />
       <!-- #1211: this craft's open relay refusal and newest protocol anomalies; keyed on the
            mission, whose shared read it holds (the shell reuses this screen across missions). -->
       <SpacecraftProtocolPanel
         :key="missionId"
         class="flex-none"
         :mission-id="missionId"
-        :spacecraft-id="sc.id"
+        :scid="scid"
+        :spacecraft-id="sc?.id ?? null"
       />
       <details class="flex-none border border-hairline bg-panel px-4 py-2.5">
         <summary class="ap-label cursor-pointer">Technical details</summary>

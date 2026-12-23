@@ -41,9 +41,9 @@ defmodule Cadence.Workspace.Administration.PlatformAudit do
   One organization's platform events, for its Audit (kind platform). Actors are unnamed here:
   `Workspace.OrganizationAudit` names them under the organization's rule.
   """
-  @spec for_organization(binary(), pos_integer()) :: [map()]
-  def for_organization(organization_id, limit \\ 200) do
-    [organization_id: organization_id, limit: limit]
+  @spec for_organization(binary(), pos_integer(), DateTime.t() | nil) :: [map()]
+  def for_organization(organization_id, limit \\ 200, since \\ nil) do
+    [organization_id: organization_id, limit: limit, since: since]
     |> Audit.list_events()
     |> events()
   end

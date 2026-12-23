@@ -1,23 +1,16 @@
 <script setup lang="ts">
 import { RouterLink, type RouteLocationRaw } from "vue-router";
-import {
-  formatAbsolute,
-  formatCountdown,
-  useNow,
-  ApStatusMark,
-  ApTable,
-  type ApColumn,
-} from "@/ui";
-import { nextContact } from "@/features/fleet/index.ts";
+import { ApStatusMark, ApTable, type ApColumn } from "@/ui";
 import { conditionWords } from "./api/index.ts";
 import { formatLimitLike, formatValue, withUnit } from "./format.ts";
+import AlarmAge from "./AlarmAge.vue";
+import NextContact from "./NextContact.vue";
 import { craftOrMission, type AlarmListRow } from "./list.ts";
 
 /** L1 · Alarm episodes. The Spacecraft cell links to Investigate on that point (name-cell link). */
 defineProps<{ rows: readonly AlarmListRow[] }>();
 /** A group header's disclosure (identical point + condition across spacecraft). */
 defineEmits<{ toggle: [key: string] }>();
-const now = useNow();
 const columns: readonly ApColumn[] = [
   { key: "severity", label: "Severity" },
   { key: "spacecraft", label: "Spacecraft" },
@@ -38,10 +31,6 @@ const state = (row: AlarmListRow) =>
 /** A group row opens at its earliest member and contacts through its soonest (ux 784726fc). */
 const openedAt = (row: AlarmListRow) => row.group?.openedAt ?? row.episode.opened_at;
 const contactOf = (row: AlarmListRow) => (row.group ? row.group.soonest : row.sc);
-const contactText = (row: AlarmListRow) => {
-  const sc = contactOf(row);
-  return (sc && nextContact(sc, now.value)) ?? "—";
-};
 /** Only rows with a spacecraft link (the template's v-else-if): no SCID, no link (§12C). */
 const to = (row: AlarmListRow, sc: NonNullable<AlarmListRow["sc"]>): RouteLocationRaw => ({
   name: "ops.spacecraft",
@@ -57,6 +46,7 @@ const to = (row: AlarmListRow, sc: NonNullable<AlarmListRow["sc"]>): RouteLocati
     :row-key="(row) => row.key"
     caption="Alarms"
     :row-state="state"
+    :virtual="{ rowHeight: 56, above: 100 }"
   >
     <template #cell-severity="{ row }">
       <span
@@ -110,9 +100,7 @@ const to = (row: AlarmListRow, sc: NonNullable<AlarmListRow["sc"]>): RouteLocati
       </template>
     </template>
     <template #cell-since="{ row }">
-      <time :datetime="openedAt(row)" :title="formatAbsolute(new Date(openedAt(row)))">{{
-        formatCountdown(new Date(openedAt(row)), now)
-      }}</time>
+      <AlarmAge :at="openedAt(row)" />
     </template>
     <template #cell-owner="{ row }">
       <span v-if="row.group" class="font-mono text-xs text-text-3 uppercase">{{
@@ -127,10 +115,6 @@ const to = (row: AlarmListRow, sc: NonNullable<AlarmListRow["sc"]>): RouteLocati
         }}</span>
       </span>
     </template>
-    <template #cell-contact="{ row }"
-      ><span :class="contactOf(row)?.in_contact ? 'text-readout' : 'text-text-3'">{{
-        contactText(row)
-      }}</span></template
-    >
+    <template #cell-contact="{ row }"><NextContact :sc="contactOf(row)" /></template>
   </ApTable>
 </template>

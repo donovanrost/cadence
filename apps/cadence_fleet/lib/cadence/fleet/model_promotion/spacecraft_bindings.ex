@@ -139,6 +139,46 @@ defmodule Cadence.Fleet.ModelPromotion.SpacecraftBindings do
     end
   end
 
+  @doc """
+  The runtime basis commands run against for many source endpoints at once, `%{source_id => {:ok,
+  basis} | {:error, reason}}`; each answer is what `runtime_basis/2` gives for a commanding-enabled
+  entry, and `{:error, :spacecraft_commanding_not_active}` for an endpoint with no entry or an entry
+  with commanding off. The fleet entries are one read, and each distinct mission-model manifest is
+  loaded once (a fleet of thousands runs a few revisions).
+  """
+  @spec command_runtime_bases(map(), [binary() | nil]) :: %{
+          (binary() | nil) => {:ok, map()} | {:error, term()}
+        }
+  def command_runtime_bases(activation, source_ids) do
+    ids = source_ids |> Enum.filter(&is_binary/1) |> Enum.uniq()
+
+    case Snapshot.entries_for_sources(activation.metadata, ids) do
+      {:ok, entries} ->
+        loaded =
+          entries
+          |> Map.values()
+          |> Enum.filter(& &1["commanding_enabled"])
+          |> Enum.map(& &1["mission_model"])
+          |> Enum.uniq()
+          |> Map.new(
+            &{&1,
+             ModelPromotion.runtime_basis(%{activation | metadata: %{"mission_model" => &1}})}
+          )
+
+        Map.new(source_ids, fn id ->
+          {id, command_runtime_base(Map.get(entries, id), loaded)}
+        end)
+
+      {:error, _reason} ->
+        Map.new(source_ids, &{&1, {:error, :spacecraft_commanding_not_active}})
+    end
+  end
+
+  defp command_runtime_base(%{"commanding_enabled" => true} = entry, loaded),
+    do: Map.fetch!(loaded, entry["mission_model"])
+
+  defp command_runtime_base(_entry, _loaded), do: {:error, :spacecraft_commanding_not_active}
+
   def command_basis(activation, source_endpoint_id) do
     with {:ok, entry} <- command_entry(activation.metadata, source_endpoint_id),
          true <- entry["commanding_enabled"] do
@@ -193,18 +233,7 @@ defmodule Cadence.Fleet.ModelPromotion.SpacecraftBindings do
 
   defp command_base(_entry, _loaded), do: {:error, :spacecraft_commanding_not_active}
 
-  defp commanding_entry?({_id, entry}), do: entry["commanding_enabled"]
-
-  defp command_entry(metadata, nil) do
-    with {:ok, entries} <- Snapshot.commanding_entries(metadata) do
-      case entries
-           |> Enum.sort()
-           |> Enum.find(&commanding_entry?/1) do
-        {_id, entry} -> {:ok, entry}
-        nil -> {:error, :spacecraft_commanding_not_active}
-      end
-    end
-  end
+  defp command_entry(metadata, nil), do: Snapshot.first_commanding_entry(metadata)
 
   defp command_entry(metadata, source), do: Snapshot.entry_for_source(metadata, source)
 

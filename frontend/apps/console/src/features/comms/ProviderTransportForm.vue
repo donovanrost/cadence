@@ -3,6 +3,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref, watch } from "vue";
 import { useRouter, type RouteLocationRaw } from "vue-router";
 import { isKnown, useRemoteQuery } from "@/api";
+import { firstOfText } from "@/api/omittedText.ts";
 import {
   failureOutcome,
   refreshConfigState,
@@ -145,6 +146,7 @@ async function stage() {
       placeholder="Choose…"
       required
       :options="asOptions(ready?.providers)"
+      :hint="firstOfText(ready?.providers ?? [], 'providers')"
       :error="fieldError('mission_provider_id') ?? fieldError('mission_provider_version')"
     />
     <ApSelect
@@ -154,6 +156,7 @@ async function stage() {
       required
       :disabled="!providerId"
       :options="asOptions(ready?.services)"
+      :hint="firstOfText(ready?.services ?? [], 'service profiles')"
       :error="fieldError('service_profile_ref')"
     />
     <ApSelect
@@ -163,6 +166,7 @@ async function stage() {
       required
       :disabled="!serviceId"
       :options="deliveryOptions(ready?.deliveries)"
+      :hint="firstOfText(ready?.deliveries ?? [], 'delivery profiles')"
       :error="fieldError('delivery_profile_ref')"
     />
     <ApCallout v-for="(e, i) in general" :key="i" tone="caution">{{ e.message }}</ApCallout>

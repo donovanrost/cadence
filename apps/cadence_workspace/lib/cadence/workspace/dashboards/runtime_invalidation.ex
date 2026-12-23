@@ -8,6 +8,8 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   A future event bus can call these same functions from event handlers.
   """
 
+  require Logger
+
   alias Cadence.Workspace.Dashboards.RuntimeCache
   alias Cadence.Workspace.Dashboards.RuntimeInvalidation.Event
 
@@ -70,6 +72,8 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
           frames: non_neg_integer()
         }
 
+  @type failure :: {:error, term()}
+
   @type invalidation_event :: Event.t()
 
   @type coverage_row :: %{
@@ -91,7 +95,8 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
     :widget_registry_version,
     :source_capability_version,
     :logical_source,
-    :observable
+    :observable,
+    :observables
   ]
 
   @source_result_filter_keys [
@@ -101,6 +106,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
     :mission_id,
     :logical_source,
     :observable,
+    :observables,
     :time_range,
     :source_binding_id,
     :data_source_id,
@@ -128,6 +134,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
     :mission_id,
     :logical_source,
     :observable,
+    :observables,
     :time_range,
     :source_binding_id,
     :data_source_id,
@@ -293,7 +300,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   Source-result and frame caches are keyed by resolved source and frame identity,
   not dashboard id, so this boundary currently invalidates only plan entries.
   """
-  @spec dashboard_version_changed(filters(), keyword()) :: result()
+  @spec dashboard_version_changed(filters(), keyword()) :: result() | failure()
   def dashboard_version_changed(filters, opts \\ []) do
     invalidate_boundary(:dashboard_version_changed, [:plan], filters, opts)
   end
@@ -306,7 +313,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   by any compatible scope filters supplied with the change, such as mission or
   logical source.
   """
-  @spec catalog_revision_changed(filters(), keyword()) :: result()
+  @spec catalog_revision_changed(filters(), keyword()) :: result() | failure()
   def catalog_revision_changed(filters, opts \\ []) do
     invalidate_boundary(:catalog_revision_changed, [:plan, :source_result, :frame], filters, opts)
   end
@@ -314,7 +321,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   @doc """
   Invalidate dashboard artifacts affected by a limits definition lifecycle change.
   """
-  @spec limit_definition_changed(filters(), keyword()) :: result()
+  @spec limit_definition_changed(filters(), keyword()) :: result() | failure()
   def limit_definition_changed(filters, opts \\ []) do
     filters = put_default_filter(filters, :logical_source, :limits)
     invalidate_boundary(:limit_definition_changed, [:plan, :source_result, :frame], filters, opts)
@@ -323,7 +330,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   @doc """
   Invalidate dashboard artifacts affected by a source/data binding change.
   """
-  @spec data_source_binding_changed(filters(), keyword()) :: result()
+  @spec data_source_binding_changed(filters(), keyword()) :: result() | failure()
   def data_source_binding_changed(filters, opts \\ []) do
     invalidate_boundary(
       :data_source_binding_changed,
@@ -348,16 +355,66 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   `:reason`, `:revision`, and `:evidence_ref` are intentionally audit context,
   not cache-match filters.
   """
-  @spec historical_data_changed(filters() | historical_data_change(), keyword()) :: result()
+  @spec historical_data_changed(filters() | historical_data_change(), keyword()) ::
+          result() | failure()
   def historical_data_changed(filters, opts \\ []) do
     filters = put_default_filter(filters, :cache_policy, :snapshot)
     invalidate_boundary(:historical_data_changed, [:source_result, :frame], filters, opts)
   end
 
   @doc """
+  Applies one flushed batch of telemetry writes (`RuntimeInvalidation.Coalescer`): the live
+  artifacts of the source key (`:source_watermark_changed`) and the snapshot artifacts that
+  overlap each time range of the batch (`:historical_data_changed`). Each boundary is two cache
+  calls and one broadcast whatever the number of observables; the broadcast carries the batch's
+  spacecraft as `scope.spacecraft_ids`.
+
+  `:ok` when every boundary was applied; `{:error, reason}` for the first that was not, so the
+  caller keeps the batch and retries (applying a boundary twice is harmless).
+  """
+  @spec telemetry_written(map(), keyword()) :: :ok | failure()
+  def telemetry_written(%{key: key} = batch, opts \\ []) do
+    {organization_id, mission_id, data_source_id, binding_id, realm, replay_run_id} = key
+
+    filters = %{
+      organization_id: organization_id,
+      mission_id: mission_id,
+      logical_source: :telemetry,
+      data_source_id: data_source_id,
+      source_binding_id: binding_id,
+      realm: realm,
+      replay_run_id: replay_run_id,
+      observables: batch.observable_ids
+    }
+
+    opts = Keyword.put(opts, :scope, %{spacecraft_ids: batch.spacecraft_ids})
+
+    historical =
+      Enum.map(batch.time_ranges, fn time_range ->
+        fn ->
+          filters
+          |> Map.merge(%{
+            reason: :telemetry_write,
+            time_range: time_range,
+            evidence_ref: batch.evidence_ref
+          })
+          |> historical_data_changed(opts)
+        end
+      end)
+
+    [fn -> source_watermark_changed(filters, opts) end | historical]
+    |> Enum.reduce_while(:ok, fn apply, :ok ->
+      case apply.() do
+        {:error, _reason} = error -> {:halt, error}
+        _result -> {:cont, :ok}
+      end
+    end)
+  end
+
+  @doc """
   Invalidate dashboard artifacts affected by a source watermark transition.
   """
-  @spec source_watermark_changed(filters(), keyword()) :: result()
+  @spec source_watermark_changed(filters(), keyword()) :: result() | failure()
   def source_watermark_changed(filters, opts \\ []) do
     filters = put_default_filter(filters, :cache_policy, :live)
     invalidate_boundary(:source_watermark_changed, [:source_result, :frame], filters, opts)
@@ -373,7 +430,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   snapshot source/frame artifacts.
   """
   @spec telemetry_revision_state_changed(filters() | historical_data_change(), keyword()) ::
-          result()
+          result() | failure()
   def telemetry_revision_state_changed(filters, opts \\ []) do
     filters = put_default_filter(filters, :logical_source, :telemetry)
 
@@ -393,7 +450,8 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   invalidation by source identity such as `:data_source_id`, `:source_binding_id`,
   `:logical_source`, `:mission_id`, or `:observable`.
   """
-  @spec source_health_changed(filters() | source_health_change(), keyword()) :: result()
+  @spec source_health_changed(filters() | source_health_change(), keyword()) ::
+          result() | failure()
   def source_health_changed(filters, opts \\ []) do
     filters = put_default_filter(filters, :cache_policy, :live)
     invalidate_boundary(:source_health_changed, [:source_result, :frame], filters, opts)
@@ -406,7 +464,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   Producers should call this boundary when contact intervals or mission
   timeline rows change so open dashboards refresh the events source on demand.
   """
-  @spec events_changed(filters(), keyword()) :: result()
+  @spec events_changed(filters(), keyword()) :: result() | failure()
   def events_changed(filters, opts \\ []) do
     filters =
       filters
@@ -419,42 +477,51 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
   defp invalidate_boundary(boundary, layers, filters, opts) do
     started_at = System.monotonic_time()
     filters = normalize_filters(filters)
-    result = invalidate_layers(layers, filters, opts)
-    duration = System.monotonic_time() - started_at
-    event = build_event(boundary, layers, filters, result, duration)
 
-    emit_invalidation(event, opts)
-    broadcast_invalidation(event)
+    case invalidate_layers(layers, filters, opts) do
+      {:ok, result} ->
+        duration = System.monotonic_time() - started_at
+        event = build_event(boundary, layers, filters, result, duration, opts)
 
-    result
+        emit_invalidation(event, opts)
+        broadcast_invalidation(event)
+
+        result
+
+      {:error, reason} = error ->
+        # Nothing is announced: readers told "invalidated" would refetch the stale entries.
+        Logger.warning(
+          "Dashboard runtime invalidation #{boundary} was not applied: " <>
+            inspect(reason, limit: 10)
+        )
+
+        error
+    end
   end
 
   defp invalidate_layers(layers, filters, opts) do
     cache = runtime_cache(opts)
 
-    Enum.reduce(layers, empty_result(), fn layer, result ->
+    Enum.reduce_while(layers, {:ok, empty_result()}, fn layer, {:ok, result} ->
       layer_filters = layer_filters(layer, filters)
-      count = invalidate_layer(layer, cache, layer_filters)
-      Map.update!(result, result_key(layer), &(&1 + count))
+
+      case invalidate_layer(layer, cache, layer_filters) do
+        {:ok, count} -> {:cont, {:ok, Map.update!(result, result_key(layer), &(&1 + count))}}
+        {:error, _reason} = error -> {:halt, error}
+      end
     end)
   end
 
-  defp invalidate_layer(_layer, _server, filters) when map_size(filters) == 0, do: 0
+  defp invalidate_layer(_layer, _server, filters) when map_size(filters) == 0, do: {:ok, 0}
 
-  defp invalidate_layer(:plan, server, filters) do
-    {:ok, count} = RuntimeCache.invalidate_plans(server, filters)
-    count
-  end
+  defp invalidate_layer(:plan, server, filters),
+    do: RuntimeCache.invalidate_plans(server, filters)
 
-  defp invalidate_layer(:source_result, server, filters) do
-    {:ok, count} = RuntimeCache.invalidate_source_results(server, filters)
-    count
-  end
+  defp invalidate_layer(:source_result, server, filters),
+    do: RuntimeCache.invalidate_source_results(server, filters)
 
-  defp invalidate_layer(:frame, server, filters) do
-    {:ok, count} = RuntimeCache.invalidate_frames(server, filters)
-    count
-  end
+  defp invalidate_layer(:frame, server, filters),
+    do: RuntimeCache.invalidate_frames(server, filters)
 
   defp layer_filters(:plan, filters), do: Map.take(filters, @plan_filter_keys)
   defp layer_filters(:source_result, filters), do: Map.take(filters, @source_result_filter_keys)
@@ -466,7 +533,11 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
 
   defp empty_result, do: %{plans: 0, source_results: 0, frames: 0}
 
-  defp build_event(boundary, layers, filters, result, duration) do
+  # The event goes to every subscriber of the mission topic, so it carries the count of the
+  # observables a flush touched, not the list.
+  defp build_event(boundary, layers, filters, result, duration, opts) do
+    {observables, filters} = Map.pop(filters, :observables, [])
+
     Event.new(
       boundary,
       layers,
@@ -477,8 +548,10 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation do
         source_results: result.source_results,
         frames: result.frames,
         total: result.plans + result.source_results + result.frames,
+        observables: length(observables),
         duration: duration
-      }
+      },
+      scope: Keyword.get(opts, :scope, %{spacecraft_ids: :all})
     )
   end
 

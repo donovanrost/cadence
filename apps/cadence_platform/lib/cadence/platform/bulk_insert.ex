@@ -20,7 +20,12 @@ defmodule Cadence.Platform.BulkInsert do
   end
 
   # For caller-assigned keys. The changeset supplies casts, defaults and validation before SQL.
+  #
+  # `arrays: true` (with `on_conflict: :nothing` and a `conflict_target`) sends one array per
+  # column, as `insert!/3` does, instead of one bind per value: a run of a thousand rows of nineteen
+  # columns is nineteen binds, not 19,000 that Ecto dumps one by one (QA-MS3b03).
   def changesets(schema, changesets, opts \\ []) do
+    {arrays?, opts} = Keyword.pop(opts, :arrays, false)
     fields = schema.__schema__(:fields)
     now = DateTime.utc_now()
 
@@ -30,12 +35,30 @@ defmodule Cadence.Platform.BulkInsert do
         |> Enum.reverse()
         |> Enum.chunk_every(@batch_size)
         |> Enum.reduce(0, fn chunk, count ->
-          {inserted, nil} = Repo.insert_all(schema, chunk, opts)
-          count + inserted
+          count + insert_chunk(schema, chunk, fields, opts, arrays?)
         end)
 
       {:ok, count}
     end
+  end
+
+  defp insert_chunk(schema, chunk, _fields, opts, false) do
+    {inserted, nil} = Repo.insert_all(schema, chunk, opts)
+    inserted
+  end
+
+  defp insert_chunk(schema, chunk, fields, opts, true) do
+    :nothing = Keyword.fetch!(opts, :on_conflict)
+    target = Keyword.fetch!(opts, :conflict_target)
+    columns = Enum.map(fields, &column_values(chunk, &1))
+    source = schema.__schema__(:source)
+    table = "#{schema.__schema__(:prefix)}.#{source}"
+
+    sql =
+      insert_sql(table, schema, fields, []) <>
+        " ON CONFLICT (#{Enum.join(target, ", ")}) DO NOTHING"
+
+    Repo.query!(sql, columns, source: source).num_rows
   end
 
   defp rows(changesets, fields, now) do

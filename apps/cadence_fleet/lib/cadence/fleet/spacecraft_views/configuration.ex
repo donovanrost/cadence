@@ -22,18 +22,26 @@ defmodule Cadence.Fleet.SpacecraftViews.Configuration do
   def load(scope, mission, id, section)
       when section in ["overview", "catalog", "communications", "changes"] do
     with {:ok, _, craft} <- ConfigurationDrafts.authorize(scope, mission.mission_id, id) do
-      ConfigurationLock.run(mission.organization_id, mission.mission_id, fn ->
-        load_locked(scope, mission, craft, section)
-      end)
+      ConfigurationLock.read(fn -> load_snapshot(scope, mission, craft, section) end)
     end
   end
 
   def load(_, _, _, _), do: {:error, :invalid_spacecraft_section}
 
-  defp load_locked(scope, mission, craft, section) do
+  defp load_snapshot(scope, mission, craft, section) do
     id = craft.spacecraft_id
 
-    with {:ok, active} <- SpacecraftConfiguration.active_configuration(mission),
+    fleet =
+      Spacecraft.list_spacecraft_page(mission.organization_id, mission.mission_id, page_size: 100)
+
+    fleet_items = [craft | Enum.reject(fleet.items, &(&1.spacecraft_id == id))] |> Enum.take(100)
+
+    # The entries of the craft and of the navigation's craft only, never the fleet's (QA-2101).
+    with {:ok, active} <-
+           SpacecraftConfiguration.active_configuration(
+             mission,
+             Enum.map(fleet_items, & &1.spacecraft_id)
+           ),
          {:ok, switches} <- switches(mission, id) do
       current = ConfigurationDrafts.snapshot(mission, craft)
       approval = ActivationPolicy.load(mission.organization_id, mission.mission_id)
@@ -50,14 +58,6 @@ defmodule Cadence.Fleet.SpacecraftViews.Configuration do
         ])
 
       plans = telemetry_plans(mission, [saved_catalog, active_catalog])
-
-      fleet =
-        Spacecraft.list_spacecraft_page(mission.organization_id, mission.mission_id,
-          page_size: 100
-        )
-
-      fleet_items =
-        [craft | Enum.reject(fleet.items, &(&1.spacecraft_id == id))] |> Enum.take(100)
 
       base = "/missions/#{mission.mission_id}/spacecraft/#{id}"
 

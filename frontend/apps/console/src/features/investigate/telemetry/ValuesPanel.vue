@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MissionId } from "@/api/index.ts";
+import type { MissionId, SpacecraftId, SpacecraftLocator } from "@/api/index.ts";
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import {
@@ -14,7 +14,6 @@ import {
 } from "@/ui";
 import { formatValue, withUnit } from "@/features/alarms/index.ts";
 import type { TelemetryPoint } from "@/features/telemetry/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import { fetchHistory } from "../api.ts";
 import { rangeWindow, toSeries, type RangeKey } from "../model.ts";
 import type { TimeAxis } from "../observations/api.ts";
@@ -27,7 +26,10 @@ import { toCsv } from "./model.ts";
  */
 const props = defineProps<{
   missionId: MissionId;
-  sc: FleetSpacecraft;
+  /** The craft by id or SCID reference (R94), its name when the row is known, its live id. */
+  craft: SpacecraftLocator;
+  label: string;
+  focusId: SpacecraftId | null;
   point: TelemetryPoint;
   range: RangeKey;
   rangeLabel: string;
@@ -46,7 +48,7 @@ const values = useRemoteQuery(
   computed(() =>
     mode.value === "buckets" ? { p: props.point.id, r: props.range, a: props.axis } : null,
   ),
-  (k, signal) => fetchHistory(props.missionId, k.p, props.sc.id, win(k.r), signal, k.a),
+  (k, signal) => fetchHistory(props.missionId, k.p, props.craft, win(k.r), signal, k.a),
 );
 const valueRows = computed(() =>
   values.state.value.status === "ready"
@@ -81,7 +83,7 @@ const csvHref = computed(() =>
         <a
           v-if="csvHref"
           :href="csvHref"
-          :download="`${sc.name}-${point.id}.csv`"
+          :download="`${label}-${point.id}.csv`"
           class="max-md:hit-44 text-text-3 no-underline hover:text-readout"
           >Export CSV</a
         >
@@ -91,7 +93,8 @@ const csvHref = computed(() =>
       v-if="mode === 'raw'"
       :mission-id="missionId"
       :point-id="point.id"
-      :spacecraft-id="sc.id"
+      :spacecraft-id="craft"
+      :focus-id="focusId"
       :window-key="range"
       :resolve-window="() => win(range)"
       :axis="axis"

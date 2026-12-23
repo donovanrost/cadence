@@ -47,12 +47,21 @@ defmodule Cadence.Telemetry.AlarmEpisodes.QueueSource do
   def issues(%Query{} = query) do
     {episodes, _truncated?} = episodes(query)
 
-    in_fleet =
-      query.organization_id
-      |> Directory.spacecraft(query.mission_id)
-      |> MapSet.new(& &1.spacecraft_id)
+    build(episodes, in_fleet(query, episodes))
+  end
 
-    build(episodes, in_fleet)
+  # The ids of `episodes` that are active spacecraft of the mission (an archived craft's episodes
+  # stay out of the queue): the episodes' own ids are read, not the fleet.
+  defp in_fleet(query, episodes) do
+    ids = episodes |> Enum.map(& &1.spacecraft_id) |> Enum.uniq()
+
+    case Directory.spacecraft_by_ids(query.organization_id, query.mission_id, ids) do
+      {:ok, found} ->
+        for {id, %{lifecycle_state: :active}} <- found, into: MapSet.new(), do: id
+
+      {:error, _reason} ->
+        MapSet.new()
+    end
   end
 
   @doc "Pure: the issues of `episodes`, those of craft in the `in_fleet` set of ids."

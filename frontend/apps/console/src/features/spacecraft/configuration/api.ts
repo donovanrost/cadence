@@ -37,6 +37,7 @@ export type Protocol = Decoded<typeof protocolReader>;
  */
 export const documentReader = d.object({
   catalog_revision_id: d.nullable(d.token),
+  // bound: an APID is 11 bits, so 2,048 distinct (packages/cadence_catalog/lib/cadence/catalog/importers/cadence_yaml_database/validation.ex:194)
   handled_apids: d.array(d.integer, 2048),
   protocol: d.nullable(protocolReader),
 });
@@ -117,6 +118,7 @@ export const snapshotReader = d.object({
   profile: d.optional(d.nullable(d.object({ id: d.token, name: d.nullable(d.string) }))),
   /** #595b (api): who sets the catalog revision; "profile" disables Change… (U94). Optional. */
   catalog_set_by: d.optional(d.knownText(["profile", "spacecraft"] as const)),
+  // bound: the setup form lists at most 100 catalog revisions (apps/cadence_models/lib/cadence/models/catalog_choices.ex:33)
   catalogs: d.array(
     d.object({
       id: d.token,
@@ -140,6 +142,7 @@ export const snapshotReader = d.object({
     500,
   ),
   /** At most 100 here; fleet_total counts them all. */
+  // bound: the server takes the first 100 (apps/cadence_fleet/lib/cadence/fleet/spacecraft_views/configuration.ex:37)
   fleet: d.array(
     d.object({
       id: spacecraftIdReader,
@@ -152,6 +155,7 @@ export const snapshotReader = d.object({
     100,
   ),
   fleet_total: d.integer,
+  // bound: the server takes the first 100 presets (apps/cadence_fleet/lib/cadence/fleet/spacecraft_views/configuration.ex:206)
   presets: d.array(
     d.object({
       id: d.token,
@@ -214,6 +218,7 @@ export const packetChoicesReader = d.object({
   catalog_id: d.token,
   /** The 14 in "catalog rev 14" (api); optional until shipped. */
   catalog_number: d.optional(d.integer),
+  // bound: a catalog's packets have distinct APIDs, so at most 2,048 (packages/cadence_catalog/lib/cadence/catalog/importers/cadence_yaml_database/validation.ex:194)
   packets: d.array(
     // free-text: a packet's name from the catalog
     d.object({ apid: d.integer, name: d.string, definitions: d.integer }),

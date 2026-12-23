@@ -32,20 +32,47 @@ defmodule CadenceWeb.Console.Telemetry.PointJSON do
       kind: Atom.to_string(info.kind),
       bucket_width_ms: history.bucket_width_ms,
       truncated: history.truncated,
+      resolution: Atom.to_string(history.resolution),
       changes: changes(history),
       time_axis: if(window.time_axis == :receipt_time, do: "receipt", else: "generation"),
-      buckets:
-        Enum.map(history.buckets, fn bucket ->
+      buckets: buckets(history.buckets)
+    }
+  end
+
+  @doc """
+  The same window for several spacecraft (the sister sparks): one series per spacecraft, each with
+  its own `resolution`.
+  """
+  @spec histories(binary(), map(), map()) :: map()
+  def histories(point_id, window, %{bucket_width_ms: width_ms, series: series}) do
+    %{
+      point_id: point_id,
+      from: window.from,
+      to: window.to,
+      bucket_width_ms: width_ms,
+      series:
+        Enum.map(series, fn entry ->
           %{
-            t: bucket.t,
-            t_end: bucket.t_end,
-            min: WireValue.encode(bucket.min),
-            max: WireValue.encode(bucket.max),
-            mean: WireValue.encode(bucket.mean),
-            count: bucket.count
+            spacecraft_id: entry.spacecraft_id,
+            resolution: Atom.to_string(entry.resolution),
+            buckets: buckets(entry.buckets)
           }
         end)
     }
+  end
+
+  defp buckets(buckets) do
+    Enum.map(buckets, fn bucket ->
+      %{
+        t: bucket.t,
+        t_end: bucket.t_end,
+        min: WireValue.encode(bucket.min),
+        max: WireValue.encode(bucket.max),
+        last: WireValue.encode(bucket.last),
+        mean: WireValue.encode(bucket.mean),
+        count: bucket.count
+      }
+    end)
   end
 
   @spec limit_intervals(binary(), map(), %{

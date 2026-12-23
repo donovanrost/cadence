@@ -24,6 +24,10 @@ export type Scid = Brand<number, "Scid">;
 export type OrganizationId = Brand<string, "OrganizationId">;
 export type DashboardId = Brand<string, "DashboardId">;
 export type PointId = Brand<string, "PointId">;
+/** `scid:<n>`: a spacecraft named by its SCID, which the server resolves in the mission (R50a). */
+export type ScidRef = Brand<string, "ScidRef">;
+/** What a spacecraft read takes in its path or query: the id, or the SCID the route already holds. */
+export type SpacecraftLocator = SpacecraftId | ScidRef;
 
 /** The one place a checked value becomes branded. */
 function mint<B>(value: string | number): B {
@@ -93,3 +97,10 @@ export const scidParam = (value: ParamValue): Scid | null => {
 
 /** The SCID as a route param (`fleet/:scId`). */
 export const scidText = (value: Scid): string => String(value);
+
+/** The id a reference names, null while it is only a SCID (a live subscription needs the id). */
+export const spacecraftIdOf = (ref: SpacecraftLocator): SpacecraftId | null =>
+  ref.startsWith("scid:") ? null : mint<SpacecraftId>(ref);
+
+/** The reference a detail read sends when it only knows the SCID (no row read first). */
+export const scidRef = (value: Scid): ScidRef => mint<ScidRef>(`scid:${String(value)}`);

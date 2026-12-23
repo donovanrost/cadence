@@ -14,6 +14,7 @@ const raw: Reader<unknown> = (value) => (value === undefined ? null : value);
 
 const condition = object({ path: string, equals: raw });
 
+// bound: the kind's schema is authored in code (apps/cadence_fleet/lib/cadence/fleet/config_kind_schema.ex)
 const allConditions = object({ all: array(condition, 20) });
 
 /**
@@ -52,6 +53,7 @@ export const schemaFieldReader = object({
     "json",
   ] as const),
   unit: nullable(string),
+  // bound: the kind's schema is authored in code (apps/cadence_fleet/lib/cadence/fleet/config_kind_schema.ex)
   enum: nullable(array(object({ value: raw, label: string }), 200)),
   range: nullable(object({ min: optional(nullable(number)), max: optional(nullable(number)) })),
   default: raw,
@@ -66,6 +68,7 @@ export const schemaFieldReader = object({
 export const kindSchemaReader = object({
   // free-text: the schema's own kind name, echoed back; templates, requirements and settings build theirs locally.
   kind: token,
+  // bound: the kind's schema is authored in code (apps/cadence_fleet/lib/cadence/fleet/config_kind_schema.ex)
   fields: array(schemaFieldReader, 500),
 });
 

@@ -30,6 +30,7 @@ const orgRow = d.object({
   created_by: named,
 });
 export type AdminOrganization = Decoded<typeof orgRow>;
+// bound: @page 50 (apps/cadence_workspace/lib/cadence/workspace/administration/console_organizations.ex:17)
 const orgPage = d.object({ organizations: d.array(orgRow, 500), next: d.nullable(d.string) });
 
 export function fetchOrganizations(
@@ -76,6 +77,7 @@ const orgDetail = d.object({
     slug: d.token,
     created_at: d.nullable(d.timestamp),
   }),
+  // bound: @detail_cap 500 (apps/cadence_workspace/lib/cadence/workspace/administration/console_organizations.ex:18,58)
   members: d.array(
     d.object({
       user_id: d.token,
@@ -85,6 +87,7 @@ const orgDetail = d.object({
     }),
     500,
   ),
+  // bound: @detail_cap 500 (apps/cadence_workspace/lib/cadence/workspace/administration/console_organizations.ex:18,59,92)
   invitations: d.array(
     d.object({
       id: d.token,
@@ -97,6 +100,7 @@ const orgDetail = d.object({
     }),
     500,
   ),
+  // bound: @detail_cap 500 (apps/cadence_workspace/lib/cadence/workspace/administration/console_organizations.ex:18,60)
   missions: d.array(
     d.object({ id: d.token, name: d.string, slug: d.token, created_at: d.nullable(d.timestamp) }),
     500,
@@ -134,6 +138,7 @@ const identity = d.object({
   id: d.token,
   name: d.string,
   organization: d.object({ id: organizationIdReader, name: d.string }),
+  // bound: the two organization capabilities, a fixed list (@capabilities, apps/cadence_workspace/lib/cadence/workspace/administration/console_service_identities.ex:14)
   capabilities: d.array(capability, 20),
   mission: d.nullable(d.object({ id: d.token, name: d.string })),
   created_at: d.timestamp,
@@ -142,7 +147,9 @@ const identity = d.object({
 });
 export type AdminServiceIdentity = Decoded<typeof identity>;
 const identities = d.object({
+  // bound: @cap 500 (apps/cadence_workspace/lib/cadence/workspace/administration/console_service_identities.ex:13,26)
   service_identities: d.array(identity, 2000),
+  // bound: the two organization capabilities, a fixed list (@capabilities, apps/cadence_workspace/lib/cadence/workspace/administration/console_service_identities.ex:14)
   capabilities: d.array(
     d.object({ key: capabilityKey, label: d.string, needs_mission: d.boolean }),
     20,
@@ -220,10 +227,14 @@ const runtimeRow = d.object({
     }),
   ),
   telemetry_last_received_at: d.nullable(d.timestamp),
+  // bound: the server sends [] today (apps/cadence_workspace/lib/cadence/workspace/administration/console_runtime.ex:32)
   technical: d.array(d.object({ label: d.string, value: d.string }), 50),
 });
 export type RuntimeRow = Decoded<typeof runtimeRow>;
-const runtimePage = d.object({ observed_at: d.timestamp, missions: d.array(runtimeRow, 5000) });
+export const runtimePage = d.object({
+  observed_at: d.timestamp,
+  missions: d.cut(runtimeRow, 5000, "Runtime missions"),
+});
 export type AdminRuntime = Decoded<typeof runtimePage>;
 
 export function fetchRuntime(_key: true, signal: AbortSignal): Promise<ApiResult<AdminRuntime>> {

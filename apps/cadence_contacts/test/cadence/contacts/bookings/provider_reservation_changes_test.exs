@@ -25,6 +25,37 @@ defmodule Cadence.Contacts.Bookings.ProviderReservationChangesTest do
              )
   end
 
+  # QA-12801: the provider can confirm (revision 2) before the booking's own answer (revision 1)
+  # is recorded. The first answer Cadence hears is the baseline, whatever its revision.
+  test "a first answer at a later revision is the baseline, not a change from Cadence's request" do
+    context = ProviderChangeFixtures.setup_contact(%{}, baseline: %{"provider_revision" => 2})
+    reservation = context.reservation
+
+    assert reservation.provider_revision == 2
+    assert reservation.cadence_accepted_snapshot_document["status"] == "confirmed"
+
+    assert reservation.cadence_accepted_snapshot_document ==
+             reservation.provider_confirmed_snapshot_document
+
+    assert [] ==
+             ProviderReservationChanges.list_for_reservation(
+               context.organization_id,
+               reservation.provider_reservation_id
+             )
+
+    assert Schedule.fetch_scheduled_contact(
+             context.organization_id,
+             context.mission_id,
+             reservation.scheduled_contact_id
+           )
+           |> elem(0) == :ok
+
+    # The booking's own (older) answer, recorded late, moves nothing back.
+    assert {:ok, late} = ProviderChangeFixtures.advance(context, 1, %{"status" => "pending"})
+    assert late.provider_revision == 2
+    assert late.provider_confirmed_snapshot_document["status"] == "confirmed"
+  end
+
   test "material schedule proposal waits for approval without rewriting execution" do
     context = ProviderChangeFixtures.setup_contact()
     shifted_start = ProviderChangeFixtures.shift(context.baseline["starts_at"], 90)

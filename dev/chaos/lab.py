@@ -554,23 +554,23 @@ def count_ingress_connections(tables):
 def capture_observability(directory, since):
     start = int(dt.datetime.fromisoformat(since).timestamp())
     end = int(time.time())
-    metrics = os.getenv("LAB_METRICS_URL", "http://localhost:4000").rstrip("/")
+    metrics = os.getenv("LAB_METRICS_URL", "http://localhost:9090").rstrip("/")
     logs = os.getenv("LAB_LOGS_URL", "http://localhost:3100").rstrip("/")
     traces = os.getenv("LAB_TRACES_URL", "http://localhost:3200").rstrip("/")
     queries = {
-        "otel-memory.json": (metrics + "/v1/prometheus/api/v1/query_range", {
+        "otel-memory.json": (metrics + "/prometheus/api/v1/query_range", {
             "query": 'beam_memory_usage_bytes{service_name="cadence-chaos",memory_type="total"}',
             "start": start, "end": end, "step": "5s"}),
-        "otel-ownership.json": (metrics + "/v1/prometheus/api/v1/query_range", {
+        "otel-ownership.json": (metrics + "/prometheus/api/v1/query_range", {
             "query": 'cadence_runtime_partition_ownership_total{service_name="cadence-chaos"}',
             "start": start, "end": end, "step": "5s"}),
-        "otel-checkpoints.json": (metrics + "/v1/prometheus/api/v1/query_range", {
+        "otel-checkpoints.json": (metrics + "/prometheus/api/v1/query_range", {
             "query": 'cadence_runtime_partition_checkpoint_recovery_total{service_name="cadence-chaos"}',
             "start": start, "end": end, "step": "5s"}),
-        "otel-journal-retries.json": (metrics + "/v1/prometheus/api/v1/query_range", {
+        "otel-journal-retries.json": (metrics + "/prometheus/api/v1/query_range", {
             "query": 'cadence_telemetry_ingress_journal_processing_retry_total{service_name="cadence-chaos"}',
             "start": start, "end": end, "step": "5s"}),
-        "otel-freshness.json": (metrics + "/v1/prometheus/api/v1/query_range", {
+        "otel-freshness.json": (metrics + "/prometheus/api/v1/query_range", {
             "query": 'cadence_telemetry_freshness_seconds{service_name="cadence-chaos"}',
             "start": start, "end": end, "step": "5s"}),
         "otel-logs.json": (logs + "/loki/api/v1/query_range", {

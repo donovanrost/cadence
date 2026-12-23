@@ -104,6 +104,6 @@ describe("Uninstall on a mission app (#679)", () => {
     const dialog = w.find("dialog");
     const lines = dialog.attributes("aria-describedby");
     expect(lines).toBeTruthy();
-    expect(dialog.find(`[id="${lines}"]`).text()).toContain("Its configuration is kept.");
+    expect(dialog.find(`[id="${lines ?? ""}"]`).text()).toContain("Its configuration is kept.");
   });
 });

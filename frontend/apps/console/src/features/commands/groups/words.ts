@@ -110,10 +110,6 @@ export const NEEDS_YOU: readonly MemberStage[] = [
 const count = (p: Progress, stages: readonly MemberStage[]) =>
   stages.reduce((sum, s) => sum + (p[s] ?? 0), 0);
 
-/** A released request whose every target is final (the run is over; not "succeeded"). */
-export const finished = (state: GroupState, p: Progress | null | undefined, targets: number) =>
-  state === "queued" && p != null && targets > 0 && count(p, FINAL_STAGES) >= targets;
-
 /**
  * A request's status tag. After GO the approval state stays `queued` for good (commanding.md:
  * delivery lives in progress), so a released request reads its delivery, never just "queued".

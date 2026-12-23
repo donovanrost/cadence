@@ -33,17 +33,25 @@ defmodule Cadence.ContactPlanning.PlanSupersession do
   def check(organization_id, mission_id, plan, version),
     do:
       organization_id
-      |> check_many(mission_id, [{plan, version}])
+      |> check_many(mission_id, [
+        %{
+          contact_plan_id: plan.contact_plan_id,
+          lifecycle_state: plan.lifecycle_state,
+          refs: refs(version.requirement_refs_document)
+        }
+      ])
       |> Map.get(plan.contact_plan_id)
 
   @doc """
   `check/4` for many plans at once (list reads; domain re-review F): requirements, plan uptake
-  and templates are each read once for the whole batch. `%{plan_id => superseded | nil}`.
+  and templates are each read once for the whole batch. `%{plan_id => superseded | nil}`. A plan
+  is given as `%{contact_plan_id, lifecycle_state, refs}`, `refs` being `refs/1` of its version's
+  requirement refs (empty for a plan that isn't open).
   """
-  @spec check_many(binary(), binary(), [{map(), map()}]) :: %{binary() => map() | nil}
-  def check_many(organization_id, mission_id, pairs) do
-    open = Enum.filter(pairs, fn {plan, _version} -> plan.lifecycle_state in @open end)
-    refs = Map.new(open, fn {plan, version} -> {plan.contact_plan_id, refs(version)} end)
+  @spec check_many(binary(), binary(), [map()]) :: %{binary() => map() | nil}
+  def check_many(organization_id, mission_id, plans) do
+    open = Enum.filter(plans, &(&1.lifecycle_state in @open))
+    refs = Map.new(open, &{&1.contact_plan_id, &1.refs})
     ids = refs |> Map.values() |> List.flatten() |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
     requirements = ContactRequirements.fetch_many(organization_id, mission_id, ids)
 
@@ -54,7 +62,7 @@ defmodule Cadence.ContactPlanning.PlanSupersession do
     }
 
     summaries =
-      Map.new(pairs, fn {plan, _version} ->
+      Map.new(plans, fn plan ->
         superseded =
           if plan.lifecycle_state in @open,
             do:
@@ -104,7 +112,12 @@ defmodule Cadence.ContactPlanning.PlanSupersession do
         ]
   def would_supersede(organization_id, mission_id, subject) do
     drafts = ContactPlans.list(organization_id, mission_id, lifecycle_state: :draft)
-    refs = Map.new(drafts, fn {plan, version} -> {plan.contact_plan_id, refs(version)} end)
+
+    refs =
+      Map.new(drafts, fn {plan, version} ->
+        {plan.contact_plan_id, refs(version.requirement_refs_document)}
+      end)
+
     ids = refs |> Map.values() |> List.flatten() |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
     requirements = ContactRequirements.fetch_many(organization_id, mission_id, ids)
 
@@ -133,11 +146,13 @@ defmodule Cadence.ContactPlanning.PlanSupersession do
 
   defp affected?(_subject, _id, nil, _plan, _context), do: false
 
-  defp refs(version) do
-    for %{"id" => id, "version" => used} <-
-          (version.requirement_refs_document || %{})["requirements"] || [],
-        do: {id, used}
-  end
+  @doc "The `{requirement_id, version_used}` pairs of a requirement refs document or its list."
+  @spec refs(map() | [map()] | nil) :: [{binary(), pos_integer()}]
+  def refs(%{} = document), do: refs(document["requirements"])
+  def refs(nil), do: []
+
+  def refs(requirements) when is_list(requirements),
+    do: for(%{"id" => id, "version" => used} <- requirements, do: {id, used})
 
   # Supersession keeps requirements a plan in pending_approval or later took up: another plan's
   # (a booked source plan's, which a repair re-plans), or this plan's own once it's submitted
@@ -150,21 +165,37 @@ defmodule Cadence.ContactPlanning.PlanSupersession do
       else: takers != []
   end
 
-  # Each generating template once: its current version, whether it's active, who it targets now.
+  # Each generating template once: its current version, whether it's active, and which of the
+  # requirements' craft it still targets (one statement for all templates, over just those craft).
   defp templates(organization_id, mission_id, requirements) do
-    requirements
-    |> Enum.map(fn {_r, current} -> generation(current)["contact_requirement_template_id"] end)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.uniq()
-    |> Map.new(fn template_id ->
-      case ContactRequirementTemplates.fetch(organization_id, mission_id, template_id) do
-        {:ok, template, version} ->
-          targets = TemplateTargets.resolve(organization_id, mission_id, version.target_document)
-          {template_id, {version, MapSet.new(targets), template.lifecycle_state == :active}}
+    asked =
+      for {_requirement, current} <- requirements,
+          id = generation(current)["contact_requirement_template_id"],
+          not is_nil(id),
+          do: {id, current.spacecraft_id}
 
-        _missing ->
-          {template_id, nil}
-      end
+    fetched =
+      asked
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.uniq()
+      |> Map.new(fn template_id ->
+        {template_id, ContactRequirementTemplates.fetch(organization_id, mission_id, template_id)}
+      end)
+
+    targets =
+      for {template_id, {:ok, _template, version}} <- fetched,
+          do: {template_id, version.target_document}
+
+    pairs = Enum.filter(asked, fn {id, craft} -> is_binary(craft) and is_map_key(fetched, id) end)
+    still = TemplateTargets.Reads.among(organization_id, mission_id, targets, Enum.uniq(pairs))
+
+    Map.new(fetched, fn
+      {template_id, {:ok, template, version}} ->
+        members = for {^template_id, craft} <- still, into: MapSet.new(), do: craft
+        {template_id, {version, members, template.lifecycle_state == :active}}
+
+      {template_id, _missing} ->
+        {template_id, nil}
     end)
   end
 

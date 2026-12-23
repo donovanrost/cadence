@@ -14,33 +14,29 @@ defmodule Cadence.Contacts.PassListenerOverlap do
   - `listener` is for Technical details only (U58: no port in sentences).
   - `count` is how many passes it overlaps (1 when single).
 
-  The mission's booked passes are read around the rows (12 h either side), scoped to the
-  organization and mission, so a pass just outside the window, or hidden by a filter, still
-  counts.
+  The mission's booked passes are read at the same time as the rows (a contact with no end, from
+  12 h before), scoped to the organization and mission, so a pass hidden by a filter still
+  counts, and what is read is the rows' own concurrency, not the day around them (QA-2215).
   """
 
   alias Cadence.Contacts.ContactViews.{ListenerOverlap, OverlappingContacts, PassWindows}
   alias Cadence.Contacts.EventContacts
-  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
 
   @margin_s 12 * 3600
-  @max_contacts 2_000
 
-  @doc "`%{scheduled_contact_id => listener_overlap | nil}` for rows `[%{starts_at, ends_at}]`."
+  @doc """
+  `%{scheduled_contact_id => listener_overlap | nil}` for rows `[%{starts_at, ends_at}]`: the
+  contacts at the same time as any row (`OverlappingContacts.around/4`), each against the others,
+  and the spacecraft of the passes they name looked up by id.
+  """
   @spec for_rows(binary(), binary(), [map()]) :: %{binary() => map() | nil}
   def for_rows(_org, _mission, []), do: %{}
 
   def for_rows(org, mission, rows) do
-    from = rows |> Enum.map(& &1.starts_at) |> Enum.min(DateTime) |> DateTime.add(-@margin_s)
-
-    to =
-      rows
-      |> Enum.map(&(&1.ends_at || &1.starts_at))
-      |> Enum.max(DateTime)
-      |> DateTime.add(@margin_s)
-
-    contacts = OverlappingContacts.list(org, mission, from, to, @max_contacts)
+    windows = Enum.map(rows, &{&1.starts_at, &1.ends_at})
+    contacts = OverlappingContacts.around(org, mission, windows, @margin_s)
     flags = ListenerOverlap.for_scheduled(contacts)
 
     case flags |> Map.values() |> Enum.reject(&is_nil/1) do
@@ -61,12 +57,18 @@ defmodule Cadence.Contacts.PassListenerOverlap do
 
     starts = Map.new(contacts, &{&1.scheduled_contact_id, &1.starts_at})
 
-    crafts = craft_names(org, mission)
+    crafts = craft_names_of(org, mission, facts)
 
     Map.new(flags, fn
       {id, nil} -> {id, nil}
       {id, flag} -> {id, wire(flag, Map.get(facts, flag.with, %{}), starts, crafts)}
     end)
+  end
+
+  # The names of the spacecraft the named passes belong to, by id (not the fleet).
+  defp craft_names_of(org, mission, facts) do
+    ids = for {_id, %{spacecraft_id: id}} <- facts, is_binary(id), do: id
+    names_by_id(org, mission, ids)
   end
 
   defp wire(flag, facts, starts, crafts) do
@@ -97,14 +99,6 @@ defmodule Cadence.Contacts.PassListenerOverlap do
   def for_plan(_org, _mission, [], _stations), do: %{}
 
   def for_plan(org, mission, snapshots, stations) do
-    from = snapshots |> Enum.map(& &1.starts_at) |> Enum.min(DateTime) |> DateTime.add(-@margin_s)
-
-    to =
-      snapshots
-      |> Enum.map(&(&1.ends_at || &1.starts_at))
-      |> Enum.max(DateTime)
-      |> DateTime.add(@margin_s)
-
     templates =
       ListenerOverlap.template_listeners_by_ref(
         org,
@@ -113,12 +107,12 @@ defmodule Cadence.Contacts.PassListenerOverlap do
       )
 
     planned = Enum.map(snapshots, &planned(&1, templates))
-    rivals = booked_rivals(org, mission, from, to, snapshots)
+    rivals = booked_rivals(org, mission, snapshots)
     booked = booked_passes(rivals)
     flags = ListenerOverlap.overlaps(planned ++ booked)
     facts = named_facts(org, mission, flags, rivals)
     by_snapshot = Map.new(snapshots, &{&1.contact_opportunity_snapshot_id, &1})
-    crafts = craft_names(org, mission)
+    crafts = craft_names_of_flags(org, mission, flags, facts, by_snapshot)
     starts = Map.new(planned ++ booked, &{&1.id, &1.starts_at})
 
     Map.new(snapshots, fn snapshot ->
@@ -162,17 +156,20 @@ defmodule Cadence.Contacts.PassListenerOverlap do
     )
   end
 
-  # The mission's booked passes in the window, less the ones booked from these snapshots.
-  defp booked_rivals(org, mission, from, to, snapshots) do
-    ids = MapSet.new(snapshots, & &1.contact_opportunity_snapshot_id)
+  # The mission's booked passes at the same time as the snapshots, less the ones booked from them
+  # (found by snapshot id, not by window).
+  defp booked_rivals(org, mission, snapshots) do
+    own =
+      PassWindows.contacts_booked_from(
+        org,
+        mission,
+        Enum.map(snapshots, & &1.contact_opportunity_snapshot_id)
+      )
 
-    {reservations, _truncated} =
-      PassWindows.reservations(org, mission, from, to, limit: @max_contacts)
-
-    own = own_booking_ids(reservations, ids)
+    windows = Enum.map(snapshots, &{&1.starts_at, &1.ends_at})
 
     org
-    |> OverlappingContacts.list(mission, from, to, @max_contacts)
+    |> OverlappingContacts.around(mission, windows, @margin_s)
     |> Enum.reject(&MapSet.member?(own, &1.scheduled_contact_id))
   end
 
@@ -187,20 +184,6 @@ defmodule Cadence.Contacts.PassListenerOverlap do
       mission,
       Enum.filter(contacts, &(&1.scheduled_contact_id in named))
     )
-  end
-
-  @doc """
-  The scheduled contacts booked FROM these snapshots (a reservation's
-  `contact_opportunity_snapshot_id` in `snapshot_ids`): a plan's own bookings, which are its
-  passes, never their rivals.
-  """
-  @spec own_booking_ids([map()], MapSet.t()) :: MapSet.t()
-  def own_booking_ids(reservations, snapshot_ids) do
-    for r <- reservations,
-        r.contact_opportunity_snapshot_id in snapshot_ids,
-        is_binary(r.scheduled_contact_id),
-        into: MapSet.new(),
-        do: r.scheduled_contact_id
   end
 
   defp plan_wire(flag, starts, facts, by_snapshot, stations, crafts) do
@@ -259,20 +242,13 @@ defmodule Cadence.Contacts.PassListenerOverlap do
   defp for_timed(_org, _mission, []), do: %{}
 
   defp for_timed(org, mission, offers) do
-    from = offers |> Enum.map(& &1.starts_at) |> Enum.min(DateTime) |> DateTime.add(-@margin_s)
-
-    to =
-      offers
-      |> Enum.map(&(&1.ends_at || &1.starts_at))
-      |> Enum.max(DateTime)
-      |> DateTime.add(@margin_s)
-
-    contacts = OverlappingContacts.list(org, mission, from, to, @max_contacts)
+    windows = Enum.map(offers, &{&1.starts_at, &1.ends_at})
+    contacts = OverlappingContacts.around(org, mission, windows, @margin_s)
     booked = booked_passes(contacts)
 
     flags = Map.new(offers, &{&1.id, ListenerOverlap.overlaps([&1 | booked])[&1.id]})
     facts = named_facts(org, mission, flags, contacts)
-    crafts = craft_names(org, mission)
+    crafts = craft_names_of_flags(org, mission, flags, facts, %{})
     starts = Map.new(booked, &{&1.id, &1.starts_at})
 
     Map.new(flags, fn
@@ -303,9 +279,32 @@ defmodule Cadence.Contacts.PassListenerOverlap do
 
   defp offer_at(_value), do: nil
 
-  defp craft_names(org, mission) do
-    org
-    |> Spacecraft.list_spacecraft(mission, include_archived: true)
-    |> Map.new(&{&1.spacecraft_id, &1.display_name})
+  # The names of the spacecraft the flags name (a booked pass's, from its facts, or a planned
+  # pass's, from its route), by id: not the fleet.
+  defp craft_names_of_flags(org, mission, flags, facts, by_snapshot) do
+    ids =
+      for {_id, %{with: with}} when not is_nil(with) <- flags,
+          id = flagged_spacecraft(with, facts, by_snapshot),
+          is_binary(id),
+          uniq: true,
+          do: id
+
+    case ids do
+      [] -> %{}
+      ids -> names_by_id(org, mission, ids)
+    end
+  end
+
+  defp flagged_spacecraft({:booked, id}, facts, _by_snapshot),
+    do: facts |> Map.get(id, %{}) |> Map.get(:spacecraft_id)
+
+  defp flagged_spacecraft({:planned, id}, _facts, by_snapshot),
+    do: ((by_snapshot[id] || %{}).route_binding_document || %{})["spacecraft_id"]
+
+  defp names_by_id(org, mission, ids) do
+    case Directory.spacecraft_by_ids(org, mission, ids) do
+      {:ok, refs} -> Map.new(refs, fn {id, ref} -> {id, ref.display_name} end)
+      {:error, _reason} -> %{}
+    end
   end
 end

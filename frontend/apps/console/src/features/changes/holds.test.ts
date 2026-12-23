@@ -222,3 +222,35 @@ describe("scid_shared_in_organization (U81 §1, domain fbc2ae00c)", () => {
     );
   });
 });
+
+describe("spacecraft_name_exists (QA-5004, DEC-T5-5)", () => {
+  const exists = (archived: boolean) => ({
+    kind: "spacecraft",
+    entity_id: "sc-new",
+    op_id: null,
+    change_id: null,
+    reason: "spacecraft_name_exists",
+    blocking: false,
+    sentence: "Another spacecraft in this mission is named VEGA-12 (SCID 1023).",
+    details: {
+      name: "VEGA-12",
+      existing: { id: "sc-old", name: "VEGA-12", scid: 1023, archived, in_set: false },
+      also: 0,
+    },
+  });
+
+  it("decodes the other craft's Name and SCID and words the acknowledgement", () => {
+    const p = preview([exists(false)]);
+    const item = p.checks[0]?.items[0];
+    expect(item?.reason).toBe("spacecraft_name_exists");
+    expect(item?.details?.existing).toEqual({
+      id: "sc-old",
+      name: "VEGA-12",
+      scid: 1023,
+      archived: false,
+      in_set: false,
+    });
+    expect(blockingReason(p)).toBeNull();
+    expect(whyPlaceholder(p)).toBe("Why the same name is intended");
+  });
+});

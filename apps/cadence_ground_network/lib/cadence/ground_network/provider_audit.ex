@@ -7,6 +7,7 @@ defmodule Cadence.GroundNetwork.ProviderAudit do
 
   alias Cadence.GroundNetwork.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.GroundNetwork.ProviderAudit.EntryRow, as: ProviderAuditEntryRow
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
@@ -17,8 +18,12 @@ defmodule Cadence.GroundNetwork.ProviderAudit do
     |> ProviderAuditEntryRow.changeset()
     |> Repo.insert()
     |> case do
-      {:ok, row} -> {:ok, ProviderAuditEntryRow.to_domain(row)}
-      {:error, reason} -> {:error, reason}
+      {:ok, row} ->
+        :ok = Audited.publish(row.organization_id, "provider_accounts")
+        {:ok, ProviderAuditEntryRow.to_domain(row)}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -36,7 +41,11 @@ defmodule Cadence.GroundNetwork.ProviderAudit do
   @doc "Adds an audit insert to a caller-owned transaction."
   @spec put_entry(Multi.t(), Multi.name(), ProviderAuditEntry.t()) :: Multi.t()
   def put_entry(%Multi{} = multi, name, %ProviderAuditEntry{} = entry) do
-    Multi.insert(multi, name, ProviderAuditEntryRow.changeset(entry))
+    multi
+    |> Multi.insert(name, ProviderAuditEntryRow.changeset(entry))
+    |> Multi.run({name, :audited}, fn _repo, _changes ->
+      {:ok, Audited.publish(entry.organization_id, "provider_accounts")}
+    end)
   end
 
   @doc """
@@ -83,6 +92,7 @@ defmodule Cadence.GroundNetwork.ProviderAudit do
     |> maybe_filter(:provider_change_id, Keyword.get(opts, :provider_change_id))
     |> maybe_filter(:correlation_id, Keyword.get(opts, :correlation_id))
     |> maybe_actions(Keyword.get(opts, :actions))
+    |> maybe_since(Keyword.get(opts, :since))
     |> order_by([row], desc: row.recorded_at, desc: row.provider_audit_entry_id)
     |> limit(^limit)
     |> Repo.all()
@@ -176,6 +186,9 @@ defmodule Cadence.GroundNetwork.ProviderAudit do
 
   # `actions:` an exact list (the organization audit reads account changes, not the much larger
   # stream of credential resolutions and provider events).
+  defp maybe_since(query, nil), do: query
+  defp maybe_since(query, since), do: where(query, [row], row.recorded_at >= ^since)
+
   defp maybe_actions(query, nil), do: query
 
   defp maybe_actions(query, actions) when is_list(actions),

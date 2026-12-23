@@ -58,6 +58,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementTemplate
   def create(%Scope{} = current_scope, mission_id, attrs, opts \\ []) do
     create_unpublished(current_scope, mission_id, attrs, opts)
     |> PlanUpdates.published(current_scope.organization_id, mission_id)
+    |> PlanUpdates.setup_published(current_scope.organization_id, mission_id)
   end
 
   defp create_unpublished(%Scope{} = current_scope, mission_id, attrs, opts)
@@ -126,6 +127,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementTemplate
       ) do
     version_unpublished(current_scope, mission_id, template_id, expected_version, attrs, opts)
     |> PlanUpdates.published(current_scope.organization_id, mission_id)
+    |> PlanUpdates.setup_published(current_scope.organization_id, mission_id)
   end
 
   defp version_unpublished(
@@ -162,6 +164,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementTemplate
   def activate(scope, mission_id, template_id, expected_version, reason, opts \\ []) do
     activate_unpublished(scope, mission_id, template_id, expected_version, reason, opts)
     |> PlanUpdates.published(scope.organization_id, mission_id)
+    |> PlanUpdates.setup_published(scope.organization_id, mission_id)
   end
 
   defp activate_unpublished(scope, mission_id, template_id, expected_version, reason, opts) do
@@ -173,6 +176,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementTemplate
   def pause(scope, mission_id, template_id, expected_version, reason, opts \\ []) do
     pause_unpublished(scope, mission_id, template_id, expected_version, reason, opts)
     |> PlanUpdates.published(scope.organization_id, mission_id)
+    |> PlanUpdates.setup_published(scope.organization_id, mission_id)
   end
 
   defp pause_unpublished(scope, mission_id, template_id, expected_version, reason, opts) do
@@ -184,6 +188,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementTemplate
   def close(scope, mission_id, template_id, expected_version, reason, opts \\ []) do
     close_unpublished(scope, mission_id, template_id, expected_version, reason, opts)
     |> PlanUpdates.published(scope.organization_id, mission_id)
+    |> PlanUpdates.setup_published(scope.organization_id, mission_id)
   end
 
   defp close_unpublished(scope, mission_id, template_id, expected_version, reason, opts) do
@@ -235,6 +240,18 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirementTemplate
       {ContactRequirementTemplateRow.to_domain(template),
        ContactRequirementTemplateVersionRow.to_domain(version)}
     end)
+  end
+
+  @doc "Counts a mission's templates in SQL (`:lifecycle_state`), loading none."
+  @spec count(binary(), binary(), keyword()) :: non_neg_integer()
+  def count(organization_id, mission_id, opts \\ []) do
+    ContactRequirementTemplateRow
+    |> where(
+      [template],
+      template.organization_id == ^organization_id and template.mission_id == ^mission_id
+    )
+    |> maybe_filter_lifecycle(opts[:lifecycle_state])
+    |> Repo.aggregate(:count)
   end
 
   @spec list_versions(binary(), binary(), binary()) :: [ContactRequirementTemplateVersion.t()]

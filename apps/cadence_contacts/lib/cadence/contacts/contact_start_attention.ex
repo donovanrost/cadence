@@ -31,7 +31,6 @@ defmodule Cadence.Contacts.ContactStartAttention do
   alias Cadence.Contacts.Settlement
 
   alias Cadence.Contacts.Schedule.Contracts.{
-    ContactStartFailure,
     RealizedContact,
     ScheduledContact
   }
@@ -71,10 +70,26 @@ defmodule Cadence.Contacts.ContactStartAttention do
   @impl true
   def pass_attached?, do: true
 
-  @spec items(binary(), binary()) :: [map()]
-  def items(org, mission) do
+  @impl true
+  def pass_issues_for(%Query{} = query, %{scheduled_contact_ids: contact_ids}),
+    do:
+      AttentionIssue.build(
+        __MODULE__,
+        items(query.organization_id, query.mission_id, contact_ids),
+        query
+      )
+
+  @doc """
+  The open items of the mission, or, given `contact_ids`, of those scheduled contacts only (the
+  pass read, `pass_issues_for/2`: a keyed read, not the mission's open set).
+  """
+  @spec items(binary(), binary(), [binary()] | :all) :: [map()]
+  def items(org, mission, contact_ids \\ :all)
+  def items(_org, _mission, []), do: []
+
+  def items(org, mission, contact_ids) do
     now = DateTime.utc_now()
-    contacts = open_contacts(org, mission)
+    contacts = open_contacts(org, mission, contact_ids)
     holders = holders(org, mission, contacts)
     reservations = Passes.reservations(org, mission, contacts ++ Map.values(holders))
 
@@ -90,17 +105,18 @@ defmodule Cadence.Contacts.ContactStartAttention do
         now
       )
     end)
-    |> Kernel.++(Unrealized.items(org, mission, now))
+    |> Kernel.++(Unrealized.items(org, mission, now, contact_ids))
     |> Enum.sort_by(&(&1.raised_at || @epoch), DateTime)
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   @impl true
-  def counts(org, mission),
-    do: %{
-      open: length(open_contacts(org, mission)) + Unrealized.count(org, mission),
-      acknowledged: 0
-    }
+  def counts(org, mission) do
+    realized =
+      org |> open_query(mission) |> select([row], count(row.realized_contact_id)) |> Repo.one()
+
+    %{open: realized + Unrealized.count(org, mission), acknowledged: 0}
+  end
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
   @impl true
@@ -156,20 +172,40 @@ defmodule Cadence.Contacts.ContactStartAttention do
 
   defp resolution(_failure), do: []
 
-  defp open?(%RealizedContact{} = contact) do
-    case ContactStartFailure.open_failure(contact) do
-      %{} = failure -> not Map.has_key?(failure, "acknowledged_at")
-      nil -> false
-    end
+  defp open_contacts(org, mission, contact_ids) do
+    org
+    |> open_query(mission)
+    |> keyed(contact_ids)
+    |> Repo.all()
+    |> Enum.map(&RealizedContactRow.to_domain/1)
   end
 
-  defp open_contacts(org, mission), do: org |> with_failure(mission) |> Enum.filter(&open?/1)
+  defp keyed(query, :all), do: query
+  defp keyed(query, ids), do: where(query, [row], row.scheduled_contact_id in ^ids)
 
+  # A failure not yet started or acknowledged: the predicate of `realized_contacts_start_open_idx`
+  # (QA-2212), so the read is the open failures, never the mission's contacts.
+  defp open_query(org, mission) do
+    from(row in RealizedContactRow,
+      where:
+        row.organization_id == ^org and row.mission_id == ^mission and
+          fragment(
+            "jsonb_typeof(? -> 'value' -> 'start_failure') = 'object' AND NOT jsonb_exists(? -> 'value' -> 'start_failure', 'started_at') AND NOT jsonb_exists(? -> 'value' -> 'start_failure', 'realized_at') AND NOT jsonb_exists(? -> 'value' -> 'start_failure', 'acknowledged_at')",
+            row.metadata,
+            row.metadata,
+            row.metadata,
+            row.metadata
+          )
+    )
+  end
+
+  # Every contact that ever failed to start (`realized_contacts_start_failure_idx`): the failures,
+  # not the mission's contacts.
   defp with_failure(org, mission) do
     from(row in RealizedContactRow,
       where:
         row.organization_id == ^org and row.mission_id == ^mission and
-          fragment("? -> 'value' -> 'start_failure' IS NOT NULL", row.metadata)
+          fragment("(? -> 'value' -> 'start_failure') IS NOT NULL", row.metadata)
     )
     |> Repo.all()
     |> Enum.map(&RealizedContactRow.to_domain/1)
@@ -190,14 +226,7 @@ defmodule Cadence.Contacts.ContactStartAttention do
     if MapSet.size(binding_ids) == 0 do
       %{}
     else
-      candidates =
-        from(row in RealizedContactRow,
-          where:
-            row.organization_id == ^org and row.mission_id == ^mission and
-              row.lifecycle_state in ["active", "stopped", "completed"]
-        )
-        |> Repo.all()
-        |> Enum.map(&RealizedContactRow.to_domain/1)
+      candidates = binding_users(org, mission, MapSet.to_list(binding_ids))
 
       for contact <- contacts,
           %{"provider_binding_id" => id} <- [contact.metadata["start_failure"]],
@@ -205,6 +234,26 @@ defmodule Cadence.Contacts.ContactStartAttention do
           into: %{},
           do: {contact.realized_contact_id, holder}
     end
+  end
+
+  # The contacts that use one of the bindings (`realized_contacts_path_documents_idx`): the
+  # holders' candidates, not every contact of the mission (QA-4001).
+  defp binding_users(org, mission, binding_ids) do
+    documents =
+      for id <- binding_ids,
+          do:
+            Jason.encode!(%{
+              "items" => [%{"provider_bindings" => [%{"provider_binding_id" => id}]}]
+            })
+
+    from(row in RealizedContactRow,
+      where:
+        row.organization_id == ^org and row.mission_id == ^mission and
+          row.lifecycle_state in ["active", "stopped", "completed"] and
+          fragment("? @> ANY(?::text[]::jsonb[])", row.path_documents, ^documents)
+    )
+    |> Repo.all()
+    |> Enum.map(&RealizedContactRow.to_domain/1)
   end
 
   defp holder(contact, binding_id, candidates) do

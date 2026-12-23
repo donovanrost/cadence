@@ -33,7 +33,9 @@ defmodule CadenceWeb.Console.Contacts.PassController do
            WindowParams.parse(PassListParams.with_defaults(params), max_span_s: @max_span_s),
          {:ok, filters} <- PassListParams.parse(params),
          {:ok, page} <- WindowPageParams.parse(params, 500),
-         filters = filters |> Map.merge(page) |> Map.put(:spacecraft_id, window.spacecraft_id),
+         {:ok, keyed} <- keys(conn, filters),
+         filters = filters |> Map.merge(page) |> Map.merge(keyed),
+         filters = Map.put(filters, :spacecraft_id, window.spacecraft_id),
          {:ok, result} <-
            Passes.page(org_id(conn), mission_id(conn), window.from, window.to, filters) do
       json(conn, %{
@@ -45,6 +47,25 @@ defmodule CadenceWeb.Console.Contacts.PassController do
       {:error, {:invalid_params, details}} -> Problem.respond(conn, :invalid_params, details)
     end
   end
+
+  # R84: `attention=open` keeps the passes the attention sources name; `ids` the ones asked for.
+  # The keys go to Contacts as plain id lists; a viewer who can't operate has no attention.
+  defp keys(conn, %{attention: true}) do
+    case Issues.pass_keys(conn.assigns.current_scope, mission_id(conn),
+           except: ["uplink_blocked"]
+         ) do
+      {:ok, keys} ->
+        {:ok, %{keys: keys, keys_tag: :attention}}
+
+      _forbidden ->
+        {:ok, %{keys: %{reservation_ids: [], scheduled_contact_ids: []}, keys_tag: :attention}}
+    end
+  end
+
+  defp keys(_conn, %{ids: ids}) when is_list(ids),
+    do: {:ok, %{keys: %{reservation_ids: ids, scheduled_contact_ids: []}, keys_tag: {:ids, ids}}}
+
+  defp keys(_conn, _filters), do: {:ok, %{}}
 
   def show(conn, %{"id" => id}) do
     # U78: a scheduled or realized contact id finds its pass too (writes take reservation ids).

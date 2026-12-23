@@ -120,6 +120,36 @@ defmodule Cadence.ContactPlanning.Planner.ContactPlanExecutions do
     |> Enum.map(&ContactPlanExecutionItemRow.to_domain/1)
   end
 
+  @doc """
+  The execution items of several plan versions in one read, `[{plan_id, version}]`: the items of
+  each as `list/4` gives them, grouped by plan (`%{plan_id => [item]}`).
+  """
+  @spec list_for(binary(), binary(), [{binary(), pos_integer()}]) :: %{
+          binary() => [ContactPlanExecutionItem.t()]
+        }
+  def list_for(_organization_id, _mission_id, []), do: %{}
+
+  def list_for(organization_id, mission_id, versions) do
+    {plan_ids, numbers} = Enum.unzip(versions)
+
+    ContactPlanExecutionItemRow
+    |> where(
+      [item],
+      item.organization_id == ^organization_id and item.mission_id == ^mission_id and
+        fragment(
+          "(?, ?) IN (SELECT * FROM unnest(?::text[], ?::integer[]))",
+          item.contact_plan_id,
+          item.contact_plan_version,
+          ^plan_ids,
+          ^numbers
+        )
+    )
+    |> order_by([item], asc: item.inserted_at, asc: item.contact_plan_execution_item_id)
+    |> Repo.all()
+    |> Enum.map(&ContactPlanExecutionItemRow.to_domain/1)
+    |> Enum.group_by(& &1.contact_plan_id)
+  end
+
   @doc "Booking rows and their SQL counts from the same snapshot of the plan version."
   def list_with_counts(org, mission, plan_id, version) do
     rows =

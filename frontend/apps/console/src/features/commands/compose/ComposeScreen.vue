@@ -4,7 +4,7 @@ import { onBeforeRouteLeave, useRoute, useRouter, type RouteLocationRaw } from "
 import { describeApiError } from "@/api/index.ts";
 import { TakeoverHeader, useMissionScope } from "@/shell/index.ts";
 import { ApButton, ApCallout, ApEmptyState, ApPanel, ApRemote, ApStationBar } from "@/ui";
-import { TelemetryDegraded, useFleet } from "@/features/fleet/index.ts";
+import { TelemetryDegraded } from "@/features/fleet/index.ts";
 import { useCommandAccess } from "../access.ts";
 import { catalogRevisionWords, fetchCommand } from "../api.ts";
 import { PRIORITY_NORMAL } from "../priority.ts";
@@ -18,7 +18,8 @@ import type { Release } from "./draft.ts";
 import SummaryPanel from "./SummaryPanel.vue";
 import TargetsPanel from "./TargetsPanel.vue";
 import { checkItem, move, moveTo, newItem, type StackItem } from "./stack.ts";
-import { queryFromRoute, resolveTargets, type TargetQuery } from "./targets.ts";
+import { queryFromRoute, type TargetQuery } from "./targets.ts";
+import { useComposeTargets } from "./useComposeTargets.ts";
 import type { ComposeFields } from "../api.ts";
 import type { Restored } from "./saved.ts";
 import { closeLabel, draftLine, savedWhen, useComposeDraft } from "./useComposeDraft.ts";
@@ -37,13 +38,11 @@ const route = useRoute();
 const router = useRouter();
 const access = useCommandAccess();
 const missionId = computed(() => scope.value.mission.id);
-const fleet = useFleet(missionId);
-const rows = computed(() =>
-  fleet.state.value.status === "ready" ? fleet.state.value.value.spacecraft : [],
-);
 
 const query = ref<TargetQuery>(queryFromRoute(route.query));
-const targets = computed(() => resolveTargets(rows.value, query.value));
+/** The server resolves the chips (`/fleet/ids`); the rows behind the ids come by id (R50c). */
+const resolved = useComposeTargets(missionId, query);
+const targets = resolved.targets;
 const stack = ref<StackItem[]>([]);
 /** The stack row whose argument form is open; a newly added command opens itself (ux 5). */
 const openKey = ref<string | null>(null);
@@ -173,7 +172,6 @@ const {
   check,
 } = useComposeRequest(
   missionId,
-  rows,
   targets,
   query,
   stack,
@@ -228,9 +226,7 @@ const current = computed(() =>
 );
 /** A single explicit target names the request and is where close returns. */
 const only = computed(() =>
-  query.value.explicit.length === 1
-    ? rows.value.find((sc) => sc.id === query.value.explicit[0])
-    : undefined,
+  query.value.explicit.length === 1 ? resolved.rowOf(query.value.explicit[0] ?? "") : null,
 );
 const context = computed(() => {
   const sc = only.value;
@@ -303,20 +299,25 @@ const close = computed((): RouteLocationRaw =>
         <div class="grid grid-cols-1 items-start gap-3 console:grid-cols-2">
           <!-- Only targets need the fleet read; the stack and catalog work while it loads or fails. -->
           <ApRemote
-            :state="fleet.state.value"
-            loading-label="LOADING FLEET…"
-            @retry="fleet.refetch"
+            :state="resolved.state.value"
+            loading-label="LOADING TARGETS…"
+            @retry="resolved.retry"
           >
-            <TelemetryDegraded
-              v-if="fleet.state.value.status === 'ready'"
-              :telemetry="fleet.state.value.value.telemetry"
-            />
+            <TelemetryDegraded :telemetry="resolved.telemetry.value" />
             <TargetsPanel
-              :fleet="rows"
               :query="query"
               :targets="targets"
+              :left="resolved.left.value"
+              :truncated="resolved.truncated.value"
+              :planes="resolved.planes.value"
+              :profiles="resolved.profiles.value"
+              :row-of="resolved.rowOf"
               :revisions="revisions"
+              :matrix="{ layout: resolved.layout.value, ids: resolved.targetIdSet.value }"
               @change="(q) => (query = q)"
+              @drop="resolved.dropLeft"
+              @matrix="resolved.wantMatrix"
+              @retry-matrix="resolved.retryMatrix"
             />
           </ApRemote>
           <ApCallout v-if="addError" tone="caution" role="alert"

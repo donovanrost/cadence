@@ -106,7 +106,9 @@ describe("Setup › Spacecraft directory (#796)", () => {
     const w = await mountScreen();
     expect(w.text()).toContain("450 spacecraft");
     expect(w.text()).toContain("200 of 450");
-    expect(w.findAll("tbody tr")).toHaveLength(200);
+    // R95: the table draws a window of the loaded rows and counts them all.
+    expect(w.findAll("tbody tr[aria-rowindex]").length).toBeLessThanOrEqual(60);
+    expect(w.get("table").attributes("aria-rowcount")).toBe("201");
     w.unmount();
   });
 
@@ -132,9 +134,14 @@ describe("Setup › Spacecraft directory (#796)", () => {
     const w = await mountScreen();
     const more = w.findAll("button").find((b) => b.text() === "Load more");
     if (!more) throw new Error("no Load more");
+    // The operator is scrolled to the end of the 200 loaded rows (44 px each): the window is there.
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(8500);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      () => new DOMRect(0, -8500, 800, 0),
+    );
     await more.trigger("click");
     await flushPromises();
-    expect(w.findAll("tbody tr")).toHaveLength(400);
+    expect(w.get("table").attributes("aria-rowcount")).toBe("401");
     expect((document.activeElement as HTMLElement).textContent).toBe("Craft 201");
     // The later page sent no counts: the subtitle and the shown-of-total keep the first page's.
     expect(w.text()).toContain("450 spacecraft");

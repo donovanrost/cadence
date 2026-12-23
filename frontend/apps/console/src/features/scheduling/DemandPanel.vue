@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApListRow, ApPanel, useNow, craftName } from "@/ui";
+import { decoders } from "@/api";
+import { ApListRow, ApPanel, useNow, craftName, formatCount } from "@/ui";
 import { reasonText, type PlanDetail } from "./api/index.ts";
 import BookingIssues from "./BookingIssues.vue";
 import { isBooking, rejectedRows } from "./booking-state.ts";
 import { expiredRows } from "./offer-clock.ts";
 import { contactsShortText, coverage } from "./coverage.ts";
 import { gapSentence } from "./focus-day.ts";
+import { planCutText } from "./plan-cut.ts";
 import type { SpacecraftName } from "./names.ts";
 
 /** A · Demand: only spacecraft whose rule isn't met (ScheduleFlow R01: start from demand). */
@@ -19,6 +21,10 @@ const props = defineProps<{
 }>();
 defineEmits<{ focus: [spacecraftId: string] }>();
 
+/** What else the plan holds past the console's lists (QA-2416): one line, over every panel's counts. */
+const cutText = computed(() => planCutText(props.plan));
+/** Spacecraft the server sent past the demand list's cap; their rows are not read. */
+const omitted = computed(() => decoders.omittedOf(props.plan.demand.spacecraft));
 const unmet = computed(() => props.plan.demand.spacecraft.filter((s) => !s.rule_met));
 /** Rejected or failed bookings and expired offers lead the list (ScheduleFlow K1: rejections become A rows). */
 const now = useNow();
@@ -113,6 +119,22 @@ const meta = computed(() => {
           ? "Every spacecraft met its rule when the plan was drafted."
           : "Every spacecraft meets its rule in this draft."
       }}
+    </p>
+    <p
+      v-if="omitted > 0"
+      role="status"
+      class="m-0 border-t border-hairline px-4 py-2.5 text-sm text-text-2"
+    >
+      Showing the first {{ formatCount(plan.demand.spacecraft.length) }} of
+      {{ formatCount(plan.demand.spacecraft.length + omitted) }} spacecraft.
+      {{ formatCount(omitted) }} are not listed here.
+    </p>
+    <p
+      v-if="cutText"
+      role="status"
+      class="m-0 border-t border-hairline px-4 py-2.5 text-sm text-text-2"
+    >
+      {{ cutText }}
     </p>
     <p
       v-for="text in ruleText"

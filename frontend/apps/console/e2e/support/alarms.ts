@@ -40,7 +40,9 @@ export async function routeAlarms(page: Page, specs: readonly AlarmSpec[]): Prom
   const all = specs.map(row);
   await page.route(`${missionApi("alarms")}**`, async (route) => {
     const query = new URL(route.request().url()).searchParams;
-    const sc = query.get("spacecraft_id");
+    // The server takes `scid:<n>` where it takes an id (R50c): the detail screen asks by SCID.
+    const asked = query.get("spacecraft_id");
+    const sc = asked?.startsWith("scid:") ? spacecraftId(Number(asked.slice(5))) : asked;
     const q = query.get("q")?.toLowerCase() ?? null;
     const severity = query.get("severity");
     const pointId = query.get("point_id");

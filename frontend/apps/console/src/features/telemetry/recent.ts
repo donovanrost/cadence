@@ -7,7 +7,7 @@ import {
   type Scid,
 } from "@/api";
 import { computed, ref, watch, type Ref } from "vue";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
+import type { SpacecraftName } from "@/features/fleet/index.ts";
 import { seriesOf, type Selection } from "./selection.ts";
 
 /**
@@ -60,7 +60,7 @@ export function suggest(recent: readonly RecentPlot[], selection: Selection): Re
 export function useRecentPlots(
   missionId: Ref<string>,
   selection: Ref<Selection>,
-  fleet: Ref<readonly FleetSpacecraft[]>,
+  fleet: Ref<readonly SpacecraftName[]>,
 ) {
   const recent = ref<RecentPlot[]>(readRecent(missionId.value));
   watch(missionId, (m) => (recent.value = readRecent(m)));

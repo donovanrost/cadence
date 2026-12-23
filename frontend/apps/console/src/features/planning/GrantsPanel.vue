@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
-import { useRemoteQuery } from "@/api";
+import { decoders, useRemoteQuery } from "@/api";
 import { useSession } from "@/shell";
-import { ApButton, ApEmptyState, ApPanel, ApRemote, ApTable, type ApColumn } from "@/ui";
+import {
+  ApButton,
+  ApEmptyState,
+  ApPanel,
+  ApRemote,
+  ApTable,
+  formatCount,
+  type ApColumn,
+} from "@/ui";
 import GrantActions from "./GrantActions.vue";
 import GrantNarrow from "./GrantNarrow.vue";
 import GrantResume from "./GrantResume.vue";
@@ -75,8 +83,16 @@ const replaced = (g: Grant) =>
           headline="No grants"
           sentence="Without a grant, a person submits every plan Cadence drafts."
         />
+        <p
+          v-if="decoders.omittedOf(value.grants) > 0"
+          role="status"
+          class="m-0 border-b border-hairline px-3 py-2 text-sm text-text-2"
+        >
+          Showing the first {{ formatCount(value.grants.length) }} of
+          {{ formatCount(value.grants.length + decoders.omittedOf(value.grants)) }} grants.
+        </p>
         <ApTable
-          v-else
+          v-if="value.grants.length > 0"
           :columns="columns"
           :rows="value.grants"
           :row-key="(g: Grant) => g.id"

@@ -22,7 +22,8 @@ Query: `state` = `active` (default) | `cleared` | `all`; `severity` = `critical`
     "status": "new", "cleared_unacknowledged": false,
     "severity": "critical", "peak_severity": "critical", "source_state": "red_low",
     "spacecraft_id": "spacecraft-earendil-312",
-    "spacecraft": {"id": "spacecraft-earendil-312", "name": "EARENDIL-312", "scid": 312},
+    "spacecraft": {"id": "spacecraft-earendil-312", "name": "EARENDIL-312", "scid": 312, "plane": 4,
+                   "in_contact": false, "next_aos_at": "…"},
     "point": {"id": "EPS.VBAT", "name": "VBAT", "unit": "V"},
     "thresholds": {"red_low": 24.0, "yellow_low": 25.0, "yellow_high": 33.0, "red_high": 34.0},
     "context": {"limit_set_name": "DEFAULT", "limit_definition_id": "…", "limit_definition_version": 3},
@@ -43,10 +44,13 @@ Query: `state` = `active` (default) | `cleared` | `all`; `severity` = `critical`
   place never repeats or goes missing; one that moves between pages (acknowledged, escalated)
   shows where it now sorts, so it can appear twice or not at all. A cursor from another `state`
   matches nothing; a malformed one is `422 invalid_params` (`details.cursor`).
+- `spacecraft` (R97, QA-5003): the craft's name, SCID and `plane` (integer or null), and the contact facts of
+  the page: `in_contact` and `next_aos_at`, both `null` when the mission tracks no reservations (not
+  tracked is not "no contact"). A list or one episode needs no fleet read for them.
 - `summary` counts all active episodes in the mission, ignoring filters.
   `summary.latest_change` (U69 A6): the mission's newest state change, any episode, ignoring
   filters: `{at, kind: raised | escalated | deescalated | cleared, spacecraft_id | null,
-  episode_id}`, or `null` when there's none. People's actions (acknowledge, assign, notes) aren't
+  episode_id, spacecraft: {id, name, scid, plane} | null}`, or `null` when there's none. People's actions (acknowledge, assign, notes) aren't
   changes. `raised` is the episode opening (the event log's word).
 - `permissions`: the **viewer's** lifecycle permissions on this mission. Show Acknowledge only with
   `alarm.acknowledge` and Assign / Hand off with `alarm.assign`. The server enforces them anyway (`403 forbidden`).
@@ -88,6 +92,32 @@ episode itself is unchanged; a decoder that does not know it shows the server's 
 has `cause`, `unacknowledged`; notes carry the text in the payload.
 
 Errors: `404 episode_not_found`.
+
+**The detail does not grow with the history (QA-13201).** `events` is the newest 100 events of the
+episode, oldest first (`Cadence.Telemetry.Alarms.Queries` `@events_shown`), however many it has. The
+detail also carries what a screen derives from the whole history:
+
+```json
+{"events_total": 2003, "events_older_cursor": "…",
+ "last_escalation": {"id": "…", "at": "…", "to": "critical", "acknowledgement_cleared": true,
+   "acknowledged_before": false, "acknowledged_after": false}}
+```
+
+`events_total` counts every event; `events_older_cursor` is the cursor of the page before the oldest
+event held (`null` when `events` is the whole history); `last_escalation` is the newest `escalated`
+event of the whole history (`null` without one): `to` its payload's severity, `acknowledgement_cleared`
+its payload's flag (`null` when it carries none), `acknowledged_before` and `acknowledged_after`
+whether anyone acknowledged before and after it. Three statements whatever the history.
+
+## `GET /alarm-episodes/:episode_id/events`
+
+One page of the episode's older events, for a screen that needs more than the newest 100. Query:
+`cursor` (the detail's `events_older_cursor`, or a previous page's `meta.next_cursor`; without it,
+the newest events), `limit` 1 to 200 (default 50). Returns `{"data": {"events": [...]}, "meta":
+{"next_cursor": "…"}}`: the page's events in the detail's shape, oldest first, those just before
+the cursor; `next_cursor` is `null` at the start of the history. A keyset on `(at, id)`, so a page
+boundary holds while new events arrive. Errors: `404 episode_not_found`, `422 invalid_params`
+(`limit`, `cursor`).
 
 ## History (Investigate's History tab; owner: api)
 

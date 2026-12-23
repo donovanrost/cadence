@@ -20,6 +20,8 @@ defmodule Cadence.Commanding.Queue do
   alias Cadence.Commanding.CommandGroups.GroupRelease
   alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Commanding.Queue.EncodingPreview
+  alias Cadence.Commanding.Queue.HealthSample
+  alias Cadence.Commanding.Queue.OpenRequests
   alias Cadence.Commanding.Queue.Release
   alias Cadence.Commanding.Queue.ReleaseResolution
   alias Cadence.Commanding.Queue.ReleaseStore
@@ -168,6 +170,22 @@ defmodule Cadence.Commanding.Queue do
     RequestStore.list_requests(organization_id, mission_id, opts)
   end
 
+  @doc """
+  Ids of the requests that can be failed or uncertain with a transition at or after `since`
+  (`OpenRequests.failed_since/3`): the action queue's failure window.
+  """
+  @spec failed_command_request_ids(binary(), binary(), DateTime.t()) :: [binary()]
+  def failed_command_request_ids(organization_id, mission_id, %DateTime{} = since)
+      when is_binary(organization_id) and is_binary(mission_id),
+      do: OpenRequests.failed_since(organization_id, mission_id, since)
+
+  @doc "`OpenRequests.counts/4`: the mission's command counts by status, in one statement."
+  @spec open_command_counts(binary(), binary(), DateTime.t(), DateTime.t()) ::
+          %{atom() => non_neg_integer()}
+  def open_command_counts(organization_id, mission_id, %DateTime{} = now, %DateTime{} = since)
+      when is_binary(organization_id) and is_binary(mission_id),
+      do: OpenRequests.counts(organization_id, mission_id, now, since)
+
   @doc "`RequestStore.newest_by_pair/5`: the newest requests of each (endpoint, command) pair."
   @spec newest_command_requests_by_pair(binary(), binary(), [binary()], [binary()], pos_integer()) ::
           %{{binary(), binary()} => [CommandRequest.t()]}
@@ -188,6 +206,11 @@ defmodule Cadence.Commanding.Queue do
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
     RequestQueueStore.list_queue_entries(organization_id, mission_id, opts)
   end
+
+  @doc "What the mission health sampler reads of the queue, bounded: `HealthSample`."
+  @spec health_sample(binary(), binary(), DateTime.t(), DateTime.t()) :: HealthSample.t()
+  def health_sample(organization_id, mission_id, %DateTime{} = now, %DateTime{} = since),
+    do: HealthSample.load(organization_id, mission_id, now, since)
 
   @spec fetch_command_release_attempt(binary(), binary(), binary()) ::
           {:ok, CommandReleaseAttempt.t()} | {:error, term()}

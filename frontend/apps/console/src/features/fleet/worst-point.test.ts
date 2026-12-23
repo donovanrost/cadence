@@ -1,12 +1,11 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { decode, pointId } from "@/api/index.ts";
+import { missionId, pointId } from "@/api/index.ts";
 import { heroStatus } from "@/features/investigate/model.ts";
 import { deriveQueue } from "@/features/now/queue.ts";
-import { search } from "@/features/palette/results.ts";
-import { fleetReader, type FleetWorstPoint } from "./api.ts";
-import { fleetOf, spacecraftRow } from "./fixtures.test-support.ts";
+import { fetchFleetPage, type FleetWorstPoint } from "./api.ts";
+import { fleetOf, layoutOf, matchedCountsOf, spacecraftRow } from "./fixtures.test-support.ts";
 import FleetMatrix from "./FleetMatrix.vue";
 import FleetTable from "./FleetTable.vue";
 import { worstPointWhen } from "./worstPoint.ts";
@@ -70,7 +69,7 @@ describe("the worst point's source (#927)", () => {
     expect(worstPointWhen(ground(null), AT)).toBe("Check time not reported");
   });
 
-  it("decodes a source this console doesn't know, and then claims nothing", () => {
+  it("decodes a source this console doesn't know, and then claims nothing", async () => {
     const fleet = fleetOf([
       spacecraftRow(1, { state: "critical", worst_point: { ...live, source: "unrecognized" } }),
     ]);
@@ -79,8 +78,17 @@ describe("the worst point's source (#927)", () => {
     };
     const first = raw.spacecraft[0];
     if (first) first.worst_point.source = "satellite_gossip";
-    const r = decode(fleetReader, raw);
-    if (!r.ok) throw new Error(r.error.message);
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(
+        Response.json({
+          data: { ...raw, matched: 1, matched_counts: matchedCountsOf(fleet.spacecraft) },
+          meta: { next_cursor: null },
+        }),
+      ),
+    );
+    const r = await fetchFleetPage(missionId("m-1"), {});
+    vi.unstubAllGlobals();
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
     const point = r.value.spacecraft[0]?.worst_point;
     if (!point) throw new Error("no point");
     expect(point.source).toBe("unrecognized");
@@ -101,13 +109,6 @@ describe("where the worst point shows (#927)", () => {
     if (!crit || !caution) throw new Error("rows");
     expect(heroStatus(crit, null, AT).label).toBe("Critical · VBAT · Live alarm");
     expect(heroStatus(caution, null, AT).label).toBe("Caution · T1 · Checked 1m 17s ago");
-  });
-
-  it("the palette: a spacecraft result's subtitle says it", () => {
-    const results = search("EARENDIL", rows("2026-11-08T02:40:00Z"), [], false, AT);
-    const subtitles = results.map((r) => r.subtitle ?? "");
-    expect(subtitles.some((s) => s.startsWith("Critical · VBAT · Live alarm"))).toBe(true);
-    expect(subtitles.some((s) => s.startsWith("Caution · T1 · Checked 1m 17s ago"))).toBe(true);
   });
 
   const router = () =>
@@ -153,9 +154,9 @@ describe("where the worst point shows (#927)", () => {
     w.unmount();
   });
 
-  it("the matrix: the inspector says it (no room in the cells)", async () => {
+  it("the matrix: the inspector says the worst point, from the layout row (R66, no room in the cells)", async () => {
     const checked = new Date(Date.now() - 3 * 60_000).toISOString();
-    const [crit, caution] = rows(checked);
+    const [crit, caution] = rows(checked).map(layoutOf);
     if (!crit || !caution) throw new Error("rows");
     const w = mount(FleetMatrix, {
       props: { spacecraft: [crit, caution], selectedPlane: null },
@@ -164,9 +165,38 @@ describe("where the worst point shows (#927)", () => {
     });
     await flushPromises();
     await w.find(`[data-sc="${crit.id}"]`).trigger("mouseover");
+    expect(w.text()).toContain(`${crit.name} · SCID ${crit.scid} · Critical`);
     expect(w.text()).toContain("VBAT · Live alarm");
     await w.find(`[data-sc="${caution.id}"]`).trigger("mouseover");
     expect(w.text()).toMatch(/T1 · Checked \d+m( \d+s)? ago/);
     w.unmount();
+  });
+
+  it("the matrix: the inspector says when the craft was last heard, the newer of the row and the pushes", async () => {
+    const heardAt = new Date(Date.now() - 90_000).toISOString();
+    // 50 minutes, not 60: an hour plus the test's own milliseconds reads "1h 00m", not "5Xm".
+    const old = new Date(Date.now() - 3_000_000).toISOString();
+    const [sc] = [spacecraftRow(1, { last_received_at: old })].map(layoutOf);
+    if (!sc) throw new Error("rows");
+    const mounted = (heard: string | null) =>
+      mount(FleetMatrix, {
+        props: { spacecraft: [sc], selectedPlane: null, heardAt: () => heard },
+        global: { plugins: [router()] },
+        attachTo: document.body,
+      });
+    const pushed = mounted(heardAt);
+    await flushPromises();
+    await pushed.find(`[data-sc="${sc.id}"]`).trigger("mouseover");
+    expect(pushed.text()).toMatch(/last TLM 1m \d+s/);
+    pushed.unmount();
+    // A push older than the row's own receipt does not move the clock back.
+    const stale = mounted(new Date(Date.now() - 7_200_000).toISOString());
+    await flushPromises();
+    await stale.find(`[data-sc="${sc.id}"]`).trigger("mouseover");
+    // The row's own 50-minute receipt, not the 2-hour push (the screen's shared clock may run a few
+    // seconds behind this test's Date.now, so assert minutes and the absence of hours, not an exact value).
+    expect(stale.text()).toMatch(/last TLM 4\dm|last TLM 5\dm/);
+    expect(stale.text()).not.toMatch(/last TLM \dh/);
+    stale.unmount();
   });
 });

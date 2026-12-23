@@ -9,8 +9,8 @@ import {
   FleetStatStrip,
   layoutMatrix,
   matrixNaturalHeight,
-  useFleet,
-  type FleetSpacecraft,
+  useFleetRoster,
+  type FleetLayoutRow,
 } from "@/features/fleet/index.ts";
 import ActionQueuePanel from "./ActionQueuePanel.vue";
 import ConstellationPanel from "./ConstellationPanel.vue";
@@ -24,7 +24,11 @@ import { useActionQueue } from "./useActionQueue.ts";
 const scope = useMissionScope();
 const route = useRoute();
 const router = useRouter();
-const fleet = useFleet(computed(() => scope.value.mission.id));
+/** The stat strip and headline read the envelope of a page of 10; the drawings read the layout. */
+const fleet = useFleetRoster(
+  computed(() => scope.value.mission.id),
+  { pageSize: 10, layout: true },
+);
 
 const snapshot = computed(() =>
   fleet.state.value.status === "ready" ? fleet.state.value.value : null,
@@ -32,8 +36,11 @@ const snapshot = computed(() =>
 /** A3's panel chrome around the matrix rows: header, body padding, footer row, borders. */
 const A3_CHROME_PX = 124;
 /** Row 2 takes what the matrix needs at 16px cells, capped so A1/A2 keep ≥55% (ux review). */
+const layoutRows = computed(() =>
+  fleet.layout.value.status === "ready" ? fleet.layout.value.value.rows : [],
+);
 const a3Need = computed(() => {
-  const rows = snapshot.value ? layoutMatrix(snapshot.value.spacecraft).rows.length : 0;
+  const rows = layoutMatrix(layoutRows.value).rows.length;
   return `${matrixNaturalHeight(rows) + A3_CHROME_PX}px`;
 });
 const session = useSession();
@@ -46,7 +53,12 @@ const queue = computed(() =>
   actionQueue.items.value.status === "ready" ? actionQueue.items.value.value : [],
 );
 const headline = computed(() => {
-  if (snapshot.value) return nowHeadline(snapshot.value, queue.value);
+  // A partial queue cannot say all is well: with nothing urgent in what was read, say so.
+  if (snapshot.value) {
+    const headline = nowHeadline(snapshot.value, queue.value);
+    const clear = !queue.value.some((item) => item.priority === 1);
+    return clear && actionQueue.unavailable.value.length > 0 ? "Queue incomplete" : headline;
+  }
   return fleet.state.value.status === "failed"
     ? "Fleet status unavailable"
     : "Loading fleet status";
@@ -67,11 +79,11 @@ function selectPlane(plane: number | null) {
     .replace({ query: plane === null ? rest : { ...rest, plane: String(plane) } })
     .catch(navigationFailed);
 }
-function openSpacecraft(sc: FleetSpacecraft) {
+function openSpacecraft(sc: FleetLayoutRow) {
   router.push({ name: "ops.spacecraft", params: { scId: sc.scid } }).catch(navigationFailed);
 }
 function openById(id: string) {
-  const sc = snapshot.value?.spacecraft.find((row) => row.id === id);
+  const sc = layoutRows.value.find((row) => row.id === id);
   if (sc) openSpacecraft(sc);
 }
 </script>
@@ -97,7 +109,8 @@ function openById(id: string) {
         >
           <ConstellationPanel
             class="h-[360px] max-md:hidden console:h-auto"
-            :spacecraft="value.spacecraft"
+            :state="fleet.layout.value"
+            @retry="fleet.refetch"
             :selected-plane="selectedPlane"
             @open="openById"
             @select-plane="selectPlane"
@@ -106,6 +119,7 @@ function openById(id: string) {
             class="order-first min-h-[320px] md:order-none console:min-h-0"
             :state="actionQueue.items.value"
             :unshown="actionQueue.unshown.value"
+            :unavailable="actionQueue.unavailable.value"
             @retry="actionQueue.refetch"
             @retried="actionQueue.applyRetry"
             :nominal="value.counts.nominal"
@@ -117,16 +131,25 @@ function openById(id: string) {
             pane
             class="h-[460px] max-md:hidden console:h-auto"
           >
-            <FleetMatrix
-              fit-height
-              table-link
-              :spacecraft="value.spacecraft"
-              :selected-plane="selectedPlane"
-              @open="openSpacecraft"
-              @select-plane="selectPlane"
-            />
+            <ApRemote
+              :state="fleet.layout.value"
+              loading-label="LOADING LAYOUT…"
+              @retry="fleet.refetch"
+            >
+              <template #default="{ value: layout }">
+                <FleetMatrix
+                  fit-height
+                  table-link
+                  :spacecraft="layout.rows"
+                  :selected-plane="selectedPlane"
+                  :heard-at="fleet.heardAt"
+                  @open="openSpacecraft"
+                  @select-plane="selectPlane"
+                />
+              </template>
+            </ApRemote>
           </ApPanel>
-          <PassesPanel class="max-md:hidden" :spacecraft="value.spacecraft" />
+          <PassesPanel class="max-md:hidden" />
         </div>
       </template>
     </ApRemote>

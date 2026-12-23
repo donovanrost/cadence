@@ -51,7 +51,10 @@ const latest = useRemoteQuery(
   ),
   (k, signal) => fetchLatestValues(k.m, k.p, k.sc, signal),
 );
-useMissionInvalidation(missionId, ["telemetry"], latest.refetch, { throttleMs: 10_000 });
+useMissionInvalidation(missionId, ["telemetry"], latest.refetch, {
+  throttleMs: 10_000,
+  focus: { spacecraftIds: () => ids.value },
+});
 const current = computed((): CurrentValues => {
   const s = latest.state.value;
   const values = s.status === "ready" ? s.value.values : [];

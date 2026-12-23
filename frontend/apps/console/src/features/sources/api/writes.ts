@@ -20,6 +20,7 @@ const option = <T extends readonly string[]>(keys: T) =>
 
 /** R1: what Register offers, in the server's words. */
 const optionsReader = d.object({
+  // bound: the registered source adapters, fixed by the loaded extensions (apps/cadence_data_connections/lib/cadence/data_connections/data_source_directory.ex:122)
   logical_sources: d.array(d.object({ key: d.token, label: d.string }), 200),
   kinds: d.array(
     d.object({ key: d.known(registerKinds), label: d.string, requires_credentials: d.boolean }),
@@ -94,13 +95,14 @@ export const binding = d.object({
 });
 
 /** R2: one source, its bindings, and its newest 20 runs. */
-const detailReader = d.object({
+export const sourceDetailReader = d.object({
   source: sourceReader,
-  bindings: d.array(binding, 200),
+  bindings: d.cut(binding, 200, "Source bindings"),
+  // bound: the detail sends the newest 20 runs (apps/cadence_web/lib/cadence_web/console/data_connections/data_source_writes_controller.ex:359)
   runs: d.array(run, 20),
 });
 
-export type SourceDetail = Decoded<typeof detailReader>;
+export type SourceDetail = Decoded<typeof sourceDetailReader>;
 
 export type SourceKey = Readonly<{ missionId: MissionId; sourceId: string }>;
 
@@ -110,7 +112,7 @@ export function fetchSourceDetail(
 ): Promise<ApiResult<SourceDetail>> {
   return request(
     `${base(k.missionId)}/data-sources/${encodeURIComponent(k.sourceId)}`,
-    detailReader,
+    sourceDetailReader,
     { signal },
   );
 }

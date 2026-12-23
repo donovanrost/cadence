@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useDebounce } from "@/debounce.ts";
 import type { MissionId } from "@/api/index.ts";
-import type { SpacecraftId } from "@/api/index.ts";
+import type { SpacecraftLocator } from "@/api/index.ts";
 import { computed, nextTick, ref, watch } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { ApButton, ApField, ApRemote } from "@/ui";
@@ -13,7 +13,7 @@ import { fetchPoints, type TelemetryPoint } from "@/features/telemetry/index.ts"
  */
 const props = defineProps<{
   missionId: MissionId;
-  spacecraftId: SpacecraftId;
+  spacecraftId: SpacecraftLocator;
   /** Already plotted (the alarm's point and the added ones). */
   exclude: readonly string[];
   full: boolean;

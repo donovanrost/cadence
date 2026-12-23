@@ -33,8 +33,16 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation.Event do
           filters: map(),
           layer_filters: %{optional(layer()) => map()},
           measurements: map(),
+          scope: scope(),
           occurred_at: DateTime.t()
         }
+
+  @typedoc """
+  What the change is about: the spacecraft it touched, or `:all` when it is mission-wide or the
+  producer could not narrow it. A subscriber that watches one spacecraft may ignore an event that
+  names others.
+  """
+  @type scope :: %{spacecraft_ids: [binary()] | :all}
 
   @enforce_keys [
     :boundary,
@@ -45,7 +53,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation.Event do
     :measurements,
     :occurred_at
   ]
-  defstruct @enforce_keys
+  defstruct @enforce_keys ++ [scope: %{spacecraft_ids: :all}]
 
   @known_boundaries [
     :dashboard_version_changed,
@@ -111,6 +119,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation.Event do
       filters: filters,
       layer_filters: layer_filters,
       measurements: normalize_measurements(measurements),
+      scope: Keyword.get(opts, :scope, %{spacecraft_ids: :all}),
       occurred_at: Keyword.get_lazy(opts, :occurred_at, &DateTime.utc_now/0)
     }
   end
@@ -132,6 +141,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation.Event do
          normalize_layer_filters(get_attr(metadata, :layer_filters)),
          measurements,
          domain_fact: domain_fact,
+         scope: scope_value(get_attr(metadata, :scope)),
          occurred_at: occurred_at(metadata, opts)
        )}
     else
@@ -259,6 +269,9 @@ defmodule Cadence.Workspace.Dashboards.RuntimeInvalidation.Event do
   end
 
   defp source_health_wait_state?(_state), do: false
+
+  defp scope_value(%{spacecraft_ids: ids}) when is_list(ids), do: %{spacecraft_ids: ids}
+  defp scope_value(_scope), do: %{spacecraft_ids: :all}
 
   defp map_value(value) when is_map(value), do: value
   defp map_value(_value), do: %{}

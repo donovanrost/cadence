@@ -58,15 +58,18 @@ defmodule Cadence.Models.ApprovalRows do
     end)
   end
 
-  @doc "Report documents by id (the audit's approvals name the report they saw)."
-  @spec reports(binary(), binary(), [binary()]) :: %{binary() => map()}
-  def reports(_organization_id, _mission_id, []), do: %{}
+  @doc """
+  Report documents by id, for any of `mission_ids` (the audit's approvals name the report they
+  saw).
+  """
+  @spec reports(binary(), [binary()], [binary()]) :: %{binary() => map()}
+  def reports(_organization_id, _mission_ids, []), do: %{}
 
-  def reports(organization_id, mission_id, report_ids) do
+  def reports(organization_id, mission_ids, report_ids) do
     ComparisonReportRow
     |> where(
       [row],
-      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+      row.organization_id == ^organization_id and row.mission_id in ^mission_ids and
         row.comparison_report_id in ^report_ids
     )
     |> select([row], {row.comparison_report_id, row.report})

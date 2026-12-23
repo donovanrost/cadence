@@ -55,13 +55,21 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStore.Batch do
 
   def repin(_transport, []), do: :ok
 
-  def repin(transport, current) do
-    %{organization_id: org, mission_id: mission, version: version, transport_id: id} = transport
-    next = Enum.map(current, &%{&1 | transport_version: version})
+  def repin(transport, current), do: repin_many(%{transport.transport_id => transport}, current)
+
+  @doc """
+  Refreshes the current routes of one or many transports (all of one mission) in one pass: the
+  spacecraft, providers, plans, source endpoints and artifacts are read and written once for the
+  routes of every transport in `transports`, which maps a transport id to its new version.
+  """
+  def repin_many(_transports, []), do: :ok
+
+  def repin_many(transports, current) do
+    %{organization_id: org, mission_id: mission} = transports |> Map.values() |> hd()
+    next = Enum.map(current, &%{&1 | transport_version: transports[&1.transport_id].version})
     changes = Enum.zip_with(current, next, &{&1, &2, :updated})
     enabled = Enum.filter(changes, fn {_, rule, _} -> rule.enabled? end)
     spacecraft_ids = Enum.map(enabled, fn {_, rule, _} -> rule.spacecraft_id end)
-    transports = %{id => transport}
 
     with {:ok, spacecraft} <-
            Spacecraft.fetch_spacecrafts_in_batches(org, mission, spacecraft_ids),
@@ -74,7 +82,7 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStore.Batch do
          :ok <- persist_artifacts(plans) do
       refreshed = Map.new(plans, fn {rule, _, _, _} -> {rule.routing_rule_id, rule} end)
       rules = Enum.map(next, &Map.get(refreshed, &1.routing_rule_id, &1))
-      write_repinned_rules(transport, rules)
+      write_repinned_rules(transports, rules)
     else
       {:error, _route_id, reason} -> {:error, reason}
       {:error, _reason} = error -> error
@@ -91,10 +99,10 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStore.Batch do
     end
   end
 
-  defp write_repinned_rules(transport, rules) do
+  defp write_repinned_rules(transports, rules) do
     count = length(rules)
 
-    with {^count, _rows} <- update_route_pins(transport, rules),
+    with {^count, _rows} <- update_route_pins(transports, rules),
          {:ok, _} <-
            BulkInsert.changesets(
              RoutingRuleEventRow,
@@ -107,29 +115,39 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStore.Batch do
     end
   end
 
-  defp update_route_pins(transport, rules) do
+  defp update_route_pins(transports, rules) do
+    %{organization_id: org, mission_id: mission} = transports |> Map.values() |> hd()
+
     changes =
       Enum.map(rules, fn rule ->
         %{
           id: rule.routing_rule_id,
+          transport: rule.transport_id,
+          version: transports[rule.transport_id].version,
           assignment: rule.materialized_link_assignment_id,
           metadata: JsonDocument.wrap_value(rule.metadata)
         }
       end)
 
-    types = %{id: :string, assignment: :string, metadata: :map}
+    types = %{
+      id: :string,
+      transport: :string,
+      version: :integer,
+      assignment: :string,
+      metadata: :map
+    }
+
     now = DateTime.utc_now()
 
     from(row in RoutingRuleRow,
       join: refreshed in values(changes, types),
       on: row.routing_rule_id == refreshed.id,
       where:
-        row.organization_id == ^transport.organization_id and
-          row.mission_id == ^transport.mission_id and
-          row.transport_id == ^transport.transport_id and row.lifecycle_state == "active",
+        row.organization_id == ^org and row.mission_id == ^mission and
+          row.transport_id == refreshed.transport and row.lifecycle_state == "active",
       update: [
         set: [
-          transport_version: ^transport.version,
+          transport_version: refreshed.version,
           materialized_link_assignment_id: refreshed.assignment,
           metadata: refreshed.metadata,
           updated_at: ^now

@@ -102,11 +102,11 @@ defmodule Cadence.Fleet.ModelPromotion.WithdrawnPins do
   """
   @spec affected(binary(), binary()) :: %{binary() => [binary()]}
   def affected(organization_id, mission_id) do
-    with {:ok, activation} <-
+    with {:ok, %{metadata: %{"fleet" => %{"sha256" => fleet_sha}}}} <-
            ActivationGenerations.fetch_active_activation(organization_id, mission_id),
-         {:ok, entries} <- Snapshot.entries(activation.metadata) do
-      running = Map.new(entries, fn {id, entry} -> {id, revision(entry)} end)
-      bases = bases(organization_id, mission_id, running)
+         [revisions] <-
+           Map.values(Snapshot.distinct_revisions(organization_id, mission_id, [fleet_sha])) do
+      bases = approval_bases(organization_id, mission_id, revisions)
 
       withdrawn =
         ModelRevisionDecisions.withdrawals(
@@ -115,10 +115,13 @@ defmodule Cadence.Fleet.ModelPromotion.WithdrawnPins do
           bases |> Map.values() |> Enum.uniq()
         )
 
-      running
-      |> Enum.map(fn {id, revision} -> {id, Map.get(bases, revision)} end)
-      |> Enum.filter(fn {_id, base} -> Map.has_key?(withdrawn, base) end)
-      |> Enum.group_by(fn {_id, base} -> base end, fn {id, _base} -> id end)
+      running_withdrawn =
+        for {revision, base} <- bases, Map.has_key?(withdrawn, base), do: revision
+
+      organization_id
+      |> Snapshot.spacecraft_on_revisions(mission_id, fleet_sha, running_withdrawn)
+      |> Enum.group_by(fn {revision, _ids} -> Map.fetch!(bases, revision) end, &elem(&1, 1))
+      |> Map.new(fn {base, lists} -> {base, lists |> List.flatten() |> Enum.sort()} end)
     else
       _none -> %{}
     end
@@ -145,8 +148,11 @@ defmodule Cadence.Fleet.ModelPromotion.WithdrawnPins do
 
   # `%{running_revision => approval base}` for the revisions the craft run (`nil` for a craft with
   # no model): one read for any number of revisions.
-  defp bases(organization_id, mission_id, running) do
-    revisions = running |> Map.values() |> Enum.filter(&is_binary/1) |> Enum.uniq()
+  defp bases(organization_id, mission_id, running),
+    do: approval_bases(organization_id, mission_id, Map.values(running))
+
+  defp approval_bases(organization_id, mission_id, revisions) do
+    revisions = revisions |> Enum.filter(&is_binary/1) |> Enum.uniq()
     MissionModels.approval_bases(organization_id, mission_id, revisions)
   end
 

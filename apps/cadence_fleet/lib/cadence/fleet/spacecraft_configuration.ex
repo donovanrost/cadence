@@ -84,7 +84,7 @@ defmodule Cadence.Fleet.SpacecraftConfiguration do
     _ -> {:ok, %{"outcome" => "application_needs_review"}}
   end
 
-  @doc "The spacecraft configuration entries of the mission's active generation (`Active.load/1`)."
-  @spec active_configuration(map()) :: {:ok, map()} | {:error, term()}
-  def active_configuration(mission), do: Active.load(mission)
+  @doc "The active generation and the entries of `spacecraft_ids` in it (`Active.load_for/2`)."
+  @spec active_configuration(map(), [String.t()]) :: {:ok, map()} | {:error, term()}
+  def active_configuration(mission, spacecraft_ids), do: Active.load_for(mission, spacecraft_ids)
 end

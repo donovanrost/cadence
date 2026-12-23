@@ -13,7 +13,7 @@ defmodule Cadence.Fleet.SpacecraftSwitches do
         }
   def running(mission, spacecraft_id) do
     entry =
-      case SpacecraftConfiguration.active_configuration(mission) do
+      case SpacecraftConfiguration.active_configuration(mission, [spacecraft_id]) do
         {:ok, %{entries: entries}} -> Map.get(entries, spacecraft_id)
         _unavailable -> nil
       end

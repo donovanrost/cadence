@@ -1,6 +1,12 @@
 import { planeWord } from "@/ui";
 import type { LocationQuery, LocationQueryRaw } from "vue-router";
-import { fleetStates, type FleetSpacecraft, type FleetState } from "./api.ts";
+import {
+  fleetStates,
+  type FleetLayoutRow,
+  type FleetQuery,
+  type FleetSpacecraft,
+  type FleetState,
+} from "./api.ts";
 import { fleetStateWord } from "./matrix.ts";
 
 /**
@@ -60,11 +66,24 @@ export const isFiltered = (filter: FleetFilter) =>
   filter.contact ||
   filter.q !== "";
 
-/** Name substring or SCID prefix, case-insensitive. */
-export function matches(sc: FleetSpacecraft, filter: FleetFilter): boolean {
+/** What the server is asked: its filters are these, so the page it answers is already narrowed. */
+export const fleetQueryOf = (filter: FleetFilter): FleetQuery => ({
+  states: filter.states,
+  plane: filter.plane,
+  profile: filter.profile,
+  q: filter.q,
+  contact: filter.contact,
+});
+
+/**
+ * The matrix dims what the filters leave out, from the layout rows: plane, state, profile, contact
+ * and the text (name substring or SCID prefix, case-insensitive). The same filters the server
+ * applies to the table, over the layout the matrix already holds (R66).
+ */
+export function matchesLayout(sc: FleetLayoutRow, filter: FleetFilter): boolean {
   if (filter.plane !== null && sc.plane !== filter.plane) return false;
   if (filter.states.length > 0 && !filter.states.includes(sc.state)) return false;
-  if (filter.profile !== null && sc.profile?.id !== filter.profile) return false;
+  if (filter.profile !== null && sc.profile_id !== filter.profile) return false;
   if (filter.contact && sc.in_contact !== true) return false;
   if (filter.q !== "") {
     const q = filter.q.toLowerCase();
@@ -88,23 +107,14 @@ export function describeFilter(filter: FleetFilter, profileName: (id: string) =>
     .join(" + ");
 }
 
-const PRECEDENCE: Readonly<Record<FleetState, number>> = {
-  critical: 0,
-  caution: 1,
-  stale: 2,
-  nominal: 3,
-  never_heard: 4,
-};
-
-/** Table order: state precedence, then name. */
-export const byStateThenName = (a: FleetSpacecraft, b: FleetSpacecraft) =>
-  PRECEDENCE[a.state] - PRECEDENCE[b.state] || a.name.localeCompare(b.name);
-
 /**
  * Next contact (OpsLists §Fleet/Alarms): `In contact`, `T−38m`, `T−3h 10m`; null when nothing is
  * booked or it's unknown. No station code: the fleet read doesn't carry one.
  */
-export function nextContact(sc: FleetSpacecraft, now: Date): string | null {
+export function nextContact(
+  sc: Pick<FleetSpacecraft, "in_contact" | "next_aos_at">,
+  now: Date,
+): string | null {
   if (sc.in_contact) return "In contact";
   if (!sc.next_aos_at) return null;
   const min = Math.round((Date.parse(sc.next_aos_at) - now.getTime()) / 60_000);

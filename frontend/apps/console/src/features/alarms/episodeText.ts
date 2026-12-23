@@ -70,24 +70,17 @@ export function statusLine(
 
 /**
  * "Ack cleared · escalated to critical" while an escalation has dropped the acknowledgement and
- * nobody has re-acknowledged (U16). Uses the event's `acknowledgement_cleared` flag, or, when it's
- * absent, infers it: an acknowledgement before the escalation and none after.
+ * nobody has re-acknowledged (U16). Reads the server's `last_escalation` (found over the episode's
+ * whole history; the events a detail holds are only the newest): the event's own
+ * `acknowledgement_cleared` flag, or, when it says none, an acknowledgement before the escalation
+ * and none after.
  */
 export function escalationNotice(detail: EpisodeDetail): string | null {
-  if (detail.status !== "new") return null;
-  let i = -1;
-  detail.events.forEach((e, index) => {
-    if (e.kind === "escalated") i = index;
-  });
-  const last = detail.events[i];
-  if (!last) return null;
-  const flag = field(last.payload, "acknowledgement_cleared");
-  const ackedBefore = detail.events.slice(0, i).some((e) => e.kind === "acknowledged");
-  const ackedAfter = detail.events.slice(i + 1).some((e) => e.kind === "acknowledged");
-  const cleared = flag === true || (flag === undefined && ackedBefore && !ackedAfter);
-  return cleared
-    ? `Ack cleared · escalated to ${text(field(last.payload, "to")) ?? detail.severity}`
-    : null;
+  const last = detail.last_escalation;
+  if (detail.status !== "new" || !last) return null;
+  const cleared =
+    last.acknowledgement_cleared ?? (last.acknowledged_before && !last.acknowledged_after);
+  return cleared ? `Ack cleared · escalated to ${last.to ?? detail.severity}` : null;
 }
 
 const by = (event: EpisodeEvent) => (event.actor?.name ? ` by ${event.actor.name}` : "");

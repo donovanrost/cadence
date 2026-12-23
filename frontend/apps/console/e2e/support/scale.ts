@@ -1,5 +1,5 @@
 import type { Page, WebSocketRoute } from "@playwright/test";
-import { missionApi } from "./console.ts";
+import { fleetPushFrom, readWholeFleet, routeFleetReads } from "./fleet-serve.ts";
 import { DEMO } from "./env.ts";
 import { changedFleet, isJson, numberOf, scaleFleet, type Json } from "./scale-fleet.ts";
 import {
@@ -24,6 +24,8 @@ export interface ScaleProbe {
   tasks: number[];
   readyAt: number | null;
   pushes: number[];
+  /** Moves the long tasks the observer has seen but not yet delivered into `tasks`. */
+  flush: () => void;
 }
 
 declare global {
@@ -69,15 +71,10 @@ export async function serveScaledFleet(
   let scaled: Json | null = null;
   const fleet = async (): Promise<Json> => {
     if (scaled) return scaled;
-    const response = await page.request.get(`/api/v1/missions/${DEMO.missionId}/fleet`);
-    const body: unknown = await response.json();
-    if (!isJson(body) || !isJson(body["data"])) throw new Error("scale fixture: unexpected body");
-    scaled = scaleFleet(body["data"], size);
+    scaled = scaleFleet(await readWholeFleet(page), size);
     return scaled;
   };
-  await page.route(missionApi("fleet"), async (route) => {
-    await route.fulfill({ json: { data: await fleet() } }).catch(() => undefined);
-  });
+  await routeFleetReads(page, fleet);
   await servePasses(page, fleet);
 
   const topic = `mission:${DEMO.missionId}`;
@@ -104,7 +101,7 @@ export async function serveScaledFleet(
         joinRef = ref;
         seq = numberOf(push["seq"]);
         void fleet().then((data) => {
-          ws.send(JSON.stringify([ref, msgRef, topic, "fleet", { ...push, ...data }]));
+          ws.send(JSON.stringify([ref, msgRef, topic, "fleet", fleetPushFrom(push, data)]));
         });
       });
     },
@@ -119,7 +116,7 @@ export async function serveScaledFleet(
       if (!socket) throw new Error("scale fixture: no live socket to push on");
       const data = changedFleet(await fleet(), round);
       seq += 1;
-      const payload = { ...data, seq, full: true, heard: {}, removed: [] };
+      const payload = fleetPushFrom({ seq, full: true, heard: {}, removed: [] }, data);
       socket.send(JSON.stringify([joinRef, null, topic, "fleet", payload]));
     },
   };
@@ -186,7 +183,8 @@ async function servePasses(page: Page, fleet: () => Promise<Json>): Promise<void
 }
 
 /**
- * Installs the in-page probes before the app loads:
+ * Installs the in-page probes before the app loads. Call it after `serveScaledFleet` (init scripts
+ * run in the order they were added, and the socket probe wraps the mock that one installs):
  * - long tasks (PerformanceObserver, buffered);
  * - "ready": the first frame where the shell is ready, the app's GET /fleet body has arrived, and
  *   no loading status is left in <main>; checked once per frame on a handful of elements only;
@@ -196,12 +194,19 @@ async function servePasses(page: Page, fleet: () => Promise<Json>): Promise<void
  */
 export async function installScaleProbes(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    const probe: ScaleProbe = { tasks: [], readyAt: null, pushes: [] };
-    window.__scale = probe;
-
-    new PerformanceObserver((list) => {
+    const longTaskObserver = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) probe.tasks.push(entry.duration);
-    }).observe({ type: "longtask", buffered: true });
+    });
+    const probe: ScaleProbe = {
+      tasks: [],
+      readyAt: null,
+      pushes: [],
+      flush: () => {
+        for (const entry of longTaskObserver.takeRecords()) probe.tasks.push(entry.duration);
+      },
+    };
+    window.__scale = probe;
+    longTaskObserver.observe({ type: "longtask", buffered: true });
 
     // A response fulfilled by page.route gets no Resource Timing entry, so the probe watches the
     // app's own fetch of GET /fleet and marks it once the body has arrived.
@@ -217,10 +222,14 @@ export async function installScaleProbes(page: Page): Promise<void> {
           .then(() => (fleetRead = true));
       return response;
     };
-    const fleetDone = () => fleetRead;
+    // A screen that no longer reads GET /fleet (R50c moved Alarms, Contacts and Compose off it)
+    // has no body to wait for: the console's own ready mark stands in for it (MS2).
+    const fleetDone = () => fleetRead || document.body.hasAttribute("data-screen-ready");
     const loading = (main: Element) =>
-      Array.from(main.querySelectorAll('[role="status"]')).some((s) =>
-        /loading/i.test(s.textContent ?? ""),
+      Array.from(main.querySelectorAll('[role="status"]')).some(
+        // R66: Compose's matrix is closed until opened and its "Loading matrix…" status stays in a
+        // closed panel; only a status the operator can see counts.
+        (s) => /loading/i.test(s.textContent ?? "") && s.checkVisibility(),
       );
     const watch = () => {
       const main = document.querySelector("main");
@@ -230,27 +239,25 @@ export async function installScaleProbes(page: Page): Promise<void> {
     };
     requestAnimationFrame(watch);
 
-    const handlers = new WeakMap<object, unknown>();
-    const descriptor = Object.getOwnPropertyDescriptor(WebSocket.prototype, "onmessage");
-    Object.defineProperty(WebSocket.prototype, "onmessage", {
-      configurable: true,
-      get(this: WebSocket) {
-        return handlers.get(this) ?? null;
-      },
-      set(this: WebSocket, handler: ((event: MessageEvent) => void) | null) {
-        handlers.set(this, handler);
-        descriptor?.set?.call(this, (event: MessageEvent) => {
-          const fleet = typeof event.data === "string" && event.data.includes('"fleet",{');
+    // The app's socket is Playwright's mock (`serveScaledFleet`), which dispatches the frames it is
+    // sent as `message` events and keeps a real WebSocket of its own inside. The probe subclasses
+    // `window.WebSocket` (the mock, so this script runs after `serveScaledFleet`) and listens
+    // first, so it times the frames the app is given. Hooking `WebSocket.prototype.onmessage`
+    // instead saw the mock's inner real socket: the server's own frames, never the injected ones.
+    const Base = window.WebSocket;
+    window.WebSocket = class extends Base {
+      constructor(...args: ConstructorParameters<typeof WebSocket>) {
+        super(...args);
+        this.addEventListener("message", (event) => {
+          if (typeof event.data !== "string" || !event.data.includes('"fleet",{')) return;
           const start = performance.now();
-          handler?.call(this, event);
-          if (!fleet) return;
           requestAnimationFrame(() => {
             document.body.getBoundingClientRect();
             probe.pushes.push(performance.now() - start);
           });
         });
-      },
-    });
+      }
+    };
   });
 }
 
@@ -278,9 +285,22 @@ export async function pushTimes(page: Page): Promise<number[]> {
   return page.evaluate(() => [...(window.__scale?.pushes ?? [])]);
 }
 
-/** Long-task durations so far. */
+/**
+ * Long-task durations so far. Waits two animation frames, so the frame of a push is presented, then
+ * takes the records the observer has not delivered yet: it waits for a state, not for a time.
+ */
 export async function longTasks(page: Page): Promise<number[]> {
-  return page.evaluate(() => [...(window.__scale?.tasks ?? [])]);
+  return page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            window.__scale?.flush();
+            resolve([...(window.__scale?.tasks ?? [])]);
+          }),
+        ),
+      ),
+  );
 }
 
 /** JS heap in use after a forced garbage collection, in MB (Chromium, via CDP). */

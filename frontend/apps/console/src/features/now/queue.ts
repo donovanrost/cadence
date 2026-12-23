@@ -4,6 +4,7 @@ import { plural, type OpState } from "@/ui";
 import {
   worstPointWhen,
   type Fleet,
+  type FleetEnvelope,
   type FleetSpacecraft,
   type RawLimitState,
 } from "@/features/fleet/index.ts";
@@ -90,7 +91,12 @@ export type QueueItem = Readonly<{
   /** The row has nothing to open (a job with no pass): no route button. */
   noAction?: boolean;
   /** A folded row's members: its action opens them in a sheet (U30 pattern) instead of routing. */
-  list?: Readonly<{ title: string; rows: readonly QueueListRow[] }>;
+  list?: Readonly<{
+    title: string;
+    rows: readonly QueueListRow[];
+    /** A grouped item's page is not all of it: the way to every member (a paged screen). */
+    more?: Readonly<{ label: string; to: RouteLocationRaw }>;
+  }>;
 }>;
 
 export type QueueListRow = Readonly<{
@@ -275,7 +281,7 @@ export function deriveQueue(fleet: Fleet): QueueItem[] {
 }
 
 /** The page h1 (Now spec, Header). */
-export function nowHeadline(fleet: Fleet, queue: readonly QueueItem[]): string {
+export function nowHeadline(fleet: FleetEnvelope, queue: readonly QueueItem[]): string {
   const c = fleet.counts;
   if (c.total === 0) return "No spacecraft yet";
   const needYou = new Set(

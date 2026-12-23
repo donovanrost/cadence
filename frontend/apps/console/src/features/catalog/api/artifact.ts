@@ -17,7 +17,7 @@ export const artifactRunCap = 50;
  */
 const base = (missionId: MissionId) => `/missions/${encodeURIComponent(missionId)}/catalog`;
 
-const artifactReader = d.object({
+export const artifactReader = d.object({
   artifact: d.object({
     id: d.token,
     file_name: d.string,
@@ -34,7 +34,7 @@ const artifactReader = d.object({
     database: d.object({ id: d.token, name: d.string }),
     download_url: d.string,
   }),
-  revisions: d.array(
+  revisions: d.cut(
     d.object({
       id: d.token,
       number: d.integer,
@@ -42,7 +42,9 @@ const artifactReader = d.object({
       imported_at: d.timestamp,
     }),
     200,
+    "Source file revisions",
   ),
+  // bound: Enum.take(runs, 50) (apps/cadence_fleet/lib/cadence/fleet/catalog_overview.ex:106)
   import_runs: d.array(importRunRow, artifactRunCap),
   permissions: catalogPermissions,
 });

@@ -1,0 +1,19 @@
+{
+  "id": "e2e-no-sign-in-in-tests",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": "No sign-in inside a test: reuse the persona's saved storageState (auth.setup.ts). Sign-in is the subject only in shell.e2e.ts (session switching).",
+  "rule":
+    {
+      "kind": "call_expression",
+      "has": { "field": "function", "kind": "identifier", "regex": "^(signIn|signInByApi)$" },
+    },
+  "files": ["apps/console/e2e/**"],
+  "ignores": [
+      # Permanent: the setup project, the helper itself, and the spec whose subject is the session.
+      "apps/console/e2e/auth.setup.ts",
+      "apps/console/e2e/support/sign-in.ts",
+      "apps/console/e2e/shell.e2e.ts",
+      "ast-grep/fixtures/**",
+    ],
+}

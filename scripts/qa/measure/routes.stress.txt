@@ -1,0 +1,6 @@
+/missions/:mission_id/action-queue
+/missions/:mission_id/counts
+/missions/:mission_id/fleet
+/missions/:mission_id/fleet|limit=50|aggregate
+/missions/:mission_id/fleet/layout||aggregate
+/missions/:mission_id/command-groups|limit=25&tab=pending|list_page

@@ -20,6 +20,7 @@ const historyBody = (point: string) => ({
     to: "2026-11-16T10:00:00Z",
     bucket_width_ms: 60_000,
     truncated: false,
+    resolution: "raw",
     buckets: [],
   },
 });
@@ -46,18 +47,18 @@ describe("Telemetry series (ux, §11c(D))", () => {
     if (!q) throw new Error("no scope");
     await flushPromises();
     expect(q.state.value.status).toBe("ready");
-    expect(q.refreshFailed.value).toBeNull();
+    expect(q.state.value).not.toHaveProperty("stale");
 
     fail = true;
     q.refetch();
     await flushPromises();
-    expect(q.state.value.status).toBe("ready");
-    expect(q.refreshFailed.value?.readAt).toBeInstanceOf(Date);
+    const kept = q.state.value;
+    expect(kept.status).toBe("ready");
+    expect(kept.status === "ready" && kept.stale?.reason).toBe("refresh_failed");
 
     series.value = [{ scid: scid(1), pointId: pointIdReader("EPS.IBAT") }];
     await flushPromises();
     expect(q.state.value.status).toBe("failed");
-    expect(q.refreshFailed.value).toBeNull();
     scope.stop();
   });
 });

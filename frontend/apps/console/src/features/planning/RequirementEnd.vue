@@ -13,7 +13,7 @@ import {
   type RequirementDetail,
 } from "./requirements.ts";
 import { endRequirement } from "./api/index.ts";
-import { supersedeSentence } from "./supersedes.ts";
+import { openDrafts, supersedeSentence } from "./supersedes.ts";
 import { fetchRequirementSupersedes } from "./api/index.ts";
 
 /**
@@ -70,9 +70,7 @@ const supersedes = useRemoteQuery(
   fetchRequirementSupersedes,
 );
 const drafts = computed(() =>
-  supersedes.state.value.status === "ready"
-    ? supersedes.state.value.value.filter((d) => d.state !== "superseded")
-    : [],
+  supersedes.state.value.status === "ready" ? openDrafts(supersedes.state.value.value) : [],
 );
 const blocked = computed(() => (reason.value.trim() === "" ? "Give a reason first." : null));
 watch(action, () => {

@@ -1,13 +1,13 @@
 import { type Decoded, type ApiResult, request, decoders } from "@/api/index.ts";
 
-const { array, integer, nullable, object, string, token } = decoders;
+const { integer, nullable, object, string, token } = decoders;
 
 const revisionRef = object({ id: token, number: integer, label: nullable(string) });
 
 /** api 34b8cc27 (setup.md "…/rollout"): what staging this revision on each profile would move. */
 export const rolloutReader = object({
   revision: revisionRef,
-  profiles: array(
+  profiles: decoders.cut(
     object({
       id: token,
       name: string,
@@ -21,6 +21,7 @@ export const rolloutReader = object({
       moves_all: integer,
     }),
     1000,
+    "Rollout profiles",
   ),
   unprofiled_count: integer,
 });

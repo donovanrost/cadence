@@ -10,7 +10,7 @@ defmodule Cadence.Contacts.ContactViews.FindingWindows do
     max_gap_s = Keyword.fetch!(opts, :max_gap_s)
     query = PassWindows.finding_bookings(org, mission, DateTime.add(from, -max_gap_s), to)
     {bookings_sql, bindings} = SQL.to_sql(:all, Repo, query)
-    payload = payload(from, to, opts)
+    payload = payload(org, mission, from, to, opts)
     argument = "$#{length(bindings) + 1}::jsonb"
 
     %{rows: [[conflicts, gaps, findings]]} =
@@ -19,7 +19,7 @@ defmodule Cadence.Contacts.ContactViews.FindingWindows do
     {%{conflicts: conflicts, gaps: gaps}, findings || []}
   end
 
-  defp payload(from, to, opts) do
+  defp payload(org, mission, from, to, opts) do
     {at, id} =
       case Keyword.fetch!(opts, :after) do
         nil -> {nil, nil}
@@ -45,7 +45,8 @@ defmodule Cadence.Contacts.ContactViews.FindingWindows do
       limit: Keyword.fetch!(opts, :limit) + 1,
       after_at: at,
       after_id: id,
-      spacecraft_ids: Keyword.fetch!(opts, :spacecraft_ids),
+      organization_id: org,
+      mission_id: mission,
       station_ids_by_ref: Keyword.fetch!(opts, :station_ids_by_ref),
       outages: outages
     }
@@ -102,9 +103,12 @@ defmodule Cadence.Contacts.ContactViews.FindingWindows do
       FROM bookings b CROSS JOIN bounds w WHERE b.ends_at < w.from_at
       ORDER BY b.spacecraft_id, b.starts_at DESC, b.id COLLATE "C" DESC
     ), origins AS (
-      SELECT craft.id AS spacecraft_id, coalesce(p.ends_at, w.from_at) AS starts_at
-      FROM jsonb_array_elements_text(#{argument}->'spacecraft_ids') craft(id)
-      CROSS JOIN bounds w LEFT JOIN previous p ON p.spacecraft_id = craft.id
+      SELECT craft.spacecraft_id, coalesce(p.ends_at, w.from_at) AS starts_at
+      FROM fleet.fleet_spacecraft_directory craft
+      CROSS JOIN bounds w LEFT JOIN previous p ON p.spacecraft_id = craft.spacecraft_id
+      WHERE craft.organization_id = #{argument}->>'organization_id'
+        AND craft.mission_id = #{argument}->>'mission_id'
+        AND craft.lifecycle_state = 'active'
     ), coverage_bookings AS MATERIALIZED (
       SELECT o.spacecraft_id, b.id, b.starts_at, b.ends_at,
              greatest(o.starts_at, max(b.ends_at) OVER (

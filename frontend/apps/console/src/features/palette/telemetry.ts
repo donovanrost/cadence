@@ -1,5 +1,5 @@
 import { formatValue, withUnit } from "@/features/alarms/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
+import type { SpacecraftName } from "@/features/fleet/index.ts";
 import { pointLimits, type TelemetryPoint } from "@/features/telemetry/index.ts";
 import type { PaletteItem } from "./results.ts";
 
@@ -8,15 +8,15 @@ import type { PaletteItem } from "./results.ts";
  * spacecraft and shows its latest value; plain `vbat` searches the mission's point set.
  * ↵ opens Telemetry with the point plotted (the spacecraft Telemetry tab isn't built yet).
  */
-export type TelemetryQuery = Readonly<{ q: string; spacecraft: FleetSpacecraft | null }>;
+export type TelemetryQuery = Readonly<{ q: string; spacecraft: SpacecraftName | null }>;
 
 /** Null when there's nothing worth asking the server (under 2 characters). */
 export function telemetryQuery(
   text: string,
-  fleet: readonly FleetSpacecraft[],
+  spacecraft: readonly SpacecraftName[],
 ): TelemetryQuery | null {
   const [first = "", ...rest] = text.trim().split(/\s+/);
-  const sc = fleet.find(
+  const sc = spacecraft.find(
     (s) => String(s.scid) === first || s.name.toLowerCase() === first.toLowerCase(),
   );
   if (sc && rest.length) {
@@ -29,7 +29,7 @@ export function telemetryQuery(
 
 export function pointItems(
   points: readonly TelemetryPoint[],
-  spacecraft: FleetSpacecraft | null,
+  spacecraft: SpacecraftName | null,
 ): PaletteItem[] {
   return points.map((p, rank) => {
     const latest = p.latest ?? null;

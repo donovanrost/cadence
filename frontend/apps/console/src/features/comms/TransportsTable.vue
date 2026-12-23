@@ -16,7 +16,9 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ refused: [outcome: RefusalOutcome] }>();
 const cols = (): readonly ApColumn[] =>
-  props.canStage ? [...props.columns, { key: "actions", label: "", align: "end" }] : props.columns;
+  props.canStage
+    ? [...props.columns, { key: "actions", label: "Actions", hiddenLabel: true, align: "end" }]
+    : props.columns;
 </script>
 
 <template>

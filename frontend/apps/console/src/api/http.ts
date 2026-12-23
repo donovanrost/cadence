@@ -49,7 +49,24 @@ export type RequestOptions = Readonly<{
   method?: Method;
   body?: unknown;
   signal?: AbortSignal;
+  /** Gives up after this long. Default: `READ_TIMEOUT_MS` for a GET, none for a write (outcome unknown). */
+  timeoutMs?: number;
 }>;
+
+/**
+ * A read that has not answered by now is reported, not waited on (QA-2413). Twice the screen
+ * never-ready limit (15 s), far above the response targets. Writes have no default: after a timeout
+ * their outcome is unknown, and imports and uploads run legitimately long.
+ */
+export const READ_TIMEOUT_MS = 30_000;
+
+function timeoutError(ms: number): ApiError {
+  return {
+    kind: "unavailable",
+    status: 0,
+    message: `The server didn't answer within ${Math.round(ms / 1000)} s`,
+  };
+}
 
 async function readJson(response: Response): Promise<unknown> {
   const text = await response.text();
@@ -129,25 +146,46 @@ async function send(
   const csrf = currentCsrfToken();
   if (method !== "GET" && csrf) headers["x-csrf-token"] = csrf;
 
-  let response: Response;
+  const limit = options.timeoutMs ?? (method === "GET" ? READ_TIMEOUT_MS : null);
+  // The timer is ours (not AbortSignal.timeout) so it is cleared when the read settles.
+  const timer = new AbortController();
+  let timedOutFlag = false;
+  const handle =
+    limit === null
+      ? null
+      : setTimeout(() => {
+          timedOutFlag = true;
+          timer.abort();
+        }, limit);
+  const signal =
+    limit === null
+      ? options.signal
+      : options.signal
+        ? AbortSignal.any([options.signal, timer.signal])
+        : timer.signal;
+  const timedOut = () => timedOutFlag && !options.signal?.aborted;
+
   try {
-    response = await fetch(`${API_BASE}${path}`, {
+    const response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
       credentials: "same-origin",
       ...(options.body === undefined
         ? {}
         : { body: options.body instanceof FormData ? options.body : JSON.stringify(options.body) }),
-      ...(options.signal ? { signal: options.signal } : {}),
+      ...(signal ? { signal } : {}),
     });
+    // The signal also covers the body, so a stalled body is the same timeout.
+    const body = await readJson(response);
+    if (!response.ok) return { ok: false, error: toError(response.status, body) };
+    return { ok: true, status: response.status, body };
   } catch (error) {
+    if (timedOut() && limit !== null) return { ok: false, error: timeoutError(limit) };
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     return { ok: false, error: { kind: "unavailable", status: 0, message: "Network unreachable" } };
+  } finally {
+    if (handle !== null) clearTimeout(handle);
   }
-
-  const body = await readJson(response);
-  if (!response.ok) return { ok: false, error: toError(response.status, body) };
-  return { ok: true, status: response.status, body };
 }
 
 /**

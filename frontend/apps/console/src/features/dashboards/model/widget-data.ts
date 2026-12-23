@@ -63,7 +63,7 @@ const limitWords = (s: LaneSegment) => (s.limit ? limitLabel[s.limit].toLowerCas
  * window. "Last", not "now": the window may end before the present (U20, ux #461).
  */
 export function laneSentence(label: string, segments: readonly LaneSegment[]): string {
-  const words = (s: LaneSegment) => `${s.state}${s.limit ? ` (${limitWords(s)})` : ""}`;
+  const words = (s: LaneSegment) => `${s.state}${s.limit ? ` (${limitWords(s) ?? ""})` : ""}`;
   const first = segments[0];
   const last = segments.at(-1);
   if (!first || !last) return `${label}: no states.`;
@@ -78,7 +78,7 @@ export function laneSentence(label: string, segments: readonly LaneSegment[]): s
  * presentational, so each state and when it started is said here, not only in the hover title.
  */
 export const segmentLine = (s: LaneSegment): string =>
-  `${s.state}${s.limit ? `, ${limitWords(s)},` : ""} from ${formatTime(s.from)}`;
+  `${s.state}${s.limit ? `, ${limitWords(s) ?? ""},` : ""} from ${formatTime(s.from)}`;
 
 export const primaryFrames = (placement: WorkspacePlacement) =>
   placement.frames.filter((frame) => frame.role === "primary");

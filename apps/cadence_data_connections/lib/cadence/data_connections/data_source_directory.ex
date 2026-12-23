@@ -24,11 +24,7 @@ defmodule Cadence.DataConnections.DataSourceDirectory do
       |> SourceHealth.list_source_health_statuses(mission_id)
       |> Enum.group_by(& &1.data_source_id)
 
-    received =
-      organization_id
-      |> DataSourceViews.list_source_watermark_statuses(mission_id)
-      |> Enum.group_by(& &1.data_source_id, & &1.latest_receipt_time)
-      |> Map.new(fn {id, times} -> {id, times |> Enum.reject(&is_nil/1) |> max_time()} end)
+    received = DataSourceViews.latest_receipts_by_source(organization_id, mission_id)
 
     organization_id
     |> DataSourceViews.list_data_sources(mission_id)

@@ -10,21 +10,20 @@ defmodule Cadence.Workspace.OrganizationAudit.DashboardEvents do
   alias Cadence.Workspace.DashboardDefinitions
   alias Cadence.Workspace.DashboardDefinitions.Contracts.LifecycleEvent
   @types [:published, :archived, :restored]
-  @all 2_000_000_000
 
   @impl true
-  def entries_since(organization_id, {:mission, mission_id}, _since),
-    do: list(organization_id, mission_id)
+  def entries_since(organization_id, {:missions, mission_ids}, since),
+    do: list(organization_id, mission_ids, since)
 
   def entries_since(_organization_id, :organization, _since), do: []
 
-  defp list(organization_id, mission_id) do
+  defp list(organization_id, mission_ids, since) do
     events =
       organization_id
-      |> DashboardDefinitions.list_mission_lifecycle_events(mission_id, @types, @all)
+      |> DashboardDefinitions.list_mission_lifecycle_events(mission_ids, @types, since)
       |> Enum.filter(&shown?/1)
 
-    names = names(organization_id, mission_id, events)
+    names = names(organization_id, mission_ids, events)
     Enum.map(events, &event(&1, names))
   end
 
@@ -44,6 +43,7 @@ defmodule Cadence.Workspace.OrganizationAudit.DashboardEvents do
       action: "#{verb(event.event_type)} dashboard #{name}",
       target: %{kind: "dashboard", id: event.dashboard_id, label: name},
       mission: nil,
+      mission_id: event.mission_id,
       reason: nil
     }
   end
@@ -52,11 +52,8 @@ defmodule Cadence.Workspace.OrganizationAudit.DashboardEvents do
   defp verb(:archived), do: "Archived"
   defp verb(:restored), do: "Restored"
 
-  defp names(_organization_id, _mission_id, []), do: %{}
+  defp names(_organization_id, _mission_ids, []), do: %{}
 
-  defp names(organization_id, mission_id, _events) do
-    (DashboardDefinitions.list_summaries(organization_id, mission_id) ++
-       DashboardDefinitions.list_archived_summaries(organization_id, mission_id))
-    |> Map.new(&{&1.dashboard_id, &1.name})
-  end
+  defp names(organization_id, mission_ids, _events),
+    do: DashboardDefinitions.dashboard_names(organization_id, mission_ids)
 end

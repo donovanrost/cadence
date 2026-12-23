@@ -1,6 +1,8 @@
 defmodule Cadence.GroundNetwork.ElementSetsTest do
   use Cadence.DataCase, async: true
 
+  import Ecto.Query, only: [from: 2]
+
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.GroundNetwork.ElementSets
   alias Cadence.GroundNetwork.ElementSets.Contracts.ElementSet
@@ -33,6 +35,30 @@ defmodule Cadence.GroundNetwork.ElementSetsTest do
     assert %ElementSet{element_set_id: id} = ElementSets.current(c.org, c.mission, c.craft)
     assert id == second.element_set_id
     assert Repo.aggregate(ElementSets.ElementSetRow, :count) == 3
+  end
+
+  test "counts the active spacecraft without an element set, mission-wide or for one", c do
+    [second, third] = insert_spacecraft!(c.org, c.mission, 2)
+    [archived] = insert_spacecraft!(c.org, c.mission, 1)
+
+    Repo.update_all(
+      from(row in SpacecraftRow, where: row.spacecraft_id == ^archived),
+      set: [lifecycle_state: "archived"]
+    )
+
+    assert ElementSets.count_without_sets(c.org, c.mission) == 3
+
+    assert {:ok, [{:created, _set}]} =
+             submit(c, [%{spacecraft_id: c.craft, input: {:tle, tle(1, 100.0)}}])
+
+    assert ElementSets.count_without_sets(c.org, c.mission) == 2
+    assert ElementSets.count_without_sets(c.org, c.mission, c.craft) == 0
+    assert ElementSets.count_without_sets(c.org, c.mission, second) == 1
+    assert ElementSets.count_without_sets(c.org, c.mission, third) == 1
+    # An archived spacecraft and an unknown id are not counted.
+    assert ElementSets.count_without_sets(c.org, c.mission, archived) == 0
+    assert ElementSets.count_without_sets(c.org, c.mission, "craft-missing") == 0
+    assert ElementSets.count_without_sets(c.org, "other-org", nil) == 0
   end
 
   test "answers each item on its own: refusals, unknown spacecraft and repeats", c do

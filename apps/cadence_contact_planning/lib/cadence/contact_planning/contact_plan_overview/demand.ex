@@ -21,8 +21,8 @@ defmodule Cadence.ContactPlanning.ContactPlanOverview.Demand do
   def demand(organization_id, mission_id, %ContactPlanVersion{} = version, passes),
     do: details(organization_id, mission_id, version, passes).demand
 
-  @doc "The demand and unsatisfied requirements, with one batched lookup of their pinned versions."
-  def details(organization_id, mission_id, %ContactPlanVersion{} = version, passes) do
+  @doc "The demand and unsatisfied requirements, with one batched lookup of their pinned versions (`opts[:stations]`: the caller's station index)."
+  def details(organization_id, mission_id, %ContactPlanVersion{} = version, passes, opts \\ []) do
     evaluations = (version.coverage_document || %{})["requirements"] || []
     unmet = (version.unsatisfied_document || %{})["requirements"] || []
 
@@ -33,7 +33,7 @@ defmodule Cadence.ContactPlanning.ContactPlanOverview.Demand do
           uniq: true,
           do: {id, rev}
 
-    versions = RequirementList.fetch_versions(organization_id, mission_id, pins)
+    versions = RequirementList.fetch_rule_versions(organization_id, mission_id, pins)
     counts = PlanDemandCounts.load(organization_id, mission_id, evaluations, unmet)
 
     rules =
@@ -43,7 +43,7 @@ defmodule Cadence.ContactPlanning.ContactPlanOverview.Demand do
 
     day = PlanMeasures.day(passes)
     by_craft = Enum.group_by(passes, &(&1.route_binding_document || %{})["spacecraft_id"])
-    uplinks = PlanMeasures.uplink_passes_by_spacecraft(organization_id, mission_id, passes)
+    uplinks = PlanMeasures.uplink_passes_by_spacecraft(organization_id, mission_id, passes, opts)
 
     spacecraft =
       rules

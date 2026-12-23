@@ -4,8 +4,11 @@ Code.require_file("invitations.exs", __DIR__)
 Code.require_file("route_changes.exs", __DIR__)
 Code.require_file("earendil_dashboard_import.exs", __DIR__)
 Code.require_file("console_coverage.exs", __DIR__)
+Code.require_file("earendil_pass_fixture.exs", __DIR__)
+Code.require_file("earendil_alarm_fixture.exs", __DIR__)
 Code.require_file("earendil_orbits.exs", __DIR__)
 Code.require_file("earendil_simulator.exs", __DIR__)
+Code.require_file("earendil_provider_ref.exs", __DIR__)
 
 defmodule EarendilSeed do
   @moduledoc false
@@ -49,6 +52,7 @@ defmodule EarendilSeed do
     password = System.fetch_env!("CADENCE_ADMIN_PASSWORD")
     approve_configuration? = System.get_env("EARENDIL_SEED_APPROVE_CONFIGURATION", "1") != "0"
     command_fixture? = System.get_env("EARENDIL_SEED_COMMAND_FIXTURE") == "1"
+    alarm_fixture? = System.get_env("EARENDIL_SEED_ALARM_FIXTURE") == "1"
 
     client = phase("admin session", fn -> sign_in(base, email, password) end)
 
@@ -113,6 +117,16 @@ defmodule EarendilSeed do
     if command_fixture? do
       phase("console commanding craft activation", fn ->
         activate_command_fixture_craft(client, approver, mission_id, count)
+      end)
+
+      phase("command fixture pass and group", fn ->
+        EarendilPassFixture.seed(client, mission_id, command_fixture_craft(count))
+      end)
+    end
+
+    if alarm_fixture? do
+      phase("telemetry pass for the alarm path", fn ->
+        EarendilAlarmFixture.seed(client, mission_id, count, command_fixture_craft(count))
       end)
     end
 
@@ -356,7 +370,7 @@ defmodule EarendilSeed do
           client
 
         true ->
-          stage_fleet(client, mission_id, missing, site_rows, composition_id)
+          stage_fleet(client, approver, mission_id, missing, site_rows, composition_id)
       end
 
     approve_change_set(client, approver, mission_id)
@@ -475,7 +489,8 @@ defmodule EarendilSeed do
            mission_id,
            "earendil-routes",
            "Seed Earendil extra routes",
-           transport_ops ++ routes
+           transport_ops ++ routes,
+           fn -> approve_change_set(client, approver, mission_id) end
          ) do
       :applied -> :ok
       {:in_review, _id, _version} -> approve_change_set(client, approver, mission_id)
@@ -510,7 +525,7 @@ defmodule EarendilSeed do
           id = "spacecraft-earendil-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
           base = "/missions/#{mission_id}/spacecraft/#{id}"
           {_client, source, sources} = managed_source(client, base, id)
-          expected_ref = "EARENDIL-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
+          expected_ref = EarendilProviderRef.name(index, count)
 
           RouteChanges.provider_ref_ops(sources, source, expected_ref, "reflect-orbital-v1")
         end,
@@ -527,7 +542,8 @@ defmodule EarendilSeed do
            mission_id,
            "earendil-provider-refs",
            "Set Earendil provider spacecraft references",
-           ops
+           ops,
+           fn -> approve_change_set(client, approver, mission_id) end
          ) do
       :applied -> :ok
       {:in_review, _id, _version} -> approve_change_set(client, approver, mission_id)
@@ -554,7 +570,7 @@ defmodule EarendilSeed do
     {reviews, switches} =
       1..count
       |> Task.async_stream(
-        &seed_one_configuration(client, mission_id, &1, revision_id, apids),
+        &seed_one_configuration(client, mission_id, &1, count, revision_id, apids),
         max_concurrency: 8,
         timeout: :infinity,
         ordered: false
@@ -579,11 +595,11 @@ defmodule EarendilSeed do
     client
   end
 
-  defp seed_one_configuration(client, mission_id, index, revision_id, apids) do
+  defp seed_one_configuration(client, mission_id, index, count, revision_id, apids) do
     id = "spacecraft-earendil-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
     base = "/missions/#{mission_id}/spacecraft/#{id}"
     {client, source, _sources} = managed_source(client, base, id)
-    expected_ref = "EARENDIL-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
+    expected_ref = EarendilProviderRef.name(index, count)
 
     unless source["source_ref"] == expected_ref,
       do: fail!("configuration", "#{id}: managed source lacks provider reference")
@@ -702,9 +718,11 @@ defmodule EarendilSeed do
 
   # CI leaves the other 499 configuration drafts untouched. This craft follows the same
   # second-person review path as a normal activation so command preflight has an active catalog.
+  defp command_fixture_craft(count),
+    do: "spacecraft-earendil-#{count |> Integer.to_string() |> String.pad_leading(3, "0")}"
+
   defp activate_command_fixture_craft(client, approver, mission_id, count) do
-    spacecraft_id =
-      "spacecraft-earendil-#{count |> Integer.to_string() |> String.pad_leading(3, "0")}"
+    spacecraft_id = command_fixture_craft(count)
 
     path = "/missions/#{mission_id}/spacecraft/#{spacecraft_id}/configuration/workspace"
     {client, snapshot} = request!(client, :get, path)
@@ -741,7 +759,8 @@ defmodule EarendilSeed do
            mission_id,
            "earendil-switches",
            "Enable Earendil telemetry and commanding",
-           ops
+           ops,
+           fn -> approve_change_set(client, approver, mission_id) end
          ) do
       :applied -> :ok
       {:in_review, _id, _version} -> approve_change_set(client, approver, mission_id)
@@ -783,17 +802,28 @@ defmodule EarendilSeed do
     client
   end
 
-  defp stage_fleet(client, mission_id, missing, site_rows, composition_id) do
+  # A stored change set holds at most `RouteChanges.set_limit/0` ops (QA-12701). The sites and the
+  # profile go first, then the spacecraft in batches; before a batch would overflow the set, the
+  # set is submitted and approved by the second administrator (as the last one is), and the next starts.
+  defp stage_fleet(client, approver, mission_id, missing, site_rows, composition_id) do
     {client, setup} =
       phase("stage sites and profile", fn ->
         stage_setup(client, mission_id, site_rows, composition_id)
       end)
 
-    {client, staged} =
+    first = %{client: client, last: setup, in_set: length(site_rows) + 1, with_profile?: true}
+
+    %{client: client, last: staged} =
       phase("stage #{length(missing)} spacecraft", fn ->
-        Enum.reduce(Enum.chunk_every(missing, @batch_size), {client, setup}, fn batch,
-                                                                                {client, _last} ->
-          stage_batch(client, mission_id, batch, composition_id)
+        missing
+        |> Enum.chunk_every(@batch_size)
+        |> Enum.reduce(first, fn batch, state ->
+          state = make_room(state, approver, mission_id, length(batch))
+
+          {client, stage} =
+            stage_batch(state.client, mission_id, batch, composition_id, state.with_profile?)
+
+          %{state | client: client, last: stage, in_set: state.in_set + length(batch)}
         end)
       end)
 
@@ -812,6 +842,17 @@ defmodule EarendilSeed do
     )
 
     client
+  end
+
+  # Submits and approves the set when `adding` more ops would not fit; the profile is live after that.
+  defp make_room(%{in_set: in_set} = state, approver, mission_id, adding) do
+    if in_set + adding > RouteChanges.set_limit() do
+      IO.puts("  change set full at #{in_set} ops: submit and approve it, start the next")
+      approve_change_set(state.client, approver, mission_id)
+      %{state | in_set: 0, with_profile?: false}
+    else
+      state
+    end
   end
 
   defp stage_setup(client, mission_id, site_rows, composition_id) do
@@ -869,13 +910,13 @@ defmodule EarendilSeed do
     }
   end
 
-  defp stage_batch(client, mission_id, batch, composition_id) do
+  defp stage_batch(client, mission_id, batch, composition_id, with_profile?) do
     ops = Enum.map(batch, &spacecraft_op/1)
+    # Once the profile is applied, a preview that creates it again would say it already exists.
+    preview_ops = if with_profile?, do: [profile_op(composition_id) | ops], else: ops
 
     {client, preview} =
-      request!(client, :post, "/missions/#{mission_id}/config/preview", %{
-        ops: [profile_op(composition_id) | ops]
-      })
+      request!(client, :post, "/missions/#{mission_id}/config/preview", %{ops: preview_ops})
 
     unless preview["verdict"] == "go", do: fail!("fleet preview", preview)
 

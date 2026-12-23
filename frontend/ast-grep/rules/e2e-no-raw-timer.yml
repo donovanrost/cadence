@@ -1,0 +1,13 @@
+{
+  "id": "e2e-no-raw-timer",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": "No setTimeout or setInterval in e2e, in specs, support or page.evaluate. Wait for a state (waitForFunction, a locator, a response); for a push cost, read PerformanceObserver.takeRecords().",
+  "rule":
+    {
+      "kind": "call_expression",
+      "has": { "field": "function", "kind": "identifier", "regex": "^(setTimeout|setInterval)$" },
+    },
+  "files": ["apps/console/e2e/**"],
+  "ignores": ["ast-grep/fixtures/**"],
+}

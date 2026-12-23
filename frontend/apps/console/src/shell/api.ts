@@ -5,6 +5,7 @@ import {
   type ApiResult,
   request,
 } from "@/api/index.ts";
+import { unavailableSources } from "@/features/now/unavailable.ts";
 import { sessionReader } from "@/api/session.ts";
 
 /** Contract: docs/apogee/api/ops.md, `GET /missions/:id/counts`. A null count means "can't compute". */
@@ -24,7 +25,16 @@ export const countsReader = d.object({
   contacts: d.nullable(d.object({ in_contact: d.integer })),
   // U31 (3d891b4b): open "needs acknowledgment" items, for the mobile Now badge. Optional so an
   // older server's /counts still decodes.
-  attention: d.optional(d.nullable(d.object({ open: d.integer, acknowledged: d.integer }))),
+  attention: d.optional(
+    d.nullable(
+      d.object({
+        open: d.integer,
+        acknowledged: d.integer,
+        /** Sources that could not be counted: the totals are partial while there are any. */
+        degraded: d.optional(unavailableSources),
+      }),
+    ),
+  ),
   /**
    * U38: whether the mission runtime applied the active configuration (domain
    * MissionRuntimeStatus, same source and 60 s debounce as the mission_runtime attention item).

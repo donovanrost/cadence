@@ -17,6 +17,12 @@ import {
   type Reserve,
 } from "./singleBookings.ts";
 
+/** The spacecraft picker and the name lookup read the server; the offers' reads are the subject here. */
+vi.mock("@/features/fleet/index.ts", () => ({
+  SpacecraftPicker: { template: "<span />" },
+  useSpacecraftNames: () => ({ nameOf: () => null }),
+}));
+
 /** #895: the sheet's predicted_passes handler, run by hand. */
 const live = vi.hoisted(() => ({ handlers: [] as Array<() => void> }));
 vi.mock("@/live/index.ts", async (original) => ({
@@ -179,7 +185,7 @@ describe("BookPassSheet", () => {
     fetch.mockResolvedValueOnce(reply(reserve({ outcome: "requested" })));
     vi.stubGlobal("fetch", fetch);
     const w = mount(BookPassSheet, {
-      props: { missionId: missionIdReader("m"), fleet: [spacecraftRow(1)] },
+      props: { missionId: missionIdReader("m") },
       attachTo: document.body,
     });
     // oxlint-disable-next-line typescript/no-unsafe-call, typescript/no-unsafe-member-access -- vue-tsc checks the exposed open(); the lint type service can't resolve SFC instances.
@@ -279,7 +285,7 @@ describe("BookPassSheet on a finished prediction run (#895)", () => {
     );
     vi.stubGlobal("fetch", fetch);
     const w = mount(BookPassSheet, {
-      props: { missionId: missionIdReader("m"), fleet: [spacecraftRow(1)] },
+      props: { missionId: missionIdReader("m") },
       attachTo: document.body,
     });
     // oxlint-disable-next-line typescript/no-unsafe-call, typescript/no-unsafe-member-access -- vue-tsc checks the exposed open(); the lint type service can't resolve SFC instances.

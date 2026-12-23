@@ -4,6 +4,7 @@ defmodule CadenceWeb.Console.Workspace.DashboardAPITest do
 
   import CadenceWeb.OpsDashboardPageTestSupport
 
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Workspace.DashboardDefinitions.Documents
   alias CadenceWeb.TestFixtures
 
@@ -66,6 +67,99 @@ defmodule CadenceWeb.Console.Workspace.DashboardAPITest do
 
     assert %{"error" => %{"details" => %{"field" => "range"}}} =
              c |> show("?from=yesterday&to=now") |> json_response(422)
+  end
+
+  describe "the scope past the first page (QA-2316)" do
+    setup c do
+      # More spacecraft than a page of options; "Craft 12" sorts last.
+      crafts =
+        for n <- 1..12 do
+          label = n |> Integer.to_string() |> String.pad_leading(2, "0")
+          TestFixtures.persist_spacecraft!(c.mission, display_name: "Craft #{label}", scid: n)
+        end
+
+      %{crafts: crafts}
+    end
+
+    test "a spacecraft beyond the options' first page is a valid scope, and is listed", c do
+      last = List.last(c.crafts)
+
+      data =
+        c
+        |> show("?from=now-6h&to=now&spacecraft_id=#{last.spacecraft_id}")
+        |> json_response(200)
+        |> Map.fetch!("data")
+
+      ids = Enum.map(data["scope_options"], & &1["id"])
+      assert length(ids) == 11
+      assert List.last(ids) == last.spacecraft_id
+      assert %{"name" => "Craft 12", "scid" => 12} = List.last(data["scope_options"])
+
+      # Without a scope: the first page by name, never the fleet.
+      data = c |> show("?from=now-6h&to=now") |> json_response(200) |> Map.fetch!("data")
+      assert length(data["scope_options"]) == 10
+    end
+
+    test "an archived spacecraft or another mission's is not a scope", c do
+      gone = hd(c.crafts)
+
+      {:ok, _} =
+        SpacecraftStore.archive_spacecraft(
+          c.mission.organization_id,
+          c.mission.mission_id,
+          gone.spacecraft_id,
+          %{}
+        )
+
+      assert %{"error" => %{"details" => %{"field" => "spacecraft_id"}}} =
+               c
+               |> show("?from=now-6h&to=now&spacecraft_id=#{gone.spacecraft_id}")
+               |> json_response(422)
+    end
+
+    defp search(c, query) do
+      c.user
+      |> TestFixtures.member_conn()
+      |> get("/api/v1/missions/#{c.mission.mission_id}/dashboards/scope-spacecraft" <> query)
+      |> json_response(200)
+    end
+
+    test "the scope search finds by name or SCID, pages and counts the matches", c do
+      body = search(c, "?q=craft%201")
+
+      assert Enum.map(body["data"]["spacecraft"], & &1["name"]) == [
+               "Craft 10",
+               "Craft 11",
+               "Craft 12"
+             ]
+
+      assert body["data"]["matched"] == 3
+
+      body = search(c, "?q=7")
+      assert [%{"name" => "Craft 07", "scid" => 7}] = body["data"]["spacecraft"]
+
+      first = search(c, "?limit=5")
+      assert length(first["data"]["spacecraft"]) == 5
+      assert first["data"]["matched"] == 12
+      cursor = first["meta"]["next_cursor"]
+      assert is_binary(cursor)
+
+      second = search(c, "?limit=5&cursor=#{cursor}")
+      names = Enum.map(first["data"]["spacecraft"] ++ second["data"]["spacecraft"], & &1["name"])
+
+      assert names ==
+               Enum.map(
+                 1..10,
+                 &"Craft #{&1 |> Integer.to_string() |> String.pad_leading(2, "0")}"
+               )
+
+      assert c.user
+             |> TestFixtures.member_conn()
+             |> get(
+               "/api/v1/missions/#{c.mission.mission_id}/dashboards/scope-spacecraft?cursor=%21"
+             )
+             |> json_response(422)
+    end
   end
 
   test "an unknown, archived or other mission's dashboard is not found", c do

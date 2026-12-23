@@ -1,0 +1,9 @@
+{
+  "id": "e2e-no-networkidle",
+  "valid": ["await page.waitForLoadState('load');", "const word = 'idle';"],
+  "invalid":
+    [
+      "await page.waitForLoadState('networkidle');",
+      'await page.goto(''/'', { waitUntil: "networkidle" });',
+    ],
+}

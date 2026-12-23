@@ -332,12 +332,15 @@ defmodule QaRestMissions do
           "none"
         )
 
+      approve = fn -> approve_change_set(client, approver, mission_id) end
+
       case RouteChanges.submit(
              client,
              mission_id,
              "qa-direct-route",
              "Seed QA local test downlink",
-             station_ops ++ [transport_op, route]
+             station_ops ++ [transport_op, route],
+             approve
            ) do
         :applied -> :ok
         {:in_review, _id, _version} -> approve_change_set(client, approver, mission_id)

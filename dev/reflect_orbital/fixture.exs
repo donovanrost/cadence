@@ -1,8 +1,18 @@
 defmodule Cadence.Dev.ReflectOrbital.Fixture do
   @moduledoc "Synthetic interview fixture; these are not Reflect Orbital flight parameters."
 
-  def organization_id, do: "org-reflect-orbital-demo"
-  def mission_id, do: "mission-earendil-demo"
+  # The REST seed (`dev/seed/earendil.exs`) generates its organization and mission ids and writes
+  # them to `var/stack/seed.ids`; a harness that drives a seeded stack sets them on the node
+  # (`use_seed_ids/1`). The fixed ids are the standalone demo's (`dev/reflect_orbital_configure.exs`).
+  def organization_id, do: seed_ids()[:organization_id] || "org-reflect-orbital-demo"
+  def mission_id, do: seed_ids()[:mission_id] || "mission-earendil-demo"
+
+  @doc "Makes this node's fixture name the seeded organization and mission."
+  def use_seed_ids(%{organization_id: _, mission_id: _} = ids),
+    do: Application.put_env(:cadence, :earendil_seed_ids, ids)
+
+  defp seed_ids, do: Application.get_env(:cadence, :earendil_seed_ids, %{})
+
   def profile_id, do: "profile-earendil-block-1"
   def provider_id, do: "provider-earendil-demo"
   def account_id, do: "account-earendil-demo"

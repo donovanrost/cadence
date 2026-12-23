@@ -10,6 +10,8 @@ const showAll = ref(false);
 const shown = computed(() => (showAll.value ? props.rows : props.rows.slice(0, 8)));
 const rest = computed(() => props.rows.slice(8));
 
+/** R95: a 500-craft batch shown in full draws the rows in view; every row is one line tall. */
+const ROW_HEIGHT = 41;
 const columns: readonly ApColumn[] = [
   { key: "name", label: "Name" },
   { key: "scid", label: "SCID", mono: true, align: "end" },
@@ -33,6 +35,7 @@ const columns: readonly ApColumn[] = [
       :row-key="(r) => r.key"
       caption="Spacecraft to create"
       :row-state="(r) => (r.problems.length > 0 ? 'caution' : null)"
+      :virtual="{ rowHeight: ROW_HEIGHT, above: 100 }"
     >
       <!-- A row from the file, not a craft yet: a blank name reads Unnamed, never a dash (rule 5). -->
       <template #cell-name="{ row }">
@@ -50,7 +53,12 @@ const columns: readonly ApColumn[] = [
       <template #cell-orbit="{ row }">{{ orbitLabel(row.plane, row.slot) ?? "—" }}</template>
       <template #cell-problems="{ row }">
         <span v-if="row.problems.length === 0" class="text-text-3">OK</span>
-        <span v-else class="text-caution-text">{{ row.problems.join("; ") }}</span>
+        <span
+          v-else
+          class="block max-w-[32rem] truncate text-caution-text"
+          :title="row.problems.join('; ')"
+          >{{ row.problems.join("; ") }}</span
+        >
       </template>
       <template #cell-first>
         <span class="inline-flex items-center gap-2 text-text-3"

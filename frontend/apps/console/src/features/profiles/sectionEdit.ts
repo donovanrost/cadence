@@ -67,7 +67,7 @@ export type PreviewCounts = Readonly<{ changes: number; keeps: number }>;
 /** P4's tiles (`Changes 499 spacecraft` / `Keeps 1 spacecraft`; U102, never "SC"): spacecraft the dry run changes and keeps. */
 export const previewCounts = (p: Preview): PreviewCounts => ({
   changes: p.effects.reduce((n, e) => n + e.changes, 0),
-  keeps: p.effects.reduce((n, e) => n + e.keeps.length, 0),
+  keeps: p.effects.reduce((n, e) => n + e.keeps_total, 0),
 });
 
 /** The server's dry run in one line (Changes.md §1): verdict, spacecraft changed / kept and why. */
@@ -87,13 +87,17 @@ export function describePreview(
   );
   const changes = p.effects.reduce((n, e) => n + e.changes, 0);
   const all = p.effects.flatMap((e) => e.keeps);
+  const total = p.effects.reduce((n, e) => n + e.keeps_total, 0);
   // ux (Profile.md P4): spacecraft whose framing their own configuration review sets get a sentence.
-  const governed = all.filter((k) => k.code === "framing_governed").length;
-  const keeps = all.filter((k) => k.code !== "framing_governed");
-  const reasons = [...new Set(keeps.map((k) => k.reason))].slice(0, 2).join("; ");
+  // The counts are the server's (`keeps_by_code`); the reasons come from its sample of each effect.
+  const governed = p.effects.reduce((n, e) => n + (e.keeps_by_code["framing_governed"] ?? 0), 0);
+  const sample = all.filter((k) => k.code !== "framing_governed");
+  const keepCount = total - governed;
+  const sampled = all.length < total;
+  const reasons = [...new Set(sample.map((k) => k.reason))].slice(0, 2).join("; ");
   const keptText =
-    (keeps.length > 0
-      ? ` · keeps ${plural(keeps.length, "spacecraft", "spacecraft")} (${reasons})`
+    (keepCount > 0
+      ? ` · keeps ${plural(keepCount, "spacecraft", "spacecraft")} (${sampled ? `first ${all.length} shown: ` : ""}${reasons})`
       : "") +
     (governed === 1
       ? " · 1 keeps its framing: it's set in its own configuration review."
@@ -103,7 +107,7 @@ export function describePreview(
   if (p.verdict === "no_go")
     return { tone: "crit", text: `NO-GO: ${issues.slice(0, 3).join(" · ")}` };
   return {
-    tone: p.verdict === "hold" || (changes === 0 && all.length > 0) ? "caution" : "nominal",
+    tone: p.verdict === "hold" || (changes === 0 && total > 0) ? "caution" : "nominal",
     text: `Checks pass · changes ${plural(changes, "spacecraft", "spacecraft")}${keptText}${issues.length ? ` · ${issues.join(" · ")}` : ""}`,
   };
 }

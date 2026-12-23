@@ -17,6 +17,7 @@ const item = (o: Record<string, unknown> = {}, priority = 2) => ({
   since: "2026-11-14T03:10:00Z",
   due_at: "2026-11-16T00:28:00Z",
   count: 1,
+  member_count: 1,
   spacecraft: [
     {
       id: "spacecraft-earendil-008",
@@ -281,5 +282,13 @@ describe("plan_coverage: an approved plan that isn't booking (ux 366240d64, 11fe
     expect(
       r({ action: "day_ended", from_state: "interrupted", booking: { reserved: 12, total: 41 } }),
     ).toBe("11-16 ended with 12 of 41 passes booked.");
+  });
+});
+
+// QA-2416 (R133): the approvers are cut at 200; the sentence counts the ones left out.
+describe("a plan waiting on more approvers than the console lists", () => {
+  it("says how many more there are", () => {
+    const approvers = Array.from({ length: 203 }, (_, i) => ({ id: `u-${i}`, name: `Admin ${i}` }));
+    expect(rowOf({ approvers })?.sentence).toContain("Admin 199 or 3 more.");
   });
 });

@@ -32,8 +32,8 @@ defmodule Cadence.Workspace.SpacecraftConfig do
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_not_found}
   def load(org, mission, spacecraft_id) do
-    with {:ok, detail} <- SpacecraftDetail.load(org, mission, spacecraft_id),
-         {:ok, craft} <- Spacecraft.fetch_spacecraft(org, mission, spacecraft_id) do
+    with {:ok, craft} <- Spacecraft.fetch_spacecraft(org, mission, spacecraft_id) do
+      detail = SpacecraftDetail.load_craft(org, mission, craft)
       scope = %{organization_id: org, mission_id: mission}
       {:ok, profile} = Spacecraft.fetch_pinned_profile(scope, craft)
       overrides = own_overrides(org, mission, spacecraft_id, profile)
@@ -89,9 +89,10 @@ defmodule Cadence.Workspace.SpacecraftConfig do
   # The catalog its active configuration runs, and the one its profile (with overrides) sets.
   defp catalog_ids(scope, craft) do
     running =
-      scope.organization_id
-      |> SpacecraftDrafts.catalog_usage_entries(scope.mission_id)
-      |> Enum.find_value(&(&1.spacecraft_id == craft.spacecraft_id && &1.catalog_revision_id))
+      case SpacecraftDrafts.latest(scope.organization_id, scope.mission_id, craft.spacecraft_id) do
+        nil -> nil
+        saved -> saved.catalog_revision_id
+      end
 
     %{running: running, profile: CatalogAuthority.effective(scope, craft)}
   end
@@ -125,9 +126,7 @@ defmodule Cadence.Workspace.SpacecraftConfig do
   defp own_overrides(_org, _mission, _spacecraft_id, nil), do: []
 
   defp own_overrides(org, mission, spacecraft_id, profile) do
-    org
-    |> ProfileRouting.overrides(mission, profile)
-    |> Enum.filter(&(&1.spacecraft.id == spacecraft_id))
+    ProfileRouting.overrides(org, mission, profile, spacecraft_id: spacecraft_id)
   end
 
   defp override_rows(overrides, compositions) do
@@ -225,29 +224,18 @@ defmodule Cadence.Workspace.SpacecraftConfig do
 
   # `/config/revisions/:n`'s shape (labelled), with only this spacecraft's entries, plus `via`.
   defp recent_revisions(org, mission, spacecraft_id) do
-    @entity_kinds
-    |> Enum.flat_map(&ChangeSets.entity_history(mission, &1, spacecraft_id))
-    |> Enum.map(& &1.revision)
-    |> Enum.uniq()
-    |> Enum.sort(:desc)
-    |> Enum.take(@recent)
-    |> Enum.flat_map(fn number ->
-      case ChangeSets.get_revision(org, mission, number) do
-        {:ok, revision} -> [own_entries(org, mission, revision, spacecraft_id)]
-        _missing -> []
-      end
-    end)
+    org
+    |> ChangeSets.recent_revisions(mission, @entity_kinds, spacecraft_id, @recent)
+    |> Enum.map(&own_entries(org, mission, &1))
   end
 
-  defp own_entries(org, mission, revision, spacecraft_id) do
-    entries =
-      Enum.filter(
-        revision.entries,
-        &(to_string(&1.kind) in @entity_kinds and &1.entity_id == spacecraft_id)
-      )
-
+  # The revision's entries are already this spacecraft's own (the ledger read filters them).
+  defp own_entries(org, mission, revision) do
     org
-    |> ConfigLabels.revision(mission, %{revision | entries: entries})
-    |> Map.put(:via, entries |> Enum.map(&to_string(&1.kind)) |> Enum.uniq() |> Enum.sort())
+    |> ConfigLabels.revision(mission, revision)
+    |> Map.put(
+      :via,
+      revision.entries |> Enum.map(&to_string(&1.kind)) |> Enum.uniq() |> Enum.sort()
+    )
   end
 end

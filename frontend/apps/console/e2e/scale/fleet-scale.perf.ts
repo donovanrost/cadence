@@ -1,5 +1,6 @@
-import type { BrowserContext } from "@playwright/test";
+import type { Browser } from "@playwright/test";
 import { missionPath } from "../support/console.ts";
+import { DEFAULT_STORAGE_STATE } from "../support/env.ts";
 import { expect, test } from "../support/fixtures.ts";
 import {
   heapMb,
@@ -15,7 +16,10 @@ import { addRequestRow, writeRequestTable } from "../support/request-table.ts";
 
 // #176: the console at fleet scale. Each screen loads three times with a 500- and a
 // 1,000-spacecraft fleet (the seeded demo's 500, then clones; GET /fleet and the live push both
-// scaled), and the median of the three must meet console's budgets. Each screen prints one
+// scaled), and the median of the three must meet console's budgets. Each load is cold: its own
+// browser context, so no load warms the next one's HTTP cache. The routine run is 1,000 only
+// (E2E_SCALE_SIZES, default "1000"); the full and measurement runs set "500,1000", and
+// E2E_SCALE_LOADS=5 for a measurement run. Each screen prints one
 // `SCALE {json}` line with its budgets beside the numbers, so a CI log shows them even when a
 // budget holds.
 //
@@ -31,10 +35,12 @@ const BUDGET = {
   pushMs: 100,
   heapMb: 150,
 } as const;
-const LOADS = 3;
+const LOADS = Number(process.env["E2E_SCALE_LOADS"] ?? "3");
 /** A common phone (#868): Fleet's row list, not the table. */
 const PHONE = { width: 390, height: 844 } as const;
-const SIZES = [500, 1_000] as const;
+const DESKTOP = { width: 1512, height: 1000 } as const;
+/** 500 is the floor, so meeting the budgets at 1,000 covers it: the routine run does 1,000 only. */
+const SIZES = (process.env["E2E_SCALE_SIZES"] ?? "1000").split(",").map(Number);
 
 /** What this spec scales; every SCALE line says so. */
 const SCALED = ["fleet", "passes"] as const;
@@ -54,10 +60,12 @@ const SCREENS: readonly Readonly<{
   // #868: below 768px Fleet mounts its phone row list instead of the virtual table (#867).
   { name: "Fleet (phone)", path: missionPath("fleet"), live: true, viewport: PHONE },
   { name: "Now", path: missionPath("now"), live: true },
-  { name: "Alarms", path: missionPath("alarms"), live: true },
-  { name: "Contacts", path: missionPath("contacts"), live: true },
-  // The target picker: Targets · live query (C1), one Add spacecraft option per craft.
-  { name: "Compose", path: missionPath("commands/new"), live: true },
+  // R50c: only Fleet and Now read the whole fleet; these three ask for what they name (ids, a page,
+  // a search) and take no `fleet` push, so there is no push cost to time (MS2).
+  { name: "Alarms", path: missionPath("alarms"), live: false },
+  { name: "Contacts", path: missionPath("contacts"), live: false },
+  // The target picker: Targets · live query (C1), a search and the layout matrix on open.
+  { name: "Compose", path: missionPath("commands/new"), live: false },
 ];
 
 /** Budget misses known today, each with its follow-up issue (`Screen · size` → issue). */
@@ -77,19 +85,24 @@ interface Load {
 /** Runs in the page (Playwright serialises it), so it can't call anything defined here. */
 const pushCount = () => window.__scale?.pushes.length ?? 0;
 
-/** One cold load of `path` with `size` spacecraft, in its own page so routes don't stack. */
+/** One cold load of `path` with `size` spacecraft, in its own context so nothing is cached or routed twice. */
 async function load(
-  context: BrowserContext,
+  browser: Browser,
+  baseURL: string | undefined,
   screen: (typeof SCREENS)[number],
   size: number,
   round: number,
 ) {
-  const page = await context.newPage();
+  const context = await browser.newContext({
+    ...(baseURL === undefined ? {} : { baseURL }),
+    storageState: DEFAULT_STORAGE_STATE,
+    viewport: screen.viewport ?? DESKTOP,
+  });
   try {
-    if (screen.viewport) await page.setViewportSize(screen.viewport);
-    await installScaleProbes(page);
+    const page = await context.newPage();
     const recorder = recordRequests(page);
     const fleet = await serveScaledFleet(page, size, (topic) => recorder.join(topic));
+    await installScaleProbes(page);
     await page.goto(screen.path);
     const readyMs = await readyAt(page);
     const origin = await page.evaluate(() => performance.timeOrigin);
@@ -105,8 +118,7 @@ async function load(
       await page.waitForFunction((n) => (window.__scale?.pushes.length ?? 0) > n, before);
       pushMs = (await pushTimes(page)).at(-1) ?? null;
     }
-    // Let a task the push started finish before reading the totals.
-    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 500)));
+    // longTasks waits for the push's frame, then reads the totals.
     const tasks = await longTasks(page);
     await recorder.settle();
     const result: Load = {
@@ -119,7 +131,7 @@ async function load(
     };
     return result;
   } finally {
-    await page.close();
+    await context.close();
   }
 }
 
@@ -142,14 +154,13 @@ test.describe("Console at fleet scale", () => {
   for (const size of SIZES) {
     for (const screen of SCREENS) {
       const label = `${screen.name} · ${size}`;
-      test(label, async ({ context }) => {
-        test.setTimeout(180_000);
+      test(label, async ({ browser, baseURL }) => {
         const issue = KNOWN_MISSES[label];
         if (issue) test.fail(true, `misses a #176 budget today; follow-up ${issue}`);
 
         const loads: Load[] = [];
         for (let round = 0; round < LOADS; round++)
-          loads.push(await load(context, screen, size, round));
+          loads.push(await load(browser, baseURL, screen, size, round));
         const pushes = loads.flatMap((l) => (l.pushMs === null ? [] : [l.pushMs]));
         // The request shape is the first load's (a cold cache); the counts are the medians.
         const first = loads[0]?.cost;

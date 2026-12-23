@@ -10,13 +10,13 @@ defmodule Cadence.Commanding.SpacecraftUplink do
     * `route`: the primary active uplink routing rule.
   """
 
+  alias Cadence.Commanding.{CommandEndpoints, Commands, PassUplink}
   alias Cadence.Commanding.CommandGroups, as: ControlCommandGroups
-  alias Cadence.Commanding.{CommandGroupViews, Commands, PassUplink}
+  alias Cadence.Commanding.CommandGroupViews.Members
   alias Cadence.Commanding.Queue
   alias Cadence.Commanding.UplinkBlockedAttention, as: UplinkBlocked
   alias Cadence.Contacts.UplinkPasses
   alias Cadence.Contacts.UplinkReadiness
-  alias Cadence.Fleet.SourceEndpoints
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.Comms
 
@@ -28,7 +28,7 @@ defmodule Cadence.Commanding.SpacecraftUplink do
   def load(org, mission, spacecraft_id, opts \\ []) do
     with {:ok, craft} <- spacecraft(org, mission, spacecraft_id) do
       now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
-      lanes = lanes(org, mission, spacecraft_id)
+      lanes = CommandEndpoints.lanes(org, mission, spacecraft_id)
       {current, upcoming} = passes(org, mission, spacecraft_id, now)
       refs = PassUplink.pass_refs(org, mission, Enum.reject([current | upcoming], &is_nil/1))
       readiness = readiness(org, mission, current, refs)
@@ -134,25 +134,16 @@ defmodule Cadence.Commanding.SpacecraftUplink do
     }
   end
 
-  # Every command endpoint of the spacecraft is its own lane (the managed one among them).
-  defp lanes(org, mission, spacecraft_id) do
-    org
-    |> SourceEndpoints.list_source_endpoints(mission, spacecraft_id: spacecraft_id)
-    |> Enum.map(& &1.source_endpoint_id)
-    |> MapSet.new()
-    |> MapSet.put(SourceEndpoints.managed_source_endpoint_id(spacecraft_id))
-  end
-
   defp queue(org, mission, lanes) do
     entries =
       org
-      |> Queue.list_command_queue_entries(mission)
-      |> Enum.filter(
-        &(MapSet.member?(lanes, &1.queue_lane_key) and &1.lifecycle_state in @open_entries)
+      |> Queue.list_command_queue_entries(mission,
+        queue_lane_keys: lanes,
+        lifecycle_states: @open_entries
       )
       |> Enum.sort_by(&{&1.priority, &1.queue_sequence})
 
-    requests = requests(org, mission, lanes)
+    requests = requests(org, mission, Enum.map(entries, & &1.command_request_id))
     groups = group_titles(org, mission, Map.values(requests))
 
     entries
@@ -181,17 +172,13 @@ defmodule Cadence.Commanding.SpacecraftUplink do
   end
 
   defp released(org, mission, lanes, now) do
-    since = DateTime.add(now, -@horizon_s)
-
     attempts =
-      org
-      |> Queue.list_command_release_attempts(mission)
-      |> Enum.filter(fn attempt ->
-        MapSet.member?(lanes, attempt.source_endpoint_ref) and attempt.released_at != nil and
-          DateTime.compare(attempt.released_at, since) != :lt
-      end)
+      Queue.list_command_release_attempts(org, mission,
+        source_endpoint_refs: lanes,
+        released_since: DateTime.add(now, -@horizon_s)
+      )
 
-    requests = requests(org, mission, lanes)
+    requests = requests(org, mission, Enum.map(attempts, & &1.command_request_id))
 
     released_requests =
       attempts |> Enum.map(&Map.get(requests, &1.command_request_id)) |> Enum.reject(&is_nil/1)
@@ -212,15 +199,17 @@ defmodule Cadence.Commanding.SpacecraftUplink do
         released_at: attempt.released_at,
         contact_id: attempt.realized_contact_id,
         status: row && to_string(row.status),
-        verification_state: row && to_string(CommandGroupViews.row_stage(row))
+        verification_state: row && to_string(Members.row_stage(row))
       }
     end)
   end
 
-  defp requests(org, mission, lanes) do
+  # The requests of the lane's open queue entries or recent releases, in one read.
+  defp requests(_org, _mission, []), do: %{}
+
+  defp requests(org, mission, request_ids) do
     org
-    |> Queue.list_command_requests(mission)
-    |> Enum.filter(&MapSet.member?(lanes, &1.source_endpoint_ref))
+    |> Queue.list_command_requests(mission, command_request_ids: Enum.uniq(request_ids))
     |> Map.new(&{&1.command_request_id, &1})
   end
 
@@ -230,6 +219,7 @@ defmodule Cadence.Commanding.SpacecraftUplink do
     org
     |> Commands.snapshot(mission,
       requests: fn _org, _mission, _opts -> requests end,
+      request_ids: Enum.map(requests, & &1.command_request_id),
       target_names: fn _, _, _ -> %{} end
     )
     |> Map.fetch!(:rows)
@@ -237,15 +227,8 @@ defmodule Cadence.Commanding.SpacecraftUplink do
   end
 
   defp group_titles(org, mission, requests) do
-    requests
-    |> Enum.map(& &1.command_group_id)
-    |> Enum.uniq()
-    |> Map.new(fn id ->
-      case ControlCommandGroups.fetch(org, mission, id) do
-        {:ok, group} -> {id, group.title}
-        _missing -> {id, nil}
-      end
-    end)
+    ids = requests |> Enum.map(& &1.command_group_id) |> Enum.uniq()
+    ControlCommandGroups.titles(org, mission, ids)
   end
 
   defp group_ref(request, groups),

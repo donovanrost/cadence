@@ -19,7 +19,7 @@ defmodule Cadence.ContactPlanning.Planner.RepairChain do
   """
 
   alias Cadence.ContactPlanning.Planner.{ContactPlanExecutions, RepairPairing}
-  alias Cadence.ContactPlanning.Planner.{FleetPlanningRuns, RepairLinks}
+  alias Cadence.ContactPlanning.Planner.RepairLinks
   alias Cadence.ContactPlanning.Plans, as: PlanRecords
 
   @applied [:approved, :executing, :partially_reserved, :reserved, :windows_closed, :failed]
@@ -38,53 +38,118 @@ defmodule Cadence.ContactPlanning.Planner.RepairChain do
           plans: [binary()],
           versions: %{binary() => pos_integer()},
           links: [link()],
-          items: [struct()]
+          items: [struct()],
+          runs: [struct()]
         }
 
-  @doc "The chain that `plan_id` belongs to (as root, applied repair or proposal)."
-  @spec load(binary(), binary(), binary()) :: {:ok, t()} | {:error, :contact_plan_not_found}
-  def load(organization_id, mission_id, plan_id) do
-    links = RepairLinks.list(organization_id, mission_id)
+  @doc """
+  The chain that `plan_id` belongs to (as root, applied repair or proposal). A fixed number of
+  reads whatever the chain's length: the repair links, the plans the links can reach and the
+  execution items of the chain's plans, one read each. `opts[:plan]` is `plan_id`'s plan when the
+  caller has it, so it is not read again; `opts[:items]` is `%{plan_id => {version, items}}`, the
+  execution items the caller has already read of a plan's version (they are used when the chain
+  takes that version, and not read again); `opts[:runs]` is the mission's planning runs
+  (`RepairLinks.runs/2`) when the caller has read them. The chain keeps them (`runs`), so the run
+  its repair starts from (`head_run/4`) is not read again.
+  """
+  @spec load(binary(), binary(), binary(), keyword()) ::
+          {:ok, t()} | {:error, :contact_plan_not_found}
+  def load(organization_id, mission_id, plan_id, opts \\ []) do
+    runs = Keyword.get_lazy(opts, :runs, fn -> RepairLinks.runs(organization_id, mission_id) end)
+    links = RepairLinks.links(runs)
     root = root(plan_id, Map.new(links, &{&1.plan_id, &1.source}), MapSet.new())
+    reachable = reachable(root, links)
+    known = known_plans(opts[:plan], reachable)
+
+    plans =
+      Map.merge(
+        known,
+        PlanRecords.fetch_plans(
+          organization_id,
+          mission_id,
+          Enum.reject(reachable, &Map.has_key?(known, &1))
+        )
+      )
 
     # The root is the day's plan in whatever state; only repairs must be applied to join.
-    case PlanRecords.fetch_plan(organization_id, mission_id, root) do
-      {:error, _not_found} ->
+    case Map.fetch(plans, root) do
+      :error ->
         {:error, :contact_plan_not_found}
 
-      {:ok, plan, current} ->
-        root_plan = %{plan | approved_version: plan.approved_version || current.version}
-        {plans, chain_links} = descend(organization_id, mission_id, [root_plan], links)
+      {:ok, plan} ->
+        root_plan = %{plan | approved_version: plan.approved_version || plan.current_version}
+        {chain, chain_links} = descend([root_plan], links, plans)
+        items = chain_items(organization_id, mission_id, chain, opts[:items] || %{})
 
         {:ok,
          %{
            root: root,
-           head: List.last(plans).contact_plan_id,
-           plans: Enum.map(plans, & &1.contact_plan_id),
-           versions: Map.new(plans, &{&1.contact_plan_id, &1.approved_version}),
+           head: List.last(chain).contact_plan_id,
+           plans: Enum.map(chain, & &1.contact_plan_id),
+           versions: Map.new(chain, &{&1.contact_plan_id, &1.approved_version}),
            links: chain_links,
-           items: Enum.flat_map(plans, &items(organization_id, mission_id, &1))
+           items: Enum.flat_map(chain, &Map.get(items, &1.contact_plan_id, [])),
+           runs: runs
          }}
     end
   end
 
+  # The items of every plan of the chain at its approved version: the ones the caller passed, and
+  # one read for the rest.
+  defp chain_items(organization_id, mission_id, chain, read) do
+    {known, unknown} =
+      Enum.split_with(chain, fn plan ->
+        match?(
+          {version, _items} when version == plan.approved_version,
+          read[plan.contact_plan_id]
+        )
+      end)
+
+    organization_id
+    |> ContactPlanExecutions.list_for(mission_id, versions(unknown))
+    |> Map.merge(
+      Map.new(known, fn plan -> {plan.contact_plan_id, elem(read[plan.contact_plan_id], 1)} end)
+    )
+  end
+
+  defp known_plans(%{contact_plan_id: id} = plan, reachable),
+    do: if(MapSet.member?(reachable, id), do: %{id => plan}, else: %{})
+
+  defp known_plans(_none, _reachable), do: %{}
+
+  defp versions(plans), do: Enum.map(plans, &{&1.contact_plan_id, &1.approved_version})
+
+  # The plans a chain from `root` can reach by repair links, applied or not.
+  defp reachable(root, links), do: reachable(MapSet.new([root]), links, nil)
+
+  defp reachable(found, _links, found), do: found
+
+  defp reachable(found, links, _previous) do
+    grown =
+      Enum.reduce(links, found, fn link, acc ->
+        if MapSet.member?(acc, link.source), do: MapSet.put(acc, link.plan_id), else: acc
+      end)
+
+    reachable(grown, links, found)
+  end
+
   @doc """
   The run that proposed the chain head of `plan_id` (the latest applied repair, else the plan
-  itself): the source a new repair starts from.
+  itself): the source a new repair starts from. `opts[:chain]` is the chain the caller has
+  loaded (`load/4`'s result), so it is not loaded again; the run comes from the chain's `runs`.
   """
-  @spec head_run(binary(), binary(), binary()) ::
+  @spec head_run(binary(), binary(), binary(), keyword()) ::
           {:ok, struct()} | {:error, :repair_source_not_found}
-  def head_run(organization_id, mission_id, plan_id) do
-    head =
-      case load(organization_id, mission_id, plan_id) do
-        {:ok, chain} -> chain.head
-        {:error, _not_found} -> plan_id
+  def head_run(organization_id, mission_id, plan_id, opts \\ []) do
+    chain = Keyword.get_lazy(opts, :chain, fn -> load(organization_id, mission_id, plan_id) end)
+
+    {head, runs} =
+      case chain do
+        {:ok, chain} -> {chain.head, chain.runs}
+        {:error, _not_found} -> {plan_id, RepairLinks.runs(organization_id, mission_id)}
       end
 
-    case Enum.find(
-           FleetPlanningRuns.list(organization_id, mission_id),
-           &(&1.candidate_contact_plan_id == head)
-         ) do
+    case Enum.find(runs, &(&1.candidate_contact_plan_id == head)) do
       nil -> {:error, :repair_source_not_found}
       run -> {:ok, run}
     end
@@ -203,7 +268,10 @@ defmodule Cadence.ContactPlanning.Planner.RepairChain do
 
   # Skips (never raises on) a link that isn't applied, can't load or pairs nothing.
   defp backfill_link(organization_id, mission_id, link) do
-    with %{} = plan <- applied(organization_id, mission_id, link.plan_id),
+    with %{} = plan <-
+           applied(
+             PlanRecords.fetch_plans(organization_id, mission_id, [link.plan_id])[link.plan_id]
+           ),
          {:ok, chain} <- load(organization_id, mission_id, link.source),
          {:ok, version} <-
            PlanRecords.fetch_plan_version(
@@ -325,21 +393,18 @@ defmodule Cadence.ContactPlanning.Planner.RepairChain do
   end
 
   # Applied repairs whose source is in the chain, in the order they were proposed.
-  defp descend(organization_id, mission_id, plans, links) do
+  defp descend(plans, links, available) do
     in_chain = MapSet.new(plans, & &1.contact_plan_id)
 
     next =
       Enum.find_value(links, fn link ->
         if MapSet.member?(in_chain, link.source) and not MapSet.member?(in_chain, link.plan_id),
-          do: applied(organization_id, mission_id, link.plan_id)
+          do: applied(Map.get(available, link.plan_id))
       end)
 
     case next do
-      nil ->
-        {plans, chain_links(plans, links)}
-
-      plan ->
-        descend(organization_id, mission_id, plans ++ [plan], links)
+      nil -> {plans, chain_links(plans, links)}
+      plan -> descend(plans ++ [plan], links, available)
     end
   end
 
@@ -348,23 +413,9 @@ defmodule Cadence.ContactPlanning.Planner.RepairChain do
     Enum.filter(links, &MapSet.member?(ids, &1.plan_id))
   end
 
-  defp applied(organization_id, mission_id, plan_id) do
-    case PlanRecords.fetch_plan(organization_id, mission_id, plan_id) do
-      {:ok, %{lifecycle_state: state, approved_version: v} = plan, _version}
-      when state in @applied and is_integer(v) ->
-        plan
+  defp applied(%{lifecycle_state: state, approved_version: v} = plan)
+       when state in @applied and is_integer(v),
+       do: plan
 
-      _not_applied ->
-        nil
-    end
-  end
-
-  defp items(organization_id, mission_id, plan),
-    do:
-      ContactPlanExecutions.list(
-        organization_id,
-        mission_id,
-        plan.contact_plan_id,
-        plan.approved_version
-      )
+  defp applied(_not_applied), do: nil
 end

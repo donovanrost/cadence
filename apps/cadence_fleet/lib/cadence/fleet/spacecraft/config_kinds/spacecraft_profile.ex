@@ -28,6 +28,7 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftProfile do
   alias Cadence.Models.CatalogApids
   alias Cadence.Models.MissionModels
   alias Cadence.Platform.ConfigFields, as: F
+  alias Cadence.Platform.RunMemo
 
   @fields ~w(display_name downlink_protocol uplink_protocol packet_protocol frame_parameters
              applications metadata catalog_revision_id composition_id handled_apids
@@ -486,7 +487,12 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftProfile do
   def apids_in_catalog(_organization_id, _mission_id, nil, _apids, _path), do: :ok
 
   def apids_in_catalog(organization_id, mission_id, catalog, apids, path) do
-    with {:ok, defined} <- CatalogApids.apids(organization_id, mission_id, catalog),
+    defined =
+      RunMemo.fetch({:catalog_apids, organization_id, mission_id, catalog}, fn ->
+        CatalogApids.apids(organization_id, mission_id, catalog)
+      end)
+
+    with {:ok, defined} <- defined,
          stray when stray != [] <- CatalogApids.stray(apids, defined) do
       {:error,
        [
@@ -503,9 +509,13 @@ defmodule Cadence.Fleet.Spacecraft.ConfigKinds.SpacecraftProfile do
 
   @doc false
   def catalog_exists(organization_id, mission_id, catalog, path) do
-    case Catalog.fetch_revision(organization_id, mission_id, catalog) do
-      {:ok, _revision} -> :ok
-      {:error, _not_found} -> {:error, [F.error(path, "That catalog revision doesn't exist")]}
-    end
+    found? =
+      RunMemo.fetch({:catalog_exists, organization_id, mission_id, catalog}, fn ->
+        match?({:ok, _revision}, Catalog.fetch_revision(organization_id, mission_id, catalog))
+      end)
+
+    if found?,
+      do: :ok,
+      else: {:error, [F.error(path, "That catalog revision doesn't exist")]}
   end
 end

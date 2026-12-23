@@ -57,6 +57,11 @@ defmodule Cadence.Fleet.SpacecraftTypes do
         spacecraft_type_id
       )
 
+  @doc "When each profile's newest version was made: `%{{profile id, version} => time}`, one statement."
+  @spec latest_version_times(binary(), binary()) :: %{{binary(), pos_integer()} => DateTime.t()}
+  def latest_version_times(organization_id, mission_id),
+    do: SpacecraftTypeStore.latest_version_times(organization_id, mission_id)
+
   @doc "Persist spacecraft type versions."
   @spec persist_spacecraft_types(binary(), [SpacecraftType.t()]) ::
           {:ok, %{{binary(), pos_integer()} => SpacecraftType.t()}} | {:error, term()}

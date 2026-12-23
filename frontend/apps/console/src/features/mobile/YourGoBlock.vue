@@ -20,9 +20,9 @@ import {
   NamelessTargets,
   phoneGoBlocked,
   useCommandAccess,
-  usePeopleNames,
-  useYourGo,
   yourGoWords,
+  type PersonName,
+  type YourGo,
 } from "@/features/commands/index.ts";
 
 /**
@@ -31,23 +31,16 @@ import {
  * A HOLD needing your note, or a NO-GO in the re-check, sends you to the full review (DECISIONS #7:
  * a GO from the phone is a second GO like any other).
  */
-const props = defineProps<{ missionId: MissionId; spacecraftId: string }>();
+const props = defineProps<{ missionId: MissionId; go: YourGo; nameOf: PersonName }>();
 const session = useSession();
 const access = useCommandAccess();
-const nameOf = usePeopleNames();
 const now = useNow();
-const go = useYourGo(
-  computed(() => props.missionId),
-  computed(() => props.spacecraftId),
+const group = computed(() => props.go.group.value);
+const reviewValue = computed(() => props.go.review.value);
+const holdsValue = computed(() => props.go.holds.value);
+const words = computed(() =>
+  group.value ? yourGoWords(group.value, props.nameOf, now.value) : null,
 );
-const group = computed(() => go.group.value);
-const reviewValue = computed(() =>
-  go.review.state.value.status === "ready" ? go.review.state.value.value : null,
-);
-const holdsValue = computed(() =>
-  go.holds.state.value.status === "ready" ? go.holds.state.value.value : null,
-);
-const words = computed(() => (group.value ? yourGoWords(group.value, nameOf, now.value) : null));
 const blocked = computed(() =>
   group.value
     ? phoneGoBlocked(
@@ -56,7 +49,7 @@ const blocked = computed(() =>
         holdsValue.value,
         session.user.id,
         access.value.approve,
-        nameOf,
+        props.nameOf,
       )
     : null,
 );
@@ -114,7 +107,7 @@ async function sign(kind: "go" | "no_go") {
         tone: "caution",
         text: `It's unclear whether your decision was recorded (${describeApiError(r.error)}). Check the request before deciding again.`,
       };
-    go.refetch();
+    props.go.refetch();
   } finally {
     busy.value = false;
   }

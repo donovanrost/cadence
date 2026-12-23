@@ -9,25 +9,20 @@ defmodule Cadence.Commanding.CommandGroupViews.Expiry do
   in flight, or verified either way); `total` the group's `member_count`.
   """
 
-  # Member stages that mean the member went out.
-  @sent ~w(radiating executed indeterminate verified no_verifier verify_failed)a
+  @doc """
+  The summary of `group` from its delivery counts (`MemberStages.progress/3`: `expired` members
+  and members `sent`, a stage that means the member went out).
+  """
+  @spec summary(map(), %{expired: non_neg_integer(), sent: non_neg_integer()}) :: map() | nil
+  def summary(_group, %{expired: 0}), do: nil
 
-  @spec summary(map(), [map()]) :: map() | nil
-  def summary(group, targets) do
-    members = Enum.flat_map(targets, & &1.members)
-
-    case Enum.count(members, &(&1.end_reason == :expired)) do
-      0 ->
-        nil
-
-      expired ->
-        %{
-          expires_at: expires_at(group),
-          expired: expired,
-          sent: Enum.count(members, &(&1.stage in @sent)),
-          total: group.member_count
-        }
-    end
+  def summary(group, %{expired: expired, sent: sent}) do
+    %{
+      expires_at: expires_at(group),
+      expired: expired,
+      sent: sent,
+      total: group.member_count
+    }
   end
 
   defp expires_at(%{release: %{"expires_at" => %DateTime{} = at}}), do: at

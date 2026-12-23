@@ -28,6 +28,7 @@ const summary = d.object({
   updated_by: person,
 });
 export type PlaylistSummary = Decoded<typeof summary>;
+// bound: `@limit 200` (apps/cadence_workspace/lib/cadence/workspace/dashboards/playlist_rows.ex:16,26)
 const listing = d.object({ playlists: d.array(summary, 500), can_edit: d.boolean });
 
 const playlist = d.object({
@@ -38,6 +39,7 @@ const playlist = d.object({
   wallboard_mode: d.boolean,
   updated_at: d.nullable(d.timestamp),
   updated_by: person,
+  // bound: 1..100 dashboards per playlist (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/playlist_input.ex:42)
   dashboards: d.array(
     d.object({ id: dashboardIdReader, name: d.string, archived: d.boolean }),
     100,
@@ -113,6 +115,7 @@ export const changedPlaylist = (error: ApiError): Playlist | null =>
 
 /** 422 `details.unknown`: dashboards that aren't active (archived) or aren't this mission's. */
 export const refusedDashboards = (error: ApiError): readonly string[] =>
+  // bound: a subset of the playlist's <= 100 dashboards (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/playlist_input.ex:42)
   detailsOf(error, d.object({ unknown: d.array(d.token, 100) }))?.unknown ?? [];
 
 /** 404 playlist_not_found: deleted (present mode, an open sheet). */

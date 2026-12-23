@@ -39,7 +39,9 @@ const scope = useMissionScope();
 const missionId = computed(() => scope.value.mission.id);
 const key = computed(() => ({ missionId: missionId.value, revisionId: props.revision.id }));
 const rollout = useRemoteQuery(key, fetchRollout);
-useMissionInvalidation(missionId, ["catalog", "spacecraft"], rollout.refetch);
+useMissionInvalidation(missionId, ["catalog", "spacecraft"], rollout.refetch, {
+  throttleMs: 5_000,
+});
 const mode = ref<"profiles" | "spacecraft" | null>(null);
 const chosen = ref<readonly Readonly<{ id: string; allVersions: boolean }>[]>([]);
 const canary = ref<readonly string[]>([]);

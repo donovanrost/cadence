@@ -45,6 +45,30 @@ defmodule Cadence.Commanding.CommandGroupViewsTest do
     assert [%{kind: :submitted}] = view.events
   end
 
+  test "each target carries where the matrix draws it, read by id for the page (QA-5003)", c do
+    group = submit(c, "SET_SIGNED", %{"counter" => 1})
+    [first, _second] = c.spacecraft
+    id = if is_binary(first), do: first, else: first.spacecraft_id
+
+    metadata =
+      %{
+        "value" => %{"plane" => "3", "slot" => 2, "orbit" => %{"mean_anomaly_deg" => 41.5}}
+      }
+
+    Repo.query!(
+      "UPDATE fleet.mission_spacecraft SET metadata = $1::jsonb WHERE spacecraft_id = $2",
+      [metadata, id]
+    )
+
+    {:ok, view} = CommandGroupViews.get(c.org, c.mission, group.command_group_id, viewer(c.scope))
+
+    placements = Map.new(view.targets, &{&1.spacecraft_id, &1.placement})
+    assert placements[id] == %{plane: 3, slot: 2, phase_deg: 41.5}
+
+    assert Enum.count(placements, fn {_id, p} -> p == %{plane: nil, slot: nil, phase_deg: nil} end) ==
+             1
+  end
+
   test "list rows carry progress, and a delivered group reads finished while staying queued",
        c do
     group = submit(c, "SET_SIGNED", %{"counter" => 1})

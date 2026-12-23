@@ -19,8 +19,16 @@ const list = usePagedQuery(
   fetchNoticesPage,
   (n) => n.id,
 );
+/**
+ * Drawn only once there is something to say: a loading panel here is replaced by nothing for most
+ * people, and the panels below would jump up by its height (QA-2002). The load is said to a
+ * screen reader instead.
+ */
+const loading = computed(() => list.state.value.status === "loading");
 const hidden = computed(
-  () => list.state.value.status === "ready" && list.state.value.value.items.length === 0,
+  () =>
+    loading.value ||
+    (list.state.value.status === "ready" && list.state.value.value.items.length === 0),
 );
 const unread = computed(() =>
   list.state.value.status === "ready"
@@ -46,6 +54,7 @@ async function markRead(id: string) {
 </script>
 
 <template>
+  <p v-if="loading" role="status" class="sr-only">Loading your notices…</p>
   <ApPanel
     v-if="!hidden"
     id="notices"

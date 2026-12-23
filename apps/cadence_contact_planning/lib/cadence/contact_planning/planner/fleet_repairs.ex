@@ -115,9 +115,16 @@ defmodule Cadence.ContactPlanning.Planner.FleetRepairs do
   end
 
   @doc "The attempt number a repair of `run`'s chain would be (1 for a first repair; U76's header)."
-  @spec next_attempt(binary(), binary(), struct()) :: {:ok, pos_integer()} | {:error, term()}
-  def next_attempt(organization_id, mission_id, run),
-    do: repair_attempt(organization_id, mission_id, run)
+  @spec next_attempt(binary(), binary(), struct(), keyword()) ::
+          {:ok, pos_integer()} | {:error, term()}
+  def next_attempt(organization_id, mission_id, run, opts \\ []),
+    do:
+      repair_attempt(
+        organization_id,
+        mission_id,
+        run,
+        Map.new(opts[:runs] || [], &{&1.fleet_planning_run_id, &1})
+      )
 
   @spec source(binary(), binary(), binary(), binary(), pos_integer()) ::
           {:ok, source()} | {:error, term()}
@@ -245,15 +252,16 @@ defmodule Cadence.ContactPlanning.Planner.FleetRepairs do
       else: :ok
   end
 
-  defp repair_attempt(organization_id, mission_id, run) do
-    repair_depth(organization_id, mission_id, run, 1, MapSet.new())
+  # `known` is the runs the caller has read, by id: a parent found there is not read again.
+  defp repair_attempt(organization_id, mission_id, run, known \\ %{}) do
+    repair_depth(organization_id, mission_id, run, 1, MapSet.new(), known)
   end
 
-  defp repair_depth(_organization_id, _mission_id, %{trigger_kind: trigger}, depth, _seen)
+  defp repair_depth(_organization_id, _mission_id, %{trigger_kind: trigger}, depth, _seen, _known)
        when trigger != :repair,
        do: {:ok, depth}
 
-  defp repair_depth(organization_id, mission_id, run, depth, seen) do
+  defp repair_depth(organization_id, mission_id, run, depth, seen, known) do
     cond do
       MapSet.member?(seen, run.fleet_planning_run_id) ->
         {:error, :fleet_repair_source_cycle}
@@ -264,14 +272,20 @@ defmodule Cadence.ContactPlanning.Planner.FleetRepairs do
       true ->
         seen = MapSet.put(seen, run.fleet_planning_run_id)
 
-        case FleetPlanningRuns.fetch(
-               organization_id,
-               mission_id,
-               run.source_fleet_planning_run_id
-             ) do
-          {:ok, parent} -> repair_depth(organization_id, mission_id, parent, depth + 1, seen)
-          {:error, _reason} -> {:error, :fleet_repair_source_run_not_found}
+        case parent_run(organization_id, mission_id, run.source_fleet_planning_run_id, known) do
+          {:ok, parent} ->
+            repair_depth(organization_id, mission_id, parent, depth + 1, seen, known)
+
+          {:error, _reason} ->
+            {:error, :fleet_repair_source_run_not_found}
         end
+    end
+  end
+
+  defp parent_run(organization_id, mission_id, run_id, known) do
+    case Map.fetch(known, run_id) do
+      {:ok, parent} -> {:ok, parent}
+      :error -> FleetPlanningRuns.fetch(organization_id, mission_id, run_id)
     end
   end
 

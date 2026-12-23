@@ -3,7 +3,10 @@ defmodule CadenceWeb.Console.Contacts.PassListParams do
   `GET …/passes` query params beyond the window (docs/apogee/api/contacts.md): `states` (a comma
   list of reservation words, plus a hand-started contact's own `defined`/`stopped`), `station`,
   `order` (`asc`, the default, or `desc` by start), `include=hand_started` (U78),
-  and `view=history` with an optional `history_states` comma list (#907).
+  `view=history` with an optional `history_states` comma list (#907), `attention=open` (only the
+  passes with an open or acknowledged attention item, R84) and `ids` (a comma list of at most
+  #{100} reservation ids). Neither combines with the other, with `include=hand_started` or with
+  `view=history`.
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
@@ -14,6 +17,7 @@ defmodule CadenceWeb.Console.Contacts.PassListParams do
   @states Enum.uniq(@booked ++ HandStartedPasses.states())
   @history_states PassWindows.history_states()
   @default_span_s 86_400
+  @max_ids 100
 
   @doc "Passes look forward: by default `from` is now and `to` is a day later."
   @spec with_defaults(map()) :: map()
@@ -38,9 +42,14 @@ defmodule CadenceWeb.Console.Contacts.PassListParams do
          {:ok, states} <- state_list(params["states"], "states", @states),
          {:ok, history_states} <- history_states(params["history_states"], history?),
          {:ok, order} <- order(params["order"], history?),
-         {:ok, hand_started?} <- include(params["include"]) do
+         {:ok, hand_started?} <- include(params["include"]),
+         {:ok, attention?} <- attention(params["attention"]),
+         {:ok, ids} <- ids(params["ids"]),
+         :ok <- keyed_alone(attention?, ids, hand_started?, history?) do
       {:ok,
        %{
+         attention: attention?,
+         ids: ids,
          station: blank_to_nil(params["station"]),
          states: states,
          history: history?,
@@ -81,6 +90,38 @@ defmodule CadenceWeb.Console.Contacts.PassListParams do
   defp include(""), do: {:ok, false}
   defp include("hand_started"), do: {:ok, true}
   defp include(_value), do: invalid("include", "must be hand_started")
+
+  defp attention(value) when value in [nil, ""], do: {:ok, false}
+  defp attention("open"), do: {:ok, true}
+  defp attention(_value), do: invalid("attention", "must be open")
+
+  defp ids(value) when value in [nil, ""], do: {:ok, nil}
+
+  defp ids(value) when is_binary(value) do
+    ids = value |> String.split(",", trim: true) |> Enum.map(&String.trim/1) |> Enum.uniq()
+
+    if ids != [] and length(ids) <= @max_ids,
+      do: {:ok, ids},
+      else: invalid("ids", "must be 1 to #{@max_ids} comma-separated reservation ids")
+  end
+
+  defp ids(_value), do: invalid("ids", "must be a comma list")
+
+  # `attention` and `ids` each stand alone: neither combines with the other, hand-started rows
+  # or the history view.
+  defp keyed_alone(true, ids, _hand_started?, _history?) when ids != nil,
+    do: invalid("ids", "cannot combine with attention")
+
+  defp keyed_alone(attention?, ids, hand_started?, history?),
+    do: keyed_with(attention? or ids != nil, hand_started?, history?)
+
+  defp keyed_with(false, _hand_started?, _history?), do: :ok
+
+  defp keyed_with(true, true, _history?),
+    do: invalid("include", "cannot combine with attention or ids")
+
+  defp keyed_with(true, false, true), do: invalid("view", "cannot combine with attention or ids")
+  defp keyed_with(true, false, false), do: :ok
 
   defp invalid(key, message), do: {:error, {:invalid_params, %{key => message}}}
 end

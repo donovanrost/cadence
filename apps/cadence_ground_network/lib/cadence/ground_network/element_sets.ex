@@ -157,17 +157,36 @@ defmodule Cadence.GroundNetwork.ElementSets do
     |> Enum.map(&ElementSetRow.to_domain/1)
   end
 
-  @doc "How many of these spacecraft have at least one element set (one query)."
-  @spec count_with_sets(binary(), binary(), [binary()]) :: non_neg_integer()
-  def count_with_sets(organization_id, mission_id, spacecraft_ids) do
-    from(row in ElementSetRow,
+  @doc """
+  How many of the mission's active spacecraft have no element set (one `NOT EXISTS` statement over
+  the fleet directory view); `spacecraft_id` narrows it to that one spacecraft.
+  """
+  @spec count_without_sets(binary(), binary(), binary() | nil) :: non_neg_integer()
+  def count_without_sets(organization_id, mission_id, spacecraft_id \\ nil) do
+    from(craft in "fleet_spacecraft_directory",
+      prefix: "fleet",
+      as: :craft,
       where:
-        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
-          row.spacecraft_id in ^spacecraft_ids,
-      select: count(row.spacecraft_id, :distinct)
+        craft.organization_id == ^organization_id and craft.mission_id == ^mission_id and
+          craft.lifecycle_state == "active",
+      where:
+        not exists(
+          from(set in ElementSetRow,
+            where:
+              set.organization_id == parent_as(:craft).organization_id and
+                set.mission_id == parent_as(:craft).mission_id and
+                set.spacecraft_id == parent_as(:craft).spacecraft_id,
+            select: 1
+          )
+        ),
+      select: count()
     )
+    |> narrow(spacecraft_id)
     |> Repo.one()
   end
+
+  defp narrow(query, nil), do: query
+  defp narrow(query, id), do: where(query, [craft], craft.spacecraft_id == ^id)
 
   @doc "The epochs of these element sets, by id (one query)."
   @spec epochs(binary(), binary(), [binary()]) :: %{optional(binary()) => DateTime.t()}

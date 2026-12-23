@@ -16,11 +16,9 @@ defmodule Cadence.Telemetry.Storage.Storage.ObservationEnvelopeObservableTripwir
   @writes ~r/Storage\.persist_samples\(|ObservationEnvelope\.(from_sample|batch_from_samples)\(/
   @option ~r/\bobservable_id:/
 
-  # Reviewed 11-17: each mentions observable_id: only in an event's attributes, not in write options.
-  @reviewed %{
-    "cadence/telemetry/storage/storage.ex" =>
-      "ObservationsCommitted fact attrs, built from the envelope"
-  }
+  # Reviewed 11-17: a file here mentions observable_id: only in an event's attributes, not in
+  # write options. R48a: the fact carries `observable_ids:` now, so none is left.
+  @reviewed %{}
 
   test "no envelope write path passes an observable_id option" do
     found =

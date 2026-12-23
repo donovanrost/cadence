@@ -15,7 +15,6 @@ defmodule Cadence.GroundNetwork.CommsDirectory do
   alias Cadence.GroundNetwork.ProviderSetup
 
   alias Cadence.Fleet.ChangeSets
-  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.GroundNetwork.{ProviderAccountGrants, ProviderAccounts}
@@ -175,11 +174,7 @@ defmodule Cadence.GroundNetwork.CommsDirectory do
 
   @spec transports(binary(), binary(), keyword()) :: [map()]
   def transports(organization_id, mission_id, opts \\ []) do
-    rule_counts =
-      organization_id
-      |> Comms.list_routing_rules(mission_id)
-      |> Enum.filter(&(&1.lifecycle_state == :active))
-      |> Enum.frequencies_by(& &1.transport_id)
+    rule_counts = Comms.active_rule_counts_by_transport(organization_id, mission_id)
 
     organization_id
     |> Comms.list_transports(mission_id, opts)
@@ -238,37 +233,30 @@ defmodule Cadence.GroundNetwork.CommsDirectory do
 
   defp delivery_auth(%Transport{}), do: nil
 
-  @doc "Paged routing rules. `cursor` is an opaque offset string from the previous page."
+  @doc """
+  Paged routing rules, one statement for the page and one for the total. `cursor` is an opaque
+  offset string from the previous page. Filters: `spacecraft_id`, `transport_id`, and `direction`
+  and `role` together name one routing group.
+  """
   @spec routing_rules(binary(), binary(), map()) :: {:ok, map()} | {:error, map()}
   def routing_rules(organization_id, mission_id, params) do
     with {:ok, limit} <- limit(params["limit"]),
-         {:ok, offset} <- offset(params["cursor"]) do
-      names =
-        organization_id
-        |> Spacecraft.list_spacecraft(mission_id)
-        |> Map.new(&{&1.spacecraft_id, &1.display_name})
-
+         {:ok, offset} <- offset(params["cursor"]),
+         {:ok, filters} <- rule_filters(params) do
       transports =
         organization_id
         |> Comms.list_transports(mission_id)
         |> Map.new(&{&1.transport_id, &1.display_name})
 
-      rules =
-        organization_id
-        |> Comms.list_routing_rules(mission_id)
-        |> Enum.filter(&matches?(&1, params))
-        |> Enum.sort_by(
-          &{names[&1.spacecraft_id] || "", &1.display_name || "", &1.routing_rule_id}
-        )
-
-      page = rules |> Enum.drop(offset) |> Enum.take(limit)
+      page = Comms.page_routing_rules(organization_id, mission_id, filters, limit, offset)
+      total = Comms.count_listed_routing_rules(organization_id, mission_id, filters)
       next = offset + length(page)
 
       {:ok,
        %{
-         rules: Enum.map(page, &rule(&1, names, transports)),
-         total: length(rules),
-         next_cursor: if(next < length(rules), do: Integer.to_string(next))
+         rules: Enum.map(page, fn {rule, name} -> rule(rule, name, transports) end),
+         total: total,
+         next_cursor: if(next < total, do: Integer.to_string(next))
        }}
     end
   end
@@ -286,33 +274,25 @@ defmodule Cadence.GroundNetwork.CommsDirectory do
       |> Map.new(&{&1.transport_id, &1.display_name})
 
     organization_id
-    |> Comms.list_routing_rules(mission_id)
-    |> group_rules(transports)
-  end
-
-  @doc "Pure: active `rules` grouped, with `transports` mapping ids to names."
-  @spec group_rules([RoutingRule.t()], map()) :: [map()]
-  def group_rules(rules, transports) do
-    rules
-    |> Enum.filter(&(&1.lifecycle_state == :active))
-    |> Enum.group_by(&{&1.transport_id, &1.direction, &1.role})
-    |> Enum.map(fn {{transport_id, direction, role}, rules} ->
-      enabled = Enum.count(rules, & &1.enabled?)
-
+    |> Comms.routing_rule_group_counts(mission_id)
+    |> Enum.map(fn group ->
       %{
         # An archived transport has no name in the active list; its id keeps `name` non-null.
-        transport: %{id: transport_id, name: transports[transport_id] || transport_id},
-        direction: direction,
-        role: role,
-        enabled_count: enabled,
-        disabled_count: length(rules) - enabled,
-        spacecraft_count: rules |> Enum.map(& &1.spacecraft_id) |> Enum.uniq() |> length()
+        transport: %{
+          id: group.transport_id,
+          name: transports[group.transport_id] || group.transport_id
+        },
+        direction: group.direction,
+        role: group.role,
+        enabled_count: group.enabled_count,
+        disabled_count: group.disabled_count,
+        spacecraft_count: group.spacecraft_count
       }
     end)
-    |> Enum.sort_by(&{&1.transport.name || "", to_string(&1.direction), to_string(&1.role)})
+    |> Enum.sort_by(&{&1.transport.name || "", &1.direction, &1.role})
   end
 
-  defp rule(%RoutingRule{} = rule, names, transports) do
+  defp rule(%RoutingRule{} = rule, spacecraft_name, transports) do
     %{
       id: rule.routing_rule_id,
       display_name: rule.display_name,
@@ -321,7 +301,7 @@ defmodule Cadence.GroundNetwork.CommsDirectory do
       role: rule.role,
       enabled: rule.enabled?,
       active: rule.lifecycle_state == :active,
-      spacecraft: %{id: rule.spacecraft_id, name: names[rule.spacecraft_id]},
+      spacecraft: %{id: rule.spacecraft_id, name: spacecraft_name},
       transport: %{
         id: rule.transport_id,
         display_name: transports[rule.transport_id],
@@ -330,13 +310,37 @@ defmodule Cadence.GroundNetwork.CommsDirectory do
     }
   end
 
-  defp matches?(rule, params) do
-    filter_ok?(rule.spacecraft_id, params["spacecraft_id"]) and
-      filter_ok?(rule.transport_id, params["transport_id"])
+  @directions Enum.map(RoutingRule.directions(), &Atom.to_string/1)
+  @roles Enum.map(RoutingRule.roles(), &Atom.to_string/1)
+
+  defp rule_filters(params) do
+    with {:ok, direction} <- vocabulary(params["direction"], :direction, @directions),
+         {:ok, role} <- vocabulary(params["role"], :role, @roles) do
+      {:ok,
+       %{
+         spacecraft_id: present(params["spacecraft_id"]),
+         transport_id: present(params["transport_id"]),
+         direction: direction,
+         role: role
+       }}
+    end
   end
 
-  defp filter_ok?(_value, filter) when filter in [nil, ""], do: true
-  defp filter_ok?(value, filter), do: value == filter
+  defp vocabulary(value, field, allowed) do
+    case present(value) do
+      nil ->
+        {:ok, nil}
+
+      value ->
+        if value in allowed,
+          do: {:ok, value},
+          else: {:error, %{field => "must be one of #{Enum.join(allowed, ", ")}"}}
+    end
+  end
+
+  defp present(value) when value in [nil, ""], do: nil
+  defp present(value) when is_binary(value), do: value
+  defp present(_value), do: nil
 
   defp limit(nil), do: {:ok, @default_limit}
 

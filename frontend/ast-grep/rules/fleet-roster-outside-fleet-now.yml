@@ -1,0 +1,16 @@
+{
+  "id": "fleet-roster-outside-fleet-now",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": "Only Fleet and Now read the whole fleet (R50c). Another screen asks for names (useSpacecraftNames, useSpacecraftSearch, useFleetRows by id) or a page, never useFleetRoster, fetchFleetPage or fetchFleetLayout.",
+  "rule":
+    { "kind": "import_specifier", "regex": "^(useFleetRoster|fetchFleetPage|fetchFleetLayout)\\b" },
+  "files": ["apps/console/src/**"],
+  "ignores":
+    [
+      "apps/console/src/features/fleet/**",
+      "apps/console/src/features/now/**",
+      "**/*.test.ts",
+      "ast-grep/fixtures/**",
+    ],
+}

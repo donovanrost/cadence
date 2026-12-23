@@ -155,6 +155,8 @@ defmodule CadenceWeb.Console.Fleet.MissionModelRevisionAPITest do
 
     assert approved["decision"]["by"]["id"] == c.admin.user_id
 
+    TestFixtures.build_audit!(c.org.organization_id)
+
     actions =
       c.admin
       |> TestFixtures.member_conn()
@@ -201,6 +203,8 @@ defmodule CadenceWeb.Console.Fleet.MissionModelRevisionAPITest do
              |> post_to.("/approve", %{"comparison_report_id" => report_id})
              |> json_response(200)
              |> Map.fetch!("data")
+
+    TestFixtures.build_audit!(c.org.organization_id)
 
     actions =
       c.admin
@@ -282,6 +286,8 @@ defmodule CadenceWeb.Console.Fleet.MissionModelRevisionAPITest do
 
     assert %{"error" => %{"code" => "mission_model_revision_not_approvable"}} =
              c |> post_as(c.admin, path, %{"reason" => "Again"}) |> json_response(409)
+
+    TestFixtures.build_audit!(c.org.organization_id)
 
     events =
       c.admin

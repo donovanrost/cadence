@@ -3,7 +3,7 @@
 
 Sends correlated traces (multi-span, with span events and occasional errors),
 logs (trace-correlated, mixed severities), and metrics (gauge + counter +
-histogram) for a handful of fake Cadence services to the OTel collector at
+histogram) for a handful of fake Cadence services to the Alloy at
 localhost:4318. Backfills the recent past so Grafana range queries and the
 drilldown apps have data immediately.
 

@@ -12,8 +12,10 @@ defmodule Cadence.Workspace.MissionTimeline do
   alias Cadence.Fleet.ConfigRevisionEvents
   alias Cadence.Fleet.Directory
   alias Cadence.Platform.OperationalEvents
+  alias Cadence.Workspace.EventLog.Classify
   alias Cadence.Workspace.MissionEvents
   alias Cadence.Workspace.MissionEvents.Projection, as: MissionEventProjection
+  alias Cadence.Workspace.MissionTimeline.Filter
 
   @spec list_for_mission(binary(), binary(), keyword()) :: [Entry.t()]
   def list_for_mission(organization_id, mission_id, opts \\ [])
@@ -24,32 +26,48 @@ defmodule Cadence.Workspace.MissionTimeline do
   @doc """
   Reads a bounded portion of canonical history with a stable exclusive continuation.
 
+  Every filter is part of each store's own read (`MissionTimeline.Filter`), and each store gives
+  one keyset page of `limit + 1` rows: the page is the merge of two bounded pages, complete down to
+  the older of the two stores' last rows (`frontier`), and the continuation resumes there.
+
+  Options: `:category`, `:kind` (raw kinds), `:console_kinds` (`EventLog.Classify.kind/1` values),
+  `:severity`, `:severity_at_least` (`:caution | :critical`, a superset: the caller applies the exact
+  rule), `:raw_kinds` (`{exact, prefixes}` from `EventLog.RawKinds.sql/1`, exact and prefixes
+  together), `:spacecraft_id` (one or a list), `:from_occurred_at`, `:to_occurred_at`, `:cursor`,
+  `:exclude_housekeeping`, `:limit`.
+
   `config_revisions: true` also merges applied configuration revisions
   (`Cadence.Fleet.ConfigRevisionEvents`; mission-wide, so not with a `spacecraft_id` filter).
   `off_plan_bookings: true` merges off-plan bookings (`Cadence.Contacts.OffPlanBookingEvents`, L15).
+  Either is read only when the page's filters can select it.
   """
   def page_for_mission(organization_id, mission_id, opts \\ []) do
+    case Keyword.get(opts, :spacecraft_id) do
+      [] -> %{entries: [], next_cursor: nil}
+      _named_or_all -> read_page(organization_id, mission_id, opts)
+    end
+  end
+
+  defp read_page(organization_id, mission_id, opts) do
     limit = Keyword.get(opts, :limit, 100)
-    source_limit = max(limit * 4, 1_000)
+    scope = spacecraft_scope(organization_id, mission_id, Keyword.get(opts, :spacecraft_id))
 
     projected =
       MissionEvents.list_for_mission(
         organization_id,
         mission_id,
-        projected_read_opts(opts, source_limit + 1)
+        projected_read_opts(opts, limit + 1, scope)
       )
 
     operational =
       OperationalEvents.list_events(
         organization_id,
         mission_id,
-        operational_read_opts(opts, source_limit + 1)
+        operational_read_opts(opts, limit + 1, scope)
       )
 
-    {projected, projected_frontier} = portion(projected, source_limit, &cursor/1)
-
-    {operational, operational_frontier} =
-      portion(operational, source_limit, &operational_cursor/1)
+    {projected, projected_frontier} = portion(projected, limit, &cursor/1)
+    {operational, operational_frontier} = portion(operational, limit, &operational_cursor/1)
 
     frontier =
       [projected_frontier, operational_frontier]
@@ -99,26 +117,60 @@ defmodule Cadence.Workspace.MissionTimeline do
     %{entries: visible, next_cursor: next_cursor}
   end
 
+  # The spacecraft a filter names and their source endpoints (one read), for the stores' predicates.
+  defp spacecraft_scope(_organization_id, _mission_id, nil), do: {nil, []}
+
+  defp spacecraft_scope(organization_id, mission_id, spacecraft_ids) do
+    ids = spacecraft_ids |> List.wrap() |> Enum.uniq()
+
+    endpoints =
+      organization_id
+      |> Directory.source_endpoints_by_spacecraft(mission_id, ids)
+      |> Map.values()
+      |> List.flatten()
+      |> Enum.map(& &1.id)
+
+    {ids, endpoints}
+  end
+
   defp config_revisions(organization_id, mission_id, opts) do
-    if Keyword.get(opts, :config_revisions, false) and is_nil(Keyword.get(opts, :spacecraft_id)),
-      do:
-        ConfigRevisionEvents.entries(
-          organization_id,
-          mission_id,
-          Keyword.take(opts, [:from_occurred_at, :to_occurred_at])
-        ),
-      else: []
+    if Keyword.get(opts, :config_revisions, false) and is_nil(Keyword.get(opts, :spacecraft_id)) and
+         selectable?(
+           opts,
+           "config",
+           ~w(config_revision_applied config_revision_rolled_back),
+           :operations
+         ),
+       do:
+         ConfigRevisionEvents.entries(
+           organization_id,
+           mission_id,
+           Keyword.take(opts, [:from_occurred_at, :to_occurred_at])
+         ),
+       else: []
   end
 
   defp off_plan_bookings(organization_id, mission_id, opts) do
-    if Keyword.get(opts, :off_plan_bookings, false),
-      do:
-        OffPlanBookingEvents.entries(
-          organization_id,
-          mission_id,
-          Keyword.take(opts, [:from_occurred_at, :to_occurred_at])
-        ),
-      else: []
+    if Keyword.get(opts, :off_plan_bookings, false) and
+         selectable?(opts, "contact", ~w(contact_booked_off_plan), :transport),
+       do:
+         OffPlanBookingEvents.entries(
+           organization_id,
+           mission_id,
+           Keyword.take(opts, [:from_occurred_at, :to_occurred_at])
+         ),
+       else: []
+  end
+
+  # Whether the page's filters can select an extra source's entries (their console kind, raw
+  # kinds and category), so a page that cannot select them does not read them.
+  defp selectable?(opts, console_kind, raw_kinds, category) do
+    console_kinds = Keyword.get(opts, :console_kinds)
+    wanted_raw = opts |> Keyword.get(:kind) |> List.wrap() |> Enum.map(&to_string/1)
+
+    (console_kinds in [nil, []] or console_kind in console_kinds) and
+      (wanted_raw == [] or Enum.any?(raw_kinds, &(&1 in wanted_raw))) and
+      atom_matches?(category, Keyword.get(opts, :category))
   end
 
   defp portion(entries, limit, to_cursor) do
@@ -189,7 +241,7 @@ defmodule Cadence.Workspace.MissionTimeline do
   defp fetch_operational_event(_organization_id, _mission_id, _mission_event_id),
     do: {:error, :mission_event_not_found}
 
-  defp projected_read_opts(opts, source_limit) do
+  defp projected_read_opts(opts, source_limit, {spacecraft_ids, endpoints}) do
     opts
     |> Keyword.take([
       :category,
@@ -200,16 +252,39 @@ defmodule Cadence.Workspace.MissionTimeline do
       :to_occurred_at,
       :exclude_housekeeping
     ])
+    |> Keyword.put(:where, store_filter(opts, spacecraft_ids, endpoints, :projected))
     |> Keyword.put(:limit, source_limit)
     |> Keyword.put(:order, :desc)
   end
 
+  defp store_filter(opts, spacecraft_ids, endpoints, store) do
+    [
+      Filter.console_kind(Keyword.get(opts, :console_kinds), store),
+      projected_spacecraft(spacecraft_ids, endpoints, store),
+      Filter.severity_at_least(Keyword.get(opts, :severity_at_least), store),
+      raw_kinds(Keyword.get(opts, :raw_kinds), store)
+    ]
+    |> Enum.reduce(nil, &Filter.both(&2, &1))
+  end
+
+  # The operational store reads a spacecraft by probe (`spacecraft_probe`, below), not by predicate.
+  defp projected_spacecraft(ids, endpoints, :projected), do: Filter.spacecraft(ids, endpoints)
+  defp projected_spacecraft(_ids, _endpoints, :operational), do: nil
+
+  defp operational_probe(nil, _endpoints), do: nil
+  defp operational_probe(ids, endpoints), do: {ids, endpoints}
+
+  defp raw_kinds(nil, _store), do: nil
+  defp raw_kinds({exact, prefixes}, store), do: Filter.raw_kinds(exact, prefixes, store)
+
   defp housekeeping_patterns(true), do: MissionEvents.housekeeping_kind_patterns()
   defp housekeeping_patterns(_keep), do: []
 
-  defp operational_read_opts(opts, source_limit) do
+  defp operational_read_opts(opts, source_limit, {spacecraft_ids, endpoints}) do
     opts
     |> Keyword.take([:kind, :from_occurred_at, :to_occurred_at, :cursor])
+    |> Keyword.put(:where, store_filter(opts, spacecraft_ids, endpoints, :operational))
+    |> Keyword.put(:spacecraft_probe, operational_probe(spacecraft_ids, endpoints))
     |> Keyword.put(
       :exclude_kinds_like,
       housekeeping_patterns(Keyword.get(opts, :exclude_housekeeping))
@@ -281,10 +356,14 @@ defmodule Cadence.Workspace.MissionTimeline do
     atom_matches?(entry.category, Keyword.get(opts, :category)) and
       atom_matches?(entry.kind, Keyword.get(opts, :kind)) and
       atom_matches?(entry.severity, Keyword.get(opts, :severity)) and
+      console_kind_matches?(entry, Keyword.get(opts, :console_kinds)) and
       value_matches?(entry.spacecraft_id, Keyword.get(opts, :spacecraft_id)) and
       after_or_at?(entry.occurred_at, Keyword.get(opts, :from_occurred_at)) and
       before?(entry.occurred_at, Keyword.get(opts, :to_occurred_at))
   end
+
+  defp console_kind_matches?(_entry, kinds) when kinds in [nil, []], do: true
+  defp console_kind_matches?(entry, kinds), do: Classify.kind(entry) in kinds
 
   defp atom_matches?(_value, nil), do: true
 

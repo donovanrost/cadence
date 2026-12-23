@@ -32,6 +32,7 @@ defmodule Cadence.Commanding.Queue.RequestStore do
     |> maybe_filter_equals(:source_endpoint_ref, Keyword.get(opts, :source_endpoint_ref))
     |> maybe_filter_equals(:lifecycle_state, normalized_filter(opts, :lifecycle_state))
     |> maybe_filter_in(:source_endpoint_ref, Keyword.get(opts, :source_endpoint_refs))
+    |> maybe_filter_in(:command_request_id, Keyword.get(opts, :command_request_ids))
     |> order_by([row], asc: row.requested_at, asc: row.command_request_id)
     |> Repo.all()
     |> Enum.map(&CommandRequestRow.to_domain/1)

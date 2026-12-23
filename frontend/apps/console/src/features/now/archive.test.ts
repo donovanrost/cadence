@@ -22,6 +22,7 @@ const item = (o: Record<string, unknown> = {}, priority = 2) => ({
   since: "2026-11-14T03:10:00Z",
   due_at: null,
   count: 1,
+  member_count: 1,
   spacecraft: [
     {
       id: "spacecraft-earendil-008",

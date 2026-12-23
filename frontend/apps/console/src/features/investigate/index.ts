@@ -14,6 +14,7 @@ export {
   DEFAULT_RANGE,
   formatRate,
   limitSegments,
+  limitsCut,
   pickAlarm,
   RANGES,
   rangeWindow,
@@ -23,9 +24,11 @@ export {
   trendSentence,
   type RangeKey,
 } from "./model.ts";
+export { useAlarmContext } from "./useAlarmContext.ts";
 export {
   useEpisodeDetail,
   useSisterAlarms,
+  useSisterCount,
   usePointTrend,
   useSpacecraftAlarms,
   useSpacecraftEpisodes,

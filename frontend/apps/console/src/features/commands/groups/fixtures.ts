@@ -78,6 +78,7 @@ export const showBody = {
           occurred_at: null,
         },
       ],
+      placement: { plane: null, slot: null, phase_deg: null },
       last_event_at: null,
       blocked: null,
       withdrawn_after_go: null,

@@ -28,9 +28,14 @@ defmodule Cadence.Fleet.ChangeSets.ActorNames do
 
   @doc "`view` with every actor's `name` resolved under the mission's organization."
   @spec named(term(), String.t()) :: term()
-  def named(view, mission_id) when is_binary(mission_id) do
+  def named(view, mission_id) when is_binary(mission_id),
+    do: named_in(view, organization(mission_id))
+
+  @doc "`view` with every actor named under `organization_id` (nil: nobody is named)."
+  @spec named_in(term(), String.t() | nil) :: term()
+  def named_in(view, organization_id) do
     actors = collect(view, [])
-    names = lookup(organization(mission_id), actors)
+    names = lookup(organization_id, actors)
     replace(view, names)
   end
 

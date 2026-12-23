@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useRemoteQuery, type MissionId, type SpacecraftId } from "@/api/index.ts";
+import {
+  scidRef,
+  useRemoteQuery,
+  type MissionId,
+  type Scid,
+  type SpacecraftId,
+} from "@/api/index.ts";
 import { ApButton, ApCallout, ApPanel, ApRemote, formatShort } from "@/ui";
 import { fetchAnomalies } from "./api.ts";
 import { useOpenRefusals } from "./useOpenRefusals.ts";
@@ -12,18 +18,23 @@ import { causeWords, detailWords, endpointName, kindWords, refusalLines } from "
  * list a click away in Telemetry › Protocol, filtered to the craft. One read for the craft on its
  * own page; nothing per spacecraft in a list.
  */
-const props = defineProps<{ missionId: MissionId; spacecraftId: SpacecraftId }>();
+const props = defineProps<{
+  missionId: MissionId;
+  /** The read goes by SCID (R94); the row's id is only for the link, so it may still be null. */
+  scid: Scid;
+  spacecraftId: SpacecraftId | null;
+}>();
 /** Five are shown; one more is asked for, to know whether to say "All of them". */
 const SHOWN = 5;
 const open = useOpenRefusals(props.missionId);
 const refusal = computed(() => {
   const s = open.state.value;
   if (s.status !== "ready") return null;
-  const mine = s.value.refusals.filter((r) => r.spacecraft.id === props.spacecraftId);
+  const mine = s.value.refusals.filter((r) => r.spacecraft.scid === props.scid);
   return refusalLines(mine)[0] ?? null;
 });
 const recent = useRemoteQuery(
-  computed(() => ({ missionId: props.missionId, spacecraftId: props.spacecraftId })),
+  computed(() => ({ missionId: props.missionId, spacecraftId: scidRef(props.scid) })),
   (k, signal) =>
     fetchAnomalies(
       {
@@ -39,10 +50,11 @@ const recent = useRemoteQuery(
       signal,
     ),
 );
-const all = computed(() => ({
-  name: "ops.protocol" as const,
-  query: { spacecraft: props.spacecraftId },
-}));
+const all = computed(() =>
+  props.spacecraftId === null
+    ? null
+    : { name: "ops.protocol" as const, query: { spacecraft: props.spacecraftId } },
+);
 </script>
 
 <template>
@@ -92,7 +104,7 @@ const all = computed(() => ({
           </li>
         </ul>
         <div class="border-t border-hairline px-4 py-2">
-          <ApButton size="compact" variant="ghost" :to="all"
+          <ApButton v-if="all" size="compact" variant="ghost" :to="all"
             >{{ value.items.length > SHOWN ? "All of them" : "Open" }} in Telemetry ›
             Protocol</ApButton
           >

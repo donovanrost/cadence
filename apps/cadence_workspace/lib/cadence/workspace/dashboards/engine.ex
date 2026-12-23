@@ -60,7 +60,9 @@ defmodule Cadence.Workspace.Dashboards.Engine do
       when is_list(opts) do
     request = HydratedResolveRequest.unwrap(hydrated_request)
 
-    # One read of the registry for the whole resolve (#1058).
+    # The generations the cache is read at, taken before anything is read (QA-4801), and one read
+    # of the registry for the whole resolve (#1058).
+    opts = begin_cache_read(opts)
     opts = DataSourceRegistry.with_snapshot(opts, request.organization_id, request.mission_id)
     plan_result = plan_hydrated(hydrated_request, opts)
 
@@ -89,7 +91,7 @@ defmodule Cadence.Workspace.Dashboards.Engine do
     request = HydratedResolveRequest.unwrap(hydrated_request)
     validate_request_contract!(request, opts)
 
-    opts = plan_dependency_opts(opts)
+    opts = opts |> begin_cache_read() |> plan_dependency_opts()
     plan_key = RuntimeCacheKey.plan(request, opts)
 
     plan_key
@@ -110,6 +112,15 @@ defmodule Cadence.Workspace.Dashboards.Engine do
         |> mark_plan_cache(:disabled, plan_key)
     end
     |> validate_plan_contract!(opts)
+  end
+
+  # Puts made during this resolve are dropped when an invalidation that concerns them ran after
+  # this point (`RuntimeCache.begin_read/1`). A resolve that already began one keeps its own.
+  defp begin_cache_read(opts) do
+    case Keyword.get(opts, :runtime_cache) do
+      cache when cache in [nil, false] -> opts
+      cache -> Keyword.put(opts, :runtime_cache, RuntimeCache.begin_read(cache))
+    end
   end
 
   defp validate_request_contract!(%DashboardResolveRequest{} = request, opts) do

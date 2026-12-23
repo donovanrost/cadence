@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { ApStatusMark, ApTag } from "@/ui";
 import type { Comparison } from "./api.ts";
 import { replayLine, riskTag, sectionLine, verdictLine, verdictState } from "./words.ts";
@@ -25,6 +26,7 @@ const replay = computed(() => replayLine(props.report));
         ><template v-if="c.reason">: {{ c.reason }}</template>
       </li>
     </ul>
+    <OmittedNote :list="report.replay.failed_cases" noun="failed replay cases" />
     <p v-if="replay" class="m-0 text-md text-text-2">{{ replay }}</p>
     <ul v-if="lines.length" class="m-0 list-none p-0 text-md text-text-2">
       <li v-for="l in lines" :key="l">{{ l }}</li>

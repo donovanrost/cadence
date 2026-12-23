@@ -35,6 +35,13 @@ defineExpose({ open });
       </li>
     </ul>
     <template #footer>
+      <ApButton
+        v-if="item?.list?.more"
+        variant="secondary"
+        :to="item.list.more.to"
+        @click="sheet?.close()"
+        >{{ item.list.more.label }}</ApButton
+      >
       <ApButton variant="ghost" @click="sheet?.close()">Close</ApButton>
     </template>
   </ApSheet>

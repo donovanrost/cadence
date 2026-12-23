@@ -20,7 +20,11 @@ Query: `from`, `to` (ISO-8601; default `from` = now, `to` = `from` + 24 h; at mo
 `spacecraft_id`, `station` (matches the row's `station.ref`, `station.id` or `station.code`),
 `states` (comma list of reservation states, below, plus a hand-started contact's `defined` and
 `stopped`), `order` (`asc` | `desc`, default `asc`), `include=hand_started` (U78, below),
-`limit` (1–500, default 500), and `cursor`. All filters apply before paging.
+`attention=open` (only the passes with an open or acknowledged attention item; empty for a viewer
+who can't operate), `ids` (a comma list of at most 100 reservation ids; only those passes),
+`limit` (1–500, default 500), and `cursor`. All filters apply before paging, and `counts` describe
+the filtered window. `attention` and `ids` do not combine with each other, with
+`include=hand_started` or with `view=history` (`422 invalid_params`, the key named).
 
 Pages are ordered by `starts_at`, then by bytewise `id`, with a booked row before a hand-started
 row if both keys tie. `order=desc` reverses that order. To continue, send the opaque
@@ -689,7 +693,9 @@ and `attention`.
       is that pass (`readiness` and `next_pass` `null`).
     - `armed_group_ids`: the mission's `queued` groups with members still queued for that
       spacecraft, oldest GO first. Send it as is to the named release (commanding.md); the viewed
-      group is in it while it has unreleased members there. Empty means nothing to release.
+      group is in it while it has unreleased members there. Empty means nothing to release. The
+      list holds at most 50, what one release takes (QA-13501); `armed_group_count` is how many
+      are armed, and the ones past the 50 stay armed for the next release.
 - **`POST /api/v1/missions/:mission_id/passes/:id/recover-uplink`** (`:id` = the pass row
   `id`, a reservation). No body; `operate_mission`; audited; safe to repeat. It re-runs the pass's
   uplink qualification.

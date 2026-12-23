@@ -10,13 +10,16 @@ import {
   pointIdParam,
   scid,
   scidParam,
+  scidRef,
   spacecraftId,
+  spacecraftIdOf,
   spacecraftIdParam,
   stationIdParam,
   type DashboardId,
   type MissionId,
   type OrganizationId,
   type PointId,
+  type Scid,
   type SpacecraftId,
 } from "./ids.ts";
 
@@ -37,6 +40,15 @@ describe("branded ids", () => {
     expect(scidParam("204")).toBe(204);
     expect(scidParam("")).toBeNull();
     expect(scidParam("sc-1")).toBeNull();
+  });
+
+  it("names a spacecraft by its SCID where the id is not known yet (R94)", () => {
+    const ref = scidRef(204 as Scid);
+    expect(ref).toBe("scid:204");
+    expect(spacecraftIdOf(ref)).toBeNull();
+    const id = spacecraftIdParam("sc-1");
+    if (id === null) throw new Error("unreachable");
+    expect(spacecraftIdOf(id)).toBe("sc-1");
   });
 
   it("keeps the id spaces apart at compile time", () => {

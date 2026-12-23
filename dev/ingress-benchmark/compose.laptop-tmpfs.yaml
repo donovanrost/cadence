@@ -103,12 +103,12 @@ services:
         tmpfs: {size: 16777216, mode: 511}
     logging: *bounded-logging
 
-  greptimedb:
+  mimir:
     read_only: true
     mem_limit: 512m
     volumes:
       - type: tmpfs
-        target: /greptimedb_data
+        target: /data
         tmpfs: {size: 268435456, mode: 511}
       - type: tmpfs
         target: /tmp
@@ -139,9 +139,16 @@ services:
         tmpfs: {size: 16777216, mode: 511}
     logging: *bounded-logging
 
-  otel_collector:
+  alloy:
     read_only: true
     mem_limit: 128m
+    volumes:
+      - type: tmpfs
+        target: /var/lib/alloy/data
+        tmpfs: {size: 16777216, mode: 511}
+      - type: tmpfs
+        target: /sourcemaps
+        tmpfs: {size: 1048576, mode: 511}
     tmpfs:
       - /tmp:size=16777216,mode=1777
     logging: *bounded-logging

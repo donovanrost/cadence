@@ -1,15 +1,30 @@
 import { mount, RouterLinkStub } from "@vue/test-utils";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import TargetsPanel from "./TargetsPanel.vue";
 import { EMPTY_QUERY } from "./targets.ts";
+
+/** The add-a-spacecraft search reads the server; the target list is the subject here. */
+vi.mock("@/features/fleet/index.ts", async (original) => ({
+  ...(await original<typeof import("@/features/fleet/index.ts")>()),
+  SpacecraftPicker: { template: "<span />" },
+}));
 
 /** Scale (lead 11-15): the target list renders only while open, capped at 200 until Show all. */
 describe("Compose target list at scale", () => {
   it("renders nothing until opened, then 200 rows and Show all", async () => {
     const rows = Array.from({ length: 250 }, (_, i) => spacecraftRow(i + 1));
     const w = mount(TargetsPanel, {
-      props: { fleet: rows, query: EMPTY_QUERY, targets: rows },
+      props: {
+        query: EMPTY_QUERY,
+        targets: rows,
+        left: [],
+        truncated: false,
+        planes: [],
+        profiles: [],
+        rowOf: () => null,
+        matrix: { layout: { status: "loading" }, ids: new Set<string>() },
+      },
       global: { stubs: { RouterLink: RouterLinkStub } },
       attachTo: document.body,
     });

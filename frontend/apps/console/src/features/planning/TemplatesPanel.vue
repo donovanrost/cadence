@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ApButton, ApEmptyState, ApPanel, ApTable, ApTag, type ApColumn } from "@/ui";
+import { decoders } from "@/api";
+import { ApButton, ApEmptyState, ApPanel, ApTable, ApTag, formatCount, type ApColumn } from "@/ui";
 import { ruleText, sortedTemplates, type PlanningSummary } from "./api/index.ts";
 
 /** P2 Templates with the rule in words (ContactPlanning.md). */
@@ -30,8 +31,16 @@ const columns: readonly ApColumn[] = [
       headline="No contact rules yet"
       sentence="A template says how often each spacecraft it applies to must be heard."
     />
+    <p
+      v-if="decoders.omittedOf(summary.templates) > 0"
+      role="status"
+      class="m-0 border-b border-hairline px-3 py-2 text-sm text-text-2"
+    >
+      Showing the first {{ formatCount(summary.templates.length) }} of
+      {{ formatCount(summary.templates.length + decoders.omittedOf(summary.templates)) }} templates.
+    </p>
     <ApTable
-      v-else
+      v-if="summary.templates.length > 0"
       :columns="columns"
       :rows="sortedTemplates(summary.templates)"
       :row-key="(t) => t.id"

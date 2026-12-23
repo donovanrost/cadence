@@ -18,6 +18,8 @@ defmodule Cadence.Contacts.ContactStations.QueueSource do
 
   @behaviour Cadence.Attention.Issues.Contracts.Source
 
+  require Logger
+
   alias Cadence.Attention.Issues.Contracts.{Issue, Query}
   alias Cadence.Contacts.{Passes, PassReview}
   alias Cadence.GroundNetwork.GroundStations
@@ -48,26 +50,62 @@ defmodule Cadence.Contacts.ContactStations.QueueSource do
   def issues(%Query{} = query) do
     org = query.organization_id
     now = query.now
+    missed = missed_rows(query)
 
-    upcoming =
-      org
-      |> Passes.load(query.mission_id, now, DateTime.add(now, @next_contact_lookahead_s), %{
-        states: @booked
-      })
-      |> Map.fetch!(:passes)
-
-    missed(query, upcoming) ++ stations(org, query.mission_id, now, upcoming)
+    missed(query, missed, upcoming(org, query.mission_id, now, missed)) ++
+      stations(org, query.mission_id, now)
   end
 
   # -- missed passes -----------------------------------------------------------
 
-  defp missed(%Query{} = query, upcoming) do
-    now = query.now
-    from = DateTime.add(now, -lookback_s())
+  defp missed_rows(%Query{} = query) do
+    from = DateTime.add(query.now, -lookback_s())
     filters = %{outcome: ["missed", "failed"], limit: 500}
 
-    case PassReview.rows(query.scope, query.mission_id, from, now, filters) do
-      {:ok, %{rows: [_ | _] = rows}} ->
+    case PassReview.rows(query.scope, query.mission_id, from, query.now, filters) do
+      {:ok, %{rows: rows}} -> rows
+      _forbidden -> []
+    end
+  end
+
+  # The next booked passes of the spacecraft that missed one, and of no other (QA-2213): the
+  # read follows the problem, not the fleet. Read whole (no 500-pass cut), without the listener
+  # decoration the queue never shows.
+  defp upcoming(_org, _mission_id, _now, []), do: []
+
+  defp upcoming(org, mission_id, now, rows) do
+    ids = rows |> Enum.map(& &1.spacecraft.id) |> Enum.uniq()
+
+    booked_passes(org, mission_id, now, DateTime.add(now, @next_contact_lookahead_s), %{
+      spacecraft_ids: ids
+    })
+  end
+
+  defp booked_passes(org, mission_id, from, to, filters) do
+    case Passes.load_all(
+           org,
+           mission_id,
+           from,
+           to,
+           Map.merge(filters, %{states: @booked, overlap: false})
+         ) do
+      {:ok, passes} ->
+        passes
+
+      {:error, :truncated} ->
+        Logger.warning(
+          "contact_stations queue source: passes read truncated; mission #{mission_id}"
+        )
+
+        []
+    end
+  end
+
+  defp missed(%Query{} = query, rows, upcoming) do
+    now = query.now
+
+    case rows do
+      [_ | _] ->
         next = next_contacts(upcoming, now)
 
         rows
@@ -76,7 +114,7 @@ defmodule Cadence.Contacts.ContactStations.QueueSource do
           missed_issue(spacecraft_id, missed, Map.get(next, spacecraft_id), now)
         end)
 
-      _none_or_forbidden ->
+      [] ->
         []
     end
   end
@@ -133,21 +171,30 @@ defmodule Cadence.Contacts.ContactStations.QueueSource do
 
   # -- stations ----------------------------------------------------------------
 
-  defp stations(org, mission_id, now, upcoming) do
+  # Only when a station has a window in the next day, and then the passes of that day.
+  defp stations(org, mission_id, now) do
     until = DateTime.add(now, @station_horizon_s)
-    windows = GroundStations.planning_windows(org, mission_id, now, until)
-    sources = blocking_sources(org, mission_id, now, until)
 
-    in_horizon =
-      Enum.filter(upcoming, fn pass ->
-        DateTime.compare(pass.starts_at, until) == :lt and
-          DateTime.compare(pass.ends_at, now) == :gt
-      end)
+    case GroundStations.planning_windows(org, mission_id, now, until) do
+      windows when map_size(windows) == 0 ->
+        []
 
-    Enum.flat_map(windows, fn {station_id, station_windows} ->
-      passes = Enum.filter(in_horizon, &(&1.station.id == station_id))
-      station_issue(station_id, station_windows, passes, sources, now)
-    end)
+      windows ->
+        sources = blocking_sources(org, mission_id, now, until)
+
+        in_horizon =
+          org
+          |> booked_passes(mission_id, now, until, %{})
+          |> Enum.filter(
+            &(DateTime.compare(&1.starts_at, until) == :lt and
+                DateTime.compare(&1.ends_at, now) == :gt)
+          )
+
+        Enum.flat_map(windows, fn {station_id, station_windows} ->
+          passes = Enum.filter(in_horizon, &(&1.station.id == station_id))
+          station_issue(station_id, station_windows, passes, sources, now)
+        end)
+    end
   end
 
   defp station_issue(station_id, windows, passes, sources, now) do

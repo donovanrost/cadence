@@ -14,7 +14,6 @@ defmodule Cadence.Workspace.SpacecraftPasses do
   - `queued`: `%{pass_id => count}` of queued, unfinished command groups bound to the pass (> 0).
   """
 
-  alias Cadence.Commanding.CommandGroupViews
   alias Cadence.Commanding.GroupPasses
   alias Cadence.ContactPlanning.ContactRequirements
   alias Cadence.Contacts.Passes
@@ -43,7 +42,7 @@ defmodule Cadence.Workspace.SpacecraftPasses do
        %{
          observed_at: now,
          coverage: coverage(passes, rules, now),
-         queued: queued(org, mission, passes, now)
+         queued: queued(org, mission, spacecraft_id, passes, now)
        }}
     end
   end
@@ -161,41 +160,25 @@ defmodule Cadence.Workspace.SpacecraftPasses do
      earliest(to, DateTime.add(now, 2 * @lookback_s))}
   end
 
-  defp queued(org, mission, passes, now) do
-    by_contact =
+  # The groups queued on this spacecraft's lanes, each under the pass it waits on; only passes still
+  # ahead count. No member progress is read (R107, QA-8001).
+  defp queued(org, mission, spacecraft_id, passes, now) do
+    ahead =
       for pass <- passes,
           is_binary(pass.scheduled_contact_id),
           after?(pass.ends_at, now),
           into: %{},
           do: {pass.scheduled_contact_id, pass.id}
 
-    group_ids =
-      if by_contact == %{},
-        do: [],
-        else:
-          for(
-            %{finished: false, id: id} <-
-              CommandGroupViews.list(org, mission, nil, states: [:queued]),
-            do: id
-          )
-
-    org
-    |> groups(mission, group_ids)
-    |> Enum.flat_map(fn {_id, %{targets: targets}} ->
-      targets
-      |> Enum.map(&target_contact/1)
-      |> Enum.filter(&Map.has_key?(by_contact, &1))
-      |> Enum.uniq()
-    end)
-    |> Enum.frequencies_by(&Map.fetch!(by_contact, &1))
+    if ahead == %{} do
+      %{}
+    else
+      org
+      |> GroupPasses.queued_on_spacecraft(mission, spacecraft_id, now: now)
+      |> Enum.filter(fn {contact_id, _count} -> Map.has_key?(ahead, contact_id) end)
+      |> Map.new(fn {contact_id, count} -> {Map.fetch!(ahead, contact_id), count} end)
+    end
   end
-
-  defp groups(_org, _mission, []), do: %{}
-  defp groups(org, mission, ids), do: GroupPasses.for_command_groups(org, mission, ids)
-
-  defp target_contact(%{contact: %{scheduled_contact_id: id}}), do: id
-  defp target_contact(%{next_contact: %{scheduled_contact_id: id}}), do: id
-  defp target_contact(_target), do: nil
 
   defp after?(a, b), do: DateTime.compare(a, b) == :gt
   defp before?(a, b), do: DateTime.compare(a, b) == :lt

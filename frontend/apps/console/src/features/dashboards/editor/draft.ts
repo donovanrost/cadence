@@ -58,6 +58,7 @@ export function newId(kind: "dash_widget" | "dash_section"): string {
 const stored = d.object({
   version: d.literal(1),
   base_version: d.integer,
+  // bound: `MAX_COMMANDS` is the server's `@max_commands 256` (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/stateless_authoring.ex:39)
   commands: d.array(commandReader, MAX_COMMANDS),
   saved_at: d.timestamp,
 });

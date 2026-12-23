@@ -16,7 +16,7 @@ test.describe("Contact planning requirements, organization admin", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       new RegExp(`${DEMO.spacecraftCount - 10} spacecraft have no contact rule`, "i"),
     );
-    const table = page.getByRole("table");
+    const table = page.getByRole("table", { name: "Requirement templates" });
     await expect(table.locator("tbody tr")).toHaveCount(10);
     await expect(table.locator("tbody tr").first()).toContainText(/downlink ≥ 5 min/);
     await expectAccessible(page);
@@ -57,7 +57,9 @@ test.describe("Contact planning requirements, organization member", () => {
 
   test("can read but isn't offered New template", async ({ page }) => {
     await openConsole(page, screen);
-    await expect(page.getByRole("table").locator("tbody tr")).toHaveCount(10);
+    await expect(
+      page.getByRole("table", { name: "Requirement templates" }).locator("tbody tr"),
+    ).toHaveCount(10);
     await expect(page.getByRole("link", { name: /new template/i })).toHaveCount(0);
   });
 

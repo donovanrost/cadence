@@ -103,16 +103,16 @@ Cadence TCP ingress endpoint with OTLP metrics enabled.
 ## Observability export failures
 
 1. Compare exporter queue size with capacity and inspect metric series in flight.
-2. Check the collector health and logs:
+2. Check Alloy health and logs:
 
    ```sh
-   docker compose ps otel_collector
-   docker compose logs --since=10m otel_collector
+   docker compose ps alloy
+   docker compose logs --since=10m alloy
    ```
 
-3. Check GreptimeDB, Loki, and Tempo independently. One unhealthy backend should
+3. Check Mimir, Loki, and Tempo independently. One unhealthy backend should
    not make Cadence unavailable; exporters are bounded and fail open.
-4. Restore the backend or collector, then confirm queues drain and successful
+4. Restore the backend or Alloy, then confirm queues drain and successful
    export counters resume. Cadence retains bounded pending metric series and
    retries transient OTLP failures.
 

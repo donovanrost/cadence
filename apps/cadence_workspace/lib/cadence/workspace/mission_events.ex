@@ -6,6 +6,7 @@ defmodule Cadence.Workspace.MissionEvents do
   import Ecto.Query
 
   alias Cadence.Contribution.MissionEvents.Entry
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
   alias Cadence.Workspace.MissionEvents.MissionEventRow
 
@@ -22,8 +23,11 @@ defmodule Cadence.Workspace.MissionEvents do
     )
     |> Repo.one()
     |> case do
-      %MissionEventRow{} = row -> {:ok, MissionEventRow.to_domain(row)}
-      nil -> {:error, :mission_event_not_found}
+      %MissionEventRow{} = row ->
+        {:ok, MissionEventRow.to_domain(row, OperationalEvents.registered_kinds())}
+
+      nil ->
+        {:error, :mission_event_not_found}
     end
   end
 
@@ -40,7 +44,7 @@ defmodule Cadence.Workspace.MissionEvents do
           row.mission_event_id in ^chunk
       )
       |> Repo.all()
-      |> Enum.map(&MissionEventRow.to_domain/1)
+      |> domain_entries()
     end)
   end
 
@@ -66,7 +70,7 @@ defmodule Cadence.Workspace.MissionEvents do
     |> order_by_direction(Keyword.get(opts, :order, :desc))
     |> limit(^limit)
     |> Repo.all()
-    |> Enum.map(&MissionEventRow.to_domain/1)
+    |> domain_entries()
   end
 
   @spec list_for_mission(binary(), binary(), keyword()) :: [Entry.t()]
@@ -86,6 +90,7 @@ defmodule Cadence.Workspace.MissionEvents do
     |> maybe_filter_atoms(:kind, Keyword.get(opts, :kind))
     |> maybe_exclude_housekeeping(Keyword.get(opts, :exclude_housekeeping))
     |> maybe_filter_atoms(:severity, Keyword.get(opts, :severity))
+    |> maybe_where(Keyword.get(opts, :where))
     |> maybe_filter_equals(:spacecraft_id, Keyword.get(opts, :spacecraft_id))
     |> maybe_filter_equals(:source_endpoint_ref, Keyword.get(opts, :source_endpoint_ref))
     |> maybe_filter_equals(:scheduled_contact_id, Keyword.get(opts, :scheduled_contact_id))
@@ -95,8 +100,11 @@ defmodule Cadence.Workspace.MissionEvents do
     |> order_by_direction(Keyword.get(opts, :order, :desc))
     |> limit(^limit)
     |> Repo.all()
-    |> Enum.map(&MissionEventRow.to_domain/1)
+    |> domain_entries()
   end
+
+  defp maybe_where(query, nil), do: query
+  defp maybe_where(query, predicate), do: where(query, ^predicate)
 
   defp maybe_apply_cursor(query, %{
          occurred_at: %DateTime{} = occurred_at,
@@ -155,6 +163,11 @@ defmodule Cadence.Workspace.MissionEvents do
   """
   @spec housekeeping_kind_patterns() :: [binary()]
   def housekeeping_kind_patterns, do: ["source\\_%", "%watermark%"]
+
+  defp domain_entries(rows) do
+    known_kinds = OperationalEvents.registered_kinds()
+    Enum.map(rows, &MissionEventRow.to_domain(&1, known_kinds))
+  end
 
   defp maybe_filter_atoms(query, _field, nil), do: query
 

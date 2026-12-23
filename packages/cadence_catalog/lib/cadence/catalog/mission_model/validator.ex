@@ -17,10 +17,37 @@ defmodule Cadence.Catalog.MissionModel.Validator do
   ]
   @timer_trigger_kinds [:periodic, "periodic", :timer, "timer"]
 
+  # QA-12701: a command has verifiers per verification stage plus a few custom ones; the largest
+  # in any shipped or seeded catalog is 3. The console reads a command's verifiers whole, so the
+  # import is where the count is bounded, at more than 4x the largest real value.
+  @max_command_verifiers 64
+
+  @doc "Verifiers one command may have."
+  @spec max_command_verifiers() :: pos_integer()
+  def max_command_verifiers, do: @max_command_verifiers
+
   @spec validate(%{binary() => Declaration.t()}) :: [Diagnostic.t()]
   def validate(declarations) when is_map(declarations) do
     duplicate_qualified_names(declarations) ++
+      too_many_verifiers(declarations) ++
       Enum.flat_map(Map.values(declarations), &validate_declaration/1)
+  end
+
+  # A verifier is declared at `<command path>/verifiers/<name or index>` by every importer.
+  defp too_many_verifiers(declarations) do
+    declarations
+    |> Map.values()
+    |> Enum.filter(&(&1.kind == :command_verifier))
+    |> Enum.group_by(&(&1.qualified_name |> Path.dirname() |> Path.dirname()))
+    |> Enum.filter(fn {_command, verifiers} -> length(verifiers) > @max_command_verifiers end)
+    |> Enum.map(fn {command, verifiers} ->
+      diagnostic(
+        hd(verifiers),
+        "MM_COMMAND_VERIFIER_LIMIT",
+        "Command #{command} has #{length(verifiers)} verifiers; at most #{@max_command_verifiers}",
+        %{command: command, verifiers: length(verifiers), limit: @max_command_verifiers}
+      )
+    end)
   end
 
   defp duplicate_qualified_names(declarations) do

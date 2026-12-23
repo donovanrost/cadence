@@ -118,8 +118,16 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     start_fact_forwarder(:bus_a, bus_a, fact_facades)
     start_fact_forwarder(:bus_b, bus_b, fact_facades)
 
+    # Its own named store: this module is async, so it must not share the default name or table.
+    store_suffix = System.unique_integer([:positive])
+
     current_value_store_policy =
-      CurrentValueStore.policy(module: Cadence.Telemetry.Storage.CurrentValueStore.ETS)
+      CurrentValueStore.policy(
+        module: Cadence.Telemetry.Storage.CurrentValueStore.ETS,
+        name: :"cvs_fact_isolation_#{store_suffix}",
+        child_id: :"cvs_fact_isolation_#{store_suffix}",
+        table_name: :"cvs_fact_isolation_tbl_#{store_suffix}"
+      )
 
     start_supervised!(CurrentValueStore.child_spec(current_value_store_policy))
     CurrentValueStore.reset(current_value_store_policy)

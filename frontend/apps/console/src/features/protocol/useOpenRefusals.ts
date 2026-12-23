@@ -42,9 +42,10 @@ export function useOpenRefusals(missionId: MissionId): {
     const created = scope.run(() => {
       const query = useRemoteQuery(() => missionId, fetchOpenRefusals);
       const id = computed(() => missionId);
-      useMissionInvalidation(id, ["protocol_anomalies"], query.refetch);
+      useMissionInvalidation(id, ["protocol_anomalies"], query.refetch, { together: true });
       useMissionInvalidation(id, ["telemetry"], query.refetch, {
         throttleMs: TELEMETRY_REFETCH_MS,
+        together: true,
       });
       return query;
     });

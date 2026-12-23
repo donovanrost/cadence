@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, ref, watch } from "vue";
-import { useRemoteQuery } from "@/api";
+import { decoders, useRemoteQuery } from "@/api";
+import OmittedNote from "@/api/OmittedNote.vue";
 import {
   ApCallout,
   ApKeyValue,
@@ -15,6 +16,7 @@ import {
 import type { ApColumn } from "@/ui";
 import { fetchTemplate } from "./api/index.ts";
 import RequirementEnd from "./RequirementEnd.vue";
+import { createSettleGate, holdWhile } from "@/observability/screen/settle.ts";
 import RequirementPlanning from "./RequirementPlanning.vue";
 import {
   endedLine,
@@ -66,6 +68,12 @@ const template = useRemoteQuery(
       : null,
   fetchTemplate,
 );
+/** QA-2002: the facts panel fills in after the schema read; what is below it waits so it moves once. */
+const gate = createSettleGate();
+holdWhile(
+  gate,
+  () => schema.state.value.status === "loading" || template.state.value.status === "loading",
+);
 const templateName = computed(() =>
   template.state.value.status === "ready" ? template.state.value.value.name : "its template",
 );
@@ -103,25 +111,33 @@ const columns: readonly ApColumn[] = [
       </template>
     </ApRemote>
   </ApPanel>
-  <RequirementPlanning :requirement="requirement" />
-  <RequirementEnd
-    v-if="endable"
-    :mission-id="missionId"
-    :requirement="requirement"
-    :occurrence="occurrence"
-    @ended="onEnded"
-  />
-  <ApPanel index="Q2" title="History" :meta="plural(requirement.versions.length, 'version')" flush>
-    <ApTable
-      :columns="columns"
-      :rows="requirement.versions"
-      :row-key="(v) => String(v.version)"
-      caption="Requirement versions"
+  <div v-show="gate.settled.value" class="contents">
+    <RequirementPlanning :requirement="requirement" />
+    <RequirementEnd
+      v-if="endable"
+      :mission-id="missionId"
+      :requirement="requirement"
+      :occurrence="occurrence"
+      @ended="onEnded"
+    />
+    <ApPanel
+      index="Q2"
+      title="History"
+      :meta="plural(decoders.cutTotal(requirement.versions), 'version')"
+      flush
     >
-      <template #cell-version="{ row }">v{{ row.version }}</template>
-      <template #cell-at="{ row }">{{ formatAbsolute(new Date(row.created_at)) }}</template>
-      <template #cell-by="{ row }"><VersionByCell :actor="row.actor" /></template>
-    </ApTable>
-  </ApPanel>
+      <ApTable
+        :columns="columns"
+        :rows="requirement.versions"
+        :row-key="(v) => String(v.version)"
+        caption="Requirement versions"
+      >
+        <template #cell-version="{ row }">v{{ row.version }}</template>
+        <template #cell-at="{ row }">{{ formatAbsolute(new Date(row.created_at)) }}</template>
+        <template #cell-by="{ row }"><VersionByCell :actor="row.actor" /></template>
+      </ApTable>
+      <OmittedNote :list="requirement.versions" noun="versions" />
+    </ApPanel>
+  </div>
   <p v-if="!canEdit" class="m-0 text-sm text-text-3">Mission operators change requirements.</p>
 </template>

@@ -118,7 +118,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: cadence_ingress_benchmark
       OTEL_SERVICE_NAME: cadence-ingress-benchmark
-      OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://otel_collector:4318/v1/metrics
+      OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: http://alloy:4318/v1/metrics
       CADENCE_OTEL_METRICS_EXPORT_INTERVAL_MS: "1000"
       CADENCE_OTEL_METRICS_SAMPLE_INTERVAL_MS: "1000"
       CADENCE_OTEL_MISSION_HEALTH_INTERVAL_MS: "60000"
@@ -126,7 +126,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      otel_collector:
+      alloy:
         condition: service_started
     logging: *bounded-logging
 
@@ -151,44 +151,42 @@ services:
       retries: 30
     logging: *bounded-logging
 
-  greptimedb:
-    image: greptime/greptimedb:v1.1.2
-    command:
-      - standalone
-      - start
-      - --http-addr=0.0.0.0:4000
-      - --rpc-bind-addr=0.0.0.0:4001
-      - --mysql-addr=0.0.0.0:4002
-      - --postgres-addr=0.0.0.0:4003
+  mimir:
+    image: grafana/mimir:3.2.7
+    command: ["-config.file=/etc/mimir/mimir.yaml"]
     read_only: true
     restart: "no"
     mem_limit: 512m
+    volumes:
+      - type: bind
+        source: ../mimir/mimir.yaml
+        target: /etc/mimir/mimir.yaml
+        read_only: true
     tmpfs:
-      - /greptimedb_data:size=268435456,mode=0755
+      - /data:size=268435456,mode=0755
       - /tmp:size=16777216,mode=1777
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:4000/health"]
-      interval: 2s
-      timeout: 2s
-      retries: 30
     logging: *bounded-logging
 
-  otel_collector:
-    image: otel/opentelemetry-collector-contrib:0.156.0
-    command: ["--config=/etc/otel-collector/config.yaml"]
+  alloy:
+    image: grafana/alloy:v1.22.1
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/tmp/alloy
+      - /etc/alloy/config.alloy
     read_only: true
     restart: "no"
     mem_limit: 128m
     volumes:
       - type: bind
-        source: ./otel-collector.metrics-only.yaml
-        target: /etc/otel-collector/config.yaml
+        source: ./alloy.metrics-only.alloy
+        target: /etc/alloy/config.alloy
         read_only: true
     tmpfs:
       - /tmp:size=16777216,mode=1777
     depends_on:
-      greptimedb:
-        condition: service_healthy
+      mimir:
+        condition: service_started
     logging: *bounded-logging
 
   grafana:
@@ -216,6 +214,6 @@ services:
         target: /tmp
         tmpfs: {size: 16777216, mode: 511}
     depends_on:
-      greptimedb:
-        condition: service_healthy
+      mimir:
+        condition: service_started
     logging: *bounded-logging

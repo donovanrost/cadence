@@ -42,6 +42,29 @@ defmodule Cadence.DataConnections.DataSourceViews.Inventory do
     |> page(page, &DataSourceEventRow.to_domain/1)
   end
 
+  @doc """
+  The data source events of `mission_ids` that a person made (`actor_id` set), newest first, from
+  `since` on (all of them without it): one statement whatever the number of missions.
+  """
+  @spec source_events_many(binary(), [binary()], DateTime.t() | nil) :: [struct()]
+  def source_events_many(_organization_id, [], _since), do: []
+
+  def source_events_many(organization_id, mission_ids, since) do
+    DataSourceEventRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id in ^mission_ids and
+        not is_nil(row.actor_id)
+    )
+    |> since_filter(since)
+    |> order_by([row], desc: row.occurred_at, desc: row.data_source_event_id)
+    |> Repo.all()
+    |> Enum.map(&DataSourceEventRow.to_domain/1)
+  end
+
+  defp since_filter(query, nil), do: query
+  defp since_filter(query, since), do: where(query, [row], row.occurred_at >= ^since)
+
   def binding_events(organization_id, mission_id, page, binding_id) do
     DataBindingEventRow
     |> scoped(organization_id, mission_id)

@@ -6,7 +6,7 @@ defmodule Cadence.ContactPlanning.SkippedPasses do
   or `nil` when there are none.
 
   It never decides WHICH passes those are. The set comes from the domain's one rule
-  (`ContactPlanApprovals.expired_set/5`, before a decision) or from what a decision recorded
+  (`ContactPlanApprovals.expired_set/3`, before a decision) or from what a decision recorded
   (`approval.skipped`). This module only describes those ids from the plan version's immutable
   snapshots: spacecraft, station, AOS, the offer's expiry.
 
@@ -16,7 +16,7 @@ defmodule Cadence.ContactPlanning.SkippedPasses do
 
   alias Cadence.ContactPlanning.Plans.ContactPlanApprovals
   alias Cadence.ContactPlanning.Plans.ContactPlans
-  alias Cadence.ContactPlanning.Plans.Contracts.ExpiredPasses
+  alias Cadence.ContactPlanning.Plans.Contracts.{ContactPlan, ContactPlanVersion, ExpiredPasses}
   alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
@@ -26,43 +26,54 @@ defmodule Cadence.ContactPlanning.SkippedPasses do
   @doc """
   The plan read's fields (#273): `expired`, `expired_digest` (opaque, sent back unchanged on
   approve), `next_expiry_at` (when the set next changes, margin applied) and
-  `expiry_margin_seconds`, from one call to the domain's rule at `now`.
+  `expiry_margin_seconds`, from one call to the domain's rule at `now`, for the plan and the
+  version the read has loaded (`opts[:stations]`: the read's station index; `opts[:passes]`: the
+  version's selected passes, so the set and the items are made from them and not read again).
   """
-  @spec for_read(binary(), binary(), binary(), pos_integer(), DateTime.t()) :: map()
-  def for_read(organization_id, mission_id, plan_id, version, %DateTime{} = now) do
-    case ContactPlanApprovals.expired_set(organization_id, mission_id, plan_id, version, now) do
-      {:ok, set} ->
-        %{
-          expired: describe(organization_id, mission_id, plan_id, version, set.skipped),
-          expired_digest: set.digest,
-          next_expiry_at: set.next_expiry_at,
-          expiry_margin_seconds: ExpiredPasses.margin_seconds()
-        }
+  @spec for_read(ContactPlan.t(), ContactPlanVersion.t(), DateTime.t(), keyword()) :: map()
+  def for_read(
+        %ContactPlan{} = plan,
+        %ContactPlanVersion{} = version,
+        %DateTime{} = now,
+        opts \\ []
+      ) do
+    set =
+      ContactPlanApprovals.expired_set(
+        plan,
+        version.version,
+        now,
+        Keyword.take(opts, [:passes])
+      )
 
-      # Only when the plan or version is gone (the read 404s first). The contract keeps
-      # expired_digest always present: the empty set's, and the approve recomputes and fails
-      # closed anyway (domain's review).
-      {:error, _missing} ->
-        %{
-          expired: nil,
-          expired_digest: ExpiredPasses.digest([]),
-          next_expiry_at: nil,
-          expiry_margin_seconds: ExpiredPasses.margin_seconds()
-        }
-    end
+    %{
+      expired:
+        describe(
+          plan.organization_id,
+          plan.mission_id,
+          plan.contact_plan_id,
+          version.version,
+          set.skipped,
+          opts
+        ),
+      expired_digest: set.digest,
+      next_expiry_at: set.next_expiry_at,
+      expiry_margin_seconds: ExpiredPasses.margin_seconds()
+    }
   end
 
   @doc "A set's (or a decision's) skipped passes in the console's `expired` shape; `nil` for none."
-  @spec describe(binary(), binary(), binary(), pos_integer(), [map()] | nil) :: map() | nil
-  def describe(_organization_id, _mission_id, _plan_id, _version, skipped)
+  @spec describe(binary(), binary(), binary(), pos_integer(), [map()] | nil, keyword()) ::
+          map() | nil
+  def describe(organization_id, mission_id, plan_id, version, skipped, opts \\ [])
+
+  def describe(_organization_id, _mission_id, _plan_id, _version, skipped, _opts)
       when skipped in [nil, []],
       do: nil
 
-  def describe(organization_id, mission_id, plan_id, version, skipped) when is_list(skipped) do
-    selected =
-      ContactPlans.selected_snapshots(organization_id, mission_id, plan_id, version)
-
-    by_id = Map.new(selected, &{&1.contact_opportunity_snapshot_id, &1})
+  def describe(organization_id, mission_id, plan_id, version, skipped, opts)
+      when is_list(skipped) do
+    {selected_count, by_id} =
+      selected(organization_id, mission_id, plan_id, version, skipped, opts)
 
     shown =
       skipped
@@ -73,15 +84,44 @@ defmodule Cadence.ContactPlanning.SkippedPasses do
       end)
       |> Enum.take(@max_items)
 
-    stations = GroundStations.station_ref_index(organization_id, mission_id)
+    stations =
+      Keyword.get_lazy(opts, :stations, fn ->
+        GroundStations.station_ref_index(organization_id, mission_id)
+      end)
+
     craft = spacecraft(organization_id, mission_id, Enum.map(shown, &elem(&1, 1)))
 
     %{
       "count" => length(skipped),
-      "reservable_count" => max(length(selected) - length(skipped), 0),
+      "reservable_count" => max(selected_count - length(skipped), 0),
       "items" =>
         Enum.map(shown, fn {entry, snapshot} -> item(entry, snapshot, craft, stations) end)
     }
+  end
+
+  # The plan read has the version's passes: the count and the skipped ones are taken from them.
+  # Otherwise only the skipped passes are read (with the count of the rest): not the whole plan.
+  defp selected(organization_id, mission_id, plan_id, version, skipped, opts) do
+    case Keyword.fetch(opts, :passes) do
+      {:ok, passes} ->
+        {length(passes), Map.new(passes, &{&1.contact_opportunity_snapshot_id, &1})}
+
+      :error ->
+        count =
+          ContactPlans.selected_snapshot_count(organization_id, mission_id, plan_id, version)
+
+        by_id =
+          organization_id
+          |> ContactPlans.selected_snapshots_among(
+            mission_id,
+            plan_id,
+            version,
+            Enum.map(skipped, & &1["snapshot_id"])
+          )
+          |> Map.new(&{&1.contact_opportunity_snapshot_id, &1})
+
+        {count, by_id}
+    end
   end
 
   defp item(entry, snapshot, craft, stations),

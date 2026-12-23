@@ -27,8 +27,8 @@ export const targetEndpointsReader = d.object({
   spacecraft_id: d.token,
   resolved_source_endpoint_id: d.nullable(d.token),
   failure: endpointFailure,
-  routes: d.array(route, 100),
-  endpoints: d.array(
+  routes: d.cut(route, 100, "Uplink routes"),
+  endpoints: d.cut(
     d.object({
       id: d.token,
       name: d.nullable(d.string),
@@ -36,11 +36,13 @@ export const targetEndpointsReader = d.object({
       managed: d.boolean,
     }),
     50,
+    "Source endpoints",
   ),
 });
 
 export type TargetEndpoints = Decoded<typeof targetEndpointsReader>;
 
+// bound: a request names at most max_targets, 5000 (apps/cadence_web/lib/cadence_web/console/commanding/command_group_params.ex:27)
 const endpointList = d.object({ spacecraft: d.array(targetEndpointsReader, MAX_TARGETS) });
 
 export async function fetchEndpoints(

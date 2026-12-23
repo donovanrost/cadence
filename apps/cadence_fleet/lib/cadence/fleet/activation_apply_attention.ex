@@ -68,11 +68,10 @@ defmodule Cadence.Fleet.ActivationApplyAttention do
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
     now = DateTime.utc_now()
-    executions = executions(org, mission)
 
-    executions
+    org
+    |> unsuperseded_problems(mission)
     |> Enum.filter(&stuck?(&1, now))
-    |> Enum.reject(&superseded_at(&1, executions))
     |> Enum.sort_by(&since/1, DateTime)
     |> Enum.map(&item/1)
     |> flag_runtime(org, mission)
@@ -90,12 +89,11 @@ defmodule Cadence.Fleet.ActivationApplyAttention do
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
   @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
-    executions = executions(org, mission)
+    now = DateTime.utc_now()
+    cutoff = Enum.max([since, DateTime.add(now, -@resolved_window_s)], DateTime)
 
-    for row <- executions,
-        {action, at} <- List.wrap(resolution(row, executions)),
-        DateTime.compare(at, since) != :lt,
-        DateTime.diff(DateTime.utc_now(), at) <= @resolved_window_s do
+    for {action, row, at} <- recent_resolutions(org, mission, cutoff),
+        DateTime.diff(now, at) <= @resolved_window_s do
       %{
         id: row.activation_request_id,
         source: @source,
@@ -108,45 +106,77 @@ defmodule Cadence.Fleet.ActivationApplyAttention do
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   @impl true
-  def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
+  def counts(org, mission) do
+    now = DateTime.utc_now()
 
-  defp executions(org, mission) do
-    ExecutionRow
+    %{
+      open: org |> unsuperseded_problems(mission) |> Enum.count(&stuck?(&1, now)),
+      acknowledged: 0
+    }
+  end
+
+  # The mission's failed or in-progress executions that no later success has superseded: the open
+  # problems (and the runs that may still be in flight), never the history of applied ones.
+  defp unsuperseded_problems(org, mission) do
+    from(e in ExecutionRow, as: :row)
     |> where([e], e.organization_id == ^org and e.mission_id == ^mission)
+    |> where([e], e.status in [:failed, :in_progress])
+    |> where([e], not exists(subquery(superseding())))
     |> order_by([e], asc: e.started_at)
     |> Repo.all()
   end
 
-  defp stuck?(row, now), do: ControlActivations.stuck_execution?(row, now)
+  # Resolutions that happened at or after `cutoff`, as `{action, row, at}`: an execution that was
+  # stuck, got resumed and succeeded (`applied`), and the problems whose first later success
+  # (`superseded`) completed then. Driven from the successes completed in the window.
+  defp recent_resolutions(org, mission, cutoff) do
+    recent =
+      ExecutionRow
+      |> where([e], e.organization_id == ^org and e.mission_id == ^mission)
+      |> where([e], e.status == :succeeded and e.completed_at >= ^cutoff)
+      |> order_by([e], asc: e.started_at)
+      |> Repo.all()
 
-  # A newer activation of the mission applied after this one started: this one is moot.
-  defp superseded_at(row, executions) do
-    executions
-    |> Enum.find(fn other ->
-      other.status == :succeeded and other.activation_request_id != row.activation_request_id and
-        DateTime.after?(other.started_at, row.started_at)
-    end)
-    |> case do
-      nil -> nil
-      newer -> newer.completed_at
-    end
+    applied = for row <- recent, restarted?(row), do: {"applied", row, row.completed_at}
+
+    superseded =
+      for success <- recent,
+          row <- first_superseded_by(org, mission, success),
+          do: {"superseded", row, success.completed_at}
+
+    Enum.sort_by(applied ++ superseded, fn {_action, row, _at} -> row.started_at end, DateTime)
   end
 
-  # Only executions that were stuck and got out of it resolve; a first-time success doesn't.
-  defp resolution(%{status: :succeeded} = row, _executions) do
-    if restarted?(row), do: {"applied", row.completed_at}
+  # The failed or in-progress executions whose first later success is `success`.
+  defp first_superseded_by(org, mission, success) do
+    from(e in ExecutionRow, as: :row)
+    |> where([e], e.organization_id == ^org and e.mission_id == ^mission)
+    |> where([e], e.status in [:failed, :in_progress])
+    |> where([e], e.started_at < ^success.started_at)
+    |> where([e], e.activation_request_id != ^success.activation_request_id)
+    |> where([e], not exists(subquery(superseding_before(success))))
+    |> Repo.all()
   end
 
-  defp resolution(row, executions) do
-    case superseded_at(row, executions) do
-      %DateTime{} = at -> {"superseded", at}
-      nil -> nil
-    end
+  # A success of the mission, of another request, that started after `row`.
+  defp superseding do
+    from(s in ExecutionRow,
+      where:
+        s.organization_id == parent_as(:row).organization_id and
+          s.mission_id == parent_as(:row).mission_id and s.status == :succeeded and
+          s.activation_request_id != parent_as(:row).activation_request_id and
+          s.started_at > parent_as(:row).started_at
+    )
   end
+
+  defp superseding_before(success),
+    do: from(s in superseding(), where: s.started_at < ^success.started_at)
 
   # A resumed execution names its resumer as the executor (Fleet.Activations.resume/4).
   defp restarted?(row),
     do: match?(%{"kind" => "user"}, unwrap(row.executor_actor_document))
+
+  defp stuck?(row, now), do: ControlActivations.stuck_execution?(row, now)
 
   defp since(row), do: ControlActivations.execution_since(row)
 

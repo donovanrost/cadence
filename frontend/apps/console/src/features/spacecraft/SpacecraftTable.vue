@@ -7,6 +7,8 @@ import { orbitLabel } from "./format.ts";
 /** `degraded`: the history store isn't answering, so a missing last-received isn't "never heard". */
 defineProps<{ rows: readonly SpacecraftRow[]; degraded?: boolean }>();
 
+/** R95: Setup's loaded pages stay in the list, so the table draws the rows in view (one line each). */
+const ROW_HEIGHT = 44;
 const columns: readonly ApColumn[] = [
   { key: "name", label: "Name" },
   { key: "scid", label: "SCID", mono: true, align: "end" },
@@ -20,7 +22,13 @@ const columns: readonly ApColumn[] = [
 </script>
 
 <template>
-  <ApTable :columns="columns" :rows="rows" :row-key="(row) => row.id" caption="Spacecraft">
+  <ApTable
+    :columns="columns"
+    :rows="rows"
+    :row-key="(row) => row.id"
+    caption="Spacecraft"
+    :virtual="{ rowHeight: ROW_HEIGHT, above: 100 }"
+  >
     <template #cell-name="{ row }">
       <RouterLink
         :to="{ name: 'setup.spacecraft.one', params: { spacecraftId: row.id } }"
@@ -41,7 +49,7 @@ const columns: readonly ApColumn[] = [
       <span v-else class="text-caution-text">none</span>
     </template>
     <template #cell-setup="{ row }">
-      <span class="inline-flex flex-wrap items-center gap-2">
+      <span class="inline-flex items-center gap-2 whitespace-nowrap">
         <span v-if="row.ready" class="inline-flex items-center gap-2 text-text-3"
           ><ApStatusMark state="nominal" />Ready</span
         >

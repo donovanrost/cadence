@@ -6,6 +6,7 @@ defmodule Cadence.Fleet.SpacecraftConfiguration.Review do
   alias Cadence.Fleet.Activations
   alias Cadence.Fleet.ApplicationInputs
   alias Cadence.Fleet.Applications
+  alias Cadence.Fleet.BindingSetHash
   alias Cadence.Fleet.CatalogAuthority
   alias Cadence.Fleet.ConfigurationLock
   alias Cadence.Fleet.ConfigurationReviews
@@ -36,14 +37,11 @@ defmodule Cadence.Fleet.SpacecraftConfiguration.Review do
 
     with {:ok, mission, _spacecraft} <-
            ConfigurationDrafts.authorize(scope, mission_id, spacecraft_id) do
-      ConfigurationLock.run(
-        scope.organization_id,
-        mission_id,
-        fn ->
-          request_locked(scope, mission, tokens, opts)
-        end,
-        timeout: 120_000
-      )
+      {between_phases, opts} = Keyword.pop(opts, :between_phases)
+
+      # The active set, the next one and the request's read of it are one set's hashes each, across
+      # the phases.
+      BindingSetHash.scoped(fn -> in_two_phases(scope, mission, tokens, opts, between_phases) end)
       |> ScopedReadUpdates.publish_result(
         :spacecraft_configuration_changed,
         scope.organization_id,
@@ -54,6 +52,18 @@ defmodule Cadence.Fleet.SpacecraftConfiguration.Review do
   end
 
   def request_many(_, _, _, _), do: {:error, :spacecraft_configuration_review_unavailable}
+
+  defp in_two_phases(scope, mission, tokens, opts, between_phases) do
+    ahead = plan_ahead(scope, mission, tokens)
+    if is_function(between_phases, 0), do: between_phases.()
+
+    ConfigurationLock.run(
+      scope.organization_id,
+      mission.mission_id,
+      fn -> request_locked(scope, mission, tokens, opts, ahead) end,
+      timeout: 120_000
+    )
+  end
 
   @doc """
   The tokens (`spacecraft_id => token`) of every spacecraft whose latest saved draft differs from
@@ -96,13 +106,42 @@ defmodule Cadence.Fleet.SpacecraftConfiguration.Review do
     end)
   end
 
-  defp request_locked(scope, mission, tokens, opts) do
+  # Phase one of a review (R147, DEC-ORCH-29): everything the lock phase would otherwise compute is
+  # computed here, with no lock and no transaction held: the verified read of the active set, the
+  # drafts, the next set and its storage plan. It is a prediction. Any failure here is not an
+  # answer: the lock phase decides from the database as it is then (`nil`: no prediction).
+  defp plan_ahead(scope, mission, tokens) do
+    with {:ok, active} <- ConfigurationActive.load(mission),
+         {:ok, existing} <- ConfigurationActive.binding_set(mission, active.activation),
+         {:ok, prepared} <- prepare_drafts(mission, tokens),
+         binding_set = replace_contributions(mission, active, existing, prepared),
+         {:ok, plan} <- Governance.plan_binding_set(scope.organization_id, binding_set) do
+      %{
+        activation: active.activation,
+        existing: existing,
+        binding_set: binding_set,
+        plan: plan
+      }
+    else
+      _no_prediction -> nil
+    end
+  end
+
+  # Phase two, under the lock. The next set is derived again from the database as it is now, by the
+  # same functions, so a draft saved since, a different active set or another review's version number
+  # all show up as a different set. The prediction's plan is used only for a set exactly (`===`) equal
+  # to the one it was made for; any other set is planned here, as before the prediction existed. The
+  # tokens are checked by `prepare_drafts` exactly as before: a changed draft is refused exactly as
+  # before.
+  defp request_locked(scope, mission, tokens, opts, ahead) do
     mission_id = mission.mission_id
 
     with {:ok, active} <- ConfigurationActive.load(mission),
+         {:ok, existing} <- existing_set(mission, active, ahead),
          {:ok, prepared} <- prepare_drafts(mission, tokens),
-         binding_set <- replace_contributions(mission, active, prepared),
-         {:ok, _} <- Governance.persist_binding_set(scope.organization_id, binding_set),
+         binding_set <- replace_contributions(mission, active, existing, prepared),
+         plan = reusable_plan(ahead, binding_set),
+         {:ok, _} <- Governance.persist_binding_set(scope.organization_id, binding_set, plan),
          entries <- Map.merge(active.entries, Map.new(prepared, &{&1.id, &1.entry})),
          {:ok, fleet} <- Snapshot.store(mission_id, entries),
          {:ok, review} <-
@@ -120,6 +159,47 @@ defmodule Cadence.Fleet.SpacecraftConfiguration.Review do
         Keyword.merge(opts, change_class: :mission_data_plane, metadata: metadata)
       )
     end
+  end
+
+  # The active set is immutable per id, version and content hash: the one read and verified in
+  # phase one is the one the active activation names now, or it is read again.
+  defp existing_set(mission, active, %{activation: planned, existing: existing}) do
+    if same_activation?(planned, active.activation),
+      do: {:ok, existing},
+      else: ConfigurationActive.binding_set(mission, active.activation)
+  end
+
+  defp existing_set(mission, active, nil),
+    do: ConfigurationActive.binding_set(mission, active.activation)
+
+  @activation_identity [:binding_set_id, :binding_set_version, :binding_set_content_sha256]
+  defp same_activation?(nil, nil), do: true
+  defp same_activation?(nil, _), do: false
+  defp same_activation?(_, nil), do: false
+
+  defp same_activation?(planned, current),
+    do: Map.take(planned, @activation_identity) == Map.take(current, @activation_identity)
+
+  defp reusable_plan(%{binding_set: planned, plan: plan}, binding_set) do
+    reused? = planned === binding_set
+
+    :telemetry.execute(
+      [:cadence, :fleet, :review, :plan],
+      %{count: 1},
+      %{reused: reused?, mission_id: binding_set.mission_id}
+    )
+
+    if reused?, do: plan
+  end
+
+  defp reusable_plan(nil, binding_set) do
+    :telemetry.execute(
+      [:cadence, :fleet, :review, :plan],
+      %{count: 1},
+      %{reused: false, mission_id: binding_set.mission_id}
+    )
+
+    nil
   end
 
   defp prepare_drafts(mission, tokens) do
@@ -204,8 +284,9 @@ defmodule Cadence.Fleet.SpacecraftConfiguration.Review do
   end
 
   @doc "The next binding set: the active one with these spacecraft's contributions replaced."
-  @spec binding_set(map(), map(), [map()]) :: struct()
-  def binding_set(mission, active, items), do: replace_contributions(mission, active, items)
+  @spec binding_set(map(), map(), struct() | nil, [map()]) :: struct()
+  def binding_set(mission, active, existing, items),
+    do: replace_contributions(mission, active, existing, items)
 
   defp review_evidence(review, active),
     do:
@@ -241,7 +322,7 @@ defmodule Cadence.Fleet.SpacecraftConfiguration.Review do
     end
   end
 
-  defp replace_contributions(mission, active, prepared) do
+  defp replace_contributions(mission, active, existing, prepared) do
     replaced =
       prepared
       |> Enum.flat_map(fn item ->
@@ -249,16 +330,14 @@ defmodule Cadence.Fleet.SpacecraftConfiguration.Review do
       end)
       |> MapSet.new()
 
-    existing_instances =
-      if active.binding_set, do: active.binding_set.capability_instances, else: []
-
-    existing_rules = if active.binding_set, do: active.binding_set.rules, else: []
+    existing_instances = if existing, do: existing.capability_instances, else: []
+    existing_rules = if existing, do: existing.rules, else: []
     id = Applications.mission_binding_set_id(mission.mission_id)
 
     version =
-      case Governance.fetch_latest_binding_set(mission.organization_id, mission.mission_id, id) do
-        {:ok, existing} -> existing.version + 1
-        {:error, :binding_set_not_found} -> 1
+      case Governance.latest_binding_set_version(mission.organization_id, mission.mission_id, id) do
+        nil -> 1
+        latest -> latest + 1
       end
 
     BindingSet.new(%{

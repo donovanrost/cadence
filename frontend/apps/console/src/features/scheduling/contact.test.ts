@@ -44,4 +44,10 @@ describe("contact state", () => {
   it("names the simulator honestly", () => {
     expect(sourceLabel(row.source, "contact")).toBe("SIMULATOR · SYNTHETIC WINDOW");
   });
+
+  it("names an unnamed provider instead of printing NULL (QA-1001)", () => {
+    const source = { ...row.source, synthetic: false, provider: null, provider_name: null };
+    expect(sourceLabel(source, "contact")).toBe("UNKNOWN PROVIDER · PROVIDER BOOKING");
+    expect(sourceLabel({ ...source, provider: "acme" }, "window")).toBe("ACME · PROVIDER WINDOW");
+  });
 });

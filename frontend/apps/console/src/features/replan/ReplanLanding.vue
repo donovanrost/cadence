@@ -2,7 +2,7 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed } from "vue";
 import { useRemoteQuery, type RemoteState } from "@/api";
-import { fetchPlans, type Availability } from "@/features/scheduling/index.ts";
+import { AvailabilityNote, fetchPlans, type Availability } from "@/features/scheduling/index.ts";
 import { fetchStations } from "@/features/stations/index.ts";
 import { ApEmptyState, ApPanel, useNow } from "@/ui";
 import { replanDays, replanSources } from "./sources.ts";
@@ -71,5 +71,6 @@ const sources = computed(() =>
         >
       </div>
     </ApEmptyState>
+    <AvailabilityNote :availability="availability" />
   </ApPanel>
 </template>

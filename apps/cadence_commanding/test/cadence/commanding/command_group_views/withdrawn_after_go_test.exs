@@ -94,13 +94,16 @@ defmodule Cadence.Commanding.CommandGroupViews.WithdrawnAfterGoTest do
     withdraw_approval!(c)
     view = view(c, group)
 
-    {:ok, first} = Page.targets(view, %{"limit" => "2"})
+    {:ok, first} = Page.targets(c.org, c.mission, group, %{"limit" => "2"})
     assert [%{withdrawn_after_go: %{}}, %{withdrawn_after_go: %{}}] = first.targets
-    {:ok, second} = Page.targets(view, %{"limit" => "2", "cursor" => first.next_cursor})
+
+    {:ok, second} =
+      Page.targets(c.org, c.mission, group, %{"limit" => "2", "cursor" => first.next_cursor})
+
     assert [%{withdrawn_after_go: %{}}, %{withdrawn_after_go: %{}}] = second.targets
 
     # The summary is the group's, not the page's.
-    assert Page.first(view).withdrawn_after_go.count == 4
+    assert view.withdrawn_after_go.count == 4
   end
 
   test "the same number of queries for one target and for four", c do
@@ -108,14 +111,11 @@ defmodule Cadence.Commanding.CommandGroupViews.WithdrawnAfterGoTest do
     four = submit!(c, c.spacecraft)
     withdraw_approval!(c)
 
-    one_targets = view(c, one).targets
-    four_targets = view(c, four).targets
+    {few, {%{0 => %{}}, %{count: 1}}} =
+      count_queries(fn -> WithdrawnAfterGo.for_group(c.org, c.mission, one) end)
 
-    {few, {[_], %{count: 1}}} =
-      count_queries(fn -> WithdrawnAfterGo.put(one_targets, c.org, c.mission) end)
-
-    {many, {[_, _, _, _], %{count: 4}}} =
-      count_queries(fn -> WithdrawnAfterGo.put(four_targets, c.org, c.mission) end)
+    {many, {%{0 => %{}, 3 => %{}}, %{count: 4}}} =
+      count_queries(fn -> WithdrawnAfterGo.for_group(c.org, c.mission, four) end)
 
     assert few == many
   end

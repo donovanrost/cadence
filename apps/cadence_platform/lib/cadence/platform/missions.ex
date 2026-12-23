@@ -98,6 +98,21 @@ defmodule Cadence.Platform.Missions do
     |> Enum.map(&MissionRow.to_domain/1)
   end
 
+  @doc "The display names of these missions of the organization, by id (one statement)."
+  @spec display_names(binary(), [binary()]) :: %{binary() => String.t()}
+  def display_names(_organization_id, []), do: %{}
+
+  def display_names(organization_id, mission_ids) when is_binary(organization_id) do
+    MissionRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id in ^mission_ids
+    )
+    |> select([row], {row.mission_id, row.display_name})
+    |> Repo.all()
+    |> Map.new()
+  end
+
   @doc "Bounded mission identities for reviewing organization setting impact."
   def settings_overview(organization_id) when is_binary(organization_id) do
     query = where(MissionRow, [row], row.organization_id == ^organization_id)

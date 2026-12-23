@@ -85,6 +85,27 @@ defmodule Cadence.GroundNetwork.Comms do
   def list_transports(organization_id, mission_id, opts \\ []),
     do: TransportStore.list_transports(organization_id, mission_id, opts)
 
+  @doc "How many transports a mission has (latest versions, archived ones left out)."
+  @spec count_transports(binary(), binary()) :: non_neg_integer()
+  def count_transports(organization_id, mission_id),
+    do: TransportStore.count_transports(organization_id, mission_id)
+
+  @doc """
+  The ground station of each of `transport_ids` that isn't archived (latest version), as
+  `%{id => %{ground_station_id: station | nil}}`, in one statement and without the transports'
+  documents: what a caller that only needs where a transport is reads instead of the transport.
+  """
+  @spec transport_stations(binary(), binary(), [binary()]) :: %{
+          binary() => %{ground_station_id: binary() | nil}
+        }
+  def transport_stations(organization_id, mission_id, transport_ids),
+    do: TransportStore.latest_stations(organization_id, mission_id, Enum.uniq(transport_ids))
+
+  @doc "The transports (latest versions, not archived) at the named ground stations, by name."
+  @spec transports_at_stations(binary(), binary(), [binary()]) :: [Transport.t()]
+  def transports_at_stations(organization_id, mission_id, station_ids),
+    do: TransportStore.transports_at_stations(organization_id, mission_id, Enum.uniq(station_ids))
+
   @doc "One transport, current version."
   @spec fetch_transport(binary(), binary(), binary()) :: {:ok, Transport.t()} | {:error, term()}
   def fetch_transport(organization_id, mission_id, transport_id),
@@ -119,6 +140,43 @@ defmodule Cadence.GroundNetwork.Comms do
   def list_routing_rules(organization_id, mission_id),
     do: RoutingRuleStore.list_routing_rules(organization_id, mission_id)
 
+  @doc "The routing rules (not archived) over the named transports or pinned to the named stations."
+  @spec list_routing_rules_using(binary(), binary(), [binary()], [binary()]) :: [RoutingRule.t()]
+  def list_routing_rules_using(organization_id, mission_id, transport_ids, station_ids),
+    do:
+      RoutingRuleStore.list_routing_rules_using(
+        organization_id,
+        mission_id,
+        Enum.uniq(transport_ids),
+        Enum.uniq(station_ids)
+      )
+
+  @doc "A page of current routing rules with spacecraft names; see `RoutingRuleStore.page_routing_rules/5`."
+  @spec page_routing_rules(binary(), binary(), map(), pos_integer(), non_neg_integer()) ::
+          [{RoutingRule.t(), binary() | nil}]
+  def page_routing_rules(organization_id, mission_id, filters, limit, offset),
+    do: RoutingRuleStore.page_routing_rules(organization_id, mission_id, filters, limit, offset)
+
+  @doc "How many current routing rules match `filters`."
+  @spec count_listed_routing_rules(binary(), binary(), map()) :: non_neg_integer()
+  def count_listed_routing_rules(organization_id, mission_id, filters),
+    do: RoutingRuleStore.count_listed_routing_rules(organization_id, mission_id, filters)
+
+  @doc "Active routing rules per transport."
+  @spec active_rule_counts_by_transport(binary(), binary()) :: %{binary() => non_neg_integer()}
+  def active_rule_counts_by_transport(organization_id, mission_id),
+    do: RoutingRuleStore.active_counts_by_transport(organization_id, mission_id)
+
+  @doc "Active routing rules grouped by transport, direction and role."
+  @spec routing_rule_group_counts(binary(), binary()) :: [map()]
+  def routing_rule_group_counts(organization_id, mission_id),
+    do: RoutingRuleStore.group_counts(organization_id, mission_id)
+
+  @doc "The mission's extra routes: the active rules a spacecraft has of its own (`origin: spacecraft`)."
+  @spec list_extra_route_rules(binary(), binary()) :: [RoutingRule.t()]
+  def list_extra_route_rules(organization_id, mission_id),
+    do: RoutingRuleStore.list_extra_route_rules(organization_id, mission_id)
+
   @doc "One spacecraft's routing rules."
   @spec list_routing_rules_for_spacecraft(binary(), binary(), binary()) :: [RoutingRule.t()]
   def list_routing_rules_for_spacecraft(organization_id, mission_id, spacecraft_id),
@@ -136,6 +194,16 @@ defmodule Cadence.GroundNetwork.Comms do
   def list_routing_rules_for_spacecrafts(organization_id, mission_id, spacecraft_ids),
     do:
       RoutingRuleStore.list_routing_rules_for_spacecrafts(
+        organization_id,
+        mission_id,
+        spacecraft_ids
+      )
+
+  @doc "The primary uplink rules of the spacecraft (active, enabled, outbound or bidirectional), one read."
+  @spec list_primary_uplink_rules_for_spacecrafts(binary(), binary(), [binary()]) :: [map()]
+  def list_primary_uplink_rules_for_spacecrafts(organization_id, mission_id, spacecraft_ids),
+    do:
+      RoutingRuleStore.list_primary_uplink_rules_for_spacecrafts(
         organization_id,
         mission_id,
         spacecraft_ids
@@ -192,10 +260,15 @@ defmodule Cadence.GroundNetwork.Comms do
   def readiness_counts(organization_id, mission_id),
     do: RoutingRuleStore.readiness_counts(organization_id, mission_id)
 
-  @doc "The spacecraft ids that have an active, enabled routing rule."
-  @spec spacecraft_ids_with_usable_rule(binary(), binary()) :: [binary()]
-  def spacecraft_ids_with_usable_rule(organization_id, mission_id),
-    do: RoutingRuleStore.spacecraft_ids_with_usable_rule(organization_id, mission_id)
+  @doc "How many of the mission's active spacecraft have no active, enabled routing rule."
+  @spec count_without_usable_rule(binary(), binary()) :: non_neg_integer()
+  def count_without_usable_rule(organization_id, mission_id),
+    do: RoutingRuleStore.count_without_usable_rule(organization_id, mission_id)
+
+  @doc "The ids of the mission's usable routes (active, enabled) of its active spacecraft."
+  @spec usable_route_ids(binary(), binary()) :: [binary()]
+  def usable_route_ids(organization_id, mission_id),
+    do: RoutingRuleStore.usable_route_ids(organization_id, mission_id)
 
   @doc "How many active, enabled routing rules each of `spacecraft_ids` has: `%{id => count}`."
   @spec usable_rule_counts(binary(), binary(), [binary()]) :: %{binary() => pos_integer()}

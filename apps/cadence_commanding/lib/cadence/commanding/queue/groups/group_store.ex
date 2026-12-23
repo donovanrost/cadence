@@ -114,6 +114,29 @@ defmodule Cadence.Commanding.Queue.Groups.GroupStore do
     end
   end
 
+  @doc "`%{command_group_id => group}` of the groups `ids` in one read; a missing group is absent."
+  @spec fetch_many(binary(), binary(), [binary()]) :: %{binary() => CommandGroup.t()}
+  def fetch_many(_org, _mission, []), do: %{}
+
+  def fetch_many(org, mission, ids) do
+    scoped(org, mission)
+    |> where([g], g.command_group_id in ^ids)
+    |> Repo.all()
+    |> Map.new(&{&1.command_group_id, CommandGroupRow.to_domain(&1)})
+  end
+
+  @doc "`%{command_group_id => title}` of the groups `ids` (one read); a missing group is absent."
+  @spec titles(binary(), binary(), [binary()]) :: %{binary() => binary() | nil}
+  def titles(_org, _mission, []), do: %{}
+
+  def titles(org, mission, ids) do
+    scoped(org, mission)
+    |> where([g], g.command_group_id in ^ids)
+    |> select([g], {g.command_group_id, g.title})
+    |> Repo.all()
+    |> Map.new()
+  end
+
   @spec fetch_by_operation(binary(), binary(), binary()) ::
           {:ok, CommandGroup.t()} | {:error, :command_group_not_found}
   def fetch_by_operation(org, mission, operation_id) do
@@ -133,6 +156,18 @@ defmodule Cadence.Commanding.Queue.Groups.GroupStore do
     |> order_by([r], asc: r.group_target_index, asc: r.group_position)
     |> Repo.all()
     |> Enum.map(&CommandRequestRow.to_domain/1)
+  end
+
+  @doc "The ids of a group's members, nothing else is read."
+  @spec member_ids(binary(), binary(), binary()) :: [binary()]
+  def member_ids(org, mission, id) do
+    CommandRequestRow
+    |> where(
+      [r],
+      r.organization_id == ^org and r.mission_id == ^mission and r.command_group_id == ^id
+    )
+    |> select([r], r.command_request_id)
+    |> Repo.all()
   end
 
   @doc """

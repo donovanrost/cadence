@@ -89,6 +89,7 @@ export function unbookedSheetBody(
   startedAt: string | null,
   groups: number,
   now: Date,
+  armed = groups,
 ): string {
   const whose = spacecraft ? `${spacecraft}'s contact` : "This contact";
   const where = station ? ` at ${station}` : "";
@@ -97,7 +98,11 @@ export function unbookedSheetBody(
     : startedAt
       ? `, started at ${formatWhen(startedAt, now)},`
       : "";
-  return `${whose}${where}${by} wasn't booked as a pass. Release ${plural(groups, "request")} to it anyway?`;
+  const rest =
+    armed > groups
+      ? ` ${armed} are armed and one release takes the first ${groups}, oldest first; the other ${armed - groups} stay armed.`
+      : "";
+  return `${whose}${where}${by} wasn't booked as a pass. Release ${plural(groups, "request")} to it anyway?${rest}`;
 }
 
 /** What the request log needs to word a named release beyond the event (ux U46). */

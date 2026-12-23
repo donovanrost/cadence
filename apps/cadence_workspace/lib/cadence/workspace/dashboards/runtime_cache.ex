@@ -5,6 +5,32 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
   v0 stores resolved plan results, source-result entries, and materialized
   frames. Invalidation metadata indexes both single-binding and segmented
   source identities so domain writes can evict affected runtime artifacts.
+
+  ## Who touches the table
+
+  The owner process is the only writer (`put` and `invalidate` are calls to it), and the entries
+  table is `:protected` with `read_concurrency`, so `get` reads it from the calling process: no
+  call, no timeout, no queue behind an invalidation. A second, private `:bag` indexes the entries
+  of each layer by observable, so an invalidation that names observables looks at the entries that
+  name them, not at the whole layer.
+
+  ## The read/put race
+
+  A reader that missed, computed from data that then changed, and stored the result after the
+  invalidation would keep stale data until the next one. Every layer has a generation that each
+  invalidation advances. `begin_read/1` hands out a client that carries the generations seen
+  before the read began; a `put` through it is dropped when an invalidation that matches the
+  entry ran since (the owner keeps the filters of the last 256 invalidations per layer; a read
+  older than that is dropped too). A client that did not begin a read stores unconditionally.
+
+  ## Entries expire
+
+  Invalidation is the way an entry leaves when its data changes; the lifetime is the backstop for
+  an invalidation that never reached it and for entries nothing invalidates (snapshot results of
+  archives and replays, plans of dashboards nobody opens again). Every entry carries `expires_at`
+  (`config :cadence_workspace, :dashboard_runtime_cache, ttl_ms: ...`, 5 minutes by default): a
+  read past it is a miss, and the owner sweeps the expired entries (and their index rows) every
+  `sweep_ms` (a minute, at most the TTL) so the table does not keep what can no longer be served.
   """
 
   use GenServer
@@ -15,9 +41,25 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
   alias Cadence.Workspace.Dashboards.{DashboardResolveResult, RuntimeCacheKey, SourceResult}
 
   @default_call_timeout_ms 1_000
+  # An invalidation is a call of its own with its own limit: a lost one leaves stale dashboards.
+  @default_invalidate_timeout_ms 5_000
+  # The longest an entry can be served, and how often the owner frees what has expired.
+  @default_ttl_ms 300_000
+  @default_sweep_ms 60_000
+  @layers [:plan, :source_result, :frame]
+  @log_size 256
+
+  @invalidate_event [:cadence, :workspace, :runtime_cache, :invalidate]
+  @put_event [:cadence, :workspace, :runtime_cache, :put]
+  @sweep_event [:cadence, :workspace, :runtime_cache, :sweep]
 
   @enforce_keys [:server, :call_timeout_ms]
-  defstruct [:server, :call_timeout_ms]
+  defstruct [
+    :server,
+    :call_timeout_ms,
+    invalidate_timeout_ms: @default_invalidate_timeout_ms,
+    generations: nil
+  ]
 
   @source_result_live_lineage_fields [
     :cache_policy,
@@ -45,9 +87,20 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
                                ]
 
   @type server :: GenServer.server()
-  @type t :: %__MODULE__{server: server(), call_timeout_ms: pos_integer()}
+  @type generations :: %{
+          plan: non_neg_integer(),
+          source_result: non_neg_integer(),
+          frame: non_neg_integer()
+        }
+  @type t :: %__MODULE__{
+          server: server(),
+          call_timeout_ms: pos_integer(),
+          invalidate_timeout_ms: pos_integer(),
+          generations: generations() | nil
+        }
   @type client :: t() | server()
   @type invalidation_filters :: keyword() | map()
+  @type invalidation_result :: {:ok, non_neg_integer()} | {:error, term()}
 
   @doc """
   Builds an immutable cache client from an explicit server and timeout policy.
@@ -63,6 +116,10 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
       call_timeout_ms:
         opts
         |> Keyword.get(:call_timeout_ms, @default_call_timeout_ms)
+        |> normalize_call_timeout(),
+      invalidate_timeout_ms:
+        opts
+        |> Keyword.get(:invalidate_timeout_ms, @default_invalidate_timeout_ms)
         |> normalize_call_timeout()
     }
   end
@@ -75,6 +132,20 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
 
   @spec server(t()) :: server()
   def server(%__MODULE__{server: server}), do: server
+
+  @doc """
+  The client to read through when a read of the underlying data begins: it carries the
+  generations of the three layers at this moment, so a `put` made after the data changed is
+  dropped (see the moduledoc). Calling it on a client that already carries generations keeps
+  them, so the earliest point of a read wins.
+  """
+  @spec begin_read(client()) :: t()
+  def begin_read(cache) do
+    case normalize_client(cache) do
+      %__MODULE__{generations: nil} = client -> %{client | generations: generations(client)}
+      %__MODULE__{} = client -> client
+    end
+  end
 
   @spec child_spec(keyword()) :: Supervisor.child_spec()
   def child_spec(opts) do
@@ -100,7 +171,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
 
   @spec get_plan(RuntimeCacheKey.t(), client()) :: {:ok, DashboardResolveResult.t()} | :miss
   def get_plan(%RuntimeCacheKey{layer: :plan} = key, cache) do
-    cache_call(cache, {:get, :plan, key.fingerprint}, :miss)
+    lookup(cache, :plan, key.fingerprint)
   end
 
   @spec put_plan(RuntimeCacheKey.t(), DashboardResolveResult.t()) :: :ok
@@ -114,7 +185,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
         %DashboardResolveResult{} = result,
         cache
       ) do
-    cache_call(cache, {:put, :plan, key, result}, :ok)
+    put(cache, :plan, key, result)
   end
 
   @spec get_source_result(RuntimeCacheKey.t()) :: {:ok, SourceResult.t()} | :miss
@@ -123,7 +194,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
 
   @spec get_source_result(RuntimeCacheKey.t(), client()) :: {:ok, SourceResult.t()} | :miss
   def get_source_result(%RuntimeCacheKey{layer: :source_result} = key, cache) do
-    cache_call(cache, {:get, :source_result, key.fingerprint}, :miss)
+    lookup(cache, :source_result, key.fingerprint)
   end
 
   @spec put_source_result(RuntimeCacheKey.t(), SourceResult.t()) :: :ok
@@ -137,7 +208,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
         %SourceResult{} = result,
         cache
       ) do
-    cache_call(cache, {:put, :source_result, key, result}, :ok)
+    put(cache, :source_result, key, result)
   end
 
   @spec get_frame(RuntimeCacheKey.t()) :: {:ok, [Frame.t()]} | :miss
@@ -145,7 +216,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
 
   @spec get_frame(RuntimeCacheKey.t(), client()) :: {:ok, [Frame.t()]} | :miss
   def get_frame(%RuntimeCacheKey{layer: :frame} = key, cache) do
-    cache_call(cache, {:get, :frame, key.fingerprint}, :miss)
+    lookup(cache, :frame, key.fingerprint)
   end
 
   @spec put_frame(RuntimeCacheKey.t(), [Frame.t()]) :: :ok
@@ -156,37 +227,45 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
   @spec put_frame(RuntimeCacheKey.t(), [Frame.t()], client()) :: :ok
   def put_frame(%RuntimeCacheKey{layer: :frame} = key, frames, cache)
       when is_list(frames) do
-    cache_call(cache, {:put, :frame, key, frames}, :ok)
+    put(cache, :frame, key, frames)
   end
 
-  @spec invalidate_plans(invalidation_filters()) :: {:ok, non_neg_integer()}
+  @doc """
+  Invalidation of a layer. `{:ok, deleted}`, or `{:error, reason}` when the owner did not answer
+  (a lost invalidation must not look like "nothing was cached"); a cache that is not running
+  holds nothing, so it answers `{:ok, 0}`.
+
+  A filter `:observables` (a list of ids) matches entries that name any of them and is answered
+  from the observable index.
+  """
+  @spec invalidate_plans(invalidation_filters()) :: invalidation_result()
   def invalidate_plans(filters) when is_list(filters) or is_map(filters) do
     invalidate_plans(configured_client(), filters)
   end
 
-  @spec invalidate_plans(client(), invalidation_filters()) :: {:ok, non_neg_integer()}
+  @spec invalidate_plans(client(), invalidation_filters()) :: invalidation_result()
   def invalidate_plans(cache, filters) when is_list(filters) or is_map(filters) do
-    cache_call(cache, {:invalidate, :plan, normalize_filters(filters)}, {:ok, 0})
+    invalidate(cache, :plan, filters)
   end
 
-  @spec invalidate_source_results(invalidation_filters()) :: {:ok, non_neg_integer()}
+  @spec invalidate_source_results(invalidation_filters()) :: invalidation_result()
   def invalidate_source_results(filters) when is_list(filters) or is_map(filters) do
     invalidate_source_results(configured_client(), filters)
   end
 
-  @spec invalidate_source_results(client(), invalidation_filters()) :: {:ok, non_neg_integer()}
+  @spec invalidate_source_results(client(), invalidation_filters()) :: invalidation_result()
   def invalidate_source_results(cache, filters) when is_list(filters) or is_map(filters) do
-    cache_call(cache, {:invalidate, :source_result, normalize_filters(filters)}, {:ok, 0})
+    invalidate(cache, :source_result, filters)
   end
 
-  @spec invalidate_frames(invalidation_filters()) :: {:ok, non_neg_integer()}
+  @spec invalidate_frames(invalidation_filters()) :: invalidation_result()
   def invalidate_frames(filters) when is_list(filters) or is_map(filters) do
     invalidate_frames(configured_client(), filters)
   end
 
-  @spec invalidate_frames(client(), invalidation_filters()) :: {:ok, non_neg_integer()}
+  @spec invalidate_frames(client(), invalidation_filters()) :: invalidation_result()
   def invalidate_frames(cache, filters) when is_list(filters) or is_map(filters) do
-    cache_call(cache, {:invalidate, :frame, normalize_filters(filters)}, {:ok, 0})
+    invalidate(cache, :frame, filters)
   end
 
   @spec reset() :: :ok
@@ -196,7 +275,9 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
   def reset(cache), do: cache_call(cache, :reset, :ok)
 
   @impl true
-  def init(_opts) do
+  def init(opts) do
+    Process.flag(:trap_exit, true)
+
     table =
       :ets.new(__MODULE__, [
         :set,
@@ -205,58 +286,190 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
         write_concurrency: true
       ])
 
-    live_index =
-      :ets.new(__MODULE__, [
-        :set,
-        :private
-      ])
+    by_observable = :ets.new(__MODULE__, [:bag, :private])
+    live_index = :ets.new(__MODULE__, [:set, :private])
+    counters = :atomics.new(length(@layers), signed: false)
 
-    {:ok, %{live_index: live_index, table: table}}
+    tables = %{entries: table, counters: counters}
+    names = Enum.reject([self(), Keyword.get(opts, :name, __MODULE__)], &is_nil/1)
+    Enum.each(names, &:persistent_term.put({__MODULE__, &1}, tables))
+
+    ttl_ms = ttl_ms(opts)
+    sweep_ms = Keyword.get(opts, :sweep_ms, min(@default_sweep_ms, max(ttl_ms, 1)))
+    Process.send_after(self(), :sweep, sweep_ms)
+
+    {:ok,
+     %{
+       ttl_ms: ttl_ms,
+       sweep_ms: sweep_ms,
+       live_index: live_index,
+       by_observable: by_observable,
+       table: table,
+       counters: counters,
+       names: names,
+       log: Map.new(@layers, &{&1, []})
+     }}
   end
 
   @impl true
-  def handle_call({:get, layer, fingerprint}, _from, %{table: table} = state) do
-    case :ets.lookup(table, {layer, fingerprint}) do
-      [{{^layer, ^fingerprint}, %{value: value}}] -> {:reply, {:ok, value}, state}
-      [] -> {:reply, :miss, state}
-    end
+  def terminate(_reason, %{names: names}) do
+    Enum.each(names, &:persistent_term.erase({__MODULE__, &1}))
   end
 
-  def handle_call(
-        {:put, layer, %RuntimeCacheKey{} = key, value},
-        _from,
-        %{live_index: live_index, table: table} = state
-      ) do
+  @impl true
+  def handle_call({:put, layer, %RuntimeCacheKey{} = key, value, generations}, _from, state) do
     metadata = cache_metadata(layer, key, value)
-    prune_superseded_live_entry(table, live_index, layer, key.fingerprint, metadata)
 
-    entry = %{value: value, metadata: metadata}
-    true = :ets.insert(table, {{layer, key.fingerprint}, entry})
-    index_live_entry(live_index, layer, key.fingerprint, metadata)
+    if stale_put?(state, layer, generations, metadata) do
+      :telemetry.execute(@put_event, %{count: 1}, %{layer: layer, stored?: false})
+    else
+      prune_superseded_live_entry(state, layer, key.fingerprint, metadata)
+      delete_entry(state, layer, key.fingerprint)
+      entry = %{value: value, metadata: metadata, expires_at: now_ms() + state.ttl_ms}
+      true = :ets.insert(state.table, {{layer, key.fingerprint}, entry})
+      index_live_entry(state.live_index, layer, key.fingerprint, metadata)
+      index_observables(state.by_observable, layer, key.fingerprint, metadata)
+      :telemetry.execute(@put_event, %{count: 1}, %{layer: layer, stored?: true})
+    end
+
     {:reply, :ok, state}
   end
 
-  def handle_call(
-        {:invalidate, layer, filters},
-        _from,
-        %{live_index: live_index, table: table} = state
-      ) do
+  def handle_call({:invalidate, layer, filters}, _from, state) do
+    started = System.monotonic_time()
+    generation = :atomics.add_get(state.counters, layer_index(layer), 1)
+
+    state = %{
+      state
+      | log: Map.update!(state.log, layer, &log_invalidation(&1, generation, filters))
+    }
+
+    {candidates, indexed?} = candidates(state, layer, filters)
+
     deleted =
-      table
-      |> entries_for_layer(layer)
+      candidates
       |> Enum.filter(fn {_fingerprint, metadata} -> metadata_matches?(metadata, filters) end)
-      |> Enum.reduce(0, fn {fingerprint, metadata}, count ->
-        delete_entry(table, live_index, layer, fingerprint, metadata)
+      |> Enum.reduce(0, fn {fingerprint, _metadata}, count ->
+        delete_entry(state, layer, fingerprint)
         count + 1
       end)
+
+    :telemetry.execute(
+      @invalidate_event,
+      %{
+        examined: length(candidates),
+        deleted: deleted,
+        duration: System.monotonic_time() - started
+      },
+      %{layer: layer, indexed?: indexed?}
+    )
 
     {:reply, {:ok, deleted}, state}
   end
 
-  def handle_call(:reset, _from, %{live_index: live_index, table: table} = state) do
-    true = :ets.delete_all_objects(table)
-    true = :ets.delete_all_objects(live_index)
-    {:reply, :ok, state}
+  def handle_call(:reset, _from, state) do
+    true = :ets.delete_all_objects(state.table)
+    true = :ets.delete_all_objects(state.live_index)
+    true = :ets.delete_all_objects(state.by_observable)
+    # A reset is an invalidation of everything: reads that began before it must not store.
+    Enum.each(@layers, &:atomics.add(state.counters, layer_index(&1), 1))
+    {:reply, :ok, %{state | log: Map.new(@layers, &{&1, []})}}
+  end
+
+  @impl true
+  def handle_info(:sweep, state) do
+    started = System.monotonic_time()
+    now = now_ms()
+
+    expired =
+      :ets.select(state.table, [
+        {{{:"$1", :"$2"}, %{expires_at: :"$3"}}, [{:"=<", :"$3", now}], [{{:"$1", :"$2"}}]}
+      ])
+
+    Enum.each(expired, fn {layer, fingerprint} -> delete_entry(state, layer, fingerprint) end)
+
+    :telemetry.execute(
+      @sweep_event,
+      %{deleted: length(expired), duration: System.monotonic_time() - started},
+      %{server: self()}
+    )
+
+    Process.send_after(self(), :sweep, state.sweep_ms)
+    {:noreply, state}
+  end
+
+  def handle_info(_message, state), do: {:noreply, state}
+
+  # Direct read from the caller. The owner is gone (or never ran): a miss. So is an entry past its
+  # lifetime, whether or not the owner has swept it yet.
+  defp lookup(cache, layer, fingerprint) do
+    with %{entries: table} <- tables(normalize_client(cache).server),
+         [{{^layer, ^fingerprint}, %{value: value, expires_at: expires_at}}] <-
+           :ets.lookup(table, {layer, fingerprint}),
+         true <- now_ms() < expires_at do
+      {:ok, value}
+    else
+      _no_entry -> :miss
+    end
+  rescue
+    ArgumentError -> :miss
+  end
+
+  defp now_ms, do: System.monotonic_time(:millisecond)
+
+  defp ttl_ms(opts) do
+    configured = Application.get_env(:cadence_workspace, :dashboard_runtime_cache, [])
+
+    case Keyword.get(opts, :ttl_ms, Keyword.get(configured, :ttl_ms, @default_ttl_ms)) do
+      ttl when is_integer(ttl) and ttl >= 0 -> ttl
+      _invalid -> @default_ttl_ms
+    end
+  end
+
+  defp tables(server) when is_pid(server) or is_atom(server),
+    do: :persistent_term.get({__MODULE__, server}, nil)
+
+  defp tables(server) do
+    case GenServer.whereis(server) do
+      nil -> nil
+      pid -> tables(pid)
+    end
+  end
+
+  defp generations(%__MODULE__{server: server}) do
+    case tables(server) do
+      %{counters: counters} ->
+        Map.new(@layers, &{&1, :atomics.get(counters, layer_index(&1))})
+
+      nil ->
+        nil
+    end
+  end
+
+  defp put(cache, layer, key, value) do
+    client = normalize_client(cache)
+    cache_call(client, {:put, layer, key, value, client.generations}, :ok)
+  end
+
+  defp invalidate(cache, layer, filters) do
+    client = normalize_client(cache)
+    filters = normalize_filters(filters)
+
+    case server_pid(client.server) do
+      nil ->
+        {:ok, 0}
+
+      _pid ->
+        try do
+          GenServer.call(
+            client.server,
+            {:invalidate, layer, filters},
+            client.invalidate_timeout_ms
+          )
+        catch
+          :exit, reason -> {:error, {:invalidate_failed, layer, reason}}
+        end
+    end
   end
 
   defp cache_call(cache, request, fallback) do
@@ -287,8 +500,7 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
   defp normalize_call_timeout(value) when is_integer(value) and value > 0, do: value
   defp normalize_call_timeout(_value), do: @default_call_timeout_ms
 
-  defp cache_operation({operation, _layer, _value}), do: operation
-  defp cache_operation({operation, _layer, _key, _value}), do: operation
+  defp cache_operation(request) when is_tuple(request), do: elem(request, 0)
   defp cache_operation(operation), do: operation
 
   defp server_pid(server) do
@@ -307,23 +519,86 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
     end
   end
 
+  defp layer_index(:plan), do: 1
+  defp layer_index(:source_result), do: 2
+  defp layer_index(:frame), do: 3
+
+  defp log_invalidation(log, generation, filters),
+    do: Enum.take([{generation, filters} | log], @log_size)
+
+  # A put whose read began at `generations` is stale when an invalidation since then matches the
+  # entry. If the log no longer reaches back to the read, it cannot be told, so it is dropped.
+  defp stale_put?(_state, _layer, nil, _metadata), do: false
+
+  defp stale_put?(state, layer, generations, metadata) do
+    seen = Map.fetch!(generations, layer)
+    current = :atomics.get(state.counters, layer_index(layer))
+
+    if current == seen do
+      false
+    else
+      since =
+        state.log
+        |> Map.fetch!(layer)
+        |> Enum.take_while(fn {generation, _filters} -> generation > seen end)
+
+      length(since) < current - seen or
+        Enum.any?(since, fn {_generation, filters} -> metadata_matches?(metadata, filters) end)
+    end
+  end
+
+  # The entries an invalidation can touch: those indexed under its observables when it names
+  # some, else every entry of the layer. Returns `{[{fingerprint, metadata}], indexed?}`.
+  defp candidates(state, layer, %{observables: [_ | _] = observables}) do
+    fingerprints =
+      observables
+      |> Enum.flat_map(&:ets.lookup(state.by_observable, {layer, &1}))
+      |> Enum.map(fn {_index_key, fingerprint} -> fingerprint end)
+      |> Enum.uniq()
+
+    candidates =
+      Enum.flat_map(fingerprints, fn fingerprint ->
+        case :ets.lookup(state.table, {layer, fingerprint}) do
+          [{_key, %{metadata: metadata}}] -> [{fingerprint, metadata}]
+          [] -> []
+        end
+      end)
+
+    {candidates, true}
+  end
+
+  defp candidates(state, layer, _filters), do: {entries_for_layer(state.table, layer), false}
+
   defp entries_for_layer(table, layer) do
     :ets.select(table, [
       {{{layer, :"$1"}, %{metadata: :"$2"}}, [], [{{:"$1", :"$2"}}]}
     ])
   end
 
-  defp prune_superseded_live_entry(table, live_index, layer, fingerprint, metadata) do
+  defp index_observables(by_observable, layer, fingerprint, metadata) do
+    metadata
+    |> entry_observables()
+    |> Enum.each(&:ets.insert(by_observable, {{layer, &1}, fingerprint}))
+  end
+
+  defp entry_observables(metadata) do
+    case Map.get(metadata, :observables) do
+      observables when is_list(observables) -> Enum.uniq(observables)
+      _none -> []
+    end
+  end
+
+  defp prune_superseded_live_entry(state, layer, fingerprint, metadata) do
     case live_lineage(layer, metadata) do
       nil ->
         :ok
 
       lineage ->
-        case :ets.lookup(live_index, lineage) do
+        case :ets.lookup(state.live_index, lineage) do
           [{^lineage, {previous_layer, previous_fingerprint}}]
           when previous_layer != layer or previous_fingerprint != fingerprint ->
-            true = :ets.delete(table, {previous_layer, previous_fingerprint})
-            true = :ets.delete(live_index, lineage)
+            delete_entry(state, previous_layer, previous_fingerprint)
+            true = :ets.delete(state.live_index, lineage)
 
           _other ->
             :ok
@@ -338,20 +613,32 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
     end
   end
 
-  defp delete_entry(table, live_index, layer, fingerprint, metadata) do
+  # Removes the entry, its observable index rows and its live lineage mapping.
+  defp delete_entry(state, layer, fingerprint) do
     key = {layer, fingerprint}
-    true = :ets.delete(table, key)
 
-    case live_lineage(layer, metadata) do
-      nil ->
-        :ok
+    with [{^key, %{metadata: metadata}}] <- :ets.lookup(state.table, key) do
+      true = :ets.delete(state.table, key)
 
-      lineage ->
-        case :ets.lookup(live_index, lineage) do
-          [{^lineage, ^key}] -> true = :ets.delete(live_index, lineage)
-          _other -> :ok
-        end
+      metadata
+      |> entry_observables()
+      |> Enum.each(&:ets.delete_object(state.by_observable, {{layer, &1}, fingerprint}))
+
+      forget_lineage(state.live_index, live_lineage(layer, metadata), key)
     end
+
+    :ok
+  end
+
+  defp forget_lineage(_live_index, nil, _key), do: :ok
+
+  defp forget_lineage(live_index, lineage, key) do
+    case :ets.lookup(live_index, lineage) do
+      [{^lineage, ^key}] -> true = :ets.delete(live_index, lineage)
+      _other -> :ok
+    end
+
+    :ok
   end
 
   defp live_lineage(:source_result, %{cache_policy: :live} = metadata) do
@@ -529,6 +816,9 @@ defmodule Cadence.Workspace.Dashboards.RuntimeCache do
 
       {:observable, observable} ->
         observable in Map.get(metadata, :observables, [])
+
+      {:observables, observables} ->
+        Enum.any?(observables, &(&1 in Map.get(metadata, :observables, [])))
 
       {"observable", observable} ->
         observable in Map.get(metadata, :observables, [])

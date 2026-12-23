@@ -25,7 +25,6 @@ function detail(catalogRevision: unknown) {
     sections: [],
     applications: null,
     rules: [],
-    overrides: [],
     routing_model: "per_spacecraft",
     versions: [],
   });

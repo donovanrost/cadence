@@ -41,7 +41,8 @@ const coverageReader = d.object({
       state: d.known(["none", "met", "short"] as const),
       have: d.integer,
       need: d.integer,
-      rules: d.array(
+      // The craft's contact rules: grow with requirements, so a long list thins, never fails.
+      rules: d.cut(
         d.object({
           requirement_id: d.token,
           text: d.nullable(d.string),
@@ -50,6 +51,7 @@ const coverageReader = d.object({
           met: d.boolean,
         }),
         50,
+        "Spacecraft contact rules",
       ),
     }),
   }),
@@ -82,6 +84,7 @@ const recentRow = d.object({
   owner: d.nullable(d.oneOf(owners)),
 });
 export type RecentPass = Decoded<typeof recentRow>;
+// bound: `limit` 1..500, the read asks 500 (apps/cadence_web/lib/cadence_web/console/contacts/pass_review_controller.ex:14,97)
 const recentReader = d.object({ rows: d.array(recentRow, 500) });
 
 /** P4: the last 7 days of this spacecraft's pass results. */
@@ -133,7 +136,7 @@ export function bytesWords(n: number | null): string {
     v /= 1000;
     i += 1;
   }
-  return `${i === 0 ? v : v.toFixed(1)} ${units[i]}`;
+  return `${i === 0 ? v : v.toFixed(1)} ${units[i] ?? ""}`;
 }
 
 /**

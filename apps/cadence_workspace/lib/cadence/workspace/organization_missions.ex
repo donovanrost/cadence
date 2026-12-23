@@ -1,7 +1,7 @@
 defmodule Cadence.Workspace.OrganizationMissions do
   @moduledoc """
   The organization's missions for the console (ux pass-2 #11): each with its
-  spacecraft count and worst fleet state (`FleetStatus` counts, worst first:
+  spacecraft count and worst fleet state (`FleetStatus.posture/3` counts, worst first:
   `critical | caution | stale | nominal | never_heard`; `nil` with no
   spacecraft). Callers authorize the organization first.
   """
@@ -16,7 +16,7 @@ defmodule Cadence.Workspace.OrganizationMissions do
     organization_id
     |> Missions.list_missions()
     |> Enum.map(fn mission ->
-      counts = FleetStatus.load(organization_id, mission.mission_id).counts
+      counts = FleetStatus.posture(organization_id, mission.mission_id).counts
 
       %{
         id: mission.mission_id,

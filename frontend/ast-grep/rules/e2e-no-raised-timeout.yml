@@ -1,0 +1,15 @@
+{
+  "id": "e2e-no-raised-timeout",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": "No test.setTimeout() or test.slow() in e2e: make the test faster. A test that writes permanent state is tagged @mutate and has its own budget (support/budget.ts).",
+  "rule":
+    { "any": [{ "pattern": "test.setTimeout($$$ARGS)" }, { "pattern": "test.slow($$$ARGS)" }] },
+  "files": ["apps/console/e2e/**"],
+  "ignores": [
+      # Shrink-only baseline (migration-baselines.json): the mutate specs that drive a long server job.
+      "apps/console/e2e/planning-policy.e2e.ts",
+      "apps/console/e2e/planning-submit-race.e2e.ts",
+      "ast-grep/fixtures/**",
+    ],
+}

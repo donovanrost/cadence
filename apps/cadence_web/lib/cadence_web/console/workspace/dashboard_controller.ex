@@ -8,7 +8,6 @@ defmodule CadenceWeb.Console.Workspace.DashboardController do
   """
 
   use CadenceWeb, :controller
-  alias Cadence.Workspace.DashboardDefinitions
   alias Cadence.Workspace.Dashboards.DashboardPage
   alias CadenceWeb.Console.Problem
   alias CadenceWeb.Console.Workspace.DashboardRuntime
@@ -17,10 +16,9 @@ defmodule CadenceWeb.Console.Workspace.DashboardController do
     scope = conn.assigns.current_scope
     mission_id = conn.assigns.current_mission.mission_id
 
-    with {:ok, summary} <- summary(scope, mission_id, dashboard_id),
-         {:ok, runtime} <- DashboardRuntime.admit(params),
+    with {:ok, runtime} <- DashboardRuntime.admit(params),
          {:ok, view} <- DashboardPage.load(scope, mission_id, dashboard_id, runtime) do
-      json(conn, %{data: body(summary, view)})
+      json(conn, %{data: body(view)})
     else
       {:error, :not_found} ->
         Problem.respond(conn, :not_found)
@@ -36,16 +34,41 @@ defmodule CadenceWeb.Console.Workspace.DashboardController do
     end
   end
 
-  # Unknown, archived or another mission's dashboard: 404 (DashboardPage.load can't tell these
-  # apart from a failed resolve).
-  defp summary(scope, mission_id, dashboard_id) do
-    case DashboardDefinitions.fetch_summary(scope.organization_id, mission_id, dashboard_id) do
-      {:ok, %{lifecycle_state: "active"} = summary} -> {:ok, summary}
-      _missing_or_archived -> {:error, :not_found}
+  @doc """
+  The mission's spacecraft a dashboard can be scoped to, a page at a time, for a picker that
+  searches: `q` (name contains it, or SCID starts with it), `limit` (1 to 50, default 20), `cursor`.
+  `matched` is every match, so the picker can say "20 of 312".
+  """
+  def scope_spacecraft(conn, params) do
+    scope = conn.assigns.current_scope
+    mission_id = conn.assigns.current_mission.mission_id
+    opts = [q: params["q"], limit: limit(params["limit"]), cursor: params["cursor"]]
+
+    case DashboardPage.search_scope(scope, mission_id, opts) do
+      {:ok, page} ->
+        json(conn, %{
+          data: %{spacecraft: page.spacecraft, matched: page.matched},
+          meta: %{next_cursor: page.next_cursor}
+        })
+
+      {:error, :invalid_cursor} ->
+        Problem.respond(conn, :invalid_params, %{cursor: "is not a valid cursor"})
+
+      {:error, _unauthorized} ->
+        Problem.respond(conn, :forbidden)
     end
   end
 
-  defp body(summary, view) do
+  defp limit(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {n, ""} -> n
+      _other -> nil
+    end
+  end
+
+  defp limit(_value), do: nil
+
+  defp body(%{summary: summary} = view) do
     %{
       dashboard: %{
         id: summary.dashboard_id,

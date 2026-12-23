@@ -4,7 +4,7 @@ defmodule Cadence.Workspace.EventLog.RawKinds do
 
     * `raw_kind=` is a comma list (at most #{20}) of exact raw kinds (`command_released`) or
       prefixes ending in `*` (`command_*`). Exact-only lists go to SQL through the timeline's
-      `:kind` option; prefixes are matched per page, like the console `kind` filter.
+      `:kind` option; prefixes (and any list that has one) go to SQL as `LIKE` patterns through `sql/1`.
     * `list/4`: the raw kinds in a window with their console kind and count, most frequent first,
       from the density count query (no event rows loaded) plus the merged configuration
       revisions and off-plan bookings.
@@ -49,6 +49,24 @@ defmodule Cadence.Workspace.EventLog.RawKinds do
     if Enum.all?(patterns, &match?({:exact, _}, &1)),
       do: Enum.map(patterns, &elem(&1, 1)),
       else: nil
+  end
+
+  @doc """
+  What the stores' reads take when the list has a prefix: `{exact kinds, prefixes}`; `nil` when
+  there is no list or it is all exact (`exact/1` carries that case).
+  """
+  @spec sql([pattern()] | nil) :: {[binary()], [binary()]} | nil
+  def sql(nil), do: nil
+
+  def sql(patterns) do
+    case exact(patterns) do
+      nil ->
+        {for({:exact, kind} <- patterns, do: kind),
+         for({:prefix, prefix} <- patterns, do: prefix)}
+
+      _all_exact ->
+        nil
+    end
   end
 
   @spec selected?(term(), [pattern()] | nil) :: boolean()

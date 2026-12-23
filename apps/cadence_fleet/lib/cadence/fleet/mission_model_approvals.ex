@@ -34,10 +34,8 @@ defmodule Cadence.Fleet.MissionModelApprovals do
     catalogs = Catalog.catalogs_of_model_revisions(org, mission_id, ids)
     statuses = ApprovalRows.latest_statuses(org, mission_id, ids)
 
-    firsts =
-      Map.new(rows, &{&1.id, org |> Catalog.model_importers(mission_id, &1.id) |> List.first()})
-
-    names = Accounts.member_names(org, firsts |> Map.values() |> Enum.reject(&is_nil/1))
+    firsts = Catalog.first_model_importers(org, mission_id, ids)
+    names = Accounts.member_names(org, Map.values(firsts))
     compositions = CompositionKeys.for_list(org, mission_id, ids)
 
     Enum.map(rows, fn row ->
@@ -45,7 +43,7 @@ defmodule Cadence.Fleet.MissionModelApprovals do
         id: row.id,
         status: row.status,
         imported_at: row.imported_at,
-        imported_by: person_or_nil(firsts[row.id], names),
+        imported_by: person_or_nil(Map.get(firsts, row.id), names),
         catalog_revision: Map.get(catalogs, row.id),
         # D2 (#543): the composition behind the revision, beside its catalog revision.
         composition: Map.get(compositions, row.id),

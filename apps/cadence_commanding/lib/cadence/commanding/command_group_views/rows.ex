@@ -1,8 +1,8 @@
 defmodule Cadence.Commanding.CommandGroupViews.Rows do
   @moduledoc """
-  The command group rows only the group screens read (Z1-S7): the group list, the members of
-  several groups at once, a group's timeline events and what the GO recorded about withdrawn
-  model approvals for many requests. Keyed reads that control's workflows share
+  The command group rows only the group screens read (Z1-S7): the group list, a group's timeline
+  events (whole, or one page) and what the GO recorded about withdrawn model approvals for many
+  requests. Keyed reads that control's workflows share
   (`fetch`, `members`, `fetch_by_operation`, `pending_entry_ids`) stay in
   `Cadence.Commanding.Queue.Groups.GroupStore` and reach Reads through `Cadence.Commanding.Queue`.
   """
@@ -11,9 +11,7 @@ defmodule Cadence.Commanding.CommandGroupViews.Rows do
 
   alias Cadence.Commanding.CommandGroups.Contracts.CommandGroup
   alias Cadence.Commanding.Queue.CommandApprovalRow
-  alias Cadence.Commanding.Queue.CommandRequestRow
   alias Cadence.Commanding.Queue.Groups.{CommandGroupEventRow, CommandGroupRow}
-  alias Cadence.Commanding.Requests.Contracts.CommandRequest
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
@@ -52,29 +50,62 @@ defmodule Cadence.Commanding.CommandGroupViews.Rows do
     end)
   end
 
-  @doc "Members of several groups at once, `%{command_group_id => [request]}`."
-  @spec members_of(binary(), binary(), [binary()]) :: %{binary() => [CommandRequest.t()]}
-  def members_of(_org, _mission, []), do: %{}
-
-  def members_of(org, mission, ids) do
-    CommandRequestRow
-    |> where(
-      [r],
-      r.organization_id == ^org and r.mission_id == ^mission and r.command_group_id in ^ids
-    )
-    |> order_by([r], asc: r.group_target_index, asc: r.group_position)
-    |> Repo.all()
-    |> Enum.group_by(& &1.command_group_id, &CommandRequestRow.to_domain/1)
-  end
-
-  @spec events(binary(), binary()) :: [map()]
-  def events(mission, id) do
+  @doc """
+  A group's timeline events, oldest first. `kinds:` (event kind names) reads only those.
+  """
+  @spec events(binary(), binary(), keyword()) :: [map()]
+  def events(mission, id, opts \\ []) do
     CommandGroupEventRow
     |> where([e], e.mission_id == ^mission and e.command_group_id == ^id)
+    |> only_kinds(Keyword.get(opts, :kinds))
     |> order_by([e], asc: e.at, asc: e.event_id)
     |> Repo.all()
     |> Enum.map(&CommandGroupEventRow.to_domain/1)
   end
+
+  @doc """
+  One page of a group's events, in SQL: the `limit` newest events older than `before`
+  (`{at, event_id}`, or all when `nil`), oldest first, with the count of every event of the
+  `kinds` and whether older ones remain.
+  """
+  @spec events_page(binary(), binary(), keyword()) :: %{
+          events: [map()],
+          total: non_neg_integer(),
+          more?: boolean()
+        }
+  def events_page(mission, id, opts) do
+    limit = Keyword.fetch!(opts, :limit)
+
+    scope =
+      CommandGroupEventRow
+      |> where([e], e.mission_id == ^mission and e.command_group_id == ^id)
+      |> only_kinds(Keyword.get(opts, :kinds))
+
+    older =
+      case Keyword.get(opts, :before) do
+        nil ->
+          scope
+
+        {at, event_id} ->
+          where(scope, [e], fragment("(?, ?) < (?, ?)", e.at, e.event_id, ^at, ^event_id))
+      end
+
+    rows =
+      older
+      |> order_by([e], desc: e.at, desc: e.event_id)
+      |> limit(^(limit + 1))
+      |> Repo.all()
+
+    %{
+      events:
+        rows |> Enum.take(limit) |> Enum.reverse() |> Enum.map(&CommandGroupEventRow.to_domain/1),
+      total: Repo.aggregate(scope, :count),
+      more?: length(rows) > limit
+    }
+  end
+
+  defp only_kinds(query, nil), do: query
+  defp only_kinds(query, kinds), do: where(query, [e], e.kind in ^kinds)
 
   defp scoped(org, mission),
     do: where(CommandGroupRow, [g], g.organization_id == ^org and g.mission_id == ^mission)

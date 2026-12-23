@@ -24,6 +24,17 @@ defmodule Cadence.GroundNetwork.GroundStations do
       |> GroundStationStore.list_ground_stations(mission_id)
       |> StationRefs.build()
 
+  @doc "`station_ref_index/2` for several missions in one read: `%{mission_id => index}` (a mission without stations has an empty index)."
+  @spec station_ref_indexes(binary(), [binary()]) :: %{binary() => StationRefs.index()}
+  def station_ref_indexes(organization_id, mission_ids) do
+    by_mission =
+      organization_id
+      |> GroundStationStore.list_ground_stations_in(mission_ids)
+      |> Enum.group_by(& &1.mission_id)
+
+    Map.new(mission_ids, fn id -> {id, StationRefs.build(Map.get(by_mission, id, []))} end)
+  end
+
   @doc "A mission's ground stations; archived ones only with `include_archived: true` (U82)."
   @spec list_ground_stations(binary(), binary(), keyword()) :: [GroundStation.t()]
   def list_ground_stations(organization_id, mission_id, opts \\ []),

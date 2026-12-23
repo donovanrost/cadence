@@ -87,6 +87,33 @@ defmodule Cadence.Commanding.Queue.ActiveBasis do
   end
 
   @doc """
+  `fetch_command_runtime_basis/3` for many source endpoints: `%{source_endpoint_id => {:ok, basis} |
+  {:error, reason}}`. The active generation is one read, and on a fleet activation the entries are
+  one read and each distinct model is loaded once, not once per endpoint.
+  """
+  @spec fetch_command_runtime_bases(binary(), binary(), [binary() | nil]) :: %{
+          (binary() | nil) => {:ok, map()} | {:error, term()}
+        }
+  def fetch_command_runtime_bases(_organization_id, _mission_id, []), do: %{}
+
+  def fetch_command_runtime_bases(organization_id, mission_id, source_endpoint_ids) do
+    ids = Enum.uniq(source_endpoint_ids)
+
+    case ActivationGenerations.fetch_active_activation(organization_id, mission_id) do
+      {:ok, activation} ->
+        if Snapshot.fleet?(activation.metadata) do
+          ModelPromotion.command_runtime_bases(activation, ids)
+        else
+          shared = ModelPromotion.runtime_basis(activation)
+          Map.new(ids, &{&1, shared})
+        end
+
+      {:error, _reason} = error ->
+        Map.new(ids, &{&1, error})
+    end
+  end
+
+  @doc """
   The basis of many targets: `%{source_endpoint_id => {:ok, snapshot} | {:error, reason}}`.
   On a fleet activation the entries are one read, and each distinct model is loaded and its
   catalog decoded once, not once per target.

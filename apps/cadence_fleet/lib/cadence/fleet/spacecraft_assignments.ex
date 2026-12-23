@@ -12,6 +12,7 @@ defmodule Cadence.Fleet.SpacecraftAssignments do
 
   alias Cadence.Boundary.ContentBasis
   alias Cadence.Boundary.Ids
+  alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.SpacecraftAssignments.ArtifactRow
   alias Cadence.Fleet.SpacecraftAssignments.AssignmentRow
   alias Cadence.Fleet.SpacecraftAssignments.HeadRow
@@ -77,6 +78,195 @@ defmodule Cadence.Fleet.SpacecraftAssignments do
     |> select([assignment: row, artifact: artifact], %{
       spacecraft_id: row.spacecraft_id,
       catalog_revision_id: artifact.catalog_revision_id
+    })
+    |> Repo.all()
+  end
+
+  @doc """
+  The spacecraft whose saved configuration turns telemetry on, names a catalog, and has no managed
+  source endpoint (its downlink has nowhere to land), sorted by id: one anti-join over the heads
+  and the endpoints, answering with the exceptions only.
+  """
+  @spec telemetry_without_managed_endpoint(binary(), binary()) :: [binary()]
+  def telemetry_without_managed_endpoint(org, mission) do
+    prefix = Ids.managed_source_endpoint_id("")
+
+    endpoints =
+      from(endpoint in "mission_source_endpoints",
+        prefix: "fleet",
+        where: endpoint.mission_id == ^mission,
+        select: %{source_endpoint_id: endpoint.source_endpoint_id}
+      )
+
+    org
+    |> headed_assignments(mission)
+    |> with_artifact()
+    |> join(:left, [assignment: row], endpoint in subquery(endpoints),
+      on: endpoint.source_endpoint_id == fragment("? || ?", ^prefix, row.spacecraft_id)
+    )
+    |> where(
+      [artifact: artifact],
+      not is_nil(artifact.catalog_revision_id) and
+        fragment("? -> 'telemetry_enabled' = 'true'::jsonb", artifact.document)
+    )
+    |> where([..., endpoint], is_nil(endpoint.source_endpoint_id))
+    |> order_by([assignment: row], row.spacecraft_id)
+    |> select([assignment: row], row.spacecraft_id)
+    |> Repo.all()
+  end
+
+  @doc """
+  The spacecraft whose saved configuration names another catalog than the one they run on
+  (`CatalogAuthority.mismatches/2`), found in one statement over the heads, the pinned profile
+  versions and the overrides: the effective catalog is the override's value when the spacecraft
+  has one for `catalog_revision_id`, else its pinned profile version's. A spacecraft without a
+  pinned profile version, or whose effective catalog is unset, is not a mismatch.
+  """
+  @spec catalog_mismatches(binary(), binary()) :: [
+          %{
+            spacecraft_id: binary(),
+            effective_catalog_revision_id: binary(),
+            configured_catalog_revision_id: binary()
+          }
+        ]
+  def catalog_mismatches(org, mission) do
+    configured =
+      org
+      |> headed_assignments(mission)
+      |> with_artifact()
+      |> where([artifact: artifact], not is_nil(artifact.catalog_revision_id))
+      |> select([assignment: row, artifact: artifact], %{
+        spacecraft_id: row.spacecraft_id,
+        catalog_revision_id: artifact.catalog_revision_id
+      })
+
+    own =
+      from(override in "spacecraft_config_overrides",
+        prefix: "fleet",
+        where:
+          override.organization_id == ^org and override.mission_id == ^mission and
+            override.path == "catalog_revision_id",
+        select: %{
+          spacecraft_id: override.spacecraft_id,
+          catalog_revision_id: fragment("?#>>'{value}'", override.value)
+        }
+      )
+
+    from(craft in "mission_spacecraft",
+      prefix: "fleet",
+      join: head in subquery(configured),
+      on: head.spacecraft_id == craft.spacecraft_id,
+      join: profile in "mission_spacecraft_types",
+      prefix: "fleet",
+      on:
+        profile.organization_id == craft.organization_id and
+          profile.mission_id == craft.mission_id and
+          profile.spacecraft_type_id == craft.spacecraft_type_id and
+          profile.version == craft.spacecraft_type_version,
+      left_join: o in subquery(own),
+      on: o.spacecraft_id == craft.spacecraft_id,
+      where: craft.organization_id == ^org and craft.mission_id == ^mission,
+      where:
+        fragment(
+          "CASE WHEN ? IS NULL THEN ? ELSE ? END IS DISTINCT FROM ?",
+          o.spacecraft_id,
+          profile.catalog_revision_id,
+          o.catalog_revision_id,
+          head.catalog_revision_id
+        ),
+      where:
+        fragment(
+          "CASE WHEN ? IS NULL THEN ? ELSE ? END IS NOT NULL",
+          o.spacecraft_id,
+          profile.catalog_revision_id,
+          o.catalog_revision_id
+        ),
+      order_by: craft.spacecraft_id,
+      select: %{
+        spacecraft_id: craft.spacecraft_id,
+        effective_catalog_revision_id:
+          fragment(
+            "CASE WHEN ? IS NULL THEN ? ELSE ? END",
+            o.spacecraft_id,
+            profile.catalog_revision_id,
+            o.catalog_revision_id
+          ),
+        configured_catalog_revision_id: head.catalog_revision_id
+      }
+    )
+    |> Repo.all()
+  end
+
+  @doc """
+  How many spacecraft heads name each catalog revision (`catalog_revision_id => count`), counted in
+  one grouped statement.
+  """
+  @spec catalog_usage_counts(binary(), binary()) :: %{binary() => pos_integer()}
+  def catalog_usage_counts(org, mission) do
+    org
+    |> headed_assignments(mission)
+    |> with_artifact()
+    |> where([artifact: artifact], not is_nil(artifact.catalog_revision_id))
+    |> group_by([artifact: artifact], artifact.catalog_revision_id)
+    |> select([artifact: artifact], {artifact.catalog_revision_id, count()})
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc """
+  The catalog rollout's buckets for one target revision (catalog C3, `Fleet.CatalogRollout`): the
+  mission's active spacecraft pinned to a profile, grouped by profile and pinned version, each
+  counted once, in one statement over the fleet, its saved heads and the overrides that set
+  `catalog_revision_id`:
+  `override_pinned` (an override sets its own catalog), else `already_on_revision` (its head names
+  `target`), and `count` in all; the rest are movable.
+  """
+  @spec catalog_rollout_counts(binary(), binary(), binary()) :: [
+          %{
+            spacecraft_type_id: binary(),
+            spacecraft_type_version: pos_integer() | nil,
+            count: non_neg_integer(),
+            override_pinned: non_neg_integer(),
+            already_on_revision: non_neg_integer()
+          }
+        ]
+  def catalog_rollout_counts(org, mission, target) do
+    heads =
+      org
+      |> headed_assignments(mission)
+      |> with_artifact()
+      |> select([assignment: row, artifact: artifact], %{
+        spacecraft_id: row.spacecraft_id,
+        catalog_revision_id: artifact.catalog_revision_id
+      })
+
+    own =
+      from(override in "spacecraft_config_overrides",
+        prefix: "fleet",
+        where:
+          override.organization_id == ^org and override.mission_id == ^mission and
+            override.path == "catalog_revision_id",
+        select: %{spacecraft_id: override.spacecraft_id}
+      )
+
+    org
+    |> Spacecraft.active_fleet_query(mission)
+    |> where([craft], not is_nil(craft.spacecraft_type_id))
+    |> join(:left, [craft], head in subquery(heads),
+      on: head.spacecraft_id == craft.spacecraft_id
+    )
+    |> join(:left, [craft], o in subquery(own), on: o.spacecraft_id == craft.spacecraft_id)
+    |> group_by([craft], [craft.spacecraft_type_id, craft.spacecraft_type_version])
+    |> select([craft, head, o], %{
+      spacecraft_type_id: craft.spacecraft_type_id,
+      spacecraft_type_version: craft.spacecraft_type_version,
+      count: count(craft.spacecraft_id),
+      override_pinned: filter(count(craft.spacecraft_id), not is_nil(o.spacecraft_id)),
+      already_on_revision:
+        filter(
+          count(craft.spacecraft_id),
+          is_nil(o.spacecraft_id) and head.catalog_revision_id == ^target
+        )
     })
     |> Repo.all()
   end

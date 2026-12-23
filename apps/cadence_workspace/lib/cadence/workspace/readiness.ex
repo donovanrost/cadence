@@ -24,8 +24,6 @@ defmodule Cadence.Workspace.Readiness do
   alias Cadence.ContactPlanning.PlanningSetup
   alias Cadence.DataConnections.SourceHealth
   alias Cadence.DataConnections.SourceHealth.Contracts.SourceHealthStatus
-  alias Cadence.Fleet.SourceEndpoints
-  alias Cadence.Telemetry.TelemetryDecomConfigs
   alias Cadence.Workspace.Readiness.Rules
 
   @spec mission(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}
@@ -58,7 +56,7 @@ defmodule Cadence.Workspace.Readiness do
       fleet: fleet(organization_id, mission_id, routing.without_routing),
       catalog: catalog(organization_id, mission_id),
       comms: %{
-        transport_count: length(Comms.list_transports(organization_id, mission_id)),
+        transport_count: Comms.count_transports(organization_id, mission_id),
         routing_rule_count: routing.routing_rule_count,
         framing_drift: Comms.framing_drift(organization_id, mission_id)
       },
@@ -116,8 +114,8 @@ defmodule Cadence.Workspace.Readiness do
   defp latest_label(organization_id, mission_id, %{catalog_revision_id: id, revision_number: n}) do
     used_by =
       organization_id
-      |> SpacecraftDrafts.catalog_usage_entries(mission_id)
-      |> Enum.count(&(&1.catalog_revision_id == id))
+      |> SpacecraftDrafts.catalog_usage_counts(mission_id)
+      |> Map.get(id, 0)
 
     if used_by > 0, do: "rev #{n} · used by #{used_by} spacecraft", else: "rev #{n}"
   end
@@ -126,21 +124,8 @@ defmodule Cadence.Workspace.Readiness do
   # Telemetry on with no such endpoint means its downlink has nowhere to land. Two reads for the
   # whole mission: the configurations, then the managed endpoints that exist among them.
   defp missing_managed_endpoints(organization_id, mission_id) do
-    enabled =
-      for config <- TelemetryDecomConfigs.list(organization_id, mission_id),
-          config.enabled,
-          do: config.spacecraft_id
-
-    existing =
-      mission_id
-      |> SourceEndpoints.existing_source_endpoint_ids(
-        Enum.map(enabled, &SourceEndpoints.managed_source_endpoint_id/1)
-      )
-      |> MapSet.new()
-
-    enabled
-    |> Enum.reject(&MapSet.member?(existing, SourceEndpoints.managed_source_endpoint_id(&1)))
-    |> Enum.sort()
+    organization_id
+    |> SpacecraftDrafts.telemetry_without_managed_endpoint(mission_id)
     |> Enum.map(&%{spacecraft_id: &1})
   end
 

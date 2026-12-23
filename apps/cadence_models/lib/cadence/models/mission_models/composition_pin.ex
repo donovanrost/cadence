@@ -21,6 +21,7 @@ defmodule Cadence.Models.MissionModels.CompositionPin do
   alias Cadence.Models.Catalog.CompositionPins
   alias Cadence.Models.MissionModels.{CompositionProvenance, Compositions, Selection}
   alias Cadence.Platform.ConfigFields, as: F
+  alias Cadence.Platform.RunMemo
 
   @type pin :: {binary() | nil, binary() | nil}
 
@@ -32,7 +33,10 @@ defmodule Cadence.Models.MissionModels.CompositionPin do
   @spec derive(binary(), binary(), binary() | nil, binary() | nil) ::
           {:ok, pin()} | {:error, [map()]}
   def derive(organization_id, mission_id, composition, given) do
-    derived = provenance(organization_id, mission_id, composition)
+    derived =
+      RunMemo.fetch({:pin_provenance, organization_id, mission_id, composition}, fn ->
+        provenance(organization_id, mission_id, composition)
+      end)
 
     if is_nil(given) or given == derived,
       do: {:ok, {derived, composition}},
@@ -61,12 +65,14 @@ defmodule Cadence.Models.MissionModels.CompositionPin do
 
   def errors(organization_id, mission_id, _previous, {_catalog, composition}, path)
       when is_binary(composition) do
-    with :ok <- exists(organization_id, mission_id, composition, path),
-         :ok <- runnable_approved(organization_id, mission_id, composition, path) do
-      []
-    else
-      {:error, error} -> [error]
-    end
+    RunMemo.fetch({:pin_errors, organization_id, mission_id, composition, path}, fn ->
+      with :ok <- exists(organization_id, mission_id, composition, path),
+           :ok <- runnable_approved(organization_id, mission_id, composition, path) do
+        []
+      else
+        {:error, error} -> [error]
+      end
+    end)
   end
 
   def errors(_organization_id, _mission_id, _previous, _pin, _path), do: []

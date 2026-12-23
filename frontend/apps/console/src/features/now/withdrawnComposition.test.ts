@@ -38,6 +38,7 @@ const item = (w: Record<string, unknown>, state = "critical") => ({
   since: "2026-11-20T09:12:00Z",
   due_at: null,
   count: 1,
+  member_count: 1,
   spacecraft: [craft],
   point: null,
   condition: null,

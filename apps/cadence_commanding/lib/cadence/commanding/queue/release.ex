@@ -48,6 +48,7 @@ defmodule Cadence.Commanding.Queue.Release do
   alias Cadence.Fleet.ModelPromotion
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.{Path, TransportBinding}
   alias Cadence.Models.MissionModels
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.JsonDocument
 
   alias Cadence.Commanding.Uplink
@@ -70,9 +71,20 @@ defmodule Cadence.Commanding.Queue.Release do
     instances
     |> Enum.group_by(&{&1.organization_id, &1.mission_id}, & &1.command_request_id)
     |> Enum.each(fn {{org, mission}, request_ids} ->
-      ReadUpdates.publish_result(result, :commanding_changed, org, mission)
-      # A verification outcome can fail a group member or finish its group (DECISIONS #51).
-      Timeline.settle_requests(org, mission, Enum.uniq(request_ids))
+      # A verification outcome can fail members of several groups (and finish them): it names
+      # the groups of its requests (one read for the batch), and the groups settle (DECISIONS #51).
+      group_ids = Timeline.group_ids_of(org, mission, Enum.uniq(request_ids))
+
+      result
+      |> ReadUpdates.publish_result(
+        :commanding_changed,
+        org,
+        mission,
+        ReadUpdates.scopes_of(group_ids)
+      )
+      |> Audited.publish_result(org, "commanding", mission)
+
+      Timeline.settle_groups(org, mission, Enum.reject(group_ids, &is_nil/1))
     end)
 
     result
@@ -621,8 +633,9 @@ defmodule Cadence.Commanding.Queue.Release do
   """
   @spec expire_due_requests() :: :ok
   def expire_due_requests do
-    Enum.each(Cancellation.expire_due(), fn {{org, mission}, _count} ->
-      ReadUpdates.publish(:commanding_changed, org, mission)
+    Enum.each(Cancellation.expire_due(), fn {{org, mission}, %{scopes: scopes}} ->
+      ReadUpdates.publish(:commanding_changed, org, mission, scopes)
+      Audited.publish(org, "commanding", mission)
     end)
 
     # Also on the reconcile: the group timeline's safety net for outcomes no hook saw (#51).
@@ -633,8 +646,12 @@ defmodule Cadence.Commanding.Queue.Release do
   # Expired members end `expired` at dispatch instead of waiting for the sweep.
   defp expire_lane(organization_id, mission_id, queue_lane_key, now) do
     case Cancellation.expire_lane(organization_id, mission_id, queue_lane_key, now) do
-      [] -> :ok
-      _canceled -> ReadUpdates.publish(:commanding_changed, organization_id, mission_id)
+      %{canceled: []} ->
+        :ok
+
+      %{scopes: scopes} ->
+        ReadUpdates.publish(:commanding_changed, organization_id, mission_id, scopes)
+        Audited.publish(organization_id, "commanding", mission_id)
     end
 
     :ok
@@ -782,7 +799,14 @@ defmodule Cadence.Commanding.Queue.Release do
         )
       end)
 
-    ReadUpdates.publish(:commanding_changed, organization_id, mission_id)
+    ReadUpdates.publish(
+      :commanding_changed,
+      organization_id,
+      mission_id,
+      ReadUpdates.group_scope(request_row.command_group_id)
+    )
+
+    Audited.publish(organization_id, "commanding", mission_id)
 
     Timeline.settle_requests(organization_id, mission_id, [
       request_row.command_request_id
@@ -881,8 +905,11 @@ defmodule Cadence.Commanding.Queue.Release do
         ReadUpdates.publish(
           :commanding_changed,
           request_row.organization_id,
-          request_row.mission_id
+          request_row.mission_id,
+          ReadUpdates.group_scope(request_row.command_group_id)
         )
+
+        Audited.publish(request_row.organization_id, "commanding", request_row.mission_id)
 
         Timeline.settle_requests(
           request_row.organization_id,

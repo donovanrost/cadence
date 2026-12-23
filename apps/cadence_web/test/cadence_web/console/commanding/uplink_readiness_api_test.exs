@@ -312,7 +312,8 @@ defmodule CadenceWeb.Console.Commanding.UplinkReadinessAPITest do
                "uplink" => %{
                  "state" => "blocked",
                  "reason" => "attestation_signature_invalid",
-                 "command_group_ids" => [^group_id]
+                 "command_group_ids" => [^group_id],
+                 "command_group_count" => 1
                }
              }
            } = Enum.find(queue["items"], &(&1["source"] == "uplink_blocked"))

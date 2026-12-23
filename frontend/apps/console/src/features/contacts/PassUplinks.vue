@@ -5,17 +5,17 @@ import { RouterLink } from "vue-router";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { plural } from "@/ui";
-import { fetchGroups } from "@/features/commands/index.ts";
+import { fetchWaitingGroups } from "./api/index.ts";
 
 /**
- * D2 Uplink (Contacts.md): the command requests bound to this pass (a group's U33 `uplink.pass`),
- * "Low power safe · 2 cmds" linking to the request, or "None queued". Requests still awaiting a GO
- * count: they'll go on this pass once approved.
+ * D2 Uplink (Contacts.md): the command requests whose commands are still queued for this pass (a
+ * group's U33 `uplink.pass`), "Low power safe · 2 cmds still queued" linking to the request, or
+ * "None queued". One read of the waiting groups, with no delivery progress (R80, DEC-R80-1).
  */
 const props = defineProps<{ missionId: MissionId; passId: string }>();
 const groups = useRemoteQuery(
   computed(() => props.missionId),
-  (m, signal) => fetchGroups(m, { states: ["queued", "approval_pending"] }, signal),
+  (m, signal) => fetchWaitingGroups(m, signal),
 );
 useMissionInvalidation(
   computed(() => props.missionId),
@@ -24,9 +24,7 @@ useMissionInvalidation(
 );
 const bound = computed(() =>
   groups.state.value.status === "ready"
-    ? groups.state.value.value.filter(
-        (g) => g.finished !== true && g.uplink?.pass?.reservation_id === props.passId,
-      )
+    ? (groups.state.value.value.passes.find((p) => p.reservation_id === props.passId)?.groups ?? [])
     : null,
 );
 </script>
@@ -43,10 +41,7 @@ const bound = computed(() =>
           class="max-md:hit-44 text-readout hover:underline"
           >{{ g.title }}</RouterLink
         >
-        <span class="text-text-3">
-          · {{ plural(g.command_count, "cmd")
-          }}{{ g.state === "approval_pending" ? " · awaiting GO" : "" }}</span
-        >
+        <span class="text-text-3"> · {{ plural(g.command_count, "cmd") }} still queued</span>
       </li>
     </ul>
   </div>

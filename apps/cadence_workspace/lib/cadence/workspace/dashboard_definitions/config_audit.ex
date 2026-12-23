@@ -7,6 +7,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.ConfigAudit do
   ("Deleted playlist Ops wall", "Retired library widget Battery tile").
   """
 
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
@@ -47,14 +48,21 @@ defmodule Cadence.Workspace.DashboardDefinitions.ConfigAudit do
       |> Event.new()
       |> OperationalEvents.persist_event()
 
-    :ok
+    # Inside the caller's transaction the commit is not yet done; the audit's trailing window
+    # keeps its build behind it (DEC-R108c-1).
+    Audited.publish(scope.organization_id, "config", mission_id)
   end
 
-  @doc "A mission's entries, newest first, as organization audit `config` lines."
-  @spec list(binary(), binary(), pos_integer()) :: [map()]
-  def list(organization_id, mission_id, limit \\ 200) do
+  @doc """
+  The entries of all of `mission_ids` at or after `since`, newest first, as organization audit
+  `config` lines (each with its `mission_id`), in one statement.
+  """
+  @spec list(binary(), [binary()], DateTime.t() | nil) :: [map()]
+  def list(organization_id, mission_ids, since) do
+    opts = [kind: [:dashboard_config_changed], limit: :all, from_occurred_at: since]
+
     organization_id
-    |> OperationalEvents.list_events(mission_id, kind: [:dashboard_config_changed], limit: limit)
+    |> OperationalEvents.list_events(mission_ids, opts)
     |> Enum.flat_map(&line/1)
   end
 
@@ -75,6 +83,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.ConfigAudit do
             action: "#{verb} #{noun} #{label}",
             target: %{kind: to_string(target_kind), id: target_id, label: label},
             mission: nil,
+            mission_id: event.mission_id,
             reason: nil
           }
         ]

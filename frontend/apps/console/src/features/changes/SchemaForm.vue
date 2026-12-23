@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { SpacecraftPicker } from "@/features/fleet/index.ts";
+import { firstOfText } from "@/api/omittedText.ts";
 import { ApSegmented, ApSelect, ApTextarea } from "@/ui";
 import SchemaTextField from "./SchemaTextField.vue";
 import { displayValue, visible, type FormValues, type SchemaField } from "./kindSchema.ts";
@@ -18,6 +20,8 @@ const props = defineProps<{
    * so they're read with the control (#243, mms-ux), and are said once from a status line.
    */
   notes?: Readonly<Record<string, string>> | undefined;
+  /** Field paths that name a spacecraft: picked by search (the mission's names), never a list of the fleet. */
+  spacecraftFields?: readonly string[] | undefined;
 }>();
 const values = defineModel<FormValues>({ required: true });
 /** a11y B6 (#243): a note appears because of the person's edit, so it's said once, politely. */
@@ -54,6 +58,8 @@ const hint = (f: SchemaField) =>
     f.help,
     f.unit === "s" ? "e.g. 48h, 2d, 90m" : null,
     f.default !== null && f.type !== "boolean" ? `Default ${defaultText(f)}` : null,
+    // QA-2416: a profile field's choices are cut at 200; a short list never reads as the whole.
+    f.enum ? (firstOfText(f.enum, "choices") ?? null) : null,
     props.hints?.[f.path] ?? null,
     props.notes?.[f.path] ?? null,
   ]
@@ -76,6 +82,16 @@ const hint = (f: SchemaField) =>
           />
           <span v-if="f.help" class="text-sm text-text-3">{{ f.help }}</span>
         </div>
+        <SpacecraftPicker
+          v-else-if="spacecraftFields?.includes(f.path)"
+          :label="f.label"
+          :model-value="values[f.path] ?? ''"
+          :hint="hint(f)"
+          :error="errors[f.path] ?? null"
+          :required="f.required"
+          mono
+          @update:model-value="set(f.path, $event)"
+        />
         <ApSelect
           v-else-if="isSelect(f)"
           :label="f.label"

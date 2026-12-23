@@ -53,6 +53,8 @@ function config() {
       opened_at: "2026-11-16T21:00:00Z",
       opened_by: actor,
       staged_count: 2,
+      op_count: 2,
+      op_limit: 1_000,
       changes: [
         change("c-1", "t-1", "Archive transport INU S-band"),
         change("c-2", "t-2", "Archive transport SVB X-band"),

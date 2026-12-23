@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.AuditSources.ContactEvents do
   U55): "Canceled the 13:04Z contact" / "Ended the 13:04Z contact early", the operator's reason
   as `reason`; Cadence's cancels of a contact whose reservation won't fly read "Canceled the
   13:04Z contact (provider_failed)" with no person. Target `{kind: "contact", id, label}`.
-  Every action; the projection drops the ones before `since`.
+  One grouped read over all the missions, from `since` on.
   """
 
   @behaviour Cadence.Contribution.Audit.Source
@@ -12,16 +12,13 @@ defmodule Cadence.Contacts.AuditSources.ContactEvents do
   alias Cadence.Contacts.Schedule
 
   @impl true
-  def entries_since(organization_id, {:mission, mission_id}, _since),
-    do: list(organization_id, mission_id)
-
-  def entries_since(_organization_id, :organization, _since), do: []
-
-  defp list(organization_id, mission_id) do
+  def entries_since(organization_id, {:missions, mission_ids}, since) do
     organization_id
-    |> Schedule.list_contact_actions(mission_id, [])
+    |> Schedule.list_contact_actions_many(mission_ids, since)
     |> Enum.map(&event/1)
   end
+
+  def entries_since(_organization_id, :organization, _since), do: []
 
   defp event(action) do
     user_id = user_id(action.actor || %{})
@@ -35,6 +32,7 @@ defmodule Cadence.Contacts.AuditSources.ContactEvents do
       action: words(action.action_kind, cause(action.metadata || %{})),
       target: %{kind: "contact", id: contact, label: "Contact"},
       mission: nil,
+      mission_id: action.mission_id,
       reason: if(user_id, do: action.reason)
     }
   end

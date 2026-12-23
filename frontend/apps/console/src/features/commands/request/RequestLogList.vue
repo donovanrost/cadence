@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, toRef } from "vue";
 import { describeApiError, type MissionId } from "@/api/index.ts";
-import { useSpacecraftNames } from "@/features/scheduling/names.ts";
+import { useNamesOnDemand } from "@/features/fleet/index.ts";
 import { formatClock, ApEventLine, ApRemote, PagedMore } from "@/ui";
 import type { Group } from "../groups/api/index.ts";
 import { releaseLogContext } from "../groups/release.ts";
@@ -28,7 +28,7 @@ const loaded = computed(() =>
 const events = computed(() =>
   [...(loaded.value?.items ?? [])].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)),
 );
-const craftName = useSpacecraftNames(toRef(props, "missionId"));
+const craftName = useNamesOnDemand(toRef(props, "missionId"));
 const targets = computed(() => eventTargets(events.value, props.group, craftName));
 const release = computed(() =>
   releaseLogContext(

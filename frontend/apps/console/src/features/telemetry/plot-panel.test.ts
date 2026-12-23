@@ -20,6 +20,7 @@ const history = (truncated: boolean): History => ({
   to: "2026-11-08T06:00:00Z",
   bucket_width_ms: 60_000,
   truncated,
+  resolution: "raw",
   buckets: [],
 });
 const rows = (truncated: boolean): SeriesData[] => [
@@ -78,20 +79,5 @@ describe("Telemetry plot honesty (§11c(D), ux)", () => {
       .find((b) => b.text() === "Choose a spacecraft")
       ?.trigger("click");
     expect(w.emitted("pickSc")).toHaveLength(1);
-  });
-
-  it("keeps the last plot when a refresh fails, saying when each read was", async () => {
-    const w = render({
-      refreshFailed: {
-        at: new Date("2026-11-16T09:41:05Z"),
-        readAt: new Date("2026-11-16T09:40:02Z"),
-      },
-    });
-    const line = w.get('[role="status"]');
-    expect(line.text().replace(/\s+/g, " ")).toContain(
-      "Couldn't refresh at 09:41Z; showing data read at 09:40Z.",
-    );
-    await line.get("button").trigger("click");
-    expect(w.emitted("retry")).toHaveLength(1);
   });
 });

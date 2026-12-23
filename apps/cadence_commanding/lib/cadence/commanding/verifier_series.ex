@@ -19,6 +19,8 @@ defmodule Cadence.Commanding.VerifierSeries do
   alias Cadence.Telemetry.PointCatalog
   alias Cadence.Telemetry.{SpacecraftLive, TelemetryViews}
 
+  @type plans_for :: (map() -> [map()])
+
   @max_targets 100
   @max_samples 300
   @history_timeout_ms 3_000
@@ -27,25 +29,33 @@ defmodule Cadence.Commanding.VerifierSeries do
   def load(org, mission, group_id, opts \\ []) do
     with {:ok, group} <- ControlCommandGroups.fetch(org, mission, group_id) do
       members = ControlCommandGroups.members(org, mission, group_id)
-      member_ids = MapSet.new(members, & &1.command_request_id)
 
+      # The group's own verifier instances, and the plans of every (revision, command) once: one
+      # read each, whatever the members and the mission's history.
       verifiers =
-        org
-        |> Queue.list_command_verifier_instances(mission)
-        |> Enum.filter(&MapSet.member?(member_ids, &1.command_request_id))
+        Queue.list_command_verifier_instances(org, mission,
+          command_request_ids: Enum.map(members, & &1.command_request_id)
+        )
 
-      {:ok, build(org, mission, group, members, verifiers, opts)}
+      ctx = %{
+        org: org,
+        mission: mission,
+        plans_for: plans_for(org, mission, members, opts),
+        catalog: point_catalog(org, mission, opts)
+      }
+
+      {:ok, build(ctx, group, members, verifiers, opts)}
     end
   end
 
-  defp build(org, mission, group, members, verifiers, opts) do
+  defp build(ctx, group, members, verifiers, opts) do
+    %{org: org, mission: mission, plans_for: plans_for} = ctx
     by_request = Enum.group_by(verifiers, & &1.command_request_id)
-    plans_for = cached_plans(org, mission, members, opts)
 
     points =
       members
       |> Points.list(plans_for)
-      |> Enum.map(&Map.put(&1, :point, point(org, mission, &1.subject, opts)))
+      |> Enum.map(&Map.put(&1, :point, point(ctx, &1.subject)))
 
     case select_point(points, Keyword.get(opts, :point)) do
       # U2: one point (?point=, else the first), plotted for the targets whose own verifiers watch it.
@@ -58,22 +68,31 @@ defmodule Cadence.Commanding.VerifierSeries do
         |> Map.put(:points, Enum.map(points, &point_entry(&1, members, group)))
 
       nil ->
-        org
-        |> by_instances(mission, group, members, verifiers, by_request, opts)
+        ctx
+        |> by_instances(group, members, verifiers, by_request, opts)
         |> Map.put(:points, [])
     end
   end
 
   # No plan names a telemetry point: the instances may (before U2's points), else not plottable.
-  defp by_instances(org, mission, group, members, verifiers, by_request, opts) do
-    case plotted(org, mission, members, by_request, opts) do
+  defp by_instances(ctx, group, members, verifiers, by_request, opts) do
+    case plotted(ctx.plans_for, members, by_request) do
       nil ->
-        not_plottable(org, mission, group, members, verifiers, opts)
+        not_plottable(ctx.plans_for, group, members, verifiers)
 
       {position, subject, plan} ->
         plotted_members = Enum.filter(members, &(&1.group_slot.position == position))
-        point = point(org, mission, subject, opts)
-        series(org, mission, group, plotted_members, by_request, {position, point, plan}, opts)
+        point = point(ctx, subject)
+
+        series(
+          ctx.org,
+          ctx.mission,
+          group,
+          plotted_members,
+          by_request,
+          {position, point, plan},
+          opts
+        )
     end
   end
 
@@ -100,26 +119,37 @@ defmodule Cadence.Commanding.VerifierSeries do
     }
   end
 
-  # A member's own verifier plans, looked up once per (pinned revision, command).
-  defp cached_plans(org, mission, members, opts) do
-    key = &{&1.mission_model_revision_id, &1.command_id}
+  # A member's own verifier plans, from the basis of its (pinned revision, command): the same plans
+  # whatever the target, read once per distinct pair for all members (`Queue.resolve_request_bases/3`
+  # reads the active generation, its entries and each model once). `:plans_fun` (tests) replaces
+  # the catalog lookup: `(member -> [VerifierPlan])`.
+  @spec plans_for(binary(), binary(), [map()], keyword()) :: plans_for()
+  defp plans_for(org, mission, members, opts) do
+    case Keyword.get(opts, :plans_fun) do
+      nil ->
+        bases = Queue.resolve_request_bases(org, mission, members)
+        &plans_of(&1, bases)
 
-    by_key =
-      members
-      |> Enum.uniq_by(key)
-      |> Map.new(&{key.(&1), plans(org, mission, &1, opts)})
+      fun ->
+        fun
+    end
+  end
 
-    &Map.get(by_key, key.(&1), [])
+  defp plans_of(member, bases) do
+    case Map.get(bases, {member.mission_model_revision_id, member.command_id}) do
+      {:ok, %{verifier_plans: plans}} when is_list(plans) -> plans
+      _not_active -> []
+    end
   end
 
   # The first stack position whose command has a verifier on a telemetry point: from the command's
   # verifier plans (known before release), else from its verifier instances.
-  defp plotted(org, mission, members, by_request, opts) do
+  defp plotted(plans_for, members, by_request) do
     members
     |> Enum.group_by(& &1.group_slot.position)
     |> Enum.sort_by(&elem(&1, 0))
     |> Enum.find_value(fn {position, [member | _] = at_position} ->
-      plan = org |> plans(mission, member, opts) |> Enum.find(&telemetry_point/1)
+      plan = member |> plans_for.() |> Enum.find(&telemetry_point/1)
 
       instance =
         at_position
@@ -133,27 +163,12 @@ defmodule Cadence.Commanding.VerifierSeries do
     end)
   end
 
-  # `:plans_fun` (tests) replaces the catalog lookup: `(member -> [VerifierPlan])`.
-  defp plans(org, mission, member, opts) do
-    case Keyword.get(opts, :plans_fun) do
-      nil -> catalog_plans(org, mission, member)
-      fun -> fun.(member)
-    end
-  end
-
-  defp catalog_plans(org, mission, member) do
-    case Queue.resolve_request_basis(org, mission, member) do
-      {:ok, %{verifier_plans: plans}} when is_list(plans) -> plans
-      _not_active -> []
-    end
-  end
-
   defp telemetry_point(verifier), do: Points.subject(verifier)
 
   # Nothing to plot: the commands are verified only by the uplink acknowledgement, or not at all.
-  defp not_plottable(org, mission, group, members, verifiers, opts) do
+  defp not_plottable(plans_for, group, members, verifiers) do
     first = members |> Enum.sort_by(& &1.group_slot.position) |> List.first()
-    verified? = verifiers != [] or Enum.any?(members, &(plans(org, mission, &1, opts) != []))
+    verified? = verifiers != [] or Enum.any?(members, &(plans_for.(&1) != []))
 
     %{
       verifier: first && verifier_ref(first),
@@ -243,13 +258,7 @@ defmodule Cadence.Commanding.VerifierSeries do
   # `PointCatalog.resolve/2`). Samples, units and types are keyed by the catalog point
   # (`PACKET.field`, or a derived point's semantic id), so resolve to it first. A subject no active point has stays as is, with unit
   # and type null. `:catalog_fun` (tests): `(-> [point catalog entry])`.
-  defp point(org, mission, subject, opts) do
-    catalog =
-      case Keyword.get(opts, :catalog_fun) do
-        nil -> PointCatalog.list_points(org, mission)
-        fun -> fun.()
-      end
-
+  defp point(%{org: org, mission: mission, catalog: catalog}, subject) do
     entry = PointCatalog.resolve(catalog, subject)
 
     id = if entry, do: entry.point_id, else: subject
@@ -261,6 +270,14 @@ defmodule Cadence.Commanding.VerifierSeries do
       unit: described.unit || (entry && entry.unit),
       type: described.type
     }
+  end
+
+  # The catalog is read once for every point of the read. `:catalog_fun` (tests): `(-> [point])`.
+  defp point_catalog(org, mission, opts) do
+    case Keyword.get(opts, :catalog_fun) do
+      nil -> PointCatalog.list_points(org, mission)
+      fun -> fun.()
+    end
   end
 
   # A packet point is named by its field, a derived one (#451 T4b) by its parameter.
@@ -295,8 +312,13 @@ defmodule Cadence.Commanding.VerifierSeries do
 
     attempts =
       case Keyword.get(opts, :releases_fun) do
-        nil -> Queue.list_command_release_attempts(org, mission)
-        fun -> fun.()
+        nil ->
+          Queue.list_command_release_attempts(org, mission,
+            command_request_ids: MapSet.to_list(ids)
+          )
+
+        fun ->
+          fun.()
       end
 
     released =

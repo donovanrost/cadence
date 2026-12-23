@@ -1,7 +1,7 @@
 defmodule Cadence.Dev.ScaleRun do
   @moduledoc false
 
-  alias Cadence.Dev.ReflectOrbital.{Activation, Fixture, LiveContacts}
+  alias Cadence.Dev.ReflectOrbital.{Fixture, LiveContacts}
   alias Cadence.Platform.Observability.ScaleSampler.Host
   alias CadenceSimulator.Load.Shape
   alias Mix.Tasks.Cadence.Scale.Run, as: Sampler
@@ -32,7 +32,14 @@ defmodule Cadence.Dev.ScaleRun do
     unless System.find_executable("docker"),
       do: Mix.raise("The scale stack requires Docker for QuestDB")
 
-    env = [{"EARENDIL_SPACECRAFT_COUNT", Integer.to_string(opts[:spacecraft])}]
+    # The REST seed activates the fleet through the product's own second-administrator approval
+    # (`dev/seed/earendil.exs`, EARENDIL_SEED_APPROVE_CONFIGURATION): every spacecraft is active when
+    # `dev/stack` returns, so this harness does not activate anything itself.
+    env = [
+      {"EARENDIL_SPACECRAFT_COUNT", Integer.to_string(opts[:spacecraft])},
+      {"EARENDIL_SEED_APPROVE_CONFIGURATION", "1"}
+    ]
+
     stack_command = if opts[:reset], do: "reset", else: "up"
     # System.cmd resolves a relative program through PATH only, so give dev/stack's full path.
     command!(Path.join(@root, "dev/stack"), [stack_command], env)
@@ -52,17 +59,18 @@ defmodule Cadence.Dev.ScaleRun do
 
     :ok = :erpc.call(node, Phoenix.CodeReloader, :reload, [CadenceWeb.Endpoint], 120_000)
 
-    for file <- ~w(fixture activation live_contacts) do
+    for file <- ~w(fixture live_contacts) do
       source = Path.join(__DIR__, "reflect_orbital/#{file}.exs")
       :erpc.call(node, Code, :compile_file, [source], 120_000)
     end
+
+    :ok = :erpc.call(node, Fixture, :use_seed_ids, [seed_ids!()])
 
     sampler_opts = Keyword.take(opts, [:duration, :label, :module]) ++ [out: out]
     logger_level = :erpc.call(node, Logger, :level, [])
     :ok = :erpc.call(node, Logger, :configure, [[level: :warning]])
 
     try do
-      activate(node, opts[:spacecraft])
       sites = :erpc.call(node, Fixture, :site_count, [])
 
       scids =
@@ -116,9 +124,17 @@ defmodule Cadence.Dev.ScaleRun do
     end
   end
 
-  defp activate(node, spacecraft) do
-    Mix.shell().info("Activating the #{spacecraft}-spacecraft Earendil fleet")
-    %{spacecraft: ^spacecraft} = :erpc.call(node, Activation, :run, [true, spacecraft], :infinity)
+  # The organization and mission the REST seed made (`var/stack/seed.ids`, lines 1 and 2).
+  defp seed_ids! do
+    path = Path.join(@root, "var/stack/seed.ids")
+
+    case path |> File.read!() |> String.split("\n") do
+      [organization_id, mission_id | _] when organization_id != "" and mission_id != "" ->
+        %{organization_id: organization_id, mission_id: mission_id}
+
+      _ ->
+        Mix.raise("#{path} does not name the seeded organization and mission")
+    end
   end
 
   defp cleanup(node, scale_id, logger_level) do

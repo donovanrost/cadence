@@ -11,9 +11,10 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
   Must run inside a transaction.
   """
 
-  alias Cadence.Fleet.ChangeSets.{ActorNames, Kinds, Ledger}
+  alias Cadence.Fleet.ChangeSets.{ActorNames, Effects, Kinds, Ledger}
   alias Cadence.Fleet.ChangeSets.Contracts.Document
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Platform.RunMemo
 
   @type op :: %{
           required(:op_id) => String.t(),
@@ -47,7 +48,7 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
 
     # Kinds re-read the same profile versions once per spacecraft; one read each for the run.
     SpacecraftTypeStore.with_version_memo(fn ->
-      run_ops(organization_id, mission_id, base_revision, ops)
+      RunMemo.with_memo(fn -> run_ops(organization_id, mission_id, base_revision, ops) end)
     end)
   end
 
@@ -69,7 +70,8 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
       effects: [],
       diffs: [],
       impacts: MapSet.new(),
-      halted?: false
+      halted?: false,
+      prepared: prepare_runs(organization_id, mission_id, ops)
     }
 
     ops
@@ -77,6 +79,7 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
     |> Enum.reduce_while(initial, fn group, acc ->
       run_group(organization_id, mission_id, base_revision, group, acc)
     end)
+    |> Map.delete(:prepared)
     |> finalize(organization_id, mission_id)
     |> holds(organization_id, mission_id)
     |> Map.update!(:entries, &Enum.reverse/1)
@@ -86,13 +89,39 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
     |> Map.update!(:diffs, &Enum.reverse/1)
   end
 
+  # A kind that describes effects runs in batches only if it can describe them for a batch.
   defp operation_group(op) do
     kind = Kinds.fetch!(op.kind)
 
     if function_exported?(kind, :batchable?, 1) and
-         not function_exported?(kind, :effect, 7) and kind.batchable?(op),
+         (not function_exported?(kind, :effect, 7) or function_exported?(kind, :effect_batch, 4)) and
+         kind.batchable?(op),
        do: {:batch, kind},
        else: :single
+  end
+
+  # Once per run, before the first op: what a batched kind must lock in one order for all its
+  # runs (QA-13401), given every op of the kind in the set. A kind that answers `{:ok, prepared}`
+  # has read the entities it locked, and its first run loads them from that (`load_batch/4`)
+  # instead of reading them again; the answer is good for that one step only (see `run_steps/3`).
+  defp prepare_runs(org, mission, ops) do
+    ops
+    |> Enum.group_by(& &1.kind)
+    |> Enum.flat_map(fn {name, kind_ops} ->
+      prepare_kind(Kinds.fetch!(name), org, mission, kind_ops)
+    end)
+    |> Map.new()
+  end
+
+  defp prepare_kind(kind, org, mission, kind_ops) do
+    if function_exported?(kind, :prepare_run, 3) do
+      case kind.prepare_run(org, mission, kind_ops) do
+        :ok -> []
+        {:ok, prepared} -> [{kind, prepared}]
+      end
+    else
+      []
+    end
   end
 
   defp run_group(org, mission, base, [first | _] = ops, acc) do
@@ -108,9 +137,11 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
   defp run_steps(ops, acc, step) do
     result =
       Enum.reduce_while(ops, acc, fn op, acc ->
+        # What a kind prepared was read before the run's first write: after any step it may be
+        # stale, so it serves that step only.
         case step.(op, acc) do
-          {:halt, acc} -> {:halt, %{acc | halted?: true}}
-          acc -> {:cont, acc}
+          {:halt, acc} -> {:halt, %{acc | halted?: true, prepared: %{}}}
+          acc -> {:cont, %{acc | prepared: %{}}}
         end
       end)
 
@@ -134,7 +165,7 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
   end
 
   defp step_batch(kind, org, mission, base, ops, acc) do
-    {documents, context} = kind.load_batch(org, mission, Enum.map(ops, & &1.entity_id))
+    {documents, context} = load_batch(kind, org, mission, Enum.map(ops, & &1.entity_id), acc)
 
     {transitions, acc} =
       Enum.reduce(ops, {[], acc}, fn op, {transitions, acc} ->
@@ -150,7 +181,35 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
         end
       end)
 
-    write_batch(Enum.reverse(transitions), kind, org, mission, context, acc)
+    transitions = Enum.reverse(transitions)
+    acc = batch_effects(acc, kind, org, mission, transitions, context)
+    write_batch(transitions, kind, org, mission, context, acc)
+  end
+
+  defp load_batch(kind, org, mission, ids, %{prepared: prepared}) do
+    case Map.fetch(prepared, kind) do
+      {:ok, state} -> kind.load_batch(org, mission, ids, state)
+      :error -> kind.load_batch(org, mission, ids)
+    end
+  end
+
+  # The run's effects, asked once before its writes, as `effect/7` is asked before each write.
+  defp batch_effects(acc, _kind, _org, _mission, [], _context), do: acc
+
+  defp batch_effects(acc, kind, org, mission, transitions, context) do
+    if function_exported?(kind, :effect_batch, 4) do
+      effects = kind.effect_batch(org, mission, transitions, context)
+      Enum.reduce(transitions, acc, &add_batch_effect(&2, &1, effects))
+    else
+      acc
+    end
+  end
+
+  defp add_batch_effect(acc, %{id: id, op: op}, effects) do
+    case Map.get(effects, id) do
+      nil -> acc
+      effect -> Map.update!(acc, :effects, &[bounded(effect, op) | &1])
+    end
   end
 
   defp write_batch([], _kind, _org, _mission, _context, acc), do: acc
@@ -158,14 +217,13 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
   defp write_batch(transitions, kind, org, mission, context, acc) do
     case kind.write_batch(org, mission, transitions, context) do
       {:ok, outcomes} ->
-        Enum.zip(transitions, outcomes)
-        |> Enum.reduce(acc, fn
-          {change, {:ok, stored}}, acc ->
-            record_entry(acc, kind, change, stored, [])
-
-          {%{op: op}, {:invalid, fields}}, acc ->
-            Map.update!(acc, :errors, &[error(op, fields) | &1])
-        end)
+        transitions
+        |> Enum.zip(outcomes)
+        |> Enum.reduce_while({:ok, acc}, &record_outcome(&1, &2, kind))
+        |> case do
+          {:ok, acc} -> acc
+          {:halt, acc} -> {:halt, acc}
+        end
 
       {:error, id, reason} ->
         %{op: op} = Enum.find(transitions, hd(transitions), &(&1.id == id))
@@ -176,6 +234,16 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
         write_error(acc, op, reason)
     end
   end
+
+  defp record_outcome({change, {:ok, stored}}, {:ok, acc}, kind),
+    do: {:cont, {:ok, record_entry(acc, kind, change, stored, [])}}
+
+  defp record_outcome({%{op: op}, {:invalid, fields}}, {:ok, acc}, _kind),
+    do: {:cont, {:ok, Map.update!(acc, :errors, &[error(op, fields) | &1])}}
+
+  # A write the store refused: the run stops at that op, as a one-by-one run does.
+  defp record_outcome({%{op: op}, {:error, reason}}, {:ok, acc}, _kind),
+    do: {:halt, write_error(acc, op, reason)}
 
   # Derived kinds run only when every op applied cleanly; otherwise there's nothing coherent
   # to derive from.
@@ -323,11 +391,13 @@ defmodule Cadence.Fleet.ChangeSets.Pipeline do
   defp write_error(acc, op, reason),
     do: write_error(acc, op, [%{path: "", message: "Could not save: " <> describe(reason)}])
 
+  defp bounded(effect, op), do: effect |> Effects.bound() |> Map.put(:op_id, op.op_id)
+
   defp add_effect(acc, kind, org, mission_id, action, op, current, proposed) do
     if function_exported?(kind, :effect, 7) do
       case kind.effect(org, mission_id, action, op.entity_id, current, proposed, options(op)) do
         nil -> acc
-        effect -> Map.update!(acc, :effects, &[Map.put(effect, :op_id, op.op_id) | &1])
+        effect -> Map.update!(acc, :effects, &[bounded(effect, op) | &1])
       end
     else
       acc

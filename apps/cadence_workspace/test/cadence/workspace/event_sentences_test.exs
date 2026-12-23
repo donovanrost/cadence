@@ -198,6 +198,52 @@ defmodule Cadence.Workspace.EventSentencesTest do
              EventSentences.describe(catalog, @ctx)
   end
 
+  test "dashboard configuration changes read from the payload label and carry no subject (QA-1301)" do
+    changed =
+      entry(:dashboard_config_changed, %{
+        subject_id: nil,
+        actor: %{"value" => %{"kind" => "user", "id" => "user-mira"}},
+        metadata: %{
+          "payload" => %{
+            "value" => %{
+              "label" => "Ops wall",
+              "target_kind" => "playlist",
+              "target_id" => "pl-1"
+            }
+          }
+        }
+      })
+
+    assert %{text: "Dashboard configuration changed: Ops wall by Mira K.", subject: nil} =
+             EventSentences.describe(changed, @ctx)
+
+    unlabeled = entry(:dashboard_config_changed, %{subject_id: nil})
+
+    assert %{text: "Dashboard configuration changed", subject: nil} =
+             EventSentences.describe(unlabeled, @ctx)
+
+    no_id = entry(:dashboard_published, %{subject_id: nil})
+    assert %{subject: nil} = EventSentences.describe(no_id, @ctx)
+  end
+
+  test "a source event with no subject id carries no ref (QA-1301 class)" do
+    watermark =
+      entry(:source_watermark_advanced, %{
+        subject_id: nil,
+        metadata: %{"current" => %{"value" => %{"complete_through" => "2026-12-17T00:00:00Z"}}}
+      })
+
+    assert %{text: text, subject: nil} = EventSentences.describe(watermark, @ctx)
+    assert text =~ "caught up to"
+  end
+
+  test "a contact event with no contact id carries no ref (QA-1301 class)" do
+    moved = entry(:realized_contact_interval, %{subject_id: nil, spacecraft_id: "sc-4"})
+
+    assert %{text: "Contact with EARENDIL-004" <> _, subject: nil} =
+             EventSentences.describe(moved, @ctx)
+  end
+
   describe "#488: who acted, by kind (ca-ux; names through Accounts.ActorRef)" do
     setup do
       dashboard =

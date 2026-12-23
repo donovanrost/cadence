@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { firstOfText } from "@/api/omittedText.ts";
 import { ApCallout, ApField, ApSelect } from "@/ui";
 import type { AddDraft, ProviderOptions } from "./providers.ts";
 
@@ -24,6 +25,7 @@ const modes = (o: ProviderOptions) =>
     :model-value="draft.grant"
     label="Account"
     :options="grants(options)"
+    :hint="firstOfText(options.grants, 'account grants')"
     placeholder="Choose…"
     @update:model-value="set('grant', $event)"
   />

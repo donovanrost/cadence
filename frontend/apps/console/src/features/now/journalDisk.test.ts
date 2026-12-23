@@ -59,6 +59,7 @@ const row = (j: Record<string, unknown>, priority = 2) => {
         since: "2026-11-15T03:00:00Z",
         due_at: null,
         count: 1,
+        member_count: 1,
         spacecraft: [],
         point: null,
         condition: null,

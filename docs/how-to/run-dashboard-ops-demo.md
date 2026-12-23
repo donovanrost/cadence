@@ -35,7 +35,7 @@ Start Postgres, QuestDB, and the local observability stack, then apply all
 migrations:
 
 ```sh
-docker compose up -d postgres questdb greptimedb tempo loki otel_collector grafana
+docker compose up -d postgres questdb mimir tempo loki alloy grafana
 cd apps/cadence_web
 mix cadence.db.migrate
 ```

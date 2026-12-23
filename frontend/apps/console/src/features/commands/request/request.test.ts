@@ -4,8 +4,6 @@ import { decode } from "@/api/index.ts";
 import { preflightReader, type Preflight } from "../groups/api/index.ts";
 import { groupOf, showBody } from "../groups/fixtures.ts";
 import { eventState, eventText, memberStageWord, statusTag } from "../groups/words.ts";
-import { inTab } from "../list/list.ts";
-import type { GroupRow } from "../groups/api/index.ts";
 import {
   cannotDecide,
   decisionOptions,
@@ -248,26 +246,6 @@ describe("closed requests and exclusions (qa matrix nits)", () => {
   });
 });
 
-const rowOf = (progress: GroupRow["progress"]): GroupRow => ({
-  id: "g",
-  state: "queued",
-  title: "t",
-  requested_by: { actor_kind: "user", user_id: "u" },
-  requested_at: "2026-11-09T15:26:26Z",
-  requested_approver_user_id: null,
-  member_count: 1,
-  target_count: 1,
-  command_count: 1,
-  second_go_required: false,
-  awaiting_me: false,
-  operation_id: null,
-  priority: undefined,
-  expiry: undefined,
-  progress,
-  finished: undefined,
-  uplink: undefined,
-});
-
 describe("delivered requests stay 'queued' (approval-only state, qa #28)", () => {
   it("tags a released request by its delivery, never just queued", () => {
     expect(statusTag("queued", { queued_for_contact: 2 }, 2).label).toBe(
@@ -288,16 +266,6 @@ describe("delivered requests stay 'queued' (approval-only state, qa #28)", () =>
     });
     expect(statusTag("queued", undefined, 1).label).toBe("GO given");
     expect(statusTag("rejected", { rejected: 1 }, 1).label).toBe("NO-GO");
-  });
-
-  it("moves a finished run from Released to Closed", () => {
-    const row = rowOf;
-    expect(inTab(row({ no_verifier: 1 }), "closed")).toBe(true);
-    expect(inTab(row({ no_verifier: 1 }), "queued")).toBe(false);
-    expect(inTab(row({ queued_for_contact: 1 }), "queued")).toBe(true);
-    expect(inTab(row(undefined), "queued")).toBe(true);
-    expect(inTab({ ...row(null), state: "rejected", finished: null }, "closed")).toBe(true);
-    expect(inTab({ ...row({ queued_for_contact: 1 }), finished: true }, "closed")).toBe(true);
   });
 });
 
@@ -379,7 +347,6 @@ describe("#51 system events (b5d6ed6d)", () => {
 
   it("an uncertain release isn't final", () => {
     expect(statusTag("queued", { indeterminate: 1 }, 1).state).toBe("crit");
-    expect(inTab(rowOf({ indeterminate: 1 }), "queued")).toBe(true);
   });
 });
 

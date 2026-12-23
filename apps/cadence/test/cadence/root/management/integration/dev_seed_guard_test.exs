@@ -20,6 +20,13 @@ defmodule Cadence.Integration.DevSeedGuardTest do
 
   @dev Path.expand("../../../../../../../dev", __DIR__)
 
+  # DEC-T5-1 (QA-MS201): the aged-history builder (`dev/aged/`) fabricates 30 days of past rows by
+  # COPY for the QA instruments; it never decides. It is exempt by this rule and no other: only
+  # files under `dev/aged/`, only these three decision tables, only by table name (a schema module
+  # is never exempt), and the builder takes its database from the stack's own env.
+  @aged_dir "aged/"
+  @aged_tables ~w(command_approvals mission_config_revisions provider_change_approvals)
+
   test "no dev seed writes a decision or approval row directly" do
     names = decision_names()
 
@@ -28,8 +35,52 @@ defmodule Cadence.Integration.DevSeedGuardTest do
           hit <- scan(File.read!(Path.join(@dev, file)), names),
           do: Map.put(hit, :file, file)
 
+    hits = hits |> Enum.map(&Map.take(&1, [:file, :kind, :name])) |> violations()
+
     assert hits == [],
            "dev seeds decide only through public domain functions (#250): " <> inspect(hits)
+  end
+
+  test "the aged builder is exempt for its three tables and nothing else" do
+    names = %{
+      tables: MapSet.new(@aged_tables ++ ["command_requests_decisions"]),
+      schemas: MapSet.new(["CommandApprovalRow"])
+    }
+
+    hit = fn file, source -> for h <- scan(source, names), do: Map.put(h, :file, file) end
+
+    # The three tables, written from dev/aged/, pass.
+    for table <- @aged_tables do
+      assert [%{name: ^table}] = hit.("aged/build.exs", ~s|"#{table}"|)
+      assert "aged/build.exs" |> hit.(~s|"#{table}"|) |> violations() == []
+    end
+
+    # A fourth decision table named in dev/aged/ fails.
+    assert [%{file: "aged/build.exs", name: "command_requests_decisions"}] =
+             "aged/build.exs" |> hit.(~s|"command_requests_decisions"|) |> violations()
+
+    # A schema module named in dev/aged/ fails: the exemption is by table name only.
+    assert [%{kind: :schema}] =
+             "aged/build.exs" |> hit.("%CommandApprovalRow{}") |> violations()
+
+    # The same three tables named anywhere else (seed, chaos lab, a lookalike directory) fail.
+    for file <- [
+          "seed/earendil.exs",
+          "chaos/lab.exs",
+          "dashboard_ops_demo.exs",
+          "aged_copy/build.exs",
+          "x/aged/build.exs"
+        ],
+        table <- @aged_tables do
+      assert [%{file: ^file, name: ^table}] = file |> hit.(~s|"#{table}"|) |> violations()
+    end
+  end
+
+  test "the aged builder takes its database from the stack's own env, never a URL or remote host" do
+    source = File.read!(Path.join(@dev, "aged/build.exs"))
+    assert source =~ ~s|System.fetch_env!("CADENCE_DEV_DATABASE")|
+    assert source =~ ~s|"-h", "localhost"|
+    refute source =~ ~r/DATABASE_URL|postgres(ql)?:\/\//
   end
 
   test "the guard sees every decision table and the seed tree" do
@@ -53,6 +104,13 @@ defmodule Cadence.Integration.DevSeedGuardTest do
              scan(~s|Repo.query!("INSERT INTO commanding.command_approvals VALUES (1)")|, names)
 
     assert scan("MissionModels.approve(scope, mission, revision, reason)", names) == []
+  end
+
+  # Hits the rule does not exempt: the aged builder may name its three tables, nothing more.
+  defp violations(hits) do
+    Enum.reject(hits, fn hit ->
+      String.starts_with?(hit.file, @aged_dir) and hit.kind == :table and hit.name in @aged_tables
+    end)
   end
 
   defp decision_names do

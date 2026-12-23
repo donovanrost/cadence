@@ -78,6 +78,8 @@ async function render(
           change_id: "c-1",
           version: 1,
           staged_count: 1,
+          op_count: 1,
+          op_limit: 1_000,
           base_revision: 6,
           entity_ids: [ENDPOINT],
         }

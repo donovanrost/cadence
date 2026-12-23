@@ -14,7 +14,6 @@ defmodule Cadence.GroundNetwork.Comms.ConfigUses do
   """
 
   alias Cadence.Fleet.ActivationParticipants
-  alias Cadence.Fleet.Directory
   alias Cadence.Fleet.SpacecraftTypes
   alias Cadence.GroundNetwork.Comms
   alias Cadence.GroundNetwork.GroundStations
@@ -22,7 +21,16 @@ defmodule Cadence.GroundNetwork.Comms.ConfigUses do
   @doc "`except:` uses being deleted beside it, as `{kind, entity_id}` (Staging's `deleting`)."
   @spec transport_uses(binary(), binary(), [binary()], keyword()) :: %{binary() => map()}
   def transport_uses(org, mission, transport_ids, opts \\ []) do
-    ctx = context(org, mission, Keyword.get(opts, :except, MapSet.new()))
+    # Only the asked transports' stations matter here: a rule or profile entry is theirs by id.
+    ctx =
+      context(
+        org,
+        mission,
+        Keyword.get(opts, :except, MapSet.new()),
+        Comms.transport_stations(org, mission, transport_ids),
+        transport_ids,
+        []
+      )
 
     Map.new(transport_ids, fn transport_id ->
       station = transport_station(ctx, transport_id)
@@ -38,7 +46,15 @@ defmodule Cadence.GroundNetwork.Comms.ConfigUses do
 
   @spec station_uses(binary(), binary(), [binary()], keyword()) :: %{binary() => map()}
   def station_uses(org, mission, station_ids, opts \\ []) do
-    ctx = context(org, mission, Keyword.get(opts, :except, MapSet.new()))
+    ctx =
+      context(
+        org,
+        mission,
+        Keyword.get(opts, :except, MapSet.new()),
+        Map.new(Comms.transports_at_stations(org, mission, station_ids), &{&1.transport_id, &1}),
+        [],
+        station_ids
+      )
 
     Map.new(station_ids, fn station_id ->
       at_station? = &(transport_station(ctx, &1) == station_id)
@@ -64,15 +80,24 @@ defmodule Cadence.GroundNetwork.Comms.ConfigUses do
     end)
   end
 
-  defp context(org, mission, except) do
-    transports = Map.new(Comms.list_transports(org, mission), &{&1.transport_id, &1})
+  # Only the rules over the asked transports (or at the asked stations and their transports), and
+  # the names of the spacecraft that those rules name, are read.
+  defp context(org, mission, except, transports, transport_ids, station_ids) do
     stations = GroundStations.list_ground_stations(org, mission)
 
     %{
+      org: org,
+      mission: mission,
       transports: transports,
       stations: Map.new(stations, &{&1.ground_station_id, &1}),
-      spacecraft: Map.new(Directory.spacecraft(org, mission), &{&1.spacecraft_id, &1}),
-      rules: org |> Comms.list_routing_rules(mission) |> Enum.reject(&going?(&1, except)),
+      rules:
+        org
+        |> Comms.list_routing_rules_using(
+          mission,
+          transport_ids ++ Map.keys(transports),
+          station_ids
+        )
+        |> Enum.reject(&going?(&1, except)),
       profiles:
         org
         |> SpacecraftTypes.list_spacecraft_types(mission)
@@ -101,25 +126,29 @@ defmodule Cadence.GroundNetwork.Comms.ConfigUses do
   defp routes(ctx, uses?) do
     ctx.rules
     |> Enum.filter(&(&1.lifecycle_state == :active and uses?.(&1)))
-    |> ActivationParticipants.listed(fn rule ->
-      case ctx.spacecraft[rule.spacecraft_id] do
-        %{display_name: name} when is_binary(name) ->
-          station = ctx.stations[rule_station(ctx, rule)]
+    |> ActivationParticipants.listed_named(
+      {ctx.org, ctx.mission},
+      & &1.spacecraft_id,
+      fn rule, names ->
+        case names[rule.spacecraft_id] do
+          name when is_binary(name) ->
+            station = ctx.stations[rule_station(ctx, rule)]
 
-          %{
-            routing_rule_id: rule.routing_rule_id,
-            name: rule.display_name,
-            spacecraft: %{id: rule.spacecraft_id, name: name},
-            station:
-              station &&
-                %{id: station.ground_station_id, code: station.code, name: station.display_name},
-            direction: if(rule.direction == :outbound, do: "uplink", else: "downlink")
-          }
+            %{
+              routing_rule_id: rule.routing_rule_id,
+              name: rule.display_name,
+              spacecraft: %{id: rule.spacecraft_id, name: name},
+              station:
+                station &&
+                  %{id: station.ground_station_id, code: station.code, name: station.display_name},
+              direction: if(rule.direction == :outbound, do: "uplink", else: "downlink")
+            }
 
-        _unnamed ->
-          nil
+          _unnamed ->
+            nil
+        end
       end
-    end)
+    )
   end
 
   defp profile_routes(ctx, entry_uses?) do

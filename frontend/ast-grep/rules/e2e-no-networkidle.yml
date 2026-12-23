@@ -1,0 +1,9 @@
+{
+  "id": "e2e-no-networkidle",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": "No networkidle in e2e: it waits at least 500 ms and hides a page that never idles. Use waitForScreen (support/screen.ts), which waits for the screen-ready mark.",
+  "rule": { "kind": "string_fragment", "regex": "^networkidle$" },
+  "files": ["apps/console/e2e/**"],
+  "ignores": ["ast-grep/fixtures/**"],
+}

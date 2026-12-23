@@ -324,7 +324,8 @@ defmodule Cadence.ContactPlanning.Planner do
   `:interrupted`, not booked. With nothing unfinished it stays `:partially_reserved` (the
   failed items have their own resolution).
 
-  Options: `:now`, `:confirmation_window_ms` (default from `:provider_confirmation_window_ms`).
+  Options: `:now`, `:confirmation_window_ms` (default from `:provider_confirmation_window_ms`),
+  `:items` (the approved version's execution items, when the caller has read them: nothing is read).
   """
   @spec plan_state(binary(), binary(), binary(), atom(), keyword()) :: atom()
   def plan_state(organization_id, mission_id, plan_id, lifecycle_state, opts \\ [])
@@ -341,10 +342,53 @@ defmodule Cadence.ContactPlanning.Planner do
   def plan_state(_organization_id, _mission_id, _plan_id, lifecycle_state, _opts),
     do: lifecycle_state
 
+  @doc """
+  `plan_state/5` for a list of plan rows (`%{id, state, approved_version}`), as `%{plan_id => state}`:
+  the items of every row that needs them (an `:executing` or `:partially_reserved` plan no session
+  is executing) are read in one statement, and the other rows read nothing.
+  """
+  @spec plan_states(binary(), binary(), [map()], keyword()) :: %{binary() => atom()}
+  def plan_states(organization_id, mission_id, rows, opts \\ []) do
+    open =
+      Enum.filter(rows, fn row ->
+        row.state in [:executing, :partially_reserved] and
+          not FleetRunLock.key_held?(
+            ContactPlanExecutions.execution_key(organization_id, mission_id, row.id)
+          )
+      end)
+
+    items =
+      ContactPlanExecutions.list_for(
+        organization_id,
+        mission_id,
+        for(row <- open, is_integer(row.approved_version), do: {row.id, row.approved_version})
+      )
+
+    open_ids = MapSet.new(open, & &1.id)
+
+    Map.new(rows, fn row ->
+      state =
+        if MapSet.member?(open_ids, row.id),
+          do:
+            unattended_state(
+              organization_id,
+              mission_id,
+              row.id,
+              row.state,
+              Keyword.put(opts, :items, Map.get(items, row.id, []))
+            ),
+          else: row.state
+
+      {row.id, state}
+    end)
+  end
+
   defp unattended_state(organization_id, mission_id, plan_id, state, opts) do
+    items =
+      Keyword.get_lazy(opts, :items, fn -> plan_items(organization_id, mission_id, plan_id) end)
+
     unfinished =
-      organization_id
-      |> plan_items(mission_id, plan_id)
+      items
       |> Enum.filter(&(&1.lifecycle_state in [:pending, :requesting, :uncertain]))
 
     cond do
@@ -465,20 +509,20 @@ defmodule Cadence.ContactPlanning.Planner do
   def maximum_fleet_run_requirements, do: FleetPlanningRuns.maximum_requirements()
 
   @doc "The repair chain of `plan_id`: the plan, the repairs applied to it and the bookings they hold."
-  @spec load_repair_chain(binary(), binary(), binary()) ::
+  @spec load_repair_chain(binary(), binary(), binary(), keyword()) ::
           {:ok, RepairChain.t()} | {:error, :contact_plan_not_found}
-  def load_repair_chain(organization_id, mission_id, plan_id),
-    do: RepairChain.load(organization_id, mission_id, plan_id)
+  def load_repair_chain(organization_id, mission_id, plan_id, opts \\ []),
+    do: RepairChain.load(organization_id, mission_id, plan_id, opts)
 
   @doc "The bookings of `chain` that were lost (rejected or failed) and are still wanted."
   @spec lost_bookings(RepairChain.t()) :: [struct()]
   def lost_bookings(chain), do: RepairChain.lost_bookings(chain)
 
   @doc "The run that proposed the head of `plan_id`'s chain: the source a new repair starts from."
-  @spec repair_source_run(binary(), binary(), binary()) ::
+  @spec repair_source_run(binary(), binary(), binary(), keyword()) ::
           {:ok, struct()} | {:error, :repair_source_not_found}
-  def repair_source_run(organization_id, mission_id, plan_id),
-    do: RepairChain.head_run(organization_id, mission_id, plan_id)
+  def repair_source_run(organization_id, mission_id, plan_id, opts \\ []),
+    do: RepairChain.head_run(organization_id, mission_id, plan_id, opts)
 
   @doc "What a repair run proposes, for its diff: the bookings it started from and the passes it proposes."
   @spec repair_review_passes(struct()) ::
@@ -491,10 +535,10 @@ defmodule Cadence.ContactPlanning.Planner do
     do: RepairChain.replacements_for(organization_id, mission_id, plan_ids)
 
   @doc "The attempt number a repair of `run`'s chain would be (1 for a first repair)."
-  @spec next_repair_attempt(binary(), binary(), struct()) ::
+  @spec next_repair_attempt(binary(), binary(), struct(), keyword()) ::
           {:ok, pos_integer()} | {:error, term()}
-  def next_repair_attempt(organization_id, mission_id, run),
-    do: FleetRepairs.next_attempt(organization_id, mission_id, run)
+  def next_repair_attempt(organization_id, mission_id, run, opts \\ []),
+    do: FleetRepairs.next_attempt(organization_id, mission_id, run, opts)
 
   @doc "The execution items of one plan version, in order."
   @spec execution_items(binary(), binary(), binary(), pos_integer()) :: [struct()]
@@ -509,6 +553,14 @@ defmodule Cadence.ContactPlanning.Planner do
         }
   def confirmation_detail(organization_id, mission_id, plan_id, opts \\ []),
     do: PlanConfirmation.detail(organization_id, mission_id, plan_id, opts)
+
+  @doc """
+  The approved version and the execution items (with counts) of a plan, from one read, for a caller
+  that passes them to `plan_state/5` (`items:`) and `confirmation_detail/4` (`execution:`); see
+  `PlanConfirmation.execution/4`.
+  """
+  def execution_read(organization_id, mission_id, plan_id, opts \\ []),
+    do: PlanConfirmation.execution(organization_id, mission_id, plan_id, opts)
 
   @doc "One booking of a plan's execution, by its snapshot id."
   @spec booking_item(binary(), binary(), binary(), binary()) ::

@@ -3,7 +3,10 @@ defmodule Cadence.Commanding.CommandCounts do
   Mission command-pipeline counts for status tiles.
 
   `queued` covers requests waiting to release (queued or release pending),
-  `in_flight` covers released requests awaiting verification, and
+  `in_flight` covers released requests awaiting verification (a verification whose window has
+  passed is not in flight), `failed` covers failed and uncertain commands inside the action
+  queue's failure lookback (`Commands.QueueSource.failure_lookback_s/0`; an older failure is
+  history, not a count), and
   `approval_pending` counts command groups waiting on a second operator.
   `awaiting_viewer` counts those the viewer may decide (an operator cannot approve their own group).
   """
@@ -13,7 +16,7 @@ defmodule Cadence.Commanding.CommandCounts do
 
   @spec load(binary(), binary(), binary() | nil) :: map()
   def load(organization_id, mission_id, viewer_user_id) do
-    summary = Commands.summary(organization_id, mission_id)
+    summary = Commands.open_counts(organization_id, mission_id)
     groups = Rows.list(organization_id, mission_id, states: [:approval_pending])
 
     build(summary, viewer_user_id, groups)

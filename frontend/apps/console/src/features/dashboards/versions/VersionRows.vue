@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { omittedOf } from "@/api/decode.ts";
 import { ApTag, formatShort } from "@/ui";
 import type { VersionRow } from "../editor/contracts.ts";
 
 /** Version history rows, newest first. Pick two to compare; Restore copies one forward. */
-defineProps<{ rows: readonly VersionRow[]; selected: readonly number[]; canRestore: boolean }>();
+const props = defineProps<{
+  rows: readonly VersionRow[];
+  selected: readonly number[];
+  canRestore: boolean;
+}>();
 const emit = defineEmits<{ toggle: [version: number]; restore: [version: number] }>();
 const KIND: Readonly<Record<VersionRow["kind"], string>> = {
   unrecognized: "Changed",
@@ -18,7 +23,7 @@ const who = (r: VersionRow) =>
 <template>
   <ul class="m-0 flex list-none flex-col p-0">
     <li
-      v-for="r in rows"
+      v-for="r in props.rows"
       :key="r.version"
       class="flex items-start gap-3 border-b border-hairline-faint py-2"
     >
@@ -52,6 +57,11 @@ const who = (r: VersionRow) =>
       >
         Restore
       </button>
+    </li>
+    <li v-if="omittedOf(props.rows) > 0" class="py-2 text-sm text-text-3">
+      The newest {{ props.rows.length }} of
+      {{ props.rows.length + omittedOf(props.rows) }} versions; {{ omittedOf(props.rows) }} older
+      are not shown.
     </li>
   </ul>
 </template>

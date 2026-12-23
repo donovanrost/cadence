@@ -26,7 +26,6 @@ const props = defineProps<{
   dashboardId: DashboardId;
   baseVersion: number;
   sections: readonly { id: string; title: string }[];
-  spacecraft: readonly { id: string; name: string }[];
 }>();
 const emit = defineEmits<{ stage: [command: Command] }>();
 const sheet = ref<InstanceType<typeof ApSheet> | null>(null);
@@ -108,7 +107,6 @@ defineExpose({ openFor, close: () => sheet.value?.close() });
         :dashboard-id="dashboardId"
         :base-version="baseVersion"
         :sections="sections"
-        :spacecraft="spacecraft"
       />
       <WidgetDisplayFields v-model:fields="fields" />
     </div>

@@ -10,6 +10,7 @@ defmodule CadenceWeb.Console.Telemetry.AlarmEpisodeController do
 
   alias Cadence.Telemetry.AlarmActions
   alias Cadence.Telemetry.AlarmEpisodes
+  alias Cadence.Workspace.AlarmPage
   alias CadenceWeb.Console.Problem
   alias CadenceWeb.Console.Telemetry.AlarmEpisodeJSON
 
@@ -20,7 +21,7 @@ defmodule CadenceWeb.Console.Telemetry.AlarmEpisodeController do
 
   def index(conn, params) do
     with {:ok, filters} <- filters(params),
-         {:ok, list} <- AlarmEpisodes.list(scope(conn), mission_id(conn), filters),
+         {:ok, list} <- AlarmPage.list(scope(conn), mission_id(conn), filters),
          {:ok, permissions} <- AlarmActions.permissions(scope(conn), mission_id(conn)) do
       json(conn, %{
         data: AlarmEpisodeJSON.list(list, permissions),
@@ -39,6 +40,30 @@ defmodule CadenceWeb.Console.Telemetry.AlarmEpisodeController do
   end
 
   def show(conn, %{"episode_id" => episode_id}), do: respond_episode(conn, episode_id)
+
+  # QA-13201: the episode's older events, a keyset page (`limit` 1..200).
+  def events(conn, %{"episode_id" => episode_id} = params) do
+    with {:ok, limit} <- limit(params["limit"]),
+         {:ok, page} <-
+           AlarmEpisodes.events_page(scope(conn), mission_id(conn), episode_id, %{
+             limit: limit,
+             cursor: blank_to_nil(params["cursor"])
+           }) do
+      json(conn, %{
+        data: %{events: AlarmEpisodeJSON.events(page)},
+        meta: %{next_cursor: page.next_cursor}
+      })
+    else
+      :error ->
+        Problem.respond(conn, :invalid_params, %{"limit" => "must be an integer from 1 to 200"})
+
+      {:error, :invalid_cursor} ->
+        Problem.respond(conn, :invalid_params, %{cursor: "is not a valid cursor"})
+
+      {:error, reason} ->
+        problem(conn, reason)
+    end
+  end
 
   def acknowledge(conn, %{"episode_id" => id} = params) do
     result =
@@ -93,7 +118,7 @@ defmodule CadenceWeb.Console.Telemetry.AlarmEpisodeController do
   defp finish({:error, reason}, conn), do: problem(conn, reason)
 
   defp respond_episode(conn, episode_id) do
-    case AlarmEpisodes.get(scope(conn), mission_id(conn), episode_id) do
+    case AlarmPage.get(scope(conn), mission_id(conn), episode_id) do
       {:ok, episode} -> json(conn, %{data: AlarmEpisodeJSON.episode(episode)})
       {:error, reason} -> problem(conn, reason)
     end

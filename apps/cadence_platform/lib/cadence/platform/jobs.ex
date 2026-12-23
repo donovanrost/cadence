@@ -15,7 +15,7 @@ defmodule Cadence.Platform.Jobs do
     OutcomeResolutions
   }
 
-  alias Cadence.Platform.Jobs.Contracts.Job
+  alias Cadence.Platform.Jobs.Contracts.{Changed, Job}
   alias Cadence.Platform.Repo
 
   @spec enqueue(Job.job_type(), binary(), binary(), map()) :: {:ok, Job.t()} | {:error, term()}
@@ -23,6 +23,7 @@ defmodule Cadence.Platform.Jobs do
       when is_atom(job_type) and is_binary(mission_id) and is_binary(run_id) and is_map(payload) do
     with {:ok, job} <- insert_job(job_type, mission_id, run_id, payload) do
       Available.publish(job)
+      Changed.publish(job)
       {:ok, job}
     end
   end
@@ -57,7 +58,10 @@ defmodule Cadence.Platform.Jobs do
 
   @doc "Announces that a queued `job` is available, so consumers wake up and claim it."
   @spec publish_available(Job.t()) :: :ok
-  def publish_available(%Job{} = job), do: Available.publish(job)
+  def publish_available(%Job{} = job) do
+    Changed.publish(job)
+    Available.publish(job)
+  end
 
   @doc "The missions with a job of this type queued or running, across all missions."
   @spec open_mission_ids(Job.job_type()) :: MapSet.t(binary())
@@ -289,8 +293,13 @@ defmodule Cadence.Platform.Jobs do
       %{interactive: Enum.map(interactive, &claim_row/1), shared: Enum.map(shared, &claim_row/1)}
     end)
     |> case do
-      {:ok, claimed} -> claimed
-      {:error, _reason} -> %{interactive: [], shared: []}
+      {:ok, claimed} ->
+        # After the claim's transaction committed: a subscriber that reads then sees `running`.
+        Enum.each(claimed.interactive ++ claimed.shared, &Changed.publish/1)
+        claimed
+
+      {:error, _reason} ->
+        %{interactive: [], shared: []}
     end
   end
 
@@ -397,8 +406,13 @@ defmodule Cadence.Platform.Jobs do
         set: set
       )
 
+    status = recovered_status(status)
+    Enum.each(jobs, fn %Job{} = job -> Changed.publish(%Job{job | status: status}) end)
     count
   end
+
+  defp recovered_status("queued"), do: :queued
+  defp recovered_status("outcome_unknown"), do: :outcome_unknown
 
   @spec requeue_running_jobs() :: non_neg_integer()
   def requeue_running_jobs do
@@ -474,7 +488,9 @@ defmodule Cadence.Platform.Jobs do
       %BackgroundJobRow{} = background_job_row ->
         case Repo.update(BackgroundJobRow.changeset(background_job_row, job)) do
           {:ok, %BackgroundJobRow{} = updated_row} ->
-            {:ok, BackgroundJobRow.to_domain(updated_row)}
+            updated = BackgroundJobRow.to_domain(updated_row)
+            Changed.publish(updated)
+            {:ok, updated}
 
           {:error, %Changeset{} = changeset} ->
             {:error, changeset}

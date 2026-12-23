@@ -1,6 +1,7 @@
 import {
   array,
   boolean,
+  capped,
   integer,
   nullable,
   object,
@@ -22,8 +23,10 @@ const organization = object({
   slug: token,
   name: string,
   role: nullable(role),
-  capabilities: array(token),
-  missions: array(mission),
+  // bound: the capability vocabulary, a fixed list (apps/cadence_web/lib/cadence_web/console/capabilities.ex)
+  capabilities: array(token, 256),
+  // A tenant's missions grow without a server bound (SessionJSON maps every one): the first 10,000.
+  missions: capped(mission, 10_000, "Session missions"),
 });
 
 export const sessionReader = object({
@@ -37,8 +40,10 @@ export const sessionReader = object({
   pending_invitations_count: optional(nullable(integer)),
   /** #709: my unread notices, the same rows GET /account/notices lists (the account menu). */
   unread_notices_count: integer,
-  capabilities: array(token),
-  organizations: array(organization),
+  // bound: the capability vocabulary, a fixed list (apps/cadence_web/lib/cadence_web/console/capabilities.ex)
+  capabilities: array(token, 256),
+  // A person's memberships have no server bound (SessionJSON maps every one): the first 10,000.
+  organizations: capped(organization, 10_000, "Session organizations"),
   csrf_token: token,
   socket: object({ path: token }),
 });

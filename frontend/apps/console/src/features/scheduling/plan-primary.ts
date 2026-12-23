@@ -6,6 +6,7 @@ import { unconfirmedTail } from "./unconfirmed.ts";
 import { byAuthor, type PlanDetail } from "./api/index.ts";
 import { WINDOWS_CLOSED_LINE, windowsClosed } from "./booking-state.ts";
 import { allPasses } from "./lifecycle.ts";
+import { atRiskCount, conflictCount } from "./plan-cut.ts";
 import type { ReviewAct } from "./review-run.ts";
 import { DIRECT_NOTE, selfReason, type Because } from "./review-words.ts";
 
@@ -222,10 +223,10 @@ function stateTail(plan: PlanDetail): string {
   if (windowsClosed(plan)) return "booking windows closed";
   switch (plan.state) {
     case "draft": {
-      const conflicts = plan.conflicts.length;
+      const conflicts = conflictCount(plan);
       if (conflicts > 0) return plural(conflicts, "conflict");
       const c = coverage(plan);
-      const atRisk = plan.at_risk.flatMap((r) => r.snapshot_ids).length;
+      const atRisk = atRiskCount(plan);
       const base = c.spacecraft > 0 ? spacecraftNotCovered(c.spacecraft) : "ready";
       return atRisk > 0 ? `${base} · ${atRisk} at risk` : base;
     }

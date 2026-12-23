@@ -41,7 +41,8 @@ const configurationReader = d.object({
     }),
   ),
   catalog: d.object({ running: catalogRev, profile: catalogRev }),
-  overrides: d.array(
+  // This craft's overrides of its profile: grows with the profile's schema, so a long list thins, never fails.
+  overrides: d.cut(
     d.object({
       section: d.nullable(d.string),
       path: d.string,
@@ -55,8 +56,9 @@ const configurationReader = d.object({
       actor,
     }),
     500,
+    "Spacecraft overrides",
   ),
-  routing_rules: d.array(
+  routing_rules: d.cut(
     d.object({
       id: d.token,
       name: d.nullable(d.string),
@@ -76,16 +78,19 @@ const configurationReader = d.object({
       ),
     }),
     200,
+    "Spacecraft routing rules",
   ),
+  // bound: at most one open change set, `pending/3` returns `[set]` or `[]` (apps/cadence_workspace/lib/cadence/workspace/spacecraft_config.ex:194-208)
   pending: d.array(
     d.object({
       change_set_id: d.token,
       state: d.known(changeSetStates),
       base_revision: d.nullable(d.integer),
-      changes: d.array(change, 500),
+      changes: d.cut(change, 500, "Spacecraft pending changes"),
     }),
     20,
   ),
+  // bound: `@recent 5` (apps/cadence_workspace/lib/cadence/workspace/spacecraft_config.ex:30,226)
   recent_revisions: d.array(revisionDetailReader, 5),
 });
 export type SpacecraftConfiguration = Decoded<typeof configurationReader>;

@@ -10,9 +10,10 @@ import {
 
 /** Account: password and sessions (api session.md "Account"). The signed-in user's own account. */
 export const sessionsReader = d.object({
-  sessions: d.array(
+  sessions: d.cut(
     d.object({ id: d.token, started_at: d.timestamp, expires_at: d.timestamp, current: d.boolean }),
     500,
+    "Account sessions",
   ),
 });
 export type AccountSessions = Decoded<typeof sessionsReader>;
@@ -91,7 +92,9 @@ const invitation = d.object({
   expires_at: d.nullable(d.timestamp),
 });
 
-export const myInvitationsReader = d.object({ invitations: d.array(invitation, 200) });
+export const myInvitationsReader = d.object({
+  invitations: d.cut(invitation, 200, "My invitations"),
+});
 
 export type MyInvitation = Decoded<typeof invitation>;
 
@@ -152,6 +155,7 @@ export async function fetchNoticesPage(
   if (cursor !== null) params.set("cursor", cursor);
   const r = await requestPage(
     `/account/notices?${params.toString()}`,
+    // bound: the request sends limit=PAGE and the server returns at most the limit (apps/cadence_web/lib/cadence_web/console/platform/account_notice_controller.ex:19)
     d.object({ notices: d.array(noticeReader, PAGE) }),
     { signal },
   );

@@ -90,11 +90,19 @@ describe("a pass's attention items, read item by item (ux U86)", () => {
 });
 
 describe("the pass resolutions callout (ux U86)", () => {
-  const mountCallout = (passes: readonly Pass[]) =>
+  const mountCallout = (passes: readonly Pass[], total = passes.length) =>
     mount(PassResolutionsCallout, {
-      props: { passes: passes.filter((p) => p.attention || p.attention_unshown) },
+      props: { passes: passes.filter((p) => p.attention || p.attention_unshown), total },
       global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
     });
+
+  it("says in words when the server counts more resolutions than it lists (R84)", () => {
+    const w = mountCallout(passesOf(pass("pass-1", { attention: item("a-1") })), 1_234);
+    expect(w.text()).toContain("Listing 1 of 1,234; the other 1,233 are not shown here.");
+    expect(mountCallout(passesOf(pass("pass-1", { attention: item("a-1") }))).text()).not.toContain(
+      "Listing",
+    );
+  });
 
   it("counts the dropped item in its total and lists it in its own line, above", () => {
     const w = mountCallout(

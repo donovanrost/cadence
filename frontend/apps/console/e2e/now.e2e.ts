@@ -158,13 +158,13 @@ test.describe("Now (J1)", () => {
 
   test.describe("when the fleet read fails", () => {
     test.use({
-      allowedDiagnostics: allow(/\/fleet -> 500/, /status of 500/, /\/socket\/websocket/),
+      allowedDiagnostics: allow(/\/fleet\?limit=10 -> 500/, /status of 500/, /\/socket\/websocket/),
     });
 
     test("says the fleet status is unavailable and offers retry", async ({ page }) => {
       // The live fleet push would replace the failed read with real data ("No telemetry yet").
       await refuseLiveSocket(page);
-      await page.route(missionApi("fleet"), (route) =>
+      await page.route(missionApi("fleet*"), (route) =>
         route.fulfill(jsonProblem(500, "internal_error")),
       );
       await openConsole(page, screen);
@@ -178,7 +178,7 @@ test.describe("Now (J1)", () => {
     test("a failed first load is polite; a failed Retry is an alert", async ({ page }) => {
       // The live fleet push would replace the failed read with real data ("No telemetry yet").
       await refuseLiveSocket(page);
-      await page.route(missionApi("fleet"), (route) =>
+      await page.route(missionApi("fleet*"), (route) =>
         route.fulfill(jsonProblem(500, "internal_error")),
       );
       await openConsole(page, screen);

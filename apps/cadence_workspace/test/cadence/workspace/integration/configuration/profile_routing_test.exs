@@ -82,6 +82,57 @@ defmodule Cadence.Integration.Configuration.ProfileRoutingTest do
              ProfileRouting.overrides(ctx.org, ctx.mission, profile)
   end
 
+  # QA-2314: the ledger is read once for the spacecraft that hold overrides, not once per override;
+  # and a spacecraft's own overrides are read without the profile's others.
+  test "overrides read the ledger once, and one spacecraft's alone", ctx do
+    apply_ops(ctx, "Exclude Svalbard", [
+      override(ctx, %{"value" => [ctx.ids.station], "reason" => "Antenna 2 down"}),
+      %{
+        kind: "spacecraft_override",
+        action: :update,
+        entity_id: ctx.sc,
+        changes: [%{path: "routing/ttc/enabled", value: %{"value" => true}}]
+      }
+    ])
+
+    {:ok, profile} =
+      SpacecraftTypeStore.fetch_spacecraft_type(ctx.org, ctx.mission, ctx.ids.profile)
+
+    {rows, sql} = statements(fn -> ProfileRouting.overrides(ctx.org, ctx.mission, profile) end)
+
+    assert length(rows) == 2
+    assert Enum.count(sql, &(&1 =~ "mission_config_revision_entries")) == 1
+
+    assert ^rows =
+             ProfileRouting.overrides(ctx.org, ctx.mission, profile, spacecraft_id: ctx.sc)
+
+    assert [] = ProfileRouting.overrides(ctx.org, ctx.mission, profile, spacecraft_id: "nobody")
+  end
+
+  defp statements(fun) do
+    parent = self()
+    handler = {__MODULE__, make_ref()}
+
+    :telemetry.attach(
+      handler,
+      [:cadence, :repo, :query],
+      fn _event, _measurements, %{query: query}, _config -> send(parent, {:sql, query}) end,
+      nil
+    )
+
+    result = fun.()
+    :telemetry.detach(handler)
+    {result, drain([])}
+  end
+
+  defp drain(acc) do
+    receive do
+      {:sql, query} -> drain([query | acc])
+    after
+      0 -> Enum.reverse(acc)
+    end
+  end
+
   test "an override excludes a station, and a reset brings the route back", ctx do
     exclude = override(ctx, %{"value" => [ctx.ids.station], "reason" => "Antenna 2 down"})
     apply_ops(ctx, "Exclude Svalbard", [exclude])

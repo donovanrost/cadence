@@ -9,6 +9,7 @@ import {
   stationRef,
   type Unrecognized,
 } from "@/api/index.ts";
+import { omittedOf } from "@/api/decode.ts";
 import { plural, type OpState, formatHourMinute, formatIsoDay } from "@/ui";
 import { GROUP_AT, type QueueItem } from "./queue.ts";
 
@@ -52,9 +53,10 @@ export const stationIssueReader = d.object({
     // free-text: who reported the window (a provider or operator note)
     source: d.nullable(d.string),
   }),
-  affected: d.array(
+  affected: d.cut(
     d.object({ reservation_id: d.token, spacecraft_id: d.token, aos: d.timestamp }),
     1_000,
+    "Now station window passes",
   ),
 });
 type MissedPass = Decoded<typeof missedPassReader>;
@@ -100,6 +102,8 @@ export type MissedItem = Readonly<{
   spacecraftId: SpacecraftId;
   scid: Scid;
   missed: readonly MissedPass[];
+  /** All the server holds: `missed` is cut at 100 (QA-13301), the title counts every pass. */
+  missedTotal: number;
   next: NextContact | null;
 }>;
 
@@ -121,7 +125,7 @@ function oneRow(m: MissedItem, horizonH: number): QueueItem {
     key: m.id,
     priority: m.priority,
     state: m.state,
-    title: `${m.scName} · ${plural(m.missed.length, "missed pass", "missed passes")}${where}`,
+    title: `${m.scName} · ${plural(m.missedTotal, "missed pass", "missed passes")}${where}`,
     titleTo: { name: "ops.spacecraft", params: { scId: m.scid, tab: "investigate" } },
     sentence: `${last ? `${last.outcome === "failed" ? "Failed" : "Missed"} at ${formatHourMinute(last.planned_aos)}${owner ? ` (${owner})` : ""}. ` : ""}${next}`,
     meta: null,
@@ -158,7 +162,7 @@ export function missedPassRows(items: readonly MissedItem[], horizonS: number): 
     const shown = names.slice(0, 3).join(", ");
     const more = g.length > 3 ? ` and ${g.length - 3} more` : "";
     const uncovered = g.filter((m) => m.next === null).length;
-    const total = g.reduce((n, m) => n + m.missed.length, 0);
+    const total = g.reduce((n, m) => n + m.missedTotal, 0);
     return [
       {
         key: `missed:${first.id}`,
@@ -185,7 +189,7 @@ export function stationRow(
   const w = issue.window;
   const kind = vocabularyText(w.kind, WINDOW).replaceAll("_", " ");
   const until = w.ends_at ? ` until ${formatHourMinute(w.ends_at)}` : " · no end reported";
-  const n = issue.affected.length;
+  const n = issue.affected.length + omittedOf(issue.affected);
   const first = [...issue.affected].sort((a, b) => Date.parse(a.aos) - Date.parse(b.aos))[0];
   return {
     ...base,

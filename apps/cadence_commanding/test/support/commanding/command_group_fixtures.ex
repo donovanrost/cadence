@@ -271,13 +271,14 @@ defmodule Cadence.CommandGroupFixtures do
 
   @doc """
   Many confirmed, uplink-confirmed bookings on one provider and transport (`commandable_pass!/5`
-  makes a provider and a transport each): `specs` is `[{spacecraft_id, starts_at}]`.
+  makes a provider and a transport each): `specs` is `[{spacecraft_id, starts_at}]`. `uplink_status:`
+  (default `"included"`) is what the provider confirmed of the uplink leg.
   """
-  def commandable_passes!(org, mission, specs) do
+  def commandable_passes!(org, mission, specs, opts \\ []) do
     context = pass_context!(org, mission, System.unique_integer([:positive]))
 
     for {spacecraft_id, starts_at} <- specs do
-      insert_pass!(context, System.unique_integer([:positive]), spacecraft_id, starts_at, [])
+      insert_pass!(context, System.unique_integer([:positive]), spacecraft_id, starts_at, opts)
     end
   end
 
@@ -341,7 +342,7 @@ defmodule Cadence.CommandGroupFixtures do
       ends_at: DateTime.add(starts_at, 600),
       request_document: %{"uplink" => %{"routing_rule_id" => "routing-rule-test"}},
       provider_confirmed_snapshot_document: %{
-        "uplink" => %{"status" => "included"},
+        "uplink" => %{"status" => Keyword.get(opts, :uplink_status, "included")},
         "ground_station_ref" => Keyword.get(opts, :station_ref)
       }
     }

@@ -17,6 +17,7 @@ defmodule Cadence.Contacts.Passes do
 
   alias Cadence.Contacts.Bookings
   alias Cadence.Contacts.Bookings.Contracts.ProviderReservation
+  alias Cadence.Contacts.Bookings.ProviderReservations
   alias Cadence.Contacts.ContactViews.PassWindows
   alias Cadence.Contacts.{HandStartedPasses, PassEnders, PassListenerOverlap, WindowCursor}
   alias Cadence.Contacts.PassRow
@@ -38,6 +39,8 @@ defmodule Cadence.Contacts.Passes do
           optional(:limit) => pos_integer(),
           optional(:order) => :asc | :desc,
           optional(:hand_started) => boolean(),
+          optional(:keys) => %{reservation_ids: [binary()], scheduled_contact_ids: [binary()]},
+          optional(:keys_tag) => term(),
           optional(:history) => boolean(),
           optional(:history_states) => [binary()] | nil,
           optional(:overlap) => boolean(),
@@ -69,7 +72,7 @@ defmodule Cadence.Contacts.Passes do
   end
 
   defp cursor_filters(filters) do
-    keys = [:spacecraft_id, :station, :states, :order, :hand_started]
+    keys = [:spacecraft_id, :station, :states, :order, :hand_started, :keys_tag]
 
     if filters[:history],
       do: Map.take(filters, [:history, :history_states | keys]),
@@ -77,7 +80,7 @@ defmodule Cadence.Contacts.Passes do
   end
 
   defp add_counts(result, org, mission, from, to, filters) do
-    booked_opts = reservation_opts(filters, booked_states(Map.get(filters, :states)))
+    booked_opts = reservation_opts(filters, booking_states(filters))
     hand_opts = HandStartedPasses.count_opts(org, mission, filters)
     counts = reservation_counts(org, mission, from, to, booked_opts)
     hand_started = PassWindows.hand_count(org, mission, from, to, hand_opts)
@@ -114,7 +117,7 @@ defmodule Cadence.Contacts.Passes do
       end)
 
     {reservations, truncated?, history_states} =
-      case booked_states(Map.get(filters, :states)) do
+      case booking_states(filters) do
         :none ->
           {[], false, %{}}
 
@@ -170,6 +173,77 @@ defmodule Cadence.Contacts.Passes do
     end
   end
 
+  @doc """
+  The first commandable contact of each of `spacecraft_ids` in the window: a confirmed or active
+  booking whose uplink leg the provider confirmed and that ends after `from`. `{:ok, %{spacecraft_id
+  => pass}}` (a craft with none is absent), the pass in the row shape of `fetch_many/3` (no
+  listener overlap, no geometry).
+
+  The bookings are read undecorated, in start order, narrowing to the craft still without a
+  contact after every page, and only the winning bookings are decorated; so the read is bounded by
+  what the craft need, not by the window. A read that still lacks a contact for some craft after
+  `max_pages` pages of #{@default_limit} is `{:error, :truncated}`: "no contact" is never decided
+  from a cut read (#1040).
+  """
+  @spec next_uplink_contacts(
+          binary(),
+          binary(),
+          [binary()],
+          DateTime.t(),
+          DateTime.t(),
+          pos_integer()
+        ) :: {:ok, %{optional(binary()) => map()}} | {:error, :truncated}
+  def next_uplink_contacts(_org, _mission, [], _from, _to, _max_pages), do: {:ok, %{}}
+
+  def next_uplink_contacts(org, mission, spacecraft_ids, from, to, max_pages),
+    do: first_contacts(org, mission, Enum.uniq(spacecraft_ids), {from, to}, max_pages, nil, %{})
+
+  defp first_contacts(_org, _mission, _ids, _window, 0, _after, _found), do: {:error, :truncated}
+
+  defp first_contacts(org, mission, ids, {from, to} = window, pages, after_key, found) do
+    {reservations, more?, _history} =
+      PassWindows.reservation_page(org, mission, from, to,
+        spacecraft_ids: Enum.reject(ids, &is_map_key(found, &1)),
+        states: ["confirmed", "active"],
+        after: after_key,
+        limit: @default_limit
+      )
+
+    found =
+      Enum.reduce(reservations, found, fn reservation, found ->
+        if is_map_key(found, reservation.spacecraft_id) or not commandable?(reservation, from),
+          do: found,
+          else: Map.put(found, reservation.spacecraft_id, reservation)
+      end)
+
+    if more? and Enum.any?(ids, &(not is_map_key(found, &1))) do
+      last = List.last(reservations)
+      key = {last.starts_at, last.provider_reservation_id, 0}
+      first_contacts(org, mission, ids, window, pages - 1, key, found)
+    else
+      {:ok, decorated(org, mission, found)}
+    end
+  end
+
+  defp commandable?(reservation, from),
+    do:
+      PassRow.uplink_confirmed(reservation) == true and
+        DateTime.compare(reservation.ends_at, from) == :gt
+
+  defp decorated(_org, _mission, found) when map_size(found) == 0, do: %{}
+
+  defp decorated(org, mission, found) do
+    %{passes: passes} =
+      load_rows(org, mission, Map.values(found), %{
+        from: nil,
+        to: nil,
+        truncated: false,
+        overlap?: false
+      })
+
+    Map.new(passes, &{&1.spacecraft_id, &1})
+  end
+
   # U78: hand-started contacts join only on request (`include=hand_started`), merged in the same
   # order and cut to the same limit, so the kept rows are the first `limit` of the whole list.
   defp with_hand_started(result, org, mission, %{hand_started: true} = filters, limit, order) do
@@ -206,6 +280,7 @@ defmodule Cadence.Contacts.Passes do
     [
       spacecraft_id: Map.get(filters, :spacecraft_id),
       spacecraft_ids: Map.get(filters, :spacecraft_ids),
+      keys: Map.get(filters, :keys),
       station_refs: Map.get(filters, :station_refs),
       states: if(states == :none, do: [], else: states),
       history: Map.get(filters, :history, false),
@@ -215,6 +290,10 @@ defmodule Cadence.Contacts.Passes do
       limit: Map.get(filters, :limit, @default_limit)
     ]
   end
+
+  # No key to match is no booking: the read asks the database nothing.
+  defp booking_states(%{keys: %{reservation_ids: [], scheduled_contact_ids: []}}), do: :none
+  defp booking_states(filters), do: booked_states(Map.get(filters, :states))
 
   # A states filter applies to bookings in SQL (before the cut); words only a hand-started
   # contact carries (defined, stopped) match no booking.
@@ -240,6 +319,32 @@ defmodule Cadence.Contacts.Passes do
       {:error, _reason} ->
         {:error, :pass_not_found}
     end
+  end
+
+  @doc """
+  Several passes by reservation id, in the row shape of `fetch/3`, keyed by id: one read of the
+  reservations and one of their spacecraft and stations, however many. For a reader that needs the
+  rows' own facts (names, station, AOS, notes): they carry no `listener_overlap` (`overlap: false`,
+  as `load/5`) and no contact geometry. An id that is not the mission's is absent.
+  """
+  @spec fetch_many(binary(), binary(), [binary()]) :: %{optional(binary()) => map()}
+  def fetch_many(_organization_id, _mission_id, []), do: %{}
+
+  def fetch_many(organization_id, mission_id, reservation_ids) do
+    reservations =
+      organization_id
+      |> ProviderReservations.fetch_many(mission_id, reservation_ids)
+      |> Map.values()
+
+    %{passes: passes} =
+      load_rows(organization_id, mission_id, reservations, %{
+        from: nil,
+        to: nil,
+        truncated: false,
+        overlap?: false
+      })
+
+    Map.new(passes, &{&1.id, &1})
   end
 
   @doc """

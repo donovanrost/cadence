@@ -8,7 +8,7 @@ import {
 } from "@/api";
 import { startEstimateReader } from "../start-limit.ts";
 import { base } from "./plans.ts";
-import { planDetailReader } from "./plan-detail.ts";
+import { planDetailReader, withAllPasses } from "./plan-detail.ts";
 
 /** Contracts: docs/apogee/api/scheduling.md §4: drafting a day's plan (S3), its setup and demand. */
 
@@ -71,16 +71,21 @@ export const startReader = d.object({
   state: d.known(runStates),
 });
 
-export function fetchDraft(
+export async function fetchDraft(
   missionId: MissionId,
   runId: string,
   signal?: AbortSignal,
 ): Promise<ApiResult<Draft>> {
-  return request(
+  const draft = await request(
     `${base(missionId)}/drafts/${encodeURIComponent(runId)}`,
     draftReader,
     signal ? { signal } : {},
   );
+  if (!draft.ok || draft.value.plan === null) return draft;
+  // The draft's plan carries its first page of passes; the Gantt draws all of them.
+  const { plan } = draft.value;
+  const whole = await withAllPasses(missionId, plan.id, plan.version, plan, signal);
+  return whole.ok ? { ok: true, value: { ...draft.value, plan: whole.value } } : whole;
 }
 
 /** S3: 202 with the run; the same operation_id replays the same run on any node. */
@@ -108,7 +113,8 @@ export { reasonText } from "../plan-reasons.ts";
 export const setupReader = d.object({
   setup: d.object({
     ready: d.boolean,
-    missing: d.array(d.string),
+    // bound: at most two pieces can be missing, the policy and the requirements (apps/cadence_contact_planning/lib/cadence/contact_planning/planning_setup.ex:40-48)
+    missing: d.array(d.string, 10),
     policy: d.nullable(d.object({ id: d.token, version: d.integer })),
     requirements: d.integer,
     templates: d.integer,

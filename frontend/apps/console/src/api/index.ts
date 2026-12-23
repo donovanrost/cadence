@@ -4,6 +4,7 @@ export {
   API_BASE,
   describeApiError,
   outcomeUnknown,
+  READ_TIMEOUT_MS,
   request,
   requestPage,
   requestPageMeta,
@@ -14,7 +15,7 @@ export {
   type RequestOptions,
 } from "./http.ts";
 export type { Session, SessionMission, SessionOrganization } from "./session.ts";
-export { type RemoteState } from "./remote-state.ts";
+export { type RemoteState, type Stale } from "./remote-state.ts";
 export { useRemoteQuery } from "./use-remote-query.ts";
 export {
   usePagedQuery,
@@ -95,8 +96,10 @@ export {
   pointIdParam,
   scid,
   scidParam,
+  scidRef,
   scidText,
   spacecraftId,
+  spacecraftIdOf,
   spacecraftIdParam,
   stationId,
   stationIdParam,
@@ -105,7 +108,9 @@ export {
   type OrganizationId,
   type PointId,
   type Scid,
+  type ScidRef,
   type SpacecraftId,
+  type SpacecraftLocator,
   type StationId,
 } from "./ids.ts";
 /** Typed server error codes (typing §12 A2): isError, codeOf, detailsOf, fieldErrors. */

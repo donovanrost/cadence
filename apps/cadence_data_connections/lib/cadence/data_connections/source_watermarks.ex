@@ -145,6 +145,43 @@ defmodule Cadence.DataConnections.SourceWatermarks do
     |> Enum.map(&StatusRow.to_domain/1)
   end
 
+  @doc """
+  When data last arrived per data source in a mission: the newest `latest_receipt_time` of its
+  status rows, as `%{data_source_id => DateTime.t()}` (sources that never received are absent).
+
+  A read, not a write: the coalescer's pending window is overlaid in memory on the stored rows,
+  the way a flush would have replaced them (a row's pending window replaces its stored value),
+  so the answer is what a flush-then-read gives without the transaction.
+  """
+  @spec latest_receipts_by_source(binary() | nil, binary()) :: %{binary() => DateTime.t()}
+  def latest_receipts_by_source(organization_id, mission_id) when is_binary(mission_id) do
+    stored =
+      StatusRow
+      |> maybe_scope_organization(organization_id)
+      |> maybe_scope_mission(mission_id)
+      |> select([row], {row.source_watermark_key, row.data_source_id, row.latest_receipt_time})
+      |> Repo.all()
+      |> Map.new(fn {key, source, at} -> {key, {source, at}} end)
+
+    mission_id
+    |> WatermarkCoalescer.pending()
+    |> Enum.filter(fn {_key, attrs} ->
+      is_nil(organization_id) or attrs.organization_id in [nil, organization_id]
+    end)
+    |> Enum.reduce(stored, fn {key, attrs}, rows ->
+      Map.update(
+        rows,
+        key,
+        {attrs.data_source_id, attrs.latest_receipt_time},
+        fn {source, _at} -> {source, attrs.latest_receipt_time} end
+      )
+    end)
+    |> Map.values()
+    |> Enum.reject(fn {_source, at} -> is_nil(at) end)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Map.new(fn {source, times} -> {source, Enum.max(times, DateTime)} end)
+  end
+
   @spec fetch_source_watermark_status(binary()) ::
           {:ok, SourceWatermarkStatus.t()} | {:error, :source_watermark_status_not_found}
   def fetch_source_watermark_status(source_watermark_key) when is_binary(source_watermark_key) do

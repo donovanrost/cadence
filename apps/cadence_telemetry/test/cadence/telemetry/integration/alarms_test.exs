@@ -201,17 +201,23 @@ defmodule Cadence.Integration.AlarmsTest do
           Spacecraft.new(%{
             mission_id: ctx.mission,
             display_name: "EARENDIL-312",
-            scid: 312
+            scid: 312,
+            metadata: %{"plane" => 4}
           })
         )
 
       Episodes.observe(Repo, %{observation(ctx, :critical, 0) | spacecraft_id: sc.spacecraft_id})
 
-      assert {:ok, %{episodes: [episode], summary: %{active: 1, critical: %{new: 1}}}} =
+      assert {:ok, %{episodes: [episode], summary: %{active: 1, critical: %{new: 1}} = summary}} =
                AlarmEpisodes.list(ctx.alice, ctx.mission)
 
-      assert %{spacecraft: %{name: "EARENDIL-312", scid: 312}, point: %{name: "VBAT", unit: nil}} =
-               episode
+      # QA-5003: the plane and the newest change's craft come with the read; no fleet page needed.
+      assert %{
+               spacecraft: %{name: "EARENDIL-312", scid: 312, plane: 4},
+               point: %{name: "VBAT", unit: nil}
+             } = episode
+
+      assert %{spacecraft: %{name: "EARENDIL-312", scid: 312}} = summary.latest_change
     end
   end
 

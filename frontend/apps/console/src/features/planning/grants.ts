@@ -84,10 +84,12 @@ export const grant = d.object({
 export type Grant = Decoded<typeof grant>;
 
 export const grantsReader = d.object({
-  grants: d.array(grant, 500),
-  service_identities: d.array(
+  // Grants and the identities they can go to grow with the organization: read the first 500 and count the rest.
+  grants: d.cut(grant, 500, "Automation grants"),
+  service_identities: d.cut(
     d.object({ id: d.token, name: d.string, state: d.known(["active", "disabled"] as const) }),
     500,
+    "Service identities",
   ),
   /** The active policy's ceilings, for the form's hints; null = the policy sets none. */
   limits: d.object({

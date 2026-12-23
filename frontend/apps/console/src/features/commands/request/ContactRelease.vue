@@ -3,7 +3,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, ref, watch } from "vue";
 import { plural, useNow, ApButton, ApCallout, ApTag } from "@/ui";
 import ConfirmDialog from "../compose/ConfirmDialog.vue";
-import { fetchGroups } from "../groups/api/index.ts";
+import { fetchWaitingGroups } from "@/features/contacts/api/waiting.ts";
 import type { Group } from "../groups/api/index.ts";
 import { NO_ACCESS_RELEASE, releaseOnContact } from "../groups/api/index.ts";
 import { resultLine, unbookedSheetBody } from "../groups/release.ts";
@@ -19,6 +19,8 @@ const now = useNow();
 
 const contact = computed(() => props.group.uplink?.contact ?? null);
 const armed = computed(() => contact.value?.armed_group_ids ?? []);
+/** All armed for the spacecraft: one release takes the first 50 of them, the rest stay armed. */
+const armedCount = computed(() => contact.value?.armed_group_count ?? armed.value.length);
 /**
  * The block describes the group's first target (api); only that spacecraft's members go. Named
  * from api's uplink.spacecraft, or the group's only target; never guessed (U25).
@@ -38,6 +40,7 @@ const body = computed(() => {
         c.started_at ?? null,
         armed.value.length,
         now.value,
+        armedCount.value,
       )
     : "";
 });
@@ -45,8 +48,10 @@ const body = computed(() => {
 /** ux: other requests are named as the request list names them (their title). */
 async function titlesOf(ids: readonly string[]): Promise<ReadonlyMap<string, string>> {
   if (ids.every((id) => id === props.group.id)) return new Map();
-  const rows = await fetchGroups(props.missionId, {});
-  return new Map(rows.ok ? rows.value.map((g) => [g.id, g.title]) : []);
+  const rows = await fetchWaitingGroups(props.missionId);
+  if (!rows.ok) return new Map();
+  const groups = [...rows.value.passes.flatMap((p) => p.groups), ...rows.value.unplaced];
+  return new Map(groups.map((g) => [g.id, g.title]));
 }
 
 const dialog = ref<InstanceType<typeof ConfirmDialog> | null>(null);
@@ -118,6 +123,10 @@ async function release() {
           to.
         </span>
       </span>
+      <p v-if="armedCount > armed.length" class="m-0 text-sm text-text-2">
+        {{ armedCount }} are armed for this spacecraft; one release sends the first
+        {{ armed.length }}, oldest first. The rest stay armed for the next release.
+      </p>
       <p v-if="!canRelease" class="m-0 text-sm text-text-3">{{ NO_ACCESS_RELEASE }}</p>
       <p v-if="busy" class="m-0 text-sm text-text-2">Releasing…</p>
       <template v-if="canRelease" #action>

@@ -1,0 +1,25 @@
+{
+  "id": "e2e-test-from-fixtures",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": "Import test and expect from support/fixtures.ts, not @playwright/test: the fixtures carry the browser diagnostics guard, the rendering sweep and the time budget.",
+  "rule":
+    {
+      "kind": "import_statement",
+      "all":
+        [
+          { "has": { "kind": "string", "regex": "@playwright/test" } },
+          {
+            "has":
+              { "kind": "import_specifier", "stopBy": "end", "regex": "^(test|expect)(\\s|$)" },
+          },
+        ],
+    },
+  "files":
+    [
+      "apps/console/e2e/**/*.e2e.ts",
+      "apps/console/e2e/**/*.a11y.ts",
+      "apps/console/e2e/**/*.perf.ts",
+    ],
+  "ignores": ["ast-grep/fixtures/**"],
+}

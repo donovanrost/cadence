@@ -44,7 +44,10 @@ export const replayConflictFields = {
    * The craft known to be affected (U25: a null name is counted, never shown by id). For
    * processing and timer the list can be short, so the words say "at least" / "may affect others".
    */
-  affected_spacecraft: d.optional(d.nullable(d.array(spacecraftRef, 10_000))),
+  // omitted: the total is `spacecraft_count`, which the words count from ("at least", stuckProcessing.ts:16)
+  affected_spacecraft: d.optional(
+    d.nullable(d.cut(spacecraftRef, 10_000, "Now replay-conflict spacecraft")),
+  ),
   /** The MM_REPLAY_ID_CONFLICT log line's times, so support can find it; `occurrences` = retries. */
   first_seen_at: d.optional(d.nullable(d.timestamp)),
   occurrences: d.optional(d.nullable(d.integer)),

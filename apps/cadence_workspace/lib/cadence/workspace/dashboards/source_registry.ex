@@ -26,6 +26,7 @@ defmodule Cadence.Workspace.Dashboards.SourceRegistry do
   alias Cadence.DataConnections.SourceHealth, as: SourceHealth
 
   alias Cadence.DataConnections.SourceWatermarks, as: SourceWatermarks
+  alias Cadence.DataConnections.SourceWatermarks.Contracts.SourceWatermarkStatus
 
   alias Cadence.Workspace.Dashboards.SourceRegistry.{
     AdapterOptions,
@@ -422,13 +423,16 @@ defmodule Cadence.Workspace.Dashboards.SourceRegistry do
          resolved_binding,
          opts
        ) do
+    status = durable_watermark_status(request, resolved_binding, opts)
+
     with {:ok, adapter} <- AdapterSelection.for_binding(resolved_binding, opts),
-         {:ok, facts} <- adapter_facts(adapter, request, resolved_binding, opts),
+         {:ok, facts} <-
+           adapter_facts(adapter, request, resolved_binding, adapter_read_opts(opts, status)),
          {:ok, %{provenance: capability_provenance}} <-
            resolved_binding_capability_context(request, resolved_binding, opts) do
       {:ok,
        facts
-       |> merge_persisted_source_watermark(request, resolved_binding, opts)
+       |> merge_persisted_source_watermark(request, status)
        |> merge_persisted_source_health(request, resolved_binding, opts)
        |> Provenance.put_facts(resolved_binding, capability_provenance)
        |> ContractValidation.facts!(opts)}
@@ -522,26 +526,34 @@ defmodule Cadence.Workspace.Dashboards.SourceRegistry do
     end
   end
 
+  # The durable source watermark, when the ingest keeps one: it replaces what the adapter reads, so
+  # the adapter is told not to scan the store for one (`:durable_watermark?`).
+  defp durable_watermark_status(request, resolved_binding, opts) do
+    with true <- SourceWatermarks.enabled?(opts),
+         {:ok, status} <-
+           DataSourceViews.fetch_source_watermark_for_identity(
+             SourceIdentity.from(request, resolved_binding)
+           ) do
+      status
+    else
+      _none -> nil
+    end
+  end
+
+  defp adapter_read_opts(opts, %SourceWatermarkStatus{confidence: confidence})
+       when confidence in [:authoritative, :best_effort],
+       do: Keyword.put(opts, :durable_watermark?, true)
+
+  defp adapter_read_opts(opts, _status), do: opts
+
+  defp merge_persisted_source_watermark(%SourceFacts{} = facts, _request, nil), do: facts
+
   defp merge_persisted_source_watermark(
          %SourceFacts{} = facts,
          %PlannedSourceRequest{} = request,
-         resolved_binding,
-         opts
-       ) do
-    if SourceWatermarks.enabled?(opts) do
-      case DataSourceViews.fetch_source_watermark_for_identity(
-             SourceIdentity.from(request, resolved_binding)
-           ) do
-        {:ok, status} ->
-          WatermarkMerge.merge_facts(facts, status, request)
-
-        {:error, :source_watermark_status_not_found} ->
-          facts
-      end
-    else
-      facts
-    end
-  end
+         %SourceWatermarkStatus{} = status
+       ),
+       do: WatermarkMerge.merge_facts(facts, status, request)
 
   defp merge_segment_capabilities([%SourceCapabilities{} = first | _rest] = capabilities) do
     SourceCapabilities.new(%{
@@ -745,12 +757,14 @@ defmodule Cadence.Workspace.Dashboards.SourceRegistry do
   end
 
   defp execute_adapter_result(adapter, %PlannedSourceRequest{} = request, resolved_binding, opts) do
-    case adapter_opts(request, resolved_binding, opts) do
+    status = durable_watermark_status(request, resolved_binding, opts)
+
+    case adapter_opts(request, resolved_binding, adapter_read_opts(opts, status)) do
       {:ok, adapter_opts} ->
         request
         |> adapter.resolve(adapter_opts)
         |> SourceResult.normalize()
-        |> merge_persisted_source_result_watermark(request, resolved_binding, opts)
+        |> merge_persisted_source_result_watermark(request, status)
         |> Provenance.put_result(resolved_binding, request, opts)
 
       {:error, reason} ->
@@ -823,26 +837,15 @@ defmodule Cadence.Workspace.Dashboards.SourceRegistry do
     }
   end
 
+  defp merge_persisted_source_result_watermark(%SourceResult{} = result, _request, nil),
+    do: result
+
   defp merge_persisted_source_result_watermark(
          %SourceResult{} = result,
          %PlannedSourceRequest{} = request,
-         resolved_binding,
-         opts
-       ) do
-    if SourceWatermarks.enabled?(opts) do
-      case DataSourceViews.fetch_source_watermark_for_identity(
-             SourceIdentity.from(request, resolved_binding)
-           ) do
-        {:ok, status} ->
-          WatermarkMerge.merge_result(result, status, request)
-
-        {:error, :source_watermark_status_not_found} ->
-          result
-      end
-    else
-      result
-    end
-  end
+         %SourceWatermarkStatus{} = status
+       ),
+       do: WatermarkMerge.merge_result(result, status, request)
 
   defp merge_persisted_source_result_health(
          %SourceResult{} = result,

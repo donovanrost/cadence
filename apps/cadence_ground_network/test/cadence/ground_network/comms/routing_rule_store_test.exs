@@ -261,4 +261,80 @@ defmodule Cadence.GroundNetwork.Comms.RoutingRuleStoreTest do
     assert {:error, :transport_not_found} =
              RoutingRuleStore.create_routing_rule(organization_id, rule)
   end
+
+  test "the primary uplink rules are the active, enabled, primary, outbound or bidirectional ones",
+       %{
+         organization_id: organization_id,
+         mission_id: mission_id,
+         spacecraft: spacecraft,
+         transport: transport
+       } do
+    rule = fn label, direction, role ->
+      RoutingRule.new(%{
+        mission_id: mission_id,
+        spacecraft_id: spacecraft.spacecraft_id,
+        display_name: "Alpha #{label}",
+        purpose_label: label,
+        direction: direction,
+        transport_id: transport.transport_id,
+        transport_version: transport.version,
+        role: role
+      })
+    end
+
+    create = fn label, direction, role ->
+      assert {:ok, persisted} =
+               RoutingRuleStore.create_routing_rule(
+                 organization_id,
+                 rule.(label, direction, role)
+               )
+
+      persisted
+    end
+
+    create.("a inbound primary", :inbound, :primary)
+    create.("b outbound candidate", :outbound, :candidate)
+    outbound = create.("c outbound primary", :outbound, :primary)
+    both = create.("d bidirectional primary", :bidirectional, :primary)
+    off = create.("e outbound primary off", :outbound, :primary)
+
+    assert {:ok, _off} =
+             RoutingRuleStore.set_routing_rule_enabled(
+               organization_id,
+               mission_id,
+               off.routing_rule_id,
+               false
+             )
+
+    ids = [spacecraft.spacecraft_id]
+
+    all =
+      organization_id
+      |> RoutingRuleStore.list_routing_rules_for_spacecrafts(mission_id, ids)
+      |> Map.values()
+      |> List.flatten()
+
+    expected =
+      all
+      |> Enum.filter(fn rule ->
+        rule.lifecycle_state == :active and rule.enabled? and rule.role == :primary and
+          rule.direction in [:outbound, :bidirectional]
+      end)
+      |> Enum.map(& &1.routing_rule_id)
+
+    assert expected == [outbound.routing_rule_id, both.routing_rule_id]
+
+    assert organization_id
+           |> RoutingRuleStore.list_primary_uplink_rules_for_spacecrafts(mission_id, ids)
+           |> Enum.map(& &1.routing_rule_id) == expected
+
+    assert [] ==
+             RoutingRuleStore.list_primary_uplink_rules_for_spacecrafts(
+               organization_id,
+               mission_id,
+               [
+                 "another-spacecraft"
+               ]
+             )
+  end
 end

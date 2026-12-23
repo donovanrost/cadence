@@ -19,6 +19,7 @@ const where = object({
    * #233 (api): the values THIS viewer may choose, as the enum's own values; [] = the viewer can't
    * change it. Absent (fields that aren't governed) = no field-level limit.
    */
+  // bound: the values of one schema enum field, fixed in code (apps/cadence_workspace/lib/cadence/workspace/settings/console_settings.ex)
   allowed_values: optional(nullable(array(raw, 50))),
   /** #233, mission only: whether this viewer may clear the mission's value back to the organization's. */
   can_inherit: optional(nullable(boolean)),
@@ -34,13 +35,16 @@ const section = object({
   key: token,
   title: string,
   purpose: nullable(string),
+  // bound: a section's fields are its registered schema, fixed in code (apps/cadence_workspace/lib/cadence/workspace/settings.ex:67-72)
   fields: array(field, 200),
   locked: optional(boolean),
   version: nullable(object({ version: integer, at: timestamp, actor: orNull(actor) })),
 });
 export type SettingsSection = Decoded<typeof section>;
 export const settingsReader = object({
+  // bound: sections are the areas' registered `:settings_sections` list (apps/cadence_workspace/lib/cadence/workspace/settings.ex:67-72)
   sections: array(section, 50),
+  // bound: the fixed set of settings permissions (apps/cadence_workspace/lib/cadence/workspace/settings/console_settings.ex:31)
   permissions: array(token, 50),
 });
 export type Settings = Decoded<typeof settingsReader>;

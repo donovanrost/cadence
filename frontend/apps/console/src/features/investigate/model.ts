@@ -1,4 +1,5 @@
 import type { PointId } from "@/api/index.ts";
+import { omittedOf } from "@/api/decode.ts";
 import type { OpState } from "@/ui";
 import type { Alarm, Thresholds } from "@/features/alarms/index.ts";
 import {
@@ -16,6 +17,7 @@ import {
   isSameUtcDay,
   formatShort,
   formatHourMinute,
+  formatCount,
 } from "@/ui";
 
 /** Pure logic for Investigate (J2). Spec: docs/apogee/ux/screens/Investigate.md. */
@@ -71,8 +73,21 @@ export function lastCleared<E extends Readonly<{ cleared_at: string | null }>>(
   return best;
 }
 
-export const toSeries = (history: History): SeriesPoint[] =>
-  history.buckets.map((b) => ({ t: Date.parse(b.t), min: b.min, mean: b.mean, max: b.max }));
+/**
+ * The plot's series. The chart draws `SeriesPoint.mean` as its line inside the min-max band; a
+ * bucketed read (the store aggregated a window over the read cap) draws each bucket's last value
+ * there instead, so the line reads as "the value at the end of each bucket", never as an average of
+ * samples the console did not receive. A raw read draws the mean as before.
+ */
+export const toSeries = (
+  history: Readonly<{ resolution: History["resolution"]; buckets: History["buckets"] }>,
+): SeriesPoint[] =>
+  history.buckets.map((b) => ({
+    t: Date.parse(b.t),
+    min: b.min,
+    mean: history.resolution === "bucketed" ? b.last : b.mean,
+    max: b.max,
+  }));
 
 const BANDS = [
   { key: "red_low", kind: "crit", side: "low" },
@@ -111,6 +126,10 @@ export function limitSegments(
   });
 }
 
+/** Whether the limit lines are incomplete: the reader cut the intervals, or the server read only the newest generations (QA-13301). */
+export const limitsCut = (intervals: LimitIntervals | null): boolean =>
+  intervals !== null && (intervals.truncated || omittedOf(intervals.intervals) > 0);
+
 /** A rate over less data than this would be extrapolation, not a measurement. */
 export const MIN_RATE_SPAN_MS = 15 * 60_000;
 
@@ -137,6 +156,7 @@ export function trendSentence(
   rangeLabel: string,
   series: readonly SeriesPoint[],
   limits: readonly LimitSegment[],
+  limitsIncomplete = false,
 ): string {
   const first = series[0];
   const last = series.at(-1);
@@ -148,22 +168,7 @@ export function trendSentence(
   const crossed = crit.find((l) => (l.side === "low" ? lo < l.value : hi > l.value));
   return `${pointName} over ${rangeLabel}, ${direction} from ${num(first.mean)} to ${num(last.mean)}, range ${num(lo)} to ${num(hi)}${
     crossed ? `, crossing the ${num(crossed.value)} red limit` : ""
-  }.`;
-}
-
-/** Previous/next spacecraft for `[` `]`: same plane by slot, else the whole fleet by SCID. */
-export function neighbours(
-  fleet: readonly FleetSpacecraft[],
-  sc: FleetSpacecraft,
-): { prev: FleetSpacecraft | null; next: FleetSpacecraft | null } {
-  const peers =
-    sc.plane === null
-      ? [...fleet].sort((a, b) => a.scid - b.scid)
-      : fleet
-          .filter((other) => other.plane === sc.plane)
-          .sort((a, b) => (a.slot ?? a.scid) - (b.slot ?? b.scid) || a.scid - b.scid);
-  const i = peers.findIndex((other) => other.id === sc.id);
-  return { prev: peers[i - 1] ?? null, next: peers[i + 1] ?? null };
+  }.${limitsIncomplete ? " Some limit changes in this window are not drawn." : ""}`;
 }
 
 /** Pages loaded on their own for a deep-linked alarm: past this, Load more is the person's. */
@@ -236,19 +241,52 @@ export const formatRate = (perHour: number) =>
   `${perHour < 0 ? "−" : perHour > 0 ? "+" : ""}${Math.abs(perHour).toFixed(2)}`;
 
 /**
- * §11c(D) D11 (ux): a capped history read keeps the EARLIEST samples (api, M10 fallback), so the
- * plot is whole from the read's start to its last bucket's end. Null when the read wasn't cut.
+ * A history read the server cut (a boolean or text window, or a store that cannot aggregate, over the
+ * read cap): the NEWEST samples are kept, so the plot is whole from its first bucket to the window's
+ * end and the oldest samples are the ones missing. Null when the read wasn't cut.
  * Times per §4: HH:MMZ, with MM-DD on both ends when the shown span crosses days.
  */
 export function truncatedLine(
-  h: Readonly<{ truncated: boolean; from: string; buckets: readonly { t_end: string }[] }>,
+  h: Readonly<{ truncated: boolean; to: string; buckets: readonly { t: string }[] }>,
 ): string | null {
   if (!h.truncated) return null;
-  const from = h.from;
-  const to = h.buckets.at(-1)?.t_end ?? h.from;
-  const at = isSameUtcDay(from, to) ? formatHourMinute : formatShort;
+  const from = h.buckets[0]?.t ?? h.to;
+  const at = isSameUtcDay(from, h.to) ? formatHourMinute : formatShort;
   return (
-    `This range has more samples than one read returns (20,000). The plot shows ${at(from)} to ` +
-    `${at(to)}; samples after ${at(to)} weren't read. Pick a shorter or later range to see the rest.`
+    `This range has more samples than one read returns (${formatCount(READ_CAP)}). The plot shows the newest ` +
+    `samples, ${at(from)} to ${at(h.to)}; older samples weren't read. Pick a shorter or later range to see them.`
   );
 }
+
+/** What one raw read returns at most (the store's cap, `HistoryStore.max_samples/0`). */
+export const READ_CAP = 10_000;
+
+/** `30 s`, `2 min`, `1 h 30 min`: the width of one bucket, for the words under the plot. */
+export function bucketWidthWords(ms: number): string {
+  const seconds = Math.max(1, Math.round(ms / 1000));
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+/**
+ * The server aggregated a window with more samples than one read returns (ruling 4): say so, with
+ * the bucket width. Null for a raw read.
+ */
+export function bucketedLine(
+  h: Readonly<{ resolution: History["resolution"]; bucket_width_ms: number }>,
+): string | null {
+  if (h.resolution !== "bucketed") return null;
+  return (
+    `Bucketed: 1 point per ${bucketWidthWords(h.bucket_width_ms)}. This range holds more than ` +
+    `${formatCount(READ_CAP)} samples, so the plot shows the last value and the min–max range of each ` +
+    `${bucketWidthWords(h.bucket_width_ms)}.`
+  );
+}
+
+/** What the line under the chart means: the legend of a raw read, or of a bucketed one. */
+export const seriesLegend = (resolution: History["resolution"]): string =>
+  resolution === "bucketed" ? "last per bucket with min–max band" : "mean with min–max band";

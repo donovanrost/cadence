@@ -21,6 +21,7 @@ export const scidMismatchFields = {
         frames: d.integer,
         frames_total: d.integer,
         /** The observed SCIDs over all paths, sorted, at most 8. */
+        // bound: `@max_scids 8` (apps/cadence_contacts/lib/cadence/contacts/pass_scid_mismatch.ex:20,79)
         scids: d.array(scidReader, 64),
         /** A lower bound unless it equals the list's length below 8. */
         scid_count: d.integer,
@@ -37,8 +38,8 @@ export function scidWords(scids: readonly number[], count: number, atLeast: bool
   if (atLeast) return `at least ${formatCount(count)} different SCIDs`;
   if (count !== scids.length || count > 3 || !scids.length)
     return `${formatCount(count)} different SCIDs`;
-  if (scids.length === 1) return `SCID ${scids[0]}`;
-  return `SCIDs ${scids.slice(0, -1).join(", ")} and ${scids.at(-1)}`;
+  if (scids.length === 1) return `SCID ${scids[0] ?? ""}`;
+  return `SCIDs ${scids.slice(0, -1).join(", ")} and ${scids.at(-1) ?? ""}`;
 }
 
 /** 'EARENDIL-312 · Most frames on the FBK 03:10Z pass carried another SCID'. */

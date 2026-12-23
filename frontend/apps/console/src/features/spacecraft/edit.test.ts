@@ -35,6 +35,7 @@ function detail(extra: Record<string, unknown> = {}): SpacecraftDetail {
     managed_source_endpoint: { id: "spacecraft_runtime:sc-1", exists: true, source_ref: null },
     configuration: null,
     routing_rules: [],
+    telemetry: "ok",
     readiness: { ready: true, checks: [] },
     ...extra,
   });

@@ -1,23 +1,19 @@
-import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
+import { computed, onScopeDispose, ref, type Ref } from "vue";
 import {
   useRemoteQuery,
   type ApiResult,
   type MissionId,
-  type RemoteState,
   type Scid,
   type SpacecraftId,
   type PointId,
 } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { FLEET_TELEMETRY_GAP_MS, throttle, type FleetSpacecraft } from "@/features/fleet/index.ts";
+import { FLEET_TELEMETRY_GAP_MS, throttle, type SpacecraftName } from "@/features/fleet/index.ts";
 import { fetchHistory, type History, type TimeAxis } from "@/features/investigate/index.ts";
 import type { SeriesKey } from "./selection.ts";
 import { resolveWindow, type WindowSel } from "./window.ts";
 
-export type SeriesData = Readonly<{ key: SeriesKey; sc: FleetSpacecraft; history: History }>;
-
-/** A re-read failed while an earlier read of the same selection is still shown (ux, §11c(D)). */
-export type RefreshFailed = Readonly<{ at: Date; readAt: Date }>;
+export type SeriesData = Readonly<{ key: SeriesKey; sc: SpacecraftName; history: History }>;
 
 type Request = Readonly<{
   m: MissionId;
@@ -34,7 +30,7 @@ type Request = Readonly<{
 export function useSeries(
   missionId: Ref<MissionId>,
   series: Ref<readonly SeriesKey[]>,
-  fleet: Ref<readonly FleetSpacecraft[]>,
+  fleet: Ref<readonly SpacecraftName[]>,
   window: Ref<WindowSel>,
   axis: Ref<TimeAxis> = ref("generation"),
 ) {
@@ -71,35 +67,11 @@ export function useSeries(
   });
 
   const throttled = throttle(query.refetch, FLEET_TELEMETRY_GAP_MS);
-  useMissionInvalidation(missionId, ["telemetry"], throttled.call);
+  useMissionInvalidation(missionId, ["telemetry"], throttled.call, {
+    focus: { spacecraftIds: () => key.value?.series.map((s) => s.id) ?? [] },
+  });
   onScopeDispose(throttled.cancel);
 
-  /**
-   * A failed re-read keeps the last plot of the SAME selection (ux U78-D: "Couldn't refresh at
-   * …; showing data read at …" + Try again) instead of dropping it; a new selection starts over.
-   */
-  const last = shallowRef<Extract<RemoteState<SeriesData[]>, { status: "ready" }> | null>(null);
-  const failedAt = shallowRef<Date | null>(null);
-  watch(
-    () => JSON.stringify(key.value),
-    () => {
-      last.value = null;
-      failedAt.value = null;
-    },
-  );
-  watch(query.state, (s) => {
-    if (s.status === "ready") {
-      last.value = s;
-      failedAt.value = null;
-    } else if (s.status === "failed" && last.value) failedAt.value = new Date();
-  });
-  const state = computed((): RemoteState<SeriesData[]> => {
-    const s = query.state.value;
-    // Kept through a failure and through Try again's reload; a new selection resets `last`.
-    return s.status !== "ready" && last.value ? last.value : s;
-  });
-  const refreshFailed = computed((): RefreshFailed | null =>
-    failedAt.value && last.value ? { at: failedAt.value, readAt: last.value.receivedAt } : null,
-  );
-  return { state, refreshFailed, refetch: query.refetch };
+  // A failed re-read of the same selection keeps the plot: `state` is ready with `stale` (ApRemote says so).
+  return { state: query.state, refetch: query.refetch };
 }

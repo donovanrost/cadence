@@ -6,6 +6,7 @@ defmodule Cadence.Platform.Observability do
   instrumentation that describes how the Cadence application itself behaves.
   """
 
+  alias Cadence.Platform.Observability.AreaAttribution
   alias Cadence.Platform.Observability.LogExporter
   alias Cadence.Platform.Observability.Metrics.{Reporter, RuntimeSampler}
   alias Cadence.Platform.Observability.RepoTracing
@@ -24,6 +25,25 @@ defmodule Cadence.Platform.Observability do
   @spec record_metric(GenServer.server(), binary(), number(), map()) :: :ok
   def record_metric(reporter, name, value, attributes),
     do: Reporter.record(reporter, name, value, attributes)
+
+  @doc """
+  The `cadence.area` span value for the area named `name` (`"fleet"`, `"contact_planning"`, ...),
+  or the visible `"unknown"`. The console edge uses it to attribute requests and channels.
+  """
+  @spec area_name(term()) :: String.t()
+  def area_name(name), do: AreaAttribution.of_name(name)
+
+  @doc "The area a SQL statement reads (`AreaAttribution.of_statement/1`), or `\"unknown\"`."
+  @spec area_of_statement(term()) :: String.t()
+  def area_of_statement(statement), do: AreaAttribution.of_statement(statement)
+
+  @doc "The `cadence.area` value of a span whose area is not known."
+  @spec unknown_area() :: String.t()
+  def unknown_area, do: AreaAttribution.unknown()
+
+  @doc "The area names, one per ADR-026 area (the values `cadence.area` takes besides `web`)."
+  @spec area_names() :: [String.t()]
+  def area_names, do: AreaAttribution.areas()
 
   @spec setup_repo_tracing() :: :ok
   def setup_repo_tracing do

@@ -12,7 +12,7 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupController do
   alias Cadence.Commanding.Requests, as: ManagementCommanding
   alias Cadence.Commanding.Requests.Contracts.CommandPolicy
 
-  alias Cadence.Commanding.CommandGroupViews.{Page, Rows}
+  alias Cadence.Commanding.CommandGroupViews.{Page, Rows, Tabs, YourGo}
 
   alias Cadence.Commanding.{
     CommandEndpoints,
@@ -96,7 +96,7 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupController do
          {:ok, preflight} <- CommandPreflight.review(org(conn), mission(conn), group) do
       carried =
         for %{kind: :hold_acknowledged, payload: payload} <-
-              Rows.events(mission(conn), id),
+              Rows.events(mission(conn), id, kinds: ["hold_acknowledged"]),
             do: %{key: payload["key"], hold_basis: payload["hold_basis"], carried: true}
 
       case CommandPreflight.holds(preflight, carried ++ acks) do
@@ -150,7 +150,7 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupController do
 
       json(conn, %{
         data: %{groups: Enum.map(groups, &CommandGroupJSON.summary/1)},
-        meta: %{next_cursor: page.next_cursor}
+        meta: %{next_cursor: page.next_cursor, counts: tab_counts(conn, opts)}
       })
     else
       {:error, :invalid_cursor} ->
@@ -162,6 +162,55 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupController do
       error ->
         CommandGroupProblems.respond(conn, error)
     end
+  end
+
+  # QA-11701 (R124): the phone's "Your GO" in one read. `target` is a spacecraft id or `scid:<n>`
+  # (resolved by SpacecraftRef); `data` is null when nothing awaits the viewer on that craft, else
+  # the request as `show` renders it, its re-check as `review_preflight` does, and its HOLD
+  # acknowledgements as `events?kind=hold_acknowledged` does.
+  def awaiting_go(conn, params) do
+    with {:ok, spacecraft_id} <- awaiting_target(params),
+         {:ok, found} <-
+           YourGo.for_spacecraft(org(conn), mission(conn), viewer(conn), spacecraft_id) do
+      json(conn, %{data: found && awaiting_go_body(conn, found)})
+    else
+      error -> CommandGroupProblems.respond(conn, error)
+    end
+  end
+
+  defp awaiting_target(params) do
+    case blank_to_nil(params["target"]) do
+      nil -> {:error, {:invalid_params, %{"target" => "is required"}}}
+      id -> {:ok, id}
+    end
+  end
+
+  defp awaiting_go_body(conn, %{view: view, review: review, holds: holds}) do
+    [view] = with_uplink(conn, [view])
+
+    %{
+      group: CommandGroupJSON.show_first_page(view),
+      review: CommandGroupJSON.preflight(review),
+      holds: CommandGroupJSON.events(holds)
+    }
+  end
+
+  # R80: the groups with commands still queued, under the pass each waits on; no progress.
+  def waiting(conn, _params) do
+    waiting = PassUplink.waiting(org(conn), mission(conn), limit: 100)
+
+    json(conn, %{
+      data: %{passes: waiting.passes, unplaced: waiting.unplaced},
+      meta: %{groups: waiting.groups, more: waiting.more}
+    })
+  end
+
+  # R55: what each tab holds, over every group of the mission, read with the first page of a
+  # tabbed list (`tab=`, no cursor): the console says its counts and its "nothing awaits your GO"
+  # from these, not from the pages it has loaded. Other reads carry `counts: null`.
+  defp tab_counts(conn, opts) do
+    if opts[:tab] && is_nil(opts[:cursor]),
+      do: conn |> org() |> Tabs.counts(mission(conn), viewer(conn))
   end
 
   def show(conn, %{"command_group_id" => id}) do
@@ -178,8 +227,8 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupController do
   # #795: a group's targets and its events, a page at a time, under show's own authorization.
   # `stage` and `q` filter the targets; a cursor of another group, mission or list is a 422.
   def targets(conn, %{"command_group_id" => id} = params) do
-    with {:ok, view} <- CommandGroupViews.get(org(conn), mission(conn), id, viewer(conn)),
-         {:ok, page} <- Page.targets(view, params) do
+    with {:ok, group} <- ControlCommandGroups.fetch(org(conn), mission(conn), id),
+         {:ok, page} <- Page.targets(org(conn), mission(conn), group, params) do
       json(conn, %{
         data: %{targets: CommandGroupJSON.targets(page.targets)},
         meta: %{total: page.total, next_cursor: page.next_cursor}
@@ -190,8 +239,8 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupController do
   end
 
   def events(conn, %{"command_group_id" => id} = params) do
-    with {:ok, view} <- CommandGroupViews.get(org(conn), mission(conn), id, viewer(conn)),
-         {:ok, page} <- Page.events(view, params) do
+    with {:ok, group} <- ControlCommandGroups.fetch(org(conn), mission(conn), id),
+         {:ok, page} <- Page.events(mission(conn), group, params) do
       json(conn, %{
         data: %{events: CommandGroupJSON.events(page.events)},
         meta: %{total: page.total, next_cursor: page.next_cursor}

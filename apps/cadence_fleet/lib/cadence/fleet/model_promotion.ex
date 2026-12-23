@@ -248,6 +248,16 @@ defmodule Cadence.Fleet.ModelPromotion do
     do: SpacecraftBindings.runtime_basis(activation, source_endpoint_id)
 
   @doc """
+  The runtime basis commands run against for many source endpoints of a fleet activation at once
+  (`SpacecraftBindings.command_runtime_bases/2`): `%{source_id => {:ok, basis} | {:error, reason}}`.
+  """
+  @spec command_runtime_bases(BindingSetActivation.t(), [binary() | nil]) :: %{
+          (binary() | nil) => {:ok, map()} | {:error, term()}
+        }
+  def command_runtime_bases(%BindingSetActivation{} = activation, source_ids),
+    do: SpacecraftBindings.command_runtime_bases(activation, source_ids)
+
+  @doc """
   The command authoring basis of many source endpoints at once, `%{source_id => {:ok, basis} |
   {:error, reason}}` (`SpacecraftBindings.command_bases/2`).
   """

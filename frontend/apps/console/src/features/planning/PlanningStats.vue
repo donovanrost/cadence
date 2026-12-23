@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { decoders } from "@/api";
 import { ApStatTile } from "@/ui";
 import type { PlanningSummary } from "./api/index.ts";
 
@@ -14,7 +15,10 @@ defineProps<{ summary: PlanningSummary }>();
       :denominator="summary.coverage.spacecraft_total"
       :state="summary.coverage.covered < summary.coverage.spacecraft_total ? 'caution' : 'neutral'"
     />
-    <ApStatTile label="Templates" :value="summary.templates.length" />
+    <ApStatTile
+      label="Templates"
+      :value="summary.templates.length + decoders.omittedOf(summary.templates)"
+    />
     <ApStatTile
       label="Contacts per day"
       :value="summary.coverage.contacts_per_day"

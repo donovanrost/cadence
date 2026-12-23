@@ -28,7 +28,6 @@ import {
   formatRate,
   heroStatus,
   limitSegments,
-  neighbours,
   pickAlarm,
   ratePerHour,
   sisters,
@@ -87,6 +86,7 @@ describe("limitSegments", () => {
       from: iso(0),
       to: iso(6 * hour),
       intervals: [interval(-hour, 2 * hour, 24), interval(2 * hour, null, 24.5)],
+      truncated: false,
     };
     const segments = limitSegments(intervals, window, null);
     expect(segments.map((s) => [s.from, s.to, s.value])).toEqual([
@@ -106,12 +106,14 @@ describe("history decoding", () => {
     to: "2026-11-08T01:00:00Z",
     bucket_width_ms: 7200,
     truncated: false,
+    resolution: "raw",
     buckets,
   });
   const b = (t: string, min: number, mean: number, max: number) => ({
     t,
     t_end: t,
     min,
+    last: mean,
     mean,
     max,
     count: 1,
@@ -191,14 +193,6 @@ describe("investigate model", () => {
     expect(sentence).toBe(
       "VBAT over 6H, falling from 26.8 to 23.4, range 23.4 to 26.8, crossing the 24 red limit.",
     );
-  });
-
-  it("steps through the plane by slot", () => {
-    const fleet = [spacecraftRow(1), spacecraftRow(2), spacecraftRow(3), spacecraftRow(26)];
-    const at = (scid: number) => fleet.find((sc) => sc.scid === scid) ?? spacecraftRow(scid);
-    const { prev, next } = neighbours(fleet, at(2));
-    expect([prev?.scid, next?.scid]).toEqual([1, 3]);
-    expect(neighbours(fleet, at(3)).next).toBeNull();
   });
 
   it("finds sisters: same plane, same point, active", () => {

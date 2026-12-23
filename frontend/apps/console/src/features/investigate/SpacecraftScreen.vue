@@ -5,7 +5,7 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useFleetPosture, useMissionScope } from "@/shell/index.ts";
 import { ApButton, ApEmptyState, ApPanel, ApRemote } from "@/ui";
-import { useFleet } from "@/features/fleet/index.ts";
+import { useFleetSpacecraft } from "@/features/fleet/index.ts";
 import InvestigateTab from "./InvestigateTab.vue";
 import NotBuiltTab from "./NotBuiltTab.vue";
 import HistoryTab from "./history/HistoryTab.vue";
@@ -15,98 +15,120 @@ import PassesTab from "./passes/PassesTab.vue";
 import ConfigurationTab from "./configuration/ConfigurationTab.vue";
 import TelemetryTab from "./telemetry/TelemetryTab.vue";
 import SpacecraftHeader from "./SpacecraftHeader.vue";
-import { heroStatus, neighbours } from "./model.ts";
+import { heroStatus } from "./model.ts";
 import { useSpacecraftAlarms } from "./useInvestigate.ts";
 
 /** Spacecraft detail (route ops.spacecraft): shared header + tabs; J2 Investigate is the first tab. */
 const scope = useMissionScope();
 const route = useRoute("ops.spacecraft");
 const missionId = computed(() => scope.value.mission.id);
-const fleet = useFleet(missionId);
+const scid = computed(() => scidParam(route.params.scId));
+/** The spacecraft's fleet row and its neighbours, `scid:<n>` straight from the route (R50c). */
+const fleet = useFleetSpacecraft(missionId, scid);
 /** Ground limits configured, from the shell's /counts posture (#847); assumed until it answers. */
 const posture = useFleetPosture();
 
-const scid = computed(() => scidParam(route.params.scId));
 const tab = computed((): SpacecraftTab => route.params.tab || "investigate");
-/** The spacecraft id (not the SCID in the route) for the alarm read. */
-const spacecraftId = computed(() => {
-  const s = fleet.state.value;
-  return s.status === "ready"
-    ? (s.value.spacecraft.find((row) => row.scid === scid.value)?.id ?? null)
-    : null;
-});
-/** Owned here so the header's status and the Investigate tab agree on one read. */
-const alarms = useSpacecraftAlarms(missionId, spacecraftId);
+/** The alarm read goes by the SCID too (the server resolves `scid:<n>`), so it needs no lookup first. */
+const alarms = useSpacecraftAlarms(
+  missionId,
+  computed(() => (scid.value === null ? null : `scid:${scid.value}`)),
+);
 const lookup = computed(() => {
   const state = fleet.state.value;
   if (state.status !== "ready") return null;
-  const sc = state.value.spacecraft.find((row) => row.scid === scid.value) ?? null;
-  if (!sc) return null;
   const a = alarms.state.value;
   return {
-    sc,
-    ...neighbours(state.value.spacecraft, sc),
+    sc: state.value.spacecraft,
+    prev: state.value.prev,
+    next: state.value.next,
     hero: heroStatus(
-      sc,
+      state.value.spacecraft,
       a.status === "ready" ? a.value.alarms : null,
-      Date.parse(state.value.observed_at),
+      state.receivedAt.getTime(),
     ),
   };
+});
+/** The SCID is in no spacecraft of this mission: a state of its own, not a failed read. */
+const notFound = computed(() => {
+  if (scid.value === null) return true;
+  const state = fleet.state.value;
+  return state.status === "failed" && state.error.kind === "not_found";
 });
 </script>
 
 <template>
   <!-- Console layout from the `console` breakpoint up; below it the whole screen scrolls. -->
   <div class="flex min-h-0 flex-1 flex-col gap-3 max-console:overflow-auto">
-    <ApRemote :state="fleet.state.value" loading-label="LOADING SPACECRAFT…" @retry="fleet.refetch">
-      <template #default>
-        <template v-if="lookup">
-          <SpacecraftHeader
-            :sc="lookup.sc"
-            :hero="lookup.hero"
-            :prev="lookup.prev"
-            :next="lookup.next"
-            :tab="tab"
-          />
-          <InvestigateTab
-            v-if="tab === 'investigate'"
-            :key="lookup.sc.id"
-            :sc="lookup.sc"
-            :alarms="alarms.state.value"
-            :more="{
-              load: () => void alarms.more(),
-              busy: alarms.moreBusy.value,
-              failed: alarms.moreError.value !== null,
-            }"
-            :limits-configured="posture?.limits_configured !== false"
-            :fleet="fleet.state.value.status === 'ready' ? fleet.state.value.value.spacecraft : []"
-            @retry="alarms.refetch"
-          />
-          <TelemetryTab
-            v-else-if="tab === 'telemetry'"
-            :key="`t-${lookup.sc.id}`"
-            :sc="lookup.sc"
-          />
-          <ConfigurationTab
-            v-else-if="tab === 'configuration'"
-            :key="`c-${lookup.sc.id}`"
-            :sc="lookup.sc"
-          />
-          <PassesTab v-else-if="tab === 'passes'" :key="`p-${lookup.sc.id}`" :sc="lookup.sc" />
-          <UplinkTab v-else-if="tab === 'uplink'" :key="`u-${lookup.sc.id}`" :sc="lookup.sc" />
-          <HistoryTab v-else-if="tab === 'history'" :key="`h-${lookup.sc.id}`" :sc="lookup.sc" />
-          <PointsTab v-else-if="tab === 'points'" :key="`pt-${lookup.sc.id}`" :sc="lookup.sc" />
-          <NotBuiltTab v-else :tab="tab" :sc="lookup.sc" />
-        </template>
-        <ApPanel v-else index="A1" title="Spacecraft" flush>
-          <ApEmptyState
-            headline="Spacecraft not found"
-            :sentence="`No spacecraft with SCID ${scid} in ${scope.mission.name}.`"
-          >
-            <ApButton size="compact" :to="{ name: 'ops.fleet' }">Back to fleet</ApButton>
-          </ApEmptyState>
-        </ApPanel>
-      </template>
-    </ApRemote>
+    <ApPanel v-if="notFound" index="A1" title="Spacecraft" flush>
+      <ApEmptyState
+        headline="Spacecraft not found"
+        :sentence="`No spacecraft with SCID ${String(route.params.scId)} in ${scope.mission.name}.`"
+      >
+        <ApButton size="compact" :to="{ name: 'ops.fleet' }">Back to fleet</ApButton>
+      </ApEmptyState>
+    </ApPanel>
+    <template v-else-if="scid !== null">
+      <!-- The header shows its structure from the route's SCID while the row is read, so the tab
+           below it does not shift when the row lands (QA-MS301); the tabs read by SCID too (R94).
+           ApRemote speaks only for a failed read. -->
+      <ApRemote
+        v-if="fleet.state.value.status === 'failed'"
+        :state="fleet.state.value"
+        @retry="fleet.refetch"
+      />
+      <SpacecraftHeader
+        v-else
+        :sc="lookup?.sc ?? null"
+        :scid="scid"
+        :hero="lookup?.hero ?? null"
+        :prev="lookup?.prev ?? null"
+        :next="lookup?.next ?? null"
+        :tab="tab"
+      />
+      <InvestigateTab
+        v-if="tab === 'investigate'"
+        :key="scid"
+        :scid="scid"
+        :sc="lookup?.sc ?? null"
+        :row="fleet.state.value"
+        :alarms="alarms.state.value"
+        :more="{
+          load: () => void alarms.more(),
+          busy: alarms.moreBusy.value,
+          failed: alarms.moreError.value !== null,
+        }"
+        :limits-configured="posture?.limits_configured !== false"
+        @retry="alarms.refetch"
+        @retry-row="fleet.refetch"
+      />
+      <TelemetryTab
+        v-else-if="tab === 'telemetry'"
+        :key="`t-${scid}`"
+        :scid="scid"
+        :sc="lookup?.sc ?? null"
+      />
+      <ConfigurationTab v-else-if="tab === 'configuration'" :key="`c-${scid}`" :scid="scid" />
+      <PassesTab
+        v-else-if="tab === 'passes'"
+        :key="`p-${scid}`"
+        :scid="scid"
+        :sc="lookup?.sc ?? null"
+      />
+      <UplinkTab
+        v-else-if="tab === 'uplink'"
+        :key="`u-${scid}`"
+        :scid="scid"
+        :sc="lookup?.sc ?? null"
+      />
+      <HistoryTab
+        v-else-if="tab === 'history'"
+        :key="`h-${scid}`"
+        :scid="scid"
+        :sc="lookup?.sc ?? null"
+      />
+      <PointsTab v-else-if="tab === 'points'" :key="`pt-${scid}`" :scid="scid" />
+      <NotBuiltTab v-else-if="lookup" :tab="tab" :sc="lookup.sc" />
+    </template>
   </div>
 </template>

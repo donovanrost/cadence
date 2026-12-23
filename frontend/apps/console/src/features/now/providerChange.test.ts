@@ -23,6 +23,7 @@ const change = (conflict: string, o: Record<string, unknown> = {}) => ({
   since: null,
   due_at: null,
   count: 1,
+  member_count: 1,
   spacecraft: [],
   point: null,
   condition: null,

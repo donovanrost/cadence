@@ -1,12 +1,12 @@
 defmodule CadenceWeb.Console.Commanding.CommandGroupListParams do
   @moduledoc """
   U69 A5a/b/c: `GET /command-groups` query params for `CommandGroups.page/4`: `state`, `stage`,
-  `q`, `target`, `withdrawn_revision`, `awaiting_me`, `mine`, `cursor`, `limit`. Contract:
+  `q`, `target`, `withdrawn_revision`, `tab`, `awaiting_me`, `mine`, `cursor`, `limit`. Contract:
   commanding.md.
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Commanding.CommandGroupViews.Search
+  alias Cadence.Commanding.CommandGroupViews.{Search, Tabs}
 
   @states ~w(approval_pending queued rejected sent_back aborted)
 
@@ -20,6 +20,7 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupListParams do
           {:q, "q", &q/1},
           {:target, "target", &target/1},
           {:withdrawn_revision, "withdrawn_revision", &target/1},
+          {:tab, "tab", &tab/1},
           {:limit, "limit", &limit/1}
         ],
         {[], %{}},
@@ -82,7 +83,17 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupListParams do
   defp target(value) when is_binary(value) and byte_size(value) <= 255, do: {:ok, value}
   defp target(_value), do: {:error, "must be a spacecraft id"}
 
-  defp limit(nil), do: {:ok, 100}
+  defp tab(nil), do: {:ok, nil}
+  defp tab(""), do: {:ok, nil}
+
+  defp tab(value) do
+    case Tabs.parse(value) do
+      {:ok, tab} -> {:ok, tab}
+      :error -> {:error, "must be one of #{Enum.map_join(Tabs.tabs(), ", ", &Atom.to_string/1)}"}
+    end
+  end
+
+  defp limit(nil), do: {:ok, 25}
 
   defp limit(value) when is_binary(value) do
     case Integer.parse(value) do

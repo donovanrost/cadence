@@ -86,6 +86,6 @@ export function authorsLine(authors: readonly Author[], viewerId: string | null)
   const more = authors.length - shown.length;
   if (more > 0) return `Staged by ${shown.join(", ")} and ${more} more`;
   return shown.length === 1
-    ? `Staged by ${shown[0]}`
-    : `Staged by ${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
+    ? `Staged by ${shown[0] ?? ""}`
+    : `Staged by ${shown.slice(0, -1).join(", ")} and ${shown.at(-1) ?? ""}`;
 }

@@ -99,7 +99,11 @@ The list row, plus:
 - `passes: [{snapshot_id, spacecraft_id, station, starts_at, ends_at, synthetic, locked,
   listener_overlap}]`. `listener_overlap` (U58 (b), #361) is as on a booked pass
   ([contacts.md](contacts.md)), against the plan's other passes (`with.state: "planned"`) and the
-  mission's booked passes (`"booked"`), the plan's own bookings left out.
+  mission's booked passes (`"booked"`), the plan's own bookings left out. `passes` is a page: the
+  first 500 in selection order, `passes_page: {total, offset, limit}` says how many there are in
+  all. The counts, conflicts and demand are the whole plan's. The rest come from
+  `GET /contact-plans/:plan_id/passes[?version=n&offset=0&limit=500]` (`limit` at most 1,000),
+  which answers `{passes, passes_page}` with the same pass objects.
 - `demand: {rule_met, rule_total, coverage, spacecraft: [{spacecraft_id, rule_met, contacts: {have, need},
   reasons: [code]}], rules: [{requirement_id, version, spacecraft_id, text, source: "requirement",
   window}]}` (S2, from the version's persisted coverage). `rule_total` is the number of spacecraft
@@ -600,6 +604,15 @@ from alternatives). Editing a plan in review returns it to draft (the domain's r
 `409 plan_changed`, `404 plan_not_found`, `422 plan_not_editable` (`details.reason` is the domain
 code, e.g. a snapshot that doesn't belong to the plan's runs), `422 invalid_params`.
 
+### `GET /contact-plans/current?day=YYYY-MM-DD[&version=N]` (R96)
+
+`{plan: <plan detail> | null}`: the plan K1 opens for the day, in the shape of
+`GET /contact-plans/:plan_id`, so the console reads it beside the day's plans (S6) and not after
+them. The rule lives only here: the first base plan (never a repair proposal) that is not
+`superseded` or `canceled`; else the newest base plan when it is a superseded draft that says why;
+else `null` (a day with no plan is not an error). `version` reads that version of that plan.
+`422 invalid_params` for a missing or malformed `day` or `version`.
+
 ### `GET /contact-plans/:plan_id/alternatives?spacecraft_id=` (S4)
 
 `{plan_id, version, spacecraft_id, rule_met, contacts: {have, need}, alternatives: [{snapshot_id,
@@ -964,10 +977,13 @@ rationale, provider_constraints_document {allowed, excluded}, station_constraint
   without a contact"). `group` is `window` or `requirement`. `rationale` is required (a one-off
   must say why). `permissions` (#1160 row 4): `["planning.requirement.edit"] | []`, whether the
   caller may create one; the requirement detail carries the same for Edit, Close and Cancel.
-- `GET /requirements?spacecraft_id=&state=&source=&page=&limit=` → `{requirements: [row], page,
-  next_page}`. Each row is a requirement at its **current version**, most recently changed first.
+- `GET /requirements?spacecraft_id=&state=&source=&after=&limit=` → `{requirements: [row],
+  next_cursor}`. Each row is a requirement at its **current version**, most recently changed first.
+  The list pages by keyset (R103): `after` is the `next_cursor` of the page before (absent for the
+  first page; a value that is not one is `422 invalid_params {after}`), so a page costs a page
+  however deep it is and a requirement edited between two pages is never shown twice.
   `state` is `active | closed | canceled`; `source` is `one_off | template`; `limit` 1–200
-  (default 50); `next_page` is `null` on the last page. A row is `{id, state, version, spacecraft
+  (default 50); `next_cursor` is `null` on the last page. A row is `{id, state, version, spacecraft
   {id, name}, template_id | null, template_version | null, content, rule_summary, updated_at}`.
   `template_version` (U48) is the template version that generated it (Source "Block 1 daily ·
   v2"), `null` for a one-off. `updated_at` is the current version's time. `rule_summary` is the templates' sentence without a cadence, plus the gap limit

@@ -1,0 +1,69 @@
+{
+  "name": "aged-30d",
+  "seed": 20261216,
+  "days": 30,
+  "note": "Rates marked assumption have no source in the repo (DEC-H1-2 D-5 accepts them). Sources: dev/seed/planning.exs, docs/scale/2026-11-27-peak-50-after-692.md.",
+  "contacts": {
+    "per_craft_per_day": 4,
+    "window_seconds": 21600,
+    "pass_seconds": 480,
+    "aos_jitter_seconds": 20,
+    "outcome": {"realized": 0.95, "partial": 0.03, "missed": 0.02},
+    "provider_changes": 0.03,
+    "source": "planning.exs template (6 h interval), simulator pass_model; outcome mix is an assumption"
+  },
+  "commands": {
+    "sweep": {"groups_per_day": 1, "targets": "all", "commands": 1},
+    "adhoc": {"groups_per_day": 5, "targets": 10, "commands": 2},
+    "rollout": {"groups_per_week": 1, "targets": "all", "commands": 3},
+    "mix": {"NOOP": 0.4, "RESET_COUNTERS": 0.2, "SET_MODE": 0.4},
+    "end_states": {"verified": 0.90, "verification_failed": 0.04, "expired_unreleased": 0.03, "canceled": 0.03},
+    "retry": 0.05,
+    "recent_failure_hours": 24,
+    "residual": {"groups_awaiting_go": 3, "open_alarms": 2},
+    "source": "all assumption"
+  },
+  "planning": {
+    "window_seconds": 21600,
+    "lead_hours": 51,
+    "approval_minutes": 60,
+    "repair_fraction": 0.10,
+    "source": "dev/seed/planning.exs template (6 h interval), DEC-ORCH-9: one plan per 6 h window, repairs on 10%; lead and approval times are assumptions"
+  },
+  "reservation_changes": {
+    "classification": {"policy_accept": 0.60, "approval_required": 0.25, "acknowledgment_required": 0.10, "observation": 0.05},
+    "approved_share": 0.80,
+    "source": "assumption; changes follow the contacts.provider_changes rate (one revision 1 to 2 per moved pass)"
+  },
+  "provider_events": {
+    "per_reservation": ["reservation.confirmed", "contact.completed"],
+    "moved_adds": "reservation.revised",
+    "source": "assumption; one inbox entry and one inline evidence row per event"
+  },
+  "configuration": {
+    "change_sets": 12,
+    "entries_per_set": 40,
+    "fleet_edits_per_week": 2,
+    "model_revisions_per_week": 1,
+    "first_revision": 5,
+    "source": "DEC-ORCH-9 (12 change sets of about 40 entries, 2 fleet-wide edits and 1 mission-model revision a week); first_revision follows the seed's four revisions"
+  },
+  "alarms": {
+    "limit_transitions_per_craft_pass": 0.1,
+    "passes_per_episode": 40,
+    "acknowledged": 0.8,
+    "source": "assumption, replaced by the calibration run when it finds a rate"
+  },
+  "telemetry": {
+    "points": ["HK", "THERM", "EPS", "ADCS", "COMM", "PAYLOAD"],
+    "focus_scids": 10,
+    "focus_recent_days": 7,
+    "focus_recent_interval_s": 10,
+    "focus_old_interval_s": 60,
+    "bulk_samples_per_point_per_pass": 1,
+    "points_per_packet": {"HK": 10, "THERM": 11, "EPS": 15, "ADCS": 15, "COMM": 9, "PAYLOAD": 8},
+    "bytes_per_row_upper_bound": 1499,
+    "source": "dev/catalogs/demo_spacecraft.yaml; scorecard bytes per row"
+  },
+  "disk": {"questdb_budget_gb": 20, "abort_free_gib": 25}
+}

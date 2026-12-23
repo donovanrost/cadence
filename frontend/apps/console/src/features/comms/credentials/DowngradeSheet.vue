@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
+import { firstOfText } from "@/api/omittedText.ts";
 import { ApButton, ApCallout, ApRemote, ApSelect, ApSheet } from "@/ui";
 import { EGRESS_NOT_READY, egressReady, type DeliveryChoice } from "../provider-options.ts";
 import { fetchProviderOptions } from "../api.ts";
@@ -117,6 +118,7 @@ defineExpose({ open });
             label="Plaintext delivery profile"
             placeholder="Choose…"
             :options="deliveryOptions(value.deliveries)"
+            :hint="firstOfText(value.deliveries, 'delivery profiles')"
           />
         </template>
       </ApRemote>

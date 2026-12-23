@@ -108,7 +108,8 @@ defmodule Cadence.Fleet.Applications.TelemetryDecomFixtures do
     spacecraft =
       Spacecraft.new(%{
         mission_id: mission_id,
-        display_name: Keyword.fetch!(opts, :display_name)
+        display_name: Keyword.fetch!(opts, :display_name),
+        scid: Keyword.get(opts, :scid)
       })
 
     {:ok, persisted} = SpacecraftStore.persist_spacecraft(organization_id, spacecraft)

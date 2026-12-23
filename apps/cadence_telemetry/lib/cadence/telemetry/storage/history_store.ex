@@ -10,6 +10,20 @@ defmodule Cadence.Telemetry.Storage.HistoryStore do
 
   @default_backend Cadence.Telemetry.Storage.HistoryStore.Noop
 
+  # What a window may hold before it is answered by the store's aggregate instead of its samples
+  # (QA-2310). A raw read returns at most one row more (`read_limit/0`), so a caller that asks for
+  # `max_samples() + 1` learns the window is larger than the cap instead of being handed a clamped
+  # list that looks complete.
+  @max_samples 10_000
+
+  @doc "The most samples a window may hold to be answered raw; larger windows are bucketed or marked truncated."
+  @spec max_samples() :: pos_integer()
+  def max_samples, do: @max_samples
+
+  @doc "The most rows one raw history read returns: the cap and the one row that says the window is larger."
+  @spec read_limit() :: pos_integer()
+  def read_limit, do: @max_samples + 1
+
   @type policy :: %{
           required(:backend) => module(),
           required(:backend_opts) => keyword(),

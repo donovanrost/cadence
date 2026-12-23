@@ -144,11 +144,22 @@ export function usedByPlaylists(e: ApiError): readonly string[] | null {
     e,
     decoders.object({
       used_by: decoders.object({
-        playlists: decoders.array(decoders.object({ name: decoders.string }), 500),
+        // Every playlist showing the dashboard (no limit server-side): a long list thins, never hides the refusal.
+        playlists: decoders.cut(
+          decoders.object({ name: decoders.string }),
+          500,
+          "Playlists of a dashboard",
+        ),
       }),
     }),
   );
-  return det ? det.used_by.playlists.map((p) => p.name) : [];
+  // The names keep the count of the playlists the reader cut, for `joinCut` and `cutTotal` (QA-13301).
+  return det
+    ? decoders.withOmitted(
+        det.used_by.playlists.map((p) => p.name),
+        decoders.omittedOf(det.used_by.playlists),
+      )
+    : [];
 }
 
 /** The server's `/console/…` url as a router path (the router's base is `/console/`). */

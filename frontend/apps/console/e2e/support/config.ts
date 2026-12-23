@@ -82,3 +82,22 @@ export async function hasForeignStagedChanges(
   const changes = Array.isArray(set["changes"]) ? set["changes"].filter(isJson) : [];
   return changes.some((c) => !(typeof c["summary"] === "string" && c["summary"].includes(marker)));
 }
+
+/**
+ * Reviews the open change set as `request`'s persona (a different person from the one who
+ * submitted it: the mission applies a change set only after someone who didn't stage it approves).
+ * Returns the response status.
+ */
+export async function reviewOpenSet(
+  request: APIRequestContext,
+  decision: "approve" | "send_back",
+  comment: string,
+): Promise<number> {
+  const set = (await configState(request))["change_set"];
+  if (!isJson(set)) throw new Error("no open change set to review");
+  const response = await request.post(`${base}/change-sets/${String(set["id"])}/review`, {
+    headers: { "x-csrf-token": await csrf(request) },
+    data: { decision, comment, expected_version: set["version"] },
+  });
+  return response.status();
+}

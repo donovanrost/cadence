@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ActivationsWaiting } from "@/features/activations/index.ts";
-import { computed, onScopeDispose, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
@@ -14,21 +14,15 @@ import type { SubmitResult } from "./actions.ts";
 import { blockingReason } from "./itemLines.ts";
 import { useHeldChecks } from "./checks-view.ts";
 import { conflictOps } from "./rebase.ts";
-import { refreshConfigState } from "./useConfigState.ts";
-import { fetchConfigState } from "./api/index.ts";
+import { useConfigState } from "./useConfigState.ts";
 import type { ConfigState } from "./shapes.ts";
 
 /** Setup › Staged changes: review & apply the mission's one change set (Changes.md §3). */
 const scope = useMissionScope();
 const missionId = computed(() => scope.value.mission.id);
-const query = useRemoteQuery(missionId, fetchConfigState);
-const state = query.state;
-/** Refetch this page and the shared chrome (top bar status, staged bar). */
-function refetch() {
-  query.refetch();
-  refreshConfigState(missionId.value);
-}
-useMissionInvalidation(missionId, ["configuration"], refetch);
+// One read of the config state for the page and the shell chrome (top bar status, staged bar);
+// the shared query follows `configuration` hints itself (QA-2514).
+const { state, refetch } = useConfigState(missionId.value);
 
 // The dry run of the open set, re-run whenever the set's version moves.
 const previewKey = computed(() => {
@@ -51,7 +45,8 @@ const checks = useHeldChecks(
 
 /**
  * #65 (ux): a blocking hold clears without the set changing (commands finish, a configuration is
- * activated), so while one blocks, re-run the checks on those updates and every 15 s as a backstop.
+ * activated), so while one blocks, re-run the checks on those updates. No timer: a reconnect also
+ * re-runs them, and a missed hint ends at the next one (QA-2513).
  */
 const conflicts = computed(() =>
   conflictOps(preview.state.value.status === "ready" ? preview.state.value.value : null),
@@ -68,10 +63,6 @@ useMissionInvalidation(
   },
   { throttleMs: 2_000 },
 );
-const blockingPoll = setInterval(() => {
-  if (blockingNow.value) preview.refetch();
-}, 15_000);
-onScopeDispose(() => clearInterval(blockingPoll));
 
 function reloadAll() {
   refetch();

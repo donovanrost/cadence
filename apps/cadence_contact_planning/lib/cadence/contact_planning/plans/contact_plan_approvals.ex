@@ -3,6 +3,7 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovals do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -66,9 +67,13 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovals do
   # and publishes after its commit. Inside a transaction PlanUpdates only delays the publish, so it
   # would still go out if the caller's transaction rolled back.
   defp publish_unless_deferred(result, organization_id, mission_id, opts) do
-    if Keyword.get(opts, :publish, true),
-      do: PlanUpdates.published(result, organization_id, mission_id),
-      else: result
+    if Keyword.get(opts, :publish, true) do
+      result
+      |> PlanUpdates.published(organization_id, mission_id)
+      |> Audited.publish_result(organization_id, "contacts", mission_id)
+    else
+      result
+    end
   end
 
   defp approve_unpublished(
@@ -94,22 +99,26 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovals do
 
   @doc """
   #273: the plan version's passes whose booking window has closed at `now`, by the ONE rule
-  (`ExpiredPasses`): `{:ok, %{ids, skipped, digest, next_expiry_at}}`. The plan read shows it (and
-  its digest) before anyone decides; the approve recomputes it under the plan row lock with the
-  decision's own `now`. Read-only.
+  (`ExpiredPasses`). The plan read shows it (and its digest) before anyone decides; the approve
+  recomputes it under the plan row lock with the decision's own `now`. Read-only: it takes the
+  plan and the version number the caller has already read, and reads only the passes' expiries.
+  `opts[:passes]` is the version's selected passes when the caller has loaded them (a plan read):
+  the set is computed from them and nothing is read.
   """
-  @spec expired_set(binary(), binary(), binary(), pos_integer(), DateTime.t()) ::
-          {:ok, ExpiredPasses.t()} | {:error, term()}
-  def expired_set(organization_id, mission_id, plan_id, version, %DateTime{} = now)
-      when is_binary(organization_id) and is_binary(mission_id) and is_binary(plan_id) and
-             is_integer(version) and version > 0 do
-    with {:ok, plan_row} <- fetch_plan_row(organization_id, mission_id, plan_id),
-         {:ok, version_row} <- fetch_version_row(plan_row, version) do
-      plan_row
-      |> selected_snapshots(ContactPlanVersionRow.to_domain(version_row))
-      |> ExpiredPasses.compute(now)
-      |> then(&{:ok, &1})
-    end
+  @spec expired_set(ContactPlan.t(), pos_integer(), DateTime.t(), keyword()) ::
+          ExpiredPasses.t()
+  def expired_set(%ContactPlan{} = plan, version, %DateTime{} = now, opts \\ [])
+      when is_integer(version) and version > 0 do
+    opts
+    |> Keyword.get_lazy(:passes, fn ->
+      ContactPlans.selected_expiries(
+        plan.organization_id,
+        plan.mission_id,
+        plan.contact_plan_id,
+        version
+      )
+    end)
+    |> ExpiredPasses.compute(now)
   end
 
   @spec reject(
@@ -142,6 +151,7 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovals do
       opts
     )
     |> PlanUpdates.published(current_scope.organization_id, mission_id)
+    |> Audited.publish_result(current_scope.organization_id, "contacts", mission_id)
   end
 
   defp reject_unpublished(
@@ -174,6 +184,40 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovals do
         approval.contact_plan_id == ^plan_id
     )
     |> order_by([approval], desc: approval.contact_plan_version, desc: approval.decided_at)
+    |> Repo.all()
+    |> Enum.map(&ContactPlanApprovalRow.to_domain/1)
+  end
+
+  @doc """
+  The approval decisions of every plan of `mission_ids`, from `since` on (all without it), in the
+  order `list/3` gives them plan by plan (plans newest-updated first, a plan's decisions newest
+  version first): one statement whatever the number of missions or plans.
+  """
+  @spec list_many(binary(), [binary()], DateTime.t() | nil) :: [ContactPlanApproval.t()]
+  def list_many(_organization_id, [], _since), do: []
+
+  def list_many(organization_id, mission_ids, since) do
+    ContactPlanApprovalRow
+    |> join(:inner, [approval], plan in ContactPlanRow,
+      on:
+        plan.organization_id == approval.organization_id and
+          plan.mission_id == approval.mission_id and
+          plan.contact_plan_id == approval.contact_plan_id
+    )
+    |> where(
+      [approval],
+      approval.organization_id == ^organization_id and approval.mission_id in ^mission_ids
+    )
+    |> then(fn query ->
+      if since, do: where(query, [approval], approval.decided_at >= ^since), else: query
+    end)
+    |> order_by([approval, plan],
+      desc: plan.updated_at,
+      asc: plan.contact_plan_id,
+      desc: approval.contact_plan_version,
+      desc: approval.decided_at
+    )
+    |> select([approval], approval)
     |> Repo.all()
     |> Enum.map(&ContactPlanApprovalRow.to_domain/1)
   end
@@ -518,9 +562,6 @@ defmodule Cadence.ContactPlanning.Plans.ContactPlanApprovals do
     |> lock("FOR UPDATE")
     |> one_plan()
   end
-
-  defp fetch_plan_row(organization_id, mission_id, plan_id),
-    do: organization_id |> plan_query(mission_id, plan_id) |> one_plan()
 
   defp plan_query(organization_id, mission_id, plan_id) do
     where(

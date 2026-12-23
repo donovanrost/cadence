@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ApPanel, plural } from "@/ui";
+import { ApPanel, formatCount, plural } from "@/ui";
 import { humanize } from "./itemLines.ts";
 import { configKindText, type EntryOp } from "./shapes.ts";
 import { isKnown, type Unrecognized } from "@/api";
@@ -7,7 +7,7 @@ import FieldRows from "./FieldRows.vue";
 import type { RevisionEntry } from "./shapes.ts";
 
 /** What a revision changed: per entity, `path  − before  + after` rows (Changes.md §4). */
-defineProps<{ entries: readonly RevisionEntry[] }>();
+const props = defineProps<{ entries: readonly RevisionEntry[]; total?: number | undefined }>();
 const verbs: Readonly<Record<EntryOp, string>> = {
   create: "Added",
   update: "Changed",
@@ -18,7 +18,16 @@ const verb = (op: EntryOp | Unrecognized) => (isKnown(op) ? verbs[op] : humanize
 </script>
 
 <template>
-  <ApPanel index="V2" title="Changes" :meta="plural(entries.length, 'change')" flush>
+  <ApPanel
+    index="V2"
+    title="Changes"
+    :meta="
+      props.total !== undefined && props.total > entries.length
+        ? `${formatCount(entries.length)} of ${plural(props.total, 'change')}`
+        : plural(entries.length, 'change')
+    "
+    flush
+  >
     <ul class="m-0 list-none p-0">
       <li
         v-for="(entry, i) in entries"

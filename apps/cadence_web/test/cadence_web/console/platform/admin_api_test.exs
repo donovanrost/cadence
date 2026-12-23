@@ -297,6 +297,8 @@ defmodule CadenceWeb.Console.Platform.AdminAPITest do
     assert Enum.any?(actions, &String.starts_with?(&1, "Entered admin mode (until "))
     refute body =~ TestFixtures.default_password()
 
+    TestFixtures.build_audit!(c.org.organization_id)
+
     org_audit =
       c.member
       |> TestFixtures.member_conn()

@@ -11,6 +11,7 @@ defmodule Cadence.Contacts.Schedule do
   alias Cadence.Contacts.Schedule.{
     ContactRuntimeConfig,
     ContactStore,
+    HealthSample,
     OpenContacts,
     ScheduledContactRevisions,
     Scheduler,
@@ -103,6 +104,18 @@ defmodule Cadence.Contacts.Schedule do
     ContactStore.list_actions(organization_id, mission_id, opts)
   end
 
+  @doc "`list_contact_actions/3` for several missions and from `since` on, in one read."
+  @spec list_contact_actions_many(binary(), [binary()], DateTime.t() | nil) :: [ContactAction.t()]
+  def list_contact_actions_many(organization_id, mission_ids, since),
+    do: ContactStore.list_actions_many(organization_id, mission_ids, since)
+
+  @doc "Realized contacts by `{mission_id, realized_contact_id}`, for ids in several missions, in one read."
+  @spec fetch_realized_contacts_in(binary(), [binary()], [binary()]) :: %{
+          {binary(), binary()} => RealizedContact.t()
+        }
+  def fetch_realized_contacts_in(organization_id, mission_ids, ids),
+    do: ContactStore.fetch_realized_in(organization_id, mission_ids, ids)
+
   @spec persist_realized_contact(RealizedContact.t()) ::
           {:ok, RealizedContact.t()} | {:error, term()}
   def persist_realized_contact(%RealizedContact{} = realized_contact) do
@@ -189,6 +202,10 @@ defmodule Cadence.Contacts.Schedule do
 
   @doc "`resolve_contact_paths/1` for many contacts in one read."
   def resolve_contact_paths_many(contacts), do: ContactRuntimeConfig.resolve_paths_many(contacts)
+
+  @doc "What the mission health sampler reads of a mission's contacts, bounded: `HealthSample`."
+  @spec health_sample(binary(), DateTime.t()) :: HealthSample.t()
+  def health_sample(mission_id, %DateTime{} = since), do: HealthSample.load(mission_id, since)
 
   @doc "The mission's contacts that are defined or active."
   @spec list_open_contacts(binary(), binary()) :: [RealizedContact.t()]

@@ -10,8 +10,10 @@ defmodule Cadence.Fleet.ActivationRequests do
   """
 
   alias Cadence.Fleet.ActivationExecution, as: ControlActivations
+  alias Cadence.Fleet.ActivationExecution.Preflight
   alias Cadence.Fleet.ActivationRequests.{ConfigurationChanges, Refusals, Rows}
   alias Cadence.Fleet.Activations, as: ManagementActivations
+  alias Cadence.Fleet.BindingSetHash
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ExitShape
   alias Cadence.Platform.Missions
@@ -79,19 +81,25 @@ defmodule Cadence.Fleet.ActivationRequests do
           {:ok, map()} | {:error, term()}
   def approve(%Scope{} = scope, mission_id, request_id, params, opts \\ []) do
     # `:execute` is a test seam for an apply that exits (default `ControlActivations.execute/1`).
-    {run, opts} = Keyword.pop(opts, :execute, &ControlActivations.execute/1)
+    {run, opts} = Keyword.pop(opts, :execute)
 
-    with {:ok, reason} <- reason(params["reason"]),
-         {:ok, request} <- pending(scope, mission_id, request_id),
-         {:ok, _request, _decision, approved} <-
-           scope
-           |> ControlActivations.approve(request_id, reason, opts)
-           |> Refusals.explain(scope.organization_id, mission_id, request)
-           |> decision_result() do
-      outcome = run |> execute(approved) |> outcome()
-      announce(scope, mission_id)
-      reply(scope, mission_id, request_id, outcome)
-    end
+    # The approval's check and the apply's read hash the one set once (QA-14501).
+    BindingSetHash.scoped(fn ->
+      with {:ok, reason} <- reason(params["reason"]),
+           {:ok, request} <- pending(scope, mission_id, request_id),
+           # The set is read and hashed once, before the approval's locks, and handed to the apply:
+           # the version is immutable, so the apply's own read would be the same rows (QA-14501).
+           prepared = prepared(scope, request_id),
+           {:ok, _request, _decision, approved} <-
+             scope
+             |> ControlActivations.approve(request_id, reason, with_prepared(opts, prepared))
+             |> Refusals.explain(scope.organization_id, mission_id, request)
+             |> decision_result() do
+        outcome = run |> execute(approved, prepared) |> outcome()
+        announce(scope, mission_id)
+        reply(scope, mission_id, request_id, outcome)
+      end
+    end)
   end
 
   @spec reject(Scope.t(), binary(), binary(), map()) :: {:ok, map()} | {:error, term()}
@@ -143,7 +151,29 @@ defmodule Cadence.Fleet.ActivationRequests do
 
   # An apply that raised, exited (a pool or GenServer timeout) or threw still leaves the request
   # approved: it reads as needs_review, never a 500 for a recorded approval (#263, ca-security).
-  defp execute(run, approved) do
+  defp prepared(scope, request_id) do
+    with {:ok, domain} <- ManagementActivations.fetch(scope, request_id),
+         {:ok, prepared} <- Preflight.prepare(domain) do
+      prepared
+    else
+      _unprepared -> nil
+    end
+  end
+
+  defp with_prepared(opts, nil), do: opts
+  defp with_prepared(opts, prepared), do: Keyword.put(opts, :prepared, prepared)
+
+  # `:execute` is the test seam; the default hands the apply the set already read.
+  defp execute(nil, approved, prepared) do
+    ControlActivations.execute(approved, with_prepared([], prepared))
+  rescue
+    _error -> {:error, :activation_execution_raised}
+  catch
+    :exit, reason -> exited(approved, "exit: " <> ExitShape.describe(reason))
+    :throw, value -> exited(approved, "throw: " <> ExitShape.describe(value))
+  end
+
+  defp execute(run, approved, _prepared) do
     run.(approved)
   rescue
     _error -> {:error, :activation_execution_raised}

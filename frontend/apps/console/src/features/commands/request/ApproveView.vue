@@ -73,21 +73,30 @@ const differing = (p: Preflight) =>
             :meta="reviewValue ? checkMeta(reviewValue) : undefined"
             flush
           >
-            <ApRemote :state="review" loading-label="RE-CHECKING…" @retry="$emit('retryReview')">
-              <template #default="{ value }">
-                <ApCheckRows :rows="checkRows(value, targetName)" />
-                <div
-                  v-for="c in differing(value)"
-                  :key="c.position"
-                  class="flex flex-col gap-1 border-t border-hairline px-4 py-3"
-                >
-                  <p class="m-0 flex items-center gap-2 font-mono text-sm text-readout">
-                    {{ c.name }} <ApTag state="caution" label="Verifiers differ" />
-                  </p>
-                  <VerifierGroups :groups="c.verifier_groups" :name-of="shortName" />
-                </div>
-              </template>
-            </ApRemote>
+            <!-- QA-MS3b04: seven checks' worth of room (a row each: about 44 px, 110 px on a phone)
+                 until the re-check lands, so A3 and the decision below do not jump when it does. -->
+            <div
+              data-testid="review-slot"
+              :class="
+                review.status === 'loading' ? 'min-h-[308px] max-md:min-h-[770px]' : undefined
+              "
+            >
+              <ApRemote :state="review" loading-label="RE-CHECKING…" @retry="$emit('retryReview')">
+                <template #default="{ value }">
+                  <ApCheckRows :rows="checkRows(value, targetName)" />
+                  <div
+                    v-for="c in differing(value)"
+                    :key="c.position"
+                    class="flex flex-col gap-1 border-t border-hairline px-4 py-3"
+                  >
+                    <p class="m-0 flex items-center gap-2 font-mono text-sm text-readout">
+                      {{ c.name }} <ApTag state="caution" label="Verifiers differ" />
+                    </p>
+                    <VerifierGroups :groups="c.verifier_groups" :name-of="shortName" />
+                  </div>
+                </template>
+              </ApRemote>
+            </div>
           </ApPanel>
         </template>
       </RequestBrief>

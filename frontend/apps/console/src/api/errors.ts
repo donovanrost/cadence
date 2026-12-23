@@ -65,6 +65,9 @@ export const errorCodes = [
   "invalid_rollback_target",
   "nothing_to_roll_back",
   "rollback_in_progress",
+  // QA-12701: a stored change set holds at most 1,000 ops; a rollback undoes at most 1,000 entries.
+  "change_set_full",
+  "rollback_too_large",
   "reserved_metadata_key",
   "catalog_revision_not_found",
   "catalog_unavailable",

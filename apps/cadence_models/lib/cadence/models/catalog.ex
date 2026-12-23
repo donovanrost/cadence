@@ -157,6 +157,26 @@ defmodule Cadence.Models.Catalog do
     |> Enum.map(&ArtifactRow.to_domain/1)
   end
 
+  @doc """
+  What a list shows of source files: `%{artifact_id => %{name, format_key}}`. Selects those two
+  columns; the uploaded file itself is never read.
+  """
+  @spec artifact_labels(binary(), binary(), [binary()]) :: %{
+          binary() => %{name: binary(), format_key: binary()}
+        }
+  def artifact_labels(_organization_id, _mission_id, []), do: %{}
+
+  def artifact_labels(organization_id, mission_id, artifact_ids) do
+    from(row in ArtifactRow,
+      where:
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.artifact_id in ^artifact_ids,
+      select: {row.artifact_id, %{name: row.artifact_name, format_key: row.format_key}}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
   @spec start_import_run(binary(), binary(), binary(), binary(), keyword()) ::
           {:ok, ImportRun.t()} | {:error, term()}
   def start_import_run(organization_id, mission_id, artifact_id, importer_key, opts \\ [])
@@ -290,6 +310,12 @@ defmodule Cadence.Models.Catalog do
     to: ModelImporters,
     as: :list
 
+  @doc "The first person who imported each mission-model revision, in two statements."
+  @spec first_model_importers(binary(), binary(), [binary()]) :: %{binary() => binary()}
+  defdelegate first_model_importers(organization_id, mission_id, mission_model_revision_ids),
+    to: ModelImporters,
+    as: :first_users
+
   @doc "Every actor who imported a mission-model revision, services included (#280)."
   @spec model_import_actors(binary(), binary(), binary()) :: [
           {:user, binary()} | {:service, binary()}
@@ -371,6 +397,13 @@ defmodule Cadence.Models.Catalog do
         }
   def catalogs_of_model_revisions(organization_id, mission_id, revision_ids),
     do: ModelRevisions.for_models(organization_id, mission_id, revision_ids)
+
+  @doc "`catalogs_of_model_revisions/3` over several missions at once."
+  @spec catalogs_of_model_revisions_in(binary(), [binary()], [binary()]) :: %{
+          binary() => ModelRevisions.catalog_revision()
+        }
+  def catalogs_of_model_revisions_in(organization_id, mission_ids, revision_ids),
+    do: ModelRevisions.for_models_in(organization_id, mission_ids, revision_ids)
 
   @doc "The first catalog revision that recorded `mission_model_revision_id`, or nil."
   @spec first_catalog_revision_of_model(binary(), binary(), binary()) :: Revision.t() | nil

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 import "./meta.ts";
 import { opsRoutes } from "./ops-routes.ts";
+import { installScreenTracking } from "@/observability/screen/install.ts";
 import { setupMissionRoutes, setupOrgRoutes } from "./setup-routes.ts";
 
 export type { NavKey, ShellMode } from "./meta.ts";
@@ -105,5 +106,8 @@ const routes: RouteRecordRaw[] = [
 ];
 
 export function createConsoleRouter() {
-  return createRouter({ history: createWebHistory("/console/"), routes });
+  const router = createRouter({ history: createWebHistory("/console/"), routes });
+  // Before app.use(router) triggers the first navigation, so a cold start is timed from the origin.
+  installScreenTracking(router);
+  return router;
 }

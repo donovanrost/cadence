@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AvailabilityNote from "./AvailabilityNote.vue";
 import { computed } from "vue";
 import {
   ApGantt,
@@ -173,5 +174,6 @@ const bands = computed<GanttBand[]>(() =>
       :selected="selected"
       @select="$emit('select', $event)"
     />
+    <AvailabilityNote :availability="availability" />
   </ApPanel>
 </template>

@@ -9,12 +9,19 @@ defmodule EarendilConsoleCoverage do
   @widget_name "QA Battery Charge"
   @service_name "QA Console Service"
   @pending_email "qa-console-pending@example.invalid"
+  @shared_dashboard "dashboard-earendil-overview"
+  @playlist_name "QA Playlist"
+  @requirement_rationale "QA crawl fixture"
 
   def seed_read_fixtures(client, organization_id, mission_id) do
     client
     |> ensure_library_widget(organization_id, mission_id)
     |> ensure_service_identity(organization_id, mission_id)
     |> ensure_pending_invitation(organization_id)
+    |> ensure_dashboard_share(mission_id)
+    |> ensure_dashboard_snapshot(mission_id)
+    |> ensure_playlist(mission_id)
+    |> ensure_contact_requirement(mission_id)
   end
 
   defp ensure_library_widget(client, organization_id, mission_id) do
@@ -104,4 +111,115 @@ defmodule EarendilConsoleCoverage do
       client
     end
   end
+
+  # The crawl (`docs/how-to/run-the-crawler.md`) visits the share, snapshot and present screens, which need one of
+  # each. All through REST, like every seed.
+  defp ensure_dashboard_share(client, mission_id) do
+    {client, settings} = dashboard_settings(client, mission_id)
+
+    if settings["shares"]["rows"] == [] do
+      {client, created} =
+        request!(
+          client,
+          :post,
+          "/missions/#{mission_id}/dashboards/#{@shared_dashboard}/shares",
+          %{
+            data_visibility: "with_data",
+            expires_at: nil
+          }
+        )
+
+      IO.puts("  dashboard share #{created["id"]}: created")
+      client
+    else
+      IO.puts("  dashboard share #{hd(settings["shares"]["rows"])["id"]}: existing")
+      client
+    end
+  end
+
+  defp ensure_dashboard_snapshot(client, mission_id) do
+    {client, settings} = dashboard_settings(client, mission_id)
+
+    if settings["snapshots"]["rows"] == [] do
+      to = DateTime.utc_now() |> DateTime.truncate(:second)
+      from = DateTime.add(to, -3600, :second)
+
+      {client, created} =
+        request!(
+          client,
+          :post,
+          "/missions/#{mission_id}/dashboards/#{@shared_dashboard}/snapshots",
+          %{
+            data_visibility: "with_data",
+            runtime: %{
+              from: DateTime.to_iso8601(from),
+              to: DateTime.to_iso8601(to),
+              spacecraft_id: nil
+            }
+          }
+        )
+
+      IO.puts("  dashboard snapshot #{created["id"]}: created")
+      client
+    else
+      IO.puts("  dashboard snapshot #{hd(settings["snapshots"]["rows"])["id"]}: existing")
+      client
+    end
+  end
+
+  defp ensure_playlist(client, mission_id) do
+    path = "/missions/#{mission_id}/dashboard-playlists"
+    {client, listing} = request!(client, :get, path)
+
+    # The dashboard import already seeds a playlist; this one only fills a mission that has none.
+    if existing = List.first(listing["playlists"]) do
+      IO.puts("  playlist #{existing["id"]}: existing")
+      client
+    else
+      {client, created} =
+        request!(client, :post, path, %{
+          name: @playlist_name,
+          description: "Synthetic playlist for console checks.",
+          dwell_seconds: 30,
+          wallboard_mode: false,
+          dashboard_ids: [@shared_dashboard]
+        })
+
+      IO.puts("  playlist #{created["id"]}: created")
+      client
+    end
+  end
+
+  # One contact requirement, so the requirement detail screen has a row to open. Created from the
+  # server's own schema defaults for a window starting tomorrow.
+  defp ensure_contact_requirement(client, mission_id) do
+    path = "/missions/#{mission_id}/contact-planning/requirements"
+    {client, listing} = request!(client, :get, path)
+
+    if existing = List.first(listing["requirements"]) do
+      IO.puts("  contact requirement #{existing["id"]}: existing")
+      client
+    else
+      {client, schema} = request!(client, :get, path <> "/schema")
+      opens = DateTime.utc_now() |> DateTime.add(86_400, :second) |> Map.put(:minute, 0)
+      opens = %{opens | second: 0, microsecond: {0, 0}}
+
+      content =
+        Map.merge(schema["defaults"], %{
+          "spacecraft_id" => "spacecraft-earendil-001",
+          "earliest_start" => DateTime.to_iso8601(opens),
+          "latest_end" => DateTime.to_iso8601(DateTime.add(opens, 6 * 3600, :second)),
+          "rationale" => @requirement_rationale
+        })
+
+      {client, created} =
+        request!(client, :post, path, %{content: content, operation_id: "qa-crawl-requirement"})
+
+      IO.puts("  contact requirement #{created["id"]}: created")
+      client
+    end
+  end
+
+  defp dashboard_settings(client, mission_id),
+    do: request!(client, :get, "/missions/#{mission_id}/dashboards/#{@shared_dashboard}/settings")
 end

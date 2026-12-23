@@ -35,9 +35,41 @@ defmodule Cadence.Workspace.ProfileDetail do
     end
   end
 
+  @doc """
+  One page of the profile's overrides with the composition behind each catalog override
+  (`ProfileRouting.overrides_page/4`). Callers authorize first.
+  """
+  @spec overrides_page(binary(), binary(), binary(), keyword()) ::
+          {:ok, %{overrides: [map()], total: non_neg_integer(), next_cursor: binary() | nil}}
+          | {:error, :spacecraft_type_not_found | :invalid_cursor}
+  def overrides_page(organization_id, mission_id, profile_id, opts \\ []) do
+    with {:ok, %SpacecraftType{} = profile} <-
+           SpacecraftTypes.fetch_spacecraft_type(organization_id, mission_id, profile_id),
+         {:ok, page} <- ProfileRouting.overrides_page(organization_id, mission_id, profile, opts) do
+      compositions =
+        CatalogCompositions.load(
+          organization_id,
+          mission_id,
+          CatalogCompositions.override_ids(page.overrides)
+        )
+
+      {:ok,
+       %{
+         page
+         | overrides:
+             Enum.map(page.overrides, &CatalogCompositions.put_override(&1, compositions))
+       }}
+    else
+      {:error, :invalid_cursor} = error -> error
+      _missing -> {:error, :spacecraft_type_not_found}
+    end
+  end
+
   defp input(organization_id, mission_id, profile) do
     revisions = Catalog.list_revisions(organization_id, mission_id)
-    overrides = ProfileRouting.overrides(organization_id, mission_id, profile)
+
+    override_counts =
+      Spacecraft.profile_override_counts(organization_id, mission_id, profile.spacecraft_type_id)
 
     %{
       profile: profile,
@@ -50,14 +82,15 @@ defmodule Cadence.Workspace.ProfileDetail do
       version_counts:
         Spacecraft.fleet_summary(organization_id, mission_id).profile_version_counts,
       rules: ProfileRouting.rules(organization_id, mission_id, profile),
-      overrides: overrides,
+      override_counts: override_counts,
       extra_routes: ProfileRouting.extra_routes(organization_id, mission_id, profile),
       catalog_choices: Enum.map(revisions, &catalog_choice/1),
       revision_numbers: Map.new(revisions, &{&1.catalog_revision_id, &1.revision_number}),
-      # D2 (#543): the profile's catalog revision and every catalog override's, in one lookup.
+      # D2 (#543): the profile's catalog revision's composition (the overrides' are read with
+      # their page, `overrides_page/4`).
       compositions:
         CatalogCompositions.by_catalog_revision(organization_id, mission_id, revisions, [
-          profile.catalog_revision_id | CatalogCompositions.override_ids(overrides)
+          profile.catalog_revision_id
         ])
     }
   end
@@ -69,10 +102,7 @@ defmodule Cadence.Workspace.ProfileDetail do
     rules = Map.get(input, :rules, [])
     compositions = Map.get(input, :compositions, %{})
 
-    overrides =
-      input
-      |> Map.get(:overrides, [])
-      |> Enum.map(&CatalogCompositions.put_override(&1, compositions))
+    override_counts = Map.get(input, :override_counts, %{})
 
     pinned =
       input
@@ -106,11 +136,10 @@ defmodule Cadence.Workspace.ProfileDetail do
         |> Enum.filter(&(&1.spacecraft_type_version < profile.version))
         |> Enum.map(& &1.count)
         |> Enum.sum(),
-      override_count: length(overrides),
-      sections: sections(profile, overrides, Map.get(input, :catalog_choices)),
+      override_count: override_counts |> Map.values() |> Enum.sum(),
+      sections: sections(profile, override_counts, Map.get(input, :catalog_choices)),
       applications: profile.applications || %{},
       rules: rules,
-      overrides: overrides,
       # ux U79: each spacecraft's own extra routes, beside the field overrides.
       extra_routes: Map.get(input, :extra_routes, []),
       routing_model: if(rules == [], do: :per_spacecraft, else: :profile),
@@ -127,8 +156,11 @@ defmodule Cadence.Workspace.ProfileDetail do
     }
   end
 
-  defp sections(profile, overrides, catalog_choices) do
-    counts = Enum.frequencies_by(overrides, &(&1.path |> to_string() |> String.replace("/", ".")))
+  defp sections(profile, override_counts, catalog_choices) do
+    counts =
+      Enum.reduce(override_counts, %{}, fn {path, count}, acc ->
+        Map.update(acc, path |> to_string() |> String.replace("/", "."), count, &(&1 + count))
+      end)
 
     Enum.map(Schema.sections(), fn section ->
       %{

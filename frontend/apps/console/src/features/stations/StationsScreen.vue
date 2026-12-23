@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
-import { stationIdParam, useRemoteQuery, type StationId } from "@/api";
+import { decoders, stationIdParam, useRemoteQuery, type StationId } from "@/api";
 import { useMissionInvalidation } from "@/live";
+import SettleZone from "@/observability/screen/SettleZone.vue";
+import { createSettleGate, holdWhile } from "@/observability/screen/settle.ts";
 import { paramText, useMissionScope } from "@/shell";
 import {
   ApButton,
@@ -11,6 +13,7 @@ import {
   ApPanel,
   ApRemote,
   ApTabLinks,
+  formatCount,
   plural,
   type ApTabLink,
 } from "@/ui";
@@ -21,6 +24,7 @@ import {
   StagedArchive,
   type RefusalOutcome,
   useCanStage,
+  useConfigState,
 } from "@/features/changes/index.ts";
 import { stationName } from "./names.ts";
 import StationsTable from "./StationsTable.vue";
@@ -59,6 +63,20 @@ const tabs: readonly ApTabLink[] = [
   { key: "stations", label: "Stations", to: { name: "setup.stations" } },
   { key: "providers", label: "Providers", to: { name: "setup.stations.providers" } },
 ];
+/**
+ * QA-2002: the editor above the list arrives after the stations read and loads its own fields;
+ * the list waits for both so it appears once, below the form.
+ */
+const gate = createSettleGate();
+const config = useConfigState(scope.value.mission.id);
+const formAhead = computed(() => editing.value !== null && canStage.value);
+holdWhile(
+  gate,
+  () =>
+    editing.value !== null &&
+    (state.value.status === "loading" || config.state.value.status === "loading"),
+);
+const listReady = computed(() => !formAhead.value || gate.settled.value);
 const codes = useConfirmCode(() => missionId.value);
 const notProvided = computed(
   () => state.value.status === "failed" && state.value.error.kind === "not_found",
@@ -83,7 +101,7 @@ const notProvided = computed(
     <ApTabLinks :links="tabs" :active="tab" label="Ground station sections" />
     <ProvidersPanel v-if="tab === 'providers'" :mission-id="missionId" />
     <FailureOutcomeCallout v-if="tab === 'stations' && refused" :outcome="refused" />
-    <template v-if="tab === 'stations' && editing && canStage && state.status === 'ready'">
+    <SettleZone v-if="tab === 'stations' && editing && canStage && state.status === 'ready'" :gate>
       <KindEditor
         :key="editing"
         :mission-id="missionId"
@@ -113,8 +131,8 @@ const notProvided = computed(
           />
         </template>
       </KindEditor>
-    </template>
-    <ApPanel v-if="tab === 'stations'" index="G1" title="Stations" flush>
+    </SettleZone>
+    <ApPanel v-if="tab === 'stations'" v-show="listReady" index="G1" title="Stations" flush>
       <template #header>
         <label class="flex items-center gap-2 text-sm text-text-2">
           <input
@@ -150,6 +168,15 @@ const notProvided = computed(
               @confirm="codes.confirm"
               @refused="refused = $event"
             />
+            <p
+              v-if="decoders.omittedOf(value) > 0"
+              role="status"
+              class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-2"
+            >
+              Showing the first {{ formatCount(value.length) }} of
+              {{ formatCount(value.length + decoders.omittedOf(value)) }} stations.
+              {{ formatCount(decoders.omittedOf(value)) }} are not listed here.
+            </p>
           </template>
         </template>
       </ApRemote>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
 import { usePagedQuery, type PageFetcher } from "@/api/index.ts";
-import { ApButton, ApCallout, ApTag, formatCount, craftName, PagedMore } from "@/ui";
+import { ApButton, ApCallout, ApTag, formatCount, craftLabel, PagedMore } from "@/ui";
 import {
   firstStartLine,
   groupHeading,
@@ -88,7 +88,7 @@ function toggle() {
       :id="namesId"
       class="m-0 flex list-none flex-col gap-0.5 p-0 text-sm text-text-2"
     >
-      <li v-for="craft in shown.items" :key="craft.spacecraft_id">{{ craftName(craft.name) }}</li>
+      <li v-for="craft in shown.items" :key="craft.spacecraft_id">{{ craftLabel(craft) }}</li>
     </ul>
     <PagedMore
       v-if="shown && shown.next !== null"

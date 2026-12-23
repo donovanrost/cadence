@@ -21,7 +21,7 @@ const pages: PageEntry[] = [
 
 describe("palette search", () => {
   it("puts the exact SCID first for numeric queries", () => {
-    const items = search("312", fleet, pages, true);
+    const items = search("312", fleet, [], pages, true);
     expect(items[0]?.title).toBe("EARENDIL-312");
     expect(items[0]?.hint).toBe("SCID 312");
     expect(items[0]?.commandTo).toEqual({
@@ -31,29 +31,29 @@ describe("palette search", () => {
   });
 
   it("offers no command entries without command access (DECISIONS #38)", () => {
-    const items = search("312", fleet, pages, false);
+    const items = search("312", fleet, [], pages, false);
     expect(items[0]?.commandTo).toBeNull();
     expect(items.filter((i) => i.group === "Actions")).toEqual([]);
   });
 
   it("offers 'Command …' for a narrow spacecraft match", () => {
-    const actions = search("312", fleet, pages, true).filter((i) => i.group === "Actions");
+    const actions = search("312", fleet, [], pages, true).filter((i) => i.group === "Actions");
     expect(actions.map((a) => a.title)).toEqual(["Command EARENDIL-312…"]);
   });
 
   it("shows pages (not spacecraft) for an empty query", () => {
-    expect(search("", fleet, pages, true).map((i) => i.group)).toEqual(["Pages", "Pages"]);
+    expect(search("", fleet, [], pages, true).map((i) => i.group)).toEqual(["Pages", "Pages"]);
   });
 
   it("honours prefixes and finds pages by title", () => {
     expect(parseQuery("# 31")).toEqual({ text: "31", only: "spacecraft" });
-    expect(search("#contacts", fleet, pages, true)).toEqual([]);
-    expect(search(">set_", fleet, pages, true)).toEqual([]);
-    expect(search("cont", fleet, pages, true).map((i) => i.title)).toEqual(["Contacts"]);
+    expect(search("#contacts", fleet, [], pages, true)).toEqual([]);
+    expect(search(">set_", fleet, [], pages, true)).toEqual([]);
+    expect(search("cont", fleet, [], pages, true).map((i) => i.title)).toEqual(["Contacts"]);
   });
 
   it("caps groups at five rows unless expanded", () => {
-    const items = search("earendil", fleet, pages, true);
+    const items = search("earendil", fleet, [], pages, true);
     const [first] = grouped(items, new Set());
     expect(first?.items).toHaveLength(PER_GROUP);
     expect(first?.more).toBe(500 - PER_GROUP);
@@ -61,14 +61,59 @@ describe("palette search", () => {
   });
 });
 
+/** R66 (QA-5008): a spacecraft row says its state, worst point, plane and profile once its row is read (Palette.md). */
+describe("palette spacecraft rows", () => {
+  const critical = spacecraftRow(312, {
+    state: "critical",
+    plane: 7,
+    profile: { id: "p1", name: "Earendil Block 1", version: 4 },
+    worst_point: {
+      point_id: pointIdReader("EPS.VBAT"),
+      point_name: "VBAT",
+      value: null,
+      limit_state: "critical",
+      raw_limit_state: null,
+      received_at: null,
+      source: "catalog_monitoring",
+      evaluated_at: null,
+    },
+  });
+  const found = [critical, spacecraftRow(31)];
+  const factsOf = (id: string) => (id === critical.id ? critical : null);
+
+  it("reads `Critical · VBAT · Live alarm · plane 07 · Earendil Block 1` with the state mark", () => {
+    const [row] = search("312", found, [], pages, true, factsOf);
+    expect(row).toMatchObject({
+      title: "EARENDIL-312",
+      hint: "SCID 312",
+      subtitle: "Critical · VBAT · Live alarm · plane 07 · Earendil Block 1",
+      state: "crit",
+    });
+  });
+
+  it("says only what the search knows, and no state, until the row is read", () => {
+    const [row] = search("312", found, [], pages, true);
+    expect(row).toMatchObject({ subtitle: "Open spacecraft", state: null });
+    const [other] = search("31", [spacecraftRow(31)], [], pages, true, factsOf);
+    expect(other).toMatchObject({ subtitle: "Open spacecraft", state: null });
+  });
+
+  it("says Nominal, plane and profile for a craft with no worst point", () => {
+    const quiet = spacecraftRow(31);
+    const [row] = search("31", [quiet], [], pages, true, () => quiet);
+    expect(row?.subtitle).toBe("Nominal · plane 02 · Earendil Block 1");
+    expect(row?.state).toBe("nominal");
+  });
+});
+
 describe("palette rows (qa #12, #13)", () => {
   it("adds a 'show all' option per capped group and jumps between groups", () => {
-    const rows = rowsOf(grouped(search("earendil", fleet, pages, true), new Set()));
+    const rows = rowsOf(grouped(search("earendil", fleet, [], pages, true), new Set()));
     expect(rows.find((r) => r.kind === "more")).toMatchObject({
       key: "more-Spacecraft",
       total: 500,
     });
-    const mixed = rowsOf(grouped(search("3", fleet, pages, true), new Set()));
+    const mixed = rowsOf(grouped(search("3", fleet, [], pages, true), new Set()));
     const firstAction = mixed.findIndex((r) => r.group !== "Spacecraft");
     expect(groupJump(mixed, 0, false)).toBe(firstAction === -1 ? 0 : firstAction);
     expect(groupJump(mixed, 0, true)).toBe(mixed.findIndex((r) => r.group === mixed.at(-1)?.group));

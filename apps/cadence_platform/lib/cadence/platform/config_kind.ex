@@ -39,6 +39,14 @@ defmodule Cadence.Platform.ConfigKind do
               %{String.t() => document()}
 
   @doc """
+  The display name of each live entity among the given ids, for the lines of a preview or an
+  entry (`%{id => name}`). A kind with wide documents implements it to read the name alone;
+  without it the name is the loaded document's `display_name`.
+  """
+  @callback names(organization_id :: String.t(), mission_id :: String.t(), [String.t()]) ::
+              %{String.t() => String.t()}
+
+  @doc """
   Shape and field validation of a proposed document, without cross-entity checks.
   Used when staging. Returns the normalized document.
   """
@@ -158,6 +166,18 @@ defmodule Cadence.Platform.ConfigKind do
             ) :: :ok | {:error, term()}
 
   @doc """
+  `stage_check/5` for every update and delete of one stage request, asked once: `edits` is
+  `{action, entity_id}` for each, and the answer is `%{entity_id => :ok | {:error, term()}}` (an id
+  left out passes). A kind with it is not asked `stage_check/5` for these ops.
+  """
+  @callback stage_checks(
+              String.t(),
+              String.t(),
+              edits :: [{:update | :delete, String.t()}],
+              deleting :: MapSet.t({String.t(), String.t()})
+            ) :: %{String.t() => :ok | {:error, term()}}
+
+  @doc """
   Why an entity this kind doesn't load (nothing current) can't be changed, as field errors:
   staging refuses an update or delete of it with these instead of "This no longer exists".
   """
@@ -200,15 +220,50 @@ defmodule Cadence.Platform.ConfigKind do
   @callback load_batch(String.t(), String.t(), [String.t()]) :: {map(), term()}
 
   @doc """
+  `load_batch/3` for the first run of the kind, from what `prepare_run/3` answered (`{:ok,
+  prepared}`): the entities it already read under its locks, so the run does not read them again.
+  `prepared` may cover more ids than the run's; the answer is what `load_batch/3` would give.
+  Called only when `prepare_run/3` answered `{:ok, prepared}` and nothing has run since.
+  """
+  @callback load_batch(String.t(), String.t(), [String.t()], term()) :: {map(), term()}
+
+  @doc """
   Validates and writes the batch. Return one outcome per transition, in order, including
   `{:invalid, fields}` for every transition that `validate/6` would reject. The pipeline delegates
   validation to this callback and runs kinds that export `effect/7` through the single-op path.
+
+  The reads (references, current rows) are made once for the batch and the writes are bulk
+  statements, so the cost does not grow with the number of ops. A transition the store refuses is
+  `{:error, reason}`: the run stops there, as `write/7` returning `{:error, reason}` does, and the
+  outcomes after it are not looked at. Validate and write exactly what `validate/6` and `write/7`
+  would, op by op in order: an op sees what the ones before it in the batch wrote.
   """
   @callback write_batch(String.t(), String.t(), [map()], term()) ::
-              {:ok, [{:ok, document() | nil} | {:invalid, [field_error()]}]}
+              {:ok, [{:ok, document() | nil} | {:invalid, [field_error()]} | {:error, term()}]}
               | {:error, String.t(), term()}
               | {:error, term()}
   @callback batchable?(map()) :: boolean()
+
+  @doc """
+  `effect/7` for a batched run (QA-13401): the effects of every transition of the run, asked once
+  and before `write_batch/4` writes them (an effect describes the change from the state it is made
+  against). The answer is `%{entity_id => effect}`; a transition with none is left out. A kind that
+  exports `effect/7` runs one op at a time unless it also exports this callback, in which case it
+  runs in batches and `effect/7` is not called for the run's ops. `context` is the one
+  `load_batch/3` returned.
+  """
+  @callback effect_batch(String.t(), String.t(), [map()], term()) :: %{String.t() => map()}
+
+  @doc """
+  Called once by a run before its first op, with every op of the kind (`ops`, as the pipeline gets
+  them), for the locks a batched kind must take in one fixed order across all of its runs (QA-13401:
+  the listen ports of every transport op of the set), so two sets that overlap cannot take them in
+  opposite orders and deadlock. It runs inside the run's transaction and writes nothing.
+
+  A kind that reads its entities to find what to lock answers `{:ok, prepared}` and takes them
+  again in `load_batch/4` (only the first run, and only before any step has run).
+  """
+  @callback prepare_run(String.t(), String.t(), [map()]) :: :ok | {:ok, term()}
 
   @doc """
   The change-set lane the kind's changes stage in (ADR-020 P3, #451; U108): `:configuration`
@@ -221,6 +276,7 @@ defmodule Cadence.Platform.ConfigKind do
                       schema: 2,
                       label: 2,
                       stage_check: 5,
+                      stage_checks: 4,
                       stage_conflicts: 4,
                       translate: 5,
                       absent_errors: 3,
@@ -231,6 +287,10 @@ defmodule Cadence.Platform.ConfigKind do
                       after_commit: 3,
                       create_entity_id: 1,
                       load_batch: 3,
+                      load_batch: 4,
                       write_batch: 4,
-                      batchable?: 1
+                      batchable?: 1,
+                      effect_batch: 4,
+                      prepare_run: 3,
+                      names: 3
 end

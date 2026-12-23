@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
-import { ApButton, ApEmptyState, ApPageHeader, ApPanel, ApRemote, plural } from "@/ui";
+import { ApButton, ApEmptyState, ApPageHeader, ApPanel, ApRemote, formatCount, plural } from "@/ui";
 import { fetchSources } from "./api/index.ts";
 import MissionBindings from "./MissionBindings.vue";
 import RegisterSheet from "./RegisterSheet.vue";
@@ -25,7 +25,9 @@ const register = ref<InstanceType<typeof RegisterSheet> | null>(null);
     <ApPageHeader
       :label="`${scope.mission.name} · data sources`"
       :title="
-        state.status === 'ready' ? plural(state.value.sources.length, 'source') : 'Data sources'
+        state.status === 'ready'
+          ? plural(state.value.sources.length + state.value.omitted, 'source')
+          : 'Data sources'
       "
       size="reading"
     >
@@ -51,7 +53,18 @@ const register = ref<InstanceType<typeof RegisterSheet> | null>(null);
             headline="No data sources"
             sentence="Telemetry is stored in the mission's data sources."
           />
-          <SourcesTable v-else :sources="value.sources" />
+          <template v-else>
+            <SourcesTable :sources="value.sources" />
+            <p
+              v-if="value.omitted > 0"
+              role="status"
+              class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-2"
+            >
+              Showing the first {{ formatCount(value.sources.length) }} of
+              {{ formatCount(value.sources.length + value.omitted) }} sources.
+              {{ formatCount(value.omitted) }} are not listed here.
+            </p>
+          </template>
         </template>
       </ApRemote>
     </ApPanel>

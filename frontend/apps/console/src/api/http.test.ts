@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { object, string } from "./decode.ts";
-import { request, setCsrfToken } from "./http.ts";
+import { READ_TIMEOUT_MS, request, setCsrfToken } from "./http.ts";
 
 const ok = object({ id: string });
 
@@ -116,5 +116,52 @@ describe("outcomeUnknown (qa #19)", () => {
     expect(
       outcomeUnknown({ kind: "unavailable", status: 503, message: "", serverCode: "other" }),
     ).toBe(true);
+  });
+});
+
+describe("request timeout (QA-2413)", () => {
+  afterEach(() => vi.useRealTimers());
+  const never = () =>
+    vi.stubGlobal(
+      "fetch",
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+        }),
+    );
+
+  it("a read that never answers fails as unavailable after the limit", async () => {
+    vi.useFakeTimers();
+    never();
+    const pending = request("/x", ok);
+    await vi.advanceTimersByTimeAsync(READ_TIMEOUT_MS + 1);
+    expect(await pending).toMatchObject({
+      ok: false,
+      error: { kind: "unavailable", status: 0, message: "The server didn't answer within 30 s" },
+    });
+  });
+
+  it("a caller's abort is still an AbortError, and a write has no default limit", async () => {
+    vi.useFakeTimers();
+    never();
+    const controller = new AbortController();
+    const aborted = request("/x", ok, { signal: controller.signal });
+    controller.abort();
+    await expect(aborted).rejects.toMatchObject({ name: "AbortError" });
+    let settled = false;
+    void request("/x", ok, { method: "POST", body: {} }).then(() => (settled = true));
+    await vi.advanceTimersByTimeAsync(READ_TIMEOUT_MS * 4);
+    expect(settled).toBe(false);
+  });
+
+  it("timeoutMs overrides the read default", async () => {
+    vi.useFakeTimers();
+    never();
+    const pending = request("/x", ok, { timeoutMs: 1_000 });
+    await vi.advanceTimersByTimeAsync(1_001);
+    expect(await pending).toMatchObject({
+      ok: false,
+      error: { message: "The server didn't answer within 1 s" },
+    });
   });
 });

@@ -12,7 +12,8 @@ defmodule Cadence.Telemetry.PointCatalog do
       partition persists the computed samples, with the type and unit its declaration gives.
 
   So a widget can only bind to a point that actually produces data. A read is the activation, the
-  binding set and one cache lookup per revision, whatever the fleet size.
+  binding set's generation (one cache lookup, built once per node) and one cache lookup per revision,
+  whatever the fleet size.
   """
 
   alias Cadence.Capability.Dispatch.BindingSet
@@ -23,6 +24,7 @@ defmodule Cadence.Telemetry.PointCatalog do
   alias Cadence.Fleet.RevisionsInUse
   alias Cadence.Telemetry.DerivedPoints
   alias Cadence.Telemetry.PacketDefinition
+  alias Cadence.Telemetry.PacketPoints
 
   @type point_info :: %{
           required(:point_id) => binary(),
@@ -81,15 +83,29 @@ defmodule Cadence.Telemetry.PointCatalog do
   end
 
   defp packet_points(organization_id, activation) do
-    case Governance.fetch_binding_set(
-           organization_id,
-           activation.mission_id,
-           activation.binding_set_id,
-           activation.binding_set_version
-         ) do
-      {:ok, %BindingSet{} = binding_set} -> points(binding_set)
-      {:error, _reason} -> []
-    end
+    # The packet definitions only: a point is a packet field, so the catalog never needs the
+    # expanded instances (QA-1901). The read keeps the members and artifact digests; the full
+    # recompute is left to write, admit, run and replay (DEC-R2-1).
+    #
+    # Built once per generation (`PacketPoints`): a binding-set version never changes.
+    PacketPoints.fetch(
+      organization_id,
+      activation.mission_id,
+      activation.binding_set_id,
+      activation.binding_set_version,
+      activation.binding_set_content_sha256,
+      fn ->
+        with {:ok, packets} <-
+               Governance.fetch_binding_set_packets(
+                 organization_id,
+                 activation.mission_id,
+                 activation.binding_set_id,
+                 activation.binding_set_version
+               ) do
+          {:ok, points_of_packets(packets)}
+        end
+      end
+    )
   end
 
   defp derived_revisions(organization_id, mission_id, activation, opts) do
@@ -128,15 +144,24 @@ defmodule Cadence.Telemetry.PointCatalog do
   @doc "The points a binding set's packet definitions produce (`source: :packet`)."
   @spec points(BindingSet.t()) :: [point_info()]
   def points(%BindingSet{} = binding_set) do
-    binding_set.capability_instances
-    |> Enum.flat_map(&points_from_instance/1)
+    for(
+      %CapabilityInstance{runtime_configuration: %PacketDefinition{} = packet} <-
+        binding_set.capability_instances,
+      do: packet
+    )
+    |> points_of_packets()
+  end
+
+  @doc "The points of packet definitions (`points/1` of a set's distinct packets)."
+  @spec points_of_packets([PacketDefinition.t()]) :: [point_info()]
+  def points_of_packets(packets) when is_list(packets) do
+    packets
+    |> Enum.flat_map(&points_from_packet/1)
     |> Enum.uniq_by(& &1.point_id)
     |> Enum.sort_by(& &1.point_id)
   end
 
-  defp points_from_instance(%CapabilityInstance{
-         runtime_configuration: %PacketDefinition{} = packet_definition
-       }) do
+  defp points_from_packet(%PacketDefinition{} = packet_definition) do
     Enum.map(packet_definition.fields, fn field ->
       %{
         point_id: packet_definition.packet_name <> "." <> field.name,
@@ -153,6 +178,4 @@ defmodule Cadence.Telemetry.PointCatalog do
       }
     end)
   end
-
-  defp points_from_instance(%CapabilityInstance{}), do: []
 end

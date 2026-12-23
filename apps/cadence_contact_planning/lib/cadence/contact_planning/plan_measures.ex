@@ -74,11 +74,17 @@ defmodule Cadence.ContactPlanning.PlanMeasures do
     |> Map.put(:limit_seconds, requirement.max_gap_seconds)
   end
 
-  @doc "Counts passes booked with an uplink leg per spacecraft, using batched route lookups."
-  @spec uplink_passes_by_spacecraft(binary(), binary(), [ContactOpportunitySnapshot.t()]) :: map()
-  def uplink_passes_by_spacecraft(organization_id, mission_id, passes) do
+  @doc "Counts passes booked with an uplink leg per spacecraft, using batched route lookups (`opts[:stations]`: the caller's station index)."
+  @spec uplink_passes_by_spacecraft(
+          binary(),
+          binary(),
+          [ContactOpportunitySnapshot.t()],
+          keyword()
+        ) ::
+          map()
+  def uplink_passes_by_spacecraft(organization_id, mission_id, passes, opts \\ []) do
     keys = Enum.map(passes, &leg_key/1)
-    eligible = Bookings.uplink_booking_keys(organization_id, mission_id, keys)
+    eligible = Bookings.uplink_booking_keys(organization_id, mission_id, keys, opts)
 
     keys |> Enum.filter(&MapSet.member?(eligible, &1)) |> Enum.frequencies_by(&elem(&1, 0))
   end

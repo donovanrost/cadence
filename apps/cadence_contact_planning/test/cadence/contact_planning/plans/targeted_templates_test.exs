@@ -10,9 +10,12 @@ defmodule Cadence.ContactPlanning.Plans.TargetedTemplatesTest do
   alias Cadence.ContactPlanning.ContactRequirements.{
     ContactRequirements,
     ContactRequirementTemplates,
+    PlanningTemplates,
     TemplateSupersession,
     TemplateTargets
   }
+
+  alias Cadence.ContactPlanning.PlanningSetup
 
   alias Cadence.Fleet.Spacecraft
 
@@ -65,35 +68,234 @@ defmodule Cadence.ContactPlanning.Plans.TargetedTemplatesTest do
 
       assert {:error, _} = TemplateTargets.normalize(%{"kind" => "fleet"})
     end
+  end
 
-    test "selects by profile pin, integer plane and list, minus excludes" do
-      crafts = [
-        %Spacecraft{spacecraft_id: "a", spacecraft_type_id: "p1", metadata: %{"plane" => 1}},
-        %Spacecraft{spacecraft_id: "b", spacecraft_type_id: "p1", metadata: %{"plane" => "1"}},
-        %Spacecraft{spacecraft_id: "c", spacecraft_type_id: "p2", metadata: %{}}
+  describe "TemplateTargets.Reads (SQL, DEC-R76-2)" do
+    setup do
+      for {id, type, metadata} <- [
+            {"sc-p1", "p1", %{"plane" => 1}},
+            {"sc-p2", "p1", %{"plane" => "1"}},
+            {"sc-w", "p2", %{"plane" => 1.0}},
+            {"sc-n", nil, %{}}
+          ] do
+        craft =
+          Spacecraft.new(%{
+            spacecraft_id: id,
+            mission_id: @mission_id,
+            display_name: id,
+            spacecraft_type_id: type,
+            spacecraft_type_version: if(type, do: 1),
+            metadata: metadata
+          })
+
+        {:ok, _} = SpacecraftStore.persist_spacecraft(@organization_id, craft)
+      end
+
+      :ok
+    end
+
+    defp resolve(target), do: TemplateTargets.resolve(@organization_id, @mission_id, target)
+
+    test "resolves by profile pin, integer plane and list, minus excludes, sorted" do
+      assert resolve(%{"kind" => "profile", "spacecraft_type_id" => "p1"}) == ["sc-p1", "sc-p2"]
+
+      # The integer rule: a whole number or a string of digits counts, a float does not.
+      assert resolve(%{"kind" => "plane", "plane" => 1}) ==
+               ["sc-a", "sc-b", "sc-p1", "sc-p2"]
+
+      assert resolve(%{"kind" => "plane", "plane" => 2}) == ["sc-c"]
+
+      assert resolve(%{
+               "kind" => "profile",
+               "spacecraft_type_id" => "p1",
+               "exclude_spacecraft_ids" => ["sc-p2", "sc-c"]
+             }) == ["sc-p1"]
+
+      assert resolve(%{"kind" => "spacecraft_ids", "spacecraft_ids" => ["sc-c", "sc-a", "ghost"]}) ==
+               ["sc-a", "sc-c"]
+    end
+
+    test "counts, outside exclusions, coverage, membership and unknown ids agree with ids" do
+      alias Cadence.ContactPlanning.ContactRequirements.TemplateTargets.Reads
+
+      targets = [
+        {"profile",
+         %{
+           "kind" => "profile",
+           "spacecraft_type_id" => "p1",
+           "exclude_spacecraft_ids" => ["sc-p2", "sc-c"]
+         }},
+        {"plane", %{"kind" => "plane", "plane" => 2}},
+        {"none", %{"kind" => "profile", "spacecraft_type_id" => "nope"}}
       ]
 
-      assert TemplateTargets.select(%{"kind" => "profile", "spacecraft_type_id" => "p1"}, crafts) ==
-               ["a", "b"]
+      assert %{
+               "profile" => %{count: 1, outside: ["sc-c"]},
+               "plane" => %{count: 1, outside: []},
+               "none" => %{count: 0, outside: []}
+             } = Reads.counts(@organization_id, @mission_id, targets)
 
-      # metadata.plane is free-form: a string "1" is not plane 1.
-      assert TemplateTargets.select(%{"kind" => "plane", "plane" => 1}, crafts) == ["a"]
+      assert %{"profile" => ["sc-p1"], "plane" => ["sc-c"], "none" => []} ==
+               Reads.ids(@organization_id, @mission_id, targets)
 
-      profile = %{
-        "kind" => "profile",
-        "spacecraft_type_id" => "p1",
-        "exclude_spacecraft_ids" => ["b", "c"]
-      }
+      assert %{total: 7, covered: 2, uncovered: uncovered} =
+               Reads.coverage(@organization_id, @mission_id, targets)
 
-      assert TemplateTargets.select(profile, crafts) == ["a"]
-      assert TemplateTargets.excluded_outside(profile, crafts) == ["c"]
+      assert Enum.sort(uncovered) == [{nil, 3}, {"p1", 1}, {"p2", 1}]
 
-      assert TemplateTargets.select(
-               %{"kind" => "spacecraft_ids", "spacecraft_ids" => ["c"]},
-               crafts
-             ) ==
-               ["c"]
+      assert MapSet.new([{"profile", "sc-p1"}, {"plane", "sc-c"}]) ==
+               Reads.among(@organization_id, @mission_id, targets, [
+                 {"profile", "sc-p1"},
+                 {"profile", "sc-p2"},
+                 {"plane", "sc-c"},
+                 {"plane", "sc-a"},
+                 {"none", "sc-a"}
+               ])
+
+      assert Reads.unknown_ids(@organization_id, @mission_id, ["sc-a", "z", "y"]) == ["z", "y"]
     end
+  end
+
+  describe "targets read in SQL" do
+    test "the template list counts each template's targets in one statement", c do
+      for target <- [
+            %{"kind" => "plane", "plane" => 1},
+            %{"kind" => "plane", "plane" => 2},
+            %{"kind" => "spacecraft_ids", "spacecraft_ids" => ["sc-a", "sc-c"]}
+          ] do
+        assert {:ok, _template, _version} =
+                 ContactRequirementTemplates.create(c.scope, @mission_id, attrs(target),
+                   now: @now
+                 )
+      end
+
+      rows = PlanningTemplates.list(@organization_id, @mission_id)
+
+      assert Enum.sort(Enum.map(rows, & &1.applies_to_count)) == [1, 2, 2]
+
+      for row <- rows do
+        assert row.applies_to_count ==
+                 length(TemplateTargets.resolve(@organization_id, @mission_id, row.target))
+      end
+    end
+
+    test "setup counts active requirements and templates in SQL", c do
+      requirement = fn craft ->
+        ContactRequirements.create(
+          c.scope,
+          @mission_id,
+          %{
+            spacecraft_id: craft,
+            service_direction: :downlink,
+            contact_intent: "payload_downlink",
+            earliest_start: DateTime.add(@now, 3_600, :second),
+            latest_end: DateTime.add(@now, 28_800, :second),
+            success_measure: :minimum_duration,
+            minimum_duration_seconds: 600,
+            contact_count: 2,
+            priority: :high,
+            rationale: "Count"
+          },
+          now: @now
+        )
+      end
+
+      assert {:ok, _first, _version} = requirement.("sc-a")
+      assert {:ok, second, version} = requirement.("sc-b")
+      assert {:ok, _third, _version} = requirement.("sc-c")
+
+      assert {:ok, _canceled} =
+               ContactRequirements.cancel(
+                 c.scope,
+                 @mission_id,
+                 second.contact_requirement_id,
+                 version.version,
+                 "No longer needed",
+                 now: @now
+               )
+
+      assert {:ok, _template, _version} =
+               ContactRequirementTemplates.create(
+                 c.scope,
+                 @mission_id,
+                 attrs(%{"kind" => "plane", "plane" => 1}),
+                 now: @now
+               )
+
+      active = ContactRequirements.list(@organization_id, @mission_id, lifecycle_state: :active)
+      assert length(active) == 2
+
+      assert %{requirements: 2, templates: 1} =
+               PlanningSetup.setup(@organization_id, @mission_id)
+
+      assert ContactRequirements.count(@organization_id, @mission_id, lifecycle_state: :active) ==
+               2
+
+      assert ContactRequirements.count(@organization_id, @mission_id) == 3
+    end
+
+    test "day demand reads the requirements overlapping the days", c do
+      day = DateTime.to_date(DateTime.add(@now, 3_600, :second))
+
+      assert {:ok, _requirement, _version} =
+               ContactRequirements.create(
+                 c.scope,
+                 @mission_id,
+                 %{
+                   spacecraft_id: "sc-a",
+                   service_direction: :downlink,
+                   contact_intent: "payload_downlink",
+                   earliest_start: DateTime.add(@now, 3_600, :second),
+                   latest_end: DateTime.add(@now, 7_200, :second),
+                   success_measure: :minimum_duration,
+                   minimum_duration_seconds: 60,
+                   contact_count: 3,
+                   priority: :high,
+                   rationale: "Demand"
+                 },
+                 now: @now
+               )
+
+      demand = PlanningSetup.demand_days(@organization_id, @mission_id, [day, Date.add(day, 5)])
+
+      assert %{contacts_needed: 3, spacecraft_with_rules: 1, spacecraft_total: 3, without_rule: 2} =
+               demand[day]
+
+      assert demand[day].first_window_at == DateTime.add(@now, 3_600, :second)
+
+      assert %{contacts_needed: 0, spacecraft_with_rules: 0, first_window_at: nil} =
+               demand[Date.add(day, 5)]
+    end
+  end
+
+  test "day demand counts a template's occurrences once, materialized or not", c do
+    {:ok, template, _version} =
+      ContactRequirementTemplates.create(
+        c.scope,
+        @mission_id,
+        attrs(%{"kind" => "plane", "plane" => 1}),
+        now: @now
+      )
+
+    # A day ahead (catch-up never reaches back past its lookback).
+    midnight = DateTime.new!(Date.add(Date.utc_today(), 3), ~T[00:00:00], "Etc/UTC")
+    day = DateTime.to_date(midnight)
+
+    # The catch-up policy keeps 10 occurrences a run, for the two craft of plane 1.
+    assert %{contacts_needed: 20, spacecraft_with_rules: 2, spacecraft_total: 3, without_rule: 1} =
+             before = PlanningSetup.demand_days(@organization_id, @mission_id, [day])[day]
+
+    assert {:ok, results} = materialize(c, template, midnight)
+    assert length(results) == 4
+
+    # The four made requirements count as themselves, not twice; the first window now opens at
+    # the first requirement's window (00:10), not at the occurrence.
+    after_run = PlanningSetup.demand_days(@organization_id, @mission_id, [day])[day]
+    assert Map.delete(after_run, :first_window_at) == Map.delete(before, :first_window_at)
+    assert before.first_window_at == midnight
+
+    assert DateTime.compare(after_run.first_window_at, DateTime.add(midnight, 600, :second)) ==
+             :eq
   end
 
   test "a plane template fans out per targeted spacecraft, once each", c do

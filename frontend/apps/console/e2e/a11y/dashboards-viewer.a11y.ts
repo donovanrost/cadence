@@ -6,7 +6,8 @@ import { openConsole } from "../support/console.ts";
 import { firstDashboardPath, holdViewRecords } from "../support/dashboards.ts";
 import { expect, test } from "../support/fixtures.ts";
 import type { Page } from "@playwright/test";
-import { DEV_ONLY, expectKeyboardPass, waitForScreen } from "../support/keyboard.ts";
+import { DEV_ONLY, expectKeyboardPass } from "../support/keyboard.ts";
+import { ANY_STATE, waitForScreen } from "../support/screen.ts";
 import { expectSheetChecks } from "../support/sheet.ts";
 
 // qa's :4011 condition: only reads reach the server (support/read-only.ts).
@@ -22,8 +23,8 @@ test.describe("Dashboard viewer · a11y", () => {
     await holdViewRecords(page);
     path ??= await firstDashboardPath(page);
     if (path === null) return test.skip(true, "no dashboard on this mission");
-    await openConsole(page, path);
-    await waitForScreen(page);
+    await openConsole(page, path, "domcontentloaded");
+    await waitForScreen(page, undefined, ANY_STATE);
   });
   const more = (page: Page) => page.getByRole("button", { name: "More dashboard actions" });
 
@@ -73,7 +74,7 @@ test.describe("Dashboard viewer · a11y", () => {
     await edit.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("button", { name: "Save…" })).toBeVisible();
-    await waitForScreen(page);
+    await waitForScreen(page, undefined, ANY_STATE);
     await expectAccessible(page, { exclude: DEV_ONLY });
     const stops = await expectKeyboardPass(page);
     const unnamed = stops.filter((s) => /^(Move|Edit|Remove)$/i.test(s.name.trim()));

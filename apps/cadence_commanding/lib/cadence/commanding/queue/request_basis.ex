@@ -85,12 +85,13 @@ defmodule Cadence.Commanding.Queue.RequestBasis do
         source_endpoint_id,
         pinned_plan_id \\ nil
       ) do
-    with {:ok, %{runtime_plans: plans} = runtime_basis} <-
-           ActiveBasis.fetch_command_runtime_basis(
-             organization_id,
-             mission_id,
-             source_endpoint_id
-           ),
+    organization_id
+    |> ActiveBasis.fetch_command_runtime_basis(mission_id, source_endpoint_id)
+    |> resolve_commands(command_ids, revision_id, pinned_plan_id)
+  end
+
+  defp resolve_commands(runtime_result, command_ids, revision_id, pinned_plan_id) do
+    with {:ok, %{runtime_plans: plans} = runtime_basis} <- runtime_result,
          :ok <- exact_revision(runtime_basis, revision_id, pinned_plan_id) do
       Map.new(command_ids, fn command_id ->
         {command_id, command_resolved(plans, command_id, runtime_basis)}
@@ -112,19 +113,32 @@ defmodule Cadence.Commanding.Queue.RequestBasis do
 
   @doc """
   The basis of each distinct (pinned revision, command) among `requests`: `%{{revision, command}
-  => result}`, with one read of the active basis per distinct (revision, endpoint of the first
-  request carrying it) instead of one per command.
+  => result}`. The active generation, its entries and each distinct model are read once for all of
+  them (`ActiveBasis.fetch_command_runtime_bases/3`), not once per endpoint; each request is
+  checked against the basis of its own endpoint, as `resolve_basis/6` does.
   """
   @spec resolve_keyed(binary(), binary(), [map()]) :: %{{binary(), binary()} => term()}
   def resolve_keyed(organization_id, mission_id, requests) do
-    requests
-    |> Enum.uniq_by(&{&1.mission_model_revision_id, &1.command_id})
-    |> Enum.group_by(&{&1.mission_model_revision_id, &1.source_endpoint_ref, pinned_plan_id(&1)})
-    |> Enum.reduce(%{}, fn {{revision, endpoint, pinned}, same}, acc ->
+    firsts =
+      requests
+      |> Enum.uniq_by(&{&1.mission_model_revision_id, &1.command_id})
+      |> Enum.group_by(
+        &{&1.mission_model_revision_id, &1.source_endpoint_ref, pinned_plan_id(&1)}
+      )
+
+    runtime_bases =
+      ActiveBasis.fetch_command_runtime_bases(
+        organization_id,
+        mission_id,
+        firsts |> Map.keys() |> Enum.map(&elem(&1, 1))
+      )
+
+    Enum.reduce(firsts, %{}, fn {{revision, endpoint, pinned}, same}, acc ->
       commands = Enum.map(same, & &1.command_id)
 
-      organization_id
-      |> resolve_bases(mission_id, revision, commands, endpoint, pinned)
+      runtime_bases
+      |> Map.fetch!(endpoint)
+      |> resolve_commands(commands, revision, pinned)
       |> Enum.reduce(acc, fn {command, result}, acc ->
         Map.put(acc, {revision, command}, result)
       end)

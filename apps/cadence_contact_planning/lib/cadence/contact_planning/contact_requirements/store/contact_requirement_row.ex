@@ -5,7 +5,10 @@ defmodule Cadence.ContactPlanning.ContactRequirements.Store.ContactRequirementRo
 
   import Ecto.Changeset
 
-  alias Cadence.ContactPlanning.ContactRequirements.Contracts.ContactRequirement
+  alias Cadence.ContactPlanning.ContactRequirements.Contracts.{
+    ContactRequirement,
+    ContactRequirementVersion
+  }
 
   @primary_key {:contact_requirement_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
@@ -15,6 +18,9 @@ defmodule Cadence.ContactPlanning.ContactRequirements.Store.ContactRequirementRo
     field(:organization_id, :string)
     field(:mission_id, :string)
     field(:current_version, :integer)
+    # When `current_version` was made (its row's `created_at`): the list's sort key, kept by every
+    # writer of `current_version` so the list pages by this table's index (R103).
+    field(:current_version_at, :utc_datetime_usec)
     field(:lifecycle_state, :string)
     field(:created_by, :string)
     field(:lifecycle_changed_by, :string)
@@ -24,10 +30,10 @@ defmodule Cadence.ContactPlanning.ContactRequirements.Store.ContactRequirementRo
     timestamps()
   end
 
-  @spec changeset(ContactRequirement.t()) :: Ecto.Changeset.t()
-  def changeset(%ContactRequirement{} = requirement) do
+  @spec changeset(ContactRequirement.t(), ContactRequirementVersion.t()) :: Ecto.Changeset.t()
+  def changeset(%ContactRequirement{} = requirement, %ContactRequirementVersion{} = version) do
     %__MODULE__{}
-    |> cast(domain_attrs(requirement), fields())
+    |> cast(domain_attrs(requirement, version), fields())
     |> validate_required(fields())
     |> validate_number(:current_version, greater_than: 0)
     |> validate_inclusion(:lifecycle_state, ~w(active closed canceled))
@@ -39,10 +45,14 @@ defmodule Cadence.ContactPlanning.ContactRequirements.Store.ContactRequirementRo
   end
 
   @doc "Serializes a requirement built from a validated template for bulk insertion."
-  @spec insert_attrs(ContactRequirement.t(), DateTime.t()) :: map()
-  def insert_attrs(%ContactRequirement{} = requirement, now) do
+  @spec insert_attrs(ContactRequirement.t(), ContactRequirementVersion.t(), DateTime.t()) :: map()
+  def insert_attrs(
+        %ContactRequirement{} = requirement,
+        %ContactRequirementVersion{} = version,
+        now
+      ) do
     requirement
-    |> domain_attrs()
+    |> domain_attrs(version)
     |> Map.merge(%{inserted_at: now, updated_at: now})
   end
 
@@ -51,6 +61,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.Store.ContactRequirementRo
     row
     |> cast(attrs, [
       :current_version,
+      :current_version_at,
       :lifecycle_state,
       :lifecycle_changed_by,
       :lifecycle_changed_at,
@@ -84,8 +95,9 @@ defmodule Cadence.ContactPlanning.ContactRequirements.Store.ContactRequirementRo
     })
   end
 
-  defp domain_attrs(%ContactRequirement{} = requirement) do
+  defp domain_attrs(%ContactRequirement{} = requirement, %ContactRequirementVersion{} = version) do
     %{
+      current_version_at: version.created_at,
       contact_requirement_id: requirement.contact_requirement_id,
       organization_id: requirement.organization_id,
       mission_id: requirement.mission_id,
@@ -104,6 +116,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.Store.ContactRequirementRo
       :organization_id,
       :mission_id,
       :current_version,
+      :current_version_at,
       :lifecycle_state,
       :created_by,
       :lifecycle_changed_by,

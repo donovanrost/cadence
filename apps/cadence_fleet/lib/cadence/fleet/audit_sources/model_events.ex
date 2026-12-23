@@ -7,8 +7,8 @@ defmodule Cadence.Fleet.AuditSources.ModelEvents do
     * "Approved catalog rev 1 (not compared: no earlier configuration; replay not run)" (ux U90)
     * "Rejected catalog rev 4", with the reason in the reason column.
 
-  From `MissionModels.list_model_decisions/2` (people only, with the evidence they decided on);
-  nothing new is written.
+  From `MissionModels.list_model_decisions/3` (people only, with the evidence they decided on;
+  one read for all the missions); nothing new is written.
   """
 
   @behaviour Cadence.Contribution.Audit.Source
@@ -25,26 +25,26 @@ defmodule Cadence.Fleet.AuditSources.ModelEvents do
   }
 
   @impl true
-  def entries_since(organization_id, {:mission, mission_id}, _since),
-    do: list(organization_id, mission_id)
+  def entries_since(organization_id, {:missions, mission_ids}, since),
+    do: list(organization_id, mission_ids, since)
 
   def entries_since(_organization_id, :organization, _since), do: []
 
-  defp list(organization_id, mission_id) do
-    decisions = MissionModels.list_model_decisions(organization_id, mission_id)
+  defp list(organization_id, mission_ids, since) do
+    decisions = MissionModels.list_model_decisions(organization_id, mission_ids, since)
 
     reports =
       decisions
       |> Enum.map(& &1.evidence["comparison_report_id"])
       |> Enum.reject(&is_nil/1)
-      |> then(&ApprovalRows.reports(organization_id, mission_id, &1))
+      |> then(&ApprovalRows.reports(organization_id, mission_ids, &1))
 
     baselines = reports |> Map.values() |> Enum.map(& &1["baseline_revision_id"])
 
     numbers =
-      Catalog.catalogs_of_model_revisions(
+      Catalog.catalogs_of_model_revisions_in(
         organization_id,
-        mission_id,
+        mission_ids,
         (Enum.map(decisions, & &1.revision_id) ++ baselines)
         |> Enum.reject(&is_nil/1)
         |> Enum.uniq()
@@ -90,6 +90,7 @@ defmodule Cadence.Fleet.AuditSources.ModelEvents do
       action: action,
       target: %{kind: "mission_model_revision", id: decision.revision_id, label: label},
       mission: nil,
+      mission_id: decision.mission_id,
       reason: reason
     }
   end

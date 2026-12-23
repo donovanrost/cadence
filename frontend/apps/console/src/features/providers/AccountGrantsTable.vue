@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { ApButton, ApTable, ApTag, formatShort, type ApColumn } from "@/ui";
 import { restrictionText } from "./grants.ts";
 import type { AccountGrant } from "./api.ts";
@@ -38,4 +39,5 @@ const columns = computed<readonly ApColumn[]>(() => [
       ></template
     >
   </ApTable>
+  <OmittedNote :list="grants" noun="grants" />
 </template>

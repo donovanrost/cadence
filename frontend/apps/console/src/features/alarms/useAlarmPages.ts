@@ -13,7 +13,7 @@ type Key = Readonly<{ missionId: MissionId; query: AlarmQuery }>;
  * loaded (null when every matching alarm is). `total` is how many match, so a screen that shows
  * `alarms.length` of `total` never looks complete when it isn't (#827).
  */
-export type AlarmsPage = Alarms & Readonly<{ next: string | null }>;
+export type AlarmsPage = Alarms & Readonly<{ next: string | null; tailReadAt?: Date | null }>;
 
 const fetchPage: PageFetcher<Key, Alarm, AlarmsMeta> = async (key, cursor, signal) => {
   const r = await fetchAlarmPage(key.missionId, key.query, cursor, signal);
@@ -37,11 +37,19 @@ export function useAlarmPages(
     return q === null ? null : { missionId: missionId.value, query: q };
   });
   const paged = usePagedQuery(key, fetchPage, (alarm) => alarm.id);
-  useMissionInvalidation(missionId, ["alarms", "limits"], paged.refetch);
+  useMissionInvalidation(missionId, ["alarms", "limits"], paged.refetch, { together: true });
   const state = computed<RemoteState<AlarmsPage>>(() => {
     const s = paged.state.value;
     return s.status === "ready"
-      ? { ...s, value: { ...s.value.meta, alarms: [...s.value.items], next: s.value.next } }
+      ? {
+          ...s,
+          value: {
+            ...s.value.meta,
+            alarms: [...s.value.items],
+            next: s.value.next,
+            tailReadAt: s.value.tailReadAt,
+          },
+        }
       : s;
   });
   return {

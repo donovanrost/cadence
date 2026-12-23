@@ -24,6 +24,9 @@ test.describe("Palette (J5)", () => {
     await query(page).fill("312");
     const first = dialog(page).getByRole("option").first();
     await expect(first).toContainText("EARENDIL-312");
+    // R66: the row says the craft's state, plane and profile once its row is read (Palette.md).
+    await expect(first).toContainText(/(Nominal|Caution|Critical|Stale|Awaiting first contact)/);
+    await expect(first).toContainText(/plane \d+/);
     // The highlighted option is announced through aria-activedescendant.
     const active = await query(page).getAttribute("aria-activedescendant");
     expect(active, "an option is active").toBeTruthy();

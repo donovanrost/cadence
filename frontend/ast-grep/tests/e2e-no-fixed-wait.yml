@@ -1,0 +1,9 @@
+{
+  "id": "e2e-no-fixed-wait",
+  "valid":
+    [
+      "await page.waitForFunction(() => true);",
+      "await expect(page.locator('main')).toBeVisible();",
+    ],
+  "invalid": ["await page.waitForTimeout(500);", "await this.page.waitForTimeout(1_000);"],
+}

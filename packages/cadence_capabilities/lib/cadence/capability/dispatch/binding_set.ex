@@ -130,8 +130,9 @@ defmodule Cadence.Capability.Dispatch.BindingSet do
   """
   @spec content_sha256(t()) :: binary()
   def content_sha256(%__MODULE__{} = binding_set) do
-    binding_set
-    |> basis_value()
+    {basis, _memo} = basis_value(binding_set, %{})
+
+    basis
     |> Map.to_list()
     |> then(&ContentBasis.digest("binding_set", @basis_version, &1))
   end
@@ -139,17 +140,52 @@ defmodule Cadence.Capability.Dispatch.BindingSet do
   @doc false
   def basis_struct_fields, do: @basis_fields
 
-  defp basis_value(%module{} = value) do
-    fields = Map.fetch!(@basis_fields, module)
-    value |> ContentBasis.project(fields) |> basis_value()
+  # A packet definition repeats in thousands of instances. Finding it again by hashing and comparing
+  # the whole term cost more than everything else in the hash (R147: 622 to 297 ms at 500 craft), so
+  # it is found by its `{id, version}` and used only if it is exactly (`===`) the term the entry was
+  # built from; any other term with that key is projected and encoded in full. The bytes are those of
+  # the inline encoding (the digest does not change).
+  defp basis_value(%PacketDefinition{} = value, memo) do
+    key = {:packet, value.packet_definition_id, value.version}
+
+    case memo do
+      %{^key => {^value, fragment}} ->
+        {fragment, memo}
+
+      _ ->
+        fields = Map.fetch!(@basis_fields, PacketDefinition)
+        {projected, memo} = value |> ContentBasis.project(fields) |> basis_value(memo)
+        fragment = ContentBasis.fragment(projected)
+        {fragment, Map.put(memo, key, {value, fragment})}
+    end
   end
 
-  defp basis_value(map) when is_map(map),
-    do: Map.new(map, fn {key, value} -> {key, basis_value(value)} end)
+  # Other structs are projected once per distinct value (the memo is keyed by the struct itself).
+  defp basis_value(%module{} = value, memo) do
+    case memo do
+      %{^value => projected} ->
+        {projected, memo}
 
-  defp basis_value(list) when is_list(list), do: Enum.map(list, &basis_value/1)
+      _ ->
+        fields = Map.fetch!(@basis_fields, module)
+        {projected, memo} = value |> ContentBasis.project(fields) |> basis_value(memo)
+        {projected, Map.put(memo, value, projected)}
+    end
+  end
 
-  defp basis_value(other), do: other
+  defp basis_value(map, memo) when is_map(map) do
+    {pairs, memo} =
+      Enum.map_reduce(map, memo, fn {key, value}, memo ->
+        {value, memo} = basis_value(value, memo)
+        {{key, value}, memo}
+      end)
+
+    {Map.new(pairs), memo}
+  end
+
+  defp basis_value(list, memo) when is_list(list), do: Enum.map_reduce(list, memo, &basis_value/2)
+
+  defp basis_value(other, memo), do: {other, memo}
 
   @spec fetch_capability_instance(t(), binary()) :: {:ok, CapabilityInstance.t()} | :error
   def fetch_capability_instance(

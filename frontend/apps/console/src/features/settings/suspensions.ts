@@ -16,7 +16,11 @@ const suspendedGrant = d.object({
   valid_until: d.timestamp,
 });
 export type SuspendedGrant = Decoded<typeof suspendedGrant>;
-const suspensions = d.object({ grants: d.array(suspendedGrant, 5000), digest: d.string });
+const suspensions = d.object({
+  // grows with the automation grants of the scope: thins past 5,000, the count kept (QA-2416)
+  grants: d.cut(suspendedGrant, 5000, "Suspended grants"),
+  digest: d.string,
+});
 export type Suspensions = Decoded<typeof suspensions>;
 
 /** The grants a refused tightening would suspend; null for any other failure (or an unreadable one). */
@@ -46,6 +50,9 @@ const ACTION_WORDS: Readonly<Record<GrantAction, string>> = {
 const actionsText = (g: SuspendedGrant) =>
   g.allowed_actions.map((a) => (isGrantAction(a) ? ACTION_WORDS[a] : "other")).join(", ");
 
+/** Every grant the save suspends, the ones read and the ones past the list's cap. */
+const grantTotal = (s: Suspensions) => s.grants.length + d.omittedOf(s.grants);
+
 const missionCount = (s: Suspensions) => new Set(s.grants.map((g) => g.mission.id)).size;
 
 /**
@@ -71,15 +78,15 @@ function namesText(names: readonly string[]): string {
   const more = names.length - shown.length;
   if (more > 0) return `${shown.join(", ")} and ${more} more`;
   return shown.length > 1
-    ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`
+    ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1) ?? ""}`
     : (shown[0] ?? "");
 }
 
 /** The lead: what the save will do; at organization level, on how many missions. */
 export function suspendLead(s: Suspensions, organizationLevel: boolean): string {
   const on = organizationLevel ? ` on ${plural(missionCount(s), "mission")}` : "";
-  const what = `Saving this suspends ${plural(s.grants.length, "automation grant")}${on}`;
-  const only = s.grants.length === 1 ? s.grants[0] : undefined;
+  const what = `Saving this suspends ${plural(grantTotal(s), "automation grant")}${on}`;
+  const only = grantTotal(s) === 1 ? s.grants[0] : undefined;
   if (only) {
     const name = grantService(only);
     return `${what}: ${name}. Until a second org admin resumes it, ${name} can't act under it.`;
@@ -94,4 +101,4 @@ export const grantRow = (g: SuspendedGrant, organizationLevel: boolean, until: s
 export const changedLine =
   "The grants this would suspend changed, so nothing was saved. Check the list, then save again.";
 export const confirmLabel = (s: Suspensions) =>
-  `Save and suspend ${plural(s.grants.length, "grant")}`;
+  `Save and suspend ${plural(grantTotal(s), "grant")}`;

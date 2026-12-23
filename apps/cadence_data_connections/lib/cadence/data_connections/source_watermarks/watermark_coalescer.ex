@@ -71,6 +71,21 @@ defmodule Cadence.DataConnections.SourceWatermarks.WatermarkCoalescer do
   @spec flush_key(binary()) :: :ok | {:error, term()}
   def flush_key(key) when is_binary(key), do: flush({:key, key})
 
+  @doc """
+  The pending windows of one mission as `{status_row_key, attributes}`, read from memory with no
+  database work and no lock: a read overlays them on the stored status rows instead of flushing.
+  """
+  @spec pending(binary()) :: [{binary(), map()}]
+  def pending(mission_id) when is_binary(mission_id) do
+    if :ets.whereis(@table) == :undefined do
+      []
+    else
+      @table
+      |> :ets.select([{{:"$1", :_, mission_id, :"$2"}, [], [{{:"$1", :"$2"}}]}])
+      |> Enum.map(fn {{row_key, _bus, _publish?}, attrs} -> {row_key, attrs} end)
+    end
+  end
+
   @doc "Merges a later window's attributes into an earlier one's."
   @spec merge(map(), map()) :: map()
   def merge(earlier, later) do

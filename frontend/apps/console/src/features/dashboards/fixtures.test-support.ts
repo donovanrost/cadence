@@ -69,7 +69,6 @@ export function snapshotJson(type: WidgetType = "value_tile") {
       data_view: "canonical",
       limit_mode: "observed",
       scope_kind: "spacecraft",
-      scope_ids: ["sc-1"],
     },
     sections: [{ id: "power", title: "Power", description: null, collapsed: false }],
     placements: [
@@ -119,8 +118,8 @@ export function viewJson(type: WidgetType = "value_tile") {
     },
     can_edit: false,
     scope_options: [
-      { id: "sc-1", name: "EARENDIL-312" },
-      { id: "sc-2", name: "EARENDIL-313" },
+      { id: "sc-1", name: "EARENDIL-312", scid: 312 },
+      { id: "sc-2", name: "EARENDIL-313", scid: 313 },
     ],
     snapshot: snapshotJson(type),
     resolved_at: "2026-11-13T02:52:10Z",

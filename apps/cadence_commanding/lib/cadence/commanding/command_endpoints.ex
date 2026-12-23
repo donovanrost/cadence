@@ -8,6 +8,19 @@ defmodule Cadence.Commanding.CommandEndpoints do
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.GroundNetwork.Comms
 
+  @doc """
+  Every command endpoint of one spacecraft is its own queue lane, the managed one among them:
+  the lane keys (the source endpoint ids), without repeats.
+  """
+  @spec lanes(binary(), binary(), binary()) :: [binary()]
+  def lanes(organization_id, mission_id, spacecraft_id) do
+    organization_id
+    |> SourceEndpoints.list_source_endpoints(mission_id, spacecraft_id: spacecraft_id)
+    |> Enum.map(& &1.source_endpoint_id)
+    |> Kernel.++([SourceEndpoints.managed_source_endpoint_id(spacecraft_id)])
+    |> Enum.uniq()
+  end
+
   @spec for_spacecraft(binary(), binary(), [binary()]) :: [map()]
   def for_spacecraft(organization_id, mission_id, spacecraft_ids) do
     endpoints =

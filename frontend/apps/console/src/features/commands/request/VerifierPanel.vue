@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed } from "vue";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { ApPanel } from "@/ui";
 import { perPoint, seriesMeta } from "../groups/series.ts";
 import type { VerifierSeriesQuery } from "./useVerifierSeries.ts";
@@ -30,6 +31,8 @@ const points = computed(() => (perPoint(ready.value) ? (ready.value?.points ?? [
     flush
   >
     <template v-if="points.length">
+      <!-- A group names at most 16 commands (validation.ex `max_commands`); a plot is drawn per verifier point of them. -->
+      <OmittedNote :list="points" noun="verifier points" />
       <VerifierPointPlot
         v-for="p in points"
         :key="`${p.position}:${p.point_id}`"

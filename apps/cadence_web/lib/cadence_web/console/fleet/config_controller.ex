@@ -142,7 +142,9 @@ defmodule CadenceWeb.Console.Fleet.ConfigController do
          {:ok, revisions} <-
            Configuration.entity_revisions(scope(conn), mission_id(conn), kind, id, opts) do
       ok(conn, %{
-        revisions: Enum.map(revisions, &ConfigLabels.revision(org, mission_id(conn), &1))
+        revisions:
+          Enum.map(revisions.revisions, &ConfigLabels.revision(org, mission_id(conn), &1)),
+        next_before: revisions.next_before
       })
     end
     |> reply(conn)
@@ -163,9 +165,10 @@ defmodule CadenceWeb.Console.Fleet.ConfigController do
     end
   end
 
-  def revision(conn, %{"revision" => number}) do
+  def revision(conn, %{"revision" => number} = params) do
     with {:ok, n} <- params(ConfigParams.revision_number(number)),
-         {:ok, revision} <- Configuration.get_revision(scope(conn), mission_id(conn), n) do
+         {:ok, opts} <- params(ConfigParams.entry_opts(params)),
+         {:ok, revision} <- Configuration.get_revision(scope(conn), mission_id(conn), n, opts) do
       ok(conn, ConfigLabels.revision(scope(conn).organization_id, mission_id(conn), revision))
     end
     |> reply(conn)
@@ -174,15 +177,16 @@ defmodule CadenceWeb.Console.Fleet.ConfigController do
   def compare(conn, params) do
     with {:ok, from} <- params(ConfigParams.revision_number(params["from"])),
          {:ok, to} <- params(ConfigParams.revision_number(params["to"])),
-         {:ok, entries} <- Configuration.compare(scope(conn), mission_id(conn), from, to) do
+         {:ok, opts} <- params(ConfigParams.compare_opts(params)),
+         {:ok, page} <- Configuration.compare(scope(conn), mission_id(conn), from, to, opts) do
       # The same display fields as a revision's entries (fe-setup).
       ok(
         conn,
-        ConfigLabels.revision(scope(conn).organization_id, mission_id(conn), %{
-          from: from,
-          to: to,
-          entries: entries
-        })
+        ConfigLabels.revision(
+          scope(conn).organization_id,
+          mission_id(conn),
+          Map.merge(page, %{from: from, to: to})
+        )
       )
     end
     |> reply(conn)

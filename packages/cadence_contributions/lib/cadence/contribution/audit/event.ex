@@ -2,6 +2,8 @@ defmodule Cadence.Contribution.Audit.Event do
   @moduledoc """
   The shape of one organization audit event, shared by the sources: the id the console keys it by
   (`kind:target kind:target id:microsecond`), UTC time, actor, sentence, target, mission and reason.
+  A source asked for `{:missions, ids}` sets `mission_id:` (a binary); the projection turns it into
+  the `mission` ref and removes it.
   """
 
   @spec new(String.t(), DateTime.t() | NaiveDateTime.t(), map() | nil, String.t(), keyword()) ::
@@ -16,6 +18,7 @@ defmodule Cadence.Contribution.Audit.Event do
       action: action,
       target: Keyword.get(opts, :target),
       mission: Keyword.get(opts, :mission),
+      mission_id: Keyword.get(opts, :mission_id),
       reason: Keyword.get(opts, :reason)
     }
   end

@@ -216,6 +216,91 @@ defmodule Cadence.Integration.Configuration.SpacecraftRouteKindTest do
     assert counts_at_5 == counts_at_50
   end
 
+  # QA-13401 (R136): a run of transport updates repins the routes of every transport in one pass,
+  # counts them in one statement, and costs the same statements for 2 transports as for 6.
+  test "a run of transport updates repins every transport's routes at constant cost", ctx do
+    results =
+      for {count, scid_base} <- [{2, 10}, {6, 100}] do
+        transport_ops =
+          for n <- 1..count do
+            create("transport", station_transport("Run #{n}", ctx.ids.inu, "inbound"))
+          end
+
+        transports = apply_ops(ctx, "Create #{count} transports", transport_ops)
+
+        craft_ops =
+          for n <- 1..count do
+            create("spacecraft", spacecraft_doc("Run craft #{scid_base + n}", scid_base + n))
+          end
+
+        crafts = apply_ops(ctx, "Add #{count} craft", craft_ops)
+
+        route_ids =
+          apply_ops(
+            ctx,
+            "Add #{count} routes",
+            for {craft, transport} <- Enum.zip(crafts, transports) do
+              create("spacecraft_route", %{
+                "spacecraft_id" => craft,
+                "ground_station_id" => ctx.ids.inu,
+                "transport_id" => transport,
+                "purpose_label" => "Downlink",
+                "downlink" => "primary"
+              })
+            end
+          )
+
+        ops = for id <- transports, do: update("transport", id, "display_name", "Renamed #{id}")
+        {queries, preview} = preview_cost(ctx, ops)
+
+        assert Enum.map(preview.effects, &{&1.route_count, &1.transport_version}) ==
+                 List.duplicate({1, 2}, count)
+
+        apply_ops(ctx, "Version #{count} transports", ops)
+
+        rows =
+          ctx.org
+          |> RoutingRuleStore.extra_route_rows(ctx.mission, route_ids)
+          |> Map.values()
+          |> List.flatten()
+
+        assert length(rows) == count
+        assert Enum.all?(rows, &(&1.transport_version == 2))
+        assert rows |> Enum.map(& &1.transport_id) |> Enum.sort() == Enum.sort(transports)
+        queries
+      end
+
+    assert [queries, queries] = results
+  end
+
+  defp preview_cost(ctx, ops) do
+    {queries, preview} =
+      count_queries_with(fn ->
+        {:ok, %{verdict: :go} = preview} =
+          Configuration.preview(ctx.alice, ctx.mission, {:ops, ops})
+
+        preview
+      end)
+
+    {queries, preview}
+  end
+
+  defp count_queries_with(fun) do
+    key = make_ref()
+
+    :ok =
+      :telemetry.attach(key, [:cadence, :repo, :query], &__MODULE__.count_query/4, {self(), key})
+
+    try do
+      Process.put(key, 0)
+      result = fun.()
+      {Process.get(key), result}
+    after
+      :telemetry.detach(key)
+      Process.delete(key)
+    end
+  end
+
   test "route preview and apply use the same query count for one or 40 two-leg routes", ctx do
     for action <- [:preview, :apply] do
       counts =

@@ -38,7 +38,7 @@ const to = computed((): RouteLocationRaw =>
     v-if="config"
     :to="to"
     :title="title"
-    class="flex items-center gap-2 px-3 font-mono text-sm text-readout no-underline hover:text-bright"
+    class="flex min-w-[8rem] items-center gap-2 px-3 font-mono text-sm text-readout no-underline hover:text-bright"
   >
     <span class="text-text-4">CONFIG</span> r{{ config.head.revision
     }}<span
@@ -48,4 +48,11 @@ const to = computed((): RouteLocationRaw =>
       · {{ runtimeWord[runtime] }}</span
     ><span v-if="staged > 0" class="text-text-3"> · {{ staged }} STAGED</span>
   </RouterLink>
+  <!-- Until the read lands the slot is held, empty, so its arrival moves nothing (QA-5702). -->
+  <span
+    v-else-if="state.status === 'loading'"
+    data-config-status-pending
+    aria-hidden="true"
+    class="block min-w-[8rem] px-3"
+  />
 </template>

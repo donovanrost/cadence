@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.Telemetry.AlarmEpisodeJSON do
     %{summary: summary, permissions: permissions, episodes: Enum.map(episodes, &episode/1)}
   end
 
-  @doc "One episode; `events` is included when the read loaded them (show and commands)."
+  @doc "One episode; its newest events and history facts are included when the read loaded them (show and commands)."
   @spec episode(map()) :: map()
   def episode(episode) do
     base = %{
@@ -22,7 +22,7 @@ defmodule CadenceWeb.Console.Telemetry.AlarmEpisodeJSON do
       peak_severity: to_string(episode.peak_severity),
       source_state: episode.source_state,
       spacecraft_id: episode.spacecraft_id,
-      spacecraft: Map.get(episode, :spacecraft),
+      spacecraft: spacecraft(Map.get(episode, :spacecraft)),
       point: point(episode.point),
       thresholds: thresholds(Map.get(episode, :thresholds)),
       context: WireValue.encode(episode.context || %{}),
@@ -44,9 +44,38 @@ defmodule CadenceWeb.Console.Telemetry.AlarmEpisodeJSON do
     }
 
     case Map.fetch(episode, :events) do
-      {:ok, events} -> Map.put(base, :events, Enum.map(events, &event/1))
+      {:ok, events} -> Map.merge(base, history(episode, events))
       :error -> base
     end
+  end
+
+  @doc "A page of an episode's older events (`GET .../events`), oldest first."
+  @spec events(%{events: [map()]}) :: [map()]
+  def events(%{events: events}), do: Enum.map(events, &event/1)
+
+  # QA-13201: the newest events, how many there are in all, the cursor of the page before them and
+  # the last escalation, which the console cannot find among a cut history.
+  defp history(episode, events) do
+    %{
+      events: Enum.map(events, &event/1),
+      events_total: Map.get(episode, :events_total, length(events)),
+      events_older_cursor: Map.get(episode, :events_older_cursor),
+      last_escalation: Map.get(episode, :last_escalation)
+    }
+  end
+
+  # id, name, SCID and plane always; the contact facts are null when contacts are not tracked.
+  defp spacecraft(nil), do: nil
+
+  defp spacecraft(craft) do
+    %{
+      id: craft.id,
+      name: craft.name,
+      scid: craft.scid,
+      plane: Map.get(craft, :plane),
+      in_contact: Map.get(craft, :in_contact),
+      next_aos_at: Map.get(craft, :next_aos_at)
+    }
   end
 
   defp point(point) do

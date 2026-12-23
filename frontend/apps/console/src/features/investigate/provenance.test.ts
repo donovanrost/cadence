@@ -11,10 +11,13 @@ const sc = spacecraftRow(312);
 const detail = (o: Parameters<typeof episodeFixture>[0] = {}) => ({
   ...episodeFixture(o),
   events: [],
+  events_total: 0,
+  events_older_cursor: null,
+  last_escalation: null,
 });
 const view = (episode: ReturnType<typeof detail>) =>
   mount(AlarmProvenance, {
-    props: { episode, sc },
+    props: { episode, scid: sc.scid },
     global: { stubs: { RouterLink: RouterLinkStub } },
   });
 

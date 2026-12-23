@@ -8,6 +8,10 @@ defmodule CadenceWeb.Console.Fleet.SpacecraftChannel do
   re-reads the selected points' latest samples for this spacecraft and pushes `points` with only
   the ones that changed since the last push. The first push after a join or a `points:set`
   carries every selected point that has a sample. `seq` restarts at 1 per join.
+
+  The join replies at once, with the spacecraft and mission only (QA-4804), and a `points:set`
+  replies `ok` with nothing (QA-6402): neither reads the point catalog. The channel does not
+  push the points' units and types at all (DEC-R92-1): no console code read them.
   """
 
   use Phoenix.Channel
@@ -16,8 +20,9 @@ defmodule CadenceWeb.Console.Fleet.SpacecraftChannel do
   alias Cadence.Telemetry.SpacecraftLive
   alias Cadence.Workspace.Dashboards.RuntimeInvalidation
   alias CadenceWeb.Console.{Access, ChannelAccess}
+  alias CadenceWeb.Observability.RequestCost
 
-  @throttle_ms 1_000
+  @default_throttle_ms 1_000
   @live_boundaries [
     :source_watermark_changed,
     :historical_data_changed,
@@ -26,7 +31,13 @@ defmodule CadenceWeb.Console.Fleet.SpacecraftChannel do
   ]
 
   @impl true
-  def join("spacecraft:" <> rest, payload, socket) do
+  def join("spacecraft:" <> rest, payload, socket),
+    do:
+      RequestCost.channel(:join, "spacecraft", __MODULE__, fn ->
+        join_spacecraft(rest, payload, socket)
+      end)
+
+  defp join_spacecraft(rest, payload, socket) do
     with [mission_id, spacecraft_id] <- String.split(rest, ":", parts: 2),
          {:ok, scope, mission} <- authorize(socket, mission_id),
          {:ok, _spacecraft} <-
@@ -39,8 +50,7 @@ defmodule CadenceWeb.Console.Fleet.SpacecraftChannel do
       {:ok,
        %{
          spacecraft_id: spacecraft_id,
-         mission_id: mission.mission_id,
-         points: SpacecraftLive.points(org, mission.mission_id, point_ids)
+         mission_id: mission.mission_id
        },
        assign(socket,
          organization_id: org,
@@ -60,19 +70,15 @@ defmodule CadenceWeb.Console.Fleet.SpacecraftChannel do
   end
 
   @impl true
-  def handle_in("points:set", payload, socket) do
+  def handle_in("points:set", payload, socket),
+    do: RequestCost.channel(:set, "points", __MODULE__, fn -> set_points(payload, socket) end)
+
+  defp set_points(payload, socket) do
     case point_ids(payload) do
       {:ok, point_ids} ->
         send(self(), :push)
 
-        points =
-          SpacecraftLive.points(
-            socket.assigns.organization_id,
-            socket.assigns.mission_id,
-            point_ids
-          )
-
-        {:reply, {:ok, %{points: points}}, assign(socket, point_ids: point_ids, pushed: %{})}
+        {:reply, {:ok, %{}}, assign(socket, point_ids: point_ids, pushed: %{})}
 
       {:error, reason} ->
         {:reply, {:error, %{reason: Atom.to_string(reason)}}, socket}
@@ -87,15 +93,25 @@ defmodule CadenceWeb.Console.Fleet.SpacecraftChannel do
   def handle_info(:admin_mode_expired, socket),
     do: ChannelAccess.handle_changed(socket, :admin_mode_expired)
 
-  def handle_info({:dashboard_runtime_invalidated, %{boundary: boundary}}, socket)
-      when boundary in @live_boundaries,
-      do: {:noreply, schedule(socket)}
+  # An event scoped to other spacecraft is not about this one: no read is scheduled for it.
+  def handle_info({:dashboard_runtime_invalidated, %{boundary: boundary} = event}, socket)
+      when boundary in @live_boundaries do
+    if about?(event, socket.assigns.spacecraft_id),
+      do: {:noreply, schedule(socket)},
+      else: {:noreply, socket}
+  end
 
   def handle_info({:dashboard_runtime_invalidated, _event}, socket), do: {:noreply, socket}
 
-  def handle_info(:push, socket), do: {:noreply, push_changes(assign(socket, timer: nil))}
+  def handle_info(:push, socket),
+    do: {:noreply, socket |> assign(timer: nil) |> push_changes()}
 
   def handle_info(_message, socket), do: {:noreply, socket}
+
+  defp about?(%{scope: %{spacecraft_ids: ids}}, spacecraft_id) when is_list(ids),
+    do: spacecraft_id in ids
+
+  defp about?(_event_for_every_spacecraft, _spacecraft_id), do: true
 
   # At most one push a second: push now if the last was long enough ago, else once it is.
   defp schedule(%{assigns: %{timer: timer}} = socket) when timer != nil, do: socket
@@ -104,20 +120,30 @@ defmodule CadenceWeb.Console.Fleet.SpacecraftChannel do
     wait =
       case socket.assigns.pushed_at do
         nil -> 0
-        at -> max(@throttle_ms - (System.monotonic_time(:millisecond) - at), 0)
+        at -> max(throttle_ms() - (System.monotonic_time(:millisecond) - at), 0)
       end
 
     assign(socket, timer: Process.send_after(self(), :push, wait))
   end
 
+  defp throttle_ms,
+    do: Application.get_env(:cadence_web, :spacecraft_throttle_ms, @default_throttle_ms)
+
   defp push_changes(%{assigns: assigns} = socket) do
-    latest =
+    read = fn ->
       SpacecraftLive.samples(
         assigns.organization_id,
         assigns.mission_id,
         assigns.spacecraft_id,
         assigns.point_ids
       )
+    end
+
+    # The first push after a join or a `points:set` is the snapshot.
+    latest =
+      if assigns.seq == 0,
+        do: RequestCost.channel(:snapshot, "points", __MODULE__, read),
+        else: RequestCost.channel(:push, "points", __MODULE__, read)
 
     changed =
       latest

@@ -77,21 +77,23 @@ const listReader = d.object({
   counts,
   /** null = kept indefinitely (counts show normally). */
   retention_days: d.nullable(d.integer),
+  // bound: a page, `limit` 1..200 (apps/cadence_web/lib/cadence_web/console/telemetry/alarm_history_controller.ex:51)
   items: d.array(occurrenceReader, 200),
   next_before: d.nullable(d.string),
 });
 export type EpisodeList = Decoded<typeof listReader>;
 
 /** Counts include this episode; items are the ones opened before it; median over cleared ones. */
-const historyReader = d.object({
+export const episodeHistoryReader = d.object({
   counts,
   median_duration_s: d.nullable(d.integer),
   first_opened_at: d.nullable(d.timestamp),
   retention_days: d.nullable(d.integer),
+  // bound: a page, `limit` 1..200 (apps/cadence_web/lib/cadence_web/console/telemetry/alarm_history_controller.ex:51)
   items: d.array(occurrenceReader, 200),
   next_before: d.nullable(d.string),
 });
-export type EpisodeHistory = Decoded<typeof historyReader>;
+export type EpisodeHistory = Decoded<typeof episodeHistoryReader>;
 
 const base = (m: string) => `/missions/${encodeURIComponent(m)}`;
 
@@ -115,7 +117,7 @@ export function fetchEpisodeHistory(
 ): Promise<ApiResult<EpisodeHistory>> {
   return request(
     `${base(missionId)}/alarm-episodes/${encodeURIComponent(episodeId)}/history?scope=${scope}&limit=200`,
-    historyReader,
+    episodeHistoryReader,
     signal ? { signal } : {},
   );
 }

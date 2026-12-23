@@ -6,7 +6,7 @@ import {
   type MissionId,
   type ApiResult,
   request,
-  requestPage,
+  requestPageMeta,
 } from "@/api/index.ts";
 import { groupStates, groupsBase } from "./submit.ts";
 import { expiryReader } from "../expiryReader.ts";
@@ -80,8 +80,11 @@ export type GroupListQuery = Readonly<{
   mine?: boolean;
   operationId?: string;
   states?: readonly GroupState[];
+  /** The page size: no read of "every group" (the server's default is a page of 25). */
+  limit: number;
 }>;
 
+// bound: the list limit is 1 to 200 (apps/cadence_web/lib/cadence_web/console/commanding/command_group_list_params.ex:105)
 const groupList = d.object({ groups: d.array(groupRow, 1_000) });
 
 /** `{data: {groups: [...]}}`; the screens want the rows. */
@@ -90,7 +93,7 @@ export async function fetchGroups(
   query: GroupListQuery,
   signal?: AbortSignal,
 ): Promise<ApiResult<readonly GroupRow[]>> {
-  const p = new URLSearchParams();
+  const p = new URLSearchParams({ limit: String(query.limit) });
   if (query.awaitingMe) p.set("awaiting_me", "true");
   if (query.mine) p.set("mine", "true");
   if (query.operationId) p.set("operation_id", query.operationId);
@@ -104,26 +107,63 @@ export async function fetchGroups(
   return result.ok ? { ok: true, value: result.value.groups } : result;
 }
 
-/** A5c (api ccddc894b): pages of 100, newest first, with q/target/stage applied by the server. */
-const PAGE = 100;
+/**
+ * The Commands tabs, decided by the server (R55): a group is in a tab by the server's rule, and the
+ * counts say how many groups the mission holds in each, whatever pages are loaded.
+ */
+export const COMMAND_TABS = ["awaiting", "pending", "queued", "closed"] as const;
+export type CommandTab = (typeof COMMAND_TABS)[number];
 
+export type TabCounts = Readonly<Record<CommandTab, number>>;
+
+const tabCounts = d.object({
+  awaiting: d.integer,
+  pending: d.integer,
+  queued: d.integer,
+  closed: d.integer,
+});
+
+/** A5c (api ccddc894b): newest first (the GO queue oldest first), q/target/stage applied by the server. */
+const PAGE = 25;
+
+// bound: the page request sends limit=25, within the 200 maximum (apps/cadence_web/lib/cadence_web/console/commanding/command_group_list_params.ex:105)
 const pageReader = d.object({ groups: d.array(groupRow, PAGE) });
+const pageMeta = d.object({ counts: d.optional(d.nullable(tabCounts)) });
 
-export function fetchGroupPage(
+/** One page of the Commands list: its rows, the next cursor, and (first page of a tab) the counts. */
+export type GroupPage = Readonly<{
+  groups: readonly GroupRow[];
+  nextCursor: string | null;
+  counts: TabCounts | null;
+}>;
+
+export async function fetchGroupPage(
   missionId: MissionId,
   f: CommandFilters,
+  tab: CommandTab | null,
   cursor: string | null,
   signal?: AbortSignal,
-) {
+): Promise<ApiResult<GroupPage>> {
   const p = new URLSearchParams({ limit: String(PAGE) });
+  if (tab) p.set("tab", tab);
   if (f.q) p.set("q", f.q);
   if (f.target) p.set("target", f.target);
   if (f.stages.length) p.set("stage", f.stages.join(","));
   if (f.withdrawnRevision) p.set("withdrawn_revision", f.withdrawnRevision);
   if (cursor) p.set("cursor", cursor);
-  return requestPage(
+  const r = await requestPageMeta(
     `${groupsBase(missionId)}?${p.toString()}`,
     pageReader,
+    pageMeta,
     signal ? { signal } : {},
   );
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    value: {
+      groups: r.value.value.groups,
+      nextCursor: r.value.nextCursor,
+      counts: r.value.meta.counts ?? null,
+    },
+  };
 }

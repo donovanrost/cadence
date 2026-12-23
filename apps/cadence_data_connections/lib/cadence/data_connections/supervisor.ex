@@ -1,7 +1,7 @@
 defmodule Cadence.DataConnections.Supervisor do
   @moduledoc """
-  Data connections' processes: the data source probe scheduler, when it is enabled and the root
-  starts with shared resources.
+  Data connections' processes: the run-progress relay (R93) and the data source probe scheduler,
+  when it is enabled; both start when the root starts with shared resources.
 
   The application starts it once (`Cadence.DataConnections.Application`), named
   `#{inspect(__MODULE__)}`; a test that needs a tree of its own starts one unnamed (`name: nil`).
@@ -11,7 +11,7 @@ defmodule Cadence.DataConnections.Supervisor do
   use Supervisor
 
   alias Cadence.DataConnections.Composition
-  alias Cadence.DataConnections.DataSourceOperations.ProbeScheduler
+  alias Cadence.DataConnections.DataSourceOperations.{ProbeScheduler, RunProgress}
 
   @doc "The name the application's supervisor registers under."
   @spec name() :: atom()
@@ -40,7 +40,7 @@ defmodule Cadence.DataConnections.Supervisor do
 
     children =
       if Keyword.get(opts, :start_shared_resources?, true),
-        do: probe_scheduler_children(composition),
+        do: [RunProgress | probe_scheduler_children(composition)],
         else: []
 
     Supervisor.init(children, strategy: :one_for_one)

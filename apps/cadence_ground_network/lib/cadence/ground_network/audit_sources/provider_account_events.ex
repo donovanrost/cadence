@@ -19,13 +19,13 @@ defmodule Cadence.GroundNetwork.AuditSources.ProviderAccountEvents do
   @all 2_000_000_000
 
   @impl true
-  def entries_since(organization_id, :organization, _since), do: list(organization_id)
-  def entries_since(_organization_id, {:mission, _mission_id}, _since), do: []
+  def entries_since(organization_id, :organization, since), do: list(organization_id, since)
+  def entries_since(_organization_id, {:missions, _mission_ids}, _since), do: []
 
-  defp list(organization_id) do
+  defp list(organization_id, since) do
     entries =
       organization_id
-      |> ProviderAudit.list_entries(actions: @actions, limit: @all)
+      |> ProviderAudit.list_entries(actions: @actions, limit: @all, since: since)
       |> Enum.filter(&(&1.outcome in ["succeeded", :succeeded]))
 
     names = names(organization_id, entries)

@@ -6,3 +6,6 @@ playwright-report/
 # console-e2e shard 1 keeps the main run's output beside the serial run's (#655).
 test-results-main/
 playwright-report-main/
+# D2a crawler: the generated inventory and the per-visit records
+e2e/.crawl/
+test-results-budget/

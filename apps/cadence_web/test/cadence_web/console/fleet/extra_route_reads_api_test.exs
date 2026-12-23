@@ -148,11 +148,11 @@ defmodule CadenceWeb.Console.Fleet.ExtraRouteReadsAPITest do
     end
   end
 
-  test "(C) the profile page lists extra routes beside its overrides, one entry per route", c do
+  test "(C) the profile page lists its extra routes, one entry per route", c do
     route_id = add_extra_route!(c)
     craft_id = c.craft.spacecraft_id
 
-    assert %{"extra_routes" => [entry], "overrides" => _overrides} =
+    assert %{"extra_routes" => [entry]} =
              data(c, "/profiles/#{c.profile.spacecraft_type_id}")
 
     assert %{

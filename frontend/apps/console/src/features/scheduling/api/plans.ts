@@ -50,7 +50,7 @@ export const supersededReader = d.nullable(
     at: d.timestamp,
     by: d.nullable(actor),
     reason: d.knownText(["template_changed", "requirement_changed", "requirement_closed"]),
-    changes: d.array(
+    changes: d.cut(
       d.object({
         kind: d.known(["requirement", "template"]),
         id: d.token,
@@ -59,6 +59,7 @@ export const supersededReader = d.nullable(
         to_version: d.nullable(d.integer),
       }),
       500,
+      "Superseding changes",
     ),
   }),
 );
@@ -99,6 +100,7 @@ export const planRow = {
     value === undefined ? null : repairOfReader(value, path),
 };
 
+// bound: the plans list reads at most 100 (apps/cadence_contact_planning/lib/cadence/contact_planning/contact_plan_overview.ex:36 @list_cap)
 const planRows = d.array(d.object(planRow), 100);
 /** U28: `plans` holds the day's base plans; K2 repair proposals are listed apart (absent on older servers). */
 /**

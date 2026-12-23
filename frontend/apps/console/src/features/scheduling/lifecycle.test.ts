@@ -51,6 +51,7 @@ describe("U61 superseded_by", () => {
         ready_to_approve: false,
         updated_at: "2026-11-10T10:00:00Z",
         passes: [],
+        passes_page: { total: 0, offset: 0, limit: 500 },
         demand: { rule_met: 0, rule_total: 0, coverage: NO_GAPS, spacecraft: [], rules: [] },
         unmet: [],
         conflicts: [],

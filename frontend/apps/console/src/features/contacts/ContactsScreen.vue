@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { createSettleGate, holdWhile } from "@/observability/screen/settle.ts";
+import ContactsHeaderMeta from "./ContactsHeaderMeta.vue";
 import { computed, nextTick, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useMissionScope } from "@/shell/index.ts";
 import {
   plural,
-  useNow,
   ApButton,
   ApCallout,
   ApChip,
@@ -17,10 +18,14 @@ import {
   ApSegmented,
   ApTabLinks,
 } from "@/ui";
-import { useFleet } from "@/features/fleet/index.ts";
-import { fetchGroups } from "@/features/commands/index.ts";
-import { availabilityBands, passGantt, passStatus, type GanttAxis } from "./gantt.ts";
-import { fetchAvailability } from "@/features/scheduling/index.ts";
+import {
+  availabilityBands,
+  passGantt,
+  passStatus,
+  reservedGanttHeight,
+  type GanttAxis,
+} from "./gantt.ts";
+import { AvailabilityNote, fetchAvailability } from "@/features/scheduling/index.ts";
 import SelectedPassPanel from "./SelectedPassPanel.vue";
 import ContactRecordPanel from "./ContactRecordPanel.vue";
 import BookPassSheet from "./BookPassSheet.vue";
@@ -28,7 +33,8 @@ import { useCommandAccess } from "@/features/commands/index.ts";
 import FindingsPanel from "./FindingsPanel.vue";
 import { findingsMeta, useFindings } from "./findings.ts";
 import { usePasses } from "./usePasses.ts";
-import { fetchStations, type Pass } from "./api/index.ts";
+import { usePassClock } from "./passClock.ts";
+import { fetchStations, fetchWaitingGroups, type Pass } from "./api/index.ts";
 import { contactsSections } from "./sections.ts";
 import { useSelectedPass } from "./useSelectedPass.ts";
 import { useRemoteQuery } from "@/api/index.ts";
@@ -42,9 +48,7 @@ import { UnshownCallout } from "@/features/now/index.ts";
 const scope = useMissionScope();
 const route = useRoute();
 const router = useRouter();
-const now = useNow();
 const missionId = computed(() => scope.value.mission.id);
-const fleet = useFleet(missionId);
 const RANGES = [
   { value: "2h", label: "2H", ms: 2 * 3_600_000 },
   { value: "6h", label: "6H", ms: 6 * 3_600_000 },
@@ -102,10 +106,6 @@ const selectedId = computed(() =>
   typeof route.query.contact === "string" ? route.query.contact : null,
 );
 
-const byId = computed(() => {
-  const s = fleet.state.value;
-  return new Map((s.status === "ready" ? s.value.spacecraft : []).map((sc) => [sc.id, sc]));
-});
 const all = computed(() =>
   passes.state.value.status === "ready" ? passes.state.value.value.passes : [],
 );
@@ -129,7 +129,7 @@ const scMatch = computed(() => {
   const q = scText.value.toLowerCase();
   if (!q) return null;
   return (p: Pass) => {
-    const sc = (p.spacecraft_id ? byId.value.get(p.spacecraft_id) : undefined) ?? p.spacecraft;
+    const sc = p.spacecraft;
     return (
       !!sc &&
       ((sc.name ?? "").toLowerCase().includes(q) ||
@@ -140,17 +140,13 @@ const scMatch = computed(() => {
 const showUplinks = computed(() => route.query.uplinks === "1");
 const queuedGroups = useRemoteQuery(
   computed(() => (showUplinks.value ? missionId.value : null)),
-  (m, signal) => fetchGroups(m, { states: ["queued", "approval_pending"] }, signal),
+  (m, signal) => fetchWaitingGroups(m, signal),
 );
 useMissionInvalidation(missionId, ["commanding"], queuedGroups.refetch);
 const uplinkPasses = computed<ReadonlySet<string>>(() => {
   const g = queuedGroups.state.value;
   return new Set(
-    g.status === "ready" && showUplinks.value
-      ? g.value.flatMap((row) =>
-          row.finished !== true && row.uplink?.pass ? [row.uplink.pass.reservation_id] : [],
-        )
-      : [],
+    g.status === "ready" && showUplinks.value ? g.value.passes.map((p) => p.reservation_id) : [],
   );
 });
 const stationName = computed(() => {
@@ -160,19 +156,42 @@ const stationName = computed(() => {
   const pass = all.value.find((p) => p.station.id === id);
   return known?.display_name ?? known?.code ?? pass?.station.name ?? id ?? "";
 });
-const pick = useSelectedPass(missionId, passes, list, selectedId, byId, now);
+/** Status moves only at a pass's start and end; the 1 Hz clock never rebuilds the schedule. */
+const clock = usePassClock(all);
+const pick = useSelectedPass(missionId, passes, list, selectedId, clock.statusDate);
 const { selected, loading: selectedLoading, missing: selectedMissing } = pick;
+/** Held while the passes load, so the Gantt's arrival moves nothing below it. */
+const reservedHeight = computed(() =>
+  passes.state.value.status === "ready"
+    ? undefined
+    : `${reservedGanttHeight(stationId.value === null ? stationCount.value : 1)}px`,
+);
+/** An empty schedule keeps the one lane the loading state held, so "no passes" moves nothing. */
+const emptyHeight = `${reservedGanttHeight(1)}px`;
+/**
+ * QA-MS303: on a phone the selected pass grows below the schedule and carries the findings panel
+ * off screen with it. The pass body waits for its own reads, and the findings for the pass, once.
+ */
+const passGate = createSettleGate();
+holdWhile(
+  passGate,
+  () =>
+    selectedId.value !== null &&
+    (selectedLoading.value || selected.value === null) &&
+    !pick.failed.value &&
+    !selectedMissing.value,
+);
 const view = computed(() => {
   const s = passes.state.value;
-  // Wait for the fleet too: rows and D2 are labelled by name (R01), never by raw id.
-  if (s.status !== "ready" || fleet.state.value.status !== "ready") return null;
+  // A pass carries its spacecraft's name and SCID: rows and D2 are labelled by name (R01), never by raw id.
+  if (s.status !== "ready") return null;
   const window = { from: Date.parse(s.value.from), to: Date.parse(s.value.to) };
   return {
     window,
     ...passGantt(
       s.value.passes.filter(atStation),
-      (id) => byId.value.get(id) ?? null,
-      now.value.getTime(),
+      () => null,
+      clock.statusAt.value,
       selected.value?.id ?? null,
       axis.value,
       { match: scMatch.value, uplinks: uplinkPasses.value },
@@ -180,7 +199,7 @@ const view = computed(() => {
   };
 });
 const meta = computed(() => {
-  const t = now.value.getTime();
+  const t = clock.statusAt.value;
   const live = list.value.filter((p) => passStatus(p, t) === "live").length;
   const ahead = list.value.filter(
     (p) => Date.parse(p.starts_at) > t && passStatus(p, t) !== "canceled",
@@ -228,14 +247,7 @@ const unshownPasses = computed(() =>
       "
       title="Contacts"
     >
-      <div class="flex flex-wrap items-center gap-3">
-        <p class="m-0 font-mono text-sm text-text-3 uppercase">{{ meta }}</p>
-        <!-- Contacts.md: Book passes is a shortcut to Plan (single bookings come with L15). -->
-        <ApButton size="compact" :to="{ name: 'ops.contacts.plan' }">Book passes</ApButton>
-        <ApButton v-if="access.abort" size="compact" variant="secondary" @click="openBook()"
-          >Book a pass</ApButton
-        >
-      </div>
+      <ContactsHeaderMeta :meta="meta" :can-book="access.abort" @book="openBook()" />
     </ApPageHeader>
     <div class="flex flex-wrap items-center justify-between gap-3">
       <ApTabLinks :links="contactsSections" active="live" label="Contacts sections" />
@@ -295,9 +307,6 @@ const unshownPasses = computed(() =>
       </ApEmptyState>
     </ApPanel>
     <template v-else>
-      <ApCallout v-if="list.some((p) => p.source.synthetic)" tone="stale">
-        These passes are the simulator's synthetic windows, not a real ground provider's.
-      </ApCallout>
       <!-- ux §7 #17: on a phone, D1 hides while it's unavailable and D2 until a bar is chosen, so
            D4 is on the first screen. -->
       <ApPanel index="D1" title="Ground track" flush class="flex-none max-md:hidden">
@@ -317,29 +326,43 @@ const unshownPasses = computed(() =>
           pane
           flush
         >
-          <ApRemote
-            :state="passes.state.value"
-            loading-label="LOADING PASSES…"
-            @retry="passes.refetch"
+          <div
+            data-gantt-slot
+            :style="{
+              minHeight:
+                reservedHeight ?? (view && view.bars.length === 0 ? emptyHeight : undefined),
+            }"
           >
-            <UnshownCallout :unshown="unshownPasses" noun="pass" />
-            <ApEmptyState
-              v-if="view && view.bars.length === 0 && unshownPasses.length === 0"
-              :headline="`No passes${stationId === null ? '' : ` at ${stationName}`} in the next ${rangeWords}`"
-            />
-            <div v-else-if="view" class="p-3">
-              <ApGantt
-                :label="`Pass schedule for the next ${rangeHeard}`"
-                :rows="view.rows"
-                :bars="view.bars"
-                :bands="bands"
-                :window="view.window"
-                :now="now.getTime()"
-                :selected="selected?.id ?? null"
-                @select="(id) => go({ contact: id })"
+            <ApRemote
+              :state="passes.state.value"
+              loading-label="LOADING PASSES…"
+              @retry="passes.refetch"
+            >
+              <UnshownCallout :unshown="unshownPasses" noun="pass" />
+              <ApEmptyState
+                v-if="view && view.bars.length === 0 && unshownPasses.length === 0"
+                :headline="`No passes${stationId === null ? '' : ` at ${stationName}`} in the next ${rangeWords}`"
               />
-            </div>
-          </ApRemote>
+              <div v-else-if="view" class="p-3">
+                <ApGantt
+                  :label="`Pass schedule for the next ${rangeHeard}`"
+                  :rows="view.rows"
+                  :bars="view.bars"
+                  :bands="bands"
+                  :window="view.window"
+                  :now="clock.line.value"
+                  :selected="selected?.id ?? null"
+                  @select="(id) => go({ contact: id })"
+                />
+              </div>
+              <!-- QA-MS3b01: after the passes land, below what is drawn: above the panels it pushed
+                   them down by its own height on a desktop. -->
+              <ApCallout v-if="list.some((p) => p.source.synthetic)" tone="stale" class="m-3">
+                These passes are the simulator's synthetic windows, not a real ground provider's.
+              </ApCallout>
+              <AvailabilityNote :availability="availability.state.value" />
+            </ApRemote>
+          </div>
         </ApPanel>
         <div class="flex min-h-0 flex-col gap-3">
           <ContactRecordPanel
@@ -357,11 +380,13 @@ const unshownPasses = computed(() =>
             :missing="selectedMissing"
             :failed="pick.failed.value"
             :failed-why="pick.failedWhy.value"
+            :gate="passGate"
             :spacecraft="pick.spacecraft.value"
             @changed="pick.refetch"
           />
           <FindingsPanel
             v-if="findingsReady"
+            v-show="passGate.settled.value"
             :findings="findingsReady"
             :label="rangeWords"
             :can-book="access.abort"
@@ -370,11 +395,6 @@ const unshownPasses = computed(() =>
         </div>
       </div>
     </template>
-    <BookPassSheet
-      ref="bookSheet"
-      :mission-id="missionId"
-      :fleet="[...byId.values()]"
-      @booked="(p) => go({ contact: p.id })"
-    />
+    <BookPassSheet ref="bookSheet" :mission-id="missionId" @booked="(p) => go({ contact: p.id })" />
   </div>
 </template>

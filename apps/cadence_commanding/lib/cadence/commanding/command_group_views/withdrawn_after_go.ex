@@ -7,51 +7,62 @@ defmodule Cadence.Commanding.CommandGroupViews.WithdrawnAfterGo do
   row that recorded a different withdrawal (or none, or predates the record).
 
   Computed once per group read, from one `Fleet.ModelPromotion.WithdrawnPins.for_spacecraft/3` over the group's
-  craft and one read of the waiting members' approval rows: a fixed number of queries for any
-  number of targets. Each target row carries `withdrawn_after_go` (nil, or `%{revision_id,
+  craft, one read of the waiting members of the targets on a withdrawn craft (`MemberStages.waiting/4`)
+  and one of their approval rows: a fixed number of queries for any number of targets. Each target row
+  carries `withdrawn_after_go` (nil, or `%{revision_id,
   decision: %{kind, by, at, reason}}`, `by` being the `ActorRef` actor document `{kind, id, name}` or nil with no decider, as the workspace's `approval_withdrawn` has it), and the group gets a summary over every
   target, not a page: `%{count, latest}` (the newest decision by `at`), or nil.
   """
 
-  alias Cadence.Commanding.CommandGroupViews.Rows
+  alias Cadence.Commanding.CommandGroupViews.{MemberStages, Rows}
   alias Cadence.Fleet.ModelPromotion
 
   @type flag :: %{revision_id: binary(), decision: map()}
   @type summary :: %{count: pos_integer(), latest: flag()} | nil
 
-  @spec put([map()], binary(), binary()) :: {[map()], summary()}
-  def put(targets, org, mission) do
-    pins = ModelPromotion.withdrawn_pins(org, mission, Enum.map(targets, & &1.spacecraft_id))
+  @doc """
+  The flags of `group`'s targets, `%{target_index => flag}` (only flagged targets), and the summary
+  over every flagged one. Only the targets on a withdrawn craft are looked at: their waiting
+  members and those members' approval rows, however large the group.
+  """
+  @spec for_group(binary(), binary(), map()) :: {%{integer() => flag()}, summary()}
+  def for_group(org, mission, group) do
+    flags = flags(org, mission, group, group.targets)
+    {flags, summary(Map.values(flags))}
+  end
+
+  @doc """
+  `for_group/3`'s flags for `targets` only (a page of them), without looking at the rest of the
+  group: `%{target_index => flag}`.
+  """
+  @spec flags(binary(), binary(), map(), [map()]) :: %{integer() => flag()}
+  def flags(org, mission, group, targets) do
+    pins = ModelPromotion.withdrawn_pins(org, mission, Enum.map(targets, & &1["spacecraft_id"]))
 
     if pins == %{} do
-      {Enum.map(targets, &Map.put(&1, :withdrawn_after_go, nil)), nil}
+      %{}
     else
-      seen = seen(targets, pins, org, mission)
-      flagged = Enum.map(targets, &Map.put(&1, :withdrawn_after_go, flag(&1, pins, seen)))
-      {flagged, summary(flagged)}
+      pinned = Enum.filter(targets, &Map.has_key?(pins, &1["spacecraft_id"]))
+      waiting = MemberStages.waiting(org, mission, group, Enum.map(pinned, & &1["index"]))
+      seen = Rows.withdrawn_seen_for(org, mission, Enum.map(waiting, &elem(&1, 1)))
+      waiting_by_target = Enum.group_by(waiting, &elem(&1, 0), &elem(&1, 1))
+
+      for target <- pinned,
+          flag =
+            flag(
+              pins[target["spacecraft_id"]],
+              Map.get(waiting_by_target, target["index"], []),
+              seen
+            ),
+          into: %{},
+          do: {target["index"], flag}
     end
   end
 
-  # What the GO recorded for the members still waiting for their contact on a withdrawn craft.
-  defp seen(targets, pins, org, mission) do
-    ids =
-      for target <- targets,
-          Map.has_key?(pins, target.spacecraft_id),
-          member <- waiting(target),
-          do: member.request_id
-
-    Rows.withdrawn_seen_for(org, mission, ids)
-  end
-
-  defp waiting(target), do: Enum.filter(target.members, &(&1.stage == :queued_for_contact))
-
-  defp flag(target, pins, seen) do
-    with %{} = pin <- Map.get(pins, target.spacecraft_id),
-         true <-
-           Enum.any?(
-             waiting(target),
-             &(Map.get(seen, &1.request_id, :unrecorded) != pin.hold_basis)
-           ) do
+  # Flagged when a member still waiting for its contact has an approval row that recorded a
+  # different withdrawal (or none, or predates the record).
+  defp flag(pin, waiting_ids, seen) do
+    if Enum.any?(waiting_ids, &(Map.get(seen, &1, :unrecorded) != pin.hold_basis)) do
       %{
         revision_id: pin.revision_id,
         decision: %{
@@ -61,15 +72,11 @@ defmodule Cadence.Commanding.CommandGroupViews.WithdrawnAfterGo do
           reason: pin.decision.reason
         }
       }
-    else
-      _none -> nil
     end
   end
 
-  defp summary(targets) do
-    case for(%{withdrawn_after_go: %{} = flag} <- targets, do: flag) do
-      [] -> nil
-      flags -> %{count: length(flags), latest: Enum.max_by(flags, & &1.decision.at, DateTime)}
-    end
-  end
+  defp summary([]), do: nil
+
+  defp summary(flags),
+    do: %{count: length(flags), latest: Enum.max_by(flags, & &1.decision.at, DateTime)}
 end

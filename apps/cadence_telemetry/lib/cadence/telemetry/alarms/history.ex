@@ -58,6 +58,36 @@ defmodule Cadence.Telemetry.Alarms.History do
     end
   end
 
+  @doc """
+  The episode History opens on for one spacecraft: `episode_id` when it is one of this spacecraft's,
+  else the newest-opened open episode inside the horizon, else the newest opened (the rule of the
+  tab's own pick over `page/5`). `nil` when the spacecraft has none.
+  """
+  @spec pick(String.t(), String.t(), String.t() | nil, DateTime.t()) :: map() | nil
+  def pick(mission_id, spacecraft_id, episode_id, now) do
+    named =
+      if is_binary(episode_id) do
+        EpisodeRow
+        |> where(
+          [e],
+          e.mission_id == ^mission_id and e.spacecraft_id == ^spacecraft_id and
+            e.episode_id == ^episode_id
+        )
+        |> Repo.one()
+      end
+
+    row =
+      named ||
+        EpisodeRow
+        |> where([e], e.mission_id == ^mission_id and e.spacecraft_id == ^spacecraft_id)
+        |> where([e], e.opened_at >= ^DateTime.add(now, -@horizon_days * 86_400))
+        |> order_by([e], desc: is_nil(e.cleared_at), desc: e.opened_at, desc: e.episode_id)
+        |> limit(1)
+        |> Repo.one()
+
+    row && Queries.view(row)
+  end
+
   @doc "One page of occurrences, newest opened first, and the cursor of the next page."
   @spec page(String.t(), filter(), {DateTime.t(), String.t()} | nil, pos_integer(), DateTime.t()) ::
           %{items: [map()], next_before: {DateTime.t(), String.t()} | nil}

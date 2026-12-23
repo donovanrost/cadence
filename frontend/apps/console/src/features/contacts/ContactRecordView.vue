@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MissionId } from "@/api/index.ts";
+import { decoders, type MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import {
   describeApiError,
@@ -134,10 +134,12 @@ const onToggle = (e: Event) => {
               {{ p.id }} · {{ sentenceCase(p.direction) }} · {{ side(p.side) }}
             </td>
             <td class="pr-2 break-all">
-              {{ p.provider_bindings.map((b) => `${b.adapter_key} ${b.id}`).join(", ") || "none" }}
+              {{ p.provider_bindings.map((b) => `${b.adapter_key} ${b.id}`).join(", ") || "none"
+              }}{{ decoders.cutSuffix(p.provider_bindings) }}
             </td>
             <td class="break-all">
-              {{ p.transport_bindings.map((b) => `${b.family_key} ${b.id}`).join(", ") || "none" }}
+              {{ p.transport_bindings.map((b) => `${b.family_key} ${b.id}`).join(", ") || "none"
+              }}{{ decoders.cutSuffix(p.transport_bindings) }}
             </td>
           </tr>
         </tbody>

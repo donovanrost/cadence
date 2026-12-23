@@ -1,7 +1,7 @@
 import { effectScope, nextTick, ref } from "vue";
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { ApiResult } from "./http.ts";
-import { useRemoteQuery } from "./use-remote-query.ts";
+import { IN_FLIGHT_MAX_AGE_MS, useRemoteQuery } from "./use-remote-query.ts";
 
 type Deferred = { resolve: (value: ApiResult<string>) => void; signal: AbortSignal; key: string };
 
@@ -144,5 +144,89 @@ describe("useRemoteQuery", () => {
     expect(seen.at(-1)).toEqual({ m: "m1", page: 2 });
     expect(query?.state.value).toMatchObject({ status: "ready", value: "m1:2" });
     scope.stop();
+  });
+
+  describe("a failed refresh and a hung read (QA-2509, QA-2413)", () => {
+    afterEach(() => vi.useRealTimers());
+    const unavailable: ApiResult<string> = {
+      ok: false,
+      error: { kind: "unavailable", status: 503, message: "Down." },
+    };
+
+    it("keeps the old value with a stale mark when the second read fails, and clears it on success", async () => {
+      const { calls, fetcher } = harness();
+      const scope = effectScope();
+      const query = scope.run(() => useRemoteQuery(ref("m1"), fetcher));
+      calls[0]?.resolve({ ok: true, value: "one" });
+      await flush();
+      query?.refetch();
+      calls[1]?.resolve(unavailable);
+      await flush();
+      expect(query?.state.value).toMatchObject({
+        status: "ready",
+        value: "one",
+        stale: { reason: "refresh_failed", error: { kind: "unavailable" } },
+      });
+      query?.refetch();
+      calls[2]?.resolve({ ok: true, value: "two" });
+      await flush();
+      expect(query?.state.value).toMatchObject({ status: "ready", value: "two" });
+      expect(query?.state.value).not.toHaveProperty("stale");
+      scope.stop();
+    });
+
+    it("fails (no old body) for an answer that says the thing is gone or refused, and on a first load", async () => {
+      const { calls, fetcher } = harness();
+      const scope = effectScope();
+      const query = scope.run(() => useRemoteQuery(ref("m1"), fetcher));
+      calls[0]?.resolve(unavailable);
+      await flush();
+      expect(query?.state.value.status).toBe("failed");
+      query?.refetch();
+      calls[1]?.resolve({ ok: true, value: "one" });
+      await flush();
+      query?.refetch();
+      calls[2]?.resolve({
+        ok: false,
+        error: { kind: "forbidden", code: "forbidden", message: "No." },
+      });
+      await flush();
+      expect(query?.state.value.status).toBe("failed");
+      scope.stop();
+    });
+
+    it("drops the old value when the key changes", async () => {
+      const { calls, fetcher } = harness();
+      const key = ref("m1");
+      const scope = effectScope();
+      const query = scope.run(() => useRemoteQuery(key, fetcher));
+      calls[0]?.resolve({ ok: true, value: "one" });
+      await flush();
+      key.value = "m2";
+      await flush();
+      calls[1]?.resolve(unavailable);
+      await flush();
+      expect(query?.state.value.status).toBe("failed");
+      scope.stop();
+    });
+
+    it("a refetch finding a read older than the limit supersedes it; a younger one waits", async () => {
+      vi.useFakeTimers();
+      const { calls, fetcher } = harness();
+      const scope = effectScope();
+      const query = scope.run(() => useRemoteQuery(ref("m1"), fetcher));
+      await flush();
+      query?.refetch();
+      expect(calls).toHaveLength(1);
+      vi.advanceTimersByTime(IN_FLIGHT_MAX_AGE_MS + 1);
+      query?.refetch();
+      await flush();
+      expect(calls).toHaveLength(2);
+      expect(calls[0]?.signal.aborted).toBe(true);
+      calls[1]?.resolve({ ok: true, value: "one" });
+      await flush();
+      expect(query?.state.value).toMatchObject({ status: "ready", value: "one" });
+      scope.stop();
+    });
   });
 });

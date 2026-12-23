@@ -3,9 +3,9 @@ import { spacecraftIdParam } from "@/api/index.ts";
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from "vue";
 import { RouterLink } from "vue-router";
 import { formatDuration, plural, ApStatusMark, scidLabel } from "@/ui";
+import type { FleetLayoutRow } from "./api.ts";
 import { useCoarseNow } from "./coarseClock.ts";
 import { worstPointLabel } from "./worstPoint.ts";
-import type { FleetSpacecraft } from "./api.ts";
 import { fitMatrix, fleetOpState, fleetStateWord, layoutMatrix, splitRows } from "./matrix.ts";
 import PlanePicker from "./PlanePicker.vue";
 
@@ -16,7 +16,7 @@ import PlanePicker from "./PlanePicker.vue";
  * the cells shrink to the box's height (8–16px) and scroll below 8px.
  */
 const props = defineProps<{
-  spacecraft: readonly FleetSpacecraft[];
+  spacecraft: readonly FleetLayoutRow[];
   selectedPlane: number | null;
   fitHeight?: boolean;
   /** Show the "View as table" link to the Fleet screen. */
@@ -29,9 +29,14 @@ const props = defineProps<{
    */
   mode?: "health" | "selection";
   /** Filter: non-matching cells are drawn at 25% opacity, never hidden (fleet first). */
-  matches?: ((sc: FleetSpacecraft) => boolean) | undefined;
+  matches?: ((sc: FleetLayoutRow) => boolean) | undefined;
+  /**
+   * When a spacecraft was last heard, newer than the layout row says (the roster keeps what the
+   * push's `heard` carried, so a receipt does not change the rows). Not reactive: the hover reads it.
+   */
+  heardAt?: ((id: FleetLayoutRow["id"]) => string | null | undefined) | undefined;
 }>();
-const emit = defineEmits<{ open: [sc: FleetSpacecraft]; selectPlane: [plane: number | null] }>();
+const emit = defineEmits<{ open: [sc: FleetLayoutRow]; selectPlane: [plane: number | null] }>();
 
 const area = useTemplateRef<HTMLDivElement>("area");
 const box = shallowRef({ width: 0, height: 0 });
@@ -46,8 +51,6 @@ onMounted(() => {
 });
 onBeforeUnmount(() => observer?.disconnect());
 
-/** §2: ages move on the fleet's 10 s tick, not the 1 Hz clock. */
-const now = useCoarseNow();
 const layout = computed(() => layoutMatrix(props.spacecraft));
 const planes = computed(() =>
   layout.value.rows.flatMap((row) => (row.plane === null ? [] : [row.plane])),
@@ -62,7 +65,8 @@ const fit = computed(() =>
 );
 const blocks = computed(() => splitRows(layout.value.rows, fit.value.blocks));
 const byId = computed(() => new Map(props.spacecraft.map((sc) => [sc.id, sc])));
-const hovered = shallowRef<FleetSpacecraft | null>(null);
+const hovered = shallowRef<FleetLayoutRow | null>(null);
+const now = useCoarseNow();
 
 const summary = computed(() => {
   const crit = props.spacecraft.filter((sc) => sc.state === "critical").map((sc) => sc.name);
@@ -74,7 +78,7 @@ const summary = computed(() => {
 const LIVE_RING = "outline outline-1 outline-offset-[1.5px] outline-action";
 
 /** Full class strings only: Tailwind finds candidates by scanning source text. */
-const CELL: Readonly<Record<FleetSpacecraft["state"], string>> = {
+const CELL: Readonly<Record<FleetLayoutRow["state"], string>> = {
   critical: "bg-crit outline outline-1 outline-offset-[1.5px] outline-crit",
   caution: "bg-caution",
   stale: "border border-stale bg-stale-deep bg-[image:var(--apogee-hatch-stale-cell)]",
@@ -82,7 +86,7 @@ const CELL: Readonly<Record<FleetSpacecraft["state"], string>> = {
   never_heard: "border border-dashed border-off",
 };
 
-function cellClass(sc: FleetSpacecraft | null): readonly string[] {
+function cellClass(sc: FleetLayoutRow | null): readonly string[] {
   if (sc === null) return ["bg-cell-empty"];
   if (props.mode === "selection")
     return [props.matches?.(sc) ? "bg-readout" : "bg-cell-empty", "cursor-pointer"];
@@ -93,7 +97,7 @@ function cellClass(sc: FleetSpacecraft | null): readonly string[] {
   return [CELL[sc.state], "cursor-pointer", dim];
 }
 
-function target(event: Event): FleetSpacecraft | null {
+function target(event: Event): FleetLayoutRow | null {
   const el = event.target instanceof Element ? event.target.closest("[data-sc]") : null;
   const id = spacecraftIdParam(el?.getAttribute("data-sc") ?? undefined);
   return id ? (byId.value.get(id) ?? null) : null;
@@ -104,15 +108,20 @@ function onClick(event: MouseEvent) {
   if (sc) emit("open", sc);
 }
 
+/** The newer of two receipt times: the read may be newer than a push seen earlier, or the other way. */
+const latest = (a: string | null | undefined, b: string | null): string | null =>
+  a == null || (b !== null && Date.parse(b) > Date.parse(a)) ? b : a;
+
 const inspector = computed(() => {
   const sc = hovered.value;
   if (!sc) return null;
   const parts = [sc.name, scidLabel(sc.scid), fleetStateWord(sc.state)];
   // #927: a live alarm or when it was checked, in the inspector (no room in the cells).
   if (sc.worst_point) parts.push(worstPointLabel(sc.worst_point, now.value));
-  if (sc.last_received_at) {
-    const age = (now.value - Date.parse(sc.last_received_at)) / 1000;
-    parts.push(`last TLM ${formatDuration(age)}`);
+  const heard = latest(props.heardAt?.(sc.id), sc.last_received_at);
+  if (heard) {
+    const age = (now.value - Date.parse(heard)) / 1000;
+    parts.push(`last TLM ${formatDuration(Math.max(0, age))}`);
   }
   return { state: fleetOpState(sc.state), text: parts.join(" · ") };
 });

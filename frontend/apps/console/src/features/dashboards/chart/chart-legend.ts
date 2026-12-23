@@ -72,7 +72,9 @@ export class ChartLegend {
       if (!this.surface.model.seriesVisible(series)) return [];
       const value = this.surface.model.seriesYs[seriesIndex]?.[index];
       if (!Number.isFinite(value)) return [];
-      return [`${series.label || series.id}: ${value}${series.unit ? ` ${series.unit}` : ""}`];
+      return [
+        `${series.label || series.id}: ${String(value)}${series.unit ? ` ${series.unit}` : ""}`,
+      ];
     });
 
     if (rows.length === 0) {

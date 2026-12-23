@@ -21,10 +21,10 @@ groups:
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
-            datasourceUid: greptimedb-prometheus
+            datasourceUid: mimir
             model:
               editorMode: code
-              expr: 'sum(rate(http_server_request_duration_seconds_count{error_type!=""}[5m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count[5m])), 1)'
+              expr: '(sum(rate(http_server_request_duration_seconds_count{error_type!=""}[5m])) or vector(0)) / clamp_min(sum(rate(http_server_request_duration_seconds_count[5m])) or vector(0), 1)'
               instant: true
               intervalMs: 1000
               legendFormat: __auto
@@ -81,7 +81,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: {from: 300, to: 0}
-            datasourceUid: greptimedb-prometheus
+            datasourceUid: mimir
             model:
               editorMode: code
               expr: 'sum by (cadence_mission_id) (increase(cadence_telemetry_availability_interval_total{outcome="missed"}[2m]))'
@@ -130,7 +130,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: {from: 300, to: 0}
-            datasourceUid: greptimedb-prometheus
+            datasourceUid: mimir
             model:
               editorMode: code
               expr: 'sum(increase(cadence_commanding_deadline_result_total{outcome="missed"}[5m]))'
@@ -184,7 +184,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
-            datasourceUid: greptimedb-prometheus
+            datasourceUid: mimir
             model:
               editorMode: code
               expr: 'max(cadence_telemetry_ingress_backpressure)'
@@ -233,7 +233,7 @@ groups:
         data:
           - refId: A
             relativeTimeRange: {from: 600, to: 0}
-            datasourceUid: greptimedb-prometheus
+            datasourceUid: mimir
             model:
               editorMode: code
               expr: 'sum(rate(otel_sdk_exporter_log_exported_total{error_type!=""}[5m])) + sum(rate(otel_sdk_exporter_metric_data_point_exported_total{error_type!=""}[5m]))'

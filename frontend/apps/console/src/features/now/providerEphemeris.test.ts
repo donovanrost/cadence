@@ -37,6 +37,7 @@ const item = (conflict: string, o: Record<string, unknown> = {}) => ({
   since: "2026-11-25T09:30:00Z",
   due_at: null,
   count: 1,
+  member_count: 1,
   spacecraft: [member(1), member(2)],
   point: null,
   condition: null,

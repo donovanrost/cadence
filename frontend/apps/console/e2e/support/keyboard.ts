@@ -1,18 +1,11 @@
-import { expect, type Page } from "@playwright/test";
-import { probeStop } from "./probe-stop.ts";
+import { expect, type CDPSession, type Page } from "@playwright/test";
+import { probeStop, type ProbedStop } from "./probe-stop.ts";
+
+/** Tab presses sent before the probes are read back. */
+const BATCH = 15;
 
 /** The dev-only Tidewave toolbar: not in production builds; it covers the 390 tab bar in dev. */
 export const DEV_ONLY = ["#tidewave-toolbar"] as const;
-
-/**
- * Waits until a screen has really rendered, as qa's run 2 did: shell ready, the network quiet
- * (best effort: live pushes may never go idle), and no "Loading…" left in <main>.
- */
-export async function waitForScreen(page: Page): Promise<void> {
-  await expect(page.locator("body[data-shell-ready]")).toBeAttached();
-  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
-  await expect(page.locator("main").getByText(/loading…/i)).toHaveCount(0, { timeout: 60_000 });
-}
 
 /** One Tab stop, as the page saw it. */
 export interface TabStop {
@@ -61,23 +54,49 @@ export async function expectKeyboardPass(
     window.scrollTo(0, 0);
   });
 
+  // Each Tab press costs a round trip to the browser, and so did each probe after it. The page now
+  // probes itself on the Tab key's keyup (the focus has moved by then, and the browser has scrolled
+  // it into view), pressing runs in batches, and one read brings the probes back. The checks are
+  // the same, and they run over the probes in order: a batch may press past the end of the walk
+  // (a wrap, a stuck focus, or focus leaving the page); the extra presses only move focus.
+  await page.evaluate(`(() => {
+    const probe = ${probeStop.toString()};
+    const skip = ${JSON.stringify(exclude)};
+    if (window.__tabListener) window.removeEventListener("keyup", window.__tabListener, true);
+    window.__tabProbes = [];
+    window.__tabListener = (event) => {
+      if (event.key === "Tab") window.__tabProbes.push(probe(skip));
+    };
+    window.addEventListener("keyup", window.__tabListener, true);
+  })()`);
+
+  const cdp = await page.context().newCDPSession(page);
   const stops: TabStop[] = [];
   let previous: string | null = null;
   let first: string | null = null;
-  for (let index = 0; index < maxStops; index++) {
-    await page.keyboard.press("Tab");
-    const stop = await page.evaluate(probeStop, exclude);
-    if (stop === null) break; // focus left the page (browser chrome) or sits on <body>
-    if (stop.excluded) continue;
-    if (stop.key === first) break; // wrapped around
-    first ??= stop.key;
-    const problems = [...stop.problems];
-    if (stop.key === previous) problems.push("focus stuck: Tab didn't move");
-    previous = stop.key;
-    const { key: _key, excluded: _excluded, ...rest } = stop;
-    stops.push({ ...rest, index, problems });
-    if (problems.includes("focus stuck: Tab didn't move")) break;
+  let pressed = 0;
+  let seen = 0;
+  walk: while (pressed < maxStops) {
+    const batch = Math.min(BATCH, maxStops - pressed);
+    await pressTab(cdp, batch);
+    pressed += batch;
+    const probes = await page.evaluate<(ProbedStop | null)[]>("window.__tabProbes ?? []");
+    for (; seen < probes.length; seen++) {
+      const stop = probes[seen] ?? null;
+      if (stop === null) break walk; // focus left the page (browser chrome) or sits on <body>
+      if (stop.excluded) continue;
+      if (stop.key === first) break walk; // wrapped around
+      first ??= stop.key;
+      const problems = [...stop.problems];
+      if (stop.key === previous) problems.push("focus stuck: Tab didn't move");
+      previous = stop.key;
+      const { key: _key, excluded: _excluded, ...rest } = stop;
+      stops.push({ ...rest, index: seen, problems });
+      if (problems.includes("focus stuck: Tab didn't move")) break walk;
+    }
   }
+
+  await cdp.detach();
 
   const report = stops
     .filter((s) => s.problems.length > 0)
@@ -88,6 +107,21 @@ export async function expectKeyboardPass(
   expect(report, "keyboard pass: stops with problems").toEqual([]);
   expect(landmarkRevisits(stops), "keyboard pass: Tab returns to a landmark it left").toEqual([]);
   return stops;
+}
+
+/**
+ * `count` Tab presses sent down the DevTools session without waiting for each one's answer: the
+ * browser handles a session's input events in the order they arrive, so the focus moves and the
+ * keyup probes run exactly as with `keyboard.press`, minus two round trips per press.
+ */
+async function pressTab(cdp: CDPSession, count: number): Promise<void> {
+  const key = { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 } as const;
+  const sends: Promise<unknown>[] = [];
+  for (let n = 0; n < count; n++) {
+    sends.push(cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...key }));
+    sends.push(cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...key }));
+  }
+  await Promise.all(sends);
 }
 
 /** Landmarks Tab comes back to after leaving them, e.g. main → navigation → main. */

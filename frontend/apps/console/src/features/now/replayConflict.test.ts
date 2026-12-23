@@ -132,6 +132,7 @@ describe("replay_conflict reader (ux U84, readers first)", () => {
       since: null,
       due_at: null,
       count: 1,
+      member_count: 1,
       spacecraft: [],
       point: null,
       condition: null,

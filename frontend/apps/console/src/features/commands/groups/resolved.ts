@@ -15,11 +15,13 @@ export const resolvedArgumentReader = d.object({
   sent_value_json: d.nullable(d.string),
   unit: d.nullable(d.string),
   source: d.knownText(sources),
+  // bound: targets of one request: a request names at most max_targets, 5000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
   spacecraft_ids: d.nullable(d.array(d.token, MAX_TARGETS)),
 });
 export type ResolvedArgument = Decoded<typeof resolvedArgumentReader>;
 /** Optional until the server ships R1 everywhere. */
-export const resolvedArgumentsReader = d.optional(d.array(resolvedArgumentReader, 1_000));
+// bound: one entry per argument of a command, at most 4096 (packages/cadence_catalog/lib/cadence/catalog/command/wire_encoding.ex:52)
+export const resolvedArgumentsReader = d.optional(d.array(resolvedArgumentReader, 4_096));
 
 const withUnit = (raw: string, unit: string | null) =>
   unit ? `${jsonText(raw)} ${unit}` : jsonText(raw);

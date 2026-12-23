@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import type { ResolutionAction } from "./attention.ts";
 import { decode } from "@/api/index.ts";
 import { actionQueueReader, presentQueue } from "./actionQueue.ts";
@@ -47,6 +47,7 @@ const item = (overrides: Record<string, unknown>) => ({
   since: null,
   due_at: null,
   count: 1,
+  member_count: 1,
   spacecraft: [],
   point: null,
   condition: null,
@@ -325,6 +326,27 @@ describe("attention rows (U31, fafe581a)", () => {
     expect(newlyResolved(before, after, resolved, fading, 2_000)).toEqual([]);
   });
 
+  it("uplink_blocked counts all the command groups, not the page the item names (QA-13301)", () => {
+    const [row] = present(
+      [
+        attention({
+          conflict: null,
+          provider_message: null,
+          resolution: null,
+          acknowledged_by: null,
+          uplink: {
+            state: "blocked",
+            reason: "protocol_state_restore_required",
+            since: "2026-11-09T20:00:00Z",
+            command_group_ids: Array.from({ length: 10 }, (_, i) => `g${i}`),
+            command_group_count: 1_003,
+          },
+        }),
+      ].map((i) => ({ ...i, source: "uplink_blocked", priority: 1, state: "critical" })),
+    );
+    expect(row?.sentence).toContain("1,003 command groups are queued for it.");
+  });
+
   it("uplink_blocked (U33): same envelope, nulls where it has no conflict", () => {
     const [row] = present(
       [
@@ -338,6 +360,7 @@ describe("attention rows (U31, fafe581a)", () => {
             reason: "protocol_state_restore_required",
             since: "2026-11-09T20:00:00Z",
             command_group_ids: ["g1", "g2"],
+            command_group_count: 2,
           },
         }),
       ].map((i) => ({ ...i, source: "uplink_blocked", priority: 1, state: "critical" })),
@@ -976,5 +999,92 @@ describe("activation_apply (domain 9b8456132; ux U41)", () => {
       );
     expect(closed("applied")).toBe("Applied at 02:20Z.");
     expect(closed("superseded")).toBe("Replaced by a newer request.");
+  });
+});
+
+describe("grouped items: a count and a first page of members (QA-4901)", () => {
+  const page = Array.from({ length: 10 }, (_, n) => member(300 + n));
+
+  it("a never-heard group says its total and names the page, Name + SCID", () => {
+    const [row] = present([
+      item({
+        id: "never_heard",
+        priority: 3,
+        kind: "never_heard",
+        state: "off",
+        count: 312,
+        member_count: 312,
+        spacecraft: page,
+      }),
+    ]);
+    expect(row?.title).toBe("312 spacecraft not heard from yet");
+    expect(row?.sentence).toBe(
+      "No telemetry has been received from EARENDIL-300 (SCID 300), EARENDIL-301 (SCID 301), EARENDIL-302 (SCID 302), EARENDIL-303 (SCID 303) and 308 more.",
+    );
+    expect(row?.list?.rows.map((r) => r.text)).toEqual(
+      page.map((m) => `${m.name} · SCID ${m.scid}`),
+    );
+    expect(row?.list?.more).toEqual({
+      label: "Show all 312 in Fleet",
+      to: { name: "ops.fleet", query: { state: "never_heard" } },
+    });
+  });
+
+  it("a stale plane's count is the group's, and its link keeps the plane filter", () => {
+    const [row] = present([
+      item({
+        id: "stale:plane:3",
+        priority: 2,
+        kind: "stale",
+        state: "stale",
+        plane: 3,
+        count: 25,
+        member_count: 25,
+        spacecraft: page,
+      }),
+    ]);
+    expect(row?.title).toBe("25 in plane 3 stale");
+    expect(row?.list?.more?.to).toEqual({
+      name: "ops.fleet",
+      query: { state: "stale", plane: "3" },
+    });
+  });
+
+  it("a group that fits its page says so without 'more'", () => {
+    const [row] = present([
+      item({
+        id: "never_heard",
+        priority: 3,
+        kind: "never_heard",
+        state: "off",
+        count: 2,
+        member_count: 2,
+        spacecraft: [member(1), member(2)],
+      }),
+    ]);
+    expect(row?.title).toBe("2 spacecraft not heard from yet");
+    expect(row?.sentence).not.toContain("more");
+    expect(row?.list?.more?.label).toBe("Show in Fleet");
+  });
+});
+
+describe("display lists truncate instead of failing the queue (QA-2416)", () => {
+  it("an item with more command requests than the cap still reads, first ones kept", () => {
+    const requests = Array.from({ length: 1_001 }, (_, n) => ({
+      id: `r${n}`,
+      command_name: "SET_MODE",
+      target: null,
+      requested_by: null,
+      status: "approval_pending",
+    }));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const r = decode(
+      actionQueueReader,
+      body([item({ id: "a", kind: "approval", command_requests: requests, count: 1_001 })]),
+    );
+    warn.mockRestore();
+    if (!r.ok) throw new Error(r.error.message);
+    expect(r.value.items).toHaveLength(1);
+    expect(r.value.items[0]?.command_requests).toHaveLength(1_000);
   });
 });

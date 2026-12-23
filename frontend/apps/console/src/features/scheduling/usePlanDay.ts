@@ -3,13 +3,14 @@ import { markPlanAct } from "./plan-acts.ts";
 import { computed, ref, shallowRef, watch, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { decoders as d, isError, useRemoteQuery, type ApiError } from "@/api";
-import { useChannelEvent, useMissionInvalidation } from "@/live";
+import { coalesce, useChannelEvent, useMissionInvalidation } from "@/live";
 import {
   continueDraft,
   editPlan,
   executePlan,
   fetchAlternatives,
   fetchAvailability,
+  fetchCurrentPlan,
   fetchDayDemand,
   fetchDraft,
   fetchPlan,
@@ -21,8 +22,11 @@ import {
   type Acknowledgement,
   type PlanDetail,
 } from "./api/index.ts";
-import { openProposal, planOfDay, planView } from "./plan-state.ts";
+import { openProposal, planView } from "./plan-state.ts";
 import { reviewOps, runReview, type ReviewAct } from "./review-run.ts";
+
+/** The window one planner-progress burst is re-read in (QA-2415): 30 re-reads a minute at most. */
+const PROGRESS_REREAD_MS = 2000;
 
 const progressReader = d.object({
   kind: d.known(["draft", "execute"]),
@@ -86,38 +90,51 @@ export function usePlanDay(
   const pinnedPlan = computed(() =>
     typeof route.query.plan === "string" && route.query.plan ? route.query.plan : null,
   );
-  const planId = computed(() => {
-    if (runId.value) return null;
-    if (pinnedPlan.value) return pinnedPlan.value;
-    const p = plans.state.value;
-    return p.status === "ready" ? (planOfDay(p.value.plans)?.id ?? null) : null;
-  });
   /** U73 A10: `?version=N` opens an older version of the plan, read-only. */
   const version = computed(() => {
     const v = Number(route.query.version);
     return Number.isInteger(v) && v > 0 ? v : null;
   });
+  /**
+   * QA-5403: the day's plan is read beside the day's plans: the server says which plan the day
+   * opens (`/current`), so this does not wait for `plans`. A pin reads that plan by id.
+   */
   const plan = useRemoteQuery(
-    computed(() => (planId.value ? { id: planId.value, version: version.value } : null)),
-    (k, signal) => fetchPlan(missionId.value, k.id, signal, k.version),
+    computed(() =>
+      runId.value
+        ? null
+        : pinnedPlan.value
+          ? { pin: pinnedPlan.value, day: day.value, version: version.value }
+          : { pin: null, day: day.value, version: version.value },
+    ),
+    async (k, signal) =>
+      k.pin
+        ? fetchPlan(missionId.value, k.pin, signal, k.version)
+        : fetchCurrentPlan(missionId.value, k.day, signal, k.version),
   );
   /** S7 station availability for the Gantt's outage / maintenance / degraded bands. */
   const availability = useRemoteQuery(missionId, (id, signal) => fetchAvailability(id, signal));
   useMissionInvalidation(missionId, ["stations"], availability.refetch);
 
+  /** The day's plans, and the plan the day opens (it can change when a plan appears or goes). */
+  function rereadDay() {
+    plans.refetch();
+    if (!runId.value) plan.refetch();
+  }
+  // QA-2415: progress events arrive per planner step; the day's plans and the open draft are
+  // re-read at most once per window (leading + trailing), and only for the open run's events.
+  const reread = coalesce(() => {
+    draft.refetch();
+    rereadDay();
+  }, PROGRESS_REREAD_MS);
+  const rereadPlans = coalesce(rereadDay, PROGRESS_REREAD_MS);
   useChannelEvent(
     computed(() => `mission:${missionId.value}`),
     "scheduling_progress",
     progressReader,
     {
-      onEvent: (event) => {
-        if (event.id === runId.value) draft.refetch();
-        plans.refetch();
-      },
-      onResync: () => {
-        draft.refetch();
-        plans.refetch();
-      },
+      onEvent: (event) => (event.id === runId.value ? reread.call() : rereadPlans.call()),
+      onResync: reread.flush,
     },
   );
   // S10 (api d13ed37c): `contact_plans` covers plan and fleet-run changes (approvals, execution,
@@ -139,7 +156,8 @@ export function usePlanDay(
         refusedNotSetUp.value = null;
         await router.replace({ query: { ...route.query, run: result.value.run_id } });
       } else if (result.error.kind === "invalid" && isError(result.error, "planning_not_set_up")) {
-        const missing = d.optional(d.object({ missing: d.array(d.string) }));
+        // bound: at most two pieces can be missing (apps/cadence_contact_planning/lib/cadence/contact_planning/planning_setup.ex:40-48)
+        const missing = d.optional(d.object({ missing: d.array(d.string, 10) }));
         const details = (() => {
           try {
             return missing(result.error.details)?.missing ?? [];
@@ -222,7 +240,7 @@ export function usePlanDay(
       runId: runId.value,
       draft: runId.value ? draft.state.value : null,
       plans: plans.state.value,
-      plan: planId.value ? plan.state.value : null,
+      plan: runId.value ? null : plan.state.value,
       demand: dayDemand.state.value.status === "ready" ? dayDemand.state.value.value : null,
     }),
   );
@@ -235,7 +253,7 @@ export function usePlanDay(
   const alternatives = useRemoteQuery(
     () =>
       currentPlanId.value && focused.value
-        ? `${currentPlanId.value}|${currentVersion.value}|${focused.value}`
+        ? `${currentPlanId.value}|${String(currentVersion.value)}|${focused.value}`
         : null,
     (_k, signal) =>
       fetchAlternatives(missionId.value, currentPlanId.value ?? "", focused.value ?? "", signal),

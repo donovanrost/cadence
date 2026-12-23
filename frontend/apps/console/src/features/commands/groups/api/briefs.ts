@@ -16,6 +16,7 @@ import {
 const briefReader = d.object({
   command_request_id: d.token,
   spacecraft_id: d.token,
+  // bound: a request's argument document holds at most 64 arguments (apps/cadence_commanding/lib/cadence/commanding/requests/contracts/argument_document.ex:4)
   arguments: d.array(
     d.object({
       name: d.string,
@@ -62,6 +63,7 @@ export type Brief = Decoded<typeof briefReader>;
 
 /** One page of a group's briefs: each stack position's briefs, one per target of the page. */
 const groupBriefsReader = d.object({
+  // bound: positions: at most 16 stacked commands (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32); briefs: limit at most 100 (apps/cadence_commanding/lib/cadence/commanding/queue/brief.ex:38)
   positions: d.array(d.object({ position: d.integer, briefs: d.array(briefReader, 100) }), 1_000),
 });
 

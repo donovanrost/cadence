@@ -100,7 +100,11 @@ params are in `src/router/route-map*.ts`, and `route-map.test.ts` checks the two
 - Reads go through `useRemoteQuery(key, fetch)`. It aborts on a key change or unmount, drops stale
   responses, and keeps the last value while it refetches. It exposes a `RemoteState<T>` that a
   screen renders with `<ApRemote :state @retry>`. Refetch on server changes with
-  `useMissionInvalidation(missionId, [resources], refetch)`.
+  `useMissionInvalidation(missionId, [resources], refetch)`. The reads of a screen that a stream of
+  pushes keeps affecting (a craft in contact: the row, history, intervals, alarms, the shell's counts)
+  pass `{ together: true }`: they join the screen's live tick (`src/live/tick.ts`), so one push is at
+  most one refetch per affected read, all started in the same tick, after the screen is ready, and
+  none behind another (QA-12501). A push that only says "heard" patches the row instead of reading it.
 - Cursor-paged lists use `usePagedQuery(key, fetchPage, idOf)`: Load more (`more`, `moreBusy`,
   `moreError`), and a live `refetch` that keeps the rows shown (a failure is `refreshError`; say it
   with an always-mounted `role="status"` line). A key that carries a filter (a search box) passes
@@ -130,6 +134,28 @@ params are in `src/router/route-map*.ts`, and `route-map.test.ts` checks the two
   their payloads are decoded like HTTP responses.
 - `useConnection()` reports `connecting`, `live` or `offline`. When the connection isn't `live`,
   show the data as stale, never as nominal ("truth before calm").
+
+## Screen ready
+
+Every navigation ends in one mark, `body[data-screen-ready="<route name>"]`, with
+`data-screen-state` (`nominal | degraded | stale`, `never` after 15 s), `data-screen-ms` and
+`data-screen-seq` (bumped when a navigation opens its epoch). It is always on, in every build.
+A screen is ready when the route resolved, the shell is ready, no read is pending, the first live
+frame of a snapshot-on-subscribe channel was applied (or the socket is offline: stale), and all that
+held on two consecutive frames. Code: `src/observability/screen/` (`tracker.ts` is the pure state
+machine). What you must do:
+
+- `AppShell` and the public layout wrap the `RouterView` in `ScreenScope`. Reads made by components
+  below it count; the shell's own reads (top bar, rail, palette) do not.
+- Read data through `useRemoteQuery` or `usePagedQuery` (they count themselves). Load nothing with a
+  bare `fetch` or `request` in a component, and no `defineAsyncComponent`; the mark would fire early.
+- A channel that pushes a snapshot on subscribe passes `firstFrame: true` to `useChannelEvent`
+  (or calls `useScreenFrames().begin(label)`), so the screen is not ready before that snapshot.
+- Show data you know is old and call `scope.markStale()` (`injectScreenScope()`), so the mark says `stale`.
+- A screen not ready after 15 s names what it waits for in `data-screen-pending` and
+  `window.__cadenceScreenPending()`. Performance entries: marks `nav-start`, `screen-ready:<route>`,
+  `screen-rest:<route>`; measures `screen:<route>`, `screen-rest:<route>` (`screen-rest` ignores the
+  first live frame).
 
 ## Serving
 
@@ -208,6 +234,14 @@ The rules are in `docs/apogee/ux/design-language.md` §6 and `docs/apogee/ux/a11
   fixes.
 - Live updates patch state in place. They never refetch the fleet on every event (see
   `src/live/coalesce.ts`).
+- **Only Fleet and Now read the whole fleet** (`useFleetRoster`: a worst-first page, and the compact
+  layout of every spacecraft for the matrix and the constellation). The `fleet-roster-outside-fleet-now`
+  rule keeps it so. The one other reader of the layout is Compose's target matrix
+  (`useFleetLayout`), which reads it once when the operator opens the matrix, not at mount. Every other screen asks for what it names: `useSpacecraftNames` (ids, cached,
+  100 a request), `useNamesOnDemand` (a model with ids all over it), `useSpacecraftByScids` (a URL's
+  SCIDs), `useFleetRows` (fleet rows by id, for a list that needs plane or contact), one spacecraft
+  by `scid:<n>` (`useFleetSpacecraft`), and a search for a picker (`SpacecraftPicker`, an
+  `ApCombobox` over `useSpacecraftSearch`, 20 rows and "20 of 312"). The shell reads `/counts` only.
 
 ## Checks
 
@@ -224,3 +258,14 @@ corepack pnpm -s lint:structure && corepack pnpm -s test:structure && corepack p
 `test:tools` includes the 400-line rule with its shrink-only baseline
 (`tools/file-lines-baseline.json`). Run a Playwright spec locally only while writing or fixing
 that spec.
+
+## Browser telemetry (Faro)
+
+Faro is loaded only when the server rendered `<meta name="cadence-faro">` (`CADENCE_FARO_URL`; never
+in production). `main.ts` reads it with `readFaroConfig` (entry chunk, a few hundred bytes) and
+starts `import("./observability/faro/start.ts")` without waiting for it; the SDK and OpenTelemetry
+are that lazy chunk. `window.__CADENCE_FARO__ = "off"` can only turn it off (the e2e fixture does).
+`observability/faro/` has `before-send.ts` (privacy scrubbing, frame URL rewrite for source maps),
+`views.ts` (route names) and `screen-sink.ts`, which is registered with `observability/sink.ts`, so
+screen-ready results and `errors.ts` reports reach Faro. Faro's own errors instrumentation is not
+installed. See `docs/how-to/local-observability-stack.md`.

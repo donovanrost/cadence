@@ -10,8 +10,6 @@ defmodule Cadence.Contacts.Settlement.PassResults do
   volume isn't stored here; reads compute it from the archives.
   """
 
-  import Ecto.Query
-
   require Logger
 
   alias Cadence.Contacts.Bookings.Contracts.ProviderReservation
@@ -101,21 +99,13 @@ defmodule Cadence.Contacts.Settlement.PassResults do
 
   # -- internals -------------------------------------------------------------------------------
 
-  defp due(organization_id, now) do
-    closed =
-      from(r in Row,
-        where: not is_nil(r.closed_at),
-        select: r.provider_reservation_id
-      )
+  defp due(organization_id, now),
+    do: ProviderReservations.list_closing(@closing, organization_id, now, @sweep_limit)
 
-    ProviderReservations.list_closing_without(
-      @closing,
-      closed,
-      organization_id,
-      now,
-      @sweep_limit
-    )
-  end
+  @doc false
+  @spec sweep_query(String.t(), DateTime.t()) :: Ecto.Query.t()
+  def sweep_query(organization_id, now),
+    do: ProviderReservations.closing_query(@closing, organization_id, now, @sweep_limit)
 
   defp provider_result(reservation, opts) do
     with ref when is_binary(ref) <- reservation.provider_contact_ref,
@@ -221,14 +211,26 @@ defmodule Cadence.Contacts.Settlement.PassResults do
       result_document: result
     }
 
+  # The result and the reservation's closed marker are written together, so the sweep's partial
+  # index never disagrees with the results.
   defp upsert(attrs) do
-    %Row{}
-    |> Row.changeset(attrs)
-    |> Repo.insert(
-      on_conflict: {:replace, Row.replace_fields()},
-      conflict_target: :provider_reservation_id,
-      returning: true
-    )
+    Repo.transaction(fn ->
+      %Row{}
+      |> Row.changeset(attrs)
+      |> Repo.insert(
+        on_conflict: {:replace, Row.replace_fields()},
+        conflict_target: :provider_reservation_id,
+        returning: true
+      )
+      |> case do
+        {:ok, row} ->
+          :ok = ProviderReservations.mark_pass_closed(row.provider_reservation_id, row.closed_at)
+          row
+
+        {:error, reason} ->
+          Repo.rollback(reason)
+      end
+    end)
   end
 
   defp published({:ok, row}, reservation) do

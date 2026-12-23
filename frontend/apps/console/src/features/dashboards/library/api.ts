@@ -83,6 +83,7 @@ const rowReader = d.object({
 export type LibraryRow = Decoded<typeof rowReader>;
 
 const listReader = d.object({
+  // bound: a page of 25 (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/library_store.ex:8,124)
   items: d.array(rowReader, 200),
   total: d.integer,
   page: d.integer,
@@ -93,14 +94,15 @@ const listReader = d.object({
 export type LibraryList = Decoded<typeof listReader>;
 
 const usedByReader = d.object({
-  dashboards: d.array(
+  // Every active dashboard placing the item (library_lifecycle.ex `used_by/3`, no limit): thins, never fails.
+  dashboards: d.cut(
     d.object({
       id: d.token,
       name: d.string,
       placements: d.integer,
-      pinned_versions: d.optional(d.array(d.integer, 100)),
     }),
     500,
+    "Library item users",
   ),
 });
 export type UsedBy = Decoded<typeof usedByReader>;
@@ -120,6 +122,7 @@ const detailReader = d.object({
     saved_at: d.nullable(d.timestamp),
     saved_by: person,
   }),
+  // bound: a page of 25 versions (apps/cadence_workspace/lib/cadence/workspace/dashboard_definitions/library_store.ex:8,123)
   versions: d.array(versionReader, 100),
   used_by: usedByReader,
   can_edit: d.boolean,
@@ -191,7 +194,13 @@ export function usedByOf(error: ApiError): UsedBy["dashboards"] | null {
 
 /** "Used in 3 dashboards: A, B, C." (ux Dashboards.md § Library). */
 export function usedInWords(dashboards: readonly Readonly<{ name: string }>[]): string {
-  const n = dashboards.length;
+  const n = d.cutTotal(dashboards);
   if (n === 0) return "Not used in any dashboard.";
-  return `Used in ${n === 1 ? "1 dashboard" : `${n} dashboards`}: ${dashboards.map((x) => x.name).join(", ")}.`;
+  const names = d.joinCut(
+    d.withOmitted(
+      dashboards.map((x) => x.name),
+      d.omittedOf(dashboards),
+    ),
+  );
+  return `Used in ${n === 1 ? "1 dashboard" : `${n} dashboards`}: ${names}.`;
 }

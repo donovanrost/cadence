@@ -14,16 +14,13 @@ defmodule Cadence.Workspace.OrganizationAudit.AccountEvents do
   @all 2_000_000_000
 
   @impl true
-  def entries_since(organization_id, :organization, _since), do: list(organization_id)
-  def entries_since(_organization_id, {:mission, _mission_id}, _since), do: []
+  def entries_since(organization_id, :organization, since), do: list(organization_id, since)
+  def entries_since(_organization_id, {:missions, _mission_ids}, _since), do: []
 
-  defp list(organization_id) do
-    %{memberships: memberships} = Accounts.access_history(organization_id)
-
-    memberships
-    |> Enum.map(& &1.user_id)
-    |> Enum.uniq()
-    |> then(&Accounts.list_account_events(&1, @all))
+  defp list(organization_id, since) do
+    organization_id
+    |> Accounts.ever_member_ids()
+    |> Accounts.list_account_events(@all, since)
     |> Enum.map(&event/1)
   end
 

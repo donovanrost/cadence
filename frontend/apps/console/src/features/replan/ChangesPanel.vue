@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApListRow, ApPanel, ApStatStrip, ApStatTile, plural, craftName } from "@/ui";
+import { decoders } from "@/api";
+import { ApListRow, ApPanel, ApStatStrip, ApStatTile, formatCount, plural, craftName } from "@/ui";
 import type { Pass } from "@/features/contacts/index.ts";
 import {
   reasonText,
@@ -21,6 +22,24 @@ const props = defineProps<{
 }>();
 const name = (id: string | null) => craftName(props.nameOf(id)?.name);
 const sample = computed(() => props.diff.moved.slice(0, 8));
+/** Every pass the repair changes: the lists are cut at 5,000, so the counts add the ones left out (QA-2416). */
+const total = computed(() => ({
+  kept: decoders.cutTotal(props.diff.kept),
+  moved: decoders.cutTotal(props.diff.moved),
+  added: decoders.cutTotal(props.diff.added),
+  dropped: decoders.cutTotal(props.diff.dropped),
+  covered: decoders.cutTotal(props.diff.covered),
+}));
+const cutLists = computed(
+  () =>
+    [
+      props.diff.kept,
+      props.diff.moved,
+      props.diff.added,
+      props.diff.dropped,
+      props.diff.covered,
+    ].filter((list) => decoders.omittedOf(list) > 0).length,
+);
 const rebooked = computed(() => props.diff.moved.filter(sameWindow).length);
 </script>
 
@@ -28,31 +47,35 @@ const rebooked = computed(() => props.diff.moved.filter(sameWindow).length);
   <ApPanel
     index="C"
     title="Changes"
-    :meta="`${plural(diff.moved.length, 'pass', 'passes')} moved · ${diff.dropped.length} dropped`"
+    :meta="`${plural(total.moved, 'pass', 'passes')} moved · ${total.dropped} dropped`"
     pane
     flush
   >
     <div class="p-3">
       <!-- ux: Kept · Moved · Added · Covered · Dropped; 3 columns (two rows) fit the 360px pane. -->
       <ApStatStrip :columns="3" label="Repair changes">
-        <ApStatTile label="Kept" :value="diff.kept.length" />
+        <ApStatTile label="Kept" :value="total.kept" />
         <ApStatTile
           label="Moved"
-          :value="diff.moved.length"
-          :caption="rebooked > 0 ? `${rebooked} in the same window` : undefined"
+          :value="total.moved"
+          :caption="
+            rebooked > 0
+              ? `${decoders.omittedOf(diff.moved) > 0 ? 'At least ' : ''}${rebooked} in the same window`
+              : undefined
+          "
         />
-        <ApStatTile label="Added" :value="diff.added.length" />
+        <ApStatTile label="Added" :value="total.added" />
         <ApStatTile
           label="Covered"
-          :value="diff.covered.length"
-          :caption="diff.covered.length > 0 ? 'already booked separately' : undefined"
+          :value="total.covered"
+          :caption="total.covered > 0 ? 'already booked separately' : undefined"
         />
         <!-- Spans the row's last two cells, so no empty cell shows the strip's fill. -->
         <ApStatTile
           class="col-span-2"
           label="Dropped"
-          :value="diff.dropped.length"
-          :state="diff.dropped.length > 0 ? 'caution' : 'neutral'"
+          :value="total.dropped"
+          :state="total.dropped > 0 ? 'caution' : 'neutral'"
         />
       </ApStatStrip>
     </div>
@@ -82,10 +105,13 @@ const rebooked = computed(() => props.diff.moved.filter(sameWindow).length);
       </li>
     </ul>
     <p
-      v-if="diff.moved.length > sample.length"
+      v-if="total.moved > sample.length"
       class="m-0 px-4 py-2 font-mono text-xs text-text-4 uppercase"
     >
-      Showing {{ sample.length }} of {{ diff.moved.length }} moves
+      Showing {{ sample.length }} of {{ formatCount(total.moved) }} moves
+    </p>
+    <p v-if="cutLists > 0" role="status" class="m-0 px-4 py-2 text-sm text-text-2">
+      The server sent more passes than this list holds; the counts above include them.
     </p>
     <CoveredList :covered="diff.covered" :bookings="bookings" :name="name" />
   </ApPanel>

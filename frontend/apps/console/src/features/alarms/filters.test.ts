@@ -86,7 +86,14 @@ describe("craft names by the fleet read (U25, U20)", () => {
     const id = spacecraftId(`sc-lost-${n}`);
     return episodeFixture({
       spacecraft_id: id,
-      spacecraft: { id, name: null, scid: scidReader(n) },
+      spacecraft: {
+        id,
+        name: null,
+        scid: scidReader(n),
+        plane: null,
+        in_contact: null,
+        next_aos_at: null,
+      },
     });
   };
 

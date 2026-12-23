@@ -35,14 +35,22 @@ describe("perItem", () => {
     ]);
   });
 
-  it("the list itself stays strict: not an array, or too long, fails the read", () => {
+  it("the list itself stays strict: not an array fails the read", () => {
     expect(decode(list, { items: [] }).ok).toBe(false);
-    expect(
-      decode(
-        list,
-        Array.from({ length: 11 }, () => ({})),
-      ).ok,
-    ).toBe(false);
+  });
+
+  it("past the cap it reads the first items and counts the rest, never failing the list (QA-2416)", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const many = Array.from({ length: 13 }, (_, i) => ({ id: `t-${i}`, kind: "a", n: i }));
+    const r = decode(list, many);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.items).toHaveLength(10);
+    expect(r.value.unshown).toEqual([{ kind: ["3 more past the first 10"], id: null }]);
+    expect(unshownLine(r.value.unshown[0] ?? { kind: [], id: null })).toBe(
+      "3 more past the first 10",
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it("shown() leaves out an item that reads but has nothing to draw, and counts it", () => {

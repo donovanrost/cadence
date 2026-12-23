@@ -1,5 +1,10 @@
 import Config
 
+# QA-2103: `ConfigurationLock.read/2` opens a repeatable-read, read-only transaction. A test runs
+# inside the sandbox's transaction, where Postgres refuses to change the isolation level, so a test
+# gets the read-only mark only; the test of the isolation itself checks out its own connection.
+config :cadence_fleet, :configuration_read_isolation, false
+
 # #447: a binding set that cannot be stored as membership falls back to rows in production, with
 # an error log and a count; under test it raises, so no suite passes through a fallback unseen. The
 # tests of the fallback itself turn this off for their own run.

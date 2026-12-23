@@ -20,8 +20,10 @@ defmodule CadenceWeb.Console.Workspace.AuditAPITest do
     }
   end
 
-  defp get_audit(c, user, query),
-    do: user |> TestFixtures.member_conn() |> get(c.base <> "/audit" <> query)
+  defp get_audit(c, user, query) do
+    TestFixtures.build_audit_at!(c.base)
+    user |> TestFixtures.member_conn() |> get(c.base <> "/audit" <> query)
+  end
 
   test "merges access, settings and other sources newest first, with filters", c do
     c.admin
@@ -119,6 +121,8 @@ defmodule CadenceWeb.Console.Workspace.AuditAPITest do
       "operation_id" => "op-audit-approve"
     })
     |> json_response(202)
+
+    TestFixtures.build_audit!(org.organization_id)
 
     events =
       admin

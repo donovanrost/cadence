@@ -30,6 +30,7 @@ defmodule Cadence.Commanding.CommandGroups.GroupRelease do
   alias Cadence.Commanding.Queue.Groups.GroupStore
   alias Cadence.Commanding.Requests, as: ManagementCommanding
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.ScopedReadUpdates
 
   @type stopped :: %{
@@ -73,10 +74,11 @@ defmodule Cadence.Commanding.CommandGroups.GroupRelease do
                at
              ),
            {:ok, members} <- releasable_members(org, mission_id, group_id, contact) do
-        expired = expire(org, mission_id, members, at)
+        expired = expire(org, mission_id, group_id, members, at)
         result = release_members(org, mission_id, members, expired, contact, actor, opts)
         :ok = record(org, mission_id, group_id, contact, actor, result)
-        ScopedReadUpdates.publish(:commanding_changed, org, mission_id)
+        ScopedReadUpdates.publish(:commanding_changed, org, mission_id, {:group, group_id})
+        Audited.publish(org, "commanding", mission_id)
 
         {:ok,
          Map.merge(
@@ -218,13 +220,17 @@ defmodule Cadence.Commanding.CommandGroups.GroupRelease do
   # Members past their expiry end `expired` at once, but keep their place in the stack: the
   # release stops at the first one, with the reason the claim gives (an ordered stack's later
   # members never go out without it).
-  defp expire(org, mission, members, at) do
+  defp expire(org, mission, group_id, members, at) do
     expired =
       org
       |> Cancellation.expire_requests(mission, Enum.map(members, &elem(&1, 0)), at)
       |> MapSet.new()
 
-    if MapSet.size(expired) > 0, do: ScopedReadUpdates.publish(:commanding_changed, org, mission)
+    if MapSet.size(expired) > 0 do
+      ScopedReadUpdates.publish(:commanding_changed, org, mission, {:group, group_id})
+      Audited.publish(org, "commanding", mission)
+    end
+
     expired
   end
 

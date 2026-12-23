@@ -17,7 +17,7 @@ defmodule Cadence.Contacts.ContactFindings do
 
   alias Cadence.Contacts.ContactViews.FindingWindows
   alias Cadence.Contacts.WindowCursor
-  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
 
@@ -37,21 +37,19 @@ defmodule Cadence.Contacts.ContactFindings do
     with {:ok, after_key} <- WindowCursor.decode(Keyword.get(opts, :cursor), basis, [0]) do
       stations = GroundStations.station_ref_index(organization_id, mission_id)
 
-      craft =
-        Map.new(Spacecraft.active_identities(organization_id, mission_id), &{&1.id, &1})
-
       {counts, rows} =
         FindingWindows.page(organization_id, mission_id, from, to,
           max_gap_s: max_gap_s,
           limit: limit,
           after: after_key,
           station_ids_by_ref: Map.new(stations, fn {ref, station} -> {ref, station.id} end),
-          spacecraft_ids: Map.keys(craft),
           outages: GroundStations.blocking_windows(organization_id, mission_id, from, to)
         )
 
       truncated = length(rows) > limit
-      findings = Enum.map(Enum.take(rows, limit), &finding(&1, stations, craft))
+      page = Enum.take(rows, limit)
+      craft = identities(organization_id, mission_id, page)
+      findings = Enum.map(page, &finding(&1, stations, craft))
 
       next_cursor =
         if truncated do
@@ -69,6 +67,23 @@ defmodule Cadence.Contacts.ContactFindings do
          next_cursor: next_cursor,
          findings: findings
        }}
+    end
+  end
+
+  # The active spacecraft the page names, by id: a page names few, whatever the fleet.
+  defp identities(organization_id, mission_id, page) do
+    ids =
+      for fact <- page,
+          source <- [fact, fact["first"], fact["second"]],
+          is_map(source),
+          is_binary(source["spacecraft_id"]),
+          uniq: true,
+          do: source["spacecraft_id"]
+
+    {:ok, refs} = Directory.spacecraft_by_ids(organization_id, mission_id, ids)
+
+    for {id, %{lifecycle_state: :active} = ref} <- refs, into: %{} do
+      {id, %{id: id, name: ref.display_name, scid: ref.scid}}
     end
   end
 

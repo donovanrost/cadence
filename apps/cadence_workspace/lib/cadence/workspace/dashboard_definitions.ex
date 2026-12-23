@@ -85,13 +85,17 @@ defmodule Cadence.Workspace.DashboardDefinitions do
   def fetch_lifecycle_event(organization_id, mission_id, lifecycle_event_id),
     do: DocumentStore.fetch_lifecycle_event(organization_id, mission_id, lifecycle_event_id)
 
-  @doc "The mission's lifecycle events of the given types, newest first, at most `limit`."
-  def list_mission_lifecycle_events(organization_id, mission_id, event_types, limit),
-    do: Documents.list_mission_lifecycle_events(organization_id, mission_id, event_types, limit)
+  @doc "The lifecycle events of the given types in any of `mission_ids` since `since`, newest first, one read."
+  def list_mission_lifecycle_events(organization_id, mission_ids, event_types, since),
+    do: Documents.list_mission_lifecycle_events(organization_id, mission_ids, event_types, since)
 
-  @doc "A mission's dashboard configuration changes as organization audit lines."
-  def list_config_audit(organization_id, mission_id),
-    do: ConfigAudit.list(organization_id, mission_id)
+  @doc "`%{dashboard_id => name}` of the missions' dashboards, active and archived, one read."
+  def dashboard_names(organization_id, mission_ids),
+    do: Documents.dashboard_names(organization_id, mission_ids)
+
+  @doc "The missions' dashboard configuration changes since `since` as organization audit lines (each with its `mission_id`), one read."
+  def list_config_audit(organization_id, mission_ids, since),
+    do: ConfigAudit.list(organization_id, mission_ids, since)
 
   @doc "A pinned library widget version."
   def fetch_library_version(organization_id, mission_id, item_id, version),

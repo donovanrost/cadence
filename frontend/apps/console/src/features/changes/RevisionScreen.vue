@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { useRemoteQuery } from "@/api";
+import { usePagedQuery } from "@/api";
 import { useMissionScope } from "@/shell";
-import { ApBreadcrumb, ApPageHeader, ApRemote, ApTag, type ApCrumb } from "@/ui";
+import { ApBreadcrumb, ApPageHeader, ApRemote, ApTag, PagedMore, type ApCrumb } from "@/ui";
 import EntryList from "./EntryList.vue";
 import RecordLine from "./RecordLine.vue";
 import { revisionHeader } from "./revision-record.ts";
 import RollbackPanel from "./RollbackPanel.vue";
 import { useConfigState } from "./useConfigState.ts";
-import { fetchRevision } from "./api/index.ts";
+import { fetchRevisionPage } from "./api/index.ts";
 
 /**
  * Setup › Revisions › rN (Changes.md §4). Rollback (#49): on the live revision, roll back to the
@@ -25,7 +25,8 @@ const revision = computed(() => {
 const key = computed(() =>
   revision.value === null ? null : { missionId: scope.value.mission.id, revision: revision.value },
 );
-const { state, refetch } = useRemoteQuery(key, fetchRevision);
+const entries = usePagedQuery(key, fetchRevisionPage, (e) => `${e.kind}:${e.entity_id ?? ""}`);
+const { state, refetch } = entries;
 const config = useConfigState(scope.value.mission.id);
 const rollback = computed(() => {
   const c = config.state.value;
@@ -49,22 +50,35 @@ const crumbs = computed((): readonly ApCrumb[] => [
       <template v-if="revision !== null" #title
         ><span class="font-mono normal-case">r{{ revision }}</span></template
       >
-      <template v-if="state.status === 'ready' && state.value.live" #status
+      <template v-if="state.status === 'ready' && state.value.meta.live" #status
         ><ApTag state="live" label="Live"
       /></template>
       <template v-if="state.status === 'ready'" #subtitle>
         <span class="text-md text-text-3">
-          <RecordLine :parts="revisionHeader(state.value)" /><template v-if="state.value.reason">
-            · “{{ state.value.reason }}”</template
+          <RecordLine :parts="revisionHeader(state.value.meta)" /><template
+            v-if="state.value.meta.reason"
+          >
+            · “{{ state.value.meta.reason }}”</template
           >
         </span>
       </template>
     </ApPageHeader>
     <ApRemote :state="state" loading-label="Loading revision…" @retry="refetch">
-      <template #default="{ value }"><EntryList :entries="value.entries" /></template>
+      <template #default="{ value }">
+        <EntryList :entries="value.items" :total="value.meta.entry_total" />
+        <PagedMore
+          :query="entries"
+          :shown="value.items.length"
+          :total="value.meta.entry_total"
+          :has-more="value.next !== null"
+          noun="change"
+          end-reason="No more changes"
+        />
+      </template>
     </ApRemote>
+    <!-- After the entries: the panel is below them, so it must not be drawn before they are (QA-2002). -->
     <RollbackPanel
-      v-if="rollback"
+      v-if="rollback && state.status !== 'loading'"
       :key="rollback.to"
       :mission-id="scope.mission.id"
       :to="rollback.to"

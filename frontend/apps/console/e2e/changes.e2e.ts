@@ -1,6 +1,7 @@
 import { expectAccessible } from "./support/accessibility.ts";
-import { configState, discardQaChanges, stageRename } from "./support/config.ts";
+import { configState, discardQaChanges, reviewOpenSet, stageRename } from "./support/config.ts";
 import { missionPath, openConsole } from "./support/console.ts";
+import { storageStateFor } from "./support/env.ts";
 import { expect, test } from "./support/fixtures.ts";
 
 // Changes v1 (fe-setup, 89f15d5d): mission change sets (decision 1). Staging is done through the
@@ -50,6 +51,7 @@ test.describe("Changes (staged change sets)", () => {
   });
 
   test("apply writes a revision with who and why; renaming back writes the next", async ({
+    browser,
     page,
     request,
   }) => {
@@ -57,9 +59,11 @@ test.describe("Changes (staged change sets)", () => {
       process.env["E2E_MUTATE"] !== "1",
       "writes permanent revisions; run with E2E_MUTATE=1",
     );
+    // Revisions are permanent, so each run's reasons are its own (a rerun must not see old rows).
+    const run = Date.now();
     for (const [name, why] of [
-      ["EARENDIL-499-QA", `${MARKER} apply check: rename 499 for the revision test`],
-      ["EARENDIL-499", `${MARKER} apply check: restore the 499 name`],
+      ["EARENDIL-499-QA", `${MARKER} ${run} apply check: rename 499 for the revision test`],
+      ["EARENDIL-499", `${MARKER} ${run} apply check: restore the 499 name`],
     ] as const) {
       await stageRename(request, target, name, `${MARKER} ${name}`);
       await openConsole(page, screen);
@@ -69,7 +73,17 @@ test.describe("Changes (staged change sets)", () => {
       expect(next, "next revision label").toBeTruthy();
       await page.getByRole("textbox", { name: /why/i }).fill(why);
       await page.getByRole("button", { name: /apply as r\d+/i }).click();
-      await expect(page.getByRole("banner")).toContainText(new RegExp(`config ${next}`, "i"));
+      // The mission applies on review: the submit sends the set for review, and a different
+      // person (the platform admin) approves it, which writes the revision.
+      await expect(page.getByText(/^Sent for review\./)).toBeVisible();
+      const other = await browser.newContext({ storageState: storageStateFor("admin") });
+      try {
+        expect(await reviewOpenSet(other.request, "approve", `${MARKER} approve`)).toBe(200);
+      } finally {
+        await other.close();
+      }
+      await openConsole(page, screen);
+      await expect(page.getByRole("banner")).toContainText(new RegExp(`config ${next ?? ""}`, "i"));
 
       await openConsole(page, missionPath("setup/revisions"));
       const row = page.getByRole("row").filter({ hasText: why });
@@ -77,6 +91,6 @@ test.describe("Changes (staged change sets)", () => {
       await expect(row).toContainText(next ?? "");
     }
     await openConsole(page, missionPath(`setup/spacecraft/${target}`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("EARENDIL-499");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("EARENDIL-499 · SCID 499");
   });
 });

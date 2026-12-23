@@ -16,7 +16,7 @@ const columns: readonly ApColumn[] = [
   { key: "role", label: "Role" },
   { key: "by", label: "Invited" },
   { key: "state", label: "State" },
-  { key: "actions", label: "", align: "end" },
+  { key: "actions", label: "Actions", hiddenLabel: true, align: "end" },
 ];
 const stateWord = { pending: "Pending", expired: "Expired", unrecognized: "Not known" } as const;
 async function withdraw(id: string, email: string) {

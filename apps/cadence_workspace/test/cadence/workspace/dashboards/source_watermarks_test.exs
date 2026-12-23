@@ -244,6 +244,38 @@ defmodule Cadence.Workspace.Dashboards.SourceWatermarksTest do
     assert facts.meta.source_watermark_reason == :telemetry_storage_write
   end
 
+  test "a durable source watermark is read instead of scanning the store, on facts and on resolve" do
+    parent = self()
+
+    assert {:ok, _event, _status} =
+             @source_identity
+             |> Map.merge(%{
+               complete_through: ~U[2026-06-21 14:00:00Z],
+               latest_receipt_time: ~U[2026-06-21 14:00:00Z],
+               retention_starts_at: ~U[2026-06-21 13:00:00Z],
+               sample_count: 3,
+               confidence: :authoritative,
+               reason: :telemetry_storage_write,
+               observed_at: ~U[2026-06-21 14:00:01Z]
+             })
+             |> SourceWatermarks.record_source_watermark(invalidate_runtime_cache?: false)
+
+    scan = fn org, mission, point, opts ->
+      send(parent, {:store_scan, point})
+      adapter_watermark(org, mission, point, opts)
+    end
+
+    opts = source_result_watermark_opts(data_binding(), watermark_fun: scan)
+
+    assert {:ok, %SourceFacts{watermark: %SourceWatermark{sample_count: 3}}} =
+             SourceRegistry.facts(source_request(), opts)
+
+    assert %SourceResult{watermarks: [%SourceWatermark{sample_count: 3}]} =
+             SourceRegistry.resolve(source_request(), opts)
+
+    refute_receive {:store_scan, _point_id}, 20
+  end
+
   test "source registry facts select matching replay-run source watermark" do
     assert {:ok, _event, stale_status} =
              @source_identity

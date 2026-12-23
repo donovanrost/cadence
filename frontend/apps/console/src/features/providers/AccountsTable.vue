@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ApTable, ApTag, formatShort, type ApColumn } from "@/ui";
+import { decoders } from "@/api";
+import { ApTable, ApTag, formatCount, formatShort, type ApColumn } from "@/ui";
 import { statusTag, type ProviderAccount } from "./api.ts";
 
 /** Provider accounts table: Name-cell link to the detail, status, missions, last call, added. */
@@ -34,7 +35,9 @@ const when = (iso: string | null) => (iso ? formatShort(new Date(iso)) : "never"
         row.status_detail
       }}</span>
     </template>
-    <template #cell-missions="{ row }">{{ row.missions.length }}</template>
+    <template #cell-missions="{ row }">{{
+      formatCount(row.missions.length + decoders.omittedOf(row.missions))
+    }}</template>
     <template #cell-last="{ row }">{{ when(row.last_success_at) }}</template>
     <template #cell-added="{ row }"
       ><span class="text-text-3"

@@ -159,7 +159,11 @@ export const attentionReader = d.object({
   // free-text: the server's sentence for what it activates ("Spacecraft configuration for 3 spacecraft")
   summary: d.optional(d.nullable(d.string)),
   kind: d.optional(d.nullable(d.knownText(["spacecraft_configuration"] as const))),
-  spacecraft_ids: d.optional(d.nullable(d.array(spacecraftIdReader, 10_000))),
+  // A display list: `spacecraft_count` is the true total, so growth thins the list, never fails it.
+  // omitted: the total is `spacecraft_count` just below; the words count from it
+  spacecraft_ids: d.optional(
+    d.nullable(d.cut(spacecraftIdReader, 10_000, "Now activation spacecraft")),
+  ),
   spacecraft_count: d.optional(d.nullable(d.integer)),
   /** false: retrying can't help (review stale, content mismatch); request activation again (U41). */
   retryable: d.optional(d.nullable(d.boolean)),
@@ -243,6 +247,7 @@ export const attentionReader = d.object({
   first_received_at: d.optional(d.nullable(d.timestamp)),
   last_received_at: d.optional(d.nullable(d.timestamp)),
   last_seen_at: d.optional(d.nullable(d.timestamp)),
+  // bound: the three words this list may carry; a closed set of per-source actions
   actions: d.optional(d.nullable(d.array(d.knownText(["retry", "discard", "close"] as const), 10))),
   /** `indexed` asked of domain 11-14: how many that retry archived. */
   last_retry: d.optional(
@@ -266,7 +271,7 @@ export const attentionReader = d.object({
   /** U50: its own connection has sent nothing since then (a half-open one may block a reconnect). */
   own_quiet_since: d.optional(d.nullable(d.timestamp)),
   /** The other open contacts on the same listener. */
-  shared_with: d.optional(d.nullable(d.array(d.token, 1_000))),
+  shared_with: d.optional(d.nullable(d.cut(d.token, 1_000, "Now listener shared contacts"))),
   // free-text: the provider's ground station reference
   ground_station_ref: d.optional(d.nullable(d.string)),
   /** job_outcome_unknown (U54, api-ops): the cut-off run, and its type's words from the server. */

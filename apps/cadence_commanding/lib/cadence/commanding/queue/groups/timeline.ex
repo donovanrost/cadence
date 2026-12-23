@@ -20,6 +20,7 @@ defmodule Cadence.Commanding.Queue.Groups.Timeline do
 
   alias Cadence.Commanding.Queue.{CommandReleaseAttemptRow, CommandRequestRow}
   alias Cadence.Commanding.Queue.Groups.{CommandGroupEventRow, CommandGroupRow, GroupStore}
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
@@ -35,21 +36,40 @@ defmodule Cadence.Commanding.Queue.Groups.Timeline do
   def settle_requests(_org, _mission, []), do: :ok
 
   def settle_requests(org, mission, request_ids) do
+    # In a transaction the sweep picks it up; events are only written after the outcome commits.
     if Repo.in_transaction?() do
-      # The sweep picks it up; events are only written after the outcome commits.
       :ok
     else
-      CommandRequestRow
-      |> where(
-        [r],
-        r.organization_id == ^org and r.mission_id == ^mission and
-          r.command_request_id in ^request_ids and not is_nil(r.command_group_id)
-      )
-      |> select([r], r.command_group_id)
-      |> distinct(true)
-      |> Repo.all()
-      |> Enum.each(&safe_settle(org, mission, &1))
+      settle_groups(org, mission, group_ids_of(org, mission, request_ids))
     end
+  end
+
+  @doc """
+  The group ids of the given requests, in one read: distinct, with `nil` when any request is in
+  no group.
+  """
+  @spec group_ids_of(binary(), binary(), [binary()]) :: [binary() | nil]
+  def group_ids_of(_org, _mission, []), do: []
+
+  def group_ids_of(org, mission, request_ids) do
+    CommandRequestRow
+    |> where(
+      [r],
+      r.organization_id == ^org and r.mission_id == ^mission and
+        r.command_request_id in ^request_ids
+    )
+    |> select([r], r.command_group_id)
+    |> distinct(true)
+    |> Repo.all()
+  end
+
+  @doc "Settles the given groups after a commit. Never raises; returns `:ok`."
+  @spec settle_groups(binary(), binary(), [binary()]) :: :ok
+  def settle_groups(org, mission, group_ids) do
+    if !Repo.in_transaction?(),
+      do: group_ids |> Enum.reject(&is_nil/1) |> Enum.each(&safe_settle(org, mission, &1))
+
+    :ok
   end
 
   @doc "Settles one group after a commit. Never raises; returns `:ok`."
@@ -68,12 +88,12 @@ defmodule Cadence.Commanding.Queue.Groups.Timeline do
   def settle_open do
     completed =
       from(e in CommandGroupEventRow,
-        where: e.kind == "completed",
-        select: e.command_group_id
+        where: e.kind == "completed" and e.command_group_id == parent_as(:group).command_group_id,
+        select: 1
       )
 
-    CommandGroupRow
-    |> where([g], g.state in @open_states and g.command_group_id not in subquery(completed))
+    from(g in CommandGroupRow, as: :group)
+    |> where([g], g.state in @open_states and not exists(completed))
     |> order_by([g], asc: g.requested_at)
     |> limit(@sweep_limit)
     |> select([g], {g.organization_id, g.mission_id, g.command_group_id})
@@ -96,7 +116,12 @@ defmodule Cadence.Commanding.Queue.Groups.Timeline do
           completion(group, outcomes, DateTime.add(now, 1, :microsecond))
 
       inserted = insert(events)
-      if inserted > 0, do: ScopedReadUpdates.publish(:commanding_changed, org, mission)
+
+      if inserted > 0 do
+        ScopedReadUpdates.publish(:commanding_changed, org, mission, {:group, group_id})
+        Audited.publish(org, "commanding", mission)
+      end
+
       inserted
     else
       _closed_or_missing -> 0

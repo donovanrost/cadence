@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { SpacecraftPicker } from "@/features/fleet/index.ts";
 import { ApButton, ApSelect, type ApSelectOption } from "@/ui";
 import type { HistoryCounts } from "./api.ts";
 import type { HistoryQuery } from "./history.ts";
@@ -7,12 +8,11 @@ import HistoryStateFilter from "./HistoryStateFilter.vue";
 import { filterLine, type HistoryNames, type RowCounts } from "./words.ts";
 
 /**
- * U78 filters: Spacecraft and Station selects and the State multi-select, with the filter line
+ * U78 filters: Spacecraft search, the Station select and the State multi-select, with the filter line
  * '212 passes · Canceled · EARENDIL-312 · Fairbanks' and Clear filters while any is set.
  */
 const props = defineProps<{
   query: HistoryQuery;
-  spacecraft: readonly ApSelectOption<string>[];
   stations: readonly ApSelectOption<string>[];
   names: HistoryNames;
   /** The whole filtered week's rows, or null while it loads (the line waits rather than say 0). */
@@ -40,11 +40,12 @@ const filtered = computed(
   <div class="flex flex-col gap-2">
     <div class="flex flex-wrap items-end gap-3">
       <div class="w-[200px]">
-        <ApSelect
-          :model-value="query.spacecraftId ?? ALL"
+        <SpacecraftPicker
+          :model-value="query.spacecraftId ?? ''"
           label="Spacecraft"
           size="compact"
-          :options="withAll('All spacecraft', spacecraft)"
+          clearable
+          placeholder="All spacecraft"
           @update:model-value="(v) => pick('spacecraft', v)"
         />
       </div>

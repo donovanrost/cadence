@@ -32,6 +32,7 @@ const contact = {
   started_by: { kind: "user", id: "user-7", name: "Mira K." },
   started_at: "2026-11-14T00:12:00Z",
   armed_group_ids: ["grp-0", "grp-1", "grp-2"],
+  armed_group_count: 3,
 };
 
 /** A member's refusal, decoded through the group reader as the server sends it. */

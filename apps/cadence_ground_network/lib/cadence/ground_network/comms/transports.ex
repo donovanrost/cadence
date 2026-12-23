@@ -191,6 +191,19 @@ defmodule Cadence.GroundNetwork.Comms.Transports do
     end)
   end
 
+  @doc false
+  # The provider bases of a batched run, one lookup for each provider (QA-13401).
+  def bases(organization_id, mission_id, provider_ids) do
+    provider_ids
+    |> Enum.filter(&provider_chosen?/1)
+    |> Enum.uniq()
+    |> Map.new(&{&1, basis(organization_id, mission_id, &1)})
+  end
+
+  @doc false
+  # The field errors `derive/3` answers for a refusal of the derivation.
+  def derive_errors(reason), do: [ListenerChoice.field_error(reason) || field_error(reason)]
+
   defp derive_with(organization_id, mission_id, document, load_basis) do
     provider_id = document["mission_provider_id"]
 

@@ -14,7 +14,9 @@ const pushShape = d.object({
   /** null only on a full push for a dashboard with no current version (no snapshot to show). */
   context: d.nullable(context),
   snapshot: d.nullable(workspaceSnapshot),
+  // bound: a delta carries at most the placements, <= 1024 (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace_snapshot.ex:36)
   placements: d.array(placement, 1024),
+  // bound: at most the placements, <= 1024 (apps/cadence_workspace/lib/cadence/workspace/dashboards/workspace_snapshot.ex:36)
   removed: d.array(d.token, 1024),
 });
 export type ViewPush = Decoded<typeof pushShape>;

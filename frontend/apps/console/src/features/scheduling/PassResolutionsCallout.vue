@@ -2,13 +2,15 @@
 import type { Pass } from "@/features/contacts/index.ts";
 import { computed } from "vue";
 import { attentionMeta, attentionWords, UnshownCallout } from "@/features/now/index.ts";
-import { ApCallout, plural, craftName, formatHourMinute } from "@/ui";
+import { ApCallout, plural, craftName, formatCount, formatHourMinute } from "@/ui";
 
 /**
  * U31 for K1's day: "2 pass resolutions need you · 1 acknowledged", each linking to its contact
  * (drawer). Acknowledged items stay (U21) and sort last with Now's "ACK SAM T." meta.
  */
-const props = defineProps<{ passes: readonly Pass[] }>();
+const props = defineProps<{ passes: readonly Pass[]; total: number }>();
+/** More pass resolutions than the read lists: the callout says how many are not shown. */
+const notListed = computed(() => Math.max(0, props.total - props.passes.length));
 /** U86: passes whose item this console couldn't read: counted in the total, listed in the line. */
 const unshown = computed(() => props.passes.flatMap((p) => p.attention_unshown ?? []));
 const readable = computed(() => props.passes.filter((p) => p.attention));
@@ -35,6 +37,10 @@ function meta(p: Pass): string {
         {{ passes.length === 1 ? "needs" : "need" }} you<template v-if="acknowledged > 0">
           · {{ acknowledged }} acknowledged</template
         ></span
+      >
+      <span v-if="notListed > 0" class="text-sm text-text-3"
+        >Listing {{ formatCount(passes.length) }} of {{ formatCount(total) }}; the other
+        {{ formatCount(notListed) }} are not shown here.</span
       >
       <RouterLink
         v-for="p in readable"

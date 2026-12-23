@@ -2,7 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { missionId, spacecraftId } from "@/api/index.ts";
+import { missionId, scid, spacecraftId } from "@/api/index.ts";
 import SpacecraftProtocolPanel from "./SpacecraftProtocolPanel.vue";
 import { TELEMETRY_REFETCH_MS } from "./useOpenRefusals.ts";
 
@@ -94,7 +94,11 @@ function server(o: { fail?: boolean } = {}) {
 }
 
 const panel = (sc: string) =>
-  h(SpacecraftProtocolPanel, { missionId: missionId("m-1"), spacecraftId: spacecraftId(sc) });
+  h(SpacecraftProtocolPanel, {
+    missionId: missionId("m-1"),
+    scid: scid(Number(sc.slice(3))),
+    spacecraftId: spacecraftId(sc),
+  });
 function render(sc: readonly string[]) {
   const stub = { template: "<div />" };
   const router = createRouter({
@@ -120,7 +124,7 @@ describe("Investigate's Protocol panel (#1211)", () => {
     const w = render(["sc-3"]);
     await flushPromises();
     const list = asked.find((u) => u.pathname.endsWith("/protocol-anomalies"));
-    expect(list?.searchParams.get("spacecraft_id")).toBe("sc-3");
+    expect(list?.searchParams.get("spacecraft_id")).toBe("scid:3");
     expect(list?.searchParams.get("limit")).toBe("6");
     expect(w.text()).toContain("Telemetry from EARENDIL-3 (SCID 3) isn't getting through");
     expect(w.text()).not.toContain("2 spacecraft");

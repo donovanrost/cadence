@@ -4,7 +4,7 @@ import { computed } from "vue";
 import type { RemoteState } from "@/api/index.ts";
 import { formatClock, ApEmptyState, ApRemote } from "@/ui";
 import type { History } from "./api.ts";
-import { truncatedLine } from "./model.ts";
+import { bucketedLine, seriesLegend, truncatedLine } from "./model.ts";
 import {
   ApTimeSeries as TrendChart,
   type LimitSegment,
@@ -52,6 +52,13 @@ const unavailable = computed(() =>
 const incomplete = computed(() =>
   props.history.status === "ready" ? truncatedLine(props.history.value) : null,
 );
+/** Ruling 4: a window over the read cap is aggregated by the store; say so, with the bucket width. */
+const bucketed = computed(() =>
+  props.history.status === "ready" ? bucketedLine(props.history.value) : null,
+);
+const legend = computed(() =>
+  props.history.status === "ready" ? seriesLegend(props.history.value.resolution) : "",
+);
 const tick = (t: number) => formatClock(new Date(t)).slice(0, 5);
 const value = (v: number) => formatValue(v) ?? "";
 </script>
@@ -81,12 +88,13 @@ const value = (v: number) => formatValue(v) ?? "";
         v-model:hover="hover"
       >
         <template v-if="!compact" #default>
-          {{ pointName }}{{ unit ? ` (${unit})` : "" }} mean with min–max band · dashed: limits
+          {{ pointName }}{{ unit ? ` (${unit})` : "" }} {{ legend }} · dashed: limits
         </template>
       </TrendChart>
       <p v-if="!compact && view.series.length === 0" class="m-0 pt-2 text-md text-text-3">
         No samples for this point in the last {{ rangeLabel }}.
       </p>
+      <p v-if="bucketed && !compact" class="m-0 pt-2 text-sm text-text-3">{{ bucketed }}</p>
       <p v-if="incomplete" class="m-0 pt-2 text-sm text-caution-text">{{ incomplete }}</p>
     </template>
   </ApRemote>

@@ -31,7 +31,7 @@ const columns: readonly ApColumn[] = [
   { key: "may", label: "May" },
   { key: "created", label: "Created" },
   { key: "used", label: "Last used", mono: true },
-  { key: "actions", label: "", align: "end" },
+  { key: "actions", label: "Actions", hiddenLabel: true, align: "end" },
 ];
 async function revoke(s: AdminServiceIdentity) {
   const r = await revokeServiceIdentity(s.id, s.organization.id);

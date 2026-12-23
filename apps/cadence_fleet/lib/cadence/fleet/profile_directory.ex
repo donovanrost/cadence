@@ -42,8 +42,8 @@ defmodule Cadence.Fleet.ProfileDirectory do
       Spacecraft.fleet_summary(organization_id, mission_id).profile_version_counts,
       Map.new(revisions, &{&1.catalog_revision_id, &1.revision_number}),
       %{
-        override_counts: override_counts(organization_id, mission_id),
-        version_times: version_times(organization_id, mission_id, profiles),
+        override_counts: Spacecraft.override_counts_by_profile(organization_id, mission_id),
+        version_times: SpacecraftTypes.latest_version_times(organization_id, mission_id),
         compositions:
           CatalogCompositions.by_catalog_revision(
             organization_id,
@@ -101,37 +101,6 @@ defmodule Cadence.Fleet.ProfileDirectory do
 
   defp last_change(profile, at),
     do: %{version: profile.version, revision: nil, at: at, actor: nil}
-
-  # Override entries (spacecraft × path) per profile, as the detail counts them, in bounded
-  # batches over the fleet.
-  defp override_counts(organization_id, mission_id) do
-    profile_of =
-      organization_id
-      |> Spacecraft.list_spacecraft(mission_id)
-      |> Enum.reject(&is_nil(&1.spacecraft_type_id))
-      |> Map.new(&{&1.spacecraft_id, &1.spacecraft_type_id})
-
-    profile_of
-    |> Map.keys()
-    |> Enum.chunk_every(Spacecraft.max_batch_size())
-    |> Enum.flat_map(&Spacecraft.list_overrides(organization_id, mission_id, &1))
-    |> Enum.reduce(%{}, fn {spacecraft_id, paths}, acc ->
-      Map.update(acc, profile_of[spacecraft_id], map_size(paths), &(&1 + map_size(paths)))
-    end)
-  end
-
-  defp version_times(organization_id, mission_id, profiles) do
-    for profile <- profiles,
-        row <-
-          SpacecraftTypes.list_spacecraft_type_version_history(
-            organization_id,
-            mission_id,
-            profile.spacecraft_type_id
-          ),
-        row.version == profile.version,
-        into: %{},
-        do: {{profile.spacecraft_type_id, row.version}, row.created_at}
-  end
 
   defp enum(nil), do: nil
   defp enum(value), do: %{value: to_string(value), label: protocol_label(value)}

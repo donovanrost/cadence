@@ -4,6 +4,7 @@
  * with the JSON path of the first violation. Static types are inferred from readers so
  * each accepted shape has one definition: `type Session = Decoded<typeof session>`.
  */
+import { toRaw } from "vue";
 
 export class DecodeError extends Error {
   readonly path: string;
@@ -52,10 +53,17 @@ export const boolean: Reader<boolean> = (value, path = "") => {
   return value;
 };
 
-/** ISO-8601 timestamp text, kept as text so exact server values survive. */
+/** `2026-10-23T02:41:17Z`, `...17.5+02:00`: a date, a time and a zone. */
+const STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}(:?\d{2})?)$/;
+
+/**
+ * ISO-8601 timestamp text, kept as text so exact server values survive. It must say its zone
+ * (`Z` or an offset): a zone-less time would be read in the viewer's zone and labelled Z (QA-2502).
+ */
 export const timestamp: Reader<string> = (value, path = "") => {
   const text = string(value, path);
-  if (Number.isNaN(Date.parse(text))) throw new DecodeError(path, "ISO-8601 timestamp");
+  if (!STAMP.test(text) || Number.isNaN(Date.parse(text)))
+    throw new DecodeError(path, "ISO-8601 timestamp with an offset");
   return text;
 };
 
@@ -133,6 +141,63 @@ export const nullable =
   <T>(read: Reader<T>): Reader<T | null> =>
   (value, path = "") =>
     value === null ? null : read(value, path);
+
+/**
+ * A list whose length is display, not contract: the first `max` items are read and the rest are
+ * left out (reported once in the console), so growth thins a list instead of failing the read. Use
+ * it where the payload carries the true count; a list the screen must see whole stays `array`.
+ */
+export const capped =
+  <T>(read: Reader<T>, max: number, label: string): Reader<readonly T[]> =>
+  (value, path = "") => {
+    if (!Array.isArray(value)) throw new DecodeError(path, "array");
+    if (value.length > max)
+      console.warn(`${label}: ${value.length} items, only the first ${max} are shown`);
+    return value.slice(0, max).map((item: unknown, index) => read(item, at(path, index)));
+  };
+
+const omittedCounts = new WeakMap<object, number>();
+
+/** How many items the server sent past a `cut` list's cap; 0 for a list that was read whole. */
+export const omittedOf = (list: readonly unknown[]): number =>
+  // A list that went through a reactive wrapper (props, a deep ref) is the proxy of the one cut.
+  omittedCounts.get(toRaw(list)) ?? 0;
+
+/** How many items the server holds for a `cut` list: the ones read plus the ones left out. */
+export const cutTotal = (list: readonly unknown[]): number => list.length + omittedOf(list);
+
+/** " (first N of M)" after a list drawn as text when the reader cut it; "" for a whole list. */
+export const cutSuffix = (list: readonly unknown[]): string =>
+  omittedOf(list) > 0 ? ` (first ${list.length} of ${cutTotal(list)})` : "";
+
+/**
+ * A cut list of words as one run of text: when the reader left some out, it says how many follow
+ * ("A, B (first 2 of 5)"), so a thinned list never reads as the whole (QA-2416).
+ */
+export const joinCut = (list: readonly string[], separator = ", "): string => {
+  const omitted = omittedOf(list);
+  const text = list.join(separator);
+  return omitted > 0 ? `${text} (first ${list.length} of ${list.length + omitted})` : text;
+};
+
+/** Records, on a list built from a cut one, how many items the server sent past the cap (a patched copy keeps the count). */
+export const withOmitted = <T extends readonly unknown[]>(list: T, omitted: number): T => {
+  if (omitted > 0) omittedCounts.set(list, omitted);
+  return list;
+};
+
+/**
+ * Like `capped`, but the count of the items left out is kept with the list (`omittedOf`), so the
+ * screen can say "first N of M" instead of showing a short list as if it were whole (QA-2416).
+ * The list is a plain array: code that only reads items needs no change.
+ */
+export const cut =
+  <T>(read: Reader<T>, max: number, label: string): Reader<readonly T[]> =>
+  (value, path = "") => {
+    const items = capped(read, max, label)(value, path);
+    if (Array.isArray(value) && value.length > max) omittedCounts.set(items, value.length - max);
+    return items;
+  };
 
 export const array =
   <T>(read: Reader<T>, max = 10_000): Reader<readonly T[]> =>

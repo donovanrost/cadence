@@ -9,6 +9,7 @@ defmodule Cadence.Platform.Accounts do
   import Ecto.Query
 
   alias Cadence.Platform.Accounts.EnvironmentAdminPolicy
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Notifications
   alias Ecto.Changeset
 
@@ -120,14 +121,29 @@ defmodule Cadence.Platform.Accounts do
   @spec subscribe_access_changes(binary()) :: :ok | {:error, term()}
   def subscribe_access_changes(user_id), do: AccessEvents.subscribe(user_id)
 
-  @doc "Account events (sign-ins, password and session changes) of `user_ids`, newest first."
-  @spec list_account_events([binary()], pos_integer()) :: [map()]
-  def list_account_events(user_ids, limit), do: AccountEvents.list(user_ids, limit)
+  @doc """
+  Account events (sign-ins, password and session changes) of `user_ids` at or after `since` (all
+  for nil), newest first.
+  """
+  @spec list_account_events([binary()], pos_integer(), DateTime.t() | nil) :: [map()]
+  def list_account_events(user_ids, limit, since \\ nil),
+    do: AccountEvents.list(user_ids, limit, since)
 
-  @doc "An organization's access history: its invitations and memberships with who changed them."
-  @spec access_history(binary()) :: %{invitations: [map()], memberships: [map()]}
-  def access_history(organization_id),
-    do: MembershipAdministration.access_history(organization_id)
+  @doc """
+  An organization's access history: its invitations and memberships with who changed them, those
+  changed at or after `since` (all for nil).
+  """
+  @spec access_history(binary(), DateTime.t() | nil) :: %{
+          invitations: [map()],
+          memberships: [map()]
+        }
+  def access_history(organization_id, since \\ nil),
+    do: MembershipAdministration.access_history(organization_id, since)
+
+  @doc "The ids of everyone who is or was a member of the organization."
+  @spec ever_member_ids(binary()) :: [binary()]
+  def ever_member_ids(organization_id),
+    do: MembershipAdministration.ever_member_ids(organization_id)
 
   @doc "Changes the user's password; the session of `current_token` stays signed in."
   @spec change_password(User.t(), binary(), map(), keyword()) ::
@@ -369,6 +385,12 @@ defmodule Cadence.Platform.Accounts do
           {:ok, organization_access_result()} | {:error, term()}
   def establish_organization_access(email, organization_id, opts \\ [])
       when is_binary(email) and is_binary(organization_id) and is_list(opts) do
+    email
+    |> establish_access(organization_id, opts)
+    |> Audited.publish_result(organization_id, "access")
+  end
+
+  defp establish_access(email, organization_id, opts) do
     membership_role = Keyword.get(opts, :membership_role, :member)
     grant_platform_admin = Keyword.get(opts, :grant_platform_admin, false)
     invited_by_user_id = Keyword.fetch!(opts, :invited_by_user_id)
@@ -588,6 +610,7 @@ defmodule Cadence.Platform.Accounts do
         end
       end)
       |> unwrap_transaction_result()
+      |> Audited.publish_result(invitation.organization_id, "access")
     end
   end
 
@@ -656,6 +679,7 @@ defmodule Cadence.Platform.Accounts do
 
     case result do
       {:ok, %{invitation: invitation}} = success ->
+        :ok = Audited.publish(invitation.organization_id, "access")
         _ = mark_related_notifications_read(user_id, invitation.organization_invitation_id)
 
         Notifications.broadcast(user_id, {:invitation_accepted, invitation})

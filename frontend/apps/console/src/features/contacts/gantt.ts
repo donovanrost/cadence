@@ -127,3 +127,21 @@ export function availabilityBands(
         })),
     );
 }
+
+/** Lane pitch of the Gantt (`ApGantt`: 30 px lane plus a 1 px gap). */
+const LANE_PITCH = 31;
+/** The Gantt's legend and time axis, and the body's 12 px padding twice. */
+const GANTT_CHROME = 64;
+/** Rows reserved at most: a long roster scrolls inside the pane, it does not stretch the wait. */
+const RESERVED_ROWS_MAX = 8;
+
+/**
+ * The height the pass schedule keeps while its passes are on the way (QA-5702's neighbour, R69's
+ * note): the legend, the axis and one lane per row the Gantt will draw. Rows are the stations (or
+ * one, when `?station=` narrows it); before the stations are known one lane is held. Without it
+ * the first pass to draw grows the pane and pushes the panels below it on a phone.
+ */
+export function reservedGanttHeight(rows: number | null): number {
+  const lanes = Math.min(RESERVED_ROWS_MAX, Math.max(1, rows ?? 1));
+  return GANTT_CHROME + lanes * LANE_PITCH;
+}

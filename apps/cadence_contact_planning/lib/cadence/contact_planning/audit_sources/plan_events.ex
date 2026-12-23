@@ -1,8 +1,8 @@
 defmodule Cadence.ContactPlanning.AuditSources.PlanEvents do
   @moduledoc """
   Contact plan approval decisions for the organization audit (`kind: "contacts"`): "Approved
-  contact plan v3". Owned by Contact planning (`ContactPlanning.Plans`). Every plan, every
-  decision; `ContactPlanning` has no "since", so the projection drops the older ones.
+  contact plan v3". Owned by Contact planning (`ContactPlanning.Plans`). One grouped
+  read over every plan of all the missions, from `since` on.
   """
 
   @behaviour Cadence.Contribution.Audit.Source
@@ -11,26 +11,23 @@ defmodule Cadence.ContactPlanning.AuditSources.PlanEvents do
   alias Cadence.Contribution.Audit.Event
 
   @impl true
-  def entries_since(organization_id, {:mission, mission_id}, _since) do
+  def entries_since(organization_id, {:missions, mission_ids}, since) do
     organization_id
-    |> PlanRecords.list_plans(mission_id)
-    |> Enum.flat_map(fn {plan, _version} ->
-      organization_id
-      |> PlanRecords.list_plan_approvals(mission_id, plan.contact_plan_id)
-      |> Enum.map(&event(plan, &1))
-    end)
+    |> PlanRecords.list_plan_approvals_many(mission_ids, since)
+    |> Enum.map(&event/1)
   end
 
   def entries_since(_organization_id, :organization, _since), do: []
 
-  defp event(plan, approval) do
+  defp event(approval) do
     Event.new(
       "contacts",
       approval.decided_at,
       Event.actor(approval.actor_document) ||
         %{kind: to_string(approval.actor_kind), id: approval.actor_id, name: nil},
       "#{verb(approval.decision)} contact plan v#{approval.contact_plan_version}",
-      target: %{kind: "contact_plan", id: plan.contact_plan_id, label: "Contact plan"},
+      mission_id: approval.mission_id,
+      target: %{kind: "contact_plan", id: approval.contact_plan_id, label: "Contact plan"},
       reason: approval.reason
     )
   end

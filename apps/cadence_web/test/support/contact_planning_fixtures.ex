@@ -47,7 +47,9 @@ defmodule CadenceWeb.ContactPlanningFixtures do
   A spacecraft with one minimum-duration downlink requirement, a planning run
   that found one synthetic opportunity, and a draft plan selecting it.
   Options: `:select?` (default true) to leave the plan without the pass; `:opportunities` (default
-  1) for a plan with that many non-overlapping passes (#273).
+  1) for a plan with that many non-overlapping passes (#273); `:craft`, a persisted spacecraft to
+  plan for (default: a new one); `:runs` (default 1) for a plan over that many requirements and
+  planning runs, each finding `:opportunities` passes.
   """
   def plan_fixture(org, user, membership, mission, opts \\ []) do
     scope =
@@ -57,22 +59,55 @@ defmodule CadenceWeb.ContactPlanningFixtures do
         organization_membership: membership
       })
 
-    craft =
-      Spacecraft.new(%{
-        spacecraft_id: Keyword.get_lazy(opts, :spacecraft_id, fn -> Ids.new("spacecraft") end),
-        mission_id: mission.mission_id,
-        display_name: Keyword.get(opts, :display_name, "Plan craft")
-      })
+    craft = Keyword.get_lazy(opts, :craft, fn -> new_craft!(org, mission, opts) end)
 
-    {:ok, _} = SpacecraftStore.persist_spacecraft(org.organization_id, craft)
+    per_run = Keyword.get(opts, :opportunities, 1)
+    runs = Keyword.get(opts, :runs, 1)
 
+    planned =
+      for run <- 1..runs do
+        plan_run!(scope, mission, craft, opts, (run - 1) * per_run, per_run, runs * per_run)
+      end
+
+    [{requirement, version, planning} | _rest] = planned
+
+    selected =
+      if Keyword.get(opts, :select?, true),
+        do: Enum.flat_map(planned, fn {_, _, p} -> snapshot_ids(p) end),
+        else: []
+
+    assert {:ok, plan, plan_version} =
+             ContactPlans.create(scope, mission.mission_id, %{
+               planning_run_ids:
+                 Enum.map(planned, fn {_, _, p} -> p.run.contact_planning_run_id end),
+               selected_snapshot_ids: selected,
+               rationale: "Reviewed plan for the console"
+             })
+
+    %{
+      scope: scope,
+      craft: craft,
+      requirement: requirement,
+      requirement_version: version,
+      planning: planning,
+      plan: plan,
+      plan_version: plan_version
+    }
+  end
+
+  defp snapshot_ids(planning),
+    do: Enum.map(planning.snapshots, & &1.contact_opportunity_snapshot_id)
+
+  # One requirement and its planning run, which found `count` opportunities numbered from
+  # `first + 1`; `total` sizes the requirement window so every opportunity falls inside it.
+  defp plan_run!(scope, mission, craft, opts, first, count, total) do
     {:ok, requirement, version} =
       ContactRequirements.create(scope, mission.mission_id, %{
         spacecraft_id: craft.spacecraft_id,
         service_direction: :downlink,
         contact_intent: "payload_downlink",
         earliest_start: DateTime.add(@now, 3600),
-        latest_end: DateTime.add(@now, 28_800),
+        latest_end: DateTime.add(@now, max(28_800, 7_200 * total + 3_600)),
         success_measure: :minimum_duration,
         minimum_duration_seconds: 60,
         priority: :high,
@@ -87,32 +122,23 @@ defmodule CadenceWeb.ContactPlanningFixtures do
           {:ok, %{routes: [route(craft.spacecraft_id)], findings: []}}
         end,
         search_opportunities: fn _, _, _, _, _ ->
-          {:ok,
-           %{opportunities: Enum.map(1..Keyword.get(opts, :opportunities, 1), &opportunity/1)}}
+          {:ok, %{opportunities: Enum.map((first + 1)..(first + count), &opportunity/1)}}
         end
       )
 
-    selected =
-      if Keyword.get(opts, :select?, true),
-        do: Enum.map(planning.snapshots, & &1.contact_opportunity_snapshot_id),
-        else: []
+    {requirement, version, planning}
+  end
 
-    assert {:ok, plan, plan_version} =
-             ContactPlans.create(scope, mission.mission_id, %{
-               planning_run_ids: [planning.run.contact_planning_run_id],
-               selected_snapshot_ids: selected,
-               rationale: "Reviewed plan for the console"
-             })
+  defp new_craft!(org, mission, opts) do
+    craft =
+      Spacecraft.new(%{
+        spacecraft_id: Keyword.get_lazy(opts, :spacecraft_id, fn -> Ids.new("spacecraft") end),
+        mission_id: mission.mission_id,
+        display_name: Keyword.get(opts, :display_name, "Plan craft")
+      })
 
-    %{
-      scope: scope,
-      craft: craft,
-      requirement: requirement,
-      requirement_version: version,
-      planning: planning,
-      plan: plan,
-      plan_version: plan_version
-    }
+    {:ok, _} = SpacecraftStore.persist_spacecraft(org.organization_id, craft)
+    craft
   end
 
   @doc "An approved, active fleet planning policy (admin scope required)."

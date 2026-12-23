@@ -49,10 +49,9 @@ defmodule Cadence.Commanding.ExpiredGroupAttention do
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
-    org
-    |> events(mission)
-    |> Enum.reject(&seen?/1)
-    |> Enum.flat_map(&item(org, mission, &1))
+    open = org |> events(mission) |> Enum.reject(&seen?/1)
+    groups = ControlCommandGroups.fetch_many(org, mission, Enum.map(open, & &1.command_group_id))
+    Enum.flat_map(open, &item(Map.fetch(groups, &1.command_group_id), &1))
   end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
@@ -84,7 +83,9 @@ defmodule Cadence.Commanding.ExpiredGroupAttention do
   @spec resolved_item(binary(), binary(), map(), map(), DateTime.t()) ::
           {:ok, map()} | {:error, :attention_item_not_found}
   def resolved_item(org, mission, event, actor, %DateTime{} = now) do
-    case item(org, mission, event) do
+    group = ControlCommandGroups.fetch_many(org, mission, [event.command_group_id])
+
+    case item(Map.fetch(group, event.command_group_id), event) do
       [item] ->
         {:ok,
          Map.merge(item, %{
@@ -100,8 +101,8 @@ defmodule Cadence.Commanding.ExpiredGroupAttention do
 
   defp events(org, mission), do: ControlCommandGroups.expired_events(org, mission)
 
-  defp item(org, mission, event) do
-    case ControlCommandGroups.fetch(org, mission, event.command_group_id) do
+  defp item(found, event) do
+    case found do
       {:ok, group} ->
         payload = payload(event)
         sent = payload["sent"] || 0

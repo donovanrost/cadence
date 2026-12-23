@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
+import { decoders } from "@/api";
 import {
   ApButton,
   ApEmptyState,
@@ -9,6 +10,7 @@ import {
   ApPanel,
   ApTable,
   ApTag,
+  formatCount,
   type ApColumn,
 } from "@/ui";
 import RemoveRouteSheet from "./RemoveRouteSheet.vue";
@@ -27,6 +29,7 @@ const props = defineProps<{
   canStage: boolean;
 }>();
 const active = computed(() => props.rules.filter((r) => r.active));
+const omitted = computed(() => decoders.omittedOf(props.rules));
 const routeOf = computed(() => actionRows(active.value));
 const remover = ref<InstanceType<typeof RemoveRouteSheet> | null>(null);
 const columns = computed((): readonly ApColumn[] => [
@@ -97,6 +100,15 @@ function remove(rule: RoutingRule) {
         </ApMenuButton>
       </template>
     </ApTable>
+    <p
+      v-if="omitted > 0"
+      role="status"
+      class="m-0 border-t border-hairline px-4 py-2 text-sm text-text-2"
+    >
+      Showing the first {{ formatCount(rules.length) }} of
+      {{ formatCount(rules.length + omitted) }} routing rules. {{ formatCount(omitted) }} are not
+      listed here.
+    </p>
     <!-- #1201: what the routes need from the craft, e.g. the provider's name for it. -->
     <slot />
     <RemoveRouteSheet ref="remover" :mission-id="missionId" :spacecraft-name="spacecraftName" />

@@ -65,7 +65,6 @@ defineExpose({
     :dashboard-id="view.dashboard.id"
     :base-version="session.draft.value?.baseVersion ?? view.dashboard.current_version ?? 0"
     :sections="sections"
-    :spacecraft="view.scope_options"
     @stage="session.stage"
   />
   <SectionSheet ref="sectionSheet" @stage="session.stage" />

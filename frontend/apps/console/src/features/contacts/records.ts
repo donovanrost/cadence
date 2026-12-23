@@ -20,6 +20,7 @@ export const reservationReader = d.object({
     scheduled_contact_id: d.nullable(d.token),
     last_reconciled_at: d.nullable(d.timestamp),
   }),
+  // bound: one value per provider field, 13 fields (apps/cadence_contacts/lib/cadence/contacts/pass_reservation.ex:17)
   values: d.array(
     d.object({
       // free-text: the provider field's own name (ux U74: as given).
@@ -34,6 +35,7 @@ export const reservationReader = d.object({
     50,
   ),
   audit: d.object({
+    // bound: the audit page size, 25 (apps/cadence_ground_network/lib/cadence/ground_network/provider_audit.ex:119)
     entries: d.array(
       d.object({
         id: d.token,
@@ -79,6 +81,7 @@ export const contactRecordReader = d.object({
       initial_time: d.nullable(d.timestamp),
     }),
   ),
+  // bound: the record lists at most 100 paths (apps/cadence_contacts/lib/cadence/contacts/pass_contact_record.ex:22,41)
   paths: d.array(
     d.object({
       side: sides(["scheduled", "realized"] as const),
@@ -89,23 +92,31 @@ export const contactRecordReader = d.object({
       selection: d.string,
       source_endpoint_ref: d.nullable(d.string),
       // api 42e3b9550: a provider binding has an adapter key, not a family key.
-      provider_bindings: d.array(d.object({ id: d.token, adapter_key: d.string }), 50),
-      transport_bindings: d.array(
+      provider_bindings: d.cut(
+        d.object({ id: d.token, adapter_key: d.string }),
+        50,
+        "Provider bindings",
+      ),
+      transport_bindings: d.cut(
         d.object({ id: d.token, family_key: d.string, target_scope: d.string }),
         50,
+        "Transport bindings",
       ),
     }),
     100,
   ),
+  // bound: the record lists at most 200 sources (apps/cadence_contacts/lib/cadence/contacts/pass_contact_record.ex:23,42)
   sources: d.array(
     d.object({ id: d.token, side: sides(["reviewed_schedule", "realized"] as const) }),
     200,
   ),
+  // bound: the record lists at most 200 intents (apps/cadence_contacts/lib/cadence/contacts/pass_contact_record.ex:23,43)
   intents: d.array(
     d.object({ id: d.token, side: sides(["current_schedule", "realized"] as const) }),
     200,
   ),
   revisions: d.object({
+    // bound: the revisions page size, 25 (apps/cadence_contacts/lib/cadence/contacts/contact_views/scheduled_contact_revisions.ex:40)
     entries: d.array(
       d.object({
         revision: d.integer,

@@ -85,6 +85,7 @@ const named = (m: EphemerisMember) => craftName(m.spacecraft.name);
           :rows="page.items"
           :row-key="(m) => m.spacecraft.id"
           :caption="membersHeading(cause)"
+          :virtual="{ rowHeight: 41, above: 100 }"
         >
           <template #cell-name="{ row }">
             <RouterLink
@@ -98,9 +99,13 @@ const named = (m: EphemerisMember) => craftName(m.spacecraft.name);
               SCID {{ row.spacecraft.scid ?? "unknown" }}</span
             >
           </template>
-          <template #cell-detail="{ row }">{{
-            row.detail ?? ephemerisReasonWords(cause, row.reason)
-          }}</template>
+          <template #cell-detail="{ row }"
+            ><span
+              class="block max-w-[32rem] truncate"
+              :title="row.detail ?? ephemerisReasonWords(cause, row.reason)"
+              >{{ row.detail ?? ephemerisReasonWords(cause, row.reason) }}</span
+            ></template
+          >
           <template #cell-attempts="{ row }">{{
             row.attempts > 0 ? formatCount(row.attempts) : ""
           }}</template>

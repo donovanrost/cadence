@@ -12,6 +12,7 @@ defmodule Cadence.Fleet.ActivationParticipants do
 
   alias Cadence.Boundary.Modules
   alias Cadence.Fleet.ActivationParticipants.Contracts.FleetDelta
+  alias Cadence.Fleet.Directory
 
   @phases [:entity, :derived, :holds]
   @transport_uses %{
@@ -136,6 +137,40 @@ defmodule Cadence.Fleet.ActivationParticipants do
       count: length(uses),
       items: uses |> Enum.map(item) |> Enum.filter(& &1) |> Enum.take(@listed)
     }
+  end
+
+  @doc """
+  `listed/2` for uses that name a spacecraft: the names are read only for the uses that are looked
+  at, a few at a time, until three items are found (the count is the whole list's). `id_of` gives a
+  use's spacecraft id (or nil), `item` the item from the use and the `%{id => name}` read so far
+  (nil when its line lacks the name it needs).
+  """
+  @spec listed_named(
+          [term()],
+          {String.t(), String.t()},
+          (term() -> String.t() | nil),
+          (term(), %{optional(String.t()) => String.t()} -> term())
+        ) :: %{count: non_neg_integer(), items: [term()]}
+  def listed_named(uses, {organization_id, mission_id}, id_of, item) do
+    items =
+      uses
+      |> Stream.chunk_every(@listed * 4)
+      |> Stream.flat_map(fn chunk ->
+        ids = chunk |> Enum.map(id_of) |> Enum.filter(&is_binary/1)
+        names = names(organization_id, mission_id, ids)
+        Enum.map(chunk, &item.(&1, names))
+      end)
+      |> Stream.filter(& &1)
+      |> Enum.take(@listed)
+
+    %{count: length(uses), items: items}
+  end
+
+  defp names(_organization_id, _mission_id, []), do: %{}
+
+  defp names(organization_id, mission_id, ids) do
+    {:ok, refs} = Directory.spacecraft_by_ids(organization_id, mission_id, ids)
+    for {id, %{display_name: name}} <- refs, is_binary(name), into: %{}, do: {id, name}
   end
 
   @doc """

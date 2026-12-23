@@ -32,8 +32,11 @@ const icon = computed(() => level.value >= TopBarLevel.queryIcon);
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
     </svg>
-    <!-- One line, truncating as the bar tightens; an icon button at its give-way step (ux IA §Top bar). -->
-    <span v-if="!icon" class="min-w-0 flex-1 truncate">{{ placeholder }}</span>
+    <!-- One line, truncating as the bar tightens; an icon button at its give-way step (ux IA §Top bar).
+         The hint follows the text instead of sitting at the far edge: the status items to the right
+         arrive after first paint and squeeze this button, and a hint at its edge moved 280 px each
+         time, multiplying every other shift of the load (QA-2002). -->
+    <span v-if="!icon" class="min-w-0 truncate">{{ placeholder }}</span>
     <kbd class="border border-line px-1.5 py-px font-mono text-xs text-text-3">⌘K</kbd>
   </button>
 </template>

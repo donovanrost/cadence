@@ -1,4 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
+import { decoders } from "@/api/index.ts";
 import { formatCount, plural, formatIsoDay, formatMonthDay } from "@/ui";
 import { short, type Attention } from "./attention.ts";
 import type { QueueItem } from "./queue.ts";
@@ -16,6 +17,9 @@ export const dayLabel = (day: string | null | undefined) =>
 
 const names = (people: readonly Readonly<{ name: string | null }>[] | null | undefined) => {
   const n = (people ?? []).map((p) => p.name).filter((x): x is string => !!x);
+  // QA-2416: the approvers are cut at 200; the ones left out are counted, not dropped.
+  const more = people ? decoders.omittedOf(people) : 0;
+  if (more > 0 && n.length > 0) return `${n.join(", ")} or ${more} more`;
   return n.length <= 1 ? (n[0] ?? null) : `${n.slice(0, -1).join(", ")} or ${n.at(-1) ?? ""}`;
 };
 const rev = (a: Attention) => (a.plan ? `R${a.plan.revision}` : "the plan");

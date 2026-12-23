@@ -8,42 +8,68 @@ defmodule Cadence.Commanding.AuditSources.CommandEvents do
       operator), targeted `{kind: "command_group", id, label}`, never one row per member.
     * Cadence's own cancels of a group's members fold to one entry per group and reason, by
       the actor Cadence (`kind: "service"`).
-    * A standalone request keeps its own entries: requested, approved or rejected, canceled.
 
-  Bounded by the page's `from`/`to` in SQL and capped (`Commanding.Groups.AuditRecords`).
+  Bounded by `since` in SQL; one grouped read of every record kind over all the missions
+  (`CommandGroupViews.AuditRecords`), and one read each for the lookups a line needs.
   """
 
   @behaviour Cadence.Contribution.Audit.Source
 
   alias Cadence.Commanding.AuditSources.CommandLines, as: Lines
   alias Cadence.Commanding.CommandGroupViews.AuditRecords
-  alias Cadence.Commanding.GroupPasses
-  alias Cadence.Commanding.Queue
   alias Cadence.Contacts.Schedule
-  alias Cadence.Fleet.Spacecraft
+  alias Cadence.Fleet.Directory
   alias Cadence.GroundNetwork.GroundStations
   alias Cadence.GroundNetwork.GroundStations.Contracts.StationRefs
 
   @kind "commanding"
 
   @impl true
-  def entries_since(org, {:mission, mission}, since), do: list(org, mission, %{from: since})
-  def entries_since(_org, :organization, _since), do: []
-
-  defp list(org, mission, opts) do
-    records =
-      AuditRecords.records(org, mission, %{from: opts[:from], to: nil})
-
-    names = if names?(records), do: spacecraft_names(org, mission), else: %{}
-    ctx = %{org: org, mission: mission, names: &Map.get(names, &1)}
-    resent = resent(records, ctx)
+  def entries_since(org, {:missions, mission_ids}, since) do
+    records = AuditRecords.records(org, mission_ids, %{from: since, to: nil})
+    ctx = context(org, mission_ids, records)
+    resent = resent(records, org)
 
     (Enum.map(records.group_events, &group_event(&1, ctx, resent)) ++
-       Enum.map(records.group_cancels, &group_cancel(&1, ctx)) ++
-       Enum.map(records.requests, &requested/1) ++
-       Enum.map(records.approvals, &decided/1) ++
-       Enum.map(records.cancels, &request_canceled(&1, ctx)))
+       Enum.map(records.group_cancels, &group_cancel(&1, ctx)))
     |> Enum.reject(&is_nil(&1.at))
+  end
+
+  def entries_since(_org, :organization, _since), do: []
+
+  # What the lines name besides the records themselves, each read once for every mission: the
+  # spacecraft behind an endpoint, the member a group event canceled, the contact a release went
+  # into and its station. Read only when a record asks.
+  defp context(org, missions, records) do
+    members = payload_ids(records.group_events, "member_canceled", "command_request_id")
+    released = payload_ids(records.group_events, "released_on_contact", "realized_contact_id")
+    contacts = Schedule.fetch_realized_contacts_in(org, missions, released)
+
+    %{
+      names:
+        if(names?(records),
+          do: Directory.active_spacecraft_names_by_endpoint(org, missions),
+          else: %{}
+        ),
+      requests: AuditRecords.requests_by_id(org, missions, members),
+      contacts: contacts,
+      stations: stations(org, contacts)
+    }
+  end
+
+  defp payload_ids(events, kind, key) do
+    for %{kind: k, payload: payload} <- events,
+        to_string(k) == kind,
+        is_binary(id = (payload || %{})[key]),
+        uniq: true,
+        do: id
+  end
+
+  defp stations(_org, contacts) when map_size(contacts) == 0, do: %{}
+
+  defp stations(org, contacts) do
+    missions = contacts |> Map.keys() |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
+    GroundStations.station_ref_indexes(org, missions)
   end
 
   # -- groups -------------------------------------------------------------------------------
@@ -64,60 +90,65 @@ defmodule Cadence.Commanding.AuditSources.CommandEvents do
           {Lines.aborted(payload, group), payload["reason"]}
 
         "released_on_contact" ->
-          {Lines.released(payload, group, contact(ctx, payload["realized_contact_id"])), nil}
+          {Lines.released(payload, group, contact(ctx, event, payload["realized_contact_id"])),
+           nil}
 
         "hold_acknowledged" ->
           {Lines.hold_acknowledged(payload, group), payload["note"]}
 
         "member_canceled" ->
-          {member_canceled(ctx, payload, group), payload["reason"]}
+          {member_canceled(ctx, event, payload, group), payload["reason"]}
       end
 
     entry(event.at, actor(event.actor), line, group_target(event.command_group_id, group),
       id: "command_group_event:" <> event.id,
+      mission_id: event.mission_id,
       reason: reason
     )
   end
 
-  defp member_canceled(ctx, payload, group) do
-    case Queue.fetch_command_request(ctx.org, ctx.mission, payload["command_request_id"]) do
+  defp member_canceled(ctx, event, payload, group) do
+    case Map.fetch(ctx.requests, {event.mission_id, payload["command_request_id"]}) do
       {:ok, request} ->
         Lines.member_canceled(
           command_name(request),
-          ctx.names.(request.source_endpoint_ref),
+          name(ctx, event.mission_id, request.source_endpoint_ref),
           group
         )
 
-      _gone ->
+      :error ->
         Lines.member_canceled("a command", nil, group)
     end
   end
+
+  defp name(ctx, mission_id, endpoint), do: Map.get(ctx.names, {mission_id, endpoint})
 
   defp group_cancel(row, ctx) do
     archived =
       row.endpoints
       |> List.wrap()
-      |> Enum.map(ctx.names)
+      |> Enum.map(&name(ctx, row.mission_id, &1))
       |> Enum.reject(&is_nil/1)
       |> Enum.uniq()
 
     line = Lines.group_canceled(row.count, row.reason, archived, row.group)
 
     entry(row.at, cadence(row.actor_id), line, group_target(row.command_group_id, row.group),
-      id: "command_group_cancel:#{row.command_group_id}:#{row.reason}"
+      id: "command_group_cancel:#{row.command_group_id}:#{row.reason}",
+      mission_id: row.mission_id
     )
   end
 
   # Resent groups: when the original was sent back, and its title.
-  defp resent(%{group_events: events}, ctx) do
+  defp resent(%{group_events: events}, org) do
     originals =
       for %{kind: kind, group: %{sent_back_from: from}} <- events,
           to_string(kind) == "submitted" and is_binary(from),
           uniq: true,
           do: from
 
-    summaries = AuditRecords.groups(ctx.org, ctx.mission, originals)
-    times = AuditRecords.sent_back_at(ctx.mission, originals)
+    summaries = AuditRecords.groups(org, originals)
+    times = AuditRecords.sent_back_at(originals)
 
     for %{kind: kind, command_group_id: id, group: %{sent_back_from: from}} <- events,
         to_string(kind) == "submitted" and is_binary(from),
@@ -127,69 +158,22 @@ defmodule Cadence.Commanding.AuditSources.CommandEvents do
     |> Map.reject(fn {_id, resent} -> is_nil(resent.at) end)
   end
 
-  defp contact(_ctx, nil), do: nil
+  defp contact(_ctx, _event, nil), do: nil
 
-  defp contact(ctx, realized_contact_id) do
-    case Schedule.fetch_realized_contact(ctx.org, ctx.mission, realized_contact_id) do
+  defp contact(ctx, event, realized_contact_id) do
+    case Map.fetch(ctx.contacts, {event.mission_id, realized_contact_id}) do
       {:ok, contact} ->
-        stations = GroundStations.station_ref_index(ctx.org, ctx.mission)
+        stations = Map.fetch!(ctx.stations, event.mission_id)
         station = StationRefs.resolve((contact.metadata || %{})["ground_station_ref"], stations)
         %{code: station.code, at: contact.realized_at}
 
-      _gone ->
+      :error ->
         nil
     end
   end
 
   defp group_target(id, group),
     do: %{kind: "command_group", id: id, label: Lines.label(group)}
-
-  # -- standalone requests ----------------------------------------------------------------
-
-  defp requested(request) do
-    name = command_name(request)
-
-    entry(
-      request.requested_at,
-      actor(request.requested_by),
-      "Requested #{name}",
-      request_target(request.command_request_id, name),
-      id: "command_request:requested:" <> request.command_request_id
-    )
-  end
-
-  defp decided(%{approval: approval, request: request}) do
-    name = command_name(request)
-
-    entry(
-      approval.decided_at,
-      actor(approval.decided_by),
-      "#{verb(approval.decision)} #{name}",
-      request_target(approval.command_request_id, name),
-      id: "command_approval:" <> approval.command_approval_id,
-      reason: approval.reason
-    )
-  end
-
-  defp request_canceled(request, ctx) do
-    cancellation = (request.metadata || %{})["cancellation"] || %{}
-    by = cancellation["actor"] || %{}
-    system? = (by["actor_kind"] || by["kind"]) == "system"
-    name = command_name(request)
-    spacecraft = if system?, do: ctx.names.(request.source_endpoint_ref)
-    line = Lines.request_canceled(name, spacecraft, system?, cancellation["reason"])
-
-    entry(
-      parse(cancellation["at"]),
-      if(system?, do: cadence(by["id"]), else: actor(by)),
-      line,
-      request_target(request.command_request_id, name),
-      id: "command_request:canceled:" <> request.command_request_id,
-      reason: if(system?, do: nil, else: cancellation["reason"])
-    )
-  end
-
-  defp request_target(id, name), do: %{kind: "command_request", id: id, label: name}
 
   # -- shared -------------------------------------------------------------------------------
 
@@ -202,6 +186,7 @@ defmodule Cadence.Commanding.AuditSources.CommandEvents do
       action: action,
       target: target,
       mission: nil,
+      mission_id: Keyword.fetch!(opts, :mission_id),
       reason: Keyword.get(opts, :reason)
     }
   end
@@ -219,39 +204,12 @@ defmodule Cadence.Commanding.AuditSources.CommandEvents do
   # Spacecraft names by uplink endpoint, loaded only when a line names one.
   defp names?(records) do
     Enum.any?(records.group_events, &(to_string(&1.kind) == "member_canceled")) or
-      Enum.any?(records.group_cancels, &names_spacecraft?(&1.reason)) or
-      records.cancels != []
+      Enum.any?(records.group_cancels, &names_spacecraft?(&1.reason))
   end
 
   defp names_spacecraft?(reason),
     do: String.starts_with?(reason || "", ["spacecraft_archived", "commanding_disabled"])
 
-  defp spacecraft_names(org, mission) do
-    crafts =
-      org
-      |> Spacecraft.list_spacecraft(mission)
-      |> Map.new(&{&1.spacecraft_id, &1.display_name})
-
-    org
-    |> GroupPasses.spacecraft_by_endpoint(mission)
-    |> Map.new(fn {ref, id} -> {ref, Map.get(crafts, id)} end)
-  end
-
-  defp parse(%DateTime{} = at), do: at
-
-  defp parse(at) when is_binary(at) do
-    case DateTime.from_iso8601(at) do
-      {:ok, parsed, _offset} -> parsed
-      _invalid -> nil
-    end
-  end
-
-  defp parse(_none), do: nil
-
   defp command_name(request),
     do: request.command_display_name || request.command_name || request.command_id
-
-  defp verb(:approved), do: "Approved"
-  defp verb(:rejected), do: "Rejected"
-  defp verb(decision), do: decision |> to_string() |> String.capitalize()
 end

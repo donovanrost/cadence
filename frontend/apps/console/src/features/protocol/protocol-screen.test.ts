@@ -1,6 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { computed, shallowRef } from "vue";
+import { computed } from "vue";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import { missionId } from "@/api/index.ts";
 import ProtocolScreen from "./ProtocolScreen.vue";
@@ -23,7 +23,9 @@ vi.mock("@/live/index.ts", async (original) => ({
 }));
 vi.mock("@/features/fleet/index.ts", async (original) => ({
   ...(await original<typeof import("@/features/fleet/index.ts")>()),
-  useFleet: () => ({ state: shallowRef({ status: "ready", value: { spacecraft: [] } }) }),
+  // The spacecraft filter searches the server; its own tests are the picker's.
+  SpacecraftPicker: { template: "<span />" },
+  useSpacecraftNames: () => ({ nameOf: () => null }),
 }));
 afterEach(() => {
   vi.unstubAllGlobals();

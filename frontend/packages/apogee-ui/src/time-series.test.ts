@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   envelopePath,
   linePath,
+  pointAt,
   runs,
   scale,
   timeTicks,
@@ -84,5 +85,48 @@ describe("pointAt (crosshair readout)", () => {
     expect(pointAt(pts, 50_000, 45_000)?.mean).toBe(2);
     expect(pointAt(pts, 180_000, 45_000)).toBeNull();
     expect(pointAt([], 0, 45_000)).toBeNull();
+  });
+});
+
+describe("chart cost grows with its points (QA-2508)", () => {
+  const series = (n: number) => Array.from({ length: n }, (_, i) => p(i * 1000, Math.sin(i) * 10));
+
+  it("takes the y-domain of 200,000 points without throwing", () => {
+    const [lo, hi] = yDomain([series(200_000)], []);
+    expect(lo).toBeLessThan(-10);
+    expect(hi).toBeGreaterThan(10);
+  });
+
+  it("finds the nearest point in O(log n) reads of `t`", () => {
+    const reads = (n: number) => {
+      let count = 0;
+      const points = series(n).map((q) => ({
+        get t() {
+          count += 1;
+          return q.t;
+        },
+        min: q.min,
+        mean: q.mean,
+        max: q.max,
+      }));
+      const at = Math.floor(n / 3) * 1000 + 300;
+      const found = pointAt(points, at, 500);
+      expect(found?.mean).toBe(series(n)[Math.floor(n / 3)]?.mean);
+      return count;
+    };
+    const small = reads(1_000);
+    const large = reads(10_000);
+    expect(large).toBeLessThan(100);
+    expect(large).toBeLessThan(small * 2);
+  });
+
+  it("keeps the nearest-point rules: gap, tie, ends", () => {
+    const pts = [p(0, 1), p(10, 2), p(20, 3)];
+    expect(pointAt(pts, 4, 5)?.mean).toBe(1);
+    expect(pointAt(pts, 6, 5)?.mean).toBe(2);
+    expect(pointAt(pts, 5, 5)?.mean).toBe(1);
+    expect(pointAt(pts, 100, 5)).toBeNull();
+    expect(pointAt(pts, -3, 5)?.mean).toBe(1);
+    expect(pointAt([], 0, 5)).toBeNull();
   });
 });

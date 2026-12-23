@@ -15,7 +15,6 @@ defmodule Cadence.Contacts.Execution.ConfigUses do
   alias Cadence.Contacts.Bookings.ReservationActivity
   alias Cadence.Contacts.Schedule.OpenContacts
   alias Cadence.Fleet.ActivationParticipants
-  alias Cadence.Fleet.Directory
   alias Cadence.Fleet.SourceEndpoints
   alias Cadence.GroundNetwork.Comms
   alias Cadence.GroundNetwork.GroundStations
@@ -23,7 +22,9 @@ defmodule Cadence.Contacts.Execution.ConfigUses do
 
   @spec transport_uses(binary(), binary(), [binary()]) :: %{binary() => map()}
   def transport_uses(org, mission, transport_ids) do
-    ctx = context(org, mission)
+    # The listening contacts it names are on these transports, so these are the ones whose
+    # stations are read.
+    ctx = context(org, mission, Comms.transport_stations(org, mission, transport_ids))
     {booked, open} = reads(org, mission)
 
     Map.new(transport_ids, fn transport_id ->
@@ -37,7 +38,13 @@ defmodule Cadence.Contacts.Execution.ConfigUses do
 
   @spec station_uses(binary(), binary(), [binary()]) :: %{binary() => map()}
   def station_uses(org, mission, station_ids) do
-    ctx = context(org, mission)
+    ctx =
+      context(
+        org,
+        mission,
+        Map.new(Comms.transports_at_stations(org, mission, station_ids), &{&1.transport_id, &1})
+      )
+
     {booked, open} = reads(org, mission)
 
     Map.new(station_ids, fn station_id ->
@@ -76,13 +83,14 @@ defmodule Cadence.Contacts.Execution.ConfigUses do
      OpenContacts.list(org, mission)}
   end
 
-  defp context(org, mission) do
+  defp context(org, mission, transports) do
     %{
-      transports: Map.new(Comms.list_transports(org, mission), &{&1.transport_id, &1}),
+      org: org,
+      mission: mission,
+      transports: transports,
       stations:
         Map.new(GroundStations.list_ground_stations(org, mission), &{&1.ground_station_id, &1}),
-      station_index: GroundStations.station_ref_index(org, mission),
-      spacecraft: Map.new(Directory.spacecraft(org, mission), &{&1.spacecraft_id, &1})
+      station_index: GroundStations.station_ref_index(org, mission)
     }
   end
 
@@ -126,21 +134,27 @@ defmodule Cadence.Contacts.Execution.ConfigUses do
   defp listening(ctx, open, uses?) do
     open
     |> Enum.filter(&uses?.(%{&1 | metadata: &1.metadata || %{}}))
-    |> ActivationParticipants.listed(fn contact ->
-      with id when is_binary(id) <- spacecraft_id(contact),
-           %{display_name: name} when is_binary(name) <- ctx.spacecraft[id] do
-        station = ctx.stations[transport_station(ctx, contact.metadata["transport_id"])]
+    |> ActivationParticipants.listed_named(
+      {ctx.org, ctx.mission},
+      &spacecraft_id/1,
+      &listening_item(ctx, &1, &2)
+    )
+  end
 
-        %{
-          realized_contact_id: contact.realized_contact_id,
-          spacecraft: %{id: id, name: name},
-          station_code: station && station.code,
-          starts_at: contact.realized_at || contact.initial_time
-        }
-      else
-        _unnamed -> nil
-      end
-    end)
+  defp listening_item(ctx, contact, names) do
+    with id when is_binary(id) <- spacecraft_id(contact),
+         name when is_binary(name) <- names[id] do
+      station = ctx.stations[transport_station(ctx, contact.metadata["transport_id"])]
+
+      %{
+        realized_contact_id: contact.realized_contact_id,
+        spacecraft: %{id: id, name: name},
+        station_code: station && station.code,
+        starts_at: contact.realized_at || contact.initial_time
+      }
+    else
+      _unnamed -> nil
+    end
   end
 
   defp spacecraft_id(contact),

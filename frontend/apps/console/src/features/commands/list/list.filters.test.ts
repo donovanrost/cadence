@@ -24,8 +24,12 @@ const row = (id: string) => ({
   awaiting_me: false,
   operation_id: null,
 });
-const page = (ids: string[], next: string | null) =>
-  Response.json({ data: { groups: ids.map(row) }, meta: { next_cursor: next } });
+const counts = { awaiting: 1, pending: 2, queued: 3, closed: 4 };
+const page = (ids: string[], next: string | null, withCounts: object | null = null) =>
+  Response.json({
+    data: { groups: ids.map(row) },
+    meta: { next_cursor: next, counts: withCounts },
+  });
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -75,15 +79,42 @@ describe("Commands pages (A5c)", () => {
     const { useGroupPages } = await import("./useGroupPages.ts");
     const scope = effectScope();
     const pages = scope.run(() =>
-      useGroupPages(ref(missionId("m")), ref(filtersOf({ q: "heater", stage: "in_flight" }))),
+      useGroupPages(
+        ref(missionId("m")),
+        ref(filtersOf({ q: "heater", stage: "in_flight" })),
+        ref(null),
+      ),
     );
     await flushPromises();
-    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("limit=100&q=heater&stage=in_flight");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("limit=25&q=heater&stage=in_flight");
     await pages?.more();
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain("cursor=c1");
     const s = pages?.state.value;
     expect(s?.status === "ready" ? s.value.items.map((r) => r.id) : null).toEqual(["a", "b", "c"]);
     expect(s?.status === "ready" ? s.value.next : "x").toBeNull();
+    scope.stop();
+  });
+});
+
+describe("Commands tabs are the server's (R55, QA-2414)", () => {
+  it("asks for the tab and keeps the first page's counts, whatever is loaded", async () => {
+    const fetchMock = vi
+      .fn((_url: string) => Promise.resolve(page(["a"], "c1", counts)))
+      .mockImplementationOnce(() => Promise.resolve(page(["a"], "c1", counts)))
+      .mockImplementationOnce(() => Promise.resolve(page(["b"], null)));
+    vi.stubGlobal("fetch", fetchMock);
+    const { useGroupPages } = await import("./useGroupPages.ts");
+    const scope = effectScope();
+    const pages = scope.run(() =>
+      useGroupPages(ref(missionId("m")), ref(filtersOf({})), ref("pending" as const)),
+    );
+    await flushPromises();
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("limit=25&tab=pending");
+    await pages?.more();
+    const s = pages?.state.value;
+    // The count says more than the rows loaded: the second tab holds 2, one row is on screen.
+    expect(s?.status === "ready" ? s.value.meta : null).toEqual(counts);
+    expect(s?.status === "ready" ? s.value.items.length : 0).toBe(2);
     scope.stop();
   });
 });

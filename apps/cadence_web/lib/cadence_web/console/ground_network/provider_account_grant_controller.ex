@@ -31,6 +31,8 @@ defmodule CadenceWeb.Console.GroundNetwork.ProviderAccountGrantController do
                 |> ProviderAccountDirectory.account_row(detail.version)
                 |> Map.merge(detail.details),
               grants: detail.grants,
+              grantable_missions: detail.grantable.missions,
+              grantable_total: detail.grantable.total,
               permissions: ProviderAccountDirectory.permissions(scope(conn))
             })
         })

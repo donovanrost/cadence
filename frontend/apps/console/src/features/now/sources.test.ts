@@ -33,6 +33,7 @@ const missed = (i: number, cause: string | null): MissedItem => ({
       owner: null,
     }),
   ],
+  missedTotal: 1,
   next: null,
 });
 

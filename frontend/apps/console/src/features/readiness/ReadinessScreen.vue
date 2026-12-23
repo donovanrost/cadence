@@ -17,8 +17,20 @@ const missionId = computed(() => scope.value.mission.id);
 const { state, refetch } = useRemoteQuery(missionId, fetchReadiness);
 useMissionInvalidation(
   missionId,
-  ["spacecraft", "catalog", "data_sources", "settings", "limits"],
+  // R109: exactly what the cards read (subscriptions.test.ts lists each card's source).
+  [
+    "spacecraft",
+    "catalog",
+    "configuration",
+    "planning_setup",
+    "data_sources",
+    "settings",
+    "stations",
+    "activations",
+  ],
   refetch,
+  // A fleet aggregate: re-read at most every 5 s however many events arrive (QA-2516).
+  { throttleMs: 5_000 },
 );
 
 // #1160: each header action reads the server's own check: adding spacecraft stages a change

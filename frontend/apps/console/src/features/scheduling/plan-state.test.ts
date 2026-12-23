@@ -67,48 +67,23 @@ describe("planView", () => {
 
   it("offers a draft when the day has no current plan", () => {
     expect(
-      planView({ notSetUp: null, runId: null, draft: null, plans: noPlans, plan: null }).kind,
+      planView({ notSetUp: null, runId: null, draft: null, plans: noPlans, plan: ready(null) })
+        .kind,
     ).toBe("no_draft");
+    expect(
+      planView({ notSetUp: null, runId: null, draft: null, plans: noPlans, plan: null }).kind,
+    ).toBe("loading");
   });
 });
 
-describe("planOfDay (superseded state)", () => {
-  it("opens the newest plan when it's a superseded draft and nothing current exists", async () => {
-    const { planOfDay } = await import("./plan-state.ts");
-    const row = (
-      id: string,
-      state: PlanSummary["state"],
-      superseded: PlanSummary["superseded"],
-    ): PlanSummary => ({
-      id,
+describe("openProposal", () => {
+  it("U28: an unapplied repair is the open proposal; a booked one is not", async () => {
+    const { openProposal } = await import("./plan-state.ts");
+    const repairOf = { plan: { id: "booked", version: 1 }, run_id: "run_9" };
+    const proposal: PlanSummary = {
+      id: "repair",
       version: 1,
-      state,
-      window: { from: null, to: null },
-      author: null,
-      counts: { passes: 40, minutes: 320, conflicts: 0, unsatisfied: 0 },
-      ready_to_approve: false,
-      updated_at: "2026-11-10T10:00:00Z",
-      created_at: null,
-      superseded,
-      repair_of: null,
-    });
-    const why = {
-      at: "2026-11-10T11:00:00Z",
-      by: null,
-      reason: "template_changed" as const,
-      changes: [],
-    };
-    expect(planOfDay([row("old", "superseded", why)])?.id).toBe("old");
-    expect(planOfDay([row("new", "draft", null), row("old", "superseded", why)])?.id).toBe("new");
-    expect(planOfDay([row("gone", "canceled", null)])).toBeNull();
-  });
-
-  it("U28: never opens a repair plan; an unapplied repair is the open proposal", async () => {
-    const { planOfDay, openProposal } = await import("./plan-state.ts");
-    const base = (id: string, state: PlanSummary["state"]): PlanSummary => ({
-      id,
-      version: 1,
-      state,
+      state: "draft",
       window: { from: null, to: null },
       author: null,
       counts: { passes: 40, minutes: 320, conflicts: 0, unsatisfied: 0 },
@@ -116,15 +91,10 @@ describe("planOfDay (superseded state)", () => {
       updated_at: "2026-11-10T10:00:00Z",
       created_at: null,
       superseded: null,
-      repair_of: null,
-    });
-    const repairOf = { plan: { id: "booked", version: 1 }, run_id: "run_1" };
-    const proposal = { ...base("repair", "draft"), repair_of: repairOf };
-    const plans = [proposal, base("booked", "reserved")];
-    expect(planOfDay(plans)?.id).toBe("booked");
+      repair_of: repairOf,
+    };
     expect(openProposal([proposal])?.id).toBe("repair");
     expect(openProposal([{ ...proposal, state: "reserved" }])).toBeNull();
-    expect(planOfDay([proposal])).toBeNull();
   });
 });
 
@@ -182,6 +152,7 @@ describe("plan detail chain_head (qa #30)", () => {
       ready_to_approve: false,
       updated_at: "2026-11-10T10:00:00Z",
       passes: [],
+      passes_page: { total: 0, offset: 0, limit: 500 },
       demand: { rule_met: 0, rule_total: 0, coverage: NO_GAPS, spacecraft: [], rules: [] },
       unmet: [],
       conflicts: [],

@@ -23,7 +23,7 @@ defmodule Cadence.GroundNetwork.Comms.TransportStore do
 
   alias Cadence.GroundNetwork.Comms.TransportKinds.TCPSocket
   alias Cadence.GroundNetwork.LinkProfiles.ProfileStore
-  alias Cadence.Platform.BulkLookup
+  alias Cadence.Platform.{BulkInsert, BulkLookup}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.Repo
@@ -94,6 +94,113 @@ defmodule Cadence.GroundNetwork.Comms.TransportStore do
 
   defp repin_routes(_archived), do: :ok
 
+  # --- the pieces of a batched run (QA-13401; `TransportBatch`) ---------------------------------
+  # Each is the step of `persist_transport/3`, `version_transport/5` or `archive_transport/4` of the
+  # same name, taken apart so a run can do the reads and writes of all its ops at once.
+
+  @doc false
+  # `persist_transport/3` up to the claim check: delivery auth allowed, scoped, normalized (a
+  # provider-managed transport derived from its basis).
+  def prepare_transport(organization_id, %Transport{} = transport, opts) do
+    with :ok <- allow_delivery_auth(transport),
+         {:ok, scoped} <- put_organization_scope(transport, organization_id) do
+      normalize_transport(scoped, opts)
+    end
+  end
+
+  @doc false
+  def next_version(%Transport{} = current, attrs),
+    do: build_next_transport_version(current, attrs)
+
+  @doc false
+  # The archived version `archive_transport/4` writes.
+  def archived_version(%Transport{} = current, metadata_patch \\ %{}) do
+    %Transport{
+      current
+      | version: current.version + 1,
+        lifecycle_state: :archived,
+        metadata:
+          current.metadata
+          |> Map.merge(metadata_patch)
+          |> Map.put("archived_at", DateTime.utc_now())
+    }
+  end
+
+  @doc false
+  def claimed_endpoint_configuration(%Transport{} = transport),
+    do: claimed_configuration(transport)
+
+  @doc false
+  def delivery_binding(%Transport{} = transport), do: validate_delivery_binding(transport)
+
+  @doc false
+  # The profile `insert_transport/1` materializes for a transport that has none (nil: it keeps the
+  # one it has).
+  def materialized_profile(%Transport{materialized_provider_profile_id: id})
+      when is_binary(id) and id != "",
+      do: {:ok, nil}
+
+  def materialized_profile(%Transport{lifecycle_state: :archived}), do: {:ok, nil}
+
+  def materialized_profile(%Transport{} = transport) do
+    with {:ok, entry} <- TransportKind.fetch(transport.transport_kind) do
+      entry.module.materialize_provider_profile(transport)
+    end
+  end
+
+  @doc false
+  # The latest version number of each id in any state (an archived one too): what a run checks
+  # under its locks against the version it decided on. A version is immutable, so the same
+  # number is the same document, and the document itself is not read again.
+  def latest_version_numbers(_organization_id, _mission_id, []), do: %{}
+
+  def latest_version_numbers(organization_id, mission_id, ids) do
+    from(row in TransportRow,
+      where:
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.transport_id in ^ids,
+      group_by: row.transport_id,
+      select: {row.transport_id, max(row.version)}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc false
+  # One statement for the versions of a run. Returns the transports as the store reads them back.
+  def insert_versions([]), do: {:ok, []}
+
+  def insert_versions(transports) do
+    changesets = Enum.map(transports, &TransportRow.changeset/1)
+
+    with {:ok, count} <-
+           BulkInsert.changesets(TransportRow, changesets,
+             arrays: true,
+             on_conflict: :nothing,
+             conflict_target: [:mission_id, :transport_id, :version]
+           ),
+         true <- count == length(transports) do
+      {:ok,
+       Enum.map(changesets, fn changeset ->
+         changeset |> Changeset.apply_changes() |> TransportRow.to_domain()
+       end)}
+    else
+      false -> {:error, :transport_changed}
+      {:error, %Changeset{} = changeset} -> {:error, changeset}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  @doc false
+  def publish_configuration_changed(organization_id, mission_id) do
+    ScopedReadUpdates.publish_result(
+      {:ok, nil},
+      :configuration_changed,
+      organization_id,
+      mission_id
+    )
+  end
+
   @doc "Fetches the latest active transport under its version-write lock in the caller's transaction."
   @spec lock_current_transport(binary(), binary(), binary()) ::
           {:ok, Transport.t()} | {:error, term()}
@@ -149,23 +256,29 @@ defmodule Cadence.GroundNetwork.Comms.TransportStore do
 
   defp authorize_delivery_transition(next, opts) do
     case latest_versioned_row(next.organization_id, next.mission_id, next.transport_id) do
-      %TransportRow{} = row ->
-        current = TransportRow.to_domain(row)
-
-        if current.configuration["delivery_auth"] == "mtls" do
-          approve_plaintext_transition(
-            current,
-            next,
-            Keyword.get(opts, :authorize_delivery_downgrade)
-          )
-        else
-          :ok
-        end
-
-      _other ->
-        :ok
+      %TransportRow{} = row -> delivery_transition(TransportRow.to_domain(row), next, opts)
+      _other -> :ok
     end
   end
+
+  @doc false
+  # The delivery-auth rule of a new version against the one it follows (`current`, nil for the
+  # first): an mTLS transport can only move to plaintext through an audited downgrade.
+  def delivery_transition(_current, %Transport{lifecycle_state: :archived}, _opts), do: :ok
+
+  def delivery_transition(%Transport{} = current, next, opts) do
+    if current.configuration["delivery_auth"] == "mtls" do
+      approve_plaintext_transition(
+        current,
+        next,
+        Keyword.get(opts, :authorize_delivery_downgrade)
+      )
+    else
+      :ok
+    end
+  end
+
+  def delivery_transition(_current, _next, _opts), do: :ok
 
   defp approve_plaintext_transition(
          _current,
@@ -354,14 +467,109 @@ defmodule Cadence.GroundNetwork.Comms.TransportStore do
     |> Enum.map(&TransportRow.to_domain/1)
   end
 
+  @doc "How many transports the mission has (latest versions, archived ones left out), in one statement."
+  @spec count_transports(binary(), binary()) :: non_neg_integer()
+  def count_transports(organization_id, mission_id)
+      when is_binary(organization_id) and is_binary(mission_id) do
+    latest =
+      from(row in TransportRow,
+        where: row.organization_id == ^organization_id and row.mission_id == ^mission_id,
+        distinct: row.transport_id,
+        order_by: [asc: row.transport_id, desc: row.version],
+        select: %{transport_id: row.transport_id, lifecycle_state: row.lifecycle_state}
+      )
+
+    from(row in subquery(latest), where: row.lifecycle_state != "archived", select: count())
+    |> Repo.one()
+  end
+
+  @doc "The display name of each of `transport_ids` that isn't archived (latest version), `%{id => name}`."
+  @spec latest_names(binary(), binary(), [binary()]) :: %{binary() => binary()}
+  def latest_names(_organization_id, _mission_id, []), do: %{}
+
+  def latest_names(organization_id, mission_id, transport_ids) do
+    latest =
+      from(row in TransportRow,
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.transport_id in ^transport_ids,
+        distinct: row.transport_id,
+        order_by: [asc: row.transport_id, desc: row.version],
+        select: %{
+          transport_id: row.transport_id,
+          lifecycle_state: row.lifecycle_state,
+          display_name: row.display_name
+        }
+      )
+
+    from(row in subquery(latest),
+      where: row.lifecycle_state != "archived",
+      select: {row.transport_id, row.display_name}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc "The ground station of each of `transport_ids` that isn't archived (latest version)."
+  @spec latest_stations(binary(), binary(), [binary()]) :: %{
+          binary() => %{ground_station_id: binary() | nil}
+        }
+  def latest_stations(_organization_id, _mission_id, []), do: %{}
+
+  def latest_stations(organization_id, mission_id, transport_ids) do
+    latest =
+      from(row in TransportRow,
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.transport_id in ^transport_ids,
+        distinct: row.transport_id,
+        order_by: [asc: row.transport_id, desc: row.version],
+        select: %{
+          transport_id: row.transport_id,
+          lifecycle_state: row.lifecycle_state,
+          ground_station_id: row.ground_station_id
+        }
+      )
+
+    from(row in subquery(latest),
+      where: row.lifecycle_state != "archived",
+      select: {row.transport_id, %{ground_station_id: row.ground_station_id}}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
   @doc "The latest version of each of `transport_ids` that isn't archived (the change-set kind's load)."
   @spec latest_transports(binary(), binary(), [binary()]) :: [Transport.t()]
+  def latest_transports(_organization_id, _mission_id, []), do: []
+
   def latest_transports(organization_id, mission_id, transport_ids)
       when is_binary(organization_id) and is_binary(mission_id) and is_list(transport_ids) do
     organization_id
     |> latest_rows_for_transports(mission_id, transport_ids)
     |> Repo.all()
     |> Enum.reject(&(&1.lifecycle_state == "archived"))
+    |> Enum.map(&TransportRow.to_domain/1)
+  end
+
+  @doc "The latest version of each transport at one of `station_ids` that isn't archived."
+  @spec transports_at_stations(binary(), binary(), [binary()]) :: [Transport.t()]
+  def transports_at_stations(_organization_id, _mission_id, []), do: []
+
+  def transports_at_stations(organization_id, mission_id, station_ids)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(station_ids) do
+    latest =
+      from(row in TransportRow,
+        where: row.organization_id == ^organization_id and row.mission_id == ^mission_id,
+        distinct: row.transport_id,
+        order_by: [asc: row.transport_id, desc: row.version]
+      )
+
+    from(row in subquery(latest),
+      where: row.lifecycle_state != "archived" and row.ground_station_id in ^station_ids
+    )
+    |> Repo.all()
+    |> Enum.sort_by(& &1.display_name)
     |> Enum.map(&TransportRow.to_domain/1)
   end
 

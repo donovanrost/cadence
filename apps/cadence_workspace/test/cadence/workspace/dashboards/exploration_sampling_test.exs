@@ -43,7 +43,7 @@ defmodule Cadence.Workspace.Dashboards.ExplorationSamplingTest do
     {ordinary_query, _} =
       QueryOptions.history(ordinary, nil, ordinary.organization_id, ordinary.mission_id, [])
 
-    assert ordinary_query.order == :asc
+    assert ordinary_query.order == :desc
   end
 
   test "malformed ad-hoc limits cannot widen a query" do

@@ -5,18 +5,20 @@ defmodule Cadence.ContactPlanning.ContactPlanDays do
 
     * `plan`: the day's plan by the console's own rule (`planOfDay`): repair proposals aside, the
       newest plan that isn't superseded or canceled, else the newest if it's a superseded draft.
-      Its stored state here; the controller folds in the derived ones (interrupted, unconfirmed)
-      and the execution counts, as the plan list does.
+      Its state is the plan list's (derived words included), and `execution` its bookings'
+      counts (confirmed, uncertain, requested), nil before it has any.
     * `sent_back`: the plan is a draft whose latest decision is a rejection.
     * `requirements_count`: the day's contacts needed (`PlanningSetup.demand_days/3`, as Setup's
       demand), 0 when there's nothing to plan.
     * `first_window_at`: the earliest window start in the day among those needs (U61), nil when
       there are none.
 
-  Plans come from one list read (newest first, capped at 100), grouped by their window's day.
+  Plans come from one list read of the range's days (newest first, capped at 100), grouped by their
+  window's day.
   """
 
-  alias Cadence.ContactPlanning.{ContactPlanOverview, PlanApproval, PlanningSetup}
+  alias Cadence.ContactPlanning.{ContactPlanOverview, PlanningSetup}
+  alias Cadence.ContactPlanning.ContactPlanOverview.DayFacts
 
   @max_days 14
 
@@ -31,19 +33,27 @@ defmodule Cadence.ContactPlanning.ContactPlanDays do
 
       by_day =
         org
-        |> ContactPlanOverview.list(mission, %{})
+        |> ContactPlanOverview.list(mission, %{from: from, until: to})
         |> Enum.filter(&(&1.repair_of == nil and &1.window.from != nil))
         |> Enum.group_by(&DateTime.to_date(&1.window.from))
 
+      plans = Enum.map(days, &plan_of_day(Map.get(by_day, &1, [])))
+      ids = for plan when plan != nil <- plans, do: plan.id
+      # Each fact of the strip's plans in one statement, not one read per day.
+      counts = DayFacts.execution_counts(org, mission, ids)
+
+      rejected =
+        DayFacts.rejected(org, mission, for(%{state: :draft, id: id} <- plans, do: id))
+
       {:ok,
-       Enum.map(days, fn day ->
-         plan = plan_of_day(Map.get(by_day, day, []))
+       Enum.zip_with(days, plans, fn day, plan ->
          day_demand = Map.fetch!(demand, day)
 
          %{
            day: day,
            plan: plan,
-           sent_back: plan != nil and sent_back?(org, mission, plan),
+           execution: plan && Map.get(counts, plan.id),
+           sent_back: plan != nil and MapSet.member?(rejected, plan.id),
            requirements_count: day_demand.contacts_needed,
            first_window_at: day_demand.first_window_at
          }
@@ -66,9 +76,4 @@ defmodule Cadence.ContactPlanning.ContactPlanDays do
         current
     end
   end
-
-  defp sent_back?(org, mission, %{state: :draft, id: id, version: version}),
-    do: match?(%{decision: :rejected}, PlanApproval.latest(org, mission, id, version))
-
-  defp sent_back?(_org, _mission, _plan), do: false
 end

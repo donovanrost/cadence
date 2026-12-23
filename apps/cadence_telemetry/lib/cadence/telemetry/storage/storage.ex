@@ -427,8 +427,7 @@ defmodule Cadence.Telemetry.Storage.Storage do
       envelope.data_source_id,
       envelope.binding_id,
       envelope.realm,
-      envelope.replay_run_id,
-      envelope.observable_id
+      envelope.replay_run_id
     }
   end
 
@@ -454,11 +453,20 @@ defmodule Cadence.Telemetry.Storage.Storage do
       binding_id: first_envelope.binding_id,
       realm: first_envelope.realm,
       replay_run_id: first_envelope.replay_run_id,
-      observable_id: first_envelope.observable_id,
+      observable_ids: envelopes |> Enum.map(& &1.observable_id) |> Enum.uniq() |> Enum.sort(),
+      spacecraft_ids: spacecraft_ids(envelopes),
       time_ranges: changed_time_ranges(envelopes),
       evidence_ref: telemetry_write_evidence_ref(envelopes),
       committed_at: latest_datetime(Enum.map(envelopes, & &1.ingested_at))
     })
+  end
+
+  defp spacecraft_ids(envelopes) do
+    ids = envelopes |> Enum.map(& &1.spacecraft_id) |> Enum.uniq()
+
+    if nil in ids or length(ids) > ObservationsCommitted.max_spacecraft_ids(),
+      do: :all,
+      else: Enum.sort(ids)
   end
 
   defp source_watermark_attrs([%ObservationEnvelope{} = first_envelope | _rest] = envelopes) do

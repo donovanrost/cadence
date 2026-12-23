@@ -3,6 +3,8 @@ defmodule Cadence.Contribution.MissionEvents.Entry do
   Rebuildable mission-scoped timeline entry projected from canonical records.
   """
 
+  alias Cadence.Boundary.ContractNormalization
+
   @type category :: :operations | :health | :runtime | :transport
   @type kind ::
           :scheduled_contact_canceled
@@ -14,6 +16,8 @@ defmodule Cadence.Contribution.MissionEvents.Entry do
           | :downlink_record_combined
           | :downlink_observation_accepted
           | :downlink_selection_changed
+          | atom()
+          | binary()
   @type severity :: :info | :warning | :error | :critical
   @type source_record_kind ::
           :contact_action
@@ -42,7 +46,7 @@ defmodule Cadence.Contribution.MissionEvents.Entry do
           status: binary() | nil,
           title: binary(),
           summary: binary() | nil,
-          source_record_kind: source_record_kind(),
+          source_record_kind: source_record_kind() | binary(),
           source_record_id: binary(),
           subject_kind: subject_kind() | nil,
           subject_id: binary() | nil,
@@ -84,8 +88,13 @@ defmodule Cadence.Contribution.MissionEvents.Entry do
     metadata: %{}
   ]
 
-  @spec new(map()) :: t()
-  def new(attrs) when is_map(attrs) do
+  @doc """
+  Builds an entry. A stored `kind` string becomes an atom only when it is one of `known_kinds` (the
+  event kinds the registered contributions declare) or an atom that already exists; any other kind
+  stays a string, so reading a stored event never raises on a kind this node has not loaded.
+  """
+  @spec new(map(), [atom()]) :: t()
+  def new(attrs, known_kinds \\ []) when is_map(attrs) and is_list(known_kinds) do
     mission_id = fetch_required(attrs, :mission_id)
 
     source_record_kind =
@@ -97,15 +106,14 @@ defmodule Cadence.Contribution.MissionEvents.Entry do
 
     %__MODULE__{
       mission_event_id:
-        Map.get(
-          attrs,
-          :mission_event_id,
-          build_mission_event_id(mission_id, source_record_kind, source_record_id)
-        ),
+        case Map.fetch(attrs, :mission_event_id) do
+          {:ok, id} -> id
+          :error -> build_mission_event_id(mission_id, source_record_kind, source_record_id)
+        end,
       mission_id: mission_id,
       occurred_at: fetch_required(attrs, :occurred_at),
       category: attrs |> fetch_required(:category) |> normalize_atom(),
-      kind: attrs |> fetch_required(:kind) |> normalize_atom(),
+      kind: attrs |> fetch_required(:kind) |> normalize_kind(known_kinds),
       severity:
         attrs |> Map.get(:severity, Map.get(attrs, "severity")) |> normalize_optional_atom(),
       status: normalize_optional_binary(Map.get(attrs, :status, Map.get(attrs, "status"))),
@@ -149,12 +157,13 @@ defmodule Cadence.Contribution.MissionEvents.Entry do
     }
   end
 
-  @spec build_mission_event_id(binary(), source_record_kind(), binary()) :: binary()
+  @spec build_mission_event_id(binary(), source_record_kind() | binary(), binary()) :: binary()
   def build_mission_event_id(mission_id, source_record_kind, source_record_id)
-      when is_binary(mission_id) and is_atom(source_record_kind) and
+      when is_binary(mission_id) and
+             (is_atom(source_record_kind) or is_binary(source_record_kind)) and
              is_binary(source_record_id) do
     "mission_event:" <>
-      mission_id <> ":" <> Atom.to_string(source_record_kind) <> ":" <> source_record_id
+      mission_id <> ":" <> to_string(source_record_kind) <> ":" <> source_record_id
   end
 
   defp fetch_required(attrs, key) when is_map(attrs) and is_atom(key) do
@@ -164,8 +173,16 @@ defmodule Cadence.Contribution.MissionEvents.Entry do
     end
   end
 
+  # A stored string becomes an atom only when this node already has it; any other value stays a
+  # string, so reading a stored event never raises (QA-3501).
   defp normalize_atom(value) when is_atom(value), do: value
-  defp normalize_atom(value) when is_binary(value), do: String.to_existing_atom(value)
+  defp normalize_atom(value) when is_binary(value), do: ContractNormalization.existing_atom(value)
+
+  defp normalize_kind(value, _known) when is_atom(value), do: value
+
+  defp normalize_kind(value, known) when is_binary(value) do
+    Enum.find(known, &(Atom.to_string(&1) == value)) || ContractNormalization.existing_atom(value)
+  end
 
   defp normalize_optional_atom(nil), do: nil
   defp normalize_optional_atom(value), do: normalize_atom(value)

@@ -37,6 +37,47 @@ defmodule Cadence.Models.Catalog.ModelImporters do
   end
 
   @doc """
+  The first person who imported each of the revisions (`list/3`'s first), in two statements for
+  any number of revisions: a revision with no person importer is absent from the map.
+  """
+  @spec first_users(binary(), binary(), [binary()]) :: %{binary() => binary()}
+  def first_users(_organization_id, _mission_id, []), do: %{}
+
+  def first_users(organization_id, mission_id, revision_ids) do
+    revisions =
+      from(row in RevisionRow,
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.mission_model_revision_id in ^revision_ids,
+        select: {row.mission_model_revision_id, row.created_by}
+      )
+      |> Repo.all()
+      |> Enum.map(fn {id, doc} -> {id, revision_importer(doc)} end)
+
+    runs =
+      from(run in ImportRunRow,
+        where:
+          run.organization_id == ^organization_id and run.mission_id == ^mission_id and
+            run.status == "completed" and
+            fragment(
+              "? -> 'value' -> 'mission_model' ->> 'revision_id' = ANY(?)",
+              run.result_document,
+              type(^revision_ids, {:array, :string})
+            ),
+        select: {
+          fragment("? -> 'value' -> 'mission_model' ->> 'revision_id'", run.result_document),
+          run.requested_by
+        }
+      )
+      |> Repo.all()
+      |> Enum.map(fn {id, doc} -> {id, run_importer(doc)} end)
+
+    for {id, {:user, user_id}} <- revisions ++ runs, reduce: %{} do
+      acc -> Map.put_new(acc, id, user_id)
+    end
+  end
+
+  @doc """
   Every actor who imported the revision, people and service identities alike (#280): a service's
   accountable people count for separation (`Governance.Accountability`). The system actor and
   unrecorded actors count no one, as before.

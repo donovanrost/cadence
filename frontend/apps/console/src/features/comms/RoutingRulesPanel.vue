@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useRemoteQuery } from "@/api";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { useMissionScope } from "@/shell";
 import {
   ApCallout,
@@ -77,34 +78,36 @@ const columns: readonly ApColumn[] = [
           headline="No routing rules"
           sentence="A rule routes a spacecraft's traffic over a transport."
         />
-        <ApTable
-          v-else
-          :columns="columns"
-          :rows="value"
-          :row-key="groupKey"
-          caption="Routing rule groups"
-        >
-          <template #cell-transport="{ row }">
-            <RouterLink
-              :to="{ name: 'setup.comms', query: { group: groupKey(row) } }"
-              :aria-current="groupKey(row) === selectedKey ? 'true' : undefined"
-              class="text-readout no-underline hover:text-bright hover:underline max-md:hit-44"
-              :class="groupKey(row) === selectedKey ? 'font-semibold text-bright' : ''"
-              >{{ row.transport.name }}</RouterLink
+        <template v-else>
+          <OmittedNote :list="value" noun="routing rule groups" />
+          <ApTable
+            :columns="columns"
+            :rows="value"
+            :row-key="groupKey"
+            caption="Routing rule groups"
+          >
+            <template #cell-transport="{ row }">
+              <RouterLink
+                :to="{ name: 'setup.comms', query: { group: groupKey(row) } }"
+                :aria-current="groupKey(row) === selectedKey ? 'true' : undefined"
+                class="text-readout no-underline hover:text-bright hover:underline max-md:hit-44"
+                :class="groupKey(row) === selectedKey ? 'font-semibold text-bright' : ''"
+                >{{ row.transport.name }}</RouterLink
+              >
+            </template>
+            <template #cell-direction="{ row }">{{ directionLabel(row.direction) }}</template>
+            <template #cell-role="{ row }"
+              ><span class="capitalize">{{ row.role }}</span></template
             >
-          </template>
-          <template #cell-direction="{ row }">{{ directionLabel(row.direction) }}</template>
-          <template #cell-role="{ row }"
-            ><span class="capitalize">{{ row.role }}</span></template
-          >
-          <template #cell-spacecraft="{ row }">{{ formatCount(row.spacecraft_count) }}</template>
-          <template #cell-rules="{ row }"
-            >{{ formatCount(row.enabled_count)
-            }}<span v-if="row.disabled_count > 0" class="text-caution-text">
-              · {{ formatCount(row.disabled_count) }} disabled</span
-            ></template
-          >
-        </ApTable>
+            <template #cell-spacecraft="{ row }">{{ formatCount(row.spacecraft_count) }}</template>
+            <template #cell-rules="{ row }"
+              >{{ formatCount(row.enabled_count)
+              }}<span v-if="row.disabled_count > 0" class="text-caution-text">
+                · {{ formatCount(row.disabled_count) }} disabled</span
+              ></template
+            >
+          </ApTable>
+        </template>
       </template>
     </ApRemote>
   </ApPanel>

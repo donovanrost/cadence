@@ -2,6 +2,7 @@ defmodule Cadence.Catalog.Importers.CadenceYamlDatabase.Validation do
   @moduledoc false
 
   alias Cadence.Catalog.Importers.CadenceYamlDatabase.ArgumentCriteria
+  alias Cadence.Catalog.MissionModel.Validator
   alias Cadence.Catalog.Source
 
   @supported_format_keys ["cadence_yaml_telemetry", "cadence_yaml"]
@@ -11,6 +12,7 @@ defmodule Cadence.Catalog.Importers.CadenceYamlDatabase.Validation do
   @supported_match_comparisons ~w(equal not_equal greater less greater_equal less_equal in_range not_in_range)
   @supported_match_operators ~w(and or)
   @supported_effect_operations ~w(set increment decrement toggle)
+  @max_command_verifiers Validator.max_command_verifiers()
 
   def validate(%Source{} = artifact) do
     with {:ok, _document} <- parse(artifact), do: :ok
@@ -222,6 +224,13 @@ defmodule Cadence.Catalog.Importers.CadenceYamlDatabase.Validation do
 
   defp validate_command_verifiers(%{} = command) when not is_map_key(command, "verifiers"),
     do: :ok
+
+  defp validate_command_verifiers(%{"name" => command_name, "verifiers" => verifiers})
+       when is_list(verifiers) and length(verifiers) > @max_command_verifiers do
+    {:error,
+     {:validation_error,
+      "Command '#{command_name}' has #{length(verifiers)} verifiers; at most #{@max_command_verifiers}"}}
+  end
 
   defp validate_command_verifiers(%{"name" => command_name, "verifiers" => verifiers} = command)
        when is_list(verifiers) do

@@ -18,6 +18,7 @@ const item = (o: Record<string, unknown> = {}, priority = 1) => ({
   since: "2026-11-14T03:10:00Z",
   due_at: "2026-11-14T03:18:00Z",
   count: 1,
+  member_count: 1,
   spacecraft: [
     {
       id: "spacecraft-earendil-008",
@@ -256,5 +257,15 @@ describe("listener_refusal on Now (ux U50)", () => {
     expect(closed("ended", true)).toBe("The pass ended at LOS 03:19Z.");
     expect(closed("ended", false)).toBe("The contact ended at 03:19Z.");
     expect(closed("ended")).toBe("Ended at 03:19Z.");
+  });
+});
+
+// QA-2416 (R133): the passes sharing a listener are cut at 1,000 and the server sends them all.
+describe("a listener shared by more passes than the console lists", () => {
+  it("counts every pass that shares it", () => {
+    const shared = Array.from({ length: 1_003 }, (_, i) => `rc-${i}`);
+    expect(rowOf({ shared_with: shared })?.sentence).toContain(
+      "shares Northlight's listener with 1,003 other open passes",
+    );
   });
 });

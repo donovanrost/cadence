@@ -4,6 +4,7 @@ import { decoders, request, type ApiResult, type Decoded } from "@/api";
 /** Contract: docs/apogee/api/setup.md, `GET /missions/:id/data-sources` (D1). */
 const {
   array,
+  cut,
   boolean,
   integer,
   known,
@@ -70,12 +71,18 @@ const source = object({
 export type DataSource = Decoded<typeof source>;
 export const sourceReader = source;
 
-const listReader = object({
-  sources: array(source, 1000),
+export const sourceListReader = object({
+  // grows with what a mission connects (no server bound, data_source_controller.ex:13): thins past 1,000, the count kept (QA-2416)
+  sources: cut(source, 1000, "Data sources"),
   /** api-ops L11: ["data_sources.manage"] when the caller passes the writes' check; absent before L11. */
   permissions: optional(array(known(["data_sources.manage"] as const), 10)),
 });
-export type SourceList = Readonly<{ sources: readonly DataSource[]; canManage: boolean }>;
+/** `omitted`: the sources the server sent past the list's cap (0 for a list read whole). */
+export type SourceList = Readonly<{
+  sources: readonly DataSource[];
+  omitted: number;
+  canManage: boolean;
+}>;
 
 export async function fetchSources(
   missionId: MissionId,
@@ -83,7 +90,7 @@ export async function fetchSources(
 ): Promise<ApiResult<SourceList>> {
   const result = await request(
     `/missions/${encodeURIComponent(missionId)}/data-sources`,
-    listReader,
+    sourceListReader,
     { signal },
   );
   return result.ok
@@ -91,6 +98,7 @@ export async function fetchSources(
         ok: true,
         value: {
           sources: result.value.sources,
+          omitted: decoders.omittedOf(result.value.sources),
           canManage: result.value.permissions?.includes("data_sources.manage") ?? false,
         },
       }

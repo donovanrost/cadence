@@ -26,6 +26,7 @@ const plan: PlanDetail = {
   updated_at: "2026-11-09T10:00:00Z",
   created_at: null,
   passes: [],
+  passes_page: { total: 0, offset: 0, limit: 500 },
   demand: { rule_met: 1, rule_total: 3, coverage: NO_GAPS, spacecraft: [], rules: [] },
   unmet: [gap("r1"), gap("r2")],
   conflicts: [],

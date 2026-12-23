@@ -104,24 +104,6 @@ defmodule Cadence.Commanding.AuditSources.CommandLines do
     end
   end
 
-  @doc "One standalone request canceled: by an operator (reason beside it) or by Cadence."
-  @spec request_canceled(String.t(), String.t() | nil, boolean(), String.t() | nil) ::
-          String.t()
-  def request_canceled(command, _spacecraft, false, _reason), do: "Canceled #{command}"
-
-  def request_canceled(command, spacecraft, true, reason) do
-    base = "Canceled #{command}#{on(spacecraft)}"
-
-    case reason_key(reason) do
-      "expired" -> base <> ": it expired before release"
-      "release_basis_changed" -> base <> ": what it was approved against changed"
-      "catalog_changed" -> base <> ": the catalog changed"
-      "spacecraft_archived" -> base <> ": the spacecraft was archived"
-      "commanding_disabled" -> base <> ": commanding was turned off for it"
-      _unknown -> base <> "."
-    end
-  end
-
   # "catalog_changed: <change set>" and similar carry an id after the key.
   defp reason_key(nil), do: nil
   defp reason_key(reason), do: reason |> String.split(":", parts: 2) |> hd() |> String.trim()

@@ -116,12 +116,14 @@ describe("audit Export CSV", () => {
       {
         events: [event("e1")],
         sources: { included: [], missing: [] },
+        built_at: "2026-11-10T05:00:00Z",
         next_cursor: "c2",
         unshown: [{ kind: ["config"], id: "e9" }],
       },
       {
         events: [event("e2")],
         sources: { included: [], missing: [] },
+        built_at: "2026-11-10T05:00:00Z",
         next_cursor: null,
         unshown: [],
       },

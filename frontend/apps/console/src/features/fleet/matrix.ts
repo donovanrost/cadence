@@ -1,28 +1,28 @@
 import { planeCode } from "@/ui";
 import type { OpState } from "@/ui";
-import type { FleetSpacecraft, FleetState } from "./api.ts";
+import type { FleetState, Placeable } from "./api.ts";
 
 /** Fleet matrix shape, ux decision U8 (docs/apogee/ux/decisions.md). */
 
 export const FLAT_ROW_SIZE = 50;
 
-export type MatrixRow = Readonly<{
+export type MatrixRow<T extends Placeable = Placeable> = Readonly<{
   key: string;
   label: string;
   /** Plane number for plane rows; null for the no-plane row and flat rows. */
   plane: number | null;
   /** One entry per column; null = empty slot. */
-  cells: readonly (FleetSpacecraft | null)[];
+  cells: readonly (T | null)[];
 }>;
 
-export type MatrixLayout = Readonly<{
+export type MatrixLayout<T extends Placeable = Placeable> = Readonly<{
   mode: "planes" | "flat";
   columns: number;
-  rows: readonly MatrixRow[];
+  rows: readonly MatrixRow<T>[];
 }>;
 
 const pad3 = (n: number) => String(n).padStart(3, "0");
-const byScid = (a: FleetSpacecraft, b: FleetSpacecraft) => a.scid - b.scid;
+const byScid = (a: Placeable, b: Placeable) => a.scid - b.scid;
 
 function chunk<T>(items: readonly T[], size: number): T[][] {
   const out: T[][] = [];
@@ -31,9 +31,9 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 }
 
 /** Places a plane's spacecraft by slot; unslotted or colliding ones fill the free cells after. */
-function placeBySlot(members: readonly FleetSpacecraft[], columns: number) {
-  const cells: (FleetSpacecraft | null)[] = Array.from({ length: columns }, () => null);
-  const rest: FleetSpacecraft[] = [];
+function placeBySlot<T extends Placeable>(members: readonly T[], columns: number) {
+  const cells: (T | null)[] = Array.from({ length: columns }, () => null);
+  const rest: T[] = [];
   for (const sc of [...members].sort(byScid)) {
     const index = sc.slot === null ? -1 : sc.slot - 1;
     if (index >= 0 && index < columns && cells[index] === null) cells[index] = sc;
@@ -52,7 +52,7 @@ function placeBySlot(members: readonly FleetSpacecraft[], columns: number) {
  * Spacecraft without a plane go in a trailing `—` row. No plane metadata at all: a flat grid by
  * SCID, 50 per row, labelled with the row's SCID range (`001–050`).
  */
-export function layoutMatrix(fleet: readonly FleetSpacecraft[]): MatrixLayout {
+export function layoutMatrix<T extends Placeable>(fleet: readonly T[]): MatrixLayout<T> {
   const planed = fleet.filter((sc) => sc.plane !== null);
   if (planed.length === 0) {
     const rows = chunk([...fleet].sort(byScid), FLAT_ROW_SIZE).map((members) => {
@@ -68,7 +68,7 @@ export function layoutMatrix(fleet: readonly FleetSpacecraft[]): MatrixLayout {
     return { mode: "flat", columns: Math.min(FLAT_ROW_SIZE, fleet.length), rows };
   }
 
-  const planes = new Map<number, FleetSpacecraft[]>();
+  const planes = new Map<number, T[]>();
   for (const sc of planed) {
     const plane = sc.plane ?? 0;
     const members = planes.get(plane) ?? [];
@@ -79,7 +79,7 @@ export function layoutMatrix(fleet: readonly FleetSpacecraft[]): MatrixLayout {
   const largest = Math.max(...[...planes.values()].map((members) => members.length));
   const columns = Math.max(maxSlot, largest);
 
-  const rows: MatrixRow[] = [...planes.entries()]
+  const rows: MatrixRow<T>[] = [...planes.entries()]
     .sort(([a], [b]) => a - b)
     .map(([plane, members]) => ({
       key: `plane-${plane}`,

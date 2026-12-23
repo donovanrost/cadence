@@ -55,6 +55,7 @@ export async function fetchTargetsPage(
   if (cursor !== null) params.set("cursor", cursor);
   const r = await requestPageMeta(
     `${base(key.missionId, key.groupId)}/targets?${params.toString()}`,
+    // bound: the targets page limit, at most 500 (apps/cadence_commanding/lib/cadence/commanding/command_group_views/page.ex:31)
     d.object({ targets: d.array(targetReader, 500) }),
     totalReader,
     { signal },
@@ -85,6 +86,7 @@ export async function fetchEventsPage(
   if (cursor !== null) params.set("cursor", cursor);
   const r = await requestPageMeta(
     `${base(key.missionId, key.groupId)}/events?${params.toString()}`,
+    // bound: the events page limit, at most 200 (apps/cadence_commanding/lib/cadence/commanding/command_group_views/page.ex:33)
     d.object({ events: d.array(eventReader, 200) }),
     totalReader,
     { signal },

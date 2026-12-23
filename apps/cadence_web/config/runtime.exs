@@ -76,6 +76,49 @@ case System.get_env("CADENCE_ENV_CREDENTIALS_ALLOW") do
     :ok
 end
 
+# Grafana Faro in the console (browser telemetry). Production never sets CADENCE_FARO_URL, so the
+# shell injects no tag and the console never loads the Faro chunk. Dev and demo point it at the
+# shared Alloy receiver (`dev/stack` sets it when the receiver answers).
+#   CADENCE_FARO_URL           collect URL, e.g. http://127.0.0.1:12347/collect (unset = off)
+#   CADENCE_FARO_ENVIRONMENT   "development" (default) or "demo"
+#   CADENCE_FARO_SAMPLE_RATE   session sampling, 0.0 to 1.0 (default 1.0)
+#   CADENCE_STACK              stack slug, a session attribute that tells stacks apart
+if config_env() != :test do
+  case System.get_env("CADENCE_FARO_URL") do
+    url when is_binary(url) and url != "" ->
+      case URI.parse(url) do
+        %URI{scheme: scheme, host: host}
+        when scheme in ["http", "https"] and is_binary(host) and host != "" ->
+          :ok
+
+        _invalid ->
+          raise "invalid CADENCE_FARO_URL: expected an http(s) URL with a host, got #{inspect(url)}"
+      end
+
+      sample_rate =
+        case Float.parse(System.get_env("CADENCE_FARO_SAMPLE_RATE", "1.0")) do
+          {rate, ""} when rate >= 0.0 and rate <= 1.0 -> rate
+          _invalid -> raise "invalid CADENCE_FARO_SAMPLE_RATE: expected a number from 0.0 to 1.0"
+        end
+
+      if config_env() == :prod do
+        IO.puts(
+          :stderr,
+          "CADENCE_FARO_URL is set in a prod release; production must not configure Faro"
+        )
+      end
+
+      config :cadence_web, :console_faro,
+        url: url,
+        environment: System.get_env("CADENCE_FARO_ENVIRONMENT", "development"),
+        sample_rate: sample_rate,
+        stack: System.get_env("CADENCE_STACK")
+
+    _unset_or_empty ->
+      :ok
+  end
+end
+
 case System.get_env("OTEL_EXPORTER_OTLP_ENDPOINT") do
   endpoint when is_binary(endpoint) and endpoint != "" ->
     config :opentelemetry,

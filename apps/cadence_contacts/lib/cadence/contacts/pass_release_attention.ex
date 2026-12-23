@@ -24,6 +24,7 @@ defmodule Cadence.Contacts.PassReleaseAttention do
 
   @source "pass_release"
   @ended ~w(canceled completed rejected failed abandoned_by_archive)a
+  @ended_states Enum.map(@ended, &Atom.to_string/1)
 
   @impl true
   def source, do: @source
@@ -38,24 +39,42 @@ defmodule Cadence.Contacts.PassReleaseAttention do
   @impl true
   def pass_attached?, do: true
 
-  @spec items(binary(), binary()) :: [map()]
-  def items(org, mission) do
-    now = DateTime.utc_now()
+  @impl true
+  def pass_issues_for(%Query{} = query, %{reservation_ids: reservation_ids}),
+    do:
+      AttentionIssue.build(
+        __MODULE__,
+        items(query.organization_id, query.mission_id, reservation_ids),
+        query
+      )
 
+  @doc """
+  The open items of the mission, or, given `reservation_ids`, of those bookings only (the pass
+  read, `pass_issues_for/2`).
+  """
+  @spec items(binary(), binary(), [binary()] | :all) :: [map()]
+  def items(org, mission, reservation_ids \\ :all)
+  def items(_org, _mission, []), do: []
+
+  def items(org, mission, reservation_ids) do
     org
-    |> failed_cancels(mission)
-    |> Enum.filter(&open?(&1, now))
+    |> open_cancels(mission, DateTime.utc_now())
+    |> keyed(reservation_ids)
+    |> Repo.all()
+    |> Enum.map(&ProviderReservationRow.to_domain/1)
     |> Enum.sort_by(& &1.starts_at, DateTime)
     |> Enum.map(&item/1)
   end
+
+  defp keyed(query, :all), do: query
+  defp keyed(query, ids), do: where(query, [r], r.provider_reservation_id in ^ids)
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
   @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     now = DateTime.utc_now()
 
-    for reservation <- failed_cancels(org, mission),
-        not open?(reservation, now),
+    for reservation <- closed_cancels(org, mission, since, now),
         {action, at} = resolution(reservation),
         DateTime.compare(at, since) != :lt do
       %{
@@ -70,23 +89,49 @@ defmodule Cadence.Contacts.PassReleaseAttention do
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   @impl true
-  def counts(org, mission), do: %{open: length(items(org, mission)), acknowledged: 0}
+  def counts(org, mission) do
+    open =
+      org
+      |> open_cancels(mission, DateTime.utc_now())
+      |> select([r], count(r.provider_reservation_id))
+      |> Repo.one()
 
+    %{open: open, acknowledged: 0}
+  end
+
+  # The reservations whose cancel failed (`provider_reservations_cancel_failure_idx`): the
+  # failures, never the mission's bookings (QA-2212).
   defp failed_cancels(org, mission) do
-    ProviderReservationRow
-    |> where(
+    where(
+      ProviderReservationRow,
       [r],
       r.organization_id == ^org and r.mission_id == ^mission and
-        fragment("? -> 'value' -> 'cancel_failure' IS NOT NULL", r.metadata)
+        fragment("(? -> 'value' -> 'cancel_failure') IS NOT NULL", r.metadata)
+    )
+  end
+
+  # Open: not ended, and the pass is not over.
+  defp open_cancels(org, mission, now),
+    do:
+      where(
+        failed_cancels(org, mission),
+        [r],
+        r.lifecycle_state not in ^@ended_states and r.ends_at > ^now
+      )
+
+  # Resolved in the stretch since `since`: ended some other way (its `updated_at` is the time) or
+  # the pass ended (its `ends_at`). The exact comparison is the caller's.
+  defp closed_cancels(org, mission, since, now) do
+    org
+    |> failed_cancels(mission)
+    |> where(
+      [r],
+      (r.lifecycle_state in ^@ended_states and r.updated_at >= ^since) or
+        (r.lifecycle_state not in ^@ended_states and r.ends_at <= ^now and r.ends_at >= ^since)
     )
     |> Repo.all()
     |> Enum.map(&ProviderReservationRow.to_domain/1)
   end
-
-  defp open?(%ProviderReservation{} = reservation, now),
-    do:
-      reservation.lifecycle_state not in @ended and
-        DateTime.compare(reservation.ends_at, now) == :gt
 
   # Stable times only: a canceled or otherwise ended reservation isn't reconciled again.
   defp resolution(%ProviderReservation{lifecycle_state: :canceled} = reservation),

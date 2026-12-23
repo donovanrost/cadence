@@ -3,7 +3,9 @@ defmodule CadenceWeb.Console.Shell do
   Produces the HTML document for the console SPA.
 
   The SPA owns its `index.html`; Phoenix only injects the session's CSRF token
-  as `<meta name="csrf-token">` before `</head>`.
+  as `<meta name="csrf-token">` before `</head>`, and, when `CADENCE_FARO_URL` is set
+  (`config :cadence_web, :console_faro`), a `<meta name="cadence-faro">` tag the console reads to
+  load Grafana Faro. Production does not set it, so there is no tag and no Faro code is fetched.
 
   * **Built mode** (default): reads `priv/static/console/index.html`, written
     by `vite build` in `frontend/apps/console`.
@@ -19,7 +21,10 @@ defmodule CadenceWeb.Console.Shell do
   @spec render(binary()) :: {:ok, binary()} | {:error, {:unavailable, binary()}}
   def render(csrf_token) when is_binary(csrf_token) do
     with {:ok, html} <- fetch_index() do
-      {:ok, inject_csrf(html, csrf_token)}
+      {:ok,
+       html
+       |> inject_csrf(csrf_token)
+       |> inject_faro(Application.get_env(:cadence_web, :console_faro))}
     end
   end
 
@@ -28,6 +33,28 @@ defmodule CadenceWeb.Console.Shell do
   def inject_csrf(html, csrf_token) do
     meta =
       ~s(<meta name="csrf-token" content="#{Plug.HTML.html_escape(csrf_token)}">)
+
+    case String.split(html, "</head>", parts: 2) do
+      [head, rest] -> head <> meta <> "</head>" <> rest
+      [_no_head] -> meta <> html
+    end
+  end
+
+  @doc false
+  @spec inject_faro(binary(), keyword() | nil) :: binary()
+  def inject_faro(html, nil), do: html
+
+  def inject_faro(html, faro) when is_list(faro) do
+    content =
+      Jason.encode!(%{
+        url: Keyword.fetch!(faro, :url),
+        app: "cadence-console",
+        environment: Keyword.get(faro, :environment, "development"),
+        stack: Keyword.get(faro, :stack),
+        sampleRate: Keyword.get(faro, :sample_rate, 1.0)
+      })
+
+    meta = ~s(<meta name="cadence-faro" content="#{Plug.HTML.html_escape(content)}">)
 
     case String.split(html, "</head>", parts: 2) do
       [head, rest] -> head <> meta <> "</head>" <> rest

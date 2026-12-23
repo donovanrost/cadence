@@ -186,6 +186,31 @@ defmodule Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore do
     end
   end
 
+  @doc """
+  The profile versions (as a query of `%{spacecraft_type_id, version}`) with a routing rule whose
+  station entries name one of `station_ids` or one of `transport_ids`. Disabled rules count: an
+  override or a later edit can turn them on, and a caller re-plans a superset, never fewer.
+  """
+  @spec versions_routing_over_query(binary(), binary(), [binary()], [binary()]) :: Ecto.Query.t()
+  def versions_routing_over_query(organization_id, mission_id, station_ids, transport_ids) do
+    from(type in SpacecraftTypeRow,
+      where:
+        type.organization_id == ^organization_id and type.mission_id == ^mission_id and
+          fragment(
+            """
+            EXISTS (
+              SELECT 1 FROM unnest(?) AS rule, jsonb_array_elements(rule->'stations') AS entry
+              WHERE entry->>'ground_station_id' = ANY(?) OR entry->>'transport_id' = ANY(?)
+            )
+            """,
+            type.routing_rules,
+            type(^station_ids, {:array, :string}),
+            type(^transport_ids, {:array, :string})
+          ),
+      select: %{spacecraft_type_id: type.spacecraft_type_id, version: type.version}
+    )
+  end
+
   @doc "Fetches explicit spacecraft type versions for one bounded batch in one query."
   @spec fetch_spacecraft_type_versions(binary(), binary(), [{binary(), pos_integer()}]) ::
           {:ok, %{optional({binary(), pos_integer()}) => SpacecraftType.t()}}
@@ -253,6 +278,33 @@ defmodule Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore do
     end
   end
 
+  # One row per profile, its newest version (`DISTINCT ON`), not every version of every profile.
+  defp latest_versions(query) do
+    query
+    |> order_by([row], asc: row.spacecraft_type_id, desc: row.version)
+    |> distinct([row], row.spacecraft_type_id)
+  end
+
+  @doc """
+  When the newest version of each profile was made, `{profile id, version} => time`, in one statement
+  over the newest versions only (the profiles list shows "last change" per profile).
+  """
+  @spec latest_version_times(binary(), binary()) :: %{
+          {binary(), pos_integer()} => DateTime.t()
+        }
+  def latest_version_times(organization_id, mission_id)
+      when is_binary(organization_id) and is_binary(mission_id) do
+    SpacecraftTypeRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id
+    )
+    |> latest_versions()
+    |> select([row], {row.spacecraft_type_id, row.version, row.inserted_at})
+    |> Repo.all()
+    |> Map.new(fn {id, version, at} -> {{id, version}, at} end)
+  end
+
   @spec list_spacecraft_types(binary(), binary()) :: [SpacecraftType.t()]
   def list_spacecraft_types(organization_id, mission_id)
       when is_binary(organization_id) and is_binary(mission_id) do
@@ -261,10 +313,8 @@ defmodule Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore do
       [row],
       row.organization_id == ^organization_id and row.mission_id == ^mission_id
     )
-    |> order_by([row], asc: row.spacecraft_type_id, desc: row.version)
+    |> latest_versions()
     |> Repo.all()
-    |> Enum.reduce(%{}, fn row, acc -> Map.put_new(acc, row.spacecraft_type_id, row) end)
-    |> Map.values()
     |> Enum.reject(&(&1.lifecycle_state == "deleted"))
     |> Enum.sort_by(& &1.display_name)
     |> Enum.map(&SpacecraftTypeRow.to_domain/1)

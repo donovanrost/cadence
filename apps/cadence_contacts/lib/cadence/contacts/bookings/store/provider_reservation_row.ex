@@ -60,6 +60,9 @@ defmodule Cadence.Contacts.Bookings.Store.ProviderReservationRow do
     # When the reconciler reads it next (domain 11-15): row-only, not on the domain struct, so a
     # poll's scheduling write never trips the stale check in ProviderReservations.transition.
     field(:next_due_at, :utc_datetime_usec)
+
+    # When its pass result closed (row-only, written with the result by `PassResults`); NULL until then.
+    field(:pass_closed_at, :utc_datetime_usec)
     field(:metadata, :map, default: %{})
 
     field(:resolution_evidence, :map, default: %{})

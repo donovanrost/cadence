@@ -35,6 +35,14 @@ defmodule Cadence.Workspace.EventSentences do
           stations: %{optional(binary()) => map()}
         }
 
+  # The kinds whose sentence can raise a row's severity to caution (R87): the SQL severity floor
+  # lets these through. A test counts the `:caution` sentences so a new one cannot be missed.
+  @caution_kinds ["source_watermark_retreated", "contact_scid_mismatch"]
+
+  @doc "The kinds whose sentence can show `caution` whatever the stored severity."
+  @spec caution_kinds() :: [binary()]
+  def caution_kinds, do: @caution_kinds
+
   @spec describe(Entry.t(), context()) :: %{
           text: binary(),
           subject: map() | nil,
@@ -125,13 +133,26 @@ defmodule Cadence.Workspace.EventSentences do
      contact_ref(entry), nil}
   end
 
+  # Configuration around dashboards (playlists, library widgets, snapshots): the target is in the
+  # payload and is not a dashboard, so the event carries no subject (QA-1301).
+  defp sentence("dashboard_config_changed", entry, ctx) do
+    label = payload(entry)["label"]
+
+    text =
+      if label,
+        do: "Dashboard configuration changed: #{label}",
+        else: "Dashboard configuration changed"
+
+    {text <> by(entry, ctx), nil, nil}
+  end
+
   defp sentence("dashboard_" <> change, entry, ctx) do
     id = entry.subject_id
     name = Map.get(ctx.dashboards, id) || id
     version = payload(entry)["dashboard_version"]
     label = if version, do: "Dashboard #{name} v#{version}", else: "Dashboard #{name}"
 
-    {"#{label} #{verb(change)}#{by(entry, ctx)}", %{kind: "dashboard", id: id, name: name}, nil}
+    {"#{label} #{verb(change)}#{by(entry, ctx)}", dashboard_subject(id, name), nil}
   end
 
   defp sentence("catalog_revision_registered", entry, ctx) do
@@ -139,7 +160,7 @@ defmodule Cadence.Workspace.EventSentences do
     label = if doc["revision_label"], do: " (#{doc["revision_label"]})", else: ""
 
     {"Catalog rev #{doc["revision_number"] || "?"}#{label} registered#{by(entry, ctx)}",
-     %{kind: "catalog_revision", id: entry.subject_id, name: doc["revision_label"]}, nil}
+     ref("catalog_revision", entry.subject_id, doc["revision_label"]), nil}
   end
 
   defp sentence("config_revision_" <> _applied_or_rolled_back, entry, _ctx),
@@ -150,7 +171,7 @@ defmodule Cadence.Workspace.EventSentences do
     doc = Map.merge(current(entry), payload(entry))
 
     {WindowMoveEvents.sentence(doc, craft(entry, ctx), entry.occurred_at),
-     %{kind: "pass", id: doc["provider_reservation_id"] || entry.subject_id, name: nil}, nil}
+     ref("pass", doc["provider_reservation_id"] || entry.subject_id, nil), nil}
   end
 
   # ux U81 §2 (#102): most of a settled pass's frames carried another SCID. Caution; the
@@ -164,12 +185,12 @@ defmodule Cadence.Workspace.EventSentences do
 
   defp sentence("contact_booked_off_plan", entry, ctx),
     do:
-      {OffPlanBookingEvents.sentence(entry, by(entry, ctx)),
-       %{kind: "pass", id: entry.subject_id, name: nil}, nil}
+      {OffPlanBookingEvents.sentence(entry, by(entry, ctx)), ref("pass", entry.subject_id, nil),
+       nil}
 
   defp sentence("binding_set_activated", entry, ctx) do
     {"#{configuration(entry.summary)} activated#{by(entry, ctx)}",
-     %{kind: "activation", id: entry.activation_id || entry.subject_id, name: nil}, nil}
+     ref("activation", entry.activation_id || entry.subject_id, nil), nil}
   end
 
   defp sentence(kind, entry, ctx) do
@@ -237,14 +258,21 @@ defmodule Cadence.Workspace.EventSentences do
     end
   end
 
-  defp source_ref(entry), do: %{kind: "data_source", id: entry.subject_id, name: source(entry)}
+  # The server never writes a ref with a nil id (the console decoder rejects it): no id, no ref.
+  defp ref(_kind, nil, _name), do: nil
+  defp ref(kind, id, name), do: %{kind: kind, id: id, name: name}
+
+  defp dashboard_subject(id, name), do: ref("dashboard", id, name)
+
+  defp source_ref(entry), do: ref("data_source", entry.subject_id, source(entry))
 
   defp contact_ref(entry),
-    do: %{
-      kind: "contact",
-      id: entry.realized_contact_id || entry.scheduled_contact_id || entry.subject_id,
-      name: nil
-    }
+    do:
+      ref(
+        "contact",
+        entry.realized_contact_id || entry.scheduled_contact_id || entry.subject_id,
+        nil
+      )
 
   defp craft(%Entry{spacecraft_id: nil}, _ctx), do: "a spacecraft"
 

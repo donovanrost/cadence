@@ -3,7 +3,8 @@ import { expectAccessible } from "../support/accessibility.ts";
 import { missionPath, openConsole } from "../support/console.ts";
 import { DEMO } from "../support/env.ts";
 import { expect, test } from "../support/fixtures.ts";
-import { DEV_ONLY, expectKeyboardPass, waitForScreen } from "../support/keyboard.ts";
+import { DEV_ONLY, expectKeyboardPass } from "../support/keyboard.ts";
+import { ANY_STATE, waitForScreen } from "../support/screen.ts";
 
 // qa's :4011 condition: only reads reach the server (support/read-only.ts).
 test.beforeEach(({ page }) => guardReadOnly(page));
@@ -67,6 +68,8 @@ function inReview(spacecraftId: string) {
     reason: "Held in review for the a11y check (#928)",
     reviews: [],
     staged_count: 1,
+    op_count: 1,
+    op_limit: 1_000,
     state: "in_review",
     submitted_at: at,
     submitted_by: person,
@@ -90,8 +93,8 @@ test.describe("Setup with a change set in review · a11y", () => {
     test(`${name}: the staged-changes bar is a named landmark; axe and the keyboard pass`, async ({
       page,
     }) => {
-      await openConsole(page, path);
-      await waitForScreen(page);
+      await openConsole(page, path, "domcontentloaded");
+      await waitForScreen(page, undefined, ANY_STATE);
       const bar = page.getByRole("region", { name: "Staged changes" });
       await expect(bar).toBeVisible();
       await expectAccessible(page, { exclude: DEV_ONLY });

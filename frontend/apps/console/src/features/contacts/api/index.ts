@@ -9,3 +9,4 @@ export * from "./release.ts";
 export * from "./routes.ts";
 export * from "./records.ts";
 export * from "./single-bookings.ts";
+export * from "./waiting.ts";

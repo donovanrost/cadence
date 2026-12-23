@@ -10,6 +10,7 @@ defmodule Cadence.Commanding.Queue.ReleaseResolution do
     QueueLaneLock
   }
 
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.{ContentHash, ResolutionEvidence}
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates
@@ -24,7 +25,13 @@ defmodule Cadence.Commanding.Queue.ReleaseResolution do
   def resolve(org, mission, id, evidence) do
     with {:ok, {queue, request, _attempt}} <- records(org, mission, id) do
       Repo.transaction(fn -> resolve_claim_locked(org, mission, id, queue, request, evidence) end)
-      |> ReadUpdates.publish_result(:commanding_changed, org, mission)
+      |> ReadUpdates.publish_result(
+        :commanding_changed,
+        org,
+        mission,
+        ReadUpdates.group_scope(request.command_group_id)
+      )
+      |> Audited.publish_result(org, "commanding", mission)
     end
   end
 

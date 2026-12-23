@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { missionApi } from "./console.ts";
-import { DEMO } from "./env.ts";
+import { ignoreDisposal, readWholeFleet, routeFleetReads } from "./fleet-serve.ts";
 
 /**
  * Fleet fixtures for Now / Fleet / Alarms specs. Contract: docs/apogee/api/ops.md (`/fleet`).
@@ -120,19 +120,28 @@ export function degradeFleet(data: Json, d: Degradation, now = new Date()): Json
   };
 }
 
-/** Routes the mission's `/fleet` read through `degradeFleet` (real response, synthetic state). */
+/**
+ * The real fleet, read once per worker: each read walks the whole fleet's pages (3 requests at 500
+ * craft) and `degradeFleet` never changes its input, so the next test starts from the same rows. A
+ * read cut short by its test ending is dropped, so the next test reads again.
+ */
+let realFleet: Promise<Json> | null = null;
+async function realFleetOnce(page: Page): Promise<Json> {
+  const read = (realFleet ??= readWholeFleet(page));
+  try {
+    return await read;
+  } catch (error) {
+    if (realFleet === read) realFleet = null;
+    throw error;
+  }
+}
+
+/** Routes the mission's fleet reads through `degradeFleet` (real response, synthetic state). */
 export async function routeDegradedFleet(page: Page, d: Degradation): Promise<void> {
-  await page.route(missionApi("fleet"), async (route) => {
-    try {
-      const response = await route.fetch();
-      const body: unknown = await response.json();
-      if (!isJson(body) || !isJson(body["data"])) throw new Error("fleet fixture: unexpected body");
-      await route.fulfill({ response, json: { data: degradeFleet(body["data"], d) } });
-    } catch {
-      // A refetch still in flight when the test ends or the page navigates away. If the fixture
-      // itself were broken, the screen would show its error state and the test would fail there.
-      await route.abort().catch(() => undefined);
-    }
+  let degraded: Json | null = null;
+  await routeFleetReads(page, async () => {
+    degraded ??= degradeFleet(await realFleetOnce(page), d);
+    return degraded;
   });
 }
 
@@ -160,6 +169,8 @@ function member(row: Row) {
 
 function item(fields: Json): Json {
   return {
+    // R49/R61: how many spacecraft the item names in all; `spacecraft` is its first page.
+    member_count: Number(fields["count"] ?? 0),
     source: null,
     acknowledged: null,
     since: null,
@@ -306,7 +317,7 @@ export async function refuseLiveSocket(page: Page): Promise<void> {
 }
 
 /**
- * Routes `/fleet` and `/action-queue` from one degraded fleet, so Now's panels agree.
+ * Routes `/fleet`, `/fleet/layout` and `/action-queue` from one degraded fleet, so Now's panels agree.
  *
  * The fleet normally arrives over the live `fleet` push (realtime.md), which would overwrite the
  * fixture with real data, so the console socket is refused here and the app falls back to polling
@@ -318,19 +329,17 @@ export async function routeDegradedNow(page: Page, d: Degradation): Promise<void
   let degraded: Json | null = null;
   const fleetOnce = async (): Promise<Json> => {
     if (degraded) return degraded;
-    const response = await page.request.get(`/api/v1/missions/${DEMO.missionId}/fleet`);
-    const body: unknown = await response.json();
-    if (!isJson(body) || !isJson(body["data"])) throw new Error("fleet fixture: unexpected body");
-    degraded = degradeFleet(body["data"], d);
+    degraded = degradeFleet(await realFleetOnce(page), d);
     return degraded;
   };
-  await page.route(missionApi("fleet"), async (route) => {
-    await route.fulfill({ json: { data: await fleetOnce() } }).catch(() => undefined);
-  });
+  // A test that ends while a route is still reading the real fleet disposes the page's request
+  // context under it: that is not a failure of the test, so the handlers let it go.
+  await routeFleetReads(page, fleetOnce);
   await page.route(missionApi("action-queue"), async (route) => {
-    const fleet = await fleetOnce();
-    await route
-      .fulfill({ json: { data: actionQueueFor(fleet, d.awaitingViewer ?? 0) } })
-      .catch(() => undefined);
+    const fleet = await fleetOnce().catch(ignoreDisposal);
+    if (fleet)
+      await route
+        .fulfill({ json: { data: actionQueueFor(fleet, d.awaitingViewer ?? 0) } })
+        .catch(() => undefined);
   });
 }

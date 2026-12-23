@@ -9,7 +9,7 @@ import { configurationChangesReader } from "./api/index.ts";
 
 const requestKey = { missionId: missionIdReader("m-1"), requestId: "act_1" };
 const stubs = { RouterLink: { template: "<a><slot /></a>" } };
-const craft = (n: number) => ({ spacecraft_id: `sc_${n}`, name: `EARENDIL-${n}` });
+const craft = (n: number) => ({ spacecraft_id: `sc_${n}`, name: `EARENDIL-${n}`, scid: n });
 const catalogRow = {
   field: "catalog_revision",
   label: "Catalog revision",
@@ -69,18 +69,20 @@ describe("#235 What changes panel", () => {
       "/activations/act_1/configuration-changes?group=0&offset=0",
     );
     // #176: a real list, one name per item, not a comma paragraph.
-    expect(names()).toEqual(expect.arrayContaining(["EARENDIL-1", "EARENDIL-4", "EARENDIL-5"]));
+    expect(names()).toEqual(
+      expect.arrayContaining(["EARENDIL-1 · SCID 1", "EARENDIL-4 · SCID 4", "EARENDIL-5 · SCID 5"]),
+    );
     // #244 (B3, A5): a disclosure that stays mounted, so focus isn't dropped.
     expect(toggle()?.text()).toBe("Hide names");
     expect(toggle()?.attributes("aria-expanded")).toBe("true");
     await toggle()?.trigger("click");
     expect(toggle()?.text()).toBe("Show names (5)");
     expect(toggle()?.attributes("aria-expanded")).toBe("false");
-    expect(names()).not.toContain("EARENDIL-4");
+    expect(names()).not.toContain("EARENDIL-4 · SCID 4");
     // Closing keeps what's loaded: opening again reads nothing.
     await toggle()?.trigger("click");
     await flushPromises();
-    expect(names()).toContain("EARENDIL-4");
+    expect(names()).toContain("EARENDIL-4 · SCID 4");
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -155,6 +157,8 @@ describe("#235 What changes panel", () => {
       comparison: null,
       permissions: undefined,
       configuration_changes: changes,
+      spacecraft: null,
+      spacecraft_total: null,
     };
     const w = mount(ActivationDecide, {
       props: { requestKey, request, viewer: { userId: "u2" }, index: "R3" },

@@ -1,0 +1,6 @@
+{
+  "id": "e2e-no-sign-in-in-tests",
+  "valid":
+    ["test.use({ storageState: storageStateFor('operator') });", "const signInLabel = 'Sign in';"],
+  "invalid": ["await signIn(page, credentials);", "await signInByApi(baseURL, persona, path);"],
+}

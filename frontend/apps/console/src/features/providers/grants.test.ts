@@ -62,6 +62,8 @@ describe("PA2 credential with nothing registered (api-ops drift sweep)", () => {
               guardrails: { allowed_services: null, allowed_stations: null },
             },
             grants: [],
+            grantable_missions: [],
+            grantable_total: 0,
             permissions: [],
           },
         }),

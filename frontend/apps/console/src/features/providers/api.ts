@@ -14,7 +14,7 @@ import type { OpState } from "@/ui";
 import { ingestionModes } from "./ingestion.ts";
 
 /** Contract: docs/apogee/api/setup.md, `GET /organizations/:id/provider-accounts` (PA1). */
-const { array, integer, nullable, object, string, timestamp, token } = decoders;
+const { array, cut, integer, nullable, object, string, timestamp, token } = decoders;
 
 const account = object({
   id: token,
@@ -31,15 +31,19 @@ const account = object({
   status_detail: nullable(string),
   expires_at: nullable(timestamp),
   last_success_at: nullable(timestamp),
-  missions: array(object({ id: token, name: string }), 500),
+  // The missions an account is granted to grow with the organization: read the first 500.
+  missions: cut(object({ id: token, name: string }), 500, "Account missions"),
   added_at: timestamp,
   added_by: nullable(actor),
   /** The current version's event ingestion mode (api-ops, 11-16); absent on older reads. */
   event_ingestion_mode: decoders.optional(nullable(decoders.knownText(ingestionModes))),
 });
 export const accountsReader = object({
-  accounts: array(account, 500),
+  // An organization's accounts have no server limit: read the first 500 and count the rest.
+  accounts: cut(account, 500, "Provider accounts"),
+  // bound: the fixed provider types (apps/cadence_ground_network/lib/cadence/ground_network/provider_account_directory.ex:36)
   adapters: array(object({ key: token, label: string }), 100),
+  // bound: the viewer's fixed permission words (apps/cadence_ground_network/lib/cadence/ground_network/provider_account_directory.ex:81)
   permissions: array(token, 50),
 });
 export type ProviderAccount = Decoded<typeof account>;
@@ -105,6 +109,7 @@ export async function fetchAdapterSchema(
 ): Promise<ApiResult<KindSchema>> {
   const result = await request(
     `${base(key.orgId)}/provider-adapters/${encodeURIComponent(key.adapter)}/schema`,
+    // bound: an adapter's fixed settings field list (apps/cadence_ground_network/lib/cadence/ground_network/provider_clients.ex:105)
     object({ key: token, fields: array(schemaFieldReader, 100) }),
     { signal },
   );
@@ -193,8 +198,8 @@ const grant = d.object({
   version: d.integer,
   mission: d.object({ id: d.token, name: d.string }),
   state: d.known(["active", "revoked"] as const),
-  allowed_services: d.nullable(d.array(d.string, 500)),
-  allowed_stations: d.nullable(d.array(d.string, 500)),
+  allowed_services: d.nullable(d.cut(d.string, 500, "Allowed services or stations")),
+  allowed_stations: d.nullable(d.cut(d.string, 500, "Allowed services or stations")),
   max_quota: d.nullable(d.integer),
   // free-text: the reason the admin gave when granting it.
   reason: d.nullable(d.string),
@@ -223,11 +228,15 @@ export const detailReader = d.object({
     }),
     /** null = no restriction on the account (api-ops 74ad20816). */
     guardrails: d.object({
-      allowed_services: d.nullable(d.array(d.string, 500)),
-      allowed_stations: d.nullable(d.array(d.string, 500)),
+      allowed_services: d.nullable(d.cut(d.string, 500, "Allowed services or stations")),
+      allowed_stations: d.nullable(d.cut(d.string, 500, "Allowed services or stations")),
     }),
   }),
-  grants: d.array(grant, 500),
+  // A grant per mission the account serves: read the first 500 and count the rest.
+  grants: d.cut(grant, 500, "Account grants"),
+  // bound: one page of 50 (apps/cadence_ground_network/lib/cadence/ground_network/provider_account_detail.ex `@grantable_page`); `grantable_total` counts all
+  grantable_missions: d.array(d.object({ id: d.token, name: d.string }), 50),
+  grantable_total: d.integer,
   permissions: d.array(d.known(["provider_accounts.manage"] as const), 10),
 });
 
@@ -272,11 +281,13 @@ export const versionsReader = d.object({
   id: d.token,
   name: d.string,
   current_version: d.nullable(d.integer),
-  versions: d.array(
+  // An account's saved versions grow with its history: read the first 1,000 and count the rest.
+  versions: d.cut(
     d.object({
       version: d.integer,
       created_at: d.timestamp,
       actor: orNull(actor),
+      // bound: one entry per changed account field of a fixed list (apps/cadence_ground_network/lib/cadence/ground_network/provider_account_history.ex:68)
       changes: d.array(
         d.object({
           field: d.string,
@@ -288,6 +299,7 @@ export const versionsReader = d.object({
       ),
     }),
     1000,
+    "Account versions",
   ),
 });
 

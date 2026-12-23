@@ -23,9 +23,28 @@ is yours too.
 
 ## `GET /api/v1/missions/:mission_id/fleet`
 
-The fleet's operational state, one row per spacecraft, with the Now stat-strip counts.
-Refetch on `invalidate` with `alarms`, `spacecraft` or `commanding` (and `telemetry` if you show
-freshness to the second; at 1 Hz feeds, throttle that to about 10 s client-side).
+The mission's fleet state: the Now stat-strip counts and **one page of spacecraft, worst first**
+(R50a). The whole-fleet picture for a matrix is `GET /fleet/layout` below. Refetch on `invalidate`
+with `alarms`, `spacecraft` or `commanding` (and `telemetry` if you show freshness to the second; at
+1 Hz feeds, throttle that to about 10 s client-side), or on a material `fleet` push (realtime.md).
+
+| Query | Meaning |
+| --- | --- |
+| `limit` | 1 to 200, default 50. Outside that is `422 invalid_params` (`details.limit`). |
+| `cursor` | the previous page's `meta.next_cursor`; a cursor the server didn't make is `422 invalid_params` (`details.cursor`). |
+| `state` | a comma list of `critical,caution,stale,never_heard,nominal` (`details.state` when unknown). |
+| `plane` | a whole number. `profile`: a profile id. |
+| `q` | name contains it (any case), or the SCID starts with it. |
+| `contact` | `1` keeps the spacecraft in contact now (`in_contact` true). |
+| `ids` | up to 100 spacecraft ids (`details.ids` past that). |
+
+The envelope (`counts`, `commands`, `limits`, `planes`, `last_received_at`) is the **whole
+mission's**, whatever the filter. `matched` is how many rows the filters keep, and `matched_counts`
+the counts of those rows (R66): `total` (equal to `matched`), `critical`, `caution`, `stale`,
+`nominal`, `never_heard`, `fresh` and `in_contact` (`null` when contacts are not tracked), so a stat
+strip can show the mission or the filter. It is a fixed-size object, present on every page and
+equal to `counts` (less `passes_next_2h` and `critical_delta_1h`, which are mission-wide) when no
+filter is set. `meta.next_cursor` is `null` on the last page.
 
 ```json
 {
@@ -44,6 +63,12 @@ freshness to the second; at 1 Hz feeds, throttle that to about 10 s client-side)
       "approval_pending": 2, "awaiting_viewer": 2
     },
     "limits": {"configured": true},
+    "planes": [1, 2, 3],
+    "matched": 500,
+    "matched_counts": {
+      "total": 500, "critical": 1, "caution": 0, "stale": 0, "nominal": 498,
+      "never_heard": 1, "fresh": 499, "in_contact": 12
+    },
     "spacecraft": [
       {
         "id": "spacecraft-earendil-312", "name": "EARENDIL-312", "scid": 312,
@@ -65,12 +90,15 @@ freshness to the second; at 1 Hz feeds, throttle that to about 10 s client-side)
         "last_los_at": "2026-11-08T01:39:00Z"
       }
     ]
-  }
+  },
+  "meta": {"next_cursor": "…"}
 }
 ```
 
 ### Semantics
 
+- `planes`: the planes the fleet flies, ascending (an aggregate: its size is the number of planes,
+  not of spacecraft). The plane filter's choices without a roster read.
 - `telemetry`: `ok`, or `degraded` when the durable history store (QuestDB) didn't answer within
   3 s (`config :cadence_telemetry, :durable_receipts_timeout_ms`). The read still answers, with
   freshness taken from live values and limit states only, so a spacecraft not heard since the last
@@ -127,12 +155,72 @@ freshness to the second; at 1 Hz feeds, throttle that to about 10 s client-side)
     page drifts; the fleet push's 10 s tick picks them up.
 - `counts.critical_delta_1h` is always `null` (no limit-transition history yet). Show `—` and
   "not tracked yet" (U10).
-- Rows are sorted by `plane`, `slot`, `scid`, `name`, with nulls last.
+- **Order is worst first**: state (critical, caution, stale, never heard, nominal), then more
+  `violating_points` first, then `scid` (none last), then `id`. A cursor is the last row's key, so a
+  row that stays where it is is neither repeated nor skipped between pages, whatever changes
+  around it; a row that changes state between pages may move behind or ahead of the cursor.
 
-Errors: `404 mission_not_found`.
+Errors: `404 mission_not_found`, `422 invalid_params`.
 
-Size: about 600 bytes per row, roughly 300 KB for 500 spacecraft before gzip. It is unpaginated
-by design (the matrix needs every row). The planned `fleet` channel delta sends only changed rows.
+Size: about 600 bytes per row; a page is at most 200 rows, so the bytes are independent of the
+fleet. The server reads the page's rows only: one statement orders, filters, counts and cuts the page over the
+roster, given the state of each spacecraft it has live facts for (R73); `matched_counts` is that same statement's aggregate of the filter.
+
+### `GET /api/v1/missions/:mission_id/fleet/layout`
+
+The one whole-fleet read, for the matrix and the constellation, which place every spacecraft by
+plane and slot. A compact row, no cursor, no filters:
+
+```json
+{"data": {"observed_at": "…", "rows": [
+  {"id": "spacecraft-earendil-312", "scid": 312, "name": "EARENDIL-312", "plane": 13, "slot": 12,
+   "phase_deg": 167.04, "state": "critical", "in_contact": false,
+   "profile_id": "…", "last_received_at": "2026-11-08T02:41:15Z",
+   "worst_point": {"point_name": "VBAT", "source": "catalog_monitoring", "evaluated_at": null}}
+]}}
+```
+
+Rows are sorted by `plane`, `slot`, `scid`, `name`, nulls last. `state` and `in_contact` follow the
+full row's rules. Bounded at 20,000 rows by the decoder.
+
+**What a row carries beyond the place (R66).** The matrix dims by every Fleet filter, the profile's
+too, on the client, and its hover says what the table says: `profile_id` (the row's profile id, or
+`null`), `last_received_at` (whole seconds; the push's `heard` keeps it newer) and `worst_point`
+(`point_name`, `source` and `evaluated_at` in whole seconds, `null` unless a limit is violated, so
+only the spacecraft in alarm pay for it). The full row's `value`, `limit_state` and ids stay on
+`GET /fleet`.
+
+**Size.** About 200 bytes a row with a profile and no alarm (the budget; R50's 110 bytes was the row
+without these three), plus about 100 for each spacecraft that has a worst point: about 100 KB at
+500 spacecraft, against about 300 KB for full rows. The bytes per row do not depend on the fleet
+(`FleetReadsScalingTest`, 12 against 40). Callers: Fleet and Now (kept by the push), and Compose's
+target matrix, which reads it once when the operator opens the matrix and again on a `spacecraft`
+hint.
+
+### `GET /api/v1/missions/:mission_id/fleet/ids`
+
+The ids the filters keep (`state`, `plane`, `profile`, `q`, `contact`, `ids`; no `limit` or `cursor`), worst
+first, for a target set that a plane or state chip names: `{data: {ids: [...], truncated: bool}}`,
+at most 2,000 ids (`truncated: true` past that). Command group submission takes explicit target ids
+(`targets`, up to 5,000; `target_query` is only recorded), so the selector is resolved here.
+
+### `GET /api/v1/missions/:mission_id/fleet/spacecraft/:spacecraft_id`
+
+One spacecraft's full fleet row (contact facts included) and its neighbours for the detail screen's
+previous and next: `{data: {spacecraft: <row>, prev: <ref>|null, next: <ref>|null}}`, `<ref>` =
+`{id, scid, name}`. The neighbours are the spacecraft before and after it in its plane by slot (then
+SCID), or in the whole active fleet by SCID when it has no plane; one SQL statement. `404
+spacecraft_not_found` for an id that is not an active spacecraft of the mission.
+
+### `scid:<n>` as a spacecraft id
+
+Any `/missions/:mission_id/...` path segment `:spacecraft_id` also accepts `scid:<n>`, the
+spacecraft that holds SCID `n` (archived ones keep theirs). It resolves before the route runs, so the
+detail screen reads its tabs without looking the id up first. A SCID no spacecraft holds, or text
+after `scid:` that is not a whole number, is `404 spacecraft_not_found`. Responses carry the
+spacecraft's id, never the `scid:` form. A `spacecraft_id` **query** parameter (`GET /alarms?spacecraft_id=`
+and the like) takes the same form, so the detail screen asks for a spacecraft's alarms in parallel with
+its row.
 
 ## `GET /api/v1/missions/:mission_id/alarms`
 
@@ -349,7 +437,7 @@ throttled to about 10 s (stale groups change with time).
   "items": [{
     "id": "alarm:critical:EPS.VBAT:red_low",
     "priority": 1, "kind": "alarm", "state": "critical",
-    "since": "2026-11-08T02:35:02Z", "due_at": null, "count": 3,
+    "since": "2026-11-08T02:35:02Z", "due_at": null, "count": 3, "member_count": 1,
     "spacecraft": [{"id": "spacecraft-earendil-312", "name": "EARENDIL-312", "scid": 312, "plane": 13,
                     "stale": false, "last_received_at": "…", "violating_points": 1,
                     "value": 23.1, "first_crossed_at": "2026-11-08T02:35:02Z"}],
@@ -373,10 +461,10 @@ commanding, workspace, fleet and contacts) assigns its own priority.
 | `alarm` | 1 critical, 2 caution | `critical` / `caution` | `{source, severity, point, condition}` of each spacecraft's **worst** active alarm episode (critical, then unacknowledged, then newest) | `source` (`catalog_monitoring` / `ground_limit`), `acknowledged` (members acknowledged), `point` (with `unit`), `condition` (the episode's `source_state`), `spacecraft` (with `value` = last value, `first_crossed_at` = episode opened, `episode_id`, `status` `new`/`acknowledged`, `assignee`) |
 | `command_failed` | 1 | `critical` | `{command, outcome}`, failures within `failure_lookback_s` | `command {id, name}`, `outcome` (`failed` = release or verify failed, `indeterminate` = release uncertain), `command_requests`, `spacecraft` (resolved targets) |
 | `approval` | 2 | `caution` | one item: decisions waiting on the viewer: standalone approval-pending requests they didn't make, plus **command groups** awaiting their GO (one each) | `command_requests` (standalone only), `command_groups [{id, title, member_count, target_count, requested_by, requested_at}]`, `spacecraft`; `count` = requests + groups |
-| `stale` | 2 | `stale` | plane (`plane: null` = no plane metadata) | `plane`, `spacecraft` |
+| `stale` | 2 | `stale` | plane (`plane: null` = no plane metadata) | `plane`, `spacecraft` (first page, longest silent first) |
 | `setup` | 3 | `off` | one per readiness finding with severity `blocker` or `not_set_up` | `finding` (the readiness finding: `id, area, severity, cause, title, body, affected_count, fix`) |
 | `limits_not_configured` | 3 | `off` | — (omitted when the limits app itself isn't installed; that is a `setup` item) | none |
-| `never_heard` | 3 | `off` | one item | `spacecraft` |
+| `never_heard` | 3 | `off` | one item | `spacecraft` (first page, by SCID) |
 | `change_set_stale` (BACKLOG 8d) | 3 | `off` | at most one: the mission's active change set (open or in review) when its oldest staged change was staged more than 24 h ago (a set with nothing staged raises nothing) | `change_set {id, state: open \| in_review, staged_count, base_revision, opened_at, oldest_staged_at, submitted_at, authors [{kind, id, name}]}` (link: Setup's staged review); `count` = staged changes; `since` = `oldest_staged_at`. `change_set` is `null` on every other kind |
 | `flight_event` (built, flight-events.md) | 1 critical, 2 caution | `critical` / `caution` | `{severity, point name, value}` of active `catalog_monitoring` episodes on a state rule (`enumerated`/`boolean`/`string`) | as `alarm` (`source` always `catalog_monitoring`; `spacecraft[].first_crossed_at` = the spacecraft-time `entered_at`), plus `event {value_json, entered_at}` (`entered_at` = earliest in the group) |
 
@@ -389,6 +477,12 @@ commanding, workspace, fleet and contacts) assigns its own priority.
   change; setup / never-heard = `null`.
 - `due_at` (time to consequence: next AOS, umbra entry, release time) is **always `null` for now**.
   It fills in with M7 (passes) and D1 (propagation).
+- `member_count`: how many spacecraft the item names in all. `spacecraft` is the **first page** of
+  them, at most 10 (`Issue.member_page_size/0`), the worst or most recent first in the order the
+  source ranks them; `member_count` can be larger. The `stale` and `never_heard` items group a
+  whole fleet under one cause and always page; for the other kinds `member_count` equals
+  `spacecraft.length`. The full list is the fleet read filtered by state (`GET /fleet`, the Fleet
+  screen's `?state=stale|never_heard`, plus `plane`), never part of this response.
 - Groups can have one member. The server groups every identical cause; the UI may show small
   groups as individual rows.
 - `spacecraft` members are ordered oldest-first by `since` for alarms, fleet order otherwise.
@@ -742,12 +836,35 @@ Errors: `404 spacecraft_not_found`.
 
 Query: `from` and `to` are ISO-8601 (default: the last hour ending now); `spacecraft_id` is
 optional but you almost always want it; for M10, `max_points` is 1–2000 (default 500). M10 also takes `time_axis=generation|receipt` (default `generation`): `receipt` buckets by the time each
-sample was **received** (a late sample lands where it arrived), through the bounded raw path (the native
-QuestDB decimation is on the generation timestamp), so it can answer `truncated: true` over a dense
-window where the generation axis would decimate; the response echoes `time_axis`. History
+sample was **received** (a late sample lands where it arrived): the store groups by the receipt column
+(the generation axis is QuestDB `SAMPLE BY`), so a dense window is aggregated, never cut; the response
+echoes `time_axis`. History
 windows are capped at 31 days; intervals are not. Bad values get `422 invalid_params` with
 `details` keyed by parameter. URL-encode `point_id` (ids contain dots, and some may contain
 slashes).
+
+## `GET /api/v1/missions/:mission_id/spacecraft/:spacecraft_id/alarm-context` (QA-9401, owner: telemetry)
+
+What Investigate, History and the phone alarm tab read once they know the point, in one request. `spacecraft_id` is an id or `scid:<n>`. Every section is the body of the read it stands in for.
+
+- `subject=alarm` (default): `from`, `to`, `max_points` as the history read; hints `alarm` (an alarm row id) and `point`; `sisters=1` (count) or `sisters=panel` (count and the sparklines of the first twelve). Returns `{spacecraft_id, alarm, point, episode, resolved, trend: {history, intervals, unavailable}, sisters}`: `alarm` is the craft's picked active alarm (a `/alarms` row), `episode` its open episode with events (`/alarm-episodes/:id`), `resolved` the newest cleared episode when there is no alarm, `trend` the point's history and limit intervals, `sisters` `{plane, total, sparks}`. A trend section that could not be read is `null` and named in `unavailable`. `episode.spacecraft.in_contact` and `next_aos_at` are `null` here.
+- `subject=episode`: `episode` hint, `max_points`. Returns `{spacecraft_id, episode_id, window, trend, occurrences}`: the named episode (one of this craft's), else the newest-opened open one, else the newest in 90 days; `window` is two hours either side of it, never past now; `occurrences` is `GET /alarm-episodes/:id/history?scope=alarm&limit=200`.
+- Also: `GET /fleet?plane_of=<spacecraft>` (that craft's plane page) and `GET /alarms?sisters_of=<spacecraft>` (the plane's other craft alarming on the point of its alarm, `alarm` and `point` as hints), so the sisters panel needs neither the row nor the alarm first.
+
+## `GET /api/v1/missions/:mission_id/telemetry/points/:point_id/histories`
+
+The same window for up to 50 spacecraft in one read (QA-2411; the sister sparklines). Query: `from`,
+`to`, `max_points` as M10, and `spacecraft_ids` (comma-separated, 1 to 50, required). One store
+statement, not one per spacecraft.
+
+```json
+{"data": {"point_id": "EPS.VBAT", "from": "…", "to": "…", "bucket_width_ms": 900000,
+  "series": [{"spacecraft_id": "…", "resolution": "raw",
+              "buckets": [{"t", "t_end", "min", "max", "last", "mean", "count"}]}]}}
+```
+
+One series per requested spacecraft, in request order; a spacecraft with no samples has `buckets: []`.
+`resolution` is per series, as in M10. Numeric points only (a boolean or text point has no buckets).
 
 ## `GET /api/v1/missions/:mission_id/telemetry/points/:point_id/history`
 
@@ -760,11 +877,18 @@ the window's first day, the same as QuestDB `ALIGN TO CALENDAR`); there are at m
 {"data": {
   "point_id": "EPS.VBAT", "unit": "V", "description": null, "spacecraft_id": "spacecraft-earendil-312",
   "from": "2026-11-08T01:41:17.000Z", "to": "2026-11-08T02:41:17.000Z",
-  "bucket_width_ms": 7200, "truncated": false,
+  "bucket_width_ms": 7200, "truncated": false, "resolution": "raw",
   "buckets": [{"t": "2026-11-08T01:41:17.000Z", "t_end": "2026-11-08T01:41:24.200Z",
-               "min": 23.4, "max": 23.6, "mean": 23.5, "count": 7}]
+               "min": 23.4, "max": 23.6, "last": 23.5, "mean": 23.5, "count": 7}]
 }}
 ```
+
+- **`resolution`** (R46, ruling 4): `raw` when the window holds at most 10,000 samples (one read's cap)
+  and every sample is in a bucket (the buckets are only the chart's width); `bucketed` when it holds
+  more and the store aggregated it (QuestDB, min, max, mean, last and count per bucket of
+  `bucket_width_ms`). A numeric window is never cut: `truncated` stays `false`. Draw a `bucketed`
+  read as the min-max band with `last` as the line and say "Bucketed: 1 point per 30 s". Every
+  bucket has `min <= last <= max`.
 
 - `unit` / `description`: same source and caveats as the alarm `point.unit` / `point.description`.
 - **`kind`** (#696) says how to show the point, from its declared data type: `numeric` (buckets, as
@@ -781,10 +905,11 @@ the window's first day, the same as QuestDB `ALIGN TO CALENDAR`); there are at m
 - **One craft**: `spacecraft_id` is **required** for a `boolean` or `text` point (`422 invalid_params`
   `details.spacecraft_id` otherwise): two craft's interleaved values mean nothing. For these points
   `changes` is `null` on a numeric point.
-- The window is read raw on the chosen clock, bounded at 20,000 samples; `truncated: true` also means
-  there were more than `max_points` changes and the **oldest** were dropped to fit.
-- `truncated: true` means the raw-sample fallback (used on backends without native decimation)
-  hit its 20,000-sample cap. Narrow the window if you see it.
+- The window is read raw on the chosen clock, bounded at 10,000 samples (the store's cap, read as one
+  more to learn the window is larger); `truncated: true` means the window held more and the **oldest**
+  were dropped, or there were more than `max_points` changes and the oldest were dropped to fit.
+- For a numeric point `truncated: true` happens only on a backend that cannot aggregate (the
+  raw-sample fallback), which keeps the **newest** 10,000 samples. Narrow the window if you see it.
 - `503 history_unavailable`: the history store can't be reached (in this worktree's dev env,
   QuestDB isn't running; see the qa runbook). Show the chart's unavailable state.
 - Refetch on `invalidate` with `telemetry`, throttled. For a live tail, prefer the planned

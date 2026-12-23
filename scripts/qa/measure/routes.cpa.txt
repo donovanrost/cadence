@@ -1,0 +1,41 @@
+# route|query|class override (empty: AU1's klass rules). Same paths AU1 timed, plus the new ones. Order = report order.
+# --- the 13 routes AU1 found over target
+/missions/:mission_id/action-queue
+/missions/:mission_id/counts
+/missions/:mission_id/contact-plans/days
+/missions/:mission_id/fleet
+/missions/:mission_id/contact-plans
+/missions/:mission_id/spacecraft/:spacecraft_id/uplink
+/missions/:mission_id/command-groups
+/missions/:mission_id/command-groups/:command_group_id/verifier-series
+/missions/:mission_id/contact-planning
+/missions/:mission_id/contact-plans/setup
+/missions/:mission_id/contact-plans/demand
+/missions/:mission_id/contact-planning/templates
+/missions/:mission_id/contact-plans/:plan_id
+# --- events and passes
+/missions/:mission_id/events
+/missions/:mission_id/events|kind=data&limit=500|data
+/missions/:mission_id/passes/:pass_id||detail
+# --- named by R nodes
+/missions/:mission_id/command-groups/:command_group_id
+/missions/:mission_id/contact-planning/requirements/:requirement_id
+/missions/:mission_id/routing-rules
+/missions/:mission_id/predicted-passes
+/missions/:mission_id/pass-review
+/missions/:mission_id/pass-review/rows
+/missions/:mission_id/pass-review/daily
+/missions/:mission_id/contact-findings
+/missions/:mission_id/readiness
+/missions/:mission_id/profiles
+/missions/:mission_id/profiles/:profile_id
+/missions/:mission_id/spacecraft/:spacecraft_id
+/missions/:mission_id/spacecraft/:spacecraft_id/configuration/workspace
+/organizations/:organization_id/missions
+/missions/:mission_id/contact-plans/:plan_id/passes
+/missions/:mission_id/dashboards/:dashboard_id
+/missions/:mission_id/dashboards/scope-spacecraft|limit=10|list_page
+/missions/:mission_id/telemetry/points/:point_id/history
+/missions/:mission_id/telemetry/points/:numeric_point_id/history|from={now-30d}&to={now}|data
+/missions/:mission_id/alarms
+/missions/:mission_id/telemetry/points

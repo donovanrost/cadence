@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { TAKEOVER_SLOT_CLASS } from "./takeover-slot.ts";
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import MobileTabBar from "./MobileTabBar.vue";
@@ -18,6 +19,7 @@ import { provideRuntimeStatus } from "./runtime-status.ts";
 import RuntimeBanner from "./RuntimeBanner.vue";
 import { useRuntimeBanner } from "./runtime-banner.ts";
 import { useAdminOrgSelect } from "./admin-org.ts";
+import ScreenScope from "@/observability/screen/ScreenScope.vue";
 import { useRouteFocus } from "./route-focus.ts";
 
 const route = useRoute();
@@ -94,7 +96,7 @@ const { announcement } = useRouteFocus(main);
     >
     <!-- U19: takeover screens replace the top bar with their own header (TakeoverHeader
          teleports into this target, outside <main>). -->
-    <div v-if="mode === 'takeover'" id="ap-takeover-header" class="contents" />
+    <div v-if="mode === 'takeover'" id="ap-takeover-header" :class="TAKEOVER_SLOT_CLASS" />
     <TopBar v-else :scope="scope">
       <template #status><slot name="topbar-status" /></template>
       <template #setup-status><slot name="topbar-setup-status" /></template>
@@ -137,8 +139,10 @@ const { announcement } = useRouteFocus(main);
           <p v-if="switching" role="status" class="m-0 font-mono text-sm text-text-3 uppercase">
             Opening {{ switching }} as platform admin…
           </p>
-          <NotFoundScreen v-else-if="unknownScope" :sentence="unknownScope" />
-          <RouterView v-else />
+          <ScreenScope v-else>
+            <NotFoundScreen v-if="unknownScope" :sentence="unknownScope" />
+            <RouterView v-else />
+          </ScreenScope>
         </main>
         <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
         <!-- Setup bottom bar (staged changes), composed in App.vue; stays put while main scrolls. -->

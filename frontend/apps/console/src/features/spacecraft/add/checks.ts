@@ -30,7 +30,7 @@ export function batchChecks(
           key: "identity",
           label: "Identity",
           verdict: "pass",
-          sentence: `${plural(n, "name")} and SCIDs are unique in this mission`,
+          sentence: "SCIDs are unique in this mission",
         }
       : {
           key: "identity",
@@ -60,7 +60,7 @@ export function batchChecks(
           key: "orbit",
           label: "Orbit",
           verdict: "pass",
-          sentence: `Planes ${planes[0]}${planes.length > 1 ? `–${planes.at(-1)}` : ""} will appear on the constellation view`,
+          sentence: `Planes ${planes[0] ?? ""}${planes.length > 1 ? `–${planes.at(-1) ?? ""}` : ""} will appear on the constellation view`,
         }
       : {
           key: "orbit",

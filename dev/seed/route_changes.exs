@@ -70,9 +70,25 @@ defmodule EarendilRouteChanges do
     }
   end
 
-  def submit(_client, _mission_id, _source, _summary, []), do: :applied
+  # A stored change set holds at most 1,000 ops (Cadence.Fleet.ChangeSets.Limits, QA-12701), so a
+  # writer that can pass it submits a set before it is full and starts the next. `approve` is the
+  # seed's second administrator approving the set in review; the last set is returned to the caller.
+  @set_limit 1_000
 
-  def submit(client, mission_id, name, summary, ops) do
+  def set_limit, do: @set_limit
+
+  @doc "Splits `ops` into the pieces one set takes: the first `room` ops, then `limit` at a time."
+  @spec pieces([map()], integer(), pos_integer()) :: [[map()]]
+  def pieces(ops, room, limit \\ @set_limit) do
+    {first, rest} = Enum.split(ops, max(room, 0))
+    [first | Enum.chunk_every(rest, limit)]
+  end
+
+  def submit(client, mission_id, name, summary, ops, approve \\ &no_approver/0)
+
+  def submit(_client, _mission_id, _source, _summary, [], _approve), do: :applied
+
+  def submit(client, mission_id, name, summary, ops, approve) do
     path = "/missions/#{mission_id}/config"
     source = %{"kind" => "dev_seed", "name" => name}
     {client, set} = current_set(client, path, source)
@@ -82,24 +98,52 @@ defmodule EarendilRouteChanges do
         {:in_review, id, version}
 
       _ ->
-        client = stage(client, path, source, summary, missing_ops(ops, set))
+        missing = missing_ops(ops, set)
+        pieces = pieces(missing, @set_limit - staged_count(set))
+        client = stage_pieces(client, path, source, summary, pieces, approve)
         {client, set} = current_set(client, path, source)
-
-        {_, result} =
-          request!(client, :post, "#{path}/change-sets/#{set["id"]}/submit", %{
-            reason: summary,
-            expected_version: set["version"]
-          })
-
-        case result do
-          %{"state" => "in_review", "change_set_id" => id, "version" => version} ->
-            {:in_review, id, version}
-
-          %{"state" => "applied"} ->
-            :applied
-        end
+        finish(client, path, summary, set)
     end
   end
+
+  defp no_approver,
+    do: raise("This change needs more than one change set and no approver was given")
+
+  # Every piece but the last fills a set that is submitted and approved before the next starts.
+  defp stage_pieces(client, path, source, summary, [last], _approve),
+    do: stage(client, path, source, summary, last)
+
+  defp stage_pieces(client, path, source, summary, [piece | rest], approve) do
+    client = stage(client, path, source, summary, piece)
+    {client, set} = current_set(client, path, source)
+    {client, _result} = submit_set(client, path, summary, set)
+    approve.()
+    stage_pieces(client, path, source, summary, rest, approve)
+  end
+
+  defp finish(client, path, summary, set) do
+    {_client, result} = submit_set(client, path, summary, set)
+
+    case result do
+      %{"state" => "in_review", "change_set_id" => id, "version" => version} ->
+        {:in_review, id, version}
+
+      %{"state" => "applied"} ->
+        :applied
+    end
+  end
+
+  defp submit_set(client, path, summary, set),
+    do:
+      request!(client, :post, "#{path}/change-sets/#{set["id"]}/submit", %{
+        reason: summary,
+        expected_version: set["version"]
+      })
+
+  defp staged_count(nil), do: 0
+
+  defp staged_count(set),
+    do: set["changes"] |> Enum.map(&length(&1["ops"])) |> Enum.sum()
 
   defp current_set(client, path, source) do
     {client, %{"change_set" => set}} = request!(client, :get, path)

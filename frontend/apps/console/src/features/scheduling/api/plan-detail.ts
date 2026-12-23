@@ -17,7 +17,7 @@ import { repairInfoReader } from "../repair-info.ts";
 /** One conflict / at-risk entry; fields depend on `code`, so the code-specific ones are optional. */
 const planIssue = d.object({
   code: d.known(["selected_contacts_overlap", "station_unavailable", "station_degraded"]),
-  snapshot_ids: d.array(d.token),
+  snapshot_ids: d.cut(d.token, 5_000, "Conflicting pass ids"),
   spacecraft_id: d.optional(d.nullable(d.token)),
   ground_station_id: d.optional(stationIdReader),
   window_id: d.optional(d.token),
@@ -32,7 +32,7 @@ const approvalReader = d.nullable(
     at: d.timestamp,
     // free-text: the reviewer's note
     reason: d.nullable(d.string),
-    exceptions: d.array(
+    exceptions: d.cut(
       d.object({
         requirement_id: d.token,
         requirement_version: d.nullable(d.integer),
@@ -40,6 +40,7 @@ const approvalReader = d.nullable(
         reason: d.string,
       }),
       5_000,
+      "Plan approval exceptions",
     ),
   }),
 );
@@ -57,13 +58,14 @@ const previousRoundReader = d.nullable(
     round: d.integer,
     version: d.integer,
     approval: approvalReader,
-    acknowledgements: d.array(
+    acknowledgements: d.cut(
       d.object({
         requirement_id: d.token,
         // free-text: the approver's reason for accepting the gap
         reason: d.string,
       }),
       5_000,
+      "Previous round acknowledgements",
     ),
   }),
 );
@@ -78,7 +80,7 @@ const executionReader = d.nullable(
     failed: d.integer,
     /** #793: the providers of the plan's bookings, sorted; the callout names one or says "the providers". */
     // free-text: provider display names, shown as written.
-    provider_names: d.array(d.string, 100),
+    provider_names: d.cut(d.string, 100, "Plan provider names"),
     /** #355 (#1205): confirmed bookings, and passes skipped because their booking window closed. */
     reserved_count: d.integer,
     skipped_count: d.integer,
@@ -89,7 +91,7 @@ const unconfirmedReader = d.nullable(
   d.object({
     window_ms: d.integer,
     booked: d.integer,
-    passes: d.array(
+    passes: d.cut(
       d.object({
         snapshot_id: d.token,
         // null when the booking has no provider recorded yet (api drift sweep 11-13)
@@ -97,6 +99,7 @@ const unconfirmedReader = d.nullable(
         sent_at: d.timestamp,
       }),
       5_000,
+      "Unconfirmed plan passes",
     ),
   }),
 );
@@ -114,6 +117,7 @@ export const longestGapReader = d.optional(
   ),
 );
 const freezeProvider = d.object({ id: d.nullable(d.token), name: d.nullable(d.string) });
+const expiringProvider = d.object({ provider: freezeProvider, at: d.timestamp });
 /** The earliest offer expiry among passes not yet sent (ux: "Next offer expires"); may be past. */
 const providerFreezeReader = d.optional(
   d.nullable(
@@ -121,9 +125,7 @@ const providerFreezeReader = d.optional(
       at: d.timestamp,
       provider: freezeProvider,
       snapshot_id: d.nullable(d.token),
-      by_provider: d.optional(
-        d.array(d.object({ provider: freezeProvider, at: d.timestamp }), 100),
-      ),
+      by_provider: d.optional(d.cut(expiringProvider, 100, "Offer expiry providers")),
     }),
   ),
 );
@@ -138,58 +140,70 @@ export const bookingStates = [
 ] as const;
 export type BookingState = (typeof bookingStates)[number];
 
+/** One pass of a plan (`passes[]`), on the detail and on a page of passes. */
+const planPassReader = d.object({
+  snapshot_id: d.token,
+  spacecraft_id: d.nullable(d.token),
+  station: stationReader,
+  starts_at: d.timestamp,
+  ends_at: d.timestamp,
+  synthetic: d.boolean,
+  locked: d.boolean,
+  /** U58 (b), #361: a single-connection listener overlap with another pass; absent before #640. */
+  listener_overlap: listenerOverlapKey,
+  /** That offer's expiry (domain c38bb5de). */
+  expires_at: d.optional(d.nullable(d.timestamp)),
+  /**
+   * api 8e: this pass's booking in the approved version; null before execution. state is
+   * never_sent | confirmed | uncertain | rejected | failed (kept as a token: a new state
+   * reads as plain, it doesn't fail the plan). reason `sending` while requesting.
+   */
+  booking: d.optional(
+    d.nullable(
+      d.object({
+        state: d.knownText(bookingStates),
+        // free-text: an open vocabulary (provider codes); words in booking-state.ts with a fallback
+        reason: d.optional(d.nullable(d.token)),
+        at: d.optional(d.nullable(d.timestamp)),
+        /** The provider's own text (ux: appended in quotes). */
+        detail: d.optional(d.nullable(d.string)),
+        /**
+         * #355 (#1205): Cadence skipped it at booking time, its window closed (reason
+         * opportunity_expired, detail null).
+         */
+        skipped: d.boolean,
+        retryable: d.optional(d.nullable(d.boolean)),
+        retry_after_seconds: d.optional(d.nullable(d.integer)),
+        /** Operator resolutions (operator_not_booked / rejected / not_sent): who and when. */
+        resolved: d.optional(
+          d.nullable(
+            d.object({
+              // api a6aaa60a: kind comes from the error document and may be absent (shared actor).
+              by: actor,
+              at: d.timestamp,
+            }),
+          ),
+        ),
+      }),
+    ),
+  ),
+});
+
+/** The plan's passes are paged: `passes_page` says how many there are in all (api `GET .../passes`). */
+const passesPage = d.object({ total: d.integer, offset: d.integer, limit: d.integer });
+const passesPageReader = d.object({
+  passes: d.cut(planPassReader, 5_000, "Plan passes"),
+  passes_page: passesPage,
+});
+
+/** How many passes one request carries; the server's default page. */
+const PASSES_PAGE = 500;
+
 export const planDetailReader = d.object({
   ...planRow,
-  passes: d.array(
-    d.object({
-      snapshot_id: d.token,
-      spacecraft_id: d.nullable(d.token),
-      station: stationReader,
-      starts_at: d.timestamp,
-      ends_at: d.timestamp,
-      synthetic: d.boolean,
-      locked: d.boolean,
-      /** U58 (b), #361: a single-connection listener overlap with another pass; absent before #640. */
-      listener_overlap: listenerOverlapKey,
-      /** That offer's expiry (domain c38bb5de). */
-      expires_at: d.optional(d.nullable(d.timestamp)),
-      /**
-       * api 8e: this pass's booking in the approved version; null before execution. state is
-       * never_sent | confirmed | uncertain | rejected | failed (kept as a token: a new state
-       * reads as plain, it doesn't fail the plan). reason `sending` while requesting.
-       */
-      booking: d.optional(
-        d.nullable(
-          d.object({
-            state: d.knownText(bookingStates),
-            // free-text: an open vocabulary (provider codes); words in booking-state.ts with a fallback
-            reason: d.optional(d.nullable(d.token)),
-            at: d.optional(d.nullable(d.timestamp)),
-            /** The provider's own text (ux: appended in quotes). */
-            detail: d.optional(d.nullable(d.string)),
-            /**
-             * #355 (#1205): Cadence skipped it at booking time, its window closed (reason
-             * opportunity_expired, detail null).
-             */
-            skipped: d.boolean,
-            retryable: d.optional(d.nullable(d.boolean)),
-            retry_after_seconds: d.optional(d.nullable(d.integer)),
-            /** Operator resolutions (operator_not_booked / rejected / not_sent): who and when. */
-            resolved: d.optional(
-              d.nullable(
-                d.object({
-                  // api a6aaa60a: kind comes from the error document and may be absent (shared actor).
-                  by: actor,
-                  at: d.timestamp,
-                }),
-              ),
-            ),
-          }),
-        ),
-      ),
-    }),
-    5_000,
-  ),
+  passes: d.cut(planPassReader, 5_000, "Plan passes"),
+  /** The detail carries the first page of passes; `fetchPlan` reads the rest. */
+  passes_page: passesPage,
   demand: d.object({
     rule_met: d.integer,
     rule_total: d.integer,
@@ -199,12 +213,13 @@ export const planDetailReader = d.object({
       contacts_short: d.integer,
       gaps: d.integer,
     }),
-    spacecraft: d.array(
+    spacecraft: d.cut(
       d.object({
         spacecraft_id: d.token,
         rule_met: d.boolean,
         contacts: d.object({ have: d.integer, need: d.nullable(d.integer) }),
-        reasons: d.array(d.string),
+        // bound: one entry per distinct failure code, uniq'd (apps/cadence_contact_planning/lib/cadence/contact_planning/contact_plan_overview/demand.ex:101-108); the codes are the closed set in plan-reasons.ts
+        reasons: d.array(d.string, 1_000),
         longest_gap: longestGapReader,
         /** Requested uplink legs, not confirmed; `need` null until rules carry a count. */
         uplink_passes: d.optional(
@@ -212,8 +227,9 @@ export const planDetailReader = d.object({
         ),
       }),
       5_000,
+      "Plan demand spacecraft",
     ),
-    rules: d.array(
+    rules: d.cut(
       d.object({
         requirement_id: d.token,
         version: d.integer,
@@ -223,23 +239,25 @@ export const planDetailReader = d.object({
         window: d.object({ from: d.nullable(d.timestamp), to: d.nullable(d.timestamp) }),
       }),
       5_000,
+      "Plan demand rules",
     ),
   }),
   provider_freeze: providerFreezeReader,
-  unmet: d.array(
+  unmet: d.cut(
     d.object({
       requirement_id: d.token,
       requirement_version: d.integer,
       spacecraft_id: d.nullable(d.token),
-      why: d.array(d.string),
+      why: d.cut(d.string, 1_000, "Unmet reasons"),
     }),
     5_000,
+    "Plan unmet requirements",
   ),
   /** `selected_contacts_overlap` (spacecraft_id) or `station_unavailable` (station window, U26). Both block. */
-  conflicts: d.array(planIssue, 5_000),
+  conflicts: d.cut(planIssue, 5_000, "Plan conflicts"),
   /** `station_degraded`: passes inside a degraded window; a warning only (U26). */
   at_risk: (value: unknown, path?: string) =>
-    value === undefined ? [] : d.array(planIssue, 5_000)(value, path),
+    value === undefined ? [] : d.cut(planIssue, 5_000, "Plan at-risk passes")(value, path),
   /**
    * api cf3cd37a: counts of the approved version's bookings; null before there are any.
    * requested = sent + never_sent; sent = confirmed + uncertain + rejected + failed.
@@ -257,7 +275,7 @@ export const planDetailReader = d.object({
     value === undefined ? null : approvalReader(value, path),
   /** qa #30: the day's repair chain, root first then each applied repair; null on older servers. */
   chain: (value: unknown, path?: string) =>
-    value === undefined ? null : d.array(planRef, 100)(value, path),
+    value === undefined ? null : d.cut(planRef, 100, "Plan repair chain")(value, path),
   /**
    * qa #30: the id of the plan a new Re-plan starts from (latest applied repair, else the root).
    * The server sends a bare id; an `{id, version}` object is accepted too (the doc doesn't say).
@@ -294,7 +312,7 @@ export type PlanDetail = Decoded<typeof planDetailReader>;
 export type PlanIssue = PlanDetail["conflicts"][number];
 export type PlanPass = PlanDetail["passes"][number];
 
-export function fetchPlan(
+export async function fetchPlan(
   missionId: MissionId,
   planId: string,
   signal?: AbortSignal,
@@ -302,9 +320,78 @@ export function fetchPlan(
   version?: number | null,
 ): Promise<ApiResult<PlanDetail>> {
   const q = version != null ? `?version=${version}` : "";
-  return request(
+  const first = await request(
     `${base(missionId)}/${encodeURIComponent(planId)}${q}`,
     planDetailReader,
     signal ? { signal } : {},
   );
+  if (!first.ok) return first;
+  return withAllPasses(missionId, planId, version ?? null, first.value, signal);
+}
+
+/**
+ * The plan K1 opens for a day (QA-5403): the server picks it (`GET /contact-plans/current`), so this
+ * read starts with the day's plans and not after them. `null` is a day with no plan to open. The
+ * rest of its passes are read as for `fetchPlan`.
+ */
+export async function fetchCurrentPlan(
+  missionId: MissionId,
+  day: string,
+  signal?: AbortSignal,
+  version?: number | null,
+): Promise<ApiResult<PlanDetail | null>> {
+  const v = version != null ? `&version=${version}` : "";
+  const first = await request(
+    `${base(missionId)}/current?day=${encodeURIComponent(day)}${v}`,
+    d.object({ plan: d.nullable(planDetailReader) }),
+    signal ? { signal } : {},
+  );
+  if (!first.ok) return first;
+  const plan = first.value.plan;
+  if (!plan) return { ok: true, value: null };
+  return withAllPasses(missionId, plan.id, version ?? null, plan, signal);
+}
+
+/** Pages of a plan's passes read at once after the first (DEC-R52-2). */
+export const PLAN_PASS_PARALLEL = 6;
+
+/**
+ * The detail's passes are its first page. The Gantt draws the whole plan, so the rest are read
+ * (`GET .../passes`, one page each). The detail's `passes_page.total` says how many there are, so
+ * the offsets are known up front and read `PLAN_PASS_PARALLEL` at a time, in order (DEC-R52-2): serial
+ * depth is 1 + ceil(pages / 6), not the page count. A failed page fails the read, so the screen
+ * shows the retry and never a plan with passes missing.
+ */
+export async function withAllPasses<
+  T extends {
+    passes: readonly PlanPass[];
+    passes_page: { total: number; offset: number; limit: number };
+  },
+>(
+  missionId: MissionId,
+  planId: string,
+  version: number | null,
+  plan: T,
+  signal?: AbortSignal,
+): Promise<ApiResult<T>> {
+  const total = plan.passes_page.total;
+  const offsets: number[] = [];
+  for (let o = plan.passes_page.offset + plan.passes_page.limit; o < total; o += PASSES_PAGE)
+    offsets.push(o);
+  const v = version != null ? `&version=${version}` : "";
+  const pageAt = (offset: number) =>
+    request(
+      `${base(missionId)}/${encodeURIComponent(planId)}/passes?offset=${offset}&limit=${PASSES_PAGE}${v}`,
+      passesPageReader,
+      signal ? { signal } : {},
+    );
+  const passes: PlanPass[] = [...plan.passes];
+  for (let i = 0; i < offsets.length; i += PLAN_PASS_PARALLEL) {
+    const pages = await Promise.all(offsets.slice(i, i + PLAN_PASS_PARALLEL).map(pageAt));
+    for (const page of pages) {
+      if (!page.ok) return page;
+      passes.push(...page.value.passes);
+    }
+  }
+  return { ok: true, value: { ...plan, passes } };
 }

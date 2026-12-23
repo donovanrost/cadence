@@ -95,7 +95,8 @@ export const detailReader = object({
   commanding_enabled: decoders.optional(nullable(boolean)),
   telemetry_enabled: decoders.optional(nullable(boolean)),
   telemetry: telemetryFreshness,
-  routing_rules: array(rule, 1000),
+  // grows with the profile's and the craft's own routes (no server bound): thins past 1,000, the count kept (QA-2416)
+  routing_rules: decoders.cut(rule, 1000, "Routing rules"),
   readiness: object({ ready: boolean, checks: array(check, 20) }),
 });
 

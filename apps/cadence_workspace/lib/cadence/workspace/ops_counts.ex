@@ -10,7 +10,6 @@ defmodule Cadence.Workspace.OpsCounts do
 
   alias Cadence.Attention.Issues
   alias Cadence.Contacts.ReservationContactSummary
-  alias Cadence.Fleet.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Telemetry.AlarmActions
 
@@ -27,6 +26,8 @@ defmodule Cadence.Workspace.OpsCounts do
     limits_configured? =
       MonitoredParameters.configured?(organization_id, mission_id)
 
+    posture = FleetStatus.posture(organization_id, mission_id, now: now)
+
     %{
       observed_at: now,
       alarms: alarms(scope, mission_id, limits_configured?),
@@ -34,22 +35,15 @@ defmodule Cadence.Workspace.OpsCounts do
         commands(
           CommandCounts.load(organization_id, mission_id, scope.user && scope.user.user_id)
         ),
-      fleet: %{total: Spacecraft.fleet_summary(organization_id, mission_id).total},
+      fleet: %{total: posture.counts.total},
       contacts:
-        contacts(
-          ReservationContactSummary.contact_summary(
-            organization_id,
-            mission_id,
-            DateTime.utc_now()
-          )
-        ),
+        contacts(ReservationContactSummary.mission_contact(organization_id, mission_id, now)),
       # Open "needs acknowledgment" items (DECISIONS #54): Now's queue header and mobile badge.
       attention: Issues.counts(organization_id, mission_id),
       # Whether the runtime applied its active generation (ux U38 banner); a recorded lookup.
       runtime: MissionRuntimeStatus.status(organization_id, mission_id),
       # The top bar's posture: GET /fleet's counts by FleetStatus's own rule, without the rows.
-      posture:
-        posture(FleetStatus.posture(organization_id, mission_id, now: now), limits_configured?)
+      posture: posture(posture, limits_configured?)
     }
   end
 
@@ -88,8 +82,7 @@ defmodule Cadence.Workspace.OpsCounts do
   # From booked reservations; nil when the mission has none (not tracked).
   defp contacts(%{tracked?: false}), do: nil
 
-  defp contacts(%{by_spacecraft: by_spacecraft}),
-    do: %{in_contact: Enum.count(by_spacecraft, fn {_id, facts} -> facts.in_contact end)}
+  defp contacts(%{in_contact: in_contact}), do: %{in_contact: length(in_contact)}
 
   defp commands(counts) do
     %{

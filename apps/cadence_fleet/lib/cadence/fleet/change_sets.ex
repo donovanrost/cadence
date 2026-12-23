@@ -103,6 +103,10 @@ defmodule Cadence.Fleet.ChangeSets do
   def entity_entries(mission_id, kind, entity_id),
     do: Ledger.entity_entries(mission_id, kind, entity_id)
 
+  @doc "The ledger entries of several entities of one kind in one statement: `%{entity_id => entries}`."
+  def entity_entries_many(mission_id, kind, entity_ids),
+    do: Ledger.entity_entries_many(mission_id, kind, entity_ids)
+
   # Kinds
 
   @doc "The configuration kind module for a kind name."
@@ -117,6 +121,9 @@ defmodule Cadence.Fleet.ChangeSets do
   def current(organization_id, mission_id, lane \\ "configuration"),
     do: Status.current(organization_id, mission_id, lane)
 
+  @doc "The active configuration set's staged count, oldest staged time and authors, without its changes (`Status.staging_summary/1`)."
+  def staging_summary(mission_id), do: Status.staging_summary(mission_id)
+
   @doc "The view of one change set."
   def change_set(mission_id, change_set_id), do: Status.change_set(mission_id, change_set_id)
 
@@ -124,14 +131,22 @@ defmodule Cadence.Fleet.ChangeSets do
   def list_revisions(organization_id, mission_id, opts \\ []),
     do: Status.list_revisions(organization_id, mission_id, opts)
 
-  @doc "One revision with its entries."
-  def get_revision(organization_id, mission_id, number),
-    do: Status.get_revision(organization_id, mission_id, number)
+  @doc "Applied revisions of all of `mission_ids` since `since`, one read (`Status.applied_revisions/3`)."
+  def applied_revisions(organization_id, mission_ids, since),
+    do: Status.applied_revisions(organization_id, mission_ids, since)
 
-  @doc "What changed between two revisions."
-  def compare(mission_id, from, to), do: Status.compare(mission_id, from, to)
+  @doc "One revision with a page of its entries (`limit`, `after`)."
+  def get_revision(organization_id, mission_id, number, opts \\ []),
+    do: Status.get_revision(organization_id, mission_id, number, opts)
 
-  @doc "The history of one entity across revisions."
-  def entity_history(mission_id, kind, entity_id),
-    do: Status.entity_history(mission_id, kind, entity_id)
+  @doc "What changed between two revisions: a page of entities (`limit`, `after`)."
+  def compare(mission_id, from, to, opts \\ []), do: Status.compare(mission_id, from, to, opts)
+
+  @doc "A page of the revisions touching one entity, newest first (`limit`, `before`)."
+  def entity_revisions(organization_id, mission_id, kind, entity_id, opts \\ []),
+    do: Status.entity_revisions(organization_id, mission_id, kind, entity_id, opts)
+
+  @doc "The newest `count` revisions touching an entity under any of `kinds`, with its entries."
+  def recent_revisions(organization_id, mission_id, kinds, entity_id, count),
+    do: Status.recent_revisions(organization_id, mission_id, kinds, entity_id, count)
 end

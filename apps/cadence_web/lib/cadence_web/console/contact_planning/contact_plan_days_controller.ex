@@ -2,14 +2,12 @@ defmodule CadenceWeb.Console.ContactPlanning.ContactPlanDaysController do
   @moduledoc """
   DECISIONS #100: `GET /contact-plans/days?from=YYYY-MM-DD&to=YYYY-MM-DD` (≤ 14 days), K1's day
   strip in one read. The days and plans come from `Cadence.ContactPlanning.ContactPlanDays`; here, as the
-  plan list does, each plan's state gains the derived words (interrupted, unconfirmed) and its
-  execution counts. Contract: docs/apogee/api/scheduling.md.
+  plan list does, each day carries its plan's execution counts. Contract: docs/apogee/api/scheduling.md.
   """
 
   use CadenceWeb, :controller
 
   alias Cadence.ContactPlanning.ContactPlanDays
-  alias Cadence.ContactPlanning.Planner
   alias CadenceWeb.Console.Fleet.ConfigJSON
   alias CadenceWeb.Console.Problem
 
@@ -20,29 +18,29 @@ defmodule CadenceWeb.Console.ContactPlanning.ContactPlanDaysController do
     with {:ok, from} <- date(params["from"], :from),
          {:ok, to} <- date(params["to"], :to),
          {:ok, days} <- ContactPlanDays.load(org, mission, from, to) do
-      json(conn, %{data: ConfigJSON.encode(%{days: Enum.map(days, &day(&1, org, mission))})})
+      json(conn, %{data: ConfigJSON.encode(%{days: Enum.map(days, &day/1)})})
     else
       {:error, {:invalid_params, details}} -> Problem.respond(conn, :invalid_params, details)
     end
   end
 
-  defp day(%{plan: nil} = day, _org, _mission),
+  defp day(%{plan: nil} = day),
     do:
-      Map.merge(day, %{
+      Map.merge(Map.delete(day, :execution), %{
         booked_count: nil,
         unconfirmed_count: nil,
         requested_count: nil,
         first_window_at: Map.get(day, :first_window_at)
       })
 
-  defp day(%{plan: plan} = day, org, mission) do
-    execution = Planner.confirmation_detail(org, mission, plan.id).execution || %{}
+  defp day(%{plan: plan, execution: execution} = day) do
+    execution = execution || %{}
 
-    Map.merge(day, %{
+    Map.merge(Map.delete(day, :execution), %{
       plan: %{
         id: plan.id,
         version: plan.version,
-        state: Planner.plan_state(org, mission, plan.id, plan.state)
+        state: plan.state
       },
       # Plan detail's execution counts (passes): confirmed, uncertain (unconfirmed), requested.
       booked_count: execution[:confirmed],

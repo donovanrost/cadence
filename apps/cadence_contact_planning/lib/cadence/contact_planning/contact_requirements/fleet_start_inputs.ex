@@ -8,7 +8,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.FleetStartInputs do
     ContactRequirementTemplates,
     TemplateDays,
     TemplateSupersession,
-    TemplateTargets
+    TemplateTargets.Reads
   }
 
   alias Cadence.ContactPlanning.PlanningPolicies.FleetPlanningPolicies
@@ -205,7 +205,8 @@ defmodule Cadence.ContactPlanning.ContactRequirements.FleetStartInputs do
     as_of = as_of || DateTime.truncate(DateTime.utc_now(), :second)
 
     with {:ok, rows} <- active_template_rows(org, mission, false) do
-      planned = Enum.map(rows, &fan_out(&1, window, as_of))
+      counts = Reads.counts(org, mission, template_targets(rows))
+      planned = Enum.map(rows, &fan_out(&1, window, as_of, counts[key(&1)].count))
 
       {:ok,
        %{
@@ -227,9 +228,21 @@ defmodule Cadence.ContactPlanning.ContactRequirements.FleetStartInputs do
 
   defp templates(org, mission, window, {locked, as_of}) do
     with {:ok, rows} <- active_template_rows(org, mission, locked) do
-      template_snapshots(rows, window, {locked, as_of})
+      template_snapshots(rows, window, {locked, as_of}, targets(org, mission, rows))
     end
   end
+
+  # The ids every template's target applies to now, in one statement (ids only, the fan-out the
+  # start acts on); `%{template_id => [id]}`.
+  defp targets(org, mission, rows), do: Reads.ids(org, mission, template_targets(rows))
+
+  defp template_targets(rows),
+    do:
+      Enum.map(rows, fn {t, v} ->
+        {key({t, v}), ContactRequirementTemplateVersionRow.to_domain(v).target_document}
+      end)
+
+  defp key({t, _v}), do: t.contact_requirement_template_id
 
   defp active_template_rows(org, mission, locked) do
     query =
@@ -264,8 +277,13 @@ defmodule Cadence.ContactPlanning.ContactRequirements.FleetStartInputs do
 
   # The full fan-out is counted before any existing rows are read, so an over-limit start reports
   # its whole count (U52: {count, limit}, not the first template over it).
-  defp template_snapshots(rows, window, {locked, as_of}) do
-    planned = Enum.map(rows, &fan_out(&1, window, as_of))
+  defp template_snapshots(rows, window, {locked, as_of}, targets) do
+    planned =
+      Enum.map(rows, fn row ->
+        ids = Map.fetch!(targets, key(row))
+        row |> fan_out(window, as_of, length(ids)) |> Map.put(:spacecraft_ids, ids)
+      end)
+
     count = fan_out_count(planned)
     limit = ContactRequirementTemplates.fan_out_limit()
 
@@ -278,7 +296,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.FleetStartInputs do
 
   # One template's run over the window at `as_of`: its occurrences (earliest first, capped per
   # run, the lookback measured from as_of) and its targets.
-  defp fan_out({t, v}, window, as_of) do
+  defp fan_out({t, v}, window, as_of, spacecraft_count) do
     version = ContactRequirementTemplateVersionRow.to_domain(v)
 
     {occurrences, capped} =
@@ -294,18 +312,13 @@ defmodule Cadence.ContactPlanning.ContactRequirements.FleetStartInputs do
       version: version,
       occurrences: occurrences,
       capped: capped,
-      spacecraft_ids:
-        TemplateTargets.resolve(
-          version.organization_id,
-          version.mission_id,
-          version.target_document
-        )
+      spacecraft_count: spacecraft_count
     }
   end
 
   # A template fans out per targeted spacecraft.
   defp fan_out_count(planned),
-    do: planned |> Enum.map(&(length(&1.occurrences) * length(&1.spacecraft_ids))) |> Enum.sum()
+    do: planned |> Enum.map(&(length(&1.occurrences) * &1.spacecraft_count)) |> Enum.sum()
 
   defp snapshot_entry(planned, lock) do
     %{

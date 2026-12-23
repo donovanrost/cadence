@@ -8,13 +8,16 @@ const { array, integer, nullable, object, string } = decoders;
 export const rollbackReader = object({
   target: integer,
   head: integer,
-  reverts: array(integer, 1000),
+  // bound: a rollback undoes at most max_rollback_entries 1,000 ledger entries, and a revision holds at least one (apps/cadence_fleet/lib/cadence/fleet/change_sets/limits.ex)
+  reverts: array(integer, 1_000),
   summary: string,
+  // bound: at most one op per entry undone, max_rollback_entries 1,000 (apps/cadence_fleet/lib/cadence/fleet/change_sets/limits.ex)
   ops: array(
     object({ kind: configKind, entity_id: nullable(string), action: decoders.known(opActions) }),
-    5000,
+    1_000,
   ),
-  outside: array(object({ kind: configKind, entity_id: nullable(string) }), 5000),
+  // bound: at most one entity per entry undone, max_rollback_entries 1,000 (apps/cadence_fleet/lib/cadence/fleet/change_sets/limits.ex)
+  outside: array(object({ kind: configKind, entity_id: nullable(string) }), 1_000),
   preview: nullable(previewReader),
 });
 

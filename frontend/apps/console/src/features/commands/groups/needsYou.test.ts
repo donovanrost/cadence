@@ -17,6 +17,7 @@ const member = (stage: string, position = 0, end_reason: string | null = null) =
 });
 const target = (id: string, stage: string, extra: Record<string, unknown> = {}) => ({
   scid: 7,
+  placement: { plane: null, slot: null, phase_deg: null },
   last_event_at: null,
   blocked: null,
   withdrawn_after_go: null,

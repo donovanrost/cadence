@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { RemoteState } from "@/api";
-import { ApEmptyState, ApPanel, ApRemote } from "@/ui";
+import { decoders, type RemoteState } from "@/api";
+import { ApEmptyState, ApPanel, ApRemote, formatCount } from "@/ui";
 import AccountsTable from "./AccountsTable.vue";
 import type { ProviderAccounts } from "./api.ts";
 
@@ -31,7 +31,17 @@ defineEmits<{ retry: [] }>();
           headline="No provider accounts"
           sentence="A provider account lets missions book passes on a ground network."
         />
-        <AccountsTable v-else :accounts="value.accounts" />
+        <template v-else>
+          <p
+            v-if="decoders.omittedOf(value.accounts) > 0"
+            role="status"
+            class="m-0 border-b border-hairline px-3 py-2 text-sm text-text-2"
+          >
+            Showing the first {{ formatCount(value.accounts.length) }} of
+            {{ formatCount(value.accounts.length + decoders.omittedOf(value.accounts)) }} accounts.
+          </p>
+          <AccountsTable :accounts="value.accounts" />
+        </template>
       </template>
     </ApRemote>
   </ApPanel>

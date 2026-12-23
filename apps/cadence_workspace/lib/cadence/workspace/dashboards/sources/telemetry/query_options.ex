@@ -55,8 +55,10 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry.QueryOptions do
      }, time_warnings}
   end
 
+  # A raw series read with a limit keeps the newest samples (`:desc`); the frame puts them back
+  # oldest first (`Telemetry.newest_first_read?/1`). An exploration that asks for an order gets it.
   defp history_order(%PlannedSourceRequest{sampling: sampling}) do
-    case Map.get(sampling, :order, :asc) do
+    case Map.get(sampling, :order, :desc) do
       order when order in [:asc, :desc] -> order
       _ -> raise ArgumentError, "invalid telemetry history order"
     end

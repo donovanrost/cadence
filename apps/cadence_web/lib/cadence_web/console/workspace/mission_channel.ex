@@ -20,6 +20,8 @@ defmodule CadenceWeb.Console.Workspace.MissionChannel do
   alias CadenceWeb.Console.Fleet.{ConfigJSON, ConfigLive}
   alias CadenceWeb.Console.Fleet.FleetPush
   alias CadenceWeb.Console.Telemetry.LimitTransitions
+  alias CadenceWeb.Console.Workspace.InvalidationHints
+  alias CadenceWeb.Observability.RequestCost
 
   @flush_ms 500
 
@@ -38,7 +40,11 @@ defmodule CadenceWeb.Console.Workspace.MissionChannel do
     dashboards_changed: "dashboards",
     settings_changed: "settings",
     configuration_changed: "configuration",
-    activations_changed: "activations"
+    activations_changed: "activations",
+    # R93: a data-source run (a provisioning or backend lifecycle job) changed state.
+    data_source_runs_changed: "data_source_runs",
+    # R113: a requirement, template or the active fleet planning policy changed (Readiness).
+    planning_setup_changed: "planning_setup"
   }
 
   @doc false
@@ -66,7 +72,11 @@ defmodule CadenceWeb.Console.Workspace.MissionChannel do
   end
 
   @impl true
-  def join("mission:" <> mission_id, _payload, socket) do
+  def join("mission:" <> mission_id, _payload, socket),
+    do:
+      RequestCost.channel(:join, "mission", __MODULE__, fn -> join_mission(mission_id, socket) end)
+
+  defp join_mission(mission_id, socket) do
     case Access.authorize_mission(socket.assigns.console_credentials, mission_id) do
       {:ok, scope, mission} ->
         :ok = subscribe(scope.organization_id, mission.mission_id)
@@ -77,7 +87,7 @@ defmodule CadenceWeb.Console.Workspace.MissionChannel do
            scope: scope,
            organization_id: scope.organization_id,
            mission_id: mission.mission_id,
-           pending: MapSet.new(),
+           pending: InvalidationHints.new(),
            flush_timer: nil
          )
          |> ConfigLive.join()
@@ -97,6 +107,14 @@ defmodule CadenceWeb.Console.Workspace.MissionChannel do
   def handle_info(:admin_mode_expired, socket),
     do: ChannelAccess.handle_changed(socket, :admin_mode_expired)
 
+  # A scoped event says which group it is about (`ScopedReadUpdates`).
+  def handle_info({:commanding_changed, organization_id, mission_id, scope}, socket) do
+    if {organization_id, mission_id} ==
+         {socket.assigns.organization_id, socket.assigns.mission_id},
+       do: {:noreply, mark(socket, "commanding", hint(scope))},
+       else: {:noreply, socket}
+  end
+
   def handle_info({event, organization_id, mission_id}, socket)
       when is_map_key(@read_update_resources, event) do
     if {organization_id, mission_id} ==
@@ -112,11 +130,6 @@ defmodule CadenceWeb.Console.Workspace.MissionChannel do
           :contacts_changed -> mark(socket, "attention")
           _other -> socket
         end
-
-      socket =
-        if event == :configuration_changed,
-          do: ConfigLive.follow_current_set(socket),
-          else: socket
 
       {:noreply, socket}
     else
@@ -151,25 +164,28 @@ defmodule CadenceWeb.Console.Workspace.MissionChannel do
       else: {:noreply, socket}
   end
 
-  def handle_info({:dashboard_runtime_invalidated, %{boundary: boundary}}, socket) do
+  def handle_info({:dashboard_runtime_invalidated, %{boundary: boundary} = event}, socket) do
     resource = Map.get(@runtime_resources, boundary, to_string(boundary))
-    {:noreply, mark(socket, resource)}
+    {:noreply, mark(socket, resource, hint(event))}
   end
 
   # The fleet push: its queued subscription, the mission source's loads, and the source going down.
   def handle_info(:fleet_snapshot = message, socket),
     do: {:noreply, FleetPush.handle(message, socket)}
 
-  def handle_info({:fleet_loaded, _shared, _heard_due?} = message, socket),
+  def handle_info({:fleet_delta, _delta} = message, socket),
     do: {:noreply, FleetPush.handle(message, socket)}
 
   def handle_info({:DOWN, _ref, :process, _pid, _reason} = message, socket),
     do: {:noreply, FleetPush.handle(message, socket)}
 
   def handle_info(:flush, socket) do
-    resources = socket.assigns.pending |> MapSet.to_list() |> Enum.sort()
-    if resources != [], do: push(socket, "invalidate", %{resources: resources})
-    {:noreply, assign(socket, pending: MapSet.new(), flush_timer: nil)}
+    pending = socket.assigns.pending
+
+    if not InvalidationHints.empty?(pending),
+      do: push(socket, "invalidate", InvalidationHints.payload(pending))
+
+    {:noreply, assign(socket, pending: InvalidationHints.new(), flush_timer: nil)}
   end
 
   def handle_info(_other, socket), do: {:noreply, socket}
@@ -182,10 +198,16 @@ defmodule CadenceWeb.Console.Workspace.MissionChannel do
   def handle_in("fleet:unsubscribe", _payload, socket),
     do: {:reply, :ok, FleetPush.unsubscribe(socket)}
 
-  defp mark(socket, resource) do
+  # What a hint is about: a group, the spacecraft a telemetry write named, or everything.
+  defp hint({:group, id}), do: {:ids, [id]}
+  defp hint({:groups, ids}), do: {:ids, ids}
+  defp hint(%{scope: %{spacecraft_ids: [_ | _] = ids}}), do: {:ids, ids}
+  defp hint(_unscoped), do: :all
+
+  defp mark(socket, resource, scope \\ :all) do
     socket =
       socket
-      |> assign(:pending, MapSet.put(socket.assigns.pending, resource))
+      |> assign(:pending, InvalidationHints.add(socket.assigns.pending, resource, scope))
       |> FleetPush.note(resource)
 
     case socket.assigns.flush_timer do

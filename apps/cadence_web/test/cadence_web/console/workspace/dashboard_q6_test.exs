@@ -109,7 +109,7 @@ defmodule CadenceWeb.Console.Workspace.DashboardQ6Test do
                save(c, 3, [place(item, 1, "dash_widget_again")])
 
       assert [%{action: "Retired library widget Power", target: %{kind: "library_item"}}] =
-               ConfigAudit.list(c.org, c.mission)
+               ConfigAudit.list(c.org, [c.mission], nil)
     end
 
     test "the editor outline names placed items and says when a save would refuse a retired one",
@@ -258,7 +258,7 @@ defmodule CadenceWeb.Console.Workspace.DashboardQ6Test do
                "Updated playlist Night wall",
                "Created playlist Ops wall"
              ] =
-               c.org |> ConfigAudit.list(c.mission) |> Enum.map(& &1.action)
+               c.org |> ConfigAudit.list([c.mission], nil) |> Enum.map(& &1.action)
     end
   end
 
@@ -310,7 +310,7 @@ defmodule CadenceWeb.Console.Workspace.DashboardQ6Test do
       {:ok, model} = Settings.load(c.scope, c.mission, c.document.dashboard_id)
       assert model.snapshots.rows == []
 
-      assert [%{action: "Deleted snapshot of " <> _}] = ConfigAudit.list(c.org, c.mission)
+      assert [%{action: "Deleted snapshot of " <> _}] = ConfigAudit.list(c.org, [c.mission], nil)
     end
   end
 

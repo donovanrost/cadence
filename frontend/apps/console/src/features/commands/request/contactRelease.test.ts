@@ -21,6 +21,7 @@ const contact = (armed: string[]) => ({
   started_by: { kind: "user", id: "user-7", name: "Mira K." },
   started_at: "2026-11-14T00:12:00Z",
   armed_group_ids: armed,
+  armed_group_count: armed.length,
 });
 const groupWith = (armed: string[]) =>
   groupOf({

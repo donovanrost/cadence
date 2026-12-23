@@ -27,10 +27,10 @@ defmodule Cadence.Workspace.Dashboards.Sources.TelemetryTest do
     history_fun = fn organization_id, mission_id, point_id, opts ->
       send(parent, {:history, organization_id, mission_id, point_id, opts})
 
-      [
+      store_order(opts, [
         sample(point_id, "sample-1", 41, from_time, "evidence-1"),
         sample(point_id, "sample-2", 42, to_time, "evidence-2")
-      ]
+      ])
     end
 
     result =
@@ -153,7 +153,7 @@ defmodule Cadence.Workspace.Dashboards.Sources.TelemetryTest do
     assert opts[:from_receipt_time] == from_time
     assert opts[:to_receipt_time] == to_time
     assert opts[:limit] == 250
-    assert opts[:order] == :asc
+    assert opts[:order] == :desc
   end
 
   test "bounds live telemetry history to the configured moving window" do
@@ -281,14 +281,14 @@ defmodule Cadence.Workspace.Dashboards.Sources.TelemetryTest do
     history_fun = fn organization_id, mission_id, point_id, opts ->
       send(parent, {:history, organization_id, mission_id, point_id, opts})
 
-      [
+      store_order(opts, [
         sample(point_id, "sample-1", 41, first_receipt_time, "evidence-1",
           generation_time: from_generation_time
         ),
         sample(point_id, "sample-2", 42, second_receipt_time, "evidence-2",
           generation_time: to_generation_time
         )
-      ]
+      ])
     end
 
     result =
@@ -340,11 +340,11 @@ defmodule Cadence.Workspace.Dashboards.Sources.TelemetryTest do
     from_time = ~U[2026-06-17 12:00:00Z]
     to_time = ~U[2026-06-17 12:05:00Z]
 
-    history_fun = fn _organization_id, _mission_id, point_id, _opts ->
-      [
+    history_fun = fn _organization_id, _mission_id, point_id, opts ->
+      store_order(opts, [
         sample(point_id, "sample-1", 41, from_time, "evidence-1"),
         sample(point_id, "sample-2", 42, to_time, "evidence-2")
-      ]
+      ])
     end
 
     result =
@@ -995,6 +995,110 @@ defmodule Cadence.Workspace.Dashboards.Sources.TelemetryTest do
            } = Enum.find(result.warnings, &(&1.code == :unsupported_time_axis))
   end
 
+  describe "a raw series over the store's cap (QA-2310)" do
+    @cap_from ~U[2026-06-17 12:00:00Z]
+    @cap_to ~U[2026-06-17 13:00:00Z]
+
+    defp raw_series_request(extra \\ %{}) do
+      source_request(
+        time_context: %{axis: :receipt_time, from: @cap_from, to: @cap_to},
+        sampling: Map.merge(%{mode: :raw_series}, extra)
+      )
+    end
+
+    defp bucket(at, count) do
+      %{
+        bucket_start: DateTime.add(@cap_from, at, :second),
+        bucket_end: DateTime.add(@cap_from, at + 60, :second),
+        min: 1,
+        max: 9,
+        mean: 5,
+        last: 8,
+        sample_count: count,
+        worst_quality_state: :good
+      }
+    end
+
+    test "a window that fills the read is answered bucketed, with the last value and a warning" do
+      full = fn _org, _mission, point_id, _opts ->
+        for i <- 1..10_000, do: sample(point_id, "s-#{i}", i, DateTime.add(@cap_from, i), "e")
+      end
+
+      decimated = fn _org, _mission, _point_id, opts ->
+        send(self(), {:decimated, opts})
+        {:ok, %{buckets: [bucket(0, 6_000), bucket(60, 5_000)], diagnostics: %{}}}
+      end
+
+      result =
+        resolve_with_stubs(raw_series_request(),
+          history_fun: full,
+          decimated_history_fun: decimated
+        )
+
+      assert %SourceResult{frames: [frame]} = result
+      assert frame.meta.sampling == :decimated_envelope
+      assert :series_bucketed in frame.meta.warning_codes
+
+      assert [
+               %Field{name: "bucket_start"},
+               %Field{name: "bucket_end"},
+               %Field{name: "HK.counter_min", values: [1, 1]},
+               %Field{name: "HK.counter_max", values: [9, 9]},
+               %Field{name: "HK.counter_value", values: [8, 8]},
+               %Field{name: "HK.counter_sample_count", values: [6_000, 5_000]}
+             ] = frame.fields
+
+      assert %ResolveWarning{severity: :info, details: %{bucket_width_ms: width}} =
+               Enum.find(result.warnings, &(&1.code == :series_bucketed))
+
+      # 500 buckets over the hour.
+      assert width == 7_200
+      assert_received {:decimated, opts}
+      assert opts[:bucket_width_ms] == 7_200
+    end
+
+    test "a window under the read's limit stays the raw series" do
+      few = fn _org, _mission, point_id, opts ->
+        store_order(
+          opts,
+          for(i <- 1..3, do: sample(point_id, "s-#{i}", i, DateTime.add(@cap_from, i), "e"))
+        )
+      end
+
+      result = resolve_with_stubs(raw_series_request(), history_fun: few)
+
+      assert %SourceResult{frames: [frame]} = result
+      assert [%Field{name: "time"}, %Field{name: "HK.counter", values: [1, 2, 3]}] = frame.fields
+      refute Enum.any?(result.warnings, &(&1.code == :series_bucketed))
+    end
+
+    test "an author's own smaller limit is honoured, not replaced" do
+      many = fn _org, _mission, point_id, _opts ->
+        for i <- 1..50, do: sample(point_id, "s-#{i}", i, DateTime.add(@cap_from, i), "e")
+      end
+
+      result = resolve_with_stubs(raw_series_request(%{max_raw_points: 50}), history_fun: many)
+      assert %SourceResult{frames: [%Frame{fields: [_time, %Field{name: "HK.counter"}]}]} = result
+    end
+
+    test "an author's limit below the window keeps the newest samples, oldest first, and says so" do
+      store = fn _org, _mission, point_id, opts ->
+        all = for i <- 1..500, do: sample(point_id, "s-#{i}", i, DateTime.add(@cap_from, i), "e")
+        ordered = if opts[:order] == :desc, do: Enum.reverse(all), else: all
+        Enum.take(ordered, opts[:limit])
+      end
+
+      result = resolve_with_stubs(raw_series_request(%{max_raw_points: 250}), history_fun: store)
+
+      assert %SourceResult{frames: [frame]} = result
+      assert [%Field{name: "time"}, %Field{name: "HK.counter", values: values}] = frame.fields
+      assert values == Enum.to_list(251..500)
+      assert frame.meta.truncated?
+      assert :series_limited in frame.meta.warning_codes
+      assert Enum.any?(result.warnings, &(&1.code == :series_limited))
+    end
+  end
+
   test "resolves native decimated envelope history into bucket frames" do
     from_time = ~U[2026-06-17 12:00:00Z]
     mid_time = ~U[2026-06-17 12:01:00Z]
@@ -1188,6 +1292,10 @@ defmodule Cadence.Workspace.Dashboards.Sources.TelemetryTest do
     assert %SourceResult{frames: [], warnings: warnings} = result
     assert Enum.map(warnings, & &1.code) == [:watermark_unknown, :missing_tenant_context]
   end
+
+  # The store answers newest first when the query asks for it; the stubs hold oldest-first lists.
+  defp store_order(opts, samples),
+    do: if(opts[:order] == :desc, do: Enum.reverse(samples), else: samples)
 
   defp resolve_with_stubs(request, opts \\ []),
     do: Telemetry.resolve(request, TelemetryStub.source_opts(opts))

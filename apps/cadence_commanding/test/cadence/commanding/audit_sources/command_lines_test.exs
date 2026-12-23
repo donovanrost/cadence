@@ -49,15 +49,7 @@ defmodule Cadence.Commanding.AuditSources.CommandLinesTest do
     assert Lines.member_canceled("SET_MODE", "EARENDIL-004", @group) ==
              "Canceled SET_MODE on EARENDIL-004 from #{@label}"
 
-    assert Lines.request_canceled("SET_MODE", "EARENDIL-004", true, "commanding_disabled: cs_2") ==
-             "Canceled SET_MODE on EARENDIL-004: commanding was turned off for it"
-
     assert Lines.group_canceled(2, "something_new", [], @group) ==
              "Canceled 2 uplinks of #{@label}."
-
-    assert Lines.request_canceled("SET_MODE", "EARENDIL-004", true, "expired") ==
-             "Canceled SET_MODE on EARENDIL-004: it expired before release"
-
-    assert Lines.request_canceled("SET_MODE", nil, false, "Wrong target") == "Canceled SET_MODE"
   end
 end

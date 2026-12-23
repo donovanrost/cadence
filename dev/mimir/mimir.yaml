@@ -1,0 +1,80 @@
+# Mimir (monolithic, single tenant, filesystem storage) for local development.
+#
+# The metrics backend: Alloy forwards OTLP metrics to /otlp, Tempo's metrics
+# generator remote-writes span metrics to /api/v1/push, and Grafana queries the
+# PromQL API under /prometheus. One process, one directory (/data).
+
+target: all
+multitenancy_enabled: false
+
+usage_stats:
+  enabled: false
+
+# The default (./metrics-activity.log) fails on a read-only root filesystem.
+activity_tracker:
+  filepath: /data/metrics-activity.log
+
+server:
+  http_listen_port: 8080
+  grpc_listen_port: 9095
+  log_level: warn
+
+blocks_storage:
+  backend: filesystem
+  filesystem:
+    dir: /data/blocks
+  bucket_store:
+    sync_dir: /data/tsdb-sync
+  tsdb:
+    dir: /data/tsdb
+
+compactor:
+  data_dir: /data/compactor
+  sharding_ring:
+    kvstore:
+      store: memberlist
+
+distributor:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+
+ingester:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+    replication_factor: 1
+
+store_gateway:
+  sharding_ring:
+    replication_factor: 1
+    kvstore:
+      store: memberlist
+
+ruler:
+  rule_path: /data/ruler
+
+ruler_storage:
+  backend: filesystem
+  filesystem:
+    dir: /data/rules
+
+limits:
+  # 7 days (DEC-L1-1).
+  compactor_blocks_retention_period: 168h
+  # Several stacks at once, each with up to ~5000 series, plus Tempo's span metrics.
+  max_global_series_per_user: 500000
+  ingestion_rate: 50000
+  ingestion_burst_size: 500000
+  # 0 (the default) disables exemplar ingestion; Tempo's span metrics carry trace ids.
+  max_global_exemplars_per_user: 100000
+  # A restarting exporter's first batches arrive slightly late.
+  out_of_order_time_window: 5m
+  # OTLP translation (experimental in 3.2.x). Dots become underscores, the old
+  # normalisation appends _total/_seconds/_bytes, and these resource attributes
+  # become labels on every sample instead of only target_info.
+  otel_metric_suffixes_enabled: true
+  otel_translation_strategy: UnderscoreEscapingWithSuffixes
+  promote_otel_resource_attributes: "service.name,deployment.environment.name,cadence.stack,cadence.dev.slot"

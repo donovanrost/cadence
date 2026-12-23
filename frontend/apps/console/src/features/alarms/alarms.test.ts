@@ -4,7 +4,6 @@ import {
   scid as scidReader,
   pointId as pointIdReader,
 } from "@/api/index.ts";
-import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import { alarmQueryString, bandFor, conditionWords } from "./api/index.ts";
 import type { Episode } from "./episodes.ts";
 import {
@@ -32,6 +31,9 @@ function ep(id: string, overrides: Partial<Episode> = {}): Episode {
       id: spacecraftIdReader("spacecraft-earendil-001"),
       name: "EARENDIL-001",
       scid: scidReader(1),
+      plane: null,
+      in_contact: null,
+      next_aos_at: null,
     },
     point: { id: pointIdReader("EPS.VBAT"), name: "VBAT", unit: "V" },
     thresholds: { red_low: 24, yellow_low: 25, yellow_high: 33, red_high: 34 },
@@ -54,7 +56,6 @@ function ep(id: string, overrides: Partial<Episode> = {}): Episode {
 }
 
 describe("alarm list on episodes", () => {
-  const fleet = [spacecraftRow(1), spacecraftRow(2)];
   const acked = ep("b", {
     status: "acknowledged",
     acknowledged_by: { kind: "user", id: "u", name: "Mira K." },
@@ -64,9 +65,9 @@ describe("alarm list on episodes", () => {
 
   it("splits tabs: New, Acknowledged, Cleared within 24 h", () => {
     const all = [ep("a"), acked, clearedRecent, clearedOld];
-    expect(alarmRows(all, fleet, "new", null, now).map((r) => r.key)).toEqual(["a"]);
-    expect(alarmRows(all, fleet, "acknowledged", null, now).map((r) => r.key)).toEqual(["b"]);
-    expect(alarmRows(all, fleet, "cleared", null, now).map((r) => r.key)).toEqual(["c"]);
+    expect(alarmRows(all, "new", null, now).map((r) => r.key)).toEqual(["a"]);
+    expect(alarmRows(all, "acknowledged", null, now).map((r) => r.key)).toEqual(["b"]);
+    expect(alarmRows(all, "cleared", null, now).map((r) => r.key)).toEqual(["c"]);
     expect(tabCounts([ep("a"), acked], [clearedRecent, clearedOld], now)).toEqual({
       new: 1,
       acknowledged: 1,
@@ -78,7 +79,6 @@ describe("alarm list on episodes", () => {
   it("joins fleet identity, finds the limit and words the owner", () => {
     const [row] = alarmRows(
       [ep("a", { assignee: { kind: "user" as const, id: "t", name: "Tomás R." } })],
-      fleet,
       "new",
       null,
       now,
@@ -95,9 +95,9 @@ describe("alarm list on episodes", () => {
 
   it("filters by point and counts active episodes per point", () => {
     const other = ep("o", { point: { id: pointIdReader("P2"), name: "P2", unit: null } });
-    expect(
-      alarmRows([ep("a"), other], fleet, "new", pointIdReader("P2"), now).map((r) => r.key),
-    ).toEqual(["o"]);
+    expect(alarmRows([ep("a"), other], "new", pointIdReader("P2"), now).map((r) => r.key)).toEqual([
+      "o",
+    ]);
     expect(byPoint([ep("a"), ep("b", { severity: "caution" }), other, clearedRecent])).toEqual([
       { pointId: pointIdReader("EPS.VBAT"), name: "VBAT", count: 2, critical: 1 },
       { pointId: pointIdReader("P2"), name: "P2", count: 1, critical: 1 },
@@ -115,15 +115,17 @@ describe("alarm list on episodes", () => {
 });
 
 describe("alarm grouping and the empty state (OpsLists §Alarms)", () => {
-  const at = (n: number) => ({
+  const at = (n: number, contact: { next_aos_at?: string | null } = {}) => ({
     spacecraft_id: spacecraftIdReader(`spacecraft-earendil-00${n}`),
     spacecraft: {
       id: spacecraftIdReader(`spacecraft-earendil-00${n}`),
       name: `EARENDIL-00${n}`,
       scid: scidReader(n),
+      plane: 7,
+      in_contact: false,
+      next_aos_at: contact.next_aos_at ?? null,
     },
   });
-  const fleet = [1, 2, 3, 4].map((n) => spacecraftRow(n, { plane: 7 }));
   const eps = [
     ep("a", at(1)),
     ep("x", { ...at(4), point: { id: pointIdReader("P2"), name: "TEMP", unit: "°C" } }),
@@ -132,7 +134,7 @@ describe("alarm grouping and the empty state (OpsLists §Alarms)", () => {
   ];
 
   it("folds 3+ identical point + condition into one header; expanding lists them", () => {
-    const rows = alarmRows(eps, fleet, "new", null, now);
+    const rows = alarmRows(eps, "new", null, now);
     const closed = groupAlarmRows(rows, new Set());
     expect(closed.map((r) => [r.key, r.group?.where ?? null])).toEqual([
       ["group:EPS.VBAT|red_low", "3 spacecraft in plane 07"],
@@ -145,13 +147,11 @@ describe("alarm grouping and the empty state (OpsLists §Alarms)", () => {
       alarmRows(
         [
           ep("a", { ...at(1), last_value: 23.6 }),
-          ep("b", { ...at(2), opened_at: "2026-11-09T00:10:00Z" }),
-          ep("c", at(3)),
-        ],
-        [
-          spacecraftRow(1, { plane: 7 }),
-          spacecraftRow(2, { plane: 7, next_aos_at: "2026-11-09T03:00:00Z" }),
-          spacecraftRow(3, { plane: 7, next_aos_at: "2026-11-09T02:30:00Z" }),
+          ep("b", {
+            ...at(2, { next_aos_at: "2026-11-09T03:00:00Z" }),
+            opened_at: "2026-11-09T00:10:00Z",
+          }),
+          ep("c", at(3, { next_aos_at: "2026-11-09T02:30:00Z" })),
         ],
         "new",
         null,

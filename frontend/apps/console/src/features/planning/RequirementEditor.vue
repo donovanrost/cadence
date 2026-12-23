@@ -2,9 +2,8 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { useRemoteQuery } from "@/api";
+import { decoders, useRemoteQuery } from "@/api";
 import { failureOutcome, fromDocument, type FormValues } from "@/features/changes/index.ts";
-import { fetchSpacecraftDirectory } from "@/features/spacecraft/index.ts";
 import { useSession } from "@/shell";
 import { ApButton, ApCallout, ApRemote, OutcomeCallout, plural } from "@/ui";
 import RequirementGroups from "./RequirementGroups.vue";
@@ -12,11 +11,10 @@ import {
   fieldErrors,
   notActiveLine,
   alreadyCreated,
-  withSpacecraftChoices,
   type RequirementDetail,
 } from "./requirements.ts";
 import { fetchRequirementSchema, saveRequirement } from "./api/index.ts";
-import { supersedeSentence } from "./supersedes.ts";
+import { openDrafts, supersedeSentence } from "./supersedes.ts";
 import { fetchRequirementSupersedes } from "./api/index.ts";
 import { buildNested } from "./templates.ts";
 import { withoutBlankConstraints } from "./requirements.ts";
@@ -27,23 +25,14 @@ const emit = defineEmits<{ close: [] }>();
 const router = useRouter();
 const session = useSession();
 const rawSchema = useRemoteQuery(() => props.missionId, fetchRequirementSchema);
-const directory = useRemoteQuery(() => props.missionId, fetchSpacecraftDirectory);
-const schema = computed(() => {
-  const s = rawSchema.state.value;
-  if (s.status !== "ready") return s;
-  const d = directory.state.value;
-  const rows = d.status === "ready" ? d.value.spacecraft : [];
-  return { ...s, value: withSpacecraftChoices(s.value, rows) };
-});
+const schema = rawSchema.state;
 const supersedes = useRemoteQuery(
   () =>
     props.requirement ? { missionId: props.missionId, requirementId: props.requirement.id } : null,
   fetchRequirementSupersedes,
 );
 const drafts = computed(() =>
-  supersedes.state.value.status === "ready"
-    ? supersedes.state.value.value.filter((d) => d.state !== "superseded")
-    : [],
+  supersedes.state.value.status === "ready" ? openDrafts(supersedes.state.value.value) : [],
 );
 const values = ref<FormValues>({});
 const errors = ref<Readonly<Record<string, string>>>({});
@@ -64,7 +53,7 @@ const saveLabel = computed(() => {
   if (!props.requirement) return "Create requirement";
   const next = `Save v${props.requirement.version + 1}`;
   return drafts.value.length > 0
-    ? `${next} · supersede ${plural(drafts.value.length, "draft")}`
+    ? `${next} · supersede ${plural(decoders.cutTotal(drafts.value), "draft")}`
     : next;
 });
 

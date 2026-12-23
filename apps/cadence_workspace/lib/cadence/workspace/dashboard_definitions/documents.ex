@@ -95,8 +95,10 @@ defmodule Cadence.Workspace.DashboardDefinitions.Documents do
 
   defdelegate list_versions(organization_id, mission_id, dashboard_id), to: DocumentStore
 
-  defdelegate list_mission_lifecycle_events(organization_id, mission_id, event_types, limit),
+  defdelegate list_mission_lifecycle_events(organization_id, mission_ids, event_types, since),
     to: DocumentStore
+
+  defdelegate dashboard_names(organization_id, mission_ids), to: DocumentStore
 
   defdelegate history(organization_id, mission_id, dashboard_id, query),
     to: Cadence.Workspace.DashboardDefinitions.DocumentStore.History,

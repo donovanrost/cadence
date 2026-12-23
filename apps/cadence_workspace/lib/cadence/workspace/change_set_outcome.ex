@@ -23,7 +23,6 @@ defmodule Cadence.Workspace.ChangeSetOutcome do
 
   alias Cadence.Fleet.Spacecraft
   alias Cadence.GroundNetwork.Comms
-  alias Cadence.GroundNetwork.Comms.Contracts.RoutingRule
   alias Cadence.Workspace.Readiness
 
   @readiness_kinds ~w(spacecraft spacecraft_profile spacecraft_override spacecraft_route
@@ -77,19 +76,10 @@ defmodule Cadence.Workspace.ChangeSetOutcome do
   defp readiness(_now, _later), do: nil
 
   defp snapshot(organization_id, mission_id, readiness?) do
-    active =
-      organization_id
-      |> Spacecraft.list_spacecraft(mission_id)
-      |> MapSet.new(& &1.spacecraft_id)
-
     %{
-      spacecraft: MapSet.size(active),
+      spacecraft: Spacecraft.count_mission_spacecraft(organization_id, mission_id),
       # An archived spacecraft's routes don't count, whatever their own row says.
-      routes:
-        organization_id
-        |> Comms.list_routing_rules(mission_id)
-        |> Enum.filter(&(usable?(&1) and MapSet.member?(active, &1.spacecraft_id)))
-        |> MapSet.new(& &1.routing_rule_id),
+      routes: organization_id |> Comms.usable_route_ids(mission_id) |> MapSet.new(),
       readiness:
         if(readiness?,
           do:
@@ -100,8 +90,4 @@ defmodule Cadence.Workspace.ChangeSetOutcome do
         )
     }
   end
-
-  # Readiness' own rule for a usable route.
-  defp usable?(%RoutingRule{lifecycle_state: :active, enabled?: true}), do: true
-  defp usable?(_rule), do: false
 end

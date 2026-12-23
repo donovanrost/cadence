@@ -108,27 +108,17 @@ defmodule Cadence.GroundNetwork.PassPrediction.Read do
   def coverage(org, mission, filters, stations) do
     state = Store.state(org, mission)
 
-    spacecraft_ids =
-      case filters.spacecraft_id do
-        nil -> org |> Directory.spacecraft(mission) |> Enum.map(& &1.spacecraft_id)
-        id -> [id]
-      end
-
     %{
       horizon_end: state && state.horizon_end,
       computed_at: state && state.computed_at,
       unpredicted: %{
-        spacecraft_without_element_set: without_set(org, mission, spacecraft_ids),
+        spacecraft_without_element_set:
+          ElementSets.count_without_sets(org, mission, filters.spacecraft_id),
         stations_without_location: without_location(stations, filters.station_id),
         passes_not_bracketed: not_bracketed(state, filters)
       }
     }
   end
-
-  defp without_set(_org, _mission, []), do: 0
-
-  defp without_set(org, mission, ids),
-    do: length(ids) - ElementSets.count_with_sets(org, mission, ids)
 
   defp without_location(stations, station_id) do
     Enum.count(stations, fn station ->

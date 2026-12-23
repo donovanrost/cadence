@@ -77,6 +77,7 @@ const queueItem = (attention: Record<string, unknown>, priority = 2) => ({
   since: null,
   due_at: null,
   count: 1,
+  member_count: 1,
   spacecraft: [],
   point: null,
   condition: null,

@@ -10,14 +10,16 @@ defmodule Cadence.Workspace.OrganizationAudit.AccessEvents do
   alias Cadence.Platform.Accounts
 
   @impl true
-  def entries_since(organization_id, :organization, _since), do: access_events(organization_id)
-  def entries_since(_organization_id, {:mission, _mission_id}, _since), do: []
+  def entries_since(organization_id, :organization, since),
+    do: access_events(organization_id, since)
+
+  def entries_since(_organization_id, {:missions, _mission_ids}, _since), do: []
 
   # Who joined, was invited, accepted, had their role changed or was removed, and by whom
   # (Accounts.access_history/1).
-  defp access_events(organization_id) do
+  defp access_events(organization_id, since) do
     %{invitations: invitations, memberships: memberships} =
-      Accounts.access_history(organization_id)
+      Accounts.access_history(organization_id, since)
 
     people =
       organization_id

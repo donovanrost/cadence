@@ -68,10 +68,7 @@ defmodule Cadence.Commanding.CommandPreflight do
   def review(organization_id, mission_id, group) do
     draft = CommandGroupViews.draft_of(group)
 
-    own =
-      organization_id
-      |> ControlCommandGroups.members(mission_id, group.command_group_id)
-      |> Enum.map(& &1.command_request_id)
+    own = ControlCommandGroups.member_ids(organization_id, mission_id, group.command_group_id)
 
     with {:ok, preflight} <-
            run(organization_id, mission_id, group.requested_by, draft, exclude_request_ids: own) do
@@ -210,19 +207,14 @@ defmodule Cadence.Commanding.CommandPreflight do
     until = Map.get(draft, :expires_at) || DateTime.add(from, @contact_horizon_s)
     until = if DateTime.compare(until, from) == :gt, do: until, else: DateTime.add(from, 60)
 
-    # Only the targets' passes, and all of them (paged by the keyset until the read is complete):
-    # "no contact" is never decided from a truncated read (#1040).
-    # Windows and uplink facts only: not the listener-overlap decoration, which resolves the
-    # paths of every booked contact around them (#1051).
-    filters = %{
-      states: ["confirmed", "active"],
-      spacecraft_ids: Enum.map(targets, & &1.spacecraft_id),
-      overlap: false
-    }
+    # Each target's first commandable pass only: the read narrows to the targets still without one
+    # and decorates the winners alone, so a fleet group over a long horizon doesn't page every
+    # booked pass. "No contact" is never decided from a truncated read (#1040).
+    ids = Enum.map(targets, & &1.spacecraft_id)
 
-    case Passes.load_all(org, mission, from, until, filters, contact_pages()) do
-      {:ok, passes} ->
-        contact_result(passes, targets, from, until)
+    case Passes.next_uplink_contacts(org, mission, ids, from, until, contact_pages()) do
+      {:ok, next} ->
+        contact_result(next, targets, from, until)
 
       {:error, :truncated} ->
         check(:contact, :no_go, [], %{from: from, until: until, reason: :contact_read_truncated})
@@ -236,10 +228,7 @@ defmodule Cadence.Commanding.CommandPreflight do
 
   defp contact_result(passes, targets, from, until) do
     next =
-      passes
-      |> Enum.filter(&(&1.uplink_confirmed == true and DateTime.compare(&1.ends_at, from) == :gt))
-      |> Enum.group_by(& &1.spacecraft_id)
-      |> Map.new(fn {id, [first | _]} ->
+      Map.new(passes, fn {id, first} ->
         {id,
          %{
            station_code: first.station.code || first.station.ref,

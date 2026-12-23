@@ -26,6 +26,7 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecision do
   alias Cadence.Commanding.Requests, as: ManagementCommanding
   alias Cadence.Commanding.Requests.Contracts.ApprovedCommand
   alias Cadence.Platform.Accountability
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.ScopedReadUpdates
 
   @kinds ~w(go go_excluding send_back no_go)a
@@ -37,11 +38,12 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecision do
   another at the same count changes it). Recomputed, never stored, so no stored hash moves (#108).
   """
   @spec review_token(CommandGroup.t()) :: binary()
-  def review_token(%CommandGroup{} = group),
+  def review_token(%CommandGroup{} = group), do: token(group, members_digest(group))
+
+  defp token(group, members_digest),
     do:
       AuthoringIdentity.digest(
-        {group.command_group_id, group.state, group.preflight, group.member_count,
-         members_digest(group)}
+        {group.command_group_id, group.state, group.preflight, group.member_count, members_digest}
       )
 
   @doc """
@@ -109,13 +111,14 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecision do
 
   defp locked(snapshot, org, mission, group_id, actor, decision) do
     with {:ok, group} <- GroupStore.fetch(org, mission, group_id, lock: true),
-         :ok <- decidable(group, actor, decision),
-         :ok <- same_basis(group, snapshot),
-         # Read once: the count check, the digest and the decision all use these members.
+         # Read and hashed once: the token check, the count check and the decision all use these.
          members = GroupStore.members(org, mission, group_id),
+         digest = members_digest(group, members),
+         :ok <- decidable(group, actor, decision, token(group, digest)),
+         :ok <- same_basis(group, snapshot),
          :ok <- members_as_submitted(group, decision, members),
          {:ok, seen} <- withdrawn_seen(group, decision) do
-      apply_decision(group, actor, decision, seen, members)
+      apply_decision(group, actor, decision, seen, {members, digest})
     end
   end
 
@@ -138,10 +141,10 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecision do
 
   defp withdrawn_seen(_group, _decision), do: {:ok, %{}}
 
-  defp decidable(group, actor, decision) do
+  defp decidable(group, actor, decision, token) do
     with :ok <- pending(group),
          :ok <- separated(group, actor),
-         do: decidable_rest(group, actor, decision)
+         do: decidable_rest(group, actor, decision, token)
   end
 
   defp pending(%{state: :approval_pending}), do: :ok
@@ -171,12 +174,12 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecision do
 
   defp separated_from(group), do: group |> separation_authors() |> Accountability.ids()
 
-  defp decidable_rest(group, actor, decision) do
+  defp decidable_rest(group, actor, decision, token) do
     cond do
       group.requested_approver_user_id not in [nil, actor["user_id"]] ->
         {:error, :not_the_requested_approver}
 
-      stale?(group, decision) ->
+      stale?(decision, token) ->
         {:error, :command_group_review_stale}
 
       not known_targets?(group, Map.get(decision, :excluded, [])) ->
@@ -190,11 +193,11 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecision do
   # #117 step 4a (domain, ca-security): a GO, with or without exclusions, must carry the token the
   # reviewer saw (fail closed: the console always sends it), recomputed here under the group lock.
   # Send back and NO-GO keep it optional, as before.
-  defp stale?(group, %{kind: kind} = decision) when kind in [:go, :go_excluding],
-    do: Map.get(decision, :expected_review) != review_token(group)
+  defp stale?(%{kind: kind} = decision, token) when kind in [:go, :go_excluding],
+    do: Map.get(decision, :expected_review) != token
 
-  defp stale?(group, decision),
-    do: Map.get(decision, :expected_review) not in [nil, review_token(group)]
+  defp stale?(decision, token),
+    do: Map.get(decision, :expected_review) not in [nil, token]
 
   defp repeats?(ids), do: length(ids) != length(Enum.uniq(ids))
 
@@ -226,10 +229,10 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecision do
       else: {:error, :command_group_basis_changed}
   end
 
-  defp apply_decision(group, actor, decision, seen, members) do
+  defp apply_decision(group, actor, decision, seen, {members, members_digest}) do
     now = DateTime.utc_now()
-    # Before anything changes: the members the decider's token covered (#117 step 4b records it).
-    members_digest = members_digest(group, members)
+    # `members_digest`: the members the decider's token covered (#117 step 4b records it), taken
+    # before anything changes.
     {approved, rejected} = split(members, group, decision)
     note = Map.get(decision, :note)
     craft = Map.new(group.targets, &{&1["index"], &1["spacecraft_id"]})
@@ -391,7 +394,8 @@ defmodule Cadence.Commanding.CommandGroups.GroupDecision do
   defp event_kind(:no_go), do: :rejected
 
   defp after_commit({:ok, %{group: group, lanes: lanes}}, org, mission) do
-    ScopedReadUpdates.publish(:commanding_changed, org, mission)
+    ScopedReadUpdates.publish(:commanding_changed, org, mission, {:group, group.command_group_id})
+    Audited.publish(org, "commanding", mission)
     Dispatcher.kick_lanes(ProcessNamespace.default(), org, mission, lanes)
     {:ok, group}
   end

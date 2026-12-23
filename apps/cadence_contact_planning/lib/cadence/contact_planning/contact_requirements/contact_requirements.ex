@@ -62,7 +62,10 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirements do
 
   def insert_materialized_batch(items) when is_list(items) do
     now = DateTime.utc_now() |> DateTime.truncate(:microsecond)
-    requirements = Enum.map(items, &ContactRequirementRow.insert_attrs(&1.requirement, now))
+
+    requirements =
+      Enum.map(items, &ContactRequirementRow.insert_attrs(&1.requirement, &1.version, now))
+
     versions = Enum.map(items, &ContactRequirementVersionRow.insert_attrs(&1.version))
 
     with :ok <- insert_materialized_rows(ContactRequirementRow, requirements),
@@ -135,13 +138,14 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirements do
   def create(%Scope{} = current_scope, mission_id, attrs, opts \\ []) do
     create_unpublished(current_scope, mission_id, attrs, opts)
     |> PlanUpdates.published(current_scope.organization_id, mission_id)
+    |> PlanUpdates.setup_published(current_scope.organization_id, mission_id)
   end
 
   defp create_unpublished(%Scope{} = current_scope, mission_id, attrs, opts)
        when is_binary(mission_id) and is_map(attrs) and is_list(opts) do
     with {:ok, requirement, version} <- prepare_create(current_scope, mission_id, attrs, opts) do
       Multi.new()
-      |> Multi.insert(:requirement, ContactRequirementRow.changeset(requirement))
+      |> Multi.insert(:requirement, ContactRequirementRow.changeset(requirement, version))
       |> Multi.insert(:version, ContactRequirementVersionRow.changeset(version))
       |> Repo.transaction()
       |> normalize_create_result()
@@ -203,6 +207,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirements do
       ) do
     version_unpublished(current_scope, mission_id, requirement_id, expected_version, attrs, opts)
     |> PlanUpdates.published(current_scope.organization_id, mission_id)
+    |> PlanUpdates.setup_published(current_scope.organization_id, mission_id)
   end
 
   defp version_unpublished(
@@ -242,6 +247,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirements do
   def close(current_scope, mission_id, requirement_id, expected_version, reason, opts \\ []) do
     close_unpublished(current_scope, mission_id, requirement_id, expected_version, reason, opts)
     |> PlanUpdates.published(current_scope.organization_id, mission_id)
+    |> PlanUpdates.setup_published(current_scope.organization_id, mission_id)
   end
 
   defp close_unpublished(
@@ -268,6 +274,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirements do
   def cancel(current_scope, mission_id, requirement_id, expected_version, reason, opts \\ []) do
     cancel_unpublished(current_scope, mission_id, requirement_id, expected_version, reason, opts)
     |> PlanUpdates.published(current_scope.organization_id, mission_id)
+    |> PlanUpdates.setup_published(current_scope.organization_id, mission_id)
   end
 
   defp cancel_unpublished(
@@ -325,6 +332,22 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirements do
     end
   end
 
+  @doc "Counts a mission's requirements in SQL (`:lifecycle_state`), loading none."
+  @spec count(binary(), binary(), keyword()) :: non_neg_integer()
+  def count(organization_id, mission_id, opts \\ []) do
+    ContactRequirementRow
+    |> where(
+      [requirement],
+      requirement.organization_id == ^organization_id and requirement.mission_id == ^mission_id
+    )
+    |> maybe_filter_lifecycle(opts[:lifecycle_state])
+    |> Repo.aggregate(:count)
+  end
+
+  @doc """
+  The current requirements of a mission (`:lifecycle_state`; `:overlapping`, a `{from, until}`
+  keeps those whose window overlaps it).
+  """
   @spec list(binary(), binary(), keyword()) ::
           [{ContactRequirement.t(), ContactRequirementVersion.t()}]
   def list(organization_id, mission_id, opts \\ [])
@@ -342,6 +365,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirements do
       requirement.organization_id == ^organization_id and requirement.mission_id == ^mission_id
     )
     |> maybe_filter_lifecycle(opts[:lifecycle_state])
+    |> maybe_overlapping(opts[:overlapping])
     |> order_by([requirement, version],
       asc: version.latest_end,
       desc: version.priority,
@@ -643,6 +667,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirements do
     row
     |> ContactRequirementRow.projection_changeset(%{
       current_version: next_version.version,
+      current_version_at: next_version.created_at,
       lifecycle_state: "active",
       lifecycle_changed_by: row.lifecycle_changed_by,
       lifecycle_changed_at: row.lifecycle_changed_at,
@@ -856,6 +881,16 @@ defmodule Cadence.ContactPlanning.ContactRequirements.ContactRequirements do
        do: {:ok, service_identity_id}
 
   defp actor_id(%Scope{}), do: {:error, :authenticated_actor_required}
+
+  defp maybe_overlapping(query, nil), do: query
+
+  defp maybe_overlapping(query, {from, until}),
+    do:
+      where(
+        query,
+        [_requirement, version],
+        version.earliest_start < ^until and version.latest_end > ^from
+      )
 
   defp maybe_filter_lifecycle(query, nil), do: query
 

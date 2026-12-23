@@ -2,8 +2,8 @@
 defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
   @moduledoc """
   The trigger families still fire after every table moved into its area's schema (DB node,
-  DEC-ORCH-25.8, DEC-DB-3). The thirteen trigger functions live in `platform` (shared) and in the
-  area of the tables they guard (`models`, `fleet`, `ground_network`); no function is left in
+  DEC-ORCH-25.8, DEC-DB-3). The fifteen trigger functions live in `platform` (shared) and in the
+  area of the tables they guard (`models`, `fleet`, `ground_network`, `workspace`); no function is left in
   `public`; a function body that names a table names it with its schema, because no `search_path`
   resolves it.
 
@@ -50,14 +50,20 @@ defmodule Cadence.Platform.Persistence.SchemaTriggersTest do
   ]
 
   describe "the catalog" do
-    test "the thirteen functions are in platform, models, fleet and ground network, none in public" do
+    test "the fifteen functions are in platform, models, fleet, ground network and workspace, none in public" do
       %{rows: rows} =
         Repo.query!("""
         SELECT n.nspname, count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') GROUP BY n.nspname ORDER BY 1
         """)
 
-      assert rows == [["fleet", 2], ["ground_network", 1], ["models", 6], ["platform", 4]]
+      assert rows == [
+               ["fleet", 2],
+               ["ground_network", 1],
+               ["models", 6],
+               ["platform", 4],
+               ["workspace", 2]
+             ]
     end
 
     test "every trigger is where the squash left it" do

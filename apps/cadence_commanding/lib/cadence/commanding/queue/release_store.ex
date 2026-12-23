@@ -17,6 +17,7 @@ defmodule Cadence.Commanding.Queue.ReleaseStore do
 
   alias Cadence.Commanding.Queue.Contracts.CommandReleaseAttempt
 
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates
 
@@ -28,12 +29,9 @@ defmodule Cadence.Commanding.Queue.ReleaseStore do
            put_organization_scope(command_release_attempt, organization_id),
          {:ok, %CommandReleaseAttemptRow{} = row} <-
            Repo.insert(CommandReleaseAttemptRow.changeset(scoped_command_release_attempt)) do
-      ReadUpdates.publish_result(
-        {:ok, CommandReleaseAttemptRow.to_domain(row)},
-        :commanding_changed,
-        row.organization_id,
-        row.mission_id
-      )
+      # Does not publish: `claim/4`, which owns the transaction, announces the change with the
+      # request's group (QA-6401).
+      {:ok, CommandReleaseAttemptRow.to_domain(row)}
     else
       {:error, %Changeset{} = changeset} -> {:error, changeset}
       {:error, reason} -> {:error, reason}
@@ -61,7 +59,13 @@ defmodule Cadence.Commanding.Queue.ReleaseStore do
         {:error, reason} -> Repo.rollback(reason)
       end
     end)
-    |> ReadUpdates.publish_result(:commanding_changed, queue.organization_id, queue.mission_id)
+    |> ReadUpdates.publish_result(
+      :commanding_changed,
+      queue.organization_id,
+      queue.mission_id,
+      ReadUpdates.group_scope(request.command_group_id)
+    )
+    |> Audited.publish_result(queue.organization_id, "commanding", queue.mission_id)
   end
 
   @doc "Serializes completion with the exact current claim; terminal completion is idempotent."
@@ -91,7 +95,13 @@ defmodule Cadence.Commanding.Queue.ReleaseStore do
         {:error, reason} -> Repo.rollback(reason)
       end
     end)
-    |> ReadUpdates.publish_result(:commanding_changed, queue.organization_id, queue.mission_id)
+    |> ReadUpdates.publish_result(
+      :commanding_changed,
+      queue.organization_id,
+      queue.mission_id,
+      ReadUpdates.group_scope(request.command_group_id)
+    )
+    |> Audited.publish_result(queue.organization_id, "commanding", queue.mission_id)
   end
 
   @doc """
@@ -278,6 +288,7 @@ defmodule Cadence.Commanding.Queue.ReleaseStore do
     |> maybe_filter_equals(:lifecycle_state, normalized_filter(opts, :lifecycle_state))
     |> maybe_filter_in(:command_request_id, Keyword.get(opts, :command_request_ids))
     |> maybe_filter_in(:source_endpoint_ref, Keyword.get(opts, :source_endpoint_refs))
+    |> maybe_released_since(Keyword.get(opts, :released_since))
     |> order_by([row], asc: row.attempted_at, asc: row.command_release_attempt_id)
     |> Repo.all()
     |> Enum.map(&CommandReleaseAttemptRow.to_domain/1)
@@ -316,6 +327,12 @@ defmodule Cadence.Commanding.Queue.ReleaseStore do
     values = Enum.map(values, &if(is_atom(&1), do: Atom.to_string(&1), else: &1))
     where(query, [row], field(row, ^field) in ^values)
   end
+
+  # Only releases at or after the time (an attempt that never released has none).
+  defp maybe_released_since(query, nil), do: query
+
+  defp maybe_released_since(query, %DateTime{} = since),
+    do: where(query, [row], row.released_at >= ^since)
 
   defp maybe_filter_equals(query, _field, nil), do: query
 

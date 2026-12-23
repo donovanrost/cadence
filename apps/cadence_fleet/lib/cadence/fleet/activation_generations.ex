@@ -270,11 +270,26 @@ defmodule Cadence.Fleet.ActivationGenerations do
   def publish_activation(%BindingSetActivation{} = activation, event_bus \\ EventBus) do
     Facts.publish(event_bus, activation)
 
-    for event <- [:commanding_changed, :spacecraft_configuration_changed] do
-      ScopedReadUpdates.publish(event, activation.organization_id, activation.mission_id)
-    end
+    announce_commanding(activation)
+
+    ScopedReadUpdates.publish(
+      :spacecraft_configuration_changed,
+      activation.organization_id,
+      activation.mission_id
+    )
 
     :ok
+  end
+
+  # `:ungrouped` (the mission topic only): correct only while no command-group view reads the
+  # active generation. A group view that starts to must name its group here instead (DEC-R79-2).
+  defp announce_commanding(activation) do
+    ScopedReadUpdates.publish(
+      :commanding_changed,
+      activation.organization_id,
+      activation.mission_id,
+      :ungrouped
+    )
   end
 
   defp persist_activation(attrs, event_bus, publish? \\ true) do
@@ -307,12 +322,7 @@ defmodule Cadence.Fleet.ActivationGenerations do
         if inserted? and publish? do
           Facts.publish(event_bus, activation)
 
-          ScopedReadUpdates.publish_result(
-            {:ok, activation},
-            :commanding_changed,
-            activation.organization_id,
-            activation.mission_id
-          )
+          announce_commanding(activation)
         end
 
         if inserted? and publish?,

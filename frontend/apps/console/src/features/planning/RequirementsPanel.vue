@@ -8,6 +8,7 @@ import { fetchRequirements } from "./api/index.ts";
 import RequirementsPager from "./RequirementsPager.vue";
 import RequirementsTable from "./RequirementsTable.vue";
 import TemplateLinks from "./TemplateLinks.vue";
+import { useRequirementCursor } from "./useRequirementCursor.ts";
 
 /**
  * P4 Requirements (ux ContactPlanning.md; api fb7510be): one-off by default. Templates can make
@@ -27,25 +28,25 @@ const filters = [
 const setFilter = (v: string) => {
   if (v === "one_off" || v === "template" || v === "all") filter.value = v;
 };
-const page = ref(1);
-watch(filter, () => (page.value = 1));
+const cursor = useRequirementCursor();
+watch(filter, cursor.reset);
 const query = computed(() =>
   filter.value === "template"
     ? null
     : {
         missionId: props.missionId,
         source: filter.value === "one_off" ? ("one_off" as const) : null,
-        page: page.value,
+        after: cursor.after.value,
       },
 );
 const list = useRemoteQuery(query, fetchRequirements);
 // a11y A5: Newer/Older sit outside ApRemote, so the focused one stays while the next page loads;
-// they keep the last page's next_page and wait (Loading…) until the new one arrives.
-const nextPage = ref<number | null>(null);
+// they keep the last page's next_cursor and wait (Loading…) until the new one arrives.
+const nextCursor = ref<string | null>(null);
 watch(
   () => list.state.value,
   (s) => {
-    if (s.status === "ready") nextPage.value = s.value.next_page;
+    if (s.status === "ready") nextCursor.value = s.value.next_cursor;
   },
   { immediate: true },
 );
@@ -91,11 +92,12 @@ const loading = computed(() => list.state.value.status === "loading");
       </template>
     </ApRemote>
     <RequirementsPager
-      v-if="filter !== 'template' && (page > 1 || nextPage !== null)"
-      :page="page"
-      :next-page="nextPage"
+      v-if="filter !== 'template' && (cursor.hasNewer.value || nextCursor !== null)"
+      :has-newer="cursor.hasNewer.value"
+      :next-cursor="nextCursor"
       :busy="loading"
-      @go="page = $event"
+      @newer="cursor.newer"
+      @older="cursor.older"
     />
   </ApPanel>
 </template>

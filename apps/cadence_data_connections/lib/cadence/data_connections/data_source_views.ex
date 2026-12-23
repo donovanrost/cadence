@@ -91,6 +91,9 @@ defmodule Cadence.DataConnections.DataSourceViews do
     SourceWatermarks.fetch_status_for_identity(identity)
   end
 
+  @doc "When data last arrived per data source: a read that overlays the pending window, no flush."
+  defdelegate latest_receipts_by_source(organization_id, mission_id), to: SourceWatermarks
+
   def list_source_watermark_events(organization_id, mission_id, opts \\ []) do
     SourceWatermarks.flush_mission(mission_id)
     SourceWatermarks.list_source_watermark_events(organization_id, mission_id, opts)

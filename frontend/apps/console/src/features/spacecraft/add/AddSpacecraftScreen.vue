@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from "vue";
+import { computed, markRaw, reactive, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useRemoteQuery } from "@/api";
 import { TakeoverHeader, useMissionScope } from "@/shell";
 import { useConfigState } from "@/features/changes/index.ts";
 import { ApCallout, ApRemote, ApStepBar } from "@/ui";
 import { fetchProfiles, type ProfileSummary } from "@/features/profiles/index.ts";
-import { fetchSpacecraftDirectory, type SpacecraftDirectory } from "../api/index.ts";
+import { fetchScidsInUse, type MissionScids } from "../api/index.ts";
 import { nextFreeScid } from "./batch.ts";
 import { provideDraft, stepLabels, steps, type Step } from "./context.ts";
-import { emptyDraft, loadDraft, propose, saveDraft, type Draft } from "./draft.ts";
+import { emptyDraft, loadDraft, propose, type Draft } from "./draft.ts";
+import { useDraftSave } from "./useDraftSave.ts";
 import StepIdentity from "./StepIdentity.vue";
 import StepOrbit from "./StepOrbit.vue";
 import StepReview from "./StepReview.vue";
@@ -32,21 +33,29 @@ const canManage = computed(
     config.state.value.value.permissions.has("config.stage"),
 );
 const cannotStage = computed(() => config.state.value.status === "ready" && !canManage.value);
-const { state, refetch } = useRemoteQuery(() => scope.value.mission.id, fetchSpacecraftDirectory);
+const { state, refetch } = useRemoteQuery(() => scope.value.mission.id, fetchScidsInUse);
 const profilesQuery = useRemoteQuery(() => scope.value.mission.id, fetchProfiles);
 const profiles = computed((): readonly ProfileSummary[] =>
   profilesQuery.state.value.status === "ready" ? profilesQuery.state.value.value : [],
 );
 
+/**
+ * An uploaded manifest (up to 2,000 rows) is replaced as a whole, never edited in place, so it is
+ * kept out of the reactive proxy: a keystroke in a field does not walk it (QA-2510).
+ */
+const rawManifest = (value: Draft): Draft =>
+  value.manifest ? { ...value, manifest: markRaw(value.manifest) } : value;
 const draft = reactive<Draft>(
-  loadDraft(missionId) ?? emptyDraft(`${scope.value.mission.name.toUpperCase()}-{scid}`),
+  rawManifest(
+    loadDraft(missionId) ?? emptyDraft(`${scope.value.mission.name.toUpperCase()}-{scid}`),
+  ),
 );
-watch(draft, (value) => saveDraft(missionId, value), { deep: true });
+useDraftSave(missionId, draft);
 
 const directory = computed(() => (state.value.status === "ready" ? state.value.value : null));
 watch(directory, (value) => {
   if (!value || draft.scidStart !== "") return;
-  const next = nextFreeScid(value.spacecraft, value.scids);
+  const next = nextFreeScid(value.scids);
   if (next !== null) draft.scidStart = String(next);
 });
 // S9 (#313): the SCIDs in use are read when the screen opens, not refetched live: a failed
@@ -58,12 +67,12 @@ watch(profiles, (list) => {
   if (only && draft.profileId === "") draft.profileId = only.id;
 });
 
-const empty: SpacecraftDirectory = { spacecraft: [], telemetry: "ok", scids: null };
+const empty: MissionScids = { telemetry: "ok", scids: null };
 const proposal = computed(() => propose(draft, directory.value ?? empty, profiles.value));
 provideDraft({
   draft,
   set: (key, value) => {
-    draft[key] = value;
+    draft[key] = key === "manifest" && value ? (markRaw(value) as Draft[typeof key]) : value;
   },
   directory: () => directory.value ?? empty,
   profiles: () => profiles.value,

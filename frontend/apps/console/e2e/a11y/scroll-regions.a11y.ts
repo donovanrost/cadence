@@ -3,7 +3,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { onPhone } from "../support/a11y-projects.ts";
 import { missionPath, openConsole } from "../support/console.ts";
 import { expect, test } from "../support/fixtures.ts";
-import { DEV_ONLY, waitForScreen } from "../support/keyboard.ts";
+import { DEV_ONLY } from "../support/keyboard.ts";
+import { ANY_STATE, waitForScreen } from "../support/screen.ts";
 
 // qa's :4011 condition: only reads reach the server (support/read-only.ts).
 test.beforeEach(({ page }) => guardReadOnly(page));
@@ -21,8 +22,8 @@ test.describe("Run 2 #1 and #2 · scrolling regions at 390", () => {
   for (const [label, path] of screens) {
     test(label, async ({ page }, info) => {
       test.skip(!onPhone(info), "a 390 finding");
-      await openConsole(page, missionPath(path));
-      await waitForScreen(page);
+      await openConsole(page, missionPath(path), "domcontentloaded");
+      await waitForScreen(page, undefined, ANY_STATE);
       let axe = new AxeBuilder({ page }).withRules(["scrollable-region-focusable"]);
       for (const selector of DEV_ONLY) axe = axe.exclude(selector);
       const { violations } = await axe.analyze();

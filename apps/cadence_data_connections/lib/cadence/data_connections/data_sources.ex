@@ -29,6 +29,7 @@ defmodule Cadence.DataConnections.DataSources do
   }
 
   alias Cadence.DataConnections.DataSources.Contracts.OperationalEvents, as: BindingEvents
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OperationalEvents
@@ -235,6 +236,7 @@ defmodule Cadence.DataConnections.DataSources do
          {:ok, {data_source, event}} <-
            Repo.transaction(fn -> persist_data_source_projection!(data_source, opts) end) do
       if event, do: Facts.publish(event_bus, event)
+      audited(event)
       {:ok, data_source}
     else
       {:error, %Changeset{} = changeset} ->
@@ -244,6 +246,13 @@ defmodule Cadence.DataConnections.DataSources do
         {:error, reason}
     end
   end
+
+  # A data source event is an audited record (`data`): tell the organization audit.
+  defp audited(%{organization_id: organization_id, mission_id: mission_id})
+       when is_binary(organization_id),
+       do: Audited.publish(organization_id, "data", mission_id)
+
+  defp audited(_no_event), do: :ok
 
   # Boot seeds a default binding only when it's missing. Re-persisting it at every start reverted a
   # platform admin's switch of that binding to another platform-shared source (api-ops, 11-15).

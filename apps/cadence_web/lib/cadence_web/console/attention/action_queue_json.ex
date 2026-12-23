@@ -1,6 +1,7 @@
 defmodule CadenceWeb.Console.Attention.ActionQueueJSON do
   @moduledoc "Wire shape of the console action queue. Contract: docs/apogee/api/ops.md."
 
+  alias Cadence.Attention.Issues.Contracts.Issue
   alias CadenceWeb.Console.WireValue
 
   # What every member carries on the wire; the alarm kinds fill the episode facts.
@@ -16,6 +17,8 @@ defmodule CadenceWeb.Console.Attention.ActionQueueJSON do
   @doc """
   The queue from `Cadence.Attention.Issues.load/3` (with `members: true`) and its `resolved`
   entries, named. Each issue's own wire keys are its `fields`; keys it has none of are `nil` / `[]`.
+  `meta.unavailable_sources` names the sources that could not be read (`source`, `reason`
+  `timeout` or `failed`): the queue is then partial and the console must not show it as complete.
   """
   @spec queue(map(), [map()]) :: map()
   def queue(loaded, resolved) do
@@ -29,9 +32,14 @@ defmodule CadenceWeb.Console.Attention.ActionQueueJSON do
       counts: loaded.priorities,
       items: Enum.map(loaded.issues, &item(&1, loaded.members)),
       resolved: resolved,
-      missed_pass_horizon_s: Map.get(meta, :missed_pass_horizon_s)
+      missed_pass_horizon_s: Map.get(meta, :missed_pass_horizon_s),
+      meta: %{unavailable_sources: Enum.map(loaded.degraded, &unavailable/1)}
     }
   end
+
+  # A source that raised or ran out of time: the queue above is partial without it.
+  defp unavailable(%{source: source, reason: reason}),
+    do: %{source: source, reason: Atom.to_string(reason)}
 
   defp item(issue, members) do
     fields = issue.fields
@@ -44,6 +52,7 @@ defmodule CadenceWeb.Console.Attention.ActionQueueJSON do
       since: issue.since,
       due_at: issue.due_at,
       count: issue.count,
+      member_count: Issue.member_count(issue),
       spacecraft: issue |> named(members) |> Enum.map(&member/1),
       point: Map.get(fields, :point),
       condition: Map.get(fields, :condition),

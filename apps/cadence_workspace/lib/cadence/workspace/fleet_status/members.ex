@@ -1,10 +1,9 @@
 defmodule Cadence.Workspace.FleetStatus.Members do
   @moduledoc """
   The attention directory (`Cadence.Attention.Issues.Contracts.Directory`): spacecraft named for
-  the operator's queue, from the fleet read.
+  the operator's queue, from the facts of the craft they name (`FleetStatus.rows_for/4`), never
+  from the whole roster.
 
-    * `fleet/3` is the mission's `Cadence.Workspace.FleetStatus.load/3`, read once per attention load
-      (`ReadMemo`), so the queue sources and the load's members share it.
     * `members/3` is the queue member of each craft: its name and SCID and the fleet's facts for it
       (plane, freshness, violating points). A craft that left the fleet (archived) is still named,
       with those facts `nil`; an id no craft has is left out.
@@ -20,19 +19,7 @@ defmodule Cadence.Workspace.FleetStatus.Members do
   @behaviour Cadence.Attention.Issues.Contracts.Directory
 
   alias Cadence.Fleet.Directory
-  alias Cadence.Platform.ReadMemo
   alias Cadence.Workspace.FleetStatus
-
-  @doc "The fleet read of the mission, shared by one attention load. Option `:now`."
-  @spec fleet(binary(), binary(), keyword()) :: map()
-  def fleet(org, mission, opts \\ []) do
-    {:ok, fleet} =
-      ReadMemo.fetch({:fleet_status, org, mission}, fn ->
-        {:ok, FleetStatus.load(org, mission, opts)}
-      end)
-
-    fleet
-  end
 
   @doc "A queue member from a `FleetStatus` row."
   @spec member(map()) :: map()
@@ -50,13 +37,9 @@ defmodule Cadence.Workspace.FleetStatus.Members do
 
   @impl true
   def members(org, mission, ids) do
-    wanted = MapSet.new(ids)
-
     in_fleet =
       org
-      |> fleet(mission)
-      |> Map.fetch!(:spacecraft)
-      |> Enum.filter(&MapSet.member?(wanted, &1.id))
+      |> FleetStatus.rows_for(mission, ids)
       |> Map.new(&{&1.id, member(&1)})
 
     outside =

@@ -18,6 +18,7 @@ defmodule Cadence.Platform.Accounts.MembershipAdministration do
   import Ecto.Query
 
   alias Cadence.Platform.Accounts.{OrganizationInvitationRow, OrganizationMembershipRow}
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
@@ -31,6 +32,7 @@ defmodule Cadence.Platform.Accounts.MembershipAdministration do
       Repo.transaction(fn ->
         locked_change(organization_id, user_id, role, actor_id, &role_change(&1, role))
       end)
+      |> Audited.publish_result(organization_id, "access")
     end
   end
 
@@ -45,6 +47,7 @@ defmodule Cadence.Platform.Accounts.MembershipAdministration do
         {%{lifecycle_state: "revoked"}, %{"action" => "removed", "role" => row.role}}
       end)
     end)
+    |> Audited.publish_result(organization_id, "access")
   end
 
   # `new_role` nil means the member is being removed.
@@ -83,7 +86,7 @@ defmodule Cadence.Platform.Accounts.MembershipAdministration do
              metadata: JsonDocument.wrap_value(metadata)
            })
            |> Repo.update() do
-      :ok
+      Audited.publish(organization_id, "access")
     else
       _missing -> {:error, :invitation_not_found}
     end
@@ -93,21 +96,41 @@ defmodule Cadence.Platform.Accounts.MembershipAdministration do
   The organization's access history for the audit: every invitation (sent, accepted, revoked)
   and every membership (when it began, and the role changes and removal recorded on it).
   """
-  @spec access_history(binary()) :: %{invitations: [map()], memberships: [map()]}
-  def access_history(organization_id) do
+  @spec access_history(binary(), DateTime.t() | nil) :: %{
+          invitations: [map()],
+          memberships: [map()]
+        }
+  def access_history(organization_id, since \\ nil) do
     invitations =
       OrganizationInvitationRow
       |> where([i], i.organization_id == ^organization_id)
+      |> updated_since(since)
       |> Repo.all()
       |> Enum.map(&invitation_history/1)
 
     memberships =
       OrganizationMembershipRow
       |> where([m], m.organization_id == ^organization_id)
+      |> updated_since(since)
       |> Repo.all()
       |> Enum.map(&membership_history/1)
 
     %{invitations: invitations, memberships: memberships}
+  end
+
+  # Every change to a row (an acceptance, a revocation, a role change, a removal) moves its
+  # `updated_at`, so a row with an event at or after `since` is one updated at or after it.
+  defp updated_since(query, nil), do: query
+  defp updated_since(query, since), do: where(query, [row], row.updated_at >= ^since)
+
+  @doc "The ids of everyone who is or was a member of the organization."
+  @spec ever_member_ids(binary()) :: [binary()]
+  def ever_member_ids(organization_id) do
+    OrganizationMembershipRow
+    |> where([m], m.organization_id == ^organization_id)
+    |> select([m], m.user_id)
+    |> distinct(true)
+    |> Repo.all()
   end
 
   defp invitation_history(row) do

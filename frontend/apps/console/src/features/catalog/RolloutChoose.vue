@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { computed } from "vue";
 import { useRemoteQuery, type RemoteState } from "@/api";
 import { fetchProfiles } from "@/features/profiles/index.ts";
@@ -44,6 +45,7 @@ const versions = computed(
       @retry="$emit('retry')"
     >
       <template #default="{ value }">
+        <OmittedNote :list="value.profiles" noun="profiles" />
         <RolloutProfiles v-model="chosen" :profiles="value.profiles" :versions="versions" />
       </template>
     </ApRemote>

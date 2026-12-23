@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApEmptyState, ApPanel } from "@/ui";
+import { decoders } from "@/api";
+import { ApEmptyState, ApPanel, formatCount } from "@/ui";
 import type { CauseLine } from "./api.ts";
 import { causeText, ownerWord } from "./format.ts";
 
@@ -11,6 +12,12 @@ const lines = computed(() =>
     .filter((c) => c.missed + c.partial > 0)
     .sort((a, b) => b.missed + b.partial - (a.missed + a.partial)),
 );
+const omitted = computed(() => decoders.omittedOf(props.causes));
+const meta = computed(() =>
+  omitted.value > 0
+    ? `First ${formatCount(props.causes.length)} of ${formatCount(props.causes.length + omitted.value)} causes, by who owns them`
+    : "By who owns the cause",
+);
 const max = computed(() => Math.max(1, ...lines.value.map((c) => c.missed + c.partial)));
 const width = (n: number) => `${(n / max.value) * 100}%`;
 /** ux §7 #2: "lost" only when a pass was missed; partial-only reads "fell short". */
@@ -20,7 +27,7 @@ const title = computed(() =>
 </script>
 
 <template>
-  <ApPanel index="R2" :title="title" meta="By who owns the cause">
+  <ApPanel index="R2" :title="title" :meta="meta">
     <ApEmptyState
       v-if="lines.length === 0"
       state="off"

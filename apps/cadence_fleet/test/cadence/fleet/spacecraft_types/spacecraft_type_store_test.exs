@@ -85,6 +85,12 @@ defmodule Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStoreTest do
 
       assert listed.spacecraft_type_id == persisted_v1.spacecraft_type_id
       assert listed.version == 2
+
+      # The profiles list's "last change": the newest version's time only, one statement.
+      id = persisted_v1.spacecraft_type_id
+      times = SpacecraftTypeStore.latest_version_times(organization_id, mission_id)
+      assert [{^id, 2}] = Map.keys(times)
+      assert %DateTime{} = times[{id, 2}]
     end
 
     test "keeps custom application keys as strings", %{

@@ -9,7 +9,10 @@ import SessionProvider from "@/shell/SessionProvider.vue";
 import PaletteRoot from "@/features/palette/PaletteRoot.vue";
 import { ConfigStatus, StagedBar } from "@/features/changes/index.ts";
 import { FleetPosture } from "@/features/fleet/index.ts";
+import ScreenScope from "@/observability/screen/ScreenScope.vue";
 import AuthLayout from "@/features/auth/AuthLayout.vue";
+import { homeTarget } from "@/shell/home-redirect.ts";
+import { paramText } from "@/shell/route-params.ts";
 
 /**
  * L5 (lead): wait for the first route, then either the public AuthLayout (sign-in, invitation,
@@ -31,6 +34,16 @@ watch(isPublic, (pub) => {
   if (routed.value && !pub && state.value.status === "loading") void load();
 });
 
+/** The mission a bare home route goes to; the boot screen stays up until the route has moved. */
+const leavingHome = computed(() => {
+  const current = state.value;
+  if (current.status !== "ready" || isPublic.value) return null;
+  return homeTarget(route.name, paramText(route.params, "org") || undefined, current.session);
+});
+watch(leavingHome, (target) => {
+  if (target) void router.replace({ name: "ops.now", params: target }).catch(() => undefined);
+});
+
 watch(state, (current) => {
   if (current.status !== "ready") return;
   if (current.session.organizations.length === 0) {
@@ -43,8 +56,10 @@ watch(state, (current) => {
 
 <template>
   <BootScreen v-if="!routed" />
-  <AuthLayout v-else-if="isPublic"><RouterView /></AuthLayout>
-  <BootScreen v-else-if="state.status === 'loading'" />
+  <AuthLayout v-else-if="isPublic"
+    ><ScreenScope><RouterView /></ScreenScope
+  ></AuthLayout>
+  <BootScreen v-else-if="state.status === 'loading' || leavingHome" />
   <BootScreen v-else-if="state.status === 'failed'" :error="state.error" @retry="load" />
   <SessionProvider v-else :session="state.session">
     <AppShell>

@@ -237,7 +237,11 @@ defmodule Cadence.Workspace.OrganizationAuditNamesTest do
   defp key(text),
     do: :crypto.hash(:sha256, text) |> Base.url_encode64(padding: false) |> binary_part(0, 16)
 
-  defp audit, do: OrganizationAudit.list(@org, %{offset: 0, limit: 200}).events
+  defp audit do
+    :ok = OrganizationAudit.Refresher.refresh_now(@org)
+    OrganizationAudit.list(@org, %{offset: 0, limit: 200}).events
+  end
+
   defp actions(events), do: Enum.map(events, & &1.action)
 
   defp settings_actor(events) do

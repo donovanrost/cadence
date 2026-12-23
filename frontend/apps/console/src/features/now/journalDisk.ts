@@ -35,6 +35,7 @@ export const journalDiskReader = d.object({
   rate_bytes_per_hour: d.nullable(d.integer),
   /** null unless it's growing. */
   eta_full_s: d.nullable(d.integer),
+  // bound: `Enum.take(own, 3)` (apps/cadence_mission_runtime/lib/cadence/mission_runtime/engine/journal_disk_watch.ex:95)
   holders: d.array(holder, 3),
   more_count: d.integer,
   other_missions_bytes: d.integer,

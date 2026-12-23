@@ -15,6 +15,7 @@ import {
   valueWord,
 } from "./changesWords.ts";
 import {
+  craftRef,
   configurationChangesField,
   configurationChangesReader,
   groupNamesReader,
@@ -24,6 +25,7 @@ import {
 const craft = (n: number) => ({
   spacecraft_id: `sc_${n}`,
   name: `EARENDIL-${String(n).padStart(3, "0")}`,
+  scid: n,
 });
 const crafts = (from: number, count: number) =>
   Array.from({ length: Math.min(count, 100) }, (_, i) => craft(from + i));
@@ -85,7 +87,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("#235 what a spacecraft configuration request changes", () => {
   // api #415: the server sends a null name when its lookup misses; one null never fails the page.
   it("reads a craft the server couldn't name in U25's words, never the id", () => {
-    const nameless = { spacecraft_id: "sc_9", name: null };
+    const nameless = { spacecraft_id: "sc_9", name: null, scid: null };
     const c = read({
       groups: [group({ rows: [catalogRow], spacecraft: [nameless] })],
       total: 1,
@@ -110,6 +112,11 @@ describe("#235 what a spacecraft configuration request changes", () => {
     );
 
     const names = groupNamesReader({ spacecraft: [craft(1), nameless], next_offset: null });
+    // QA-5601: the SCID travels with the name; a craft without one says null, never a missing key.
+    expect(names.spacecraft.map((c) => c.scid)).toEqual([1, null]);
+    expect(() =>
+      groupNamesReader({ spacecraft: [{ spacecraft_id: "sc_1", name: "A" }], next_offset: null }),
+    ).toThrow();
     expect(names.spacecraft.map((s) => s.name)).toEqual(["EARENDIL-001", null]);
   });
 
@@ -118,6 +125,13 @@ describe("#235 what a spacecraft configuration request changes", () => {
     expect(field(undefined)).toBeUndefined();
     expect(field(null)).toBeNull();
     expect(field(fleetWire)?.total).toBe(312);
+  });
+
+  it("QA-6403: a decided request's craft are the groups' ref, Name + SCID", () => {
+    expect(craftRef(craft(7))).toEqual(craft(7));
+    expect(craftRef({ spacecraft_id: "sc_9", name: null, scid: null }).scid).toBeNull();
+    // The old private shape (`id`, no scid) no longer reads.
+    expect(() => craftRef({ id: "sc_1", name: "A" })).toThrow();
   });
 
   it("sums the summary from the groups' counts, exactly", () => {

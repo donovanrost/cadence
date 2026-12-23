@@ -15,7 +15,7 @@ defmodule Cadence.Commanding.AuditSources.CommandEventsTest do
   defp actions(org, mission, since \\ nil),
     do:
       org
-      |> CommandEvents.entries_since({:mission, mission}, since)
+      |> CommandEvents.entries_since({:missions, [mission]}, since)
       |> Enum.sort_by(& &1.at, DateTime)
 
   test "a group reads as its decisions: submitted, GO excluding, aborted; no member rows" do

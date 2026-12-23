@@ -8,17 +8,27 @@ defmodule Cadence.Commanding.GroupPasses do
   `readiness`. Groups are keyed by their first target; `targets` lists every target.
   """
 
+  alias Cadence.Commanding.CommandEndpoints
   alias Cadence.Commanding.CommandGroupViews.Waiting
   alias Cadence.Contacts.UplinkPasses
   alias Cadence.Contacts.UplinkReadiness
   alias Cadence.Fleet.SourceEndpoints
 
+  @doc """
+  The passes each group waits for. `targets: :first` (the Commands list: its block describes the
+  group's first target) reads that target only, so the cost is the page's groups, not their
+  targets; `:all` (the default) lists every target's passes.
+  """
   @spec for_command_groups(binary(), binary(), [binary()], keyword()) :: map()
   def for_command_groups(org, mission, group_ids, opts \\ []) do
     now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
     table = Keyword.get(opts, :table, UplinkReadiness.table())
-    by_group = Waiting.endpoints(org, mission, group_ids)
-    spacecraft = spacecraft_by_endpoint(org, mission)
+
+    by_group =
+      Waiting.endpoints(org, mission, group_ids, targets: Keyword.get(opts, :targets, :all))
+
+    refs = by_group |> Map.values() |> List.flatten() |> Enum.uniq()
+    spacecraft = SourceEndpoints.spacecraft_ids(org, mission, refs)
 
     targets =
       Map.new(by_group, fn {group_id, refs} ->
@@ -34,6 +44,34 @@ defmodule Cadence.Commanding.GroupPasses do
       first = List.first(per_target) || %{contact: nil, next_contact: nil}
       {group_id, %{contact: first.contact, next_contact: first.next_contact, targets: per_target}}
     end)
+  end
+
+  @doc """
+  How many groups with commands still queued on one spacecraft's lanes wait on each of its
+  passes: `%{scheduled_contact_id => count}` (R107, QA-8001). A group on the spacecraft's lanes
+  waits on that spacecraft's live pass, else its next commandable one, so this is the spacecraft's
+  own target only: the groups' other targets and members are not read, and no progress.
+  """
+  @spec queued_on_spacecraft(binary(), binary(), binary(), keyword()) :: %{
+          binary() => pos_integer()
+        }
+  def queued_on_spacecraft(org, mission, spacecraft_id, opts \\ []) do
+    case Waiting.queued_on(org, mission, CommandEndpoints.lanes(org, mission, spacecraft_id)) do
+      [] ->
+        %{}
+
+      group_ids ->
+        now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
+        table = Keyword.get(opts, :table, UplinkReadiness.table())
+        live = live_by_spacecraft(org, mission, table)
+        upcoming = UplinkPasses.upcoming(org, mission, [spacecraft_id], now, 2)
+
+        case target(spacecraft_id, live, upcoming) do
+          %{contact: %{scheduled_contact_id: id}} -> %{id => length(group_ids)}
+          %{next_contact: %{scheduled_contact_id: id}} -> %{id => length(group_ids)}
+          _none -> %{}
+        end
+    end
   end
 
   defp target(spacecraft_id, live, upcoming) do

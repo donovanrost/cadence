@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ApCallout, formatAbsolute } from "@/ui";
-import { isKnown } from "@/api";
+import { decoders, isKnown } from "@/api";
 import type { Superseded } from "./api/index.ts";
 
 type SupersededReason = Exclude<Superseded["reason"], Readonly<{ unrecognized: string }>>;
@@ -33,6 +33,8 @@ const changes = computed(() =>
     return `${what}${versions}`;
   }),
 );
+/** The changes the server sent past the cut (QA-2416): the line names how many more there are. */
+const moreChanges = computed(() => decoders.omittedOf(props.superseded.changes));
 </script>
 
 <template>
@@ -42,6 +44,9 @@ const changes = computed(() =>
       <span v-for="line in changes" :key="line" class="font-mono text-sm text-text-2">{{
         line
       }}</span>
+      <span v-if="moreChanges > 0" class="font-mono text-sm text-text-2"
+        >and {{ moreChanges }} more changes</span
+      >
     </span>
   </ApCallout>
 </template>

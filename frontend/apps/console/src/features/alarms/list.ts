@@ -1,6 +1,6 @@
 import { craftName, formatWhen } from "@/ui";
 import type { PointId } from "@/api/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
+import type { Scid } from "@/api/index.ts";
 import { bandFor } from "./api/index.ts";
 import { formatValue, withUnit } from "./format.ts";
 import type { Episode } from "./episodes.ts";
@@ -13,11 +13,31 @@ import type { Episode } from "./episodes.ts";
 export const ALARM_TABS = ["new", "acknowledged", "cleared"] as const;
 export type AlarmTab = (typeof ALARM_TABS)[number];
 
+/**
+ * The craft a row links to and reads contact from: the episode's own `spacecraft` (QA-5003), with
+ * a name and an SCID; a craft without either has no link (§12C).
+ */
+export type AlarmCraft = Readonly<{
+  id: string;
+  name: string;
+  scid: Scid;
+  plane: number | null;
+  in_contact: boolean | null;
+  next_aos_at: string | null;
+}>;
+
+export function craftOf(e: Episode): AlarmCraft | null {
+  const sc = e.spacecraft;
+  return sc && sc.name !== null && sc.scid !== null
+    ? { ...sc, name: sc.name, scid: sc.scid }
+    : null;
+}
+
 export type AlarmListRow = Readonly<{
   key: string;
   episode: Episode;
-  /** Fleet row for the link and identity; null for mission-scope or unknown spacecraft. */
-  sc: FleetSpacecraft | null;
+  /** The craft for the link and identity; null for mission-scope or unknown spacecraft. */
+  sc: AlarmCraft | null;
   limit: number | null;
   /** "ACK MIRA K. · → TOMÁS R." / "UNASSIGNED" / "CLEARED UNACKNOWLEDGED". */
   owner: string;
@@ -35,7 +55,7 @@ export type AlarmListRow = Readonly<{
     /** The earliest member opening. */
     openedAt: string;
     /** The member the operator acts on first: in contact, else the soonest booked AOS. */
-    soonest: FleetSpacecraft | null;
+    soonest: AlarmCraft | null;
   }>;
   /** A row shown under its expanded group. */
   member?: boolean;
@@ -49,7 +69,7 @@ function planesOf(rows: readonly AlarmListRow[]): string {
     .sort((a, b) => a - b)
     .map((p) => String(p).padStart(2, "0"));
   if (planes.length === 0) return "";
-  return planes.length === 1 ? `plane ${planes[0]}` : `planes ${planes.join(", ")}`;
+  return planes.length === 1 ? `plane ${planes[0] ?? ""}` : `planes ${planes.join(", ")}`;
 }
 
 function valueRange(members: readonly AlarmListRow[]): string | null {
@@ -59,11 +79,11 @@ function valueRange(members: readonly AlarmListRow[]): string | null {
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const unit = members[0]?.episode.point.unit ?? null;
-  const text = lo === hi ? formatValue(lo) : `${formatValue(lo)}–${formatValue(hi)}`;
+  const text = lo === hi ? formatValue(lo) : `${formatValue(lo) ?? ""}–${formatValue(hi) ?? ""}`;
   return withUnit(text, unit);
 }
 
-function soonestOf(members: readonly AlarmListRow[]): FleetSpacecraft | null {
+function soonestOf(members: readonly AlarmListRow[]): AlarmCraft | null {
   const scs = members.flatMap((m) => (m.sc ? [m.sc] : []));
   return (
     scs.find((sc) => sc.in_contact) ??
@@ -158,18 +178,16 @@ const inTab = (e: Episode, tab: AlarmTab, now: number) => {
 /** Rows for a tab, in server order (critical first, New before acknowledged, newest first). */
 export function alarmRows(
   episodes: readonly Episode[],
-  fleet: readonly FleetSpacecraft[],
   tab: AlarmTab,
   pointId: PointId | null,
   now: Date,
 ): AlarmListRow[] {
-  const byId = new Map(fleet.map((sc) => [sc.id, sc]));
   return episodes
     .filter((e) => inTab(e, tab, now.getTime()) && (pointId === null || e.point.id === pointId))
     .map((e) => ({
       key: e.id,
       episode: e,
-      sc: e.spacecraft_id ? (byId.get(e.spacecraft_id) ?? null) : null,
+      sc: craftOf(e),
       limit: bandFor(e.thresholds, e.source_state),
       owner: ownerText(e),
     }));
@@ -237,7 +255,7 @@ export function lastChangeLine(
       }>
     | null
     | undefined,
-  /** The craft mid-sentence (craftInSentence); null while the fleet read loads, so the line waits. */
+  /** The craft mid-sentence (craftInSentence); null while the names load, so the line waits. */
   nameOf: (id: string) => string | null,
   now: Date,
 ): string | null {

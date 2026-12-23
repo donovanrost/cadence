@@ -22,6 +22,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore do
   alias Cadence.Workspace.DashboardDefinitions.DocumentStore.DashboardRow, as: OpsDashboardRow
   alias Cadence.Workspace.DashboardDefinitions.DocumentStore.LifecycleEvents
 
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Workspace.DashboardDefinitions.Contracts.Facts
@@ -155,6 +156,19 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore do
     organization_id
     |> list_rows(mission_id, "active")
     |> Enum.map(&summary_from_row/1)
+  end
+
+  @doc "`%{dashboard_id => name}` of the active and archived dashboards of `mission_ids`, one statement."
+  @spec dashboard_names(binary(), [binary()]) :: %{binary() => binary()}
+  def dashboard_names(organization_id, mission_ids) do
+    OpsDashboardRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id in ^mission_ids
+    )
+    |> select([row], {row.dashboard_id, row.name})
+    |> Repo.all()
+    |> Map.new()
   end
 
   @doc "Summary of one dashboard row, archived or active, without resolving its document."
@@ -738,9 +752,9 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore do
   defdelegate list_lifecycle_events(organization_id, mission_id, dashboard_id),
     to: LifecycleEvents
 
-  @spec list_mission_lifecycle_events(binary(), binary(), [atom()], pos_integer()) ::
+  @spec list_mission_lifecycle_events(binary(), [binary()], [atom()], DateTime.t() | nil) ::
           [LifecycleEvent.t()]
-  defdelegate list_mission_lifecycle_events(organization_id, mission_id, event_types, limit),
+  defdelegate list_mission_lifecycle_events(organization_id, mission_ids, event_types, since),
     to: LifecycleEvents
 
   @spec fetch_lifecycle_event(binary(), binary(), binary()) ::
@@ -993,6 +1007,7 @@ defmodule Cadence.Workspace.DashboardDefinitions.DocumentStore do
     # Directory readers follow the mission; skipped inside an outer transaction,
     # whose owner announces the committed change.
     ScopedReadUpdates.publish(:dashboards_changed, document.organization_id, document.mission_id)
+    Audited.publish(document.organization_id, "config", document.mission_id)
 
     Facts.publish_version_changed(%{
       organization_id: document.organization_id,

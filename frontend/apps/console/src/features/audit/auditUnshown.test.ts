@@ -25,6 +25,7 @@ const page = (events: unknown[]) => {
   const r = decode(auditReader, {
     events,
     sources: { included: ["config"], missing: [] },
+    built_at: "2026-11-10T05:00:00Z",
     next_cursor: null,
   });
   if (!r.ok) throw r.error;
@@ -33,7 +34,7 @@ const page = (events: unknown[]) => {
 /** AuditResults' props for one loaded page (usePagedQuery's items, meta.sources and unshown). */
 const shown = (events: unknown[]) => {
   const p = page(events);
-  return { events: p.events, sources: p.sources, unshown: p.unshown };
+  return { events: p.events, sources: p.sources, unshown: p.unshown, builtAt: p.built_at };
 };
 const results = (events: unknown[]) =>
   mount(AuditResults, {
@@ -77,6 +78,19 @@ describe("Org Audit, read event by event (U86)", () => {
   it("the export never ships a silent short file", () => {
     expect(unreadNote(1)).toBe("1 event couldn't be read, so it isn't in this file.");
     expect(unreadNote(3)).toBe("3 events couldn't be read, so they aren't in this file.");
+  });
+});
+
+describe("Org Audit's build time (R88)", () => {
+  it("says as of when the log was built, in UTC", () => {
+    expect(results([ok("e1")]).text()).toContain("As of 2026-11-10 05:00:00Z.");
+  });
+  it("says the first build is pending, never an empty log shown as nominal", async () => {
+    const w = results([]);
+    await w.setProps({ builtAt: null });
+    expect(w.text()).toContain("The audit log is being built.");
+    expect(w.text()).not.toContain("No audited actions");
+    expect(w.text()).not.toContain("As of");
   });
 });
 

@@ -34,7 +34,6 @@ export type ComposeForm = Readonly<{
  */
 export function useComposeRequest(
   missionId: Ref<MissionId>,
-  fleet: Ref<readonly FleetSpacecraft[]>,
   targets: Ref<readonly FleetSpacecraft[]>,
   query: Ref<TargetQuery>,
   stack: Ref<readonly StackItem[]>,
@@ -63,7 +62,7 @@ export function useComposeRequest(
   const preflight = usePreflight(missionId, draft);
 
   const nameOf = (id: string) => {
-    const sc = fleet.value.find((r) => r.id === id);
+    const sc = targets.value.find((r) => r.id === id);
     if (sc) return craftLabel(sc, "sentence");
     return craftLabel(
       preflight.current.value?.targets.find((r) => r.spacecraft_id === id) ?? {},

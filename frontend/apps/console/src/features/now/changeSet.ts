@@ -16,7 +16,7 @@ export const changeSetReader = d.object({
   opened_at: d.nullable(d.timestamp),
   oldest_staged_at: d.nullable(d.timestamp),
   submitted_at: d.nullable(d.timestamp),
-  authors: d.array(actor, 100),
+  authors: d.cut(actor, 100, "Now staged-change authors"),
 });
 export type ChangeSet = Decoded<typeof changeSetReader>;
 
@@ -25,9 +25,11 @@ export function authorWords(authors: ChangeSet["authors"]): string | null {
   const names = authors.flatMap((a) => (a.name ? [a.name] : []));
   const [a, b] = names;
   if (a === undefined) return null;
-  if (b === undefined) return a;
-  if (names.length === 2) return `${a} and ${b}`;
-  const rest = names.length - 2;
+  const left = d.omittedOf(authors);
+  if (b === undefined) return left > 0 ? `${a} and ${left} ${left === 1 ? "other" : "others"}` : a;
+  if (names.length === 2 && left === 0) return `${a} and ${b}`;
+  // QA-2416: the authors are cut at 100; the ones left out are counted among the others.
+  const rest = names.length - 2 + left;
   return `${a}, ${b} and ${rest} ${rest === 1 ? "other" : "others"}`;
 }
 

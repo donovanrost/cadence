@@ -2,6 +2,8 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { paramText, useMissionScope } from "@/shell";
+import SettleZone from "@/observability/screen/SettleZone.vue";
+import { createSettleGate } from "@/observability/screen/settle.ts";
 import { ApPageHeader, ApTabLinks, type ApTabLink } from "@/ui";
 import RoutingRulesPanel from "./RoutingRulesPanel.vue";
 import TransportEditor from "./TransportEditor.vue";
@@ -17,6 +19,8 @@ const transportId = computed(() =>
     : null,
 );
 const active = computed(() => (route.name === "setup.comms.transports" ? "transports" : "routing"));
+/** QA-2002: the editor's chained reads finish before the list is shown below it. */
+const gate = createSettleGate();
 const links: readonly ApTabLink[] = [
   { key: "routing", label: "Routing rules", to: { name: "setup.comms" } },
   { key: "transports", label: "Transports", to: { name: "setup.comms.transports" } },
@@ -31,13 +35,20 @@ const links: readonly ApTabLink[] = [
       size="reading"
     />
     <ApTabLinks :links="links" :active="active" label="Comms sections" />
-    <TransportEditor
-      v-if="active === 'transports' && transportId"
-      :key="transportId"
-      :mission-id="scope.mission.id"
-      :transport-id="transportId"
-    />
-    <TransportsPanel v-if="active === 'transports'" />
+    <SettleZone v-if="active === 'transports' && transportId" :gate>
+      <TransportEditor
+        :key="transportId"
+        :mission-id="scope.mission.id"
+        :transport-id="transportId"
+      />
+    </SettleZone>
+    <div
+      v-if="active === 'transports'"
+      v-show="!transportId || gate.settled.value"
+      class="contents"
+    >
+      <TransportsPanel />
+    </div>
     <RoutingRulesPanel v-else />
   </div>
 </template>

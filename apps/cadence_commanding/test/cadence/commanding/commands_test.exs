@@ -9,7 +9,7 @@ defmodule Cadence.Commanding.CommandsTest do
   alias Cadence.Commanding.Commands
 
   test "composes command requests through queue, release, and verifier state" do
-    observed_at = ~U[2026-08-01 12:10:00Z]
+    observed_at = ~U[2026-08-01 12:00:00Z]
 
     snapshot =
       Commands.snapshot("org-1", "mission-1",

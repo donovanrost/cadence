@@ -5,12 +5,14 @@ defmodule CadenceWeb.TestFixtures do
 
   alias Cadence.Fleet.Spacecraft
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
+  alias Cadence.Fleet.Spacecraft.SpacecraftStore.Overrides
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Workspace.DashboardDefinitions.Documents
+  alias Cadence.Workspace.OrganizationAudit.Refresher
 
   alias Cadence.Platform.Accounts.Contracts.User
 
@@ -113,6 +115,21 @@ defmodule CadenceWeb.TestFixtures do
     Phoenix.ConnTest.build_conn() |> Plug.Test.init_test_session(%{user_session_token: token})
   end
 
+  @doc """
+  Builds the organization audit's entries now. A read of the audit never builds (R88), so a test
+  that acts and then reads the audit calls this between the two.
+  """
+  @spec build_audit!(binary()) :: :ok
+  def build_audit!(organization_id),
+    do: Refresher.refresh_now(organization_id)
+
+  @doc "`build_audit!/1` for the organization named in an `/organizations/:id/...` path."
+  @spec build_audit_at!(String.t()) :: :ok
+  def build_audit_at!(path) do
+    [_, organization_id] = Regex.run(~r{/organizations/([^/?]+)}, path)
+    build_audit!(organization_id)
+  end
+
   @doc "Counts the calling test process's SQL statements during a synchronous request."
   def count_statements(request) do
     handler = {__MODULE__, make_ref()}
@@ -170,6 +187,21 @@ defmodule CadenceWeb.TestFixtures do
              SpacecraftStore.persist_spacecraft(mission.organization_id, spacecraft)
 
     persisted
+  end
+
+  @doc "A spacecraft's override of one profile path (R95)."
+  @spec persist_override!(Mission.t(), Spacecraft.t(), String.t(), term()) :: :ok
+  def persist_override!(%Mission{} = mission, %Spacecraft{} = spacecraft, path, value) do
+    assert {:ok, _override} =
+             Overrides.put(
+               mission.organization_id,
+               mission.mission_id,
+               spacecraft.spacecraft_id,
+               path,
+               value
+             )
+
+    :ok
   end
 
   @spec persist_dashboard_document!(Mission.t(), keyword()) :: Document.t()

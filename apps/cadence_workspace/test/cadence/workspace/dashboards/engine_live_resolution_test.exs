@@ -335,7 +335,7 @@ defmodule Cadence.Workspace.Dashboards.EngineLiveResolutionTest do
     assert opts[:data_source_id] == "managed_questdb_primary"
     assert opts[:source_binding_id] == "default_flight_telemetry"
     assert opts[:dataset] == "flight"
-    assert opts[:order] == :asc
+    assert opts[:order] == :desc
   end
 
   test "classifies source watermarks against dashboard freshness policy" do

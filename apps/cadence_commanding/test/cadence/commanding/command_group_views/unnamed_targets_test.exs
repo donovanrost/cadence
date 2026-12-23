@@ -39,17 +39,19 @@ defmodule Cadence.Commanding.CommandGroupViews.UnnamedTargetsTest do
     group
   end
 
-  # The group read, whole: what `Page` pages and counts.
+  # The group read: what `Page` pages and counts.
   defp read(c, group) do
     {:ok, view} = CommandGroupViews.get(c.org, c.mission, group.command_group_id, nil)
     view
   end
 
+  defp targets(c, group, params), do: Page.targets(c.org, c.mission, group, params)
+
   test "the only unnamed target is past the first page, and the whole-group count has it", c do
     last = List.last(c.spacecraft)
     unname!(last, "")
-    full = read(c, submit!(c, c.spacecraft))
-    first = Page.first(full)
+    group = submit!(c, c.spacecraft)
+    first = read(c, group)
 
     # The first page (100) holds no unnamed target; the count and the filter still find it.
     assert length(first.targets) == 100
@@ -57,27 +59,27 @@ defmodule Cadence.Commanding.CommandGroupViews.UnnamedTargetsTest do
     assert %{total: 120, unnamed: 1} = first.targets_page
 
     assert {:ok, %{total: 1, targets: [%{spacecraft_id: ^last, index: 119}], next_cursor: nil}} =
-             Page.targets(full, %{"unnamed" => "true"})
+             targets(c, group, %{"unnamed" => "true"})
   end
 
   test "nil and empty are unnamed, a named target is not, whichever read carries the count", c do
     [first, second | rest] = c.spacecraft
     unname!(first, nil)
     unname!(second, "")
-    full = read(c, submit!(c, [first, second | Enum.take(rest, 8)]))
+    group = submit!(c, [first, second | Enum.take(rest, 8)])
 
-    assert Page.first(full).targets_page.unnamed == 2
+    assert read(c, group).targets_page.unnamed == 2
 
-    assert {:ok, %{total: 2, targets: targets}} = Page.targets(full, %{"unnamed" => "true"})
+    assert {:ok, %{total: 2, targets: targets}} = targets(c, group, %{"unnamed" => "true"})
     assert Enum.map(targets, & &1.spacecraft_id) == [first, second]
-    assert {:ok, %{total: 10}} = Page.targets(full, %{"unnamed" => "false"})
-    assert {:ok, %{total: 10}} = Page.targets(full, %{})
+    assert {:ok, %{total: 10}} = targets(c, group, %{"unnamed" => "false"})
+    assert {:ok, %{total: 10}} = targets(c, group, %{})
 
     # It combines with the other filters.
-    assert {:ok, %{total: 1}} = Page.targets(full, %{"unnamed" => "true", "q" => first})
+    assert {:ok, %{total: 1}} = targets(c, group, %{"unnamed" => "true", "q" => first})
 
     assert {:error, {:invalid_params, %{"unnamed" => _}}} =
-             Page.targets(full, %{"unnamed" => "yes"})
+             targets(c, group, %{"unnamed" => "yes"})
   end
 
   test "the whole-group count takes the same queries for 5 targets as for 50", c do
@@ -86,11 +88,11 @@ defmodule Cadence.Commanding.CommandGroupViews.UnnamedTargetsTest do
     few = submit!(c, Enum.take(c.spacecraft, 5))
     many = submit!(c, Enum.take(c.spacecraft, 50))
 
-    {few_queries, few_view} = count_queries(fn -> c |> read(few) |> Page.first() end)
-    {many_queries, many_view} = count_queries(fn -> c |> read(many) |> Page.first() end)
+    {few_queries, few_view} = count_queries(fn -> read(c, few) end)
+    {many_queries, many_view} = count_queries(fn -> read(c, many) end)
 
     assert few_view.targets_page.unnamed == 1 and many_view.targets_page.unnamed == 1
-    assert many_queries <= few_queries + 2, "#{few_queries} for 5 targets, #{many_queries} for 50"
+    assert many_queries == few_queries, "#{few_queries} for 5 targets, #{many_queries} for 50"
   end
 
   defp count_queries(fun) do

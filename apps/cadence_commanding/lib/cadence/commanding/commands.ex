@@ -4,6 +4,7 @@ defmodule Cadence.Commanding.Commands do
   queue, release-attempt, and verifier records.
   """
 
+  alias Cadence.Commanding.Commands.QueueSource
   alias Cadence.Commanding.Queue
   alias Cadence.Commanding.Queue.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
   alias Cadence.Commanding.Requests.Contracts.CommandRequest
@@ -66,7 +67,7 @@ defmodule Cadence.Commanding.Commands do
 
     all_rows =
       requests
-      |> compose_rows(queue_entries, release_attempts, verifier_instances)
+      |> compose_rows(queue_entries, release_attempts, verifier_instances, observed_at)
       |> Enum.map(&Map.put(&1, :target_name, Map.get(target_names, &1.target)))
 
     %{
@@ -84,26 +85,72 @@ defmodule Cadence.Commanding.Commands do
     }
   end
 
-  @spec summary(binary(), binary(), keyword()) :: map()
-  def summary(organization_id, mission_id, opts \\ []) do
-    snapshot(organization_id, mission_id, opts).summary
+  @doc """
+  `snapshot/3` of exactly the requests `request_ids` (their queue entries, releases and
+  verifiers, in one read each); nothing is read for no ids.
+  """
+  @spec snapshot_of(binary(), binary(), [binary()], keyword()) :: map()
+  def snapshot_of(organization_id, mission_id, request_ids, opts \\ [])
+      when is_list(request_ids),
+      do: snapshot(organization_id, mission_id, Keyword.put(opts, :request_ids, request_ids))
+
+  @doc """
+  The mission's command counts, in one statement (`Queue.open_command_counts/3`): `queued`,
+  `release_pending` and `in_flight` for the requests in those states now, and `failed` and
+  `indeterminate` for the ones whose last transition is at or after `failed_since` (default: the
+  action queue's `failure_lookback_s` before `now`). An older failure is history: it is still on
+  the request and in the lists, no longer in a count. The cost follows the live requests and the
+  window, never the mission's history.
+
+  Equal to `snapshot/3`'s rows classified by the same rule (`command_status/5`) and limited to
+  the same window: `OpenSummaryTest` holds the two together over every state mix. The counts
+  carry no rows and no times.
+
+  Options: `now` (default the current time), `failed_since`.
+  """
+  @spec open_counts(binary(), binary(), keyword()) :: %{
+          queued_count: non_neg_integer(),
+          release_pending_count: non_neg_integer(),
+          in_flight_count: non_neg_integer(),
+          failed_count: non_neg_integer(),
+          indeterminate_count: non_neg_integer()
+        }
+  def open_counts(organization_id, mission_id, opts \\ []) do
+    now = Keyword.get(opts, :now) || DateTime.utc_now()
+
+    since =
+      Keyword.get_lazy(opts, :failed_since, fn ->
+        DateTime.add(now, -QueueSource.failure_lookback_s())
+      end)
+
+    counts = Queue.open_command_counts(organization_id, mission_id, now, since)
+
+    %{
+      queued_count: Map.get(counts, :queued, 0),
+      release_pending_count: Map.get(counts, :release_pending, 0),
+      in_flight_count: Map.get(counts, :in_flight, 0),
+      failed_count: Map.get(counts, :failed, 0),
+      indeterminate_count: Map.get(counts, :indeterminate, 0)
+    }
   end
 
-  # With `request_ids`, a caller that already holds the requests it wants rows for (a page of
-  # groups' members) reads only those requests' queue entries, releases and verifiers, not the
-  # mission's whole history.
+  # A caller holds the requests it wants rows for (`requests:`, a page of groups' members, a lane's
+  # open entries) and names them in `request_ids`: only those requests' queue entries, releases
+  # and verifiers are read, never the mission's whole history.
   defp records(kind, organization_id, mission_id, opts) do
     case Keyword.get(opts, kind) do
       callback when is_function(callback, 3) ->
         callback.(organization_id, mission_id, [])
 
       _missing ->
-        default_records(kind, organization_id, mission_id, Keyword.get(opts, :request_ids))
+        default_records(kind, organization_id, mission_id, Keyword.get(opts, :request_ids, []))
     end
   end
 
-  defp default_records(:requests, organization_id, mission_id, _request_ids),
-    do: Queue.list_command_requests(organization_id, mission_id)
+  defp default_records(_kind, _organization_id, _mission_id, []), do: []
+
+  defp default_records(:requests, organization_id, mission_id, ids),
+    do: Queue.list_command_requests(organization_id, mission_id, command_request_ids: ids)
 
   defp default_records(:queue_entries, organization_id, mission_id, ids),
     do: Queue.list_command_queue_entries(organization_id, mission_id, request_filter(ids))
@@ -114,7 +161,6 @@ defmodule Cadence.Commanding.Commands do
   defp default_records(:verifier_instances, organization_id, mission_id, ids),
     do: Queue.list_command_verifier_instances(organization_id, mission_id, request_filter(ids))
 
-  defp request_filter(nil), do: []
   defp request_filter(ids), do: [command_request_ids: ids]
 
   defp observed_at(opts) do
@@ -124,7 +170,7 @@ defmodule Cadence.Commanding.Commands do
     end
   end
 
-  defp compose_rows(requests, queue_entries, release_attempts, verifier_instances) do
+  defp compose_rows(requests, queue_entries, release_attempts, verifier_instances, now) do
     queue_by_request = Enum.group_by(queue_entries, & &1.command_request_id)
     releases_by_request = Enum.group_by(release_attempts, & &1.command_request_id)
     verifiers_by_request = Enum.group_by(verifier_instances, & &1.command_request_id)
@@ -147,28 +193,28 @@ defmodule Cadence.Commanding.Commands do
         requested_at: request.requested_at,
         significance: request.significance,
         request_state: request.lifecycle_state,
-        verification_state: verification_state(request, release_attempt, verifiers),
+        verification_state: verification_state(request, release_attempt, verifiers, now),
         queue_entry: queue_entry,
         release_attempt: release_attempt,
         verifier_instances: verifiers,
-        status: command_status(request, queue_entry, release_attempt, verifiers),
+        status: command_status(request, queue_entry, release_attempt, verifiers, now),
         occurred_at: latest_occurred_at(request, queue_entry, release_attempt, verifiers)
       }
     end)
   end
 
-  defp command_status(request, queue_entry, release_attempt, verifiers) do
-    failed_status(request, release_attempt, verifiers) ||
+  defp command_status(request, queue_entry, release_attempt, verifiers, now) do
+    failed_status(request, release_attempt, verifiers, now) ||
       release_transition_status(release_attempt) ||
       queue_transition_status(queue_entry) ||
-      released_status(request, release_attempt, verifiers) ||
+      released_status(request, release_attempt, verifiers, now) ||
       queued_status(queue_entry) ||
       request.lifecycle_state ||
       :indeterminate
   end
 
-  defp failed_status(request, release_attempt, verifiers) do
-    if failed_verification?(request, release_attempt, verifiers), do: :failed
+  defp failed_status(request, release_attempt, verifiers, now) do
+    if failed_verification?(request, release_attempt, verifiers, now), do: :failed
   end
 
   defp release_transition_status(%CommandReleaseAttempt{lifecycle_state: :release_uncertain}),
@@ -190,20 +236,21 @@ defmodule Cadence.Commanding.Commands do
   defp released_status(
          request,
          %CommandReleaseAttempt{lifecycle_state: :released} = release_attempt,
-         verifiers
+         verifiers,
+         now
        ) do
-    if verification_pending?(request, release_attempt, verifiers),
+    if verification_pending?(request, release_attempt, verifiers, now),
       do: :in_flight,
       else: :released
   end
 
-  defp released_status(_request, _release_attempt, _verifiers), do: nil
+  defp released_status(_request, _release_attempt, _verifiers, _now), do: nil
 
   defp queued_status(%CommandQueueEntry{lifecycle_state: :pending}), do: :queued
   defp queued_status(_queue_entry), do: nil
 
-  defp failed_verification?(request, release_attempt, verifiers) do
-    request.verification_state in [:failed, :timed_out] or
+  defp failed_verification?(request, release_attempt, verifiers, now) do
+    request.verification_state in [:failed, :timed_out] or overdue?(verifiers, now) or
       match?(
         %CommandReleaseAttempt{verification_state: state} when state in [:failed, :timed_out],
         release_attempt
@@ -211,17 +258,32 @@ defmodule Cadence.Commanding.Commands do
       Enum.any?(verifiers, &(&1.lifecycle_state in [:failed, :timed_out]))
   end
 
-  defp verification_pending?(request, release_attempt, verifiers) do
-    request.verification_state == :pending or
-      match?(%CommandReleaseAttempt{verification_state: :pending}, release_attempt) or
-      Enum.any?(verifiers, &(&1.lifecycle_state == :pending))
+  defp verification_pending?(request, release_attempt, verifiers, now) do
+    not overdue?(verifiers, now) and
+      (request.verification_state == :pending or
+         match?(%CommandReleaseAttempt{verification_state: :pending}, release_attempt) or
+         Enum.any?(verifiers, &(&1.lifecycle_state == :pending)))
   end
 
-  defp verification_state(request, release_attempt, verifiers) do
+  # A verification whose window has passed is not in flight, whether or not the scheduler has
+  # written the timeout yet: every pending verifier has a `timeout_at` at or before `now`, and
+  # none still has time (no `timeout_at` is no window). It reads as timed out.
+  defp overdue?(verifiers, now) do
+    pending = Enum.filter(verifiers, &(&1.lifecycle_state == :pending))
+
+    pending != [] and
+      Enum.all?(pending, fn verifier ->
+        match?(%DateTime{}, verifier.timeout_at) and
+          DateTime.compare(verifier.timeout_at, now) != :gt
+      end)
+  end
+
+  defp verification_state(request, release_attempt, verifiers, now) do
     verifier_states = Enum.map(verifiers, & &1.lifecycle_state)
 
     cond do
       :failed in verifier_states -> :failed
+      overdue?(verifiers, now) -> :timed_out
       :timed_out in verifier_states -> :timed_out
       :pending in verifier_states -> :pending
       verifiers != [] and Enum.all?(verifier_states, &(&1 == :satisfied)) -> :satisfied
@@ -267,6 +329,22 @@ defmodule Cadence.Commanding.Commands do
 
   defp summary_from_rows(mission_id, rows, observed_at) do
     counts = Enum.frequencies_by(rows, & &1.status)
+
+    Map.merge(status_counts(rows), %{
+      mission_id: mission_id,
+      observed_at: observed_at,
+      latest_transition_at: latest_transition_at(rows),
+      freshness: :current,
+      total_count: length(rows),
+      released_count: Map.get(counts, :released, 0),
+      rows: rows
+    })
+  end
+
+  # The five counted statuses and what they say about the mission: the projection's rule, which
+  # `open_counts/3` states again in SQL (`OpenRequests`).
+  defp status_counts(rows) do
+    counts = Enum.frequencies_by(rows, & &1.status)
     failed_count = Map.get(counts, :failed, 0)
     indeterminate_count = Map.get(counts, :indeterminate, 0)
     release_pending_count = Map.get(counts, :release_pending, 0)
@@ -282,22 +360,15 @@ defmodule Cadence.Commanding.Commands do
       end
 
     %{
-      mission_id: mission_id,
-      observed_at: observed_at,
-      latest_transition_at: latest_transition_at(rows),
-      freshness: :current,
       status: status,
-      total_count: length(rows),
       queued_count: queued_count,
       release_pending_count: release_pending_count,
       in_flight_count: in_flight_count,
-      released_count: Map.get(counts, :released, 0),
       failed_count: failed_count,
       indeterminate_count: indeterminate_count,
       active_count:
         queued_count + release_pending_count + in_flight_count + failed_count +
-          indeterminate_count,
-      rows: rows
+          indeterminate_count
     }
   end
 

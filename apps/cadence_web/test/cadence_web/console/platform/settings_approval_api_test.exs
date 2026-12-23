@@ -177,6 +177,8 @@ defmodule CadenceWeb.Console.Platform.SettingsApprovalAPITest do
   end
 
   defp audit(c, user) do
+    TestFixtures.build_audit_at!(c.org_base)
+
     user
     |> TestFixtures.member_conn()
     |> get(c.org_base |> String.replace("/settings", "/audit?kinds=config"))

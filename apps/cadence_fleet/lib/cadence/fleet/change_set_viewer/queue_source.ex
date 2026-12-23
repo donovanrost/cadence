@@ -29,21 +29,16 @@ defmodule Cadence.Fleet.ChangeSetViewer.QueueSource do
   # everyone who can see Setup. Cedar should decide whether Ops viewers see change-set authors.
   @impl true
   def issues(%Query{} = query),
-    do: issues(ChangeSets.current(query.organization_id, query.mission_id).change_set, query.now)
+    do: issues(ChangeSets.staging_summary(query.mission_id), query.now)
 
-  @doc "Pure: the issues for `change_set` (`Configuration.current/2`'s view, or nil) at `now`."
+  @doc "Pure: the issues for `change_set` (`ChangeSets.staging_summary/1`'s view, or nil) at `now`."
   @spec issues(map() | nil, DateTime.t()) :: [Issue.t()]
   def issues(nil, _now), do: []
 
-  def issues(%{changes: changes} = set, now) do
-    case changes |> Enum.map(& &1.staged_at) |> Enum.reject(&is_nil/1) do
-      [] ->
-        []
+  def issues(%{oldest_staged_at: nil}, _now), do: []
 
-      staged ->
-        oldest = Enum.min(staged, DateTime)
-        if DateTime.diff(now, oldest) > @stale_after_s, do: [stale_issue(set, oldest)], else: []
-    end
+  def issues(%{oldest_staged_at: oldest} = set, now) do
+    if DateTime.diff(now, oldest) > @stale_after_s, do: [stale_issue(set, oldest)], else: []
   end
 
   defp stale_issue(set, oldest) do

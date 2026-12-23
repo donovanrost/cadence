@@ -30,6 +30,7 @@ useMissionInvalidation(
   computed(() => props.missionId),
   ["catalog", "configuration", "activations"],
   pages.refetch,
+  { throttleMs: 5_000 },
 );
 const total = computed(() =>
   pages.state.value.status === "ready" ? pages.state.value.value.meta.total : null,
@@ -74,6 +75,7 @@ const columns: readonly ApColumn[] = [
           :rows="page.items"
           :row-key="(r) => r.id"
           caption="Spacecraft using this catalog revision"
+          :virtual="{ rowHeight: 41, above: 100 }"
         >
           <template #cell-name="{ row }">
             <RouterLink

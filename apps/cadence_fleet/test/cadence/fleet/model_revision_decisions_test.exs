@@ -315,7 +315,7 @@ defmodule Cadence.Fleet.ModelRevisionDecisionsTest do
                evidence: evidence
              }
            ] =
-             MissionModels.list_model_decisions(c.org, c.mid)
+             MissionModels.list_model_decisions(c.org, [c.mid], nil)
 
     assert evidence["replay"] == "not_run"
     assert evidence["retroactive"] == false
@@ -331,7 +331,7 @@ defmodule Cadence.Fleet.ModelRevisionDecisionsTest do
       )
 
     assert [%{evidence: %{"retroactive" => true}}] =
-             MissionModels.list_model_decisions(c.org, c.mid)
+             MissionModels.list_model_decisions(c.org, [c.mid], nil)
   end
 
   defp import!(c, opts \\ []) do

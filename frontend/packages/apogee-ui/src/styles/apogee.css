@@ -13,6 +13,51 @@
   --breakpoint-console: 68.75rem; /* 1100px; rem so it sorts against md (48rem) */
 }
 
+/*
+ * Metrics-matched fallbacks (QA-2003). The web fonts load with `font-display: swap`; until they
+ * arrive the text is set in these Arial faces scaled to the web font's width and vertical metrics
+ * (size-adjust from the measured width of uppercase and mixed text; ascent/descent from the font's
+ * hhea table divided by size-adjust), so the swap moves nothing.
+ */
+@font-face {
+  font-family: "Saira Condensed Fallback";
+  font-weight: 400 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 68.9%;
+  ascent-override: 164.7%;
+  descent-override: 63.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Saira Condensed Fallback";
+  font-weight: 600 700;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  size-adjust: 68.3%;
+  ascent-override: 166.2%;
+  descent-override: 64.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Saira Fallback";
+  font-weight: 400 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  size-adjust: 103.5%;
+  ascent-override: 109.7%;
+  descent-override: 42.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Saira Fallback";
+  font-weight: 600 700;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  size-adjust: 96.9%;
+  ascent-override: 117.1%;
+  descent-override: 45.3%;
+  line-gap-override: 0%;
+}
+
 @layer base {
   html,
   body {

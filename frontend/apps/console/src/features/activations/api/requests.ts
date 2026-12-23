@@ -1,6 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
 import { actor, decisionRecordFields, decoders as d, orNull, request, type Decoded } from "@/api";
-import { configurationChangesField } from "./configurationChanges.ts";
+import { configurationChangesField, craftRef } from "./configurationChanges.ts";
 
 /**
  * L10 app activation approvals (api activations.md, be59d4f32): a save that needs
@@ -78,8 +78,10 @@ const row = d.object({
 export type ActivationRequest = Decoded<typeof row>;
 
 const listReader = d.object({
+  // bound: a page of @page 25, newest first (apps/cadence_fleet/lib/cadence/fleet/activations/directory.ex:17,28)
   requests: d.array(row, 500),
   next: d.nullable(d.string),
+  // bound: fixed list: permission words the server grants (the viewer's own), a closed vocabulary
   permissions: d.array(d.known(["activations.approve"] as const), 10),
 });
 export type ActivationList = Decoded<typeof listReader>;
@@ -91,12 +93,22 @@ export function fetchActivations(k: ListKey, signal: AbortSignal) {
 const detailReader = (value: unknown, path = "") => ({
   ...row(value, path),
   ...d.object({
+    // bound: at most four detail rows (apps/cadence_fleet/lib/cadence/fleet/activation_requests/rows.ex:143-156)
     details: d.array(d.object({ label: d.string, value: d.string }), 100),
     comparison: d.nullable(d.object({ report_id: d.token, label: d.string })),
     /** U41 Retry apply is for people who may approve; absent reads as no (asked of api 11-13). */
+    // bound: fixed list: permission words the server grants (the viewer's own), a closed vocabulary
     permissions: d.optional(d.array(d.known(["activations.approve"] as const), 10)),
     /** #235: what a spacecraft-configuration request changes (optional until api ships it). */
     ...configurationChangesField,
+    /**
+     * QA-6403: a configuration request's reviewed craft (Name + SCID, the groups' ref), on every
+     * state. The server always sends both keys; they are null for other kinds (and when the review
+     * can't be read), so they are required and nullable, never optional.
+     */
+    // bound: @page 100 (apps/cadence_fleet/lib/cadence/fleet/activation_requests/configuration_changes.ex:28,72)
+    spacecraft: d.nullable(d.array(craftRef, 100)),
+    spacecraft_total: d.nullable(d.integer),
   })(value, path),
 });
 export type ActivationDetail = ReturnType<typeof detailReader>;

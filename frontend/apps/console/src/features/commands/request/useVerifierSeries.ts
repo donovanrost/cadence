@@ -14,7 +14,9 @@ export function useVerifierSeries(missionId: Ref<MissionId>, groupId: Ref<string
     computed(() => ({ m: missionId.value, g: groupId.value })),
     (k, signal) => fetchVerifierSeries(k.m, k.g, signal),
   );
-  useMissionInvalidation(missionId, ["commanding"], series.refetch);
+  useMissionInvalidation(missionId, ["commanding"], series.refetch, {
+    focus: { commandGroupIds: () => [groupId.value] },
+  });
   const slow = throttle(series.refetch, 10_000);
   useMissionInvalidation(missionId, ["telemetry"], slow.call);
   const ready = computed(() =>

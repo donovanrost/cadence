@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed } from "vue";
-import { useRemoteQuery } from "@/api";
-import { fetchSpacecraftDirectory } from "@/features/spacecraft/index.ts";
+import { SpacecraftPicker } from "@/features/fleet/index.ts";
 import { ApField, ApSelect } from "@/ui";
+import { fetchScopeSpacecraft } from "../api.ts";
 import { rangePresets, type DefaultsForm } from "./defaults.ts";
 
 /** General › Defaults: the range and spacecraft the dashboard opens with (ux Dashboards.md). */
 const props = defineProps<{ missionId: MissionId; errors: Readonly<Record<string, string>> }>();
 const form = defineModel<DefaultsForm>({ required: true });
-const directory = useRemoteQuery(() => props.missionId, fetchSpacecraftDirectory);
 const timeOptions = computed(() => [
   { value: "", label: "None (the viewer's own)" },
   ...rangePresets,
@@ -26,11 +25,6 @@ const scopeOptions = [
   { value: "fixed", label: "One spacecraft" },
   { value: "fleet", label: "Whole fleet" },
 ];
-const spacecraft = computed(() =>
-  directory.state.value.status === "ready"
-    ? directory.state.value.value.spacecraft.map((s) => ({ value: s.id, label: s.name }))
-    : [],
-);
 const set = <K extends keyof DefaultsForm>(k: K, v: DefaultsForm[K]) =>
   (form.value = { ...form.value, [k]: v });
 const setScope = (v: string) => {
@@ -68,13 +62,13 @@ const setScope = (v: string) => {
         @update:model-value="set('to', $event)"
       />
     </template>
-    <ApSelect
+    <SpacecraftPicker
       v-if="form.scope === 'fixed'"
       :model-value="form.spacecraftId"
       label="Spacecraft"
-      :options="spacecraft"
-      placeholder="Choose…"
+      placeholder="Choose a spacecraft"
       :error="errors['spacecraftId'] ?? null"
+      :fetcher="fetchScopeSpacecraft"
       @update:model-value="set('spacecraftId', $event)"
     />
   </div>

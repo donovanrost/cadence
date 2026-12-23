@@ -19,22 +19,49 @@ defmodule Cadence.Contacts.PassReview do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
+  @doc """
+  One page of the span's pass results, newest first. `filters.cursor` is the opaque `next_cursor`
+  of the page before; it carries the key after the last row and the span's `total` and
+  `disputable`, counted once on the first page.
+  """
   @spec rows(Scope.t(), binary(), DateTime.t(), DateTime.t(), map()) ::
           {:ok, map()} | {:error, term()}
   def rows(%Scope{} = scope, mission_id, from, to, filters \\ %{}) do
-    with :ok <- authorize(scope, mission_id) do
+    with :ok <- authorize(scope, mission_id),
+         {:ok, cursor} <- decode_cursor(Map.get(filters, :cursor)) do
       org = scope.organization_id
-      {rows, total, disputable} = PassResultsQueries.rows(org, mission_id, from, to, filters)
+      filters = Map.put(filters, :after, cursor && cursor.after)
+
+      {rows, more?, counted} = PassResultsQueries.rows(org, mission_id, from, to, filters)
+      totals = counted || cursor
       names = identity(org, mission_id, rows)
-      next = Map.get(filters, :offset, 0) + length(rows)
 
       {:ok,
        %{
          rows: Enum.map(rows, &row(&1, names)),
-         total: total,
-         disputable: disputable,
-         next_cursor: if(next < total, do: Integer.to_string(next))
+         total: totals.total,
+         disputable: totals.disputable,
+         next_cursor: if(more?, do: encode_cursor(List.last(rows), totals))
        }}
+    end
+  end
+
+  defp encode_cursor(%{planned_aos: aos, provider_reservation_id: id}, totals) do
+    [DateTime.to_iso8601(aos), id, totals.total, totals.disputable]
+    |> Jason.encode!()
+    |> Base.url_encode64(padding: false)
+  end
+
+  defp decode_cursor(nil), do: {:ok, nil}
+
+  defp decode_cursor(cursor) when is_binary(cursor) do
+    with {:ok, json} <- Base.url_decode64(cursor, padding: false),
+         {:ok, [aos, id, total, disputable]} when is_binary(id) <- Jason.decode(json),
+         {:ok, aos, _offset} <- DateTime.from_iso8601(aos),
+         true <- is_integer(total) and is_integer(disputable) do
+      {:ok, %{after: {aos, id}, total: total, disputable: disputable}}
+    else
+      _invalid -> {:error, {:invalid_params, %{"cursor" => "is not a cursor of this list"}}}
     end
   end
 
@@ -46,8 +73,8 @@ defmodule Cadence.Contacts.PassReview do
       agg = PassResultsQueries.aggregate(org, mission_id, from, to, Keyword.get(opts, :plan))
       settings = PassReviewSettings.effective(org, mission_id)
       counts = outcome_counts(agg.outcomes)
-      freshness = freshness(org, mission_id, agg.provider_ids)
       providers = providers(org, mission_id)
+      freshness = freshness(org, mission_id, agg.provider_ids, providers)
       stations = stations(org, mission_id)
 
       {:ok,
@@ -314,13 +341,11 @@ defmodule Cadence.Contacts.PassReview do
          %{id: &1.provider_id, name: &1.display_name, account_id: &1.provider_account_id}}
       )
 
-  defp freshness(org, mission_id, provider_ids) do
-    providers = providers(org, mission_id)
+  defp freshness(org, mission_id, provider_ids, providers) do
     cursors = org |> ProviderCursors.list() |> Enum.group_by(& &1.provider_account_id)
 
     org
-    |> PassResultsQueries.freshness(mission_id)
-    |> Enum.filter(&(&1.provider_id in provider_ids or &1.pending_reports > 0))
+    |> PassResultsQueries.freshness(mission_id, provider_ids)
     |> Enum.map(fn entry ->
       account = get_in(providers, [entry.provider_id, :account_id])
 

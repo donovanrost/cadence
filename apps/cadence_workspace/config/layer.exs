@@ -4,6 +4,10 @@ import Config
 # `config.exs` (or the root's): a file is imported once per load (DEC-AM-2), so an area file never
 # imports the one below.
 
+# How long the operator's queue keeps a mission's readiness findings when no read-update event
+# announces a change (Cadence.Workspace.Readiness.QueueCache).
+config :cadence_workspace, readiness_queue_ttl_s: 30
+
 # The Workspace area's durable job handlers, by job type (Cadence.Platform.Jobs.Handler). The root
 # merges every app's map in dependency order (Cadence.RootComposition.job_handlers/0).
 config :cadence_workspace, :job_handlers, %{

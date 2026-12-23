@@ -88,9 +88,9 @@ defmodule Cadence.Contacts.Bookings do
   def uplink_leg_drops(organization_id, mission_id, reservation_ids),
     do: UplinkLegs.drops(organization_id, mission_id, reservation_ids)
 
-  @doc "The offer keys with a bookable primary uplink; see `UplinkLegs.booking_keys/3`."
-  def uplink_booking_keys(organization_id, mission_id, offer_keys),
-    do: UplinkLegs.booking_keys(organization_id, mission_id, offer_keys)
+  @doc "The offer keys with a bookable primary uplink; see `UplinkLegs.booking_keys/4`."
+  def uplink_booking_keys(organization_id, mission_id, offer_keys, opts \\ []),
+    do: UplinkLegs.booking_keys(organization_id, mission_id, offer_keys, opts)
 
   @doc "A booking command of the pass console (`search`, `reserve`, `cancel`)."
   def execute_schedule_command(scope, mission_id, action, input),

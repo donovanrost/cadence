@@ -4,6 +4,8 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { spacecraftIdParam, useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
+import SettleZone from "@/observability/screen/SettleZone.vue";
+import { createSettleGate, holdWhile } from "@/observability/screen/settle.ts";
 import { useMissionScope } from "@/shell";
 import { useCanStage } from "@/features/changes/index.ts";
 import {
@@ -46,6 +48,9 @@ useMissionInvalidation(
   ["spacecraft"],
   refetch,
 );
+/** QA-2002: the panels above the apps load their own reads; the apps are drawn once, below them. */
+const gate = createSettleGate();
+holdWhile(gate, () => state.value.status === "loading");
 
 /** Spacecraft.md (#313, #316): the header names the craft with its SCID, "EARENDIL-312 · SCID 312". */
 const title = computed(() => {
@@ -90,28 +95,28 @@ const crumbs = computed((): readonly ApCrumb[] => [
         >Open in Ops →</ApButton
       >
     </ApPageHeader>
-    <ApRemote :state="state" loading-label="Loading spacecraft…" @retry="refetch">
-      <template #default="{ value }">
-        <SpacecraftEditor v-if="editing" :mission-id="scope.mission.id" :detail="value" />
-        <ExtraRouteEditor
-          v-else-if="routeId !== null"
-          :key="routeId"
-          :mission-id="scope.mission.id"
-          :detail="value"
-          :route-id="routeId"
-        />
-        <SpacecraftPanels
-          v-else
-          :mission-id="scope.mission.id"
-          :detail="value"
-          :can-stage="canStage"
-        />
-      </template>
-    </ApRemote>
-    <SpacecraftApps
-      v-if="spacecraftId"
-      :mission-id="scope.mission.id"
-      :spacecraft-id="spacecraftId"
-    />
+    <SettleZone :gate>
+      <ApRemote :state="state" loading-label="Loading spacecraft…" @retry="refetch">
+        <template #default="{ value }">
+          <SpacecraftEditor v-if="editing" :mission-id="scope.mission.id" :detail="value" />
+          <ExtraRouteEditor
+            v-else-if="routeId !== null"
+            :key="routeId"
+            :mission-id="scope.mission.id"
+            :detail="value"
+            :route-id="routeId"
+          />
+          <SpacecraftPanels
+            v-else
+            :mission-id="scope.mission.id"
+            :detail="value"
+            :can-stage="canStage"
+          />
+        </template>
+      </ApRemote>
+    </SettleZone>
+    <div v-if="spacecraftId" v-show="gate.settled.value" class="contents">
+      <SpacecraftApps :mission-id="scope.mission.id" :spacecraft-id="spacecraftId" />
+    </div>
   </div>
 </template>

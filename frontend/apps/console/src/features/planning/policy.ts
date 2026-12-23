@@ -42,10 +42,12 @@ export const policyReader = (value: unknown, path = "") => {
         reason: nullable(string),
       }),
     ),
+    // bound: the policy form's fixed field list (apps/cadence_contact_planning/lib/cadence/contact_planning/planning_policies/contracts/fleet_planning_policy_schema.ex:27)
     schema: array(schemaFieldReader, 500),
     defaults: nullable(doc),
     permissions: array(token, 20),
   })(value, path);
+  // bound: the policy form's fixed field list (fleet_planning_policy_schema.ex:27)
   const meta = object({ schema: array(fieldMeta, 500) })(value, path).schema;
   return { ...raw, groups: meta };
 };

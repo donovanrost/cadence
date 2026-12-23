@@ -142,6 +142,8 @@ defmodule CadenceWeb.Console.Platform.PeopleWritesAPITest do
            |> delete(c.base <> "/people/#{c.member.user_id}")
            |> json_response(200)
 
+    TestFixtures.build_audit_at!(c.base)
+
     actions =
       c.admin
       |> conn()
@@ -173,6 +175,8 @@ defmodule CadenceWeb.Console.Platform.PeopleWritesAPITest do
              })
 
     {:ok, joiner} = Authentication.durable_user_by_email(email)
+
+    TestFixtures.build_audit_at!(c.base)
 
     assert [%{"action" => "Accepted the invitation and joined as member", "actor" => actor}] =
              c.admin

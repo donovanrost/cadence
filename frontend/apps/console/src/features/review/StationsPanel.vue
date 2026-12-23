@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApPanel, ApTable, type ApColumn } from "@/ui";
+import { decoders } from "@/api";
+import { ApPanel, ApTable, formatCount, type ApColumn } from "@/ui";
 import type { StationLine } from "./api.ts";
 import { byRealization, minutes, percent, stationRatio, stationText } from "./format.ts";
 
@@ -17,10 +18,13 @@ const columns = computed((): readonly ApColumn[] => [
   { key: "missed", label: "Missed", mono: true, align: "end" },
   { key: "flown", label: "Minutes flown", mono: true, align: "end" },
 ]);
+const omitted = computed(() => decoders.omittedOf(props.lines));
 const meta = computed(() =>
-  providers.value.length === 1
-    ? `${providers.value[0]} · worst first`
-    : "Sorted by realization, worst first",
+  omitted.value > 0
+    ? `First ${formatCount(props.lines.length)} of ${formatCount(props.lines.length + omitted.value)} stations, worst first`
+    : providers.value.length === 1
+      ? `${providers.value[0]} · worst first`
+      : "Sorted by realization, worst first",
 );
 </script>
 

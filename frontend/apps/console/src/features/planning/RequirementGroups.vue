@@ -23,6 +23,7 @@ const titles: Readonly<Record<string, string>> = { window: "Window", requirement
       v-model="values"
       :schema="{ kind: 'requirement', fields: g.fields }"
       :errors="errors"
+      :spacecraft-fields="['spacecraft_id']"
     />
     <!-- a11y A6: an error on an Advanced field opens it, so the error isn't hidden. -->
     <details

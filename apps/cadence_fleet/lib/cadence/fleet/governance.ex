@@ -23,6 +23,8 @@ defmodule Cadence.Fleet.Governance do
   alias Cadence.Capability.{DefinitionRegistry, ValidationContext}
   alias Cadence.Semantics.Derived.Definition, as: DerivedTelemetryDefinition
 
+  alias Cadence.Fleet.BindingSetHash
+
   alias Cadence.Fleet.Governance.{
     BindingRuleRow,
     BindingSetRow,
@@ -54,8 +56,56 @@ defmodule Cadence.Fleet.Governance do
     end
   end
 
+  @doc """
+  The storage plan of `binding_set` (R147), made without the mission's configuration lock: the
+  packet definitions it references are written in their own short transaction (immutable per
+  mission, id and version; written again with the same content is a no-op), then the membership
+  form is planned and checked exactly as `persist_binding_set/2` does. The plan is only a value:
+  `persist_binding_set/3` uses it when the set it is given is exactly (`===`) the planned one, and
+  plans again otherwise.
+  """
+  @spec plan_binding_set(binary(), BindingSet.t()) :: {:ok, map()} | {:error, term()}
+  def plan_binding_set(organization_id, %BindingSet{} = binding_set)
+      when is_binary(organization_id) do
+    with {:ok, scoped} <- put_binding_set_scope(binding_set, organization_id),
+         {:ok, _mission} <- Missions.fetch_mission(scoped.organization_id, scoped.mission_id),
+         :ok <- validate_binding_set(scoped),
+         {:ok, packet_definitions} <- referenced_packet_definitions(scoped.capability_instances),
+         {:ok, _rows} <- persist_packet_definitions(packet_definitions) do
+      {:ok, %{binding_set: scoped, storage: plan_storage(scoped)}}
+    end
+  end
+
+  defp persist_packet_definitions(packet_definitions) do
+    Repo.transaction(fn -> persist_or_rollback(packet_definitions) end)
+  end
+
+  defp persist_or_rollback(packet_definitions) do
+    case PacketDefinitions.persist_all(Repo, packet_definitions) do
+      {:ok, rows} -> rows
+      {:error, reason} -> Repo.rollback(reason)
+    end
+  end
+
+  @spec persist_binding_set(binary(), BindingSet.t(), map() | nil) ::
+          {:ok, BindingSet.t()} | {:error, term()}
+  def persist_binding_set(organization_id, %BindingSet{} = binding_set, plan)
+      when is_binary(organization_id) do
+    with {:ok, scoped_binding_set} <- put_binding_set_scope(binding_set, organization_id),
+         {:ok, _mission} <-
+           Missions.fetch_mission(
+             scoped_binding_set.organization_id,
+             scoped_binding_set.mission_id
+           ),
+         {:ok, _persisted_binding_set} <- persist_scoped(scoped_binding_set, plan) do
+      {:ok, scoped_binding_set}
+    end
+  end
+
   @spec persist_binding_set(BindingSet.t()) :: {:ok, BindingSet.t()} | {:error, term()}
-  def persist_binding_set(%BindingSet{} = binding_set) do
+  def persist_binding_set(%BindingSet{} = binding_set), do: persist_scoped(binding_set, nil)
+
+  defp persist_scoped(%BindingSet{} = binding_set, plan) do
     with :ok <- validate_binding_set(binding_set),
          {:ok, packet_definitions} <-
            referenced_packet_definitions(binding_set.capability_instances) do
@@ -64,7 +114,8 @@ defmodule Cadence.Fleet.Governance do
         PacketDefinitions.persist_all(repo, packet_definitions)
       end)
       # #447: membership form when it expands back exactly, today's rows otherwise (and said so).
-      |> Multi.run(:storage, fn _repo, _changes -> {:ok, plan_storage(binding_set)} end)
+      # A plan made earlier is used only for exactly the set it was made for (R147).
+      |> Multi.run(:storage, fn _repo, _changes -> {:ok, storage_for(binding_set, plan)} end)
       # api-ops (#475): a version that already exists is never added to. A membership version
       # re-persisted with the same content writes nothing; with other content it's refused.
       |> Multi.run(:existing, fn repo, _changes -> {:ok, existing_version(repo, binding_set)} end)
@@ -88,6 +139,12 @@ defmodule Cadence.Fleet.Governance do
       end
     end
   end
+
+  defp storage_for(%BindingSet{} = binding_set, %{binding_set: planned, storage: storage}) do
+    if planned === binding_set, do: storage, else: plan_storage(binding_set)
+  end
+
+  defp storage_for(%BindingSet{} = binding_set, nil), do: plan_storage(binding_set)
 
   @spec persist_packet_definition(PacketDefinition.t()) ::
           {:ok, PacketDefinition.t()} | {:error, term()}
@@ -186,6 +243,24 @@ defmodule Cadence.Fleet.Governance do
       nil -> {:error, :binding_set_not_found}
       %BindingSetRow{} = row -> hydrate_binding_set(row)
     end
+  end
+
+  @doc """
+  The highest stored version of the binding set, or nil when there is none: what the next version
+  numbers from. One row; the set is not expanded or hashed (QA-14501: the review read and hashed
+  the whole fleet's set for this number).
+  """
+  @spec latest_binding_set_version(binary(), binary(), binary()) :: pos_integer() | nil
+  def latest_binding_set_version(organization_id, mission_id, binding_set_id)
+      when is_binary(organization_id) and is_binary(mission_id) and is_binary(binding_set_id) do
+    Repo.one(
+      from(row in BindingSetRow,
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.binding_set_id == ^binding_set_id,
+        select: max(row.version)
+      )
+    )
   end
 
   @spec persist_derived_definition(DerivedTelemetryDefinition.t()) ::
@@ -450,7 +525,7 @@ defmodule Cadence.Fleet.Governance do
            BindingSetStorage.load(binding_set_row),
          {:ok, binding_set} <-
            hydrate_rows(binding_set_row, capability_instance_rows, binding_rule_rows) do
-      if BindingSet.content_sha256(binding_set) == binding_set_row.content_sha256,
+      if BindingSetHash.content_sha256(binding_set) == binding_set_row.content_sha256,
         do: {:ok, binding_set},
         else: {:error, :binding_set_expansion_mismatch}
     end
@@ -544,11 +619,114 @@ defmodule Cadence.Fleet.Governance do
     end
   end
 
+  @doc """
+  The distinct packet definitions a version's instances reference, for the reads that describe
+  the active set (the point catalog) and do not build, approve, admit, run or replay it.
+
+  A membership version is read as `fetch_binding_set_for_runtime/5` reads it, without expanding
+  the 5,000 instances of a 500-spacecraft set or hashing the result (QA-1901, ~2 s of ~3 s):
+  its members are exactly what was written with it (`:binding_set_members_mismatch`) and every
+  artifact it names exists and still hashes to its key (`{:binding_artifact_missing, sha}`,
+  `{:binding_artifact_tampered, sha}`), then one sample expansion per template names the
+  packet definitions. These reads skip the recompute of the whole expansion on purpose: members,
+  artifacts and packet definitions are immutable (triggers) and re-verified here, and the
+  recompute with today's code stays at write (`plan_membership/2`), admit, run and replay
+  (CB-9, DEC-R2-1), the same argument `fetch_binding_set_for_runtime/5` makes. A rows version has
+  no hash on read and is hydrated as before.
+  """
+  @spec fetch_binding_set_packets(binary(), binary(), binary(), pos_integer()) ::
+          {:ok, [PacketDefinition.t()]} | {:error, term()}
+  def fetch_binding_set_packets(organization_id, mission_id, binding_set_id, version)
+      when is_binary(organization_id) and is_binary(mission_id) and is_binary(binding_set_id) and
+             is_integer(version) and version > 0 do
+    case binding_set_row_for_org(organization_id, mission_id, binding_set_id, version) do
+      nil ->
+        {:error, :binding_set_not_found}
+
+      %BindingSetRow{storage_form: "membership"} = row ->
+        with {:ok, %{members: members, templates: templates}} <- BindingSetStorage.load_parts(row),
+             {:ok, packets} <- packets_of(members, templates) do
+          {:ok, packets |> Map.values() |> Enum.sort_by(&{&1.packet_definition_id, &1.version})}
+        end
+
+      %BindingSetRow{} = row ->
+        with {:ok, %BindingSet{} = set} <- hydrate_binding_set(row) do
+          {:ok, distinct_packets(set)}
+        end
+    end
+  end
+
+  @doc """
+  One source endpoint's slice of a version: its capability instances and the rules that name them,
+  hydrated as a full read hydrates them, without expanding or hashing the other endpoints' (QA-3401).
+
+  What a read of "which applications does this endpoint carry" needs, such as a dashboard widget
+  scoped to one endpoint. A membership version loads the one member and its artifact, after the
+  checks `fetch_binding_set_packets/4` makes (members exactly as written, artifact present and
+  intact); the whole expansion is not recomputed, for the reason given there (DEC-R2-1). A rows
+  version selects the endpoint's rows. An endpoint the version does not carry has no instances and
+  no rules.
+  """
+  @spec fetch_binding_set_for_endpoint(binary(), binary(), binary(), pos_integer(), binary()) ::
+          {:ok, BindingSet.t()} | {:error, term()}
+  def fetch_binding_set_for_endpoint(
+        organization_id,
+        mission_id,
+        binding_set_id,
+        version,
+        endpoint
+      )
+      when is_binary(organization_id) and is_binary(mission_id) and is_binary(binding_set_id) and
+             is_integer(version) and version > 0 and is_binary(endpoint) do
+    case binding_set_row_for_org(organization_id, mission_id, binding_set_id, version) do
+      nil -> {:error, :binding_set_not_found}
+      %BindingSetRow{} = row -> endpoint_slice(row, endpoint)
+    end
+  end
+
+  defp endpoint_slice(%BindingSetRow{storage_form: "membership"} = row, endpoint) do
+    with {:ok, %{members: members, templates: templates}} <-
+           BindingSetStorage.load_endpoint_parts(row, endpoint),
+         {:ok, {instance_rows, rule_rows}} <- BindingSetStorage.expand(templates, members) do
+      hydrate_rows(row, instance_rows, rule_rows)
+    end
+  end
+
+  defp endpoint_slice(%BindingSetRow{} = row, endpoint) do
+    instance_rows =
+      Repo.all(
+        from(instance in CapabilityInstanceRow,
+          where:
+            instance.binding_set_row_id == ^row.id and instance.source_endpoint_ref == ^endpoint
+        )
+      )
+
+    ids = Enum.map(instance_rows, & &1.capability_instance_id)
+
+    rule_rows =
+      Repo.all(
+        from(rule in BindingRuleRow,
+          where: rule.binding_set_row_id == ^row.id and rule.capability_instance_id in ^ids
+        )
+      )
+
+    hydrate_rows(row, instance_rows, rule_rows)
+  end
+
+  defp distinct_packets(%BindingSet{capability_instances: instances}) do
+    for(
+      %CapabilityInstance{runtime_configuration: %PacketDefinition{} = packet} <- instances,
+      do: packet
+    )
+    |> Enum.uniq_by(&{&1.packet_definition_id, &1.version})
+    |> Enum.sort_by(&{&1.packet_definition_id, &1.version})
+  end
+
   # The rows form is the fallback for a set that doesn't compress (#447). It stores no hash, so
   # its hydrated set is hashed and held to the caller's, as the spec would have.
   defp rows_set(%BindingSetRow{} = row, expected_sha256) do
     with {:ok, %BindingSet{} = set} <- hydrate_binding_set(row) do
-      if BindingSet.content_sha256(set) == expected_sha256,
+      if BindingSetHash.content_sha256(set) == expected_sha256,
         do: {:ok, set},
         else: {:error, {:mission_runtime_spec_mismatch, :binding_set_content_sha256}}
     end
@@ -679,11 +857,12 @@ defmodule Cadence.Fleet.Governance do
          true <-
            BindingSetStorage.as_stored(expanded_instances, expanded_rules) == reference ||
              {:error, :rows_differ},
-         {:ok, by_rows} <- hydrate_rows(shell, instance_rows, rule_rows),
-         {:ok, by_membership} <- hydrate_rows(shell, expanded_instances, expanded_rules),
-         sha = BindingSet.content_sha256(by_membership),
-         true <- sha == BindingSet.content_sha256(by_rows) || {:error, :hash_differs} do
-      {:membership, artifacts, members, sha}
+         # The rows form is not hydrated and hashed as well: the check above has just shown the
+         # expansion's rows equal to it in every column a row stores (`as_stored/2`), and the set a
+         # row hydrates to is a function of those columns and the packet definitions (QA-14501: it was
+         # hydrated and hashed twice on every review).
+         {:ok, by_membership} <- hydrate_rows(shell, expanded_instances, expanded_rules) do
+      {:membership, artifacts, members, BindingSetHash.content_sha256(by_membership)}
     else
       {:error, reason} -> fallback(binding_set, reason)
     end
@@ -828,7 +1007,7 @@ defmodule Cadence.Fleet.Governance do
 
     case hydrate_binding_set(row) do
       {:ok, binding_set} ->
-        sha = BindingSet.content_sha256(binding_set)
+        sha = BindingSetHash.content_sha256(binding_set)
         Map.merge(result, %{content_sha256: sha, ok?: compresses_to?(row, binding_set, sha)})
 
       {:error, reason} ->
@@ -846,7 +1025,7 @@ defmodule Cadence.Fleet.Governance do
          {:ok, {expanded_instances, expanded_rules}} <-
            BindingSetStorage.expand(templates, members),
          {:ok, expanded} <- hydrate_rows(row, expanded_instances, expanded_rules) do
-      BindingSet.content_sha256(expanded) == sha
+      BindingSetHash.content_sha256(expanded) == sha
     else
       _error -> false
     end

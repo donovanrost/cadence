@@ -9,6 +9,7 @@ import {
   type ApColumn,
   type OpState,
 } from "@/ui";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { groupDiagnostics, type Diagnostic } from "./importRun.ts";
 
 /** Importer diagnostics, identical ones grouped with a count (Catalog.md § C). */
@@ -34,6 +35,7 @@ const word = (s: Diagnostic["severity"]) =>
     :meta="`${plural(diagnostics.length, 'finding')} → ${plural(groups.length, 'line')}`"
     flush
   >
+    <OmittedNote :list="diagnostics" noun="findings" />
     <ApTable :columns="columns" :rows="groups" :row-key="(g) => g.key" caption="Import diagnostics">
       <template #cell-severity="{ row }">
         <span class="inline-flex items-center gap-2"

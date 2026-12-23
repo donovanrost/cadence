@@ -12,7 +12,6 @@ import {
   ApEmptyState,
   ApField,
   ApPanel,
-  ApSelect,
   ApStatusMark,
   stateWord,
   useActed,
@@ -20,7 +19,7 @@ import {
 } from "@/ui";
 import { describeApiError, type Scid } from "@/api/index.ts";
 import { formatValue, withUnit } from "@/features/alarms/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
+import { SpacecraftPicker, type SpacecraftName } from "@/features/fleet/index.ts";
 import { fetchPoints, pointLimits, type TelemetryPoint } from "./api.ts";
 
 /**
@@ -29,7 +28,8 @@ import { fetchPoints, pointLimits, type TelemetryPoint } from "./api.ts";
  * entered (the history read accepts any id).
  */
 const props = defineProps<{
-  fleet: readonly FleetSpacecraft[];
+  /** The spacecraft the URL names, by SCID. */
+  fleet: readonly SpacecraftName[];
   scids: readonly Scid[];
   points: readonly PointId[];
 }>();
@@ -41,17 +41,12 @@ const emit = defineEmits<{
 }>();
 const scope = useMissionScope();
 
-const pick = ref("");
-const scOptions = computed(() => [
-  { value: "", label: "Add spacecraft…" },
-  ...props.fleet
-    .filter((sc) => !props.scids.includes(sc.scid))
-    .map((sc) => ({ value: String(sc.scid), label: sc.name })),
-]);
-function onPick(value: string) {
-  const sc = props.fleet.find((row) => String(row.scid) === value);
-  if (sc) emit("addSc", sc.scid);
-  pick.value = "";
+/** The spacecraft chosen by search joins the plot by its SCID (the URL's handle). */
+const chosenIds = computed(() => new Set(props.fleet.map((sc) => sc.id)));
+const added = ref("");
+function onChosen(sc: SpacecraftName | null) {
+  if (sc && !props.scids.includes(sc.scid)) emit("addSc", sc.scid);
+  added.value = "";
 }
 const nameOf = (scid: Scid) =>
   props.fleet.find((sc) => sc.scid === scid)?.name ?? craftLabel({ scid });
@@ -85,7 +80,7 @@ const latestText = (p: TelemetryPoint) =>
 
 /** D12: the screen asks for a spacecraft by focusing the picker. */
 const scPicker = ref<HTMLElement | null>(null);
-defineExpose({ focusSpacecraft: () => scPicker.value?.querySelector("select")?.focus() });
+defineExpose({ focusSpacecraft: () => scPicker.value?.querySelector("input")?.focus() });
 
 const manual = ref("");
 function addManual() {
@@ -99,13 +94,15 @@ function addManual() {
   <ApPanel index="T1" title="Points" pane flush>
     <div class="flex flex-col gap-3 p-4">
       <div ref="scPicker" class="contents">
-        <ApSelect
-          :model-value="pick"
+        <SpacecraftPicker
+          v-model="added"
           label="Add spacecraft"
           hidden-label
           size="compact"
-          :options="scOptions"
-          @update:model-value="onPick"
+          placeholder="Add spacecraft…"
+          :disabled-ids="chosenIds"
+          disabled-reason="Already plotted"
+          @chosen="onChosen"
         />
       </div>
       <ApField v-model="q" label="Search points" type="search" placeholder="Name or description" />

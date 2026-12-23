@@ -1,0 +1,69 @@
+# Grafana datasources for the local observability stack, one backend per signal,
+# one datasource per drilldown app:
+#
+#   - Mimir: metrics (PromQL); what the Metrics Drilldown app queries
+#   - Loki:  logs (LogQL); what the Logs Drilldown app queries
+#   - Tempo: traces (TraceQL); what the Traces Drilldown app queries
+
+apiVersion: 1
+
+# Datasources from earlier eras. Provisioning never removes a datasource dropped from this
+# file, and the Grafana volume persisted them, so they are deleted explicitly.
+deleteDatasources:
+  - name: GreptimeDB
+    orgId: 1
+  - name: GreptimeDB Traces (Jaeger)
+    orgId: 1
+  - name: GreptimeDB Metrics (PromQL)
+    orgId: 1
+  - name: Prometheus (GreptimeDB)
+    orgId: 1
+
+datasources:
+  - name: Mimir
+    uid: mimir
+    type: prometheus
+    access: proxy
+    url: http://mimir:8080/prometheus
+    isDefault: true
+    editable: true
+    jsonData:
+      httpMethod: POST
+      prometheusType: Mimir
+      # Tempo's span-metrics exemplars carry the label `traceID` (not trace_id): F3 measured it with
+      # query_exemplars, and a mismatched name leaves the exemplar dot without its Tempo link.
+      exemplarTraceIdDestinations:
+        - name: traceID
+          datasourceUid: tempo
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    editable: true
+    jsonData:
+      derivedFields:
+        - name: trace_id
+          matcherRegex: '"?trace_?[iI][dD]"?[=:]\s*"?([0-9a-f]{32})'
+          url: '$${__value.raw}'
+          datasourceUid: tempo
+
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    editable: true
+    jsonData:
+      streamingEnabled:
+        search: true
+        metrics: true
+      tracesToLogsV2:
+        datasourceUid: loki
+      tracesToMetrics:
+        datasourceUid: mimir
+      serviceMap:
+        datasourceUid: mimir
+      nodeGraph:
+        enabled: true

@@ -11,6 +11,8 @@ defmodule Cadence.Platform.Accounts.AccountEvents do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Accounts.AccountEventRow
+  alias Cadence.Platform.Accounts.OrganizationMembershipRow
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Repo
 
   @actions ~w(password_changed session_signed_out other_sessions_signed_out)
@@ -26,16 +28,27 @@ defmodule Cadence.Platform.Accounts.AccountEvents do
       occurred_at: DateTime.utc_now()
     })
 
-    :ok
+    # The audit shows the event in every organization the user belongs to (or belonged to).
+    user_id |> organization_ids() |> Enum.each(&Audited.publish(&1, "account"))
   end
 
-  @doc "These users' events, newest first, at most `limit`."
-  @spec list([binary()], pos_integer()) :: [map()]
-  def list([], _limit), do: []
+  defp organization_ids(user_id) do
+    OrganizationMembershipRow
+    |> where([m], m.user_id == ^user_id)
+    |> select([m], m.organization_id)
+    |> distinct(true)
+    |> Repo.all()
+  end
 
-  def list(user_ids, limit) do
+  @doc "These users' events at or after `since` (all for nil), newest first, at most `limit`."
+  @spec list([binary()], pos_integer(), DateTime.t() | nil) :: [map()]
+  def list(user_ids, limit, since \\ nil)
+  def list([], _limit, _since), do: []
+
+  def list(user_ids, limit, since) do
     AccountEventRow
     |> where([e], e.user_id in ^user_ids)
+    |> since(since)
     |> order_by([e], desc: e.occurred_at)
     |> limit(^limit)
     |> Repo.all()
@@ -50,4 +63,7 @@ defmodule Cadence.Platform.Accounts.AccountEvents do
       }
     )
   end
+
+  defp since(query, nil), do: query
+  defp since(query, since), do: where(query, [e], e.occurred_at >= ^since)
 end

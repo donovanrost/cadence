@@ -25,7 +25,8 @@ defmodule Cadence.ContactPlanning.Planner.PlanConfirmation do
         }
 
   @doc """
-  Plan detail's execution fields from one read of the approved version's items:
+  Plan detail's execution fields from one read of the approved version's items (`opts[:records]`,
+  a `%{plan, version}` the caller has read, saves reading them again):
   `%{unconfirmed: unconfirmed/4's value, execution: execution summary | nil, bookings:
   bookings/1's map}` (`bookings` is `%{}` before the plan is approved).
   """
@@ -35,16 +36,8 @@ defmodule Cadence.ContactPlanning.Planner.PlanConfirmation do
           bookings: %{binary() => map()}
         }
   def detail(organization_id, mission_id, plan_id, opts \\ []) do
-    case ApprovedPlans.fetch(organization_id, mission_id, plan_id) do
-      {:ok, approved} ->
-        {items, counts} =
-          ContactPlanExecutions.list_with_counts(
-            organization_id,
-            mission_id,
-            plan_id,
-            approved.contact_plan_version
-          )
-
+    case execution(organization_id, mission_id, plan_id, opts) do
+      %{items: items, counts: counts} ->
         display = booking_display(organization_id, mission_id, items)
 
         %{
@@ -53,8 +46,45 @@ defmodule Cadence.ContactPlanning.Planner.PlanConfirmation do
           bookings: bookings(items, resolver_names(organization_id, items))
         }
 
-      _not_approved ->
+      nil ->
         %{unconfirmed: nil, execution: nil, bookings: %{}}
+    end
+  end
+
+  @doc """
+  The approved version of a plan and its execution items with their counts, from one read:
+  `%{approved, items, counts}`, or `nil` when the plan is not approved. `opts[:records]` (a
+  `%{plan, version}` the caller has read) saves reading them again; `opts[:execution]` is a read
+  the caller already made, returned as it is.
+  """
+  @spec execution(binary(), binary(), binary(), keyword()) ::
+          %{approved: struct(), items: [struct()], counts: map() | nil} | nil
+  def execution(organization_id, mission_id, plan_id, opts \\ []) do
+    case Keyword.fetch(opts, :execution) do
+      {:ok, read} ->
+        read
+
+      :error ->
+        case ApprovedPlans.fetch(
+               organization_id,
+               mission_id,
+               plan_id,
+               Keyword.take(opts, [:records])
+             ) do
+          {:ok, approved} ->
+            {items, counts} =
+              ContactPlanExecutions.list_with_counts(
+                organization_id,
+                mission_id,
+                plan_id,
+                approved.contact_plan_version
+              )
+
+            %{approved: approved, items: items, counts: counts}
+
+          _not_approved ->
+            nil
+        end
     end
   end
 

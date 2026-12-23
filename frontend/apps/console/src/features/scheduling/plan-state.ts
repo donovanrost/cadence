@@ -16,14 +16,6 @@ export type PlanView =
   | { kind: "draft_failed"; message: string }
   | { kind: "plan"; plan: PlanDetail; fromRun: boolean };
 
-/** U28: K1 never opens a repair plan; repairs are proposed and applied in K2 (Re-plan). */
-const dayPlans = (plans: readonly PlanSummary[]) => plans.filter((p) => p.repair_of === null);
-
-/** Plans that represent the day's current state (superseded/canceled ones are history). */
-export function currentPlan(plans: readonly PlanSummary[]): PlanSummary | null {
-  return dayPlans(plans).find((p) => p.state !== "superseded" && p.state !== "canceled") ?? null;
-}
-
 /** U28: the day's open (not yet applied) repair proposal, newest first, for the K1 callout. */
 export function openProposal(proposals: readonly PlanSummary[]): PlanSummary | null {
   return (
@@ -33,24 +25,14 @@ export function openProposal(proposals: readonly PlanSummary[]): PlanSummary | n
   );
 }
 
-/**
- * The plan K1 opens for a day: the current one, else the newest plan if it's a superseded draft
- * (shown dimmed with why, so the planner doesn't lose the work silently).
- */
-export function planOfDay(plans: readonly PlanSummary[]): PlanSummary | null {
-  const current = currentPlan(plans);
-  if (current) return current;
-  const newest = dayPlans(plans)[0];
-  return newest && newest.state === "superseded" && newest.superseded ? newest : null;
-}
-
 export function planView(
   input: Readonly<{
     notSetUp: readonly string[] | null;
     runId: string | null;
     draft: RemoteState<Draft> | null;
     plans: RemoteState<{ plans: readonly PlanSummary[] }>;
-    plan: RemoteState<PlanDetail> | null;
+    /** The plan the day opens (null value: none), read beside `plans` (QA-5403); null: not read. */
+    plan: RemoteState<PlanDetail | null> | null;
     demand?: DayDemand | null;
   }>,
 ): PlanView {
@@ -81,16 +63,15 @@ export function planView(
           : { kind: "draft_failed", message: "The draft finished without a plan." };
     }
   }
-  if (input.plans.status === "loading") return { kind: "loading" };
+  const p = input.plan;
+  if (!p || p.status === "loading" || input.plans.status === "loading") return { kind: "loading" };
+  if (p.status === "failed") return { kind: "failed", error: p.error };
   if (input.plans.status === "failed") return { kind: "failed", error: input.plans.error };
-  if (!planOfDay(input.plans.value.plans))
+  if (!p.value)
     return {
       kind: "no_draft",
-      last: dayPlans(input.plans.value.plans)[0] ?? null,
+      last: input.plans.value.plans[0] ?? null,
       demand: input.demand ?? null,
     };
-  const p = input.plan;
-  if (!p || p.status === "loading") return { kind: "loading" };
-  if (p.status === "failed") return { kind: "failed", error: p.error };
   return { kind: "plan", plan: p.value, fromRun: false };
 }

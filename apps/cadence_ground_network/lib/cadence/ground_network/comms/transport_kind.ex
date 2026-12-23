@@ -26,10 +26,31 @@ defmodule Cadence.GroundNetwork.Comms.TransportKind do
           | :invalid_transport_kind_definition
 
   @spec all() :: [Definition.t()]
-  def all, do: [TCPSocket.definition()]
+  def all, do: Enum.map(registry(), &elem(&1, 0))
 
   @spec available() :: [Definition.t()]
-  def available, do: Enum.filter(all(), &(Definition.validate(&1) == :ok))
+  def available, do: for({definition, :ok} <- registry(), do: definition)
+
+  # The registered definitions with their verdicts. A definition is a constant of its module and
+  # checking one walks every section and field, so each is built and checked once per loaded
+  # version of the modules that hold it, not once per call (a transport run fetches its kind for
+  # every op).
+  defp registry do
+    key = {__MODULE__, :registry, TCPSocket.module_info(:md5)}
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        entries =
+          for definition <- [TCPSocket.definition()],
+              do: {definition, Definition.validate(definition)}
+
+        :persistent_term.put(key, entries)
+        entries
+
+      entries ->
+        entries
+    end
+  end
 
   @spec form_options() :: [{binary(), binary()}]
   def form_options do
@@ -43,11 +64,11 @@ defmodule Cadence.GroundNetwork.Comms.TransportKind do
   def resolve_form_value(value, version \\ :latest)
 
   def resolve_form_value(value, version) when is_binary(value) do
-    case Enum.find(all(), &(&1.form_value == value)) do
-      %Definition{} = definition when version in [:latest, nil, definition.version] ->
-        validate_definition(definition)
+    case Enum.find(registry(), fn {definition, _verdict} -> definition.form_value == value end) do
+      {%Definition{} = definition, verdict} when version in [:latest, nil, definition.version] ->
+        verdict(definition, verdict)
 
-      %Definition{} ->
+      {%Definition{}, _verdict} ->
         {:error, :unsupported_transport_kind_version}
 
       nil ->
@@ -62,11 +83,11 @@ defmodule Cadence.GroundNetwork.Comms.TransportKind do
   def fetch(kind, version \\ :latest)
 
   def fetch(kind, version) when is_atom(kind) do
-    case Enum.find(all(), &(&1.kind == kind)) do
-      %Definition{} = definition when version in [:latest, nil, definition.version] ->
-        validate_definition(definition)
+    case Enum.find(registry(), fn {definition, _verdict} -> definition.kind == kind end) do
+      {%Definition{} = definition, verdict} when version in [:latest, nil, definition.version] ->
+        verdict(definition, verdict)
 
-      %Definition{} ->
+      {%Definition{}, _verdict} ->
         {:error, :unsupported_transport_kind_version}
 
       nil ->
@@ -76,13 +97,8 @@ defmodule Cadence.GroundNetwork.Comms.TransportKind do
 
   def fetch(_kind, _version), do: {:error, :unsupported_transport_kind}
 
-  defp validate_definition(definition) do
-    case Definition.validate(definition) do
-      :ok ->
-        {:ok, definition}
+  defp verdict(definition, :ok), do: {:ok, definition}
 
-      {:error, :invalid_transport_kind_definition} ->
-        {:error, :invalid_transport_kind_definition}
-    end
-  end
+  defp verdict(_definition, {:error, :invalid_transport_kind_definition}),
+    do: {:error, :invalid_transport_kind_definition}
 end

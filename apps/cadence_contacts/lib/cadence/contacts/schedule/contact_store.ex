@@ -21,6 +21,7 @@ defmodule Cadence.Contacts.Schedule.ContactStore do
   alias Cadence.Contacts.Schedule.Scheduler
   alias Cadence.Contacts.Schedule.SchedulerReadModel
   alias Cadence.Contacts.Schedule.Validation
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.BulkLookup
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
@@ -152,6 +153,27 @@ defmodule Cadence.Contacts.Schedule.ContactStore do
     |> Enum.map(&ContactActionRow.to_domain/1)
   end
 
+  @doc """
+  The contact actions of `mission_ids` from `since` on (all without it), oldest first within a
+  mission: one statement whatever the number of missions.
+  """
+  @spec list_actions_many(binary(), [binary()], DateTime.t() | nil) :: [ContactAction.t()]
+  def list_actions_many(_organization_id, [], _since), do: []
+
+  def list_actions_many(organization_id, mission_ids, since) do
+    ContactActionRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id in ^mission_ids
+    )
+    |> then(fn query ->
+      if since, do: where(query, [row], row.occurred_at >= ^since), else: query
+    end)
+    |> order_by([row], asc: row.occurred_at, asc: row.contact_action_id)
+    |> Repo.all()
+    |> Enum.map(&ContactActionRow.to_domain/1)
+  end
+
   @spec persist_realized(RealizedContact.t()) ::
           {:ok, RealizedContact.t()} | {:error, term()}
   def persist_realized(%RealizedContact{} = realized_contact) do
@@ -237,6 +259,32 @@ defmodule Cadence.Contacts.Schedule.ContactStore do
   end
 
   @doc """
+  The realized contacts with one of `ids` in one of `mission_ids`, keyed by `{mission_id,
+  realized_contact_id}`: one statement per 500 ids whatever the number of missions.
+  """
+  @spec fetch_realized_in(binary(), [binary()], [binary()]) :: %{
+          {binary(), binary()} => RealizedContact.t()
+        }
+  def fetch_realized_in(_organization_id, [], _ids), do: %{}
+  def fetch_realized_in(_organization_id, _mission_ids, []), do: %{}
+
+  def fetch_realized_in(organization_id, mission_ids, ids) do
+    ids
+    |> Enum.uniq()
+    |> Enum.chunk_every(500)
+    |> Enum.flat_map(fn chunk ->
+      RealizedContactRow
+      |> where(
+        [row],
+        row.organization_id == ^organization_id and row.mission_id in ^mission_ids and
+          row.realized_contact_id in ^chunk
+      )
+      |> Repo.all()
+    end)
+    |> Map.new(&{{&1.mission_id, &1.realized_contact_id}, RealizedContactRow.to_domain(&1)})
+  end
+
+  @doc """
   The mission's realized contacts that could carry a release: booked (they have a scheduled
   contact) and `defined` or `active`, in one query.
   """
@@ -303,6 +351,7 @@ defmodule Cadence.Contacts.Schedule.ContactStore do
   def persist_action(event_bus, %ContactAction{} = contact_action) do
     with {:ok, stored} <- persist_action_unpublished(contact_action) do
       Facts.publish(event_bus, stored)
+      audited(stored)
       {:ok, stored}
     end
   end
@@ -336,8 +385,17 @@ defmodule Cadence.Contacts.Schedule.ContactStore do
   end
 
   @doc "Publishes a committed action persisted with `persist_action_unpublished/1`."
-  def publish_action(%ContactAction{} = contact_action),
-    do: Facts.publish(EventBus, contact_action)
+  def publish_action(%ContactAction{} = contact_action) do
+    audited(contact_action)
+    Facts.publish(EventBus, contact_action)
+  end
+
+  # A contact action is an audited record (`contacts`): tell the organization audit.
+  defp audited(%ContactAction{organization_id: organization_id, mission_id: mission_id})
+       when is_binary(organization_id),
+       do: Audited.publish(organization_id, "contacts", mission_id)
+
+  defp audited(%ContactAction{}), do: :ok
 
   @spec persist_realization(ScheduledContact.t(), RealizedContact.t()) ::
           {:ok, RealizedContact.t()} | {:error, term()}
@@ -719,30 +777,63 @@ defmodule Cadence.Contacts.Schedule.ContactStore do
   """
   @spec list_settling_candidates(binary() | nil, [binary()]) :: [RealizedContact.t()]
   def list_settling_candidates(mission_id, running_ids) do
+    settling = Repo.all(settling_query(mission_id))
+
+    legacy =
+      case running_ids do
+        [] -> []
+        ids -> Repo.all(ended_before_settlement_query(mission_id, ids))
+      end
+
+    (settling ++ legacy)
+    |> Enum.uniq_by(& &1.realized_contact_id)
+    |> Enum.sort_by(& &1.realized_contact_id)
+    |> Enum.map(&RealizedContactRow.to_domain/1)
+  end
+
+  @doc """
+  The query for the ended contacts whose settlement is `settling` (one mission's, or every
+  mission's for nil). It is answered by `realized_contacts_to_settle_idx`, which holds only the
+  contacts still to settle, so its cost does not grow with the settled history.
+  """
+  @spec settling_query(binary() | nil) :: Ecto.Query.t()
+  def settling_query(mission_id) do
     from(row in RealizedContactRow,
       where:
         row.lifecycle_state in ["stopped", "completed"] and
-          (fragment("? -> 'value' -> 'settlement' ->> 'state' = 'settling'", row.metadata) or
-             (fragment("? -> 'value' -> 'settlement' IS NULL", row.metadata) and
-                row.realized_contact_id in ^running_ids))
+          fragment("(? -> 'value' -> 'settlement' ->> 'state') = 'settling'", row.metadata)
     )
     |> filter_realized_mission(mission_id)
-    |> order_by([row], asc: row.realized_contact_id)
-    |> Repo.all()
-    |> Enum.map(&RealizedContactRow.to_domain/1)
+  end
+
+  # Ended before #71 (no settlement document) with a runtime still among `ids`: by primary key.
+  defp ended_before_settlement_query(mission_id, ids) do
+    from(row in RealizedContactRow,
+      where:
+        row.realized_contact_id in ^ids and row.lifecycle_state in ["stopped", "completed"] and
+          fragment("? -> 'value' -> 'settlement' IS NULL", row.metadata)
+    )
+    |> filter_realized_mission(mission_id)
   end
 
   @doc "A mission's contacts whose settlement is `unsettled`, by id."
   @spec list_unsettled(binary()) :: [RealizedContact.t()]
   def list_unsettled(mission_id) do
+    mission_id
+    |> unsettled_query()
+    |> Repo.all()
+    |> Enum.map(&RealizedContactRow.to_domain/1)
+  end
+
+  @doc "The query for a mission's `unsettled` contacts; answered by `realized_contacts_unsettled_idx`."
+  @spec unsettled_query(binary()) :: Ecto.Query.t()
+  def unsettled_query(mission_id) do
     from(row in RealizedContactRow,
       where:
         row.mission_id == ^mission_id and
-          fragment("? -> 'value' -> 'settlement' ->> 'state' = 'unsettled'", row.metadata),
+          fragment("(? -> 'value' -> 'settlement' ->> 'state') = 'unsettled'", row.metadata),
       order_by: [asc: row.realized_contact_id]
     )
-    |> Repo.all()
-    |> Enum.map(&RealizedContactRow.to_domain/1)
   end
 
   @doc "A mission's ended contacts among `ids` whose settlement was never inspected, by id."

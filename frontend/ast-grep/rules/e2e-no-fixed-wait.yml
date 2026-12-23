@@ -1,0 +1,9 @@
+{
+  "id": "e2e-no-fixed-wait",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": "No fixed waits in e2e. Wait for a condition: a role or text locator, body[data-shell-ready], waitForScreen (support/screen.ts) or a specific response.",
+  "rule": { "pattern": "$PAGE.waitForTimeout($$$ARGS)" },
+  "files": ["apps/console/e2e/**"],
+  "ignores": ["ast-grep/fixtures/**"],
+}

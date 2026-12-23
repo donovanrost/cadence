@@ -3,6 +3,9 @@ defmodule Cadence.GroundNetwork.ProviderAccountDetail do
   PA2, one provider account for the console (L13): the account and its active version, the
   credential (reference masked) and the guardrails a grant may narrow, and every mission grant
   (active and revoked, latest version each). Org admins only, like PA1 (`:read_organization`).
+  `grantable` are the missions with no active grant on the account (`missions`: one page of 50 by
+  name; `total`: all of them), read from every grant the account has, so the grant sheet never
+  offers a mission the account already holds, whatever part of the history is listed.
   The console adapter adds the PA1 row and permissions (composition, `ProviderAccountDirectory`).
   """
 
@@ -12,12 +15,16 @@ defmodule Cadence.GroundNetwork.ProviderAccountDetail do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
 
+  @grantable_page 50
+
   @spec fetch(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}
   def fetch(%Scope{} = scope, account_id) do
     with {:ok, account, version} <- ProviderAccounts.fetch(scope, account_id) do
       org = scope.organization_id
       credential = credential(org, account_id, version.credential_ref)
-      names = org |> Missions.list_missions() |> Map.new(&{&1.mission_id, &1.display_name})
+      missions = Missions.list_missions(org)
+      names = Map.new(missions, &{&1.mission_id, &1.display_name})
+      grants = grants(org, account_id, names)
 
       {:ok,
        %{
@@ -31,9 +38,28 @@ defmodule Cadence.GroundNetwork.ProviderAccountDetail do
              allowed_stations: list(version.guardrails, "allowed_stations")
            }
          },
-         grants: grants(org, account_id, names)
+         grants: grants,
+         grantable: grantable(missions, grants)
        }}
     end
+  end
+
+  # Every mission without an active grant, from every grant the account has (not a listed page).
+  defp grantable(missions, grants) do
+    held = for %{state: :active, mission: %{id: id}} <- grants, into: MapSet.new(), do: id
+
+    open =
+      missions
+      |> Enum.reject(&MapSet.member?(held, &1.mission_id))
+      |> Enum.sort_by(&{&1.display_name, &1.mission_id})
+
+    %{
+      missions:
+        open
+        |> Enum.take(@grantable_page)
+        |> Enum.map(&%{id: &1.mission_id, name: &1.display_name}),
+      total: length(open)
+    }
   end
 
   defp grants(org, account_id, names) do

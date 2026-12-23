@@ -7,6 +7,15 @@ import { refreshWords } from "./refresh-words.ts";
 import ViewerActions from "./ViewerActions.vue";
 import ViewerControls from "./ViewerControls.vue";
 
+/** The scope picker searches the server; here it is its input, labelled as the real one is. */
+vi.mock("@/features/fleet/index.ts", async (original) => ({
+  ...(await original<typeof import("@/features/fleet/index.ts")>()),
+  SpacecraftPicker: {
+    props: ["label"],
+    template: '<label>{{ label }}<input role="combobox" /></label>',
+  },
+}));
+
 /** ux Dashboards.md §Phone (c2a94ec14): two fixed rows; refresh moves into ⋯. */
 describe("viewer header on a phone", () => {
   it("shortens the range button", () => {
@@ -37,7 +46,8 @@ describe("viewer header on a phone", () => {
   it("row 2 is scope and the short range, with no refresh select", () => {
     const w = mount(ViewerControls, { props: { ...props, phone: true } });
     expect(w.text()).toContain("Last 1h");
-    expect(w.findAll("select")).toHaveLength(1);
+    expect(w.findAll("select")).toHaveLength(0);
+    expect(w.findAll('input[role="combobox"]')).toHaveLength(1);
     expect(w.get("label").text()).toBe("Spacecraft");
   });
   it("row 1's ⋯ carries Refresh, whose sheet applies a new interval", async () => {

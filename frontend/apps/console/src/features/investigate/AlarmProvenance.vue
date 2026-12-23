@@ -4,7 +4,7 @@ import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { formatClock } from "@/ui";
 import type { EpisodeDetail } from "@/features/alarms/index.ts";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
+import type { Scid } from "@/api/index.ts";
 import { MONITORING_EDITS_PENDING } from "@/features/telemetry/index.ts";
 import { sampleLink } from "./sample/link.ts";
 
@@ -13,7 +13,7 @@ import { sampleLink } from "./sample/link.ts";
  * (Telemetry, centred and ringed). A ground limit says where it will be edited (#669: no limits
  * app to link to until #451). Ids go to Technical details.
  */
-const props = defineProps<{ episode: EpisodeDetail; sc: FleetSpacecraft }>();
+const props = defineProps<{ episode: EpisodeDetail; scid: Scid }>();
 const e = computed(() => props.episode);
 const version = computed(() => e.value.limit_definition_version ?? null);
 const from = computed(() => {
@@ -26,7 +26,7 @@ const groundLimit = computed(() => e.value.source === "ground_limit" && from.val
 const trigger = computed(() => e.value.trigger ?? null);
 const sampleTo = computed<RouteLocationRaw | null>(() => {
   const t = trigger.value;
-  return t?.sample_id ? sampleLink(props.sc.scid, t.point_id, { ...t, id: t.sample_id }) : null;
+  return t?.sample_id ? sampleLink(props.scid, t.point_id, { ...t, id: t.sample_id }) : null;
 });
 const ids = computed(() =>
   [

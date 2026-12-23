@@ -91,6 +91,8 @@ defmodule CadenceWeb.Console.Workspace.DashboardDirectoryAPITest do
     admin = TestFixtures.persist_user!()
     TestFixtures.grant_membership!(admin, c.org, role: :organization_admin)
 
+    TestFixtures.build_audit!(c.org.organization_id)
+
     actions =
       admin
       |> TestFixtures.member_conn()

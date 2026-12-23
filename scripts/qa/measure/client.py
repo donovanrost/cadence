@@ -1,0 +1,48 @@
+"""Minimal console API client for the AU1 harness: sign in once, GET with timing and the dev cost header."""
+import http.cookiejar, json, os, re, time, urllib.request, urllib.error
+
+BASE = os.environ.get("BASE_URL", "http://127.0.0.1:11010")
+
+
+class Client:
+    def __init__(self, email, password, base=BASE):
+        self.base = base
+        self.jar = http.cookiejar.CookieJar()
+        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
+        html = self.op.open(base + "/console/sign-in").read().decode()
+        self.csrf = re.search(r'name="csrf-token"[^>]+content="([^"]+)"', html).group(1)
+        self.post("/api/v1/auth/sign-in", {"email": email, "password": password})
+
+    def _do(self, req):
+        t0 = time.perf_counter()
+        try:
+            r = self.op.open(req, timeout=60)
+            status, body, headers = r.status, r.read(), r.headers
+        except urllib.error.HTTPError as e:
+            status, body, headers = e.code, e.read(), e.headers
+        ms = (time.perf_counter() - t0) * 1000
+        return status, body, headers, ms
+
+    def post(self, path, data):
+        req = urllib.request.Request(
+            self.base + path, data=json.dumps(data).encode(), method="POST",
+            headers={"content-type": "application/json", "accept": "application/json", "x-csrf-token": self.csrf})
+        return self._do(req)
+
+    def get(self, path):
+        req = urllib.request.Request(self.base + path, headers={"accept": "application/json"})
+        return self._do(req)
+
+
+def cost(headers):
+    """Parse `x-cadence-db: queries=..; db_ms=..; queue_ms=..; wall_ms=..; rows=..; repeated=..`."""
+    raw = headers.get("x-cadence-db") or ""
+    out = {}
+    for part in raw.split(";"):
+        if "=" in part:
+            k, v = part.strip().split("=", 1)
+            try:
+                out[k] = float(v)
+            except ValueError:
+                pass
+    return out

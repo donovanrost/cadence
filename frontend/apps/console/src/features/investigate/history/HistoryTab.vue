@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter, type RouteLocationRaw } from "vue-router";
-import { useRemoteQuery } from "@/api/index.ts";
+import { scidRef, useRemoteQuery, type Scid } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import {
   formatClock,
@@ -16,9 +16,9 @@ import {
   type TimeBand,
   formatShort,
 } from "@/ui";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import { fetchHistory, fetchLimitIntervals } from "../api.ts";
-import { limitSegments, toSeries, trendSentence } from "../model.ts";
+import { useEpisodeContext } from "../useAlarmContext.ts";
+import { limitSegments, limitsCut, toSeries, trendSentence } from "../model.ts";
 import TrendBlock from "../TrendBlock.vue";
 import { sampleLink } from "../sample/link.ts";
 import {
@@ -35,7 +35,9 @@ import {
 import OccurrencesTable from "./OccurrencesTable.vue";
 
 /** Tab · History (Investigate.md): has this happened before, and how did it end? */
-const props = defineProps<{ sc: FleetSpacecraft }>();
+const props = defineProps<{ scid: Scid; sc: { name: string } | null }>();
+const label = computed(() => props.sc?.name ?? `SCID ${String(props.scid)}`);
+const craft = computed(() => scidRef(props.scid));
 const scope = useMissionScope();
 const route = useRoute();
 const router = useRouter();
@@ -43,7 +45,7 @@ const now = useNow();
 const missionId = computed(() => scope.value.mission.id);
 
 const list = useRemoteQuery(
-  computed(() => ({ m: missionId.value, sc: props.sc.id })),
+  computed(() => ({ m: missionId.value, sc: craft.value })),
   (k, signal) => fetchEpisodeList(k.m, k.sc, signal),
 );
 const items = computed(() =>
@@ -86,26 +88,50 @@ const windowOf = (o: Occurrence) => ({
     Math.min((o.cleared_at ? Date.parse(o.cleared_at) : Date.now()) + 2 * 3_600_000, Date.now()),
   ),
 });
-const chartKey = computed(() =>
-  selected.value ? `${selected.value.id}|${selected.value.cleared_at ?? "open"}` : null,
+/**
+ * QA-9401: the episode the tab opens on is picked on the server too, and its chart, limits and
+ * occurrences come back with that pick (one read at setup, beside the list). The reads below wait
+ * for it, take what it holds when it picked the episode this tab did, and are plain reads after:
+ * a click on another episode, a window that moved, a failed context.
+ */
+const context = useEpisodeContext(
+  missionId,
+  craft,
+  typeof route.query.episode === "string" ? route.query.episode : null,
 );
-const history = useRemoteQuery(chartKey, (_k, signal) => {
-  const o = selected.value;
-  if (!o)
-    return Promise.resolve({
-      ok: false as const,
-      error: { kind: "malformed" as const, message: "no episode" },
-    });
-  return fetchHistory(missionId.value, o.point.id, props.sc.id, windowOf(o), signal);
+// The first paint is done once the list and the context have answered: what no read took by then is
+// dropped, never handed over to a later one (a click away and back is the tab's own reads).
+watch(
+  () => context.settled.value && list.state.value.status !== "loading",
+  (done) => {
+    if (done) context.settleFirstPaint();
+  },
+  { immediate: true, flush: "post" },
+);
+const chartKey = computed(() =>
+  selected.value && context.settled.value
+    ? `${selected.value.id}|${selected.value.cleared_at ?? "open"}`
+    : null,
+);
+const noEpisode = Promise.resolve({
+  ok: false as const,
+  error: { kind: "malformed" as const, message: "no episode" },
 });
-const intervals = useRemoteQuery(chartKey, (_k, signal) => {
+const history = useRemoteQuery(chartKey, async (_k, signal) => {
   const o = selected.value;
-  if (!o)
-    return Promise.resolve({
-      ok: false as const,
-      error: { kind: "malformed" as const, message: "no episode" },
-    });
-  return fetchLimitIntervals(missionId.value, o.point.id, props.sc.id, windowOf(o), signal);
+  if (!o) return noEpisode;
+  return (
+    context.seed.history(o.id) ??
+    (await fetchHistory(missionId.value, o.point.id, craft.value, windowOf(o), signal))
+  );
+});
+const intervals = useRemoteQuery(chartKey, async (_k, signal) => {
+  const o = selected.value;
+  if (!o) return noEpisode;
+  return (
+    context.seed.intervals(o.id) ??
+    (await fetchLimitIntervals(missionId.value, o.point.id, craft.value, windowOf(o), signal))
+  );
 });
 const view = computed(() => {
   const h = history.state.value;
@@ -120,7 +146,13 @@ const view = computed(() => {
     series,
     limits,
     stepMs: h.value.bucket_width_ms,
-    sentence: trendSentence(o.point.name, "episode window", series, limits),
+    sentence: trendSentence(
+      o.point.name,
+      "episode window",
+      series,
+      limits,
+      limitsCut(i.status === "ready" ? i.value : null),
+    ),
   };
 });
 /** H2: the episode's own span, shaded with its severity (kit fcae7025). */
@@ -155,9 +187,7 @@ const triggerMarks = computed(() => {
 const sampleTo = computed(() => {
   const o = selected.value;
   const t = o?.trigger;
-  return o && t?.sample_id
-    ? sampleLink(props.sc.scid, o.point.id, { ...t, id: t.sample_id })
-    : null;
+  return o && t?.sample_id ? sampleLink(props.scid, o.point.id, { ...t, id: t.sample_id }) : null;
 });
 const telemetryTo = computed((): RouteLocationRaw | null => {
   const o = selected.value;
@@ -166,7 +196,7 @@ const telemetryTo = computed((): RouteLocationRaw | null => {
   return {
     name: "ops.telemetry",
     query: {
-      sc: String(props.sc.scid),
+      sc: String(props.scid),
       p: o.point.id,
       from: w.from.toISOString(),
       to: w.to.toISOString(),
@@ -177,10 +207,16 @@ const telemetryTo = computed((): RouteLocationRaw | null => {
 /** H3: This alarm │ All conditions on <point>. */
 const scopeChoice = ref<"alarm" | "point">("alarm");
 const occurrences = useRemoteQuery(
-  computed(() => (selected.value ? `${selected.value.id}|${scopeChoice.value}` : null)),
-  (k, signal) => {
+  computed(() =>
+    selected.value && context.settled.value ? `${selected.value.id}|${scopeChoice.value}` : null,
+  ),
+  async (k, signal) => {
     const [id = "", sc = "alarm"] = k.split("|");
-    return fetchEpisodeHistory(missionId.value, id, sc === "point" ? "point" : "alarm", signal);
+    const held = sc === "alarm" ? context.seed.occurrences(id) : null;
+    return (
+      held ??
+      (await fetchEpisodeHistory(missionId.value, id, sc === "point" ? "point" : "alarm", signal))
+    );
   },
 );
 const summary = computed(() =>
@@ -200,16 +236,16 @@ const live = (o: Occurrence) => `OPEN · ${formatRelative(new Date(o.opened_at),
         ><span v-if="c.note" class="normal-case"> ({{ c.note }})</span></span
       >
       <RouterLink
-        :to="{ name: 'ops.timeline', query: { sc: String(sc.scid) } }"
+        :to="{ name: 'ops.timeline', query: { sc: String(scid) } }"
         class="max-md:hit-44 ml-auto text-text-3 normal-case no-underline hover:text-readout hover:underline"
-        >Everything on {{ sc.name }} → Timeline</RouterLink
+        >Everything on {{ label }} → Timeline</RouterLink
       >
     </p>
     <ApRemote :state="list.state.value" loading-label="LOADING EPISODES…" @retry="list.refetch">
       <ApPanel v-if="items.length === 0" index="H1" title="Episodes" flush>
         <ApEmptyState
           state="off"
-          :headline="`No alarm episodes on ${sc.name} in the last 90 days.`"
+          :headline="`No alarm episodes on ${label} in the last 90 days.`"
         />
       </ApPanel>
       <div

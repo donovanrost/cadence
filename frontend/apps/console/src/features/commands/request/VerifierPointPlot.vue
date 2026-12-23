@@ -20,7 +20,9 @@ const series = useRemoteQuery(
   (k, signal) => fetchVerifierSeries(k.m, k.g, signal, k.p),
 );
 const missionId = computed(() => props.missionId);
-useMissionInvalidation(missionId, ["commanding"], series.refetch);
+useMissionInvalidation(missionId, ["commanding"], series.refetch, {
+  focus: { commandGroupIds: () => [props.groupId] },
+});
 const slow = throttle(series.refetch, 10_000);
 useMissionInvalidation(missionId, ["telemetry"], slow.call);
 </script>

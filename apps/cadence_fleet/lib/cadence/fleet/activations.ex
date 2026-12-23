@@ -7,6 +7,7 @@ defmodule Cadence.Fleet.Activations do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Fleet.ActivationPolicy
+  alias Cadence.Fleet.BindingSetHash
   alias Cadence.Fleet.ConfigurationReviews
   alias Cadence.Fleet.Governance
   alias Cadence.Platform.Accountability
@@ -218,7 +219,7 @@ defmodule Cadence.Fleet.Activations do
       mission_id: binding_set.mission_id,
       binding_set_id: binding_set.binding_set_id,
       binding_set_version: binding_set.version,
-      binding_set_content_sha256: BindingSet.content_sha256(binding_set),
+      binding_set_content_sha256: BindingSetHash.content_sha256(binding_set),
       change_class: change_class,
       state: request_state(approval_required?),
       requester_actor_kind: scope.actor_kind,

@@ -4,7 +4,9 @@ defmodule Cadence.Workspace.OperationalIntervals.BindingSets do
 
   A binding-set interval opens at a `binding_set_activated` event (written by activations) and closes
   at the next one; an application binding interval expands a binding set's rules, read from
-  governance, over the same span.
+  governance, over the same span. A read that names one source endpoint (`source_endpoint_ref:`)
+  expands only that endpoint's slice of each set (`Governance.fetch_binding_set_for_endpoint/5`), not
+  the whole set (QA-3401).
   """
 
   import Cadence.Platform.OperationalEvents.Contracts.IntervalFilters
@@ -56,9 +58,13 @@ defmodule Cadence.Workspace.OperationalIntervals.BindingSets do
   end
 
   defp build_application_binding_intervals(organization_id, mission_id, opts) do
+    endpoint = Keyword.get(opts, :source_endpoint_ref)
+
     organization_id
     |> build_binding_set_intervals(mission_id, opts)
-    |> Enum.flat_map(&application_binding_intervals_for_binding_set(organization_id, &1))
+    |> Enum.flat_map(
+      &application_binding_intervals_for_binding_set(organization_id, &1, endpoint)
+    )
     |> maybe_filter_subject_id(Keyword.get(opts, :binding_rule_id))
     |> maybe_filter_interval_payload(
       :capability_instance_id,
@@ -76,7 +82,8 @@ defmodule Cadence.Workspace.OperationalIntervals.BindingSets do
 
   defp application_binding_intervals_for_binding_set(
          organization_id,
-         %EffectiveInterval{} = binding_set_interval
+         %EffectiveInterval{} = binding_set_interval,
+         endpoint
        ) do
     binding_set_id = map_value(binding_set_interval.payload, :binding_set_id)
     version = map_value(binding_set_interval.payload, :binding_set_version)
@@ -85,7 +92,8 @@ defmodule Cadence.Workspace.OperationalIntervals.BindingSets do
            organization_id,
            binding_set_interval.mission_id,
            binding_set_id,
-           version
+           version,
+           endpoint
          ) do
       {:ok, %BindingSet{} = binding_set} ->
         Enum.map(binding_set.rules, fn %BindingRule{} = rule ->
@@ -97,12 +105,23 @@ defmodule Cadence.Workspace.OperationalIntervals.BindingSets do
     end
   end
 
-  defp fetch_binding_set(organization_id, mission_id, binding_set_id, version)
+  defp fetch_binding_set(organization_id, mission_id, binding_set_id, version, endpoint)
+       when is_binary(organization_id) and is_binary(endpoint) and endpoint != "" do
+    Governance.fetch_binding_set_for_endpoint(
+      organization_id,
+      mission_id,
+      binding_set_id,
+      version,
+      endpoint
+    )
+  end
+
+  defp fetch_binding_set(organization_id, mission_id, binding_set_id, version, _all)
        when is_binary(organization_id) do
     Governance.fetch_binding_set(organization_id, mission_id, binding_set_id, version)
   end
 
-  defp fetch_binding_set(_organization_id, mission_id, binding_set_id, version) do
+  defp fetch_binding_set(_organization_id, mission_id, binding_set_id, version, _all) do
     Governance.fetch_binding_set(mission_id, binding_set_id, version)
   end
 

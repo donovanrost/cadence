@@ -8,18 +8,19 @@ defmodule Cadence.Workspace.OrganizationAuditProjectionTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Fleet.ChangeSets.Ledger
   alias Cadence.Platform.Accounts.{AccountEventRow, AccountEvents}
   alias Cadence.Platform.Accounts.Contracts.{OrganizationMembership, User}
   alias Cadence.Platform.Accounts.{MembershipAdministration, OrganizationMembershipRow, UserRow}
   alias Cadence.Platform.PlatformAudit
   alias Cadence.Platform.ScopedSettings.RevisionRow
   alias Cadence.Workspace.OrganizationAudit
+  alias Cadence.Workspace.OrganizationAudit.Refresher
 
   alias Cadence.Fleet.AuditSources.RevisionEvents
 
   alias Cadence.Workspace.OrganizationAudit.{
     BuildRow,
-    Contracts,
     EntryRow,
     PlatformEvents,
     Projection,
@@ -31,6 +32,8 @@ defmodule Cadence.Workspace.OrganizationAuditProjectionTest do
   setup do
     persist_mission_scope(@org, "mission-s5b-a")
     persist_mission_scope(@org, "mission-s5b-b")
+    # A read no longer creates a mission's ledger (r1 baseline): these missions have one.
+    for mission <- ["mission-s5b-a", "mission-s5b-b"], do: Ledger.ensure_head(@org, mission)
     person!("mira-s5b", "Mira K.", :organization_admin)
     person!("rae-s5b", "Rae Removed", :member)
     person!("kit-s5b", "Kit", :member)
@@ -101,28 +104,32 @@ defmodule Cadence.Workspace.OrganizationAuditProjectionTest do
 
   test "pages end where the log ends" do
     all = list(%{})
-    first = OrganizationAudit.list(@org, %{offset: 0, limit: 2})
+    first = listed(@org, %{offset: 0, limit: 2})
     assert first.events == Enum.take(all, 2)
     assert first.next_offset == 2
 
-    last = OrganizationAudit.list(@org, %{offset: length(all) - 1, limit: 2})
+    last = listed(@org, %{offset: length(all) - 1, limit: 2})
     assert last.events == Enum.take(all, -1)
     assert last.next_offset == nil
 
-    exact = OrganizationAudit.list(@org, %{offset: 0, limit: length(all)})
+    exact = listed(@org, %{offset: 0, limit: length(all)})
     assert exact.next_offset == nil
   end
 
-  test "an organization with no entries is built by its first read, then kept for the bound" do
+  test "a read never builds: it says it was never built, and a build is kept for the bound" do
     assert Repo.aggregate(BuildRow, :count) == 0
+    never = OrganizationAudit.list(@org, %{offset: 0, limit: 200})
+    assert never.built_at == nil
+    assert never.events == []
+    assert Repo.aggregate(BuildRow, :count) == 0
+
     count = length(list(%{}))
     assert Repo.aggregate(BuildRow, :count) == 1
-
-    Application.put_env(:cadence_workspace, :organization_audit_ttl_ms, 60_000)
-    on_exit(fn -> Application.put_env(:cadence_workspace, :organization_audit_ttl_ms, 0) end)
+    assert %DateTime{} = OrganizationAudit.list(@org, %{offset: 0, limit: 200}).built_at
 
     AccountEvents.record("mira-s5b", "mira-s5b", "password_changed", %{})
-    assert length(list(%{})) == count
+    unbuilt = OrganizationAudit.list(@org, %{offset: 0, limit: 200}).events
+    assert length(unbuilt) == count
 
     :ok = Projection.rebuild(@org)
     assert length(list(%{})) == count + 1
@@ -144,12 +151,12 @@ defmodule Cadence.Workspace.OrganizationAuditProjectionTest do
       end
 
       window = %{kinds: ["account"], from: base, to: DateTime.add(base, 20, :second), limit: 200}
-      events = OrganizationAudit.list(@org, Map.put(window, :offset, 0)).events
+      events = listed(@org, Map.put(window, :offset, 0)).events
 
       assert length(events) == 20
       assert Enum.map(events, & &1.at) |> Enum.min(DateTime) == base
 
-      all = OrganizationAudit.list(@org, %{kinds: ["account"], offset: 0, limit: 1_000})
+      all = listed(@org, %{kinds: ["account"], offset: 0, limit: 1_000})
       assert length(all.events) == 521
       assert all.next_offset == nil
     end
@@ -165,7 +172,7 @@ defmodule Cadence.Workspace.OrganizationAuditProjectionTest do
         limit: 200
       }
 
-      events = OrganizationAudit.list(@org, window).events
+      events = listed(@org, window).events
 
       assert length(events) == 12
       assert events |> Enum.map(& &1.at) |> Enum.min(DateTime) == ~U[2026-01-01 00:03:00.000000Z]
@@ -227,7 +234,7 @@ defmodule Cadence.Workspace.OrganizationAuditProjectionTest do
   end
 
   defp list(filter),
-    do: OrganizationAudit.list(@org, Map.merge(%{offset: 0, limit: 200}, filter)).events
+    do: listed(@org, Map.merge(%{offset: 0, limit: 200}, filter)).events
 
   defp settings!(section, minute, actor, version \\ nil) do
     at = DateTime.add(~U[2026-01-01 00:00:00.000000Z], minute * 60, :second)
@@ -258,5 +265,11 @@ defmodule Cadence.Workspace.OrganizationAuditProjectionTest do
         OrganizationMembership.new(%{user_id: id, organization_id: @org, role: role})
       )
     )
+  end
+
+  # The read of the projection after a build (a read never builds).
+  defp listed(org, opts) do
+    :ok = Refresher.refresh_now(org)
+    OrganizationAudit.list(org, opts)
   end
 end

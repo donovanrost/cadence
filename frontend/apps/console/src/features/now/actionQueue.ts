@@ -1,6 +1,7 @@
 import type { RouteLocationRaw } from "vue-router";
-import { plural, SEVERITY_STATE, type OpState } from "@/ui";
+import { formatCount, plural, SEVERITY_STATE, type OpState } from "@/ui";
 import { jsonText } from "@/api/index.ts";
+import { cutTotal } from "@/api/decode.ts";
 import { conditionWords, formatValue, withUnit } from "@/features/alarms/index.ts";
 import {
   actionQueueReader,
@@ -20,6 +21,7 @@ import { jobRow } from "./jobs.ts";
 import { diskRow } from "./journalDisk.ts";
 import { listenerRow } from "./listener.ts";
 import { changeEvidence, changeTitle, pastDeadline } from "./providerChange.ts";
+import { groupCount, groupList, groupNames } from "./groupMembers.ts";
 import { GROUP_AT, type QueueItem } from "./queue.ts";
 import { runtimeRow } from "./runtime.ts";
 import { scidMismatchRow } from "./scidMismatch.ts";
@@ -47,6 +49,12 @@ function names(members: readonly { name: string }[], max = 4): string {
   const more = members.length - shown.length;
   return more > 0 ? `${shown.join(", ")} and ${more} more` : shown.join(", ");
 }
+
+const neverHeardAll: RouteLocationRaw = { name: "ops.fleet", query: { state: "never_heard" } };
+const staleAll = (item: ServerItem): RouteLocationRaw => ({
+  name: "ops.fleet",
+  query: item.plane === null ? { state: "stale" } : { state: "stale", plane: String(item.plane) },
+});
 
 const base = (item: ServerItem) => ({
   priority: item.priority,
@@ -161,20 +169,12 @@ function rowFor(
           key: item.id,
           title:
             item.plane === null
-              ? `${plural(item.spacecraft.length, "spacecraft", "spacecraft")} stale`
-              : `${item.spacecraft.length} in plane ${item.plane} stale`,
+              ? `${groupCount(item)} stale`
+              : `${formatCount(item.member_count)} in plane ${item.plane} stale`,
           titleTo: null,
-          sentence: `No fresh telemetry: ${names(item.spacecraft)}.`,
-          action: {
-            label: "Fleet",
-            to: {
-              name: "ops.fleet",
-              query:
-                item.plane === null
-                  ? { state: "stale" }
-                  : { state: "stale", plane: String(item.plane) },
-            },
-          },
+          sentence: `No fresh telemetry, longest silent first: ${groupNames(item)}.`,
+          action: { label: "Show spacecraft", to: staleAll(item) },
+          list: groupList(item, "Stale spacecraft", staleAll(item), investigate),
         },
       ];
     case "setup":
@@ -292,10 +292,11 @@ function rowFor(
         {
           ...base(item),
           key: item.id,
-          title: `${plural(item.spacecraft.length, "spacecraft", "spacecraft")} not heard from yet`,
+          title: `${groupCount(item)} not heard from yet`,
           titleTo: null,
-          sentence: "No telemetry has been received from these spacecraft.",
-          action: { label: "Fleet", to: { name: "ops.fleet", query: { state: "never_heard" } } },
+          sentence: `No telemetry has been received from ${groupNames(item)}.`,
+          action: { label: "Show spacecraft", to: neverHeardAll },
+          list: groupList(item, "Not heard from yet", neverHeardAll, investigate),
         },
       ];
   }
@@ -312,6 +313,7 @@ const missedOf = (item: ServerItem): MissedItem | null => {
         spacecraftId: sc.id,
         scid: sc.scid,
         missed: item.missed_passes ?? [],
+        missedTotal: cutTotal(item.missed_passes ?? []),
         next: item.next_contact ?? null,
       }
     : null;

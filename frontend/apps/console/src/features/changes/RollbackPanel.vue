@@ -47,7 +47,12 @@ const noGoReason = computed(() => {
 const checks = computed(() => {
   const st = preview.state.value;
   return st.status === "ready" && st.value.preview
-    ? { status: "ready" as const, value: st.value.preview, receivedAt: st.receivedAt }
+    ? {
+        status: "ready" as const,
+        value: st.value.preview,
+        receivedAt: st.receivedAt,
+        ...(st.stale ? { stale: st.stale } : {}),
+      }
     : null;
 });
 

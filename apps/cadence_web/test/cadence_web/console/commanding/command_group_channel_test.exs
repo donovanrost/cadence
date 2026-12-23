@@ -7,8 +7,9 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupChannelTest do
   alias Cadence.{CommandAuthoringFixtures, ExactCommandAuthoringFixtures}
   alias Cadence.Commanding.CommandGroups.{GroupAbort, GroupSubmission}
   alias Cadence.Commanding.CommandGroups.Validation
-  alias Cadence.Platform.Auth
+  alias Cadence.Platform.{Auth, ScopedReadUpdates}
   alias CadenceWeb.ConsoleSocket
+  alias CadenceWeb.Scaling
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -82,5 +83,72 @@ defmodule CadenceWeb.Console.Commanding.CommandGroupChannelTest do
 
     assert {:error, %{reason: "mission_not_found"}} =
              subscribe_and_join(c.socket, "command_group:#{stranger.mission_id}:x", %{})
+  end
+
+  describe "a commanding change scoped to a group (R48b, QA-2206)" do
+    setup c do
+      {:ok, _reply, joined} = subscribe_and_join(c.socket, topic(c), %{})
+      assert_push("group", %{seq: 1}, 2_000)
+      %{pid: joined.channel_pid}
+    end
+
+    defp publish(c, scope),
+      do:
+        ScopedReadUpdates.publish(
+          :commanding_changed,
+          c.scope.organization_id,
+          c.mission.mission_id,
+          scope
+        )
+
+    # The refresh is a timer set when a change is about the group.
+    defp refresh_scheduled?(pid), do: :sys.get_state(pid).assigns.timer != nil
+
+    test "another group's change is not delivered to the channel", c do
+      :ok = publish(c, {:group, "some-other-group"})
+
+      refute refresh_scheduled?(c.pid)
+    end
+
+    test "this group's change schedules a refresh", c do
+      :ok = publish(c, {:group, c.group.command_group_id})
+
+      assert refresh_scheduled?(c.pid)
+    end
+
+    test "a change that cannot say which group schedules a refresh", c do
+      :ok = publish(c, :all)
+
+      assert refresh_scheduled?(c.pid)
+    end
+
+    test "an unscoped publish is a change that cannot say", c do
+      :ok =
+        ScopedReadUpdates.publish(
+          :commanding_changed,
+          c.scope.organization_id,
+          c.mission.mission_id
+        )
+
+      assert refresh_scheduled?(c.pid)
+    end
+  end
+
+  test "joining checks the group with one lookup and reads no view", c do
+    socket = c.socket
+
+    cost =
+      Scaling.channel(:join, "command_group", fn ->
+        {:ok, _reply, joined} = subscribe_and_join(socket, topic(c), %{})
+        Process.unlink(joined.channel_pid)
+        leave(joined)
+      end)
+
+    groups =
+      cost.statements |> Enum.filter(fn {sql, _n} -> sql =~ ~s("command_groups") end)
+
+    assert [{_sql, 1}] = groups
+    refute Enum.any?(cost.statements, fn {sql, _n} -> sql =~ "command_requests" end)
+    refute Enum.any?(cost.statements, fn {sql, _n} -> sql =~ "command_group_events" end)
   end
 end

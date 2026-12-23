@@ -27,7 +27,9 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.Transport do
 
   alias Cadence.GroundNetwork.Comms.{
     ListenClaims,
+    OrderedLocks,
     RoutingRuleStore,
+    TransportBatch,
     TransportKind,
     TransportStore
   }
@@ -60,6 +62,106 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.Transport do
     organization_id
     |> TransportStore.latest_transports(mission_id, ids)
     |> Map.new(&{&1.transport_id, document(&1)})
+  end
+
+  # A preview names its transports without loading their documents.
+  @impl true
+  def names(organization_id, mission_id, ids),
+    do: TransportStore.latest_names(organization_id, mission_id, ids)
+
+  # Stage reads the live documents of all a request's edits at once (`Staging.prefetch_documents`),
+  # and a run reads them once: the context is the transports themselves, which the run's writes
+  # start from.
+  @impl true
+  def load_batch(organization_id, mission_id, ids) do
+    transports = TransportStore.latest_transports(organization_id, mission_id, ids)
+
+    {Map.new(transports, &{&1.transport_id, document(&1)}),
+     %{transports: Map.new(transports, &{&1.transport_id, &1})}}
+  end
+
+  # The run's first load, from what `prepare_run/3` read under its locks.
+  @impl true
+  def load_batch(_organization_id, _mission_id, ids, %{transports: rows}) do
+    transports = Map.take(rows, ids)
+
+    {Map.new(transports, fn {id, transport} -> {id, document(transport)} end),
+     %{transports: transports}}
+  end
+
+  # The whole consecutive run of transports is checked and written together (QA-13401).
+  @impl true
+  def batchable?(_op), do: true
+
+  @impl true
+  def write_batch(organization_id, mission_id, transitions, context),
+    do: TransportBatch.write(organization_id, mission_id, transitions, context)
+
+  # What `effect/7` says for each update of the run, from one count of the routes to repin.
+  @impl true
+  def effect_batch(organization_id, mission_id, transitions, %{transports: transports}) do
+    next =
+      for %{action: :update, id: id} <- transitions,
+          transport = Map.get(transports, id),
+          do: {id, transport.version + 1}
+
+    counts = RoutingRuleStore.count_routes_to_repin_many(organization_id, mission_id, next)
+
+    for {id, version} <- next, Map.get(counts, id, 0) > 0, into: %{} do
+      {id,
+       %{changes: 0, keeps: [], route_count: Map.fetch!(counts, id), transport_version: version}}
+    end
+  end
+
+  # Every listen port and every transport version a set's transport ops will write is locked now,
+  # in key order, before the first op of any run: two sets that overlap on ports or on transports
+  # then take their locks in the same order whatever order their ops are in. A run that finds a
+  # port this missed (a provider changed since the stage) locks it itself.
+  @impl true
+  def prepare_run(organization_id, mission_id, ops) do
+    proposals = Enum.group_by(ops, & &1.entity_id)
+    ids = Map.keys(proposals)
+    rows = TransportStore.latest_transports(organization_id, mission_id, ids)
+    current = Map.new(rows, &{&1.transport_id, document(&1)})
+
+    documents =
+      Map.new(proposals, fn {id, id_ops} ->
+        {{:transport, id}, Enum.reduce(id_ops, current[id], &apply_staged/2)}
+      end)
+
+    ports =
+      stage_configurations(organization_id, mission_id, documents)
+      |> Enum.flat_map(fn
+        {_owner, {:ok, configuration}} -> ListenClaims.ports([configuration])
+        {_owner, _refused} -> []
+      end)
+
+    :ok = OrderedLocks.acquire(Enum.map(ports, &OrderedLocks.port_name/1))
+
+    :ok = OrderedLocks.acquire(Enum.map(ids, &OrderedLocks.version_name(mission_id, &1)))
+
+    {:ok, %{transports: current_rows(organization_id, mission_id, ids, rows)}}
+  end
+
+  # The transports as they are under the locks just taken: the ones read before them, and a fresh
+  # read of any whose latest version moved while the locks were awaited (found by version
+  # numbers alone, so the documents are read once).
+  @doc false
+  def current_rows(organization_id, mission_id, ids, rows) do
+    read = Map.new(rows, &{&1.transport_id, &1})
+    versions = TransportStore.latest_version_numbers(organization_id, mission_id, ids)
+
+    moved =
+      Enum.reject(ids, fn id ->
+        Map.get(versions, id) == (read[id] && read[id].version)
+      end)
+
+    moved_rows =
+      organization_id
+      |> TransportStore.latest_transports(mission_id, moved)
+      |> Map.new(&{&1.transport_id, &1})
+
+    read |> Map.drop(moved) |> Map.merge(moved_rows)
   end
 
   @impl true
@@ -164,7 +266,8 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.Transport do
 
   def validate(_organization_id, _mission_id, _action, _entity_id, _previous, _proposed), do: :ok
 
-  defp validation_error(error) do
+  @doc false
+  def validation_error(error) do
     if error.path == ListenerChoice.path(), do: error, else: F.error(error.path, error.message)
   end
 
@@ -178,7 +281,8 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.Transport do
     end
   end
 
-  defp direct_configuration(doc) do
+  @doc false
+  def direct_configuration(doc) do
     kind = Enum.find(Transport.transport_kinds(), &(Atom.to_string(&1) == doc["transport_kind"]))
     input = doc["configuration"]
 
@@ -272,6 +376,29 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.Transport do
 
   def stage_check(_organization_id, _mission_id, _action, _entity_id, _deleting), do: :ok
 
+  # The same refusals for all the transports a stage archives, the uses asked once.
+  @impl true
+  def stage_checks(organization_id, mission_id, edits, deleting) do
+    case for {:delete, id} <- edits, do: id do
+      [] ->
+        %{}
+
+      ids ->
+        uses =
+          ActivationParticipants.uses(organization_id, mission_id, {:transport, ids},
+            except: deleting
+          )
+
+        Map.new(ids, &{&1, stage_verdict(organization_id, mission_id, &1, Map.fetch!(uses, &1))})
+    end
+  end
+
+  defp stage_verdict(organization_id, mission_id, id, uses) do
+    if in_use?(uses),
+      do: {:error, {:in_use, %{entity: entity(organization_id, mission_id, id), uses: uses}}},
+      else: :ok
+  end
+
   @impl true
   def stage_conflicts(org, mission, staged, prepared) do
     request =
@@ -307,6 +434,8 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.Transport do
 
   defp apply_staged(%{action: "create", payload: %{"document" => document}}, _document),
     do: document
+
+  defp apply_staged(%{action: "update"}, nil), do: nil
 
   defp apply_staged(%{action: "update", payload: %{"changes" => changes}}, document),
     do: Document.patch(document, changes)
@@ -386,7 +515,8 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.Transport do
 
   # Transport.new/1 reads atom keys and treats a present nil as a value, so known fields are
   # atomized and nils dropped to let its defaults apply.
-  defp attrs(document) do
+  @doc false
+  def attrs(document) do
     for {key, value} <- document, key in @fields, not is_nil(value), into: %{} do
       {Map.fetch!(@field_atoms, key), value}
     end
@@ -398,26 +528,45 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.Transport do
   # and a provider-managed transport's derived port) in the same words, on the port field.
   defp stored({:error, {reason, %{port: _port}}}), do: {:error, [claim_error(reason)]}
 
-  defp stored({:error, reason}) do
+  defp stored({:error, reason}), do: store_refusal(reason)
+
+  @doc false
+  # A store refusal, in the words `write/7` gives it.
+  def store_refusal({reason, %{port: _port}}), do: {:error, [claim_error(reason)]}
+
+  def store_refusal(reason) do
     case ListenerChoice.field_error(reason) do
       nil -> {:error, reason}
       error -> {:error, [error]}
     end
   end
 
-  defp claim_error(:listen_endpoint_claimed),
+  @doc false
+  # The refusal `validate/6` gives an archive of a transport something uses, from the uses asked
+  # once for the run: `:ok` or `{:error, fields}`.
+  def archive_refusal(id, previous, uses), do: in_use(entity(id, previous), uses)
+
+  @doc false
+  def fields, do: @fields
+
+  @doc false
+  def field_atoms, do: Map.values(@field_atoms)
+
+  @doc false
+  def claim_error(:listen_endpoint_claimed),
     do: F.error("configuration.port", ListenClaims.message())
 
-  defp claim_error(:listen_endpoint_mode_mismatch),
+  def claim_error(:listen_endpoint_mode_mismatch),
     do:
       F.error(
         "configuration.port",
         "Listeners on one endpoint must use the same authentication mode."
       )
 
-  defp claim_error(reason), do: ListenerChoice.field_error(reason)
+  def claim_error(reason), do: ListenerChoice.field_error(reason)
 
-  defp document(%Transport{} = transport) do
+  @doc false
+  def document(%Transport{} = transport) do
     %{
       "display_name" => transport.display_name,
       "origin" => Atom.to_string(transport.origin),

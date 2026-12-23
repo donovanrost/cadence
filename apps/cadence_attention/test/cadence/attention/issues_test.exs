@@ -143,6 +143,118 @@ defmodule Cadence.Attention.IssuesTest do
       do: ids |> Enum.reject(&(&1 == "ghost")) |> Map.new(&{&1, %{id: &1, name: "n-#{&1}"}})
   end
 
+  # `issues/1` raises; its count does not need it. It reads through the load's memo as its
+  # `issues` and `meta` would, once.
+  defmodule Broken do
+    @moduledoc false
+    @behaviour Cadence.Attention.Issues.Contracts.Source
+
+    @impl true
+    def source, do: "broken"
+    @impl true
+    def actions, do: []
+    @impl true
+    def issues(_query), do: raise("source is down")
+    @impl true
+    def counts(_org, _mission), do: %{open: 3, acknowledged: 1}
+  end
+
+  # Runs out of its own time.
+  defmodule Hangs do
+    @moduledoc false
+    @behaviour Cadence.Attention.Issues.Contracts.Source
+
+    @impl true
+    def source, do: "hangs"
+    @impl true
+    def actions, do: []
+    @impl true
+    def timeout_ms, do: 20
+
+    @impl true
+    def issues(_query) do
+      receive do
+        :never -> []
+      end
+    end
+  end
+
+  # Counts each of its callbacks in the pid the test names, and shares one memoized read with
+  # `Twin`, whichever runs first.
+  defmodule Counted do
+    @moduledoc false
+    @behaviour Cadence.Attention.Issues.Contracts.Source
+
+    alias Cadence.Platform.ReadMemo
+
+    @impl true
+    def source, do: "counted"
+    @impl true
+    def actions, do: []
+
+    @impl true
+    def issues(_query) do
+      note(:issues)
+      shared()
+      []
+    end
+
+    @impl true
+    def resolved(_query, _since) do
+      note(:resolved)
+      []
+    end
+
+    @impl true
+    def meta(_query) do
+      note(:meta)
+      %{}
+    end
+
+    @impl true
+    def counts(_org, _mission) do
+      note(:counts)
+      shared()
+      %{open: 0, acknowledged: 0}
+    end
+
+    def shared do
+      ReadMemo.fetch(:fleet, fn ->
+        note(:fleet_read)
+        {:ok, :rows}
+      end)
+    end
+
+    defp note(callback) do
+      case Application.get_env(:cadence_attention, :issues_test_probe) do
+        nil -> :ok
+        probe -> send(probe, {:called, callback})
+      end
+    end
+  end
+
+  defmodule Twin do
+    @moduledoc false
+    @behaviour Cadence.Attention.Issues.Contracts.Source
+
+    @impl true
+    def source, do: "twin"
+    @impl true
+    def actions, do: []
+
+    @impl true
+    def issues(_query) do
+      Counted.shared()
+      []
+    end
+
+    @impl true
+    def counts(_org, _mission) do
+      Counted.shared()
+      %{open: 0, acknowledged: 0}
+    end
+  end
+
   setup do
     previous =
       for key <- ~w(sources actors directory)a,
@@ -196,11 +308,67 @@ defmodule Cadence.Attention.IssuesTest do
     # "ghost" has no member, so it is not a craft of the P1 count.
     assert named.priorities == %{p1: 1, p2: 0, p3: 1, spacecraft_p1: 1}
 
-    assert Issues.counts(@org, @mission) == %{open: 0, acknowledged: 0}
+    assert Issues.counts(@org, @mission) == %{open: 0, acknowledged: 0, degraded: []}
+  end
+
+  test "each source is read once per load: its issues, resolutions and meta, one fleet read for all" do
+    Application.put_env(:cadence_attention, :issues_test_probe, self())
+    on_exit(fn -> Application.delete_env(:cadence_attention, :issues_test_probe) end)
+    Application.put_env(:cadence_attention, :attention_sources, [Counted, Twin])
+
+    assert {:ok, %{degraded: []}} = Issues.load(scope(), @mission)
+
+    assert_received {:called, :issues}
+    assert_received {:called, :resolved}
+    assert_received {:called, :meta}
+    assert_received {:called, :fleet_read}
+    refute_received {:called, _anything}
+  end
+
+  test "the merged queue does not depend on the order the sources are registered or finish", %{
+    scope: scope
+  } do
+    Application.put_env(:cadence_attention, :attention_sources, [Ready, Silent, Quiet])
+    assert {:ok, forward} = Issues.load(scope, @mission, now: ~U[2026-12-15 12:00:00Z])
+
+    Application.put_env(:cadence_attention, :attention_sources, [Quiet, Silent, Ready])
+    assert {:ok, reversed} = Issues.load(scope, @mission, now: ~U[2026-12-15 12:00:00Z])
+
+    assert Enum.map(forward.issues, & &1.id) == Enum.map(reversed.issues, & &1.id)
+    assert forward.counts == reversed.counts
+  end
+
+  test "counts never build the issues of a source, and a counting source that is down is named" do
+    Application.put_env(:cadence_attention, :issues_test_probe, self())
+    on_exit(fn -> Application.delete_env(:cadence_attention, :issues_test_probe) end)
+    Application.put_env(:cadence_attention, :attention_sources, [Broken, Counted])
+
+    assert Issues.counts(@org, @mission) == %{open: 3, acknowledged: 1, degraded: []}
+    assert_received {:called, :counts}
+    refute_received {:called, :issues}
+  end
+
+  test "a source that raises or runs out of time gives a partial queue that names it", %{
+    scope: scope
+  } do
+    Application.put_env(:cadence_attention, :attention_sources, [Ready, Broken, Hangs, Quiet])
+
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert {:ok, loaded} = Issues.load(scope, @mission)
+        assert [%Issue{key: "k1"}] = loaded.issues
+
+        assert loaded.degraded == [
+                 %{source: "broken", reason: :failed},
+                 %{source: "hangs", reason: :timeout}
+               ]
+      end)
+
+    assert log =~ "attention source broken failed"
   end
 
   test "counts sum the sources; a superseded source drops out while its superseder is open" do
-    assert Issues.counts(@org, @mission) == %{open: 1, acknowledged: 0}
+    assert Issues.counts(@org, @mission) == %{open: 1, acknowledged: 0, degraded: []}
   end
 
   test "for_passes keeps the issues of attached sources that match a pass", %{scope: scope} do

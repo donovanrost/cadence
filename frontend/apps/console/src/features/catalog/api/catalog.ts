@@ -90,7 +90,9 @@ export const importRunRow = object({
 const database = object({
   id: token,
   current_revision: nullable(currentRevision),
+  // bound: @revision_limit 50 (apps/cadence_fleet/lib/cadence/fleet/catalog_overview.ex:19,132)
   revisions: array(revision, 50),
+  // bound: @run_limit 20 (apps/cadence_fleet/lib/cadence/fleet/catalog_overview.ex:20,138)
   import_runs: array(importRunRow, indexRunCap),
 });
 
@@ -98,10 +100,15 @@ const database = object({
  * #1160: the server's `catalog.import`, from the check an upload and a reimport make
  * (`:operate_mission`; the candidate revision still needs an organization admin's approval).
  */
+// bound: fixed list: permission words the server grants (the viewer's own), a closed vocabulary
 export const catalogPermissions = array(decoders.known(["catalog.import"] as const), 10);
 
 export const catalogIndexReader = object({
-  databases: array(object({ id: token, name: string, slug: token }), 100),
+  databases: decoders.capped(
+    object({ id: token, name: string, slug: token }),
+    100,
+    "Catalog databases",
+  ),
   database: nullable(database),
   permissions: catalogPermissions,
 });

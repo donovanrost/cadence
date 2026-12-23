@@ -184,7 +184,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
               )
 
             true = config.enabled and config.applied_at != nil
-            true = config.applied_binding_set_version == active.binding_set.version
+            true = config.applied_binding_set_version == active.activation.binding_set_version
             true = config.catalog_revision_id == revision.catalog_revision_id
 
             {:ok, partition} =

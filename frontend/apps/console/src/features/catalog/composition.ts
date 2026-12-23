@@ -36,7 +36,7 @@ export type CompositionLayer = Decoded<typeof layer>;
 export const compositionReader = d.object({
   composition_id: d.token,
   number: d.nullable(d.integer),
-  imported_layers: d.array(layer, 64),
+  imported_layers: d.capped(layer, 64, "Composition layers"),
   created_by: d.nullable(compositionActor),
   created_at: d.timestamp,
 });

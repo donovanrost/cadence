@@ -10,7 +10,7 @@ defmodule Cadence.Attention.Issues do
   Updates publish `:attention_changed` on the mission's read-updates topic (the actors do).
   """
 
-  alias Cadence.Attention.Issues.{Builder, Merge, Registry}
+  alias Cadence.Attention.Issues.{Builder, Merge, Registry, Run}
   alias Cadence.Attention.Issues.Contracts.{Action, Issue, Query, Resolution, Source}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
@@ -23,6 +23,10 @@ defmodule Cadence.Attention.Issues do
   the fade-out), `counts` (`%{open, acknowledged}` of the issues of the sources that count, as `counts/2` has them), `priorities` (`Merge.counts/2`),
   the sources' `meta` merged, `observed_at` and, with `members: true`, the `members` the directory
   names for the craft the issues name (`%{id => member}`). Option `:now`.
+
+  The sources are read in parallel (`Issues.Run`), each once: its issues, resolutions and meta come
+  from one task. `degraded` names the sources that raised or ran out of time
+  (`%{source, reason}`): the queue is then partial, and the caller must say so.
   """
   @spec load(Scope.t(), binary(), keyword()) :: {:ok, map()} | {:error, term()}
   def load(%Scope{} = scope, mission_id, opts \\ []) do
@@ -30,20 +34,26 @@ defmodule Cadence.Attention.Issues do
       now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
       query = Query.new(scope, mission_id, now)
       since = DateTime.add(now, -@resolved_window_s, :second)
+      sources = Registry.sources()
 
-      # One memo per load, so a source reads once for its issues and its resolutions. Nothing here
+      # One memo per load, shared by the tasks, so a read two sources need runs once. Nothing here
       # writes.
       ReadMemo.with_memo(fn ->
-        issues = Registry.sources() |> Enum.flat_map(& &1.issues(query)) |> Merge.merge()
+        %{results: results, degraded: degraded} =
+          Run.map(sources, &read(&1, query, since), op: :load)
+
+        reads = Enum.map(results, &elem(&1, 1))
+        issues = reads |> Enum.flat_map(& &1.issues) |> Merge.merge()
         members = members(query, issues, Keyword.get(opts, :members, false))
 
         {:ok,
          %{
            issues: issues,
-           resolved: Enum.flat_map(Registry.sources(), &resolved(&1, query, since)),
-           counts: derived_counts(issues),
+           resolved: Enum.flat_map(reads, & &1.resolved),
+           counts: derived_counts(issues, sources),
            priorities: Merge.counts(issues, members && MapSet.new(Map.keys(members))),
-           meta: meta(query),
+           meta: reads |> Enum.map(& &1.meta) |> Enum.reduce(%{}, &Map.merge(&2, &1)),
+           degraded: degraded,
            observed_at: now,
            members: members || %{}
          }}
@@ -51,12 +61,21 @@ defmodule Cadence.Attention.Issues do
     end
   end
 
+  # Everything one source says in a load, read once.
+  defp read(source, %Query{} = query, since) do
+    %{
+      issues: source.issues(query),
+      resolved: resolved(source, query, since),
+      meta: if(Source.implements?(source, :meta, 1), do: source.meta(query), else: %{})
+    }
+  end
+
   # The counts of the issues in hand, so a load asks no source again; `counts/2` is the cheap
   # path for `/counts`. As there, only the sources that count: the queue's own kinds are not
   # "needs acknowledgement" issues.
-  defp derived_counts(issues) do
+  defp derived_counts(issues, sources) do
     counted =
-      Registry.sources()
+      sources
       |> Enum.filter(&Source.implements?(&1, :counts, 2))
       |> MapSet.new(& &1.source())
 
@@ -81,12 +100,6 @@ defmodule Cadence.Attention.Issues do
     Enum.map(rows, &Resolution.from_row/1)
   end
 
-  defp meta(%Query{} = query) do
-    Registry.sources()
-    |> Enum.filter(&Source.implements?(&1, :meta, 1))
-    |> Enum.reduce(%{}, &Map.merge(&2, &1.meta(query)))
-  end
-
   # The craft the issues name, named once by the directory; `nil` when the caller did not ask.
   defp members(_query, _issues, false), do: nil
 
@@ -103,14 +116,25 @@ defmodule Cadence.Attention.Issues do
     end
   end
 
-  @doc "Open and acknowledged counts across sources; cheap enough for `/counts`."
-  @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: non_neg_integer()}
+  @doc """
+  Open and acknowledged counts across sources; cheap enough for `/counts`: each counting source is
+  asked for its count (never for its issues), in parallel. `degraded` names the sources that could
+  not be read (`%{source, reason}`), whose counts are missing from the totals.
+  """
+  @spec counts(binary(), binary()) :: %{
+          open: non_neg_integer(),
+          acknowledged: non_neg_integer(),
+          degraded: [Run.degraded()]
+        }
   def counts(org, mission_id) do
-    by_source =
+    {by_source, degraded} =
       ReadMemo.with_memo(fn ->
-        Registry.sources()
-        |> Enum.filter(&Source.implements?(&1, :counts, 2))
-        |> Map.new(&{&1.source(), {&1, &1.counts(org, mission_id)}})
+        %{results: results, degraded: degraded} =
+          Registry.sources()
+          |> Enum.filter(&Source.implements?(&1, :counts, 2))
+          |> Run.map(&{&1.source(), &1.counts(org, mission_id)}, op: :counts)
+
+        {Map.new(results, fn {module, {name, counts}} -> {name, {module, counts}} end), degraded}
       end)
 
     by_source
@@ -119,6 +143,7 @@ defmodule Cadence.Attention.Issues do
     |> Enum.reduce(%{open: 0, acknowledged: 0}, fn counts, acc ->
       Map.merge(acc, counts, fn _key, a, b -> a + b end)
     end)
+    |> Map.put(:degraded, degraded)
   end
 
   # A source hides itself from the counts while a superseding source has an open issue.
@@ -132,7 +157,8 @@ defmodule Cadence.Attention.Issues do
   @doc """
   Open and acknowledged issues for the given pass rows (`:id` the reservation, `:scheduled_contact_id`):
   those of the sources that attach to passes (`pass_attached?/0`), whose `pass_refs` match.
-  Sources that see more for a pass (`pass_issues/1`) come last.
+  Sources that see more for a pass (`pass_issues/1`) come last; a source with a keyed read
+  (`pass_issues_for/2`) is asked only for these passes.
   """
   @spec for_passes(Scope.t(), binary(), [map()]) :: {:ok, [Issue.t()]} | {:error, term()}
   def for_passes(%Scope{}, _mission_id, []), do: {:ok, []}
@@ -140,19 +166,23 @@ defmodule Cadence.Attention.Issues do
   def for_passes(%Scope{} = scope, mission_id, passes) do
     with :ok <- authorize(scope, mission_id) do
       query = Query.new(scope, mission_id, DateTime.utc_now())
-      reservations = MapSet.new(passes, & &1.id)
 
-      contacts =
-        MapSet.new(
-          for pass <- passes, is_binary(pass.scheduled_contact_id), do: pass.scheduled_contact_id
-        )
+      keys = %{
+        reservation_ids: passes |> Enum.map(& &1.id) |> Enum.uniq(),
+        scheduled_contact_ids:
+          for(pass <- passes, is_binary(pass.scheduled_contact_id), do: pass.scheduled_contact_id)
+          |> Enum.uniq()
+      }
+
+      reservations = MapSet.new(keys.reservation_ids)
+      contacts = MapSet.new(keys.scheduled_contact_ids)
 
       issues =
         ReadMemo.with_memo(fn ->
           Registry.sources()
           |> Enum.filter(&attached?/1)
           |> Enum.sort_by(&Source.implements?(&1, :pass_issues, 1))
-          |> Enum.flat_map(&pass_issues(&1, query))
+          |> Enum.flat_map(&pass_issues(&1, query, keys))
           |> Enum.filter(&on_pass?(&1, reservations, contacts))
         end)
 
@@ -160,13 +190,59 @@ defmodule Cadence.Attention.Issues do
     end
   end
 
-  defp attached?(module),
-    do: Source.implements?(module, :pass_attached?, 0) and module.pass_attached?()
+  @doc """
+  The keys of the passes that carry an open or acknowledged issue of the sources that attach to
+  passes (`pass_attached?/0`): `{:ok, %{reservation_ids, scheduled_contact_ids}}`, the ids the
+  issues' `pass_refs` name, for a pass read that keeps only those passes (R84). Option `:except`,
+  source names whose issues are not a pass's attention (the caller's rule).
 
-  defp pass_issues(module, query) do
+  Each source is asked for the issues it has open (`pass_issues/1` when it has one, else
+  `issues/1`), once, so the read follows the open issues, never the passes. The same authorization
+  as `for_passes/3`.
+  """
+  @spec pass_keys(Scope.t(), binary(), keyword()) ::
+          {:ok, %{reservation_ids: [binary()], scheduled_contact_ids: [binary()]}}
+          | {:error, term()}
+  def pass_keys(%Scope{} = scope, mission_id, opts \\ []) do
+    with :ok <- authorize(scope, mission_id) do
+      except = Keyword.get(opts, :except, [])
+      query = Query.new(scope, mission_id, DateTime.utc_now())
+
+      refs =
+        ReadMemo.with_memo(fn ->
+          Registry.sources()
+          |> Enum.filter(&attached?/1)
+          |> Enum.reject(&(&1.source() in except))
+          |> Enum.flat_map(&open_issues(&1, query))
+          |> Enum.map(& &1.pass_refs)
+        end)
+
+      {:ok,
+       %{
+         reservation_ids:
+           refs |> Enum.map(& &1.reservation_id) |> Enum.reject(&is_nil/1) |> Enum.uniq(),
+         scheduled_contact_ids:
+           refs |> Enum.map(& &1.scheduled_contact_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+       }}
+    end
+  end
+
+  defp open_issues(module, query) do
     if Source.implements?(module, :pass_issues, 1),
       do: module.pass_issues(query),
       else: module.issues(query)
+  end
+
+  defp attached?(module),
+    do: Source.implements?(module, :pass_attached?, 0) and module.pass_attached?()
+
+  # A keyed read when the source has one; else what the source sees for passes; else its issues.
+  defp pass_issues(module, query, keys) do
+    cond do
+      Source.implements?(module, :pass_issues_for, 2) -> module.pass_issues_for(query, keys)
+      Source.implements?(module, :pass_issues, 1) -> module.pass_issues(query)
+      true -> module.issues(query)
+    end
   end
 
   defp on_pass?(%Issue{pass_refs: refs}, reservations, contacts) do

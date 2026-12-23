@@ -5,6 +5,7 @@ import {
   hourTicks,
   neighbour,
   position,
+  sortedByRow,
   type GanttBand,
   type GanttBar,
   type GanttRow,
@@ -32,6 +33,8 @@ const props = withDefaults(
   }>(),
   { bands: () => [], now: null, selected: null, laneHeight: 30, labelWidth: 88 },
 );
+type Placed = Readonly<{ bar: GanttBar; left: string; width: string; fits: boolean }>;
+type Banded = Readonly<{ band: GanttBand; key: number; left: string; width: string }>;
 const emit = defineEmits<{ select: [id: string] }>();
 
 const root = ref<HTMLElement | null>(null);
@@ -46,35 +49,51 @@ onMounted(() => {
   observer.observe(root.value);
 });
 onBeforeUnmount(() => observer?.disconnect());
-/** Mono 10px ≈ 6.1px per glyph + 8px padding. Labels that don't fit stay in the tooltip / name only. */
-const labelFits = (bar: GanttBar) => {
-  if (!bar.label) return false;
-  const e = extent(props.window, bar.from, bar.to);
-  return (e.width / 100) * trackWidth.value >= bar.label.length * 6.1 + 8;
-};
 const focusId = ref<string | null>(null);
 const tabStop = computed(() => focusId.value ?? props.selected ?? props.bars[0]?.id ?? null);
-const byRow = computed(() => {
-  const map = new Map<string, GanttBar[]>();
-  for (const bar of props.bars) {
-    const row = map.get(bar.rowId);
-    if (row) row.push(bar);
-    else map.set(bar.rowId, [bar]);
+/** Bars by row, in time order: the one index the draw and the arrow keys share. */
+const sorted = computed(() => sortedByRow(props.bars));
+/**
+ * Everything a bar needs to be drawn, worked out once per change of the bars, the window or the
+ * track width: not per render, and not several times per bar (QA-2507). Mono 10px is about 6.1px
+ * per glyph + 8px padding; a label that doesn't fit stays in the tooltip and the name only.
+ */
+const placed = computed(() => {
+  const map = new Map<string, Placed[]>();
+  for (const [rowId, bars] of sorted.value) {
+    map.set(
+      rowId,
+      bars.map((bar) => {
+        const e = extent(props.window, bar.from, bar.to);
+        const fits =
+          !!bar.label && (e.width / 100) * trackWidth.value >= bar.label.length * 6.1 + 8;
+        return { bar, left: `${e.left}%`, width: `${e.width}%`, fits };
+      }),
+    );
   }
   return map;
 });
-const bandsFor = (rowId: string) =>
-  props.bands.filter((b) => b.rowId === null || b.rowId === rowId);
+/** Bands by row (a band with no row is on every row), each with its place; once per change. */
+const bandsByRow = computed(() => {
+  const map = new Map<string, Banded[]>();
+  const rowIds = props.rows.map((row) => row.id);
+  props.bands.forEach((band, i) => {
+    const e = extent(props.window, band.from, band.to);
+    const item = { band, key: i, left: `${e.left}%`, width: `${e.width}%` };
+    for (const id of band.rowId === null ? rowIds : [band.rowId]) {
+      const held = map.get(id);
+      if (held) held.push(item);
+      else map.set(id, [item]);
+    }
+  });
+  return map;
+});
 const ticks = computed(() => hourTicks(props.window));
 const nowPct = computed(() =>
   props.now !== null && props.now >= props.window.from && props.now <= props.window.to
     ? position(props.window, props.now)
     : null,
 );
-const style = (from: number, to: number) => {
-  const e = extent(props.window, from, to);
-  return { left: `${e.left}%`, width: `${e.width}%` };
-};
 
 async function onKey(event: KeyboardEvent, id: string) {
   if (event.key === "Enter" || event.key === " ") {
@@ -84,7 +103,7 @@ async function onKey(event: KeyboardEvent, id: string) {
   }
   if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
   event.preventDefault();
-  const next = neighbour(props.rows, props.bars, id, event.key as "ArrowLeft");
+  const next = neighbour(props.rows, props.bars, id, event.key as "ArrowLeft", sorted.value);
   if (next === null) return;
   focusId.value = next;
   await nextTick();
@@ -157,14 +176,14 @@ const markStates = computed(() =>
           :style="{ height: `${laneHeight}px` }"
         >
           <span
-            v-for="(band, i) in bandsFor(row.id)"
-            :key="`b${i}`"
+            v-for="b in bandsByRow.get(row.id) ?? []"
+            :key="`b${b.key}`"
             class="ap-band absolute inset-y-0"
-            :class="`ap-band--${band.kind}`"
-            :style="style(band.from, band.to)"
-            :title="band.label"
+            :class="`ap-band--${b.band.kind}`"
+            :style="{ left: b.left, width: b.width }"
+            :title="b.band.label"
           />
-          <template v-for="bar in byRow.get(row.id) ?? []" :key="bar.id">
+          <template v-for="{ bar, left, width, fits } in placed.get(row.id) ?? []" :key="bar.id">
             <button
               type="button"
               :data-bar="bar.id"
@@ -178,16 +197,16 @@ const markStates = computed(() =>
                 bar.id === selected ? 'ap-bar--selected' : '',
                 bar.dim ? 'ap-bar--dim' : '',
                 bar.notch ? 'ap-bar--notch' : '',
-                bar.attention && labelFits(bar) ? 'pl-2.5' : '',
+                bar.attention && fits ? 'pl-2.5' : '',
               ]"
-              :style="style(bar.from, bar.to)"
+              :style="{ left, width }"
               @click="emit('select', bar.id)"
               @focus="focusId = bar.id"
               @keydown="onKey($event, bar.id)"
             >
               <!-- A hatched bar's label sits on a clean base, not the stripes (qa U30 #4). -->
               <span
-                v-if="labelFits(bar)"
+                v-if="fits"
                 aria-hidden="true"
                 :class="bar.kind === 'unconfirmed' ? 'bg-[var(--color-stale-deep)]' : ''"
                 >{{ bar.label }}</span
@@ -200,7 +219,7 @@ const markStates = computed(() =>
               :data-bar-mark="bar.id"
               class="pointer-events-none absolute top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2"
               :class="bar.dim ? 'opacity-35' : ''"
-              :style="{ left: style(bar.from, bar.to).left }"
+              :style="{ left }"
               ><ApStatusMark :state="bar.attention"
             /></span>
           </template>

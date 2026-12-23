@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { RouterLink, type RouteLocationRaw } from "vue-router";
-import { describeApiError, usePagedQuery } from "@/api/index.ts";
+import { describeApiError, scidRef, usePagedQuery, type Scid } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import {
@@ -18,7 +18,6 @@ import {
   type ApColumn,
   PagedMore,
 } from "@/ui";
-import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import {
   conditionText,
   detailWords,
@@ -37,7 +36,7 @@ import {
  * stores, critical and caution first, a stale point named stale. One row per (point, source): a
  * ground limit says when its job ran, a monitoring rule is live.
  */
-const props = defineProps<{ sc: FleetSpacecraft }>();
+const props = defineProps<{ scid: Scid }>();
 const scope = useMissionScope();
 const now = useNow();
 const missionId = computed(() => scope.value.mission.id);
@@ -45,7 +44,7 @@ const filter = ref<PointsQuery["state"]>("all");
 
 const key = computed(() => ({
   missionId: missionId.value,
-  spacecraftId: props.sc.id,
+  spacecraftId: scidRef(props.scid),
   query: { state: filter.value } satisfies PointsQuery,
 }));
 const paged = usePagedQuery(
@@ -60,7 +59,7 @@ const paged = usePagedQuery(
   },
   rowKey,
 );
-useMissionInvalidation(missionId, ["alarms", "limits"], paged.refetch);
+useMissionInvalidation(missionId, ["alarms", "limits"], paged.refetch, { together: true });
 
 const state = paged.state;
 const meta = computed<PointsMeta | null>(() =>
@@ -87,7 +86,7 @@ const columns: readonly ApColumn[] = [
 /** This spacecraft's Telemetry tab, plotting and focused on the point. */
 const pointLink = (row: PointCondition): RouteLocationRaw => ({
   name: "ops.spacecraft",
-  params: { scId: props.sc.scid, tab: "telemetry" },
+  params: { scId: props.scid, tab: "telemetry" },
   query: { points: row.point_id, focus: row.point_id },
 });
 

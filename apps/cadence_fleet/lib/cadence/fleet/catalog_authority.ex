@@ -13,7 +13,7 @@ defmodule Cadence.Fleet.CatalogAuthority do
 
   alias Cadence.Fleet.Spacecraft.SpacecraftStore
   alias Cadence.Fleet.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Fleet.SpacecraftDrafts
+  alias Cadence.Fleet.SpacecraftAssignments
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Fleet.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Fleet.SpacecraftTypes.SpacecraftTypeStore
@@ -89,43 +89,7 @@ defmodule Cadence.Fleet.CatalogAuthority do
   `[%{spacecraft_id, effective_catalog_revision_id, configured_catalog_revision_id}]`.
   """
   @spec mismatches(binary(), binary()) :: [map()]
-  def mismatches(org, mission_id) do
-    configured =
-      org
-      |> SpacecraftDrafts.catalog_usage_entries(mission_id)
-      |> Map.new(&{&1.spacecraft_id, &1.catalog_revision_id})
-
-    ids = Map.keys(configured)
-
-    if ids == [] do
-      []
-    else
-      spacecraft =
-        ids
-        |> Enum.chunk_every(SpacecraftStore.max_batch_size())
-        |> Enum.reduce(%{}, fn chunk, acc ->
-          {:ok, found} = SpacecraftStore.fetch_spacecrafts(org, mission_id, chunk)
-          Map.merge(acc, found)
-        end)
-
-      overrides = Overrides.list(org, mission_id, ids)
-      profiles = profiles(org, mission_id, Map.values(spacecraft))
-
-      for {id, sc} <- spacecraft,
-          profile = profiles[{sc.spacecraft_type_id, sc.spacecraft_type_version}],
-          profile != nil,
-          effective =
-            Effective.resolve(profile, Map.get(overrides, id, %{}))["catalog_revision_id"],
-          effective != nil and effective != configured[id] do
-        %{
-          spacecraft_id: id,
-          effective_catalog_revision_id: effective,
-          configured_catalog_revision_id: configured[id]
-        }
-      end
-      |> Enum.sort_by(& &1.spacecraft_id)
-    end
-  end
+  def mismatches(org, mission_id), do: SpacecraftAssignments.catalog_mismatches(org, mission_id)
 
   @doc false
   def profiles(org, mission, spacecraft) do

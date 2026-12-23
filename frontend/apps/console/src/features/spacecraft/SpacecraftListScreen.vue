@@ -79,8 +79,9 @@ async function loadMore() {
 <template>
   <div class="mx-auto flex w-full max-w-[1400px] flex-col gap-4">
     <ApPageHeader :label="`${scope.mission.name} · setup`" title="Spacecraft" size="reading">
-      <template v-if="summary" #subtitle>
-        <span class="text-md text-text-3">{{ summary }}</span>
+      <!-- Always there, blank until the list is read: its arrival must not push the page down (QA-2002). -->
+      <template #subtitle>
+        <span class="text-md text-text-3">{{ summary || "\u00a0" }}</span>
       </template>
       <ApButton v-if="canManage" :to="{ name: 'setup.spacecraft.new' }">Add spacecraft</ApButton>
     </ApPageHeader>
@@ -140,14 +141,11 @@ async function loadMore() {
               :sentence="`Nothing matches “${directory.settledQuery.value}”. Filter by name, SCID or profile.`"
             />
             <template v-else>
-              <ApCallout v-if="value.meta.telemetry === 'degraded'" tone="caution"
+              <ApCallout v-if="value.meta.telemetry !== 'ok'" tone="caution"
                 >Last heard may be incomplete: the telemetry history isn't answering, so only what
                 arrived since the last restart shows.</ApCallout
               >
-              <SpacecraftTable
-                :rows="value.items"
-                :degraded="value.meta.telemetry === 'degraded'"
-              />
+              <SpacecraftTable :rows="value.items" :degraded="value.meta.telemetry !== 'ok'" />
               <PagedMore
                 v-if="value.next !== null"
                 class="border-t border-hairline px-4 py-2"

@@ -9,14 +9,17 @@ import {
   useTemplateRef,
 } from "vue";
 import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
-import { isParamlessRouteName, useConsoleScope } from "@/shell/index.ts";
+import { isParamlessRouteName, useConsoleScope, useFleetPosture } from "@/shell/index.ts";
 import { ApKbd } from "@/ui";
 import { useCommandAccess } from "@/features/commands/index.ts";
-import { useFleet } from "@/features/fleet/index.ts";
+import { useRemoteQuery } from "@/api/index.ts";
+import { useFleetRows } from "@/features/fleet/index.ts";
+import { fetchProfiles } from "@/features/profiles/index.ts";
 import PaletteResults from "./PaletteResults.vue";
 import { recentItems, rememberOpened } from "./recent.ts";
 import {
   grouped,
+  parseQuery,
   groupJump,
   SETUP_GROUPS,
   rowsOf,
@@ -26,6 +29,7 @@ import {
   type PaletteItem,
 } from "./results.ts";
 import { usePointSearch } from "./usePointSearch.ts";
+import { useSpacecraftHits } from "./useSpacecraftHits.ts";
 import { useSourceSearch } from "./useSourceSearch.ts";
 
 /** The modal query line: combobox input + grouped listbox. Esc closes and restores focus. */
@@ -34,7 +38,8 @@ const router = useRouter();
 const route = useRoute();
 const scope = useConsoleScope();
 const missionId = computed(() => (scope.value.kind === "mission" ? scope.value.mission.id : null));
-const fleet = useFleet(missionId, { live: false });
+/** The shell's /counts says how many spacecraft there are; the palette reads no fleet (R50c). */
+const posture = useFleetPosture();
 const access = useCommandAccess();
 
 const input = useTemplateRef<HTMLInputElement>("input");
@@ -56,8 +61,18 @@ const pages = computed<PageEntry[]>(() =>
         : [],
     ),
 );
-const spacecraft = computed(() =>
-  fleet.state.value.status === "ready" ? fleet.state.value.value.spacecraft : [],
+/** The spacecraft the text names (its first word, so `312 vbat` finds 312): the server's name search. */
+const spacecraftText = computed(() => {
+  const { text, only } = parseQuery(query.value);
+  return only === "commands" || only === "stations" ? "" : (text.split(/\s+/)[0] ?? "");
+});
+const hits = useSpacecraftHits(missionId, spacecraftText, 120);
+const spacecraft = hits.rows;
+/** The found spacecraft's state, plane and profile: one read of at most 20 rows by id, never the fleet (R66). */
+const found = useFleetRows(missionId, () => spacecraft.value.map((sc) => sc.id));
+const profileRead = useRemoteQuery(missionId, (id, signal) => fetchProfiles(id, signal));
+const profiles = computed(() =>
+  profileRead.state.value.status === "ready" ? profileRead.state.value.value : [],
 );
 const points = usePointSearch(missionId, query, spacecraft);
 const sources = useSourceSearch(
@@ -80,7 +95,14 @@ const groups = computed(() =>
   grouped(
     [
       ...recent.value,
-      ...search(query.value, spacecraft.value, pages.value, access.value.request),
+      ...search(
+        query.value,
+        spacecraft.value,
+        profiles.value,
+        pages.value,
+        access.value.request,
+        found.rowOf,
+      ),
       ...points.items.value,
       ...sources.items.value,
     ],
@@ -93,12 +115,12 @@ const strip = computed(() => {
   const s = scope.value;
   if (s.kind !== "mission") return "";
   // Real counts only; an unknown count is left out (Palette.md strip).
-  const sc = fleet.state.value.status === "ready" ? fleet.state.value.value.counts.total : null;
+  const sc = posture.value?.total ?? null;
   const stations = sources.stationCount.value;
   return [
     s.mission.name,
     // The previous results stay while a search is out (Palette.md: no flicker).
-    points.pending.value || sources.pending.value ? "Searching…" : null,
+    points.pending.value || sources.pending.value || hits.pending.value ? "Searching…" : null,
     sc === null ? null : `${sc} SC`,
     stations === null ? null : `${stations} ${stations === 1 ? "station" : "stations"}`,
   ]

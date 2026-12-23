@@ -59,14 +59,14 @@ that fails or stalls shows on Now).
     can be approved.").
 - `can_decide`: pending, you may approve (`activations.approve`), and you didn't request it.
 - `spacecraft` and `spacecraft_total` (detail only; #235, lead 11-18): a spacecraft configuration
-  request's reviewed craft, `[{id, name | null}]` (at most 100, in the request's order) and their
+  request's reviewed craft, `[{spacecraft_id, name | null, scid | null}]` (the same craft ref as the change groups; at most 100, in the request's order) and their
   count, on every state; both `null` for other kinds. A `name` is `null` when the craft can't be
   looked up (it's no longer in the mission, or the lookup failed): keep the row and read it as an
   unnamed craft ("Unknown spacecraft", as the profile's extra routes do), never the id (U25).
 - `configuration_changes` (detail only; #235, lead's final shape 11-18): what a PENDING spacecraft
   configuration request changes, grouped by identical change; `null` for other kinds and once
   decided (after an apply, what runs is its content). `{groups: [{rows: [{field, label, before,
-  after}], first_start, telemetry_enabled, count, spacecraft: [{spacecraft_id, name | null}]}],
+  after}], first_start, telemetry_enabled, count, spacecraft: [{spacecraft_id, name | null, scid | null}]}],
   total}`. Every spacecraft `name` here (and on the names page below) is `null` when the lookup
   misses, as for `spacecraft` above.
   - A group is the craft whose `rows`, `first_start` and `telemetry_enabled` are equal; every
@@ -96,7 +96,7 @@ that fails or stalls shows on Now).
   binding set, the spacecraft, up to 5 named then "and N more", and the content hash), `comparison:
   {report_id, label} | null` (decom's mission-model comparison), `configuration_changes` (above)
   and `permissions` (as above).
-- `GET /:id/configuration-changes?group=N&offset=K` → `{spacecraft: [{spacecraft_id, name | null}],
+- `GET /:id/configuration-changes?group=N&offset=K` → `{spacecraft: [{spacecraft_id, name | null, scid | null}],
   next_offset}`: 100 names of the group at index `N` of `configuration_changes.groups` (as the
   detail sent them), from `offset` (default 0); `next_offset` is null on the last page. `404
   configuration_changes_group_not_found` for a group the request doesn't have (or a request that

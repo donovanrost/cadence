@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { decode } from "@/api";
 import { detailReader } from "./api/index.ts";
 import { identityFacts } from "./detail.ts";
@@ -32,6 +32,7 @@ const body = (extra: Record<string, unknown> = {}) => ({
       transport: { id: "t-1", name: "Svalbard X-band" },
     },
   ],
+  telemetry: "ok",
   readiness: {
     ready: true,
     checks: [
@@ -112,5 +113,14 @@ describe("Last heard while the history is down (Spacecraft.md, #313)", () => {
     const facts = JSON.stringify(identityFacts(r.value, new Date("2026-11-19T12:00:00Z")));
     expect(facts).toContain('"value":"Not known right now"');
     expect(facts).not.toContain("history unavailable");
+  });
+
+  it("reads a freshness word it doesn't know the same way, never as 'Awaiting first AOS' (QA-2519)", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const r = decode(detailReader, body({ telemetry: "stale-history" }));
+    if (!r.ok) throw new Error(r.error.message);
+    const facts = JSON.stringify(identityFacts(r.value, new Date("2026-11-19T12:00:00Z")));
+    expect(facts).toContain('"value":"Not known right now"');
+    expect(decode(detailReader, body({ telemetry: undefined })).ok).toBe(false);
   });
 });

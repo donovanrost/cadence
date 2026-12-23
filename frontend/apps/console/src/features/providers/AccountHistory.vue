@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { OrganizationId } from "@/api/index.ts";
 import { computed } from "vue";
-import { useRemoteQuery } from "@/api";
+import { decoders, useRemoteQuery } from "@/api";
+import OmittedNote from "@/api/OmittedNote.vue";
 import { ApEmptyState, ApPanel, ApRemote, formatShort } from "@/ui";
 import { changeLines } from "./history.ts";
 import { fetchAccountVersions } from "./api.ts";
@@ -37,13 +38,17 @@ const who = (a: { name: string | null } | null) => (a?.name ? ` · by ${a.name}`
               {{ formatShort(new Date(v.created_at)) }}{{ who(v.actor) }}</span
             >
             <span
-              v-for="line in changeLines(v, i === value.versions.length - 1)"
+              v-for="line in changeLines(
+                v,
+                i === value.versions.length - 1 && decoders.omittedOf(value.versions) === 0,
+              )"
               :key="line"
               class="text-md text-text-2"
               >{{ line }}</span
             >
           </li>
         </ol>
+        <OmittedNote :list="value.versions" noun="versions" />
       </template>
     </ApRemote>
   </ApPanel>

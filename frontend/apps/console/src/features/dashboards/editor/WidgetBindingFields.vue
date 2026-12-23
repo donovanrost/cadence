@@ -2,7 +2,9 @@
 import type { DashboardId } from "@/api/index.ts";
 import type { MissionId } from "@/api/index.ts";
 import { computed } from "vue";
+import { SpacecraftPicker } from "@/features/fleet/index.ts";
 import { ApField, ApSelect } from "@/ui";
+import { fetchScopeSpacecraft } from "../api.ts";
 import type { WidgetFieldKey } from "./contracts.ts";
 import ObservablePicker from "./ObservablePicker.vue";
 import {
@@ -22,7 +24,6 @@ const props = defineProps<{
   dashboardId: DashboardId;
   baseVersion: number;
   sections: readonly { id: string; title: string }[];
-  spacecraft: readonly { id: string; name: string }[];
 }>();
 const fields = defineModel<Record<WidgetFieldKey, string>>("fields", { required: true });
 const observables = defineModel<readonly string[]>("observables", { required: true });
@@ -44,9 +45,6 @@ const sectionOptions = computed(() => [
   { value: "", label: "No section" },
   ...props.sections.map((s) => ({ value: s.id, label: s.title })),
 ]);
-const spacecraftOptions = computed(() =>
-  props.spacecraft.map((s) => ({ value: s.id, label: s.name })),
-);
 </script>
 
 <template>
@@ -56,13 +54,13 @@ const spacecraftOptions = computed(() =>
   <template v-if="bindsObservables(type)">
     <ApSelect v-model="source" label="Source" :options="withCurrent(sourceOptions(type), source)" />
     <ApSelect v-model="mode" label="Spacecraft" :options="withCurrent(modeOptions(type), mode)" />
-    <ApSelect
+    <SpacecraftPicker
       v-if="mode === 'fixed'"
       v-model="spacecraftId"
       label="Which spacecraft"
       mono
       placeholder="Choose a spacecraft"
-      :options="spacecraftOptions"
+      :fetcher="fetchScopeSpacecraft"
     />
     <template v-if="mode === 'scope'">
       <ApSelect

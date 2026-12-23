@@ -1,4 +1,4 @@
-import type { ServerScids, SpacecraftRow } from "../api/index.ts";
+import type { ServerScids } from "../api/index.ts";
 import type { ManifestRow } from "./manifest.ts";
 import { expandName, type NamingPattern } from "./naming.ts";
 
@@ -60,20 +60,11 @@ export function manifestRows(rows: readonly ManifestRow[]): readonly ProposedSpa
 
 /** Smallest SCID above every SCID already in the mission (the server re-checks at review). */
 /**
- * The SCID to suggest. S9 (#313, U20): the server's when it sends one (null: none is free). Without
- * it, the old guess from the directory, which can't see archived or staged SCIDs, never past
- * MAX_SCID.
+ * The SCID to suggest. S9 (#313, U20): the server's when it sends one (null: none is free). A server
+ * that sends none leaves the first, 1, for the stage-time check to refuse if it is taken.
  */
-export function nextFreeScid(
-  existing: readonly SpacecraftRow[],
-  server: ServerScids | null = null,
-): number | null {
-  if (server) return server.next;
-  const guess = existing.reduce(
-    (max, row) => (row.scid !== null && row.scid >= max ? row.scid + 1 : max),
-    1,
-  );
-  return guess > MAX_SCID ? null : guess;
+export function nextFreeScid(server: ServerScids | null = null): number | null {
+  return server ? server.next : 1;
 }
 
 export type ClashReport = Readonly<{
@@ -94,23 +85,19 @@ export function scidStartHint(server: ServerScids | null, lastScid: string): str
 }
 
 /**
- * Adds clash problems: names and SCIDs unique within the batch and against the mission. S9 (#313):
- * `inUse` is the server's SCIDs in use; one with no live craft in the directory (archived, or
- * staged) can't be named, so it reads as the server's own stage-time words.
+ * Adds clash problems: SCIDs unique within the batch and against the mission, and an empty name. S9
+ * (#313): `inUse` is the server's SCIDs in use (active, archived and staged), so a taken one reads
+ * "already used in this mission". A name that exists, in the mission or in this batch, is not a
+ * problem here: the server's dry run raises it as a HOLD with the other craft's Name and SCID
+ * (QA-5004, DEC-T5-5).
  */
 export function checkClashes(
   proposed: readonly ProposedSpacecraft[],
-  existing: readonly SpacecraftRow[],
   inUse: readonly number[] = [],
 ): ClashReport {
-  const takenNames = new Map(existing.map((row) => [row.name.toLowerCase(), row.name]));
-  const takenScids = new Map<number, string | null>(inUse.map((scid) => [scid, null]));
-  for (const row of existing) if (row.scid !== null) takenScids.set(row.scid, row.name);
-  const seenNames = new Map<string, number>();
+  const takenScids = new Set(inUse);
   const seenScids = new Map<number, number>();
   for (const row of proposed) {
-    const name = row.name.toLowerCase();
-    if (name) seenNames.set(name, (seenNames.get(name) ?? 0) + 1);
     if (row.scid !== null) seenScids.set(row.scid, (seenScids.get(row.scid) ?? 0) + 1);
   }
 
@@ -119,13 +106,8 @@ export function checkClashes(
     const problems = [...row.problems];
     const name = row.name.toLowerCase();
     if (!name) problems.push("Name is empty");
-    const owner = takenNames.get(name);
-    if (owner) problems.push(`Name ${owner} already exists in this mission`);
-    if ((seenNames.get(name) ?? 0) > 1) problems.push(`Name ${row.name} repeats in this batch`);
     if (row.scid !== null) {
-      const scidOwner = takenScids.get(row.scid);
-      if (scidOwner) problems.push(`SCID ${row.scid} is already ${scidOwner}`);
-      else if (scidOwner === null)
+      if (takenScids.has(row.scid))
         problems.push(`SCID ${row.scid} is already used in this mission`);
       if ((seenScids.get(row.scid) ?? 0) > 1)
         problems.push(`SCID ${row.scid} repeats in this batch`);

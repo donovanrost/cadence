@@ -64,6 +64,8 @@ const stageOk = {
   change_id: "c-1",
   version: 1,
   staged_count: 1,
+  op_count: 1,
+  op_limit: 1_000,
   base_revision: 3,
   entity_ids: ["route-1"],
 };
@@ -82,8 +84,8 @@ function detail() {
     profile: null,
     managed_source_endpoint: { id: "spacecraft_runtime:sc-1", exists: true, source_ref: null },
     configuration: null,
-    telemetry: { status: "never", last_received_at: null },
     routing_rules: [],
+    telemetry: "ok",
     readiness: { ready: true, checks: [] },
   });
   if (!result.ok) throw new Error(result.error.message);

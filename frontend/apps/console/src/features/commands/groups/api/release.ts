@@ -1,3 +1,4 @@
+import { MAX_MEMBERS } from "../bounds.ts";
 import {
   type Reader,
   decoders as d,
@@ -52,8 +53,10 @@ const outcomes = ["released", "stopped", "refused"] as const;
 export const resultReader = d.object({
   command_group_id: d.token,
   outcome: d.known(outcomes),
-  released_entry_ids: d.array(d.token, 1_000),
-  not_attempted_entry_ids: d.array(d.token, 1_000),
+  // bound: a release names at most max_members entries, 20000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
+  released_entry_ids: d.array(d.token, MAX_MEMBERS),
+  // bound: a release names at most max_members entries, 20000 (apps/cadence_commanding/lib/cadence/commanding/command_groups/validation.ex:32)
+  not_attempted_entry_ids: d.array(d.token, MAX_MEMBERS),
   stopped: d.nullable(
     d.object({
       command_queue_entry_id: d.token,
@@ -68,6 +71,7 @@ export const resultReader = d.object({
 const releaseReader = d.object({
   realized_contact_id: d.token,
   booked: d.boolean,
+  // bound: one result per command group, at most 50 (apps/cadence_web/lib/cadence_web/console/contacts/contact_release_controller.ex:21)
   results: d.array(resultReader, 50),
 });
 

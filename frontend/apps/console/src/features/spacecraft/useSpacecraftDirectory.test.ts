@@ -1,7 +1,7 @@
 import { effectScope, nextTick, ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId as missionIdReader } from "@/api/index.ts";
-import { fetchSpacecraftDirectory } from "./api/index.ts";
+import { fetchScidsInUse, profileSpacecraftSearch } from "./api/index.ts";
 import { useSpacecraftDirectory } from "./useSpacecraftDirectory.ts";
 
 vi.mock("@/live", () => ({ useMissionInvalidation: () => undefined }));
@@ -131,46 +131,43 @@ describe("useSpacecraftDirectory (#796)", () => {
   });
 });
 
-describe("fetchSpacecraftDirectory (every page, for the pickers)", () => {
-  it("walks the pages in 500-row requests and returns every active spacecraft once", async () => {
+describe("fetchScidsInUse (what Add checks a batch against)", () => {
+  it("asks the first page for one row and returns the server's SCIDs, never walking the directory", async () => {
     const urls = server(1_200, 500);
-    const r = await fetchSpacecraftDirectory(missionIdReader("m"), new AbortController().signal);
+    const r = await fetchScidsInUse(missionIdReader("m"), new AbortController().signal);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.value.spacecraft).toHaveLength(1_200);
-    expect(new Set(r.value.spacecraft.map((s) => s.id)).size).toBe(1_200);
-    expect(urls).toHaveLength(3);
-    expect(urls.every((u) => u.includes("limit=500"))).toBe(true);
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain("limit=1");
     expect(r.value.scids).toEqual({ next: 1, inUse: [] });
   });
 
-  it("stops a runaway cursor instead of looping", async () => {
+  it("searches one profile's spacecraft by the directory's text, kept to that profile", async () => {
+    const urls: string[] = [];
+    const on = { id: "p1", name: "Block 1", version: 1 };
     vi.stubGlobal(
       "fetch",
-      vi.fn(() =>
-        Promise.resolve(
-          new Response(
-            JSON.stringify({
-              data: {
-                spacecraft: [],
-                summary: {
-                  total: 0,
-                  profiles: 0,
-                  without_profile: 0,
-                  without_scid: 0,
-                  without_routing_rule: 0,
-                  awaiting_first_aos: 0,
-                },
-                telemetry: "ok",
-              },
-              meta: { next_cursor: "again" },
-            }),
-            { status: 200, headers: { "content-type": "application/json" } },
-          ),
-        ),
-      ),
+      vi.fn((input: string) => {
+        urls.push(input);
+        const rows = [
+          { ...wireRow(1), scid: 11, profile: on },
+          { ...wireRow(2), scid: 12, profile: { ...on, id: "p2", name: "Block 1 lite" } },
+          { ...wireRow(3), scid: null, profile: on },
+        ];
+        return Promise.resolve(
+          Response.json({
+            data: { spacecraft: rows, telemetry: "ok" },
+            meta: { next_cursor: null },
+          }),
+        );
+      }),
     );
-    const r = await fetchSpacecraftDirectory(missionIdReader("m"), new AbortController().signal);
-    expect(r.ok).toBe(false);
+    const search = profileSpacecraftSearch("p1", "Block 1");
+    const r = await search(missionIdReader("m"), "");
+    expect(urls[0]).toContain("q=Block+1");
+    expect(r.ok && r.value.rows.map((x) => x.scid)).toEqual([11]);
+    expect(r.ok && r.value.matched).toBe(1);
+    await search(missionIdReader("m"), " craft ");
+    expect(urls[1]).toContain("q=craft");
   });
 });

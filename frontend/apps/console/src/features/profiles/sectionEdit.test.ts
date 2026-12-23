@@ -99,6 +99,8 @@ describe("describePreview keeps (ux, Profile.md P4)", () => {
             keep("b", "framing_governed", "framing is governed by its configuration review"),
             keep("c", "older_profile_version", "stays on v3"),
           ],
+          keeps_total: 3,
+          keeps_by_code: { framing_governed: 2, older_profile_version: 1 },
         },
       ],
     });
@@ -108,5 +110,34 @@ describe("describePreview keeps (ux, Profile.md P4)", () => {
     );
     const { previewCounts } = await import("./sectionEdit.ts");
     expect(previewCounts(p.value)).toEqual({ changes: 497, keeps: 3 });
+  });
+
+  it("says how many craft stay and that only the first are shown, from the server's totals", async () => {
+    const { decode } = await import("@/api");
+    const { previewReader } = await import("@/features/changes/index.ts");
+    const { describePreview, previewCounts } = await import("./sectionEdit.ts");
+    const keeps = Array.from({ length: 50 }, (_, i) => ({
+      spacecraft: { id: `s${i}`, name: `S${i}` },
+      reason: "stays on v3",
+      code: "older_profile_version",
+    }));
+    const p = decode(previewReader, {
+      verdict: "go",
+      checks: [],
+      effects: [
+        {
+          op_id: "o1",
+          changes: 188,
+          keeps,
+          keeps_total: 312,
+          keeps_by_code: { older_profile_version: 300, framing_governed: 12 },
+        },
+      ],
+    });
+    if (!p.ok) throw p.error;
+    expect(previewCounts(p.value)).toEqual({ changes: 188, keeps: 312 });
+    expect(describePreview(p.value).text).toBe(
+      "Checks pass · changes 188 spacecraft · keeps 300 spacecraft (first 50 shown: stays on v3) · 12 keep their framing: it's set in their own configuration review.",
+    );
   });
 });

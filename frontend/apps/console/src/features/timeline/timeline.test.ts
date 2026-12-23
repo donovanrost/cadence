@@ -189,25 +189,23 @@ describe("fan-out on kind + minute (ux timeline 7/8)", () => {
 });
 
 describe("timeline scope (backlog §2)", () => {
-  const fleet = [
-    { id: "sc-4", scid: scidReader(4), name: "EARENDIL-004", plane: 1 },
-    { id: "sc-21", scid: scidReader(21), name: "EARENDIL-021", plane: 2 },
-  ];
-  it("reads ?sc= through the fleet, ?plane=, else the fleet", () => {
-    expect(timelineScope({ sc: "4" }, fleet)).toEqual({
+  const named = { id: "sc-4", scid: 4, name: "EARENDIL-004" };
+  it("reads ?sc= through the names read, ?plane=, else the fleet", () => {
+    expect(timelineScope({ sc: "4" }, named)).toEqual({
       kind: "spacecraft",
       id: "sc-4",
-      scid: scidReader(4),
+      scid: 4,
       name: "EARENDIL-004",
     });
-    expect(timelineScope({ sc: "999" }, fleet)).toEqual({ kind: "fleet" });
-    expect(timelineScope({ plane: "2" }, fleet)).toEqual({ kind: "plane", plane: 2 });
-    expect(timelineScope({ plane: "x" }, fleet)).toEqual({ kind: "fleet" });
-    expect(timelineScope({}, fleet)).toEqual({ kind: "fleet" });
+    // An unknown SCID answers nothing, so the fleet shows rather than hiding events.
+    expect(timelineScope({ sc: "999" }, null)).toEqual({ kind: "fleet" });
+    expect(timelineScope({ plane: "2" }, null)).toEqual({ kind: "plane", plane: 2 });
+    expect(timelineScope({ plane: "x" }, null)).toEqual({ kind: "fleet" });
+    expect(timelineScope({}, null)).toEqual({ kind: "fleet" });
   });
   it("offers the fleet, the chosen spacecraft and each plane; maps choices to the URL", () => {
-    const s = timelineScope({ sc: "4" }, fleet);
-    expect(scopeOptions(fleet, s).map((o) => o.label)).toEqual([
+    const s = timelineScope({ sc: "4" }, named);
+    expect(scopeOptions([1, 2], s).map((o) => o.label)).toEqual([
       "Whole fleet",
       "EARENDIL-004",
       "Plane 1",
@@ -216,6 +214,12 @@ describe("timeline scope (backlog §2)", () => {
     expect(scopeValue(s)).toBe("sc:4");
     expect(scopeQuery("plane:2")).toEqual({ plane: "2", sc: undefined });
     expect(scopeQuery("fleet")).toEqual({ sc: undefined, plane: undefined });
+    // A plane in the URL that the fleet does not fly stays choosable, so the select is never blank.
+    expect(scopeOptions([1], timelineScope({ plane: "9" }, null)).map((o) => o.value)).toEqual([
+      "fleet",
+      "plane:1",
+      "plane:9",
+    ]);
   });
 });
 

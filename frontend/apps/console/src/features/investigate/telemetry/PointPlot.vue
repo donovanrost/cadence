@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
-import type { SpacecraftId } from "@/api/index.ts";
+import type { SpacecraftId, SpacecraftLocator } from "@/api/index.ts";
+import { focusIds } from "../focus.ts";
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { throttle } from "@/features/fleet/index.ts";
 import type { TelemetryPoint } from "@/features/telemetry/index.ts";
 import { fetchHistory, fetchLimitIntervals } from "../api.ts";
 import type { TimeAxis } from "../observations/api.ts";
 import {
   centredWindow,
   limitSegments,
+  limitsCut,
   rangeWindow,
   toSeries,
   trendSentence,
@@ -26,7 +27,9 @@ import { formatClock, type TimeBand, formatWhen } from "@/ui";
  */
 const props = defineProps<{
   missionId: MissionId;
-  spacecraftId: SpacecraftId;
+  spacecraftId: SpacecraftLocator;
+  /** The id for live focus when `spacecraftId` is only a SCID reference and the row is known. */
+  focusId?: SpacecraftId | null | undefined;
   point: TelemetryPoint;
   range: RangeKey;
   rangeLabel: string;
@@ -55,16 +58,21 @@ const history = useRemoteQuery(key, (_k, signal) =>
 const intervals = useRemoteQuery(key, (_k, signal) =>
   fetchLimitIntervals(props.missionId, props.point.id, props.spacecraftId, win(), signal),
 );
-const slow = throttle(history.refetch, 10_000);
 useMissionInvalidation(
   computed(() => props.missionId),
   ["telemetry"],
-  slow.call,
+  history.refetch,
+  {
+    throttleMs: 10_000,
+    together: true,
+    focus: { spacecraftIds: () => focusIds(props.focusId, props.spacecraftId) },
+  },
 );
 useMissionInvalidation(
   computed(() => props.missionId),
   ["limits"],
   intervals.refetch,
+  { together: true },
 );
 const marks = computed(() =>
   props.at ? [{ t: props.at, label: `the sample at ${formatClock(new Date(props.at))}Z` }] : [],
@@ -88,7 +96,13 @@ const view = computed(() => {
     series,
     limits,
     stepMs: h.value.bucket_width_ms,
-    sentence: trendSentence(props.point.name, props.rangeLabel, series, limits),
+    sentence: trendSentence(
+      props.point.name,
+      props.rangeLabel,
+      series,
+      limits,
+      limitsCut(i.status === "ready" ? i.value : null),
+    ),
   };
 });
 </script>

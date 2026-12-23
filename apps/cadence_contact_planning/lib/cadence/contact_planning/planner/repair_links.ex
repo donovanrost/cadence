@@ -11,31 +11,47 @@ defmodule Cadence.ContactPlanning.Planner.RepairLinks do
   alias Cadence.ContactPlanning.Planner.Store.FleetPlanningRunRow
   alias Cadence.Platform.Repo
 
-  @spec list(binary(), binary()) :: [
-          %{
-            run_id: binary(),
-            source: binary(),
-            plan_id: binary(),
-            replaces: map(),
-            covered: map()
-          }
-        ]
-  def list(organization_id, mission_id) do
+  @type link :: %{
+          run_id: binary(),
+          source: binary(),
+          plan_id: binary(),
+          replaces: map(),
+          covered: map()
+        }
+
+  @doc """
+  Every run of the mission that proposed a candidate plan (a repair or not), oldest first: the one
+  read of the planning runs that the plan detail shares (the repair links, the plan's own
+  `repair_of` and the run its repair starts from).
+  """
+  @spec runs(binary(), binary()) :: [struct()]
+  def runs(organization_id, mission_id) do
     FleetPlanningRunRow
     |> where(
       [r],
       r.organization_id == ^organization_id and r.mission_id == ^mission_id and
-        not is_nil(r.source_contact_plan_id) and not is_nil(r.candidate_contact_plan_id)
+        not is_nil(r.candidate_contact_plan_id)
     )
     |> order_by([r], asc: r.inserted_at, asc: r.fleet_planning_run_id)
-    |> select([r], %{
-      run_id: r.fleet_planning_run_id,
-      source: r.source_contact_plan_id,
-      plan_id: r.candidate_contact_plan_id,
-      replaces: r.result_summary_document
-    })
     |> Repo.all()
-    |> Enum.map(&Map.merge(&1, %{replaces: replaces(&1.replaces), covered: covered(&1.replaces)}))
+    |> Enum.map(&FleetPlanningRunRow.to_domain/1)
+  end
+
+  @spec list(binary(), binary()) :: [link()]
+  def list(organization_id, mission_id), do: organization_id |> runs(mission_id) |> links()
+
+  @doc "The repair links among `runs` (`runs/2`'s result): the runs that have a source plan."
+  @spec links([struct()]) :: [link()]
+  def links(runs) do
+    for run <- runs, is_binary(run.source_contact_plan_id) do
+      %{
+        run_id: run.fleet_planning_run_id,
+        source: run.source_contact_plan_id,
+        plan_id: run.candidate_contact_plan_id,
+        replaces: replaces(run.result_summary_document),
+        covered: covered(run.result_summary_document)
+      }
+    end
   end
 
   defp replaces(%{"replaces" => replaces}) when is_map(replaces), do: replaces

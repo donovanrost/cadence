@@ -96,9 +96,8 @@ defmodule Cadence.Fleet.Snapshot do
       query ->
         digest =
           query
-          |> join(:inner, [m], e in EntryRow,
-            on: e.mission_id == m.mission_id and e.entry_sha256 == m.entry_sha256
-          )
+          |> with_entries()
+          |> exclude(:select)
           |> select(
             [m, e],
             fragment(
@@ -227,6 +226,32 @@ defmodule Cadence.Fleet.Snapshot do
 
   def entry(_metadata, _spacecraft_id), do: {:error, :spacecraft_model_not_active}
 
+  @doc """
+  The commanding-enabled entry of the lowest spacecraft id (bytewise), in one statement that
+  returns one entry. `{:error, :spacecraft_commanding_not_active}` when no craft is commanding.
+  """
+  @spec first_commanding_entry(map()) :: {:ok, map()} | {:error, term()}
+  def first_commanding_entry(%{"spacecraft_configuration_version" => 2, "fleet" => fleet}) do
+    case members_query(fleet) do
+      nil ->
+        {:error, :invalid_spacecraft_model_bindings}
+
+      query ->
+        query
+        |> where([m], m.commanding_enabled)
+        |> with_entries()
+        |> order_by([m], asc: fragment("? COLLATE \"C\"", m.spacecraft_id))
+        |> limit(1)
+        |> Repo.one()
+        |> case do
+          {_id, entry} -> {:ok, entry}
+          nil -> {:error, :spacecraft_commanding_not_active}
+        end
+    end
+  end
+
+  def first_commanding_entry(_metadata), do: {:error, :invalid_spacecraft_model_bindings}
+
   @doc "The entry of the spacecraft that owns a source endpoint."
   @spec entry_for_source(map(), String.t()) ::
           {:ok, map()} | {:error, :spacecraft_model_not_active}
@@ -295,7 +320,7 @@ defmodule Cadence.Fleet.Snapshot do
   @doc """
   The mission-model revision each fleet runs per spacecraft, for several fleets at once (one
   statement): `%{fleet_sha => %{spacecraft_id => revision_id}}`, or with `spacecraft_id` only that
-  craft. `distinct_revisions/3` is the same without the craft, for a mission-wide read: `%{fleet_sha
+  craft. `distinct_revisions/3` is the same without the craft, one row per distinct revision in SQL, for a mission-wide read: `%{fleet_sha
   => [revision_id]}`.
   """
   @spec revisions_of_fleets(binary(), binary(), [binary()], binary() | nil) :: map()
@@ -314,14 +339,46 @@ defmodule Cadence.Fleet.Snapshot do
 
   def distinct_revisions(org, mission, fleet_shas) do
     fleet_shas
-    |> revision_rows(org, mission, nil)
-    |> Enum.group_by(& &1.fleet_sha, & &1.revision_id)
-    |> Map.new(fn {sha, ids} ->
-      {sha, ids |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Enum.sort()}
-    end)
+    |> revision_query(org, mission)
+    |> exclude(:select)
+    |> distinct(true)
+    |> select([member, entry], {member.fleet_sha256, entry.id})
+    |> Repo.all()
+    |> Enum.reject(fn {_sha, id} -> is_nil(id) end)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Map.new(fn {sha, ids} -> {sha, Enum.sort(ids)} end)
+  end
+
+  @doc """
+  The craft of one fleet that run any of `revision_ids` (mission-model revisions), in one statement
+  that reads those craft only: `%{revision_id => [spacecraft_id]}`, sorted by craft.
+  """
+  @spec spacecraft_on_revisions(binary(), binary(), binary(), [binary()]) :: %{
+          binary() => [binary()]
+        }
+  def spacecraft_on_revisions(_org, _mission, _fleet_sha, []), do: %{}
+
+  def spacecraft_on_revisions(org, mission, fleet_sha, revision_ids) do
+    [fleet_sha]
+    |> revision_query(org, mission)
+    |> where([_member, entry], entry.id in ^revision_ids)
+    |> Repo.all()
+    |> Enum.group_by(& &1.revision_id, & &1.spacecraft_id)
+    |> Map.new(fn {revision, ids} -> {revision, Enum.sort(ids)} end)
   end
 
   defp revision_rows(fleet_shas, org, mission, spacecraft_id) do
+    fleet_shas
+    |> revision_query(org, mission)
+    |> then(fn query ->
+      if spacecraft_id,
+        do: where(query, [member], member.spacecraft_id == ^spacecraft_id),
+        else: query
+    end)
+    |> Repo.all()
+  end
+
+  defp revision_query(fleet_shas, org, mission) do
     revision =
       from(entry in EntryRow,
         where:
@@ -344,28 +401,7 @@ defmodule Cadence.Fleet.Snapshot do
         revision_id: entry.id
       }
     )
-    |> then(fn query ->
-      if spacecraft_id,
-        do: where(query, [member], member.spacecraft_id == ^spacecraft_id),
-        else: query
-    end)
-    |> Repo.all()
   end
-
-  @doc "Commanding-enabled entries only (`spacecraft_id => entry`)."
-  @spec commanding_entries(map()) :: {:ok, map()} | {:error, term()}
-  def commanding_entries(%{"spacecraft_configuration_version" => 2, "fleet" => fleet}) do
-    case members_query(fleet) do
-      nil ->
-        {:error, :invalid_spacecraft_model_bindings}
-
-      query ->
-        {:ok,
-         query |> where([m], m.commanding_enabled) |> with_entries() |> Repo.all() |> Map.new()}
-    end
-  end
-
-  def commanding_entries(_metadata), do: {:error, :invalid_spacecraft_model_bindings}
 
   defp persist(mission_id, fleet_sha, hashed) do
     now = DateTime.utc_now()
@@ -420,15 +456,30 @@ defmodule Cadence.Fleet.Snapshot do
 
   defp members_query(%{"mission_id" => mission_id, "sha256" => sha})
        when is_binary(mission_id) and is_binary(sha),
-       do: where(MemberRow, [m], m.mission_id == ^mission_id and m.fleet_sha256 == ^sha)
+       do:
+         from(m in MemberRow,
+           as: :member,
+           where: m.mission_id == ^mission_id and m.fleet_sha256 == ^sha
+         )
 
   defp members_query(_fleet), do: nil
 
+  # Each member's entry is looked up by the entry table's key (mission, entry sha), one lateral
+  # lookup per member, so the key is always an index condition. A plain join let the planner pick a
+  # nested loop with the key as a join filter whenever the tables had no statistics yet (the rows
+  # of a freshly stored fleet): at 1,000 craft that is 499,500 discarded rows (QA-14001).
   defp with_entries(query) do
+    entry =
+      from(e in EntryRow,
+        where:
+          e.mission_id == parent_as(:member).mission_id and
+            e.entry_sha256 == parent_as(:member).entry_sha256,
+        limit: 1,
+        select: %{entry: e.entry}
+      )
+
     query
-    |> join(:inner, [m], e in EntryRow,
-      on: e.mission_id == m.mission_id and e.entry_sha256 == m.entry_sha256
-    )
+    |> join(:inner_lateral, [member: m], e in subquery(entry), on: true)
     |> select([m, e], {m.spacecraft_id, e.entry})
   end
 

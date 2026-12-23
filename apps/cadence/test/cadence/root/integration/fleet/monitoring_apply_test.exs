@@ -223,7 +223,8 @@ defmodule Cadence.Integration.MonitoringApplyTest do
   # The active binding set's content for the craft, with the ids that embed the revision dropped.
   defp bindings!(c) do
     {:ok, mission} = Missions.fetch_mission(c.org, c.mid)
-    {:ok, %{binding_set: set}} = Active.load(mission)
+    {:ok, active} = Active.load(mission)
+    {:ok, set} = Active.binding_set(mission, active.activation)
 
     {Enum.map(set.capability_instances, &without_ids/1), Enum.map(set.rules, &without_ids/1)}
   end

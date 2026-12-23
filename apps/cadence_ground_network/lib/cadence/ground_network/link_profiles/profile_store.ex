@@ -3,6 +3,7 @@ defmodule Cadence.GroundNetwork.LinkProfiles.ProfileStore do
   Persists and versions provider and transport profiles.
   """
 
+  import Cadence.GroundNetwork.Comms.ListenClaims.Columns, only: [claim_configuration: 1]
   import Ecto.Query
 
   alias Ecto.Changeset
@@ -65,6 +66,113 @@ defmodule Cadence.GroundNetwork.LinkProfiles.ProfileStore do
       {:error, %Changeset{} = changeset} -> {:error, changeset}
       {:error, reason} -> {:error, reason}
     end
+  end
+
+  @doc """
+  Stores the materialized profiles of a batched transport run (QA-13401) in one statement: new
+  profiles, version 1 or the next version. The caller holds the ports' locks and has checked the
+  claims and the listen allowlist for each (`ListenClaims.admit/4`, `ListenAllowlist`), as
+  `persist_provider_profile/3` does one by one.
+  """
+  @spec insert_materialized(binary(), [ProviderProfile.t()]) :: :ok | {:error, term()}
+  def insert_materialized(_organization_id, []), do: :ok
+
+  def insert_materialized(organization_id, profiles) when is_binary(organization_id) do
+    with {:ok, scoped} <- scope_all(profiles, organization_id),
+         {:ok, count} <-
+           BulkInsert.changesets(
+             ProviderProfileRow,
+             Enum.map(scoped, &ProviderProfileRow.changeset/1),
+             arrays: true,
+             on_conflict: :nothing,
+             conflict_target: [:mission_id, :provider_profile_id, :version]
+           ),
+         true <- count == length(scoped) do
+      :ok
+    else
+      false -> {:error, :provider_profile_version_conflict}
+      {:error, %Changeset{} = changeset} -> {:error, changeset}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  # One statement: the latest version of each named profile that is not already deleted and was
+  # materialized from the transport that owns it, as a `deleted` version. `eligible` counts what
+  # should be written and `written` what was (a conflicting version number writes nothing).
+  @retire_sql """
+  WITH owner AS (
+    SELECT * FROM unnest($3::text[], $4::text[]) AS owner(provider_profile_id, transport_id)
+  ),
+  latest AS (
+    SELECT DISTINCT ON (profile.provider_profile_id) profile.*
+    FROM ground_network.contact_provider_profiles AS profile
+    WHERE profile.organization_id = $1 AND profile.mission_id = $2
+      AND profile.provider_profile_id IN (SELECT provider_profile_id FROM owner)
+    ORDER BY profile.provider_profile_id, profile.version DESC
+  ),
+  eligible AS (
+    SELECT latest.*
+    FROM latest
+    JOIN owner USING (provider_profile_id)
+    WHERE latest.lifecycle_state <> 'deleted'
+      AND latest.metadata -> 'value' ->> 'materialized_from_transport_id' = owner.transport_id
+  ),
+  written AS (
+    INSERT INTO ground_network.contact_provider_profiles
+      (provider_profile_id, organization_id, mission_id, version, lifecycle_state, adapter_key,
+       configuration, metadata, inserted_at)
+    SELECT provider_profile_id, organization_id, mission_id, version + 1, 'deleted', adapter_key,
+           configuration,
+           jsonb_set(
+             metadata,
+             '{value}',
+             COALESCE(metadata -> 'value', '{}'::jsonb) || jsonb_build_object('deleted_at', $5::text)
+           ),
+           (clock_timestamp() AT TIME ZONE 'UTC')
+    FROM eligible
+    ON CONFLICT (mission_id, provider_profile_id, version) DO NOTHING
+    RETURNING 1
+  )
+  SELECT (SELECT count(*) FROM eligible), (SELECT count(*) FROM written)
+  """
+
+  @doc """
+  Retires the materialized profiles `profile_ids` of a batched run's archived transports: a
+  `:deleted` version each, in one read and one statement. `owners` maps a profile id to the
+  transport it was materialized from; a profile whose metadata names another transport is left
+  alone, as `delete_provider_profile/4` is only called for the transport's own.
+  """
+  @spec retire_materialized(binary(), binary(), %{binary() => binary()}) ::
+          :ok | {:error, term()}
+  def retire_materialized(_organization_id, _mission_id, owners) when map_size(owners) == 0,
+    do: :ok
+
+  def retire_materialized(organization_id, mission_id, owners) do
+    # The tombstone is its profile's latest version with a new number, state and time, so the
+    # database copies the row; the run neither reads the profile's documents back nor encodes
+    # them in again.
+    {ids, transport_ids} = owners |> Enum.to_list() |> Enum.unzip()
+    deleted_at = DateTime.to_iso8601(DateTime.utc_now())
+
+    %{rows: [[eligible, written]]} =
+      Repo.query!(@retire_sql, [organization_id, mission_id, ids, transport_ids, deleted_at],
+        source: "contact_provider_profiles"
+      )
+
+    if eligible == written, do: :ok, else: {:error, :provider_profile_version_conflict}
+  end
+
+  defp scope_all(profiles, organization_id) do
+    Enum.reduce_while(profiles, {:ok, []}, fn profile, {:ok, scoped} ->
+      case put_organization_scope(profile, organization_id) do
+        {:ok, profile} -> {:cont, {:ok, [profile | scoped]}}
+        {:error, _reason} = error -> {:halt, error}
+      end
+    end)
+    |> then(fn
+      {:ok, scoped} -> {:ok, Enum.reverse(scoped)}
+      error -> error
+    end)
   end
 
   @spec persist_provider_profile(ProviderProfile.t()) ::
@@ -273,7 +381,7 @@ defmodule Cadence.GroundNetwork.LinkProfiles.ProfileStore do
         mission_id: row.mission_id,
         owner_id: row.provider_profile_id,
         lifecycle_state: row.lifecycle_state,
-        configuration: row.configuration,
+        configuration: claim_configuration(row.configuration),
         materialized_transport:
           fragment("?->'value'->>'materialized_from_transport_id'", row.metadata)
       }

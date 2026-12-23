@@ -34,9 +34,9 @@ const heading = (w: Grid, title: string) => {
 };
 /** v-show hides a collapsed section's grid (display: none); it stays mounted. */
 const shown = (w: Grid, title: string) =>
-  !(w.get(`#${heading(w, title).attributes("aria-controls")}`).attributes("style") ?? "").includes(
-    "display: none",
-  );
+  !(
+    w.get(`#${heading(w, title).attributes("aria-controls") ?? ""}`).attributes("style") ?? ""
+  ).includes("display: none");
 
 describe("sections in the viewer (ux, Sections in the viewer)", () => {
   it("opens collapsed when 'Start collapsed' is set: heading and count only", () => {

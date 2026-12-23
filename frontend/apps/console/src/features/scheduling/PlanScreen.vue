@@ -13,7 +13,8 @@ import OfferClock from "./OfferClock.vue";
 import { isBooking } from "./booking-state.ts";
 import { offerClock } from "./offer-clock.ts";
 import DraftGantt from "./DraftGantt.vue";
-import { dayLabel, useSpacecraftNames } from "./names.ts";
+import { useNamesOnDemand } from "@/features/fleet/index.ts";
+import { dayLabel } from "./names.ts";
 import PlanFooter from "./PlanFooter.vue";
 import { headerFor } from "./plan-header.ts";
 import { historical } from "./plan-history.ts";
@@ -188,7 +189,8 @@ const actionText = computed(() =>
 function onExecute() {
   if (view.value.kind === "plan") void execute(view.value.plan.id);
 }
-const nameOf = useSpacecraftNames(missionId);
+/** Names for the spacecraft the plan holds: one lookup of the ids the screen asks about (R50c). */
+const nameOf = useNamesOnDemand(missionId);
 const selected = ref<string | null>(null);
 
 const STEPS = ["Demand", "Opportunities", "Draft", "Reserve"];
@@ -230,7 +232,7 @@ const clock = computed(() =>
   </TakeoverHeader>
   <DayNav :day="day" :show-strip="view.kind !== 'not_set_up'" />
   <p v-if="draftedBy" class="m-0 font-mono text-sm text-text-3">{{ draftedBy }}</p>
-  <PassResolutionsCallout :passes="resolutions" />
+  <PassResolutionsCallout :passes="resolutions.passes.value" :total="resolutions.total.value" />
   <ProposalCallout v-if="proposal" :mission-id="missionId" :proposal="proposal" />
   <template v-if="view.kind === 'plan'">
     <PlanLifecycleCallouts :day="day" :superseded-by="view.plan.superseded_by" :expired="expired" />

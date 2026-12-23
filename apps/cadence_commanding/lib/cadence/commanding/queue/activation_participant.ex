@@ -32,6 +32,7 @@ defmodule Cadence.Commanding.Queue.ActivationParticipant do
   alias Cadence.Commanding.Queue.RequestActivity
   alias Cadence.Fleet.ActivationParticipants.Contracts.FleetDelta
   alias Cadence.Fleet.Directory
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.ScopedReadUpdates
 
   @impl true
@@ -113,8 +114,19 @@ defmodule Cadence.Commanding.Queue.ActivationParticipant do
         mission,
         %{stage: :announced, outputs: %{commanding: %{canceled_request_ids: [_ | _] = ids}}}
       ) do
-    ScopedReadUpdates.publish(:commanding_changed, org, mission)
-    Timeline.settle_requests(org, mission, ids)
+    # The canceled requests name their groups: one read, shared by the announcement and the settle.
+    group_ids = Timeline.group_ids_of(org, mission, ids)
+
+    ScopedReadUpdates.publish(
+      :commanding_changed,
+      org,
+      mission,
+      ScopedReadUpdates.scopes_of(group_ids)
+    )
+
+    Audited.publish(org, "commanding", mission)
+
+    Timeline.settle_groups(org, mission, group_ids)
   end
 
   def after_activation(_org, _mission, _applied), do: :ok

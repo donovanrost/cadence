@@ -174,6 +174,8 @@ defmodule CadenceWeb.Console.GroundNetwork.ProviderAccountAPITest do
     assert %{"id" => ^id, "state" => "archived"} = retired["data"]
 
     # AU1: the account's changes are in the organization audit, by who made them.
+    TestFixtures.build_audit_at!(base)
+
     audit =
       conn.()
       |> get(base <> "/audit?kinds=provider_accounts")

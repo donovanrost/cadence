@@ -38,12 +38,12 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningRequirements do
 
   @doc """
   A page of requirements at their current version, most recently changed first. Params:
-  `spacecraft_id`, `state`, `source`, `page` (1-based), `limit` (1–#{@max_limit}).
+  `spacecraft_id`, `state`, `source`, `after` (the `next_cursor` of the page before), `limit` (1–#{@max_limit}).
   """
   @spec list(binary(), binary(), map()) :: {:ok, map()} | {:error, term()}
   def list(organization_id, mission_id, params) do
     with {:ok, filters} <- filters(params) do
-      %{entries: entries, next_page: next_page} =
+      %{entries: entries, next_cursor: next_cursor} =
         RequirementListing.page(organization_id, mission_id, filters)
 
       names = names(organization_id, mission_id, Enum.map(entries, &elem(&1, 1).spacecraft_id))
@@ -51,8 +51,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningRequirements do
       {:ok,
        %{
          requirements: Enum.map(entries, fn {req, version} -> row(req, version, names) end),
-         page: filters.page,
-         next_page: next_page
+         next_cursor: next_cursor
        }}
     end
   end
@@ -296,18 +295,29 @@ defmodule Cadence.ContactPlanning.ContactRequirements.PlanningRequirements do
   defp filters(params) do
     with {:ok, state} <- choice(params["state"], @states, :state),
          {:ok, source} <- choice(params["source"], @sources, :source),
-         {:ok, page} <- positive(params["page"], 1, nil, :page),
+         {:ok, cursor} <- cursor(params["after"]),
          {:ok, limit} <- positive(params["limit"], @default_limit, @max_limit, :limit) do
       {:ok,
        %{
          spacecraft_id: blank(params["spacecraft_id"]),
          state: state,
          source: source,
-         page: page,
+         after: cursor,
          limit: limit
        }}
     end
   end
+
+  defp cursor(nil), do: {:ok, nil}
+
+  defp cursor(value) when is_binary(value) do
+    case RequirementListing.decode_cursor(value) do
+      {:ok, cursor} -> {:ok, cursor}
+      :error -> {:error, {:invalid_params, %{after: "is not a cursor from this list"}}}
+    end
+  end
+
+  defp cursor(_other), do: {:error, {:invalid_params, %{after: "is not a cursor from this list"}}}
 
   # String → atom only through the explicit maps above.
   defp choice(nil, _allowed, _key), do: {:ok, nil}

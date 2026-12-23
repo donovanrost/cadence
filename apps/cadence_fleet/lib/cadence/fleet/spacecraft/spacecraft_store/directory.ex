@@ -32,24 +32,87 @@ defmodule Cadence.Fleet.Spacecraft.SpacecraftStore.Directory do
     |> Enum.map(&SpacecraftRow.to_domain/1)
   end
 
-  @doc """
-  The mission's counts: `total`, `profiles` (distinct profiles bound), `without_profile`,
-  `without_scid`, `without_routing_rule` (not among `routed_ids`, the craft with an active, enabled
-  rule) and `heard` (among `heard_ids`). Both lists are the ids another source knows; the match
-  is against this mission's active craft only.
+  # The integer a metadata key holds (an integer, or text of one): the rule of
+  # `SpacecraftMetadata.integer/2`, so the neighbours agree with the rows' plane and slot. The
+  # column holds the document as `JsonDocument.wrap_value/1` wrote it, `{"value": {...}}`.
+  @neighbours_sql """
+  WITH me AS (
+    SELECT CASE WHEN doc->>'plane' ~ '^-?[0-9]{1,9}$' THEN (doc->>'plane')::int END AS plane
+    FROM fleet.mission_spacecraft s,
+         LATERAL (SELECT CASE WHEN s.metadata ? 'value' THEN s.metadata->'value' ELSE s.metadata END AS doc) d
+    WHERE s.organization_id = $1 AND s.mission_id = $2 AND s.spacecraft_id = $3
+      AND s.lifecycle_state = 'active'
+  ),
+  peers AS (
+    SELECT s.spacecraft_id, s.scid, s.display_name,
+           CASE WHEN doc->>'slot' ~ '^-?[0-9]{1,9}$' THEN (doc->>'slot')::int END AS slot,
+           CASE WHEN doc->>'plane' ~ '^-?[0-9]{1,9}$' THEN (doc->>'plane')::int END AS plane,
+           me.plane AS my_plane
+    FROM fleet.mission_spacecraft s,
+         LATERAL (SELECT CASE WHEN s.metadata ? 'value' THEN s.metadata->'value' ELSE s.metadata END AS doc) d,
+         me
+    WHERE s.organization_id = $1 AND s.mission_id = $2 AND s.lifecycle_state = 'active'
+  ),
+  ordered AS (
+    SELECT spacecraft_id,
+           lag(spacecraft_id) OVER w AS prev_id, lag(scid) OVER w AS prev_scid,
+           lag(display_name) OVER w AS prev_name,
+           lead(spacecraft_id) OVER w AS next_id, lead(scid) OVER w AS next_scid,
+           lead(display_name) OVER w AS next_name
+    FROM peers
+    WHERE my_plane IS NULL OR plane = my_plane
+    WINDOW w AS (
+      ORDER BY CASE WHEN my_plane IS NULL THEN scid ELSE COALESCE(slot, scid) END NULLS LAST,
+               scid NULLS LAST, spacecraft_id
+    )
+  )
+  SELECT prev_id, prev_scid, prev_name, next_id, next_scid, next_name
+  FROM ordered WHERE spacecraft_id = $3
   """
-  @spec counts(binary(), binary(), [binary()], [binary()]) :: %{atom() => non_neg_integer()}
-  def counts(organization_id, mission_id, heard_ids, routed_ids) do
+
+  @doc """
+  The spacecraft before and after `spacecraft_id` for the detail screen's previous and next:
+  its plane in slot order (then SCID), or the whole active fleet by SCID when it has no plane.
+  `{:ok, %{prev: ref | nil, next: ref | nil}}` with refs `%{id, scid, name}`, one statement, however
+  large the fleet; `{:error, :spacecraft_not_found}` for an id that is not an active spacecraft
+  of the mission.
+  """
+  @spec neighbours(binary(), binary(), binary()) ::
+          {:ok, %{prev: map() | nil, next: map() | nil}} | {:error, :spacecraft_not_found}
+  def neighbours(organization_id, mission_id, spacecraft_id) do
+    %{rows: rows} =
+      Repo.query!(@neighbours_sql, [organization_id, mission_id, spacecraft_id])
+
+    case rows do
+      [[prev_id, prev_scid, prev_name, next_id, next_scid, next_name]] ->
+        {:ok,
+         %{
+           prev: neighbour(prev_id, prev_scid, prev_name),
+           next: neighbour(next_id, next_scid, next_name)
+         }}
+
+      [] ->
+        {:error, :spacecraft_not_found}
+    end
+  end
+
+  defp neighbour(nil, _scid, _name), do: nil
+  defp neighbour(id, scid, name), do: %{id: id, scid: scid, name: name}
+
+  @doc """
+  The mission's counts: `total`, `profiles` (distinct profiles bound), `without_profile`
+  and `without_scid`. Who has been heard is Telemetry's to count. What routing rules cover is Ground network's to count
+  (`Comms.count_without_usable_rule/2`).
+  """
+  @spec counts(binary(), binary()) :: %{atom() => non_neg_integer()}
+  def counts(organization_id, mission_id) do
     organization_id
     |> active(mission_id)
     |> select([row], %{
       total: count(row.spacecraft_id),
       profiles: count(row.spacecraft_type_id, :distinct),
       without_profile: filter(count(row.spacecraft_id), is_nil(row.spacecraft_type_id)),
-      without_scid: filter(count(row.spacecraft_id), is_nil(row.scid)),
-      without_routing_rule:
-        filter(count(row.spacecraft_id), row.spacecraft_id not in ^routed_ids),
-      heard: filter(count(row.spacecraft_id), row.spacecraft_id in ^heard_ids)
+      without_scid: filter(count(row.spacecraft_id), is_nil(row.scid))
     })
     |> Repo.one()
   end

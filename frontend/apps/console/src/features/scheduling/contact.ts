@@ -107,7 +107,9 @@ export function contactOpState(state: ContactState): OpState {
 
 /** UI source label (ux U22 Q7): `<SOURCE> · <KIND>`; the simulator always says so. */
 export function sourceLabel(source: Pass["source"], kind: "window" | "contact"): string {
-  const who = source.synthetic ? "Simulator" : (source.provider_name ?? source.provider);
+  const who = source.synthetic
+    ? "Simulator"
+    : (source.provider_name ?? source.provider ?? "Unknown provider");
   const what = source.synthetic
     ? "synthetic window"
     : kind === "window"

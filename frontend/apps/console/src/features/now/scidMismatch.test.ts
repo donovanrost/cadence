@@ -18,6 +18,7 @@ const item = (o: Record<string, unknown> = {}) => ({
   since: "2026-11-14T04:12:00Z",
   due_at: "2026-11-14T03:10:00Z",
   count: 1,
+  member_count: 1,
   spacecraft: [
     {
       id: "spacecraft-earendil-312",
@@ -131,7 +132,9 @@ describe("contact_scid_mismatch on Now (ux U81 §2)", () => {
     const bare = presentBare();
     expect(bare?.title).toBe("Most frames on the 03:10Z pass carried another SCID");
     expect(bare?.sentence).toContain("not this pass's SCID 1.");
-    expect(`${bare?.title} ${bare?.sentence} ${bare?.meta}`).not.toMatch(/spacecraft-|rc-9|sc-4/);
+    expect([bare?.title, bare?.sentence, bare?.meta].join(" ")).not.toMatch(
+      /spacecraft-|rc-9|sc-4/,
+    );
     expect(bare?.meta).toBe("03:10Z · SETTLED 04:12Z");
   });
 

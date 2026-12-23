@@ -42,6 +42,7 @@ export function useRequest(groupId: Ref<string>) {
         pushed.value = { group: p.group, at: new Date() };
       },
       onResync: () => fetched.refetch(),
+      firstFrame: true,
     },
   );
   /** The newer of the pushed view and the fetch (the fetch also carries loading / failed). */
@@ -54,6 +55,7 @@ export function useRequest(groupId: Ref<string>) {
       status: "ready",
       value: { ...p.group, targets: f.value.targets, events: f.value.events },
       receivedAt: p.at,
+      ...(f.stale ? { stale: f.stale } : {}),
     };
   });
 
@@ -65,7 +67,7 @@ export function useRequest(groupId: Ref<string>) {
     (id, signal) => fetchReview(missionId.value, id, signal),
   );
   const queue = useRemoteQuery(missionId, (m, signal) =>
-    fetchGroups(m, { states: ["approval_pending"] }, signal),
+    fetchGroups(m, { states: ["approval_pending"], limit: 100 }, signal),
   );
   const nameOf = usePeopleNames();
   const missionRef = computed<MissionId | null>(() => missionId.value);
@@ -75,10 +77,16 @@ export function useRequest(groupId: Ref<string>) {
     queue.refetch();
   };
   // The group itself is pushed; the pending queue and the review re-check aren't.
-  useMissionInvalidation(missionRef, ["commanding"], () => {
-    if (pending.value) review.refetch();
-    queue.refetch();
-  });
+  // The queue of groups awaiting GO is an aggregate; the review concerns this group only.
+  useMissionInvalidation(missionRef, ["commanding"], queue.refetch);
+  useMissionInvalidation(
+    missionRef,
+    ["commanding"],
+    () => {
+      if (pending.value) review.refetch();
+    },
+    { focus: { commandGroupIds: () => [groupId.value] } },
+  );
   useMissionInvalidation(missionRef, ["contacts", "catalog"], () => {
     if (pending.value) review.refetch();
   });

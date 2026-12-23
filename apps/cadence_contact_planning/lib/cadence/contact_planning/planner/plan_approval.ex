@@ -30,6 +30,7 @@ defmodule Cadence.ContactPlanning.Planner.PlanApproval do
   alias Cadence.ContactPlanning.Plans, as: PlanRecords
   alias Cadence.ContactPlanning.PlanUpdates
   alias Cadence.ContactPlanning.SkippedPasses
+  alias Cadence.Platform.Audited
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -79,6 +80,7 @@ defmodule Cadence.ContactPlanning.Planner.PlanApproval do
   # #278 (F3): once, after the commit, and only for a new approval (not a replay or a refusal).
   defp published({:ok, {:approved, _answer, _version, _sha}} = result, organization_id, mission) do
     PlanUpdates.changed(organization_id, mission)
+    Audited.publish(organization_id, "contacts", mission)
     result
   end
 

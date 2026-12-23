@@ -1,4 +1,3 @@
-import { isKnown, type Unrecognized } from "@/api";
 import type { HoldReason, Preview, StageOp } from "@/features/changes/index.ts";
 import { overrideOp } from "@/features/profiles/index.ts";
 import { plural } from "@/ui";
@@ -63,15 +62,25 @@ export type KeepCode = "older_profile_version" | "catalog_override" | "framing_g
 /** Spacecraft the dry run leaves alone, counted by the server's code (domain 2ef4ca79). */
 export function rolloutKeeps(p: Preview): ReadonlyMap<KeepCode, number> {
   const counts = new Map<KeepCode, number>();
-  for (const keep of p.effects.flatMap((e) => e.keeps)) {
-    const code = keepCode(keep.code);
-    counts.set(code, (counts.get(code) ?? 0) + 1);
-  }
+  // The server counts every craft by code (`keeps_by_code`); the list is only a sample of them.
+  for (const effect of p.effects)
+    for (const [raw, n] of Object.entries(effect.keeps_by_code)) {
+      const code = keepCode(raw);
+      counts.set(code, (counts.get(code) ?? 0) + n);
+    }
   return counts;
 }
 
-const keepCode = (code: Exclude<KeepCode, "other"> | Unrecognized | null | undefined): KeepCode =>
-  code !== null && code !== undefined && isKnown(code) ? code : "other";
+const keepCode = (code: string): KeepCode => {
+  switch (code) {
+    case "older_profile_version":
+    case "catalog_override":
+    case "framing_governed":
+      return code;
+    default:
+      return "other";
+  }
+};
 
 /** "Stage rev 15 for Earendil Block 1" / "for 2 profiles" / "for 3 spacecraft" (ux C3). */
 export function stageLabel(revision: number, choice: RolloutChoice, names: readonly string[]) {

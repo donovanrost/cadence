@@ -30,21 +30,28 @@ defmodule Cadence.GroundNetwork.Comms.FramingDrift do
 
   @spec audit(String.t(), String.t(), [String.t()] | :all) :: [item()]
   def audit(organization_id, mission_id, only \\ :all) do
-    transports =
-      organization_id
-      |> TransportStore.list_transports(mission_id)
-      |> Map.new(&{&1.transport_id, &1})
+    # Only a spacecraft that something feeds can drift: start from the feeding rules, then read
+    # those spacecraft, never the roster.
+    rules = RoutingRuleStore.feeding_rules_by_spacecraft(organization_id, mission_id, only)
+    transports = fed_transports(organization_id, mission_id, rules)
+
+    {:ok, found} =
+      Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, Map.keys(rules))
 
     spacecraft =
-      organization_id
-      |> Spacecraft.list_spacecraft(mission_id)
-      |> Enum.reject(&is_nil(&1.spacecraft_type_id))
-      |> Enum.filter(&(only == :all or &1.spacecraft_id in only))
+      found
+      |> Map.values()
+      |> Enum.filter(&(&1.lifecycle_state == :active and not is_nil(&1.spacecraft_type_id)))
+      |> Enum.sort_by(& &1.spacecraft_id)
 
-    ids = Enum.map(spacecraft, & &1.spacecraft_id)
     profiles = profiles(organization_id, mission_id, spacecraft)
-    overrides = Spacecraft.list_overrides(organization_id, mission_id, ids)
-    rules = RoutingRuleStore.list_routing_rules_for_spacecrafts(organization_id, mission_id, ids)
+
+    overrides =
+      Spacecraft.list_overrides(
+        organization_id,
+        mission_id,
+        Enum.map(spacecraft, & &1.spacecraft_id)
+      )
 
     spacecraft
     |> Enum.flat_map(
@@ -74,15 +81,13 @@ defmodule Cadence.GroundNetwork.Comms.FramingDrift do
   """
   @spec unverified(String.t(), String.t(), [String.t()]) :: [map()]
   def unverified(organization_id, mission_id, only) do
-    transports =
-      organization_id
-      |> TransportStore.list_transports(mission_id)
-      |> Map.new(&{&1.transport_id, &1})
+    {:ok, found} = Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, only)
 
     spacecraft =
-      organization_id
-      |> Spacecraft.list_spacecraft(mission_id)
-      |> Enum.filter(&(&1.spacecraft_id in only and not is_nil(&1.spacecraft_type_id)))
+      found
+      |> Map.values()
+      |> Enum.filter(&(&1.lifecycle_state == :active and not is_nil(&1.spacecraft_type_id)))
+      |> Enum.sort_by(& &1.spacecraft_id)
 
     rules =
       RoutingRuleStore.list_routing_rules_for_spacecrafts(
@@ -91,6 +96,7 @@ defmodule Cadence.GroundNetwork.Comms.FramingDrift do
         Enum.map(spacecraft, & &1.spacecraft_id)
       )
 
+    transports = fed_transports(organization_id, mission_id, rules)
     profiles = profiles(organization_id, mission_id, spacecraft)
 
     spacecraft
@@ -99,6 +105,18 @@ defmodule Cadence.GroundNetwork.Comms.FramingDrift do
     |> Enum.map(fn {{profile, cause}, rows} ->
       %{profile: profile, cause: cause, spacecraft_count: length(rows)}
     end)
+  end
+
+  # The transports the rules name, and only those: a mission's other transports feed nothing here.
+  defp fed_transports(organization_id, mission_id, rules) do
+    ids =
+      for {_spacecraft, list} <- rules, rule <- list, is_binary(rule.transport_id), uniq: true do
+        rule.transport_id
+      end
+
+    organization_id
+    |> TransportStore.latest_transports(mission_id, ids)
+    |> Map.new(&{&1.transport_id, &1})
   end
 
   defp unverified_cause(_spacecraft, nil, _feeds), do: []

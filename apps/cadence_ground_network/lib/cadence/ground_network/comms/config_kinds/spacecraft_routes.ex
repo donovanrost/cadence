@@ -67,19 +67,41 @@ defmodule Cadence.GroundNetwork.Comms.ConfigKinds.SpacecraftRoutes do
     end
   end
 
-  # Which spacecraft a set of entries can change the routes of.
+  # Which spacecraft a set of entries can change the routes of: the ones the entries name
+  # (a spacecraft, its override, the craft pinned to an edited profile), and, for a station or
+  # transport change that can alter what a rule selects, the craft whose pinned profile version
+  # has a rule over that station or transport. They are found by id (the profiles that name them,
+  # then the craft pinned to those versions), never by listing the mission's fleet. A craft
+  # without a profile has no profile routes.
   defp affected(organization_id, mission_id, entries) do
-    if Enum.any?(entries, &changes_route_topology?/1) do
-      organization_id
-      |> Spacecraft.list_spacecraft(mission_id)
-      |> Enum.reject(&is_nil(&1.spacecraft_type_id))
-      |> Enum.map(& &1.spacecraft_id)
-    else
-      entries
-      |> Enum.flat_map(&spacecraft_of(organization_id, mission_id, &1))
-      |> Enum.uniq()
-    end
+    named = Enum.flat_map(entries, &spacecraft_of(organization_id, mission_id, &1))
+
+    {stations, transports} = route_targets(entries)
+
+    routed =
+      Spacecraft.ids_routing_over(organization_id, mission_id, stations, transports)
+
+    Enum.uniq(named ++ routed)
   end
+
+  # The stations and transports whose change can alter what a profile rule selects: a station
+  # entry's station; a transport entry's id and the stations it sits at before and after (a
+  # station entry without a transport takes the station's transport).
+  defp route_targets(entries) do
+    entries
+    |> Enum.filter(&changes_route_topology?/1)
+    |> Enum.reduce({[], []}, fn
+      %{kind: "ground_station", entity_id: id}, {stations, transports} ->
+        {[id | stations], transports}
+
+      %{kind: "transport", entity_id: id} = entry, {stations, transports} ->
+        {Enum.reject([station_of(entry.previous), station_of(entry.proposed)], &is_nil/1) ++
+           stations, [id | transports]}
+    end)
+  end
+
+  defp station_of(%{"ground_station_id" => station}) when is_binary(station), do: station
+  defp station_of(_document), do: nil
 
   defp changes_route_topology?(%{kind: "ground_station"}), do: true
 

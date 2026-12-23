@@ -152,6 +152,42 @@ defmodule Cadence.Workspace.Dashboards.Sources.Telemetry.Warnings do
     ]
   end
 
+  @doc """
+  A raw series whose window held more samples than one read returns was answered bucketed: the
+  frame carries each bucket's min, max and last, one bucket per `bucket_width_ms`.
+  """
+  @spec series_bucketed(PlannedSourceRequest.t(), pos_integer()) :: ResolveWarning.t()
+  def series_bucketed(%PlannedSourceRequest{} = request, bucket_width_ms) do
+    warning(
+      request,
+      :series_bucketed,
+      :info,
+      "Bucketed: 1 point per #{bucket_width_ms} ms",
+      %{bucket_width_ms: bucket_width_ms, representative: :last, band: :min_max}
+    )
+  end
+
+  @doc """
+  A raw series whose author limited it below its window holds the newest samples; the frame says
+  how many it kept so the older end is not mistaken for missing data.
+  """
+  @spec series_limited(PlannedSourceRequest.t(), pos_integer(), non_neg_integer()) ::
+          [ResolveWarning.t()]
+  def series_limited(%PlannedSourceRequest{} = request, limit, returned)
+      when returned >= limit do
+    [
+      warning(
+        request,
+        :series_limited,
+        :info,
+        "Showing the newest #{limit} samples; older samples in the window are not shown",
+        %{limit: limit, returned_points: returned, kept: :newest}
+      )
+    ]
+  end
+
+  def series_limited(_request, _limit, _returned), do: []
+
   @spec source_query_failure(
           PlannedSourceRequest.t(),
           map() | nil,

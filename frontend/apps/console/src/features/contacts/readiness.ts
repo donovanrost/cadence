@@ -82,7 +82,9 @@ const contactFields = {
   ),
   started_at: d.optional(d.nullable(d.timestamp)),
   /** This mission's queued groups with unreleased members for that spacecraft, oldest first. */
-  armed_group_ids: d.optional(d.array(d.token, 1_000)),
+  // bound: the first `max_release_groups` (50) of them, what one named release takes (apps/cadence_commanding/lib/cadence/commanding/uplink_contacts.ex:18,103); `armed_group_count` counts all
+  armed_group_ids: d.optional(d.array(d.token, 50)),
+  armed_group_count: d.optional(d.integer),
 };
 const passRef = d.object({
   reservation_id: d.token,
@@ -102,7 +104,9 @@ const handContact = d.object({
   ends_at: d.nullable(d.timestamp),
   started_by: contactFields.started_by,
   started_at: contactFields.started_at,
-  armed_group_ids: d.array(d.token, 1_000),
+  // bound: the first `max_release_groups` (50) of them, what one named release takes (apps/cadence_commanding/lib/cadence/commanding/uplink_contacts.ex:18,103); `armed_group_count` counts all
+  armed_group_ids: d.array(d.token, 50),
+  armed_group_count: d.integer,
 });
 export type HandContact = Decoded<typeof handContact>;
 
@@ -136,7 +140,9 @@ export const attentionUplinkReader = d.object({
   state: readinessState,
   reason: d.nullable(readinessReason),
   since: d.nullable(d.timestamp),
-  command_group_ids: d.array(d.token, 1_000),
+  // bound: the first `@group_page` (10) of the groups queued behind the pass (apps/cadence_commanding/lib/cadence/commanding/uplink_blocked_attention.ex:18,59); `command_group_count` counts all
+  command_group_ids: d.array(d.token, 10),
+  command_group_count: d.integer,
 });
 
 /**

@@ -1,45 +1,48 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, type Ref } from "vue";
-import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { useNow } from "@/ui";
-import { fetchGroups, usePeopleNames } from "@/features/commands/index.ts";
-import { useFleet } from "@/features/fleet/index.ts";
+import { usePeopleNames } from "@/features/commands/index.ts";
+import { useFleetRows, useSpacecraftNames } from "@/features/fleet/index.ts";
 import { alarmItems, phoneSpacecraftItems, requestItems } from "./mobile.ts";
+import { useSpacecraftHits } from "./useSpacecraftHits.ts";
+import { useRequestHits } from "./useRequestHits.ts";
 import { useAlarmSearch } from "./useAlarmSearch.ts";
 import type { Group, PaletteItem } from "./results.ts";
 
 export type SourceState = "loading" | "ready" | "failed";
 
 /**
- * The phone sheet's three reads. Requests and the fleet are read once when the sheet opens and
- * matched locally; the alarms are searched on the server as the text settles (#827: the worst 200
- * alarms are not the alarms). Each group reports its own state: a failed read shows its own Try
+ * The phone sheet's three reads. The requests, the alarms and the spacecraft are searched on the server as the text settles (#827: the worst 200
+ * alarms are not the alarms; R50c: no spacecraft list is read). Each group reports its own state: a failed read shows its own Try
  * again (ux 68d12603).
  */
 export function useMobileSearch(missionId: Ref<MissionId>, raw: Ref<string>) {
   const now = useNow();
-  const fleet = useFleet(missionId, { live: false });
-  const requests = useRemoteQuery(missionId, (m, signal) => fetchGroups(m, {}, signal));
-  useMissionInvalidation(missionId, ["commanding"], requests.refetch);
+  const text = computed(() => raw.value.trim().toLowerCase());
+  const requests = useRequestHits(missionId, raw, 250);
+  useMissionInvalidation(missionId, ["commanding"], requests.retry);
   const nameOf = usePeopleNames();
 
-  const spacecraft = computed(() =>
-    fleet.state.value.status === "ready" ? fleet.state.value.value.spacecraft : [],
-  );
-  const byId = computed(() => new Map(spacecraft.value.map((sc) => [sc.id, sc])));
-  const text = computed(() => raw.value.trim().toLowerCase());
+  /** The spacecraft the text names: the server's name search, as the text settles. */
+  const hits = useSpacecraftHits(missionId, raw, 250);
+  const spacecraft = hits.rows;
+  /** The found spacecraft's plane and state, one read of at most 20 rows by id (R66). */
+  const found = useFleetRows(missionId, () => spacecraft.value.map((sc) => sc.id));
   const alarms = useAlarmSearch(missionId, raw, spacecraft);
+  /** Each alarm's spacecraft, named by one lookup of the ids the alarms hold. */
+  const names = useSpacecraftNames(missionId, () =>
+    alarms.alarms.value.flatMap((a) => (a.spacecraft_id ? [a.spacecraft_id] : [])),
+  );
 
   const items = computed<PaletteItem[]>(() => {
     const t = now.value.getTime();
-    const r = requests.state.value;
     return [
       ...(alarms.state.value === "ready"
-        ? alarmItems(alarms.alarms.value, byId.value, text.value, t)
+        ? alarmItems(alarms.alarms.value, names.nameOf, text.value, t)
         : []),
-      ...(r.status === "ready" ? requestItems(r.value, text.value, nameOf, t) : []),
-      ...phoneSpacecraftItems(spacecraft.value, text.value),
+      ...requestItems(requests.rows.value, text.value, nameOf, t),
+      ...phoneSpacecraftItems(spacecraft.value, text.value, found.rowOf),
     ];
   });
 
@@ -48,12 +51,12 @@ export function useMobileSearch(missionId: Ref<MissionId>, raw: Ref<string>) {
   const sources = computed<Readonly<Partial<Record<Group, SourceState>>>>(() => ({
     Alarms: alarms.state.value,
     Requests: stateOf(requests.state.value),
-    Spacecraft: stateOf(fleet.state.value),
+    Spacecraft: stateOf(hits.state.value),
   }));
   const retry: Readonly<Partial<Record<Group, () => void>>> = {
     Alarms: alarms.retry,
-    Requests: requests.refetch,
-    Spacecraft: fleet.refetch,
+    Requests: requests.retry,
+    Spacecraft: hits.retry,
   };
   const pending = computed(() => Object.values(sources.value).includes("loading"));
   return { items, sources, retry, pending, alarmsTruncated: alarms.truncated };

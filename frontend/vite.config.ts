@@ -15,8 +15,39 @@ export default defineConfig({
       "typescript/no-unsafe-call": "error",
       "typescript/no-unsafe-member-access": "error",
       "typescript/no-unsafe-return": "error",
+      // QA B1 (DEC-B1-1): an object, null or undefined must not reach a string unformatted.
+      "typescript/restrict-template-expressions": [
+        "error",
+        {
+          allowAny: false,
+          allowBoolean: false,
+          allowNullish: false,
+          allowRegExp: false,
+          allowNumber: true,
+        },
+      ],
+      "typescript/no-base-to-string": "error",
+      "typescript/restrict-plus-operands": [
+        "error",
+        {
+          allowAny: false,
+          allowBoolean: false,
+          allowNullish: false,
+          allowRegExp: false,
+          allowNumberAndString: true,
+        },
+      ],
     },
     overrides: [
+      {
+        // DEC-B1-1: the stringification rules cover apps and packages; the Node tooling is out of scope.
+        files: ["tools/**"],
+        rules: {
+          "typescript/restrict-template-expressions": "off",
+          "typescript/restrict-plus-operands": "off",
+          "typescript/no-base-to-string": "off",
+        },
+      },
       {
         // Typing plan §12 A1/A6: no narrowing assertions in the Apogee console and kit. Tests are
         // exempt: they feed deliberately invalid or partial values to runtime guards.

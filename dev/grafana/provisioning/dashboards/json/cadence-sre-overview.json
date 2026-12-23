@@ -59,7 +59,7 @@
       "type": "row"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {
         "defaults": {
           "color": {"mode": "thresholds"},
@@ -88,7 +88,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(rate(http_server_request_duration_seconds_count{service_name=~\"$service\",error_type!=\"\"}[5m])) / clamp_min(sum(rate(http_server_request_duration_seconds_count{service_name=~\"$service\"}[5m])), 1)",
+          "expr": "(sum(rate(http_server_request_duration_seconds_count{service_name=~\"$service\",error_type!=\"\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_server_request_duration_seconds_count{service_name=~\"$service\"}[5m])) or vector(0), 1)",
           "legendFormat": "error ratio",
           "range": true,
           "refId": "A"
@@ -98,7 +98,7 @@
       "type": "stat"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {
         "defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "reqps"},
         "overrides": []
@@ -119,7 +119,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {
         "defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "s"},
         "overrides": []
@@ -147,7 +147,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {
         "defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "s"},
         "overrides": []
@@ -176,7 +176,7 @@
       "type": "row"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {
         "defaults": {
           "color": {"mode": "thresholds"},
@@ -202,7 +202,7 @@
       "type": "stat"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "s"}, "overrides": []},
       "gridPos": {"h": 8, "w": 9, "x": 6, "y": 15},
       "id": 6,
@@ -220,7 +220,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 9, "x": 15, "y": 15},
       "id": 7,
@@ -253,7 +253,7 @@
       "type": "row"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 0, "y": 24},
       "id": 8,
@@ -267,7 +267,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "bytes"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 8, "y": 24},
       "id": 9,
@@ -279,7 +279,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 8, "x": 16, "y": 24},
       "id": 10,
@@ -301,7 +301,7 @@
       "type": "row"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "short"}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 33},
       "id": 11,
@@ -315,7 +315,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+      "datasource": {"type": "prometheus", "uid": "mimir"},
       "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 5, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}}, "unit": "ops"}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 33},
       "id": 12,
@@ -335,7 +335,7 @@
     "list": [
       {
         "current": {"text": "cadence.*", "value": "cadence.*"},
-        "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+        "datasource": {"type": "prometheus", "uid": "mimir"},
         "definition": "label_values(beam_memory_usage_bytes, service_name)",
         "includeAll": false,
         "label": "Service",
@@ -349,7 +349,7 @@
       {
         "allValue": ".*",
         "current": {"text": "All", "value": "$__all"},
-        "datasource": {"type": "prometheus", "uid": "greptimedb-prometheus"},
+        "datasource": {"type": "prometheus", "uid": "mimir"},
         "definition": "label_values(cadence_telemetry_expected, cadence_mission_id)",
         "includeAll": true,
         "label": "Mission",

@@ -1,5 +1,5 @@
-import { formatHourMinute, formatIsoDay, formatCount } from "@/ui";
-import { isKeyOf } from "@/api";
+import { formatHourMinute, formatIsoDay, formatCount, plural } from "@/ui";
+import { decoders, isKeyOf } from "@/api";
 import type { OpState } from "@/ui";
 import type {
   Owner,
@@ -43,9 +43,28 @@ export function provisionalText(s: ReviewSummary): string | null {
   return `Provisional: ${parts.join("; ") || "a provider report is missing"}.`;
 }
 
+/** Lines the reader read plus those it left out: the server's own count (QA-2416). */
+const totalOf = (list: readonly unknown[]) => list.length + decoders.omittedOf(list);
+
+/** The h1's label: "Pass review · Plan r3" or "· 4 plans", and the providers; counts include any left out. */
+export function reviewTitle(s: ReviewSummary | null): string {
+  const plans = s?.plans ?? [];
+  const planCount = totalOf(plans);
+  const plan =
+    planCount === 1
+      ? `Plan r${String(plans[0]?.version)}`
+      : planCount > 1
+        ? plural(planCount, "plan")
+        : null;
+  return ["Pass review", plan, s ? plural(totalOf(s.freshness), "provider") : null]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 /** h1 meta: REPORTS IN FROM ALL 3 PROVIDERS · LAST AT 01:12Z · 0 PENDING */
 export function freshnessMeta(s: ReviewSummary): string {
-  const n = s.freshness.length;
+  const shown = s.freshness.length;
+  const n = totalOf(s.freshness);
   if (n === 0) return "No provider reports in this span";
   const last = s.freshness
     .map((f) => f.last_report_at)
@@ -54,9 +73,11 @@ export function freshnessMeta(s: ReviewSummary): string {
     .at(-1);
   const reported = s.freshness.filter((f) => f.pending_reports === 0 && f.cursor_healthy).length;
   const who =
-    reported === n
-      ? `Reports in from ${n === 1 ? "the provider" : `all ${n} providers`}`
-      : `Reports in from ${reported} of ${n} providers`;
+    n > shown
+      ? `Reports in from ${reported} of the first ${formatCount(shown)} of ${formatCount(n)} providers`
+      : reported === n
+        ? `Reports in from ${n === 1 ? "the provider" : `all ${n} providers`}`
+        : `Reports in from ${reported} of ${n} providers`;
   return [
     who,
     last ? `last at ${formatHourMinute(last)}` : "none yet",
@@ -147,7 +168,7 @@ export function bytes(n: number | null): string {
     v /= 1000;
     i++;
   }
-  return `${v.toFixed(v < 10 ? 1 : 0)} ${units[i]}`;
+  return `${v.toFixed(v < 10 ? 1 : 0)} ${units[i] ?? ""}`;
 }
 
 export const dayRatio = (d: ReviewDay): number | null => d.realized_ratio ?? d.ratio ?? null;

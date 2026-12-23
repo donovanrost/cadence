@@ -4,6 +4,7 @@ export { default as ApCallout } from "./ApCallout.vue";
 export { default as ApInlineConfirm } from "./ApInlineConfirm.vue";
 export { default as ApCheckRows, type ApCheckRow } from "./ApCheckRows.vue";
 export { default as ApChip } from "./ApChip.vue";
+export { default as ApCombobox, type ApComboboxOption } from "./ApCombobox.vue";
 export { default as ApDecision, type ApDecisionOption } from "./ApDecision.vue";
 export { default as ApEmptyState } from "./ApEmptyState.vue";
 export { default as ApEventLine } from "./ApEventLine.vue";

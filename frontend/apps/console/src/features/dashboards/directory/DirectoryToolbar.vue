@@ -5,7 +5,7 @@ import { ApField, ApSegmented, ApSelect } from "@/ui";
 import type { DirectoryQuery } from "./api.ts";
 
 /** Search (debounced into the URL), sort, the All / Starred / Archived view, and tag filters. */
-const props = defineProps<{ query: DirectoryQuery; tags: readonly string[] }>();
+const props = defineProps<{ query: DirectoryQuery; tags: readonly string[]; tagsNote?: string }>();
 const emit = defineEmits<{ set: [changes: Record<string, string | null>] }>();
 const q = ref(props.query.q);
 const debounce = useDebounce(300);
@@ -26,7 +26,8 @@ const tag = computed({
   set: (v: string) => emit("set", { tags: v || null }),
 });
 const tagOptions = computed(() => [
-  { value: "", label: "All tags" },
+  // The list of tags the reader cut says so in its first option (QA-13301); no row is added.
+  { value: "", label: `All tags${props.tagsNote ?? ""}` },
   ...props.tags.map((t) => ({ value: t, label: t })),
 ]);
 </script>

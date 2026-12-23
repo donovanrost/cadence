@@ -1,6 +1,7 @@
 defmodule CadenceWeb.Console.Telemetry.PointController do
   @moduledoc """
-  Per-point reads for Investigate: decimated history (M10) and limit-definition
+  Per-point reads for Investigate: decimated history (M10), the same window for several
+  spacecraft in one read (`histories`, the sister sparks), and limit-definition
   intervals (M11). Contract: docs/apogee/api/ops.md.
   """
 
@@ -25,6 +26,33 @@ defmodule CadenceWeb.Console.Telemetry.PointController do
       {:error, _reason} -> Problem.respond(conn, :history_unavailable)
     end
   end
+
+  @max_spacecraft 50
+
+  def histories(conn, %{"point_id" => point_id} = params) do
+    with {:ok, window} <- WindowParams.parse(params, max_points: true),
+         {:ok, ids} <- spacecraft_ids(params["spacecraft_ids"]),
+         {:ok, history} <-
+           PointHistory.load_many(org_id(conn), mission_id(conn), point_id, ids, window) do
+      json(conn, %{data: PointJSON.histories(point_id, window, history)})
+    else
+      {:error, {:invalid_params, details}} -> Problem.respond(conn, :invalid_params, details)
+      {:error, _reason} -> Problem.respond(conn, :history_unavailable)
+    end
+  end
+
+  defp spacecraft_ids(value) when is_binary(value) do
+    ids = value |> String.split(",", trim: true) |> Enum.map(&String.trim/1) |> Enum.uniq()
+
+    if ids != [] and length(ids) <= @max_spacecraft,
+      do: {:ok, ids},
+      else:
+        {:error,
+         {:invalid_params, %{spacecraft_ids: "must be 1 to #{@max_spacecraft} spacecraft ids"}}}
+  end
+
+  defp spacecraft_ids(_missing),
+    do: {:error, {:invalid_params, %{spacecraft_ids: "is required"}}}
 
   # #696: a boolean or text point over time is one craft's value changes; two craft's interleaved
   # values mean nothing, so the spacecraft is required (a numeric or enum point keeps its buckets).

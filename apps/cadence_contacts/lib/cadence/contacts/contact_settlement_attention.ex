@@ -26,6 +26,7 @@ defmodule Cadence.Contacts.ContactSettlementAttention do
   alias Cadence.Contacts.Bookings.Store.ProviderReservationRow
   alias Cadence.Contacts.Schedule.ContactStore.RealizedContactRow
   alias Cadence.Contacts.Schedule.Contracts.RealizedContact
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @source "contact_settlement"
@@ -77,10 +78,30 @@ defmodule Cadence.Contacts.ContactSettlementAttention do
   @impl true
   def pass_attached?, do: true
 
-  @spec items(binary(), binary()) :: [map()]
-  def items(org, mission) do
+  @impl true
+  def pass_issues_for(%Query{} = query, %{scheduled_contact_ids: contact_ids}),
+    do:
+      AttentionIssue.build(
+        __MODULE__,
+        items(query.organization_id, query.mission_id, contact_ids),
+        query
+      )
+
+  @doc """
+  The open items of the mission, or, given `contact_ids`, of those scheduled contacts only (the
+  pass read, `pass_issues_for/2`: a keyed read, not the mission's open set).
+  """
+  @spec items(binary(), binary(), [binary()] | :all) :: [map()]
+  def items(org, mission, contact_ids \\ :all)
+  def items(_org, _mission, []), do: []
+
+  def items(org, mission, contact_ids) do
     contacts =
-      org |> open_query(mission) |> Repo.all() |> Enum.map(&RealizedContactRow.to_domain/1)
+      org
+      |> open_query(mission)
+      |> keyed(contact_ids)
+      |> Repo.all()
+      |> Enum.map(&RealizedContactRow.to_domain/1)
 
     reservations = reservations(org, mission, contacts)
 
@@ -88,6 +109,9 @@ defmodule Cadence.Contacts.ContactSettlementAttention do
     |> Enum.map(&item(&1, Map.get(reservations, &1.scheduled_contact_id)))
     |> Enum.sort_by(&(&1.raised_at || @epoch), DateTime)
   end
+
+  defp keyed(query, :all), do: query
+  defp keyed(query, ids), do: where(query, [row], row.scheduled_contact_id in ^ids)
 
   @doc """
   The open item for one pass's booking (`provider_reservation_id`), or nil: what the Contacts
@@ -122,11 +146,11 @@ defmodule Cadence.Contacts.ContactSettlementAttention do
   @impl true
   def resolved_since(org, mission, %DateTime{} = since) do
     replayed =
-      for contact <- in_state(org, mission, "settled"),
-          replayed_at = timestamp(contact.metadata["settlement"]["replayed_at"]),
+      for {id, settlement} <- replayed_since(org, mission, since),
+          replayed_at = timestamp(settlement["replayed_at"]),
           replayed_at != nil and DateTime.compare(replayed_at, since) != :lt do
         %{
-          id: contact.realized_contact_id,
+          id: id,
           source: @source,
           resolved_by: %{"kind" => "system"},
           action: "replayed",
@@ -135,12 +159,11 @@ defmodule Cadence.Contacts.ContactSettlementAttention do
       end
 
     acknowledged =
-      for contact <- in_state(org, mission, "unsettled"),
-          settlement = contact.metadata["settlement"],
+      for {id, settlement} <- unsettled_settlements(org, mission),
           at = timestamp(settlement["acknowledged_at"]),
           at != nil and DateTime.compare(at, since) != :lt do
         %{
-          id: contact.realized_contact_id,
+          id: id,
           source: @source,
           resolved_by: settlement["acknowledged_by"],
           action: "acknowledged",
@@ -195,25 +218,51 @@ defmodule Cadence.Contacts.ContactSettlementAttention do
 
   defp open_query(org, mission) do
     org
-    |> state_query(mission, "unsettled")
+    |> unsettled_query(mission)
     |> where(
       [row],
       fragment("? -> 'value' -> 'settlement' -> 'acknowledged_at' IS NULL", row.metadata)
     )
   end
 
-  defp in_state(org, mission, state) do
-    org
-    |> state_query(mission, state)
-    |> Repo.all()
-    |> Enum.map(&RealizedContactRow.to_domain/1)
-  end
+  # The contacts whose replay settled them in the last stretch: the `replayed_at` index is keyed
+  # by the stamp's first 19 characters (to the second), so the read is the replays since `since`,
+  # not every settled contact (QA-2212). The exact comparison is the caller's.
+  defp replayed_since(org, mission, %DateTime{} = since) do
+    from_second = Calendar.strftime(since, "%Y-%m-%dT%H:%M:%S")
 
-  defp state_query(org, mission, state) do
     from(row in RealizedContactRow,
       where:
         row.organization_id == ^org and row.mission_id == ^mission and
-          fragment("? -> 'value' -> 'settlement' ->> 'state' = ?", row.metadata, ^state)
+          fragment("(? -> 'value' -> 'settlement' ->> 'replayed_at') IS NOT NULL", row.metadata) and
+          fragment("left(? -> 'value' -> 'settlement' ->> 'replayed_at', 19)", row.metadata) >=
+            ^from_second and
+          fragment("(? -> 'value' -> 'settlement' ->> 'state') = 'settled'", row.metadata),
+      select: {row.realized_contact_id, row.metadata}
+    )
+    |> Repo.all()
+    |> Enum.map(fn {id, metadata} -> {id, settlement(metadata)} end)
+  end
+
+  # Operator-acknowledged lost settlements stay `unsettled`; they are the exceptions, read by the
+  # partial index on that state.
+  defp unsettled_settlements(org, mission) do
+    from(row in unsettled_query(org, mission),
+      where:
+        fragment("? -> 'value' -> 'settlement' -> 'acknowledged_at' IS NOT NULL", row.metadata),
+      select: {row.realized_contact_id, row.metadata}
+    )
+    |> Repo.all()
+    |> Enum.map(fn {id, metadata} -> {id, settlement(metadata)} end)
+  end
+
+  defp settlement(metadata), do: JsonDocument.unwrap_value(metadata)["settlement"] || %{}
+
+  defp unsettled_query(org, mission) do
+    from(row in RealizedContactRow,
+      where:
+        row.organization_id == ^org and row.mission_id == ^mission and
+          fragment("(? -> 'value' -> 'settlement' ->> 'state') = 'unsettled'", row.metadata)
     )
   end
 

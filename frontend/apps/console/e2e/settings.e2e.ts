@@ -22,14 +22,12 @@ function field(page: Page) {
 
 async function resetToInherited(page: Page) {
   await openConsole(page, screen);
-  // Wait for the section's data before deciding: an overridden field shows Reset to inherited.
-  await expect(page.getByText(FIELD, { exact: true }).first()).toBeVisible();
+  // Wait for the field's settled state, then decide: an overridden field shows Reset to inherited,
+  // an inheriting one its "inherited from org" tag. Waiting for either costs nothing when the
+  // field inherits (a fixed 3 s wait for the button did, in every afterEach).
   const reset = field(page).getByRole("button", { name: /reset to inherited/i });
-  const overridden = await reset
-    .waitFor({ state: "visible", timeout: 3_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!overridden) return;
+  await expect(reset.or(field(page).getByText(/inherited from org/i))).toBeVisible();
+  if (!(await reset.isVisible())) return;
   // Pass review resets at once (only governance fields ask to confirm).
   await reset.click();
   await expect(field(page).getByText(/inherited from org/i)).toBeVisible();
@@ -64,6 +62,6 @@ test.describe("Setup › Settings, pass review", () => {
     await expect(after.getByText(/inherited from org/i)).toHaveCount(0);
 
     await resetToInherited(page);
-    await expect(field(page).getByText(`${inherited}%`)).toBeVisible();
+    await expect(field(page).getByText(`${String(inherited)}%`)).toBeVisible();
   });
 });
