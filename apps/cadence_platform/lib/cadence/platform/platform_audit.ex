@@ -28,14 +28,17 @@ defmodule Cadence.Platform.PlatformAudit do
 
   @doc """
   Records one action. `attrs`: `organization_id`, `target` (`{kind, id, label}`), `details`.
-  Never raises: an audit write failure is logged, not turned into a failed action.
+
+  Returns `{:error, :audit_unavailable}` when the entry can't be written, and never hides that
+  as `:ok`: an effect whose audit entry can't be written is refused (authz AUD-5, #1297). Inside
+  a transaction the caller rolls back; `audited/4` does that for an effect and its entry.
   """
-  @spec record_event(binary(), binary(), map()) :: :ok
+  @spec record_event(binary(), binary(), map()) :: :ok | {:error, :audit_unavailable}
   def record_event(actor_id, action, attrs \\ %{})
       when action in @actions and is_binary(actor_id) do
     {kind, id, label} = Map.get(attrs, :target, {nil, nil, nil})
 
-    Repo.insert!(%PlatformEventRow{
+    row = %PlatformEventRow{
       platform_event_id: Ids.new("plev"),
       actor_id: actor_id,
       action: action,
@@ -45,13 +48,63 @@ defmodule Cadence.Platform.PlatformAudit do
       target_label: label,
       details: Map.get(attrs, :details, %{}),
       occurred_at: DateTime.utc_now()
-    })
+    }
 
-    announce(Map.get(attrs, :organization_id))
+    # In its own savepoint, so a failed write leaves the caller's transaction usable.
+    Repo.transaction(fn ->
+      case Repo.insert(row) do
+        {:ok, _row} -> :ok
+        {:error, changeset} -> Repo.rollback(inspect(changeset.errors))
+      end
+    end)
+    |> case do
+      {:ok, :ok} ->
+        _ = announce(Map.get(attrs, :organization_id))
+        :ok
+
+      {:error, why} ->
+        unavailable(action, why)
+    end
   rescue
-    error ->
-      Logger.error("platform audit write failed (#{action}): #{Exception.message(error)}")
-      :ok
+    # Any failure to write the entry refuses the effect; none is hidden as `:ok`.
+    error -> unavailable(action, Exception.message(error))
+  end
+
+  @doc """
+  Runs `effect` and writes its audit entry in one transaction, so neither lands without the
+  other. `effect` returns `{:ok, result}` (or `:ok`); `attrs` builds the entry from the result.
+  Anything else the effect returns is passed back unchanged, with nothing recorded. When the
+  entry can't be written, the effect is rolled back and the answer is
+  `{:error, :audit_unavailable}`.
+  """
+  @spec audited(binary(), binary(), (-> {:ok, term()} | :ok | term()), (term() -> map())) ::
+          {:ok, term()} | :ok | {:error, :audit_unavailable} | term()
+  def audited(actor_id, action, effect, attrs)
+      when action in @actions and is_function(effect, 0) and is_function(attrs, 1) do
+    Repo.transaction(fn ->
+      case effect.() do
+        {:ok, result} -> record_or_rollback(actor_id, action, attrs.(result), {:ok, result})
+        :ok -> record_or_rollback(actor_id, action, attrs.(:ok), :ok)
+        other -> Repo.rollback({:effect, other})
+      end
+    end)
+    |> case do
+      {:ok, answer} -> answer
+      {:error, {:effect, other}} -> other
+      {:error, :audit_unavailable} -> {:error, :audit_unavailable}
+    end
+  end
+
+  defp record_or_rollback(actor_id, action, attrs, answer) do
+    case record_event(actor_id, action, attrs) do
+      :ok -> answer
+      {:error, :audit_unavailable} -> Repo.rollback(:audit_unavailable)
+    end
+  end
+
+  defp unavailable(action, why) do
+    Logger.error("platform audit write failed (#{action}): #{why}")
+    {:error, :audit_unavailable}
   end
 
   # The organization audit shows the events that name an organization.

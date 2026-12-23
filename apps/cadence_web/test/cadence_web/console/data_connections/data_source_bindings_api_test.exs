@@ -10,6 +10,7 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceBindingsAPITest do
   alias Cadence.DataConnections.DataSources
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Platform.PlatformAudit, as: AuditEvents
+  alias Cadence.Platform.Repo
   alias Cadence.Workspace.Administration.PlatformAudit
   alias CadenceWeb.TestFixtures
 
@@ -148,6 +149,42 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceBindingsAPITest do
              "Switched platform binding #{c.binding.binding_id} from Cadence managed store to " <>
                "Northlight archive · #{missions} mission#{if missions == 1, do: "", else: "s"}, " <>
                "0 live passes: “Northlight takes the archive.”"
+  end
+
+  test "a shared switch whose audit entry can't be written doesn't happen (#1297)", c do
+    path = c.base <> "/data-source-bindings/#{c.binding.binding_id}"
+    conn = admin_conn(c)
+
+    %{"data" => %{"affected_missions" => missions}} =
+      conn |> get(path <> "/blast-radius") |> json_response(200)
+
+    Repo.query!("""
+    ALTER TABLE platform.platform_events
+      ADD CONSTRAINT test_refuse_switch CHECK (action <> 'platform_binding_switched') NOT VALID
+    """)
+
+    body = %{
+      "data_source_id" => c.to.data_source_id,
+      "expected_data_source_id" => c.binding.data_source_id,
+      "expected_affected_missions" => missions,
+      "expected_live_passes_total" => 0,
+      "reason" => "Northlight takes the archive."
+    }
+
+    assert %{"error" => %{"code" => "audit_unavailable"}} =
+             conn |> put(path, body) |> json_response(503)
+
+    assert %{"data" => %{"events" => events}} =
+             conn |> get(path <> "/events") |> json_response(200)
+
+    refute Enum.any?(events, &(&1["kind"] == "switched"))
+
+    assert %{"data" => %{"affected_missions" => ^missions}} =
+             conn |> get(path <> "/blast-radius") |> json_response(200)
+
+    assert [] =
+             AuditEvents.list_events(limit: 5)
+             |> Enum.filter(&(&1.target_id == c.binding.binding_id))
   end
 
   # api-ops' sweep (11-15): a platform-wide binding serves every tenant that falls back to it, so

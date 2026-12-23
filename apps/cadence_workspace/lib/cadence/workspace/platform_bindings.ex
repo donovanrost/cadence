@@ -229,9 +229,13 @@ defmodule Cadence.Workspace.PlatformBindings do
     end
   end
 
-  @doc "The binding event payload and the platform audit entry for a recorded switch."
+  @doc """
+  The platform audit entry for a switch, written inside the switch's transaction:
+  `{:error, :audit_unavailable}` rolls the switch back (#1297).
+  """
   @impl Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard
-  @spec audit(DataBinding.t(), map(), map(), map(), binary()) :: :ok
+  @spec audit(DataBinding.t(), map(), map(), map(), binary()) ::
+          :ok | {:error, :audit_unavailable}
   def audit(%DataBinding{} = binding, from, to, %{reason: reason, radius: radius}, actor_id) do
     PlatformAudit.record_event(actor_id, "platform_binding_switched", %{
       target: {"data_source_binding", binding.binding_id, binding.binding_id},

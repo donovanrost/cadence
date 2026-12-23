@@ -93,6 +93,9 @@ defmodule CadenceWeb.Console.Platform.AdminController do
   defp respond(conn, {:error, :unavailable}, _status),
     do: Problem.respond(conn, :admin_mode_required)
 
+  defp respond(conn, {:error, :audit_unavailable}, _status),
+    do: Problem.respond(conn, :audit_unavailable)
+
   defp respond(conn, {:invalid, details}, _status),
     do: Problem.respond(conn, :invalid_params, details)
 

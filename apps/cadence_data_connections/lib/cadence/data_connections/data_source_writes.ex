@@ -471,7 +471,7 @@ defmodule Cadence.DataConnections.DataSourceWrites do
          :ok <- shared_target?(source, binding) do
       if switch_guard().shared?(binding),
         do: switch_shared_binding(scope, action_id, binding, source, shared_switch),
-        else: persist_switch(scope, action_id, binding, data_source_id, %{})
+        else: persist_switch(scope, action_id, binding, data_source_id, %{}, &no_audit/1)
     end
   end
 
@@ -486,10 +486,11 @@ defmodule Cadence.DataConnections.DataSourceWrites do
       to = guard.source_ref(source)
       extra = guard.payload(from, to, checked.reason, checked.radius)
 
-      with {:ok, persisted} <-
-             persist_switch(scope, action_id, binding, source.data_source_id, extra) do
-        :ok = guard.audit(persisted, from, to, checked, actor_id(scope))
+      # The platform audit entry commits with the switch, or the switch doesn't happen (#1297).
+      audit = fn persisted -> guard.audit(persisted, from, to, checked, actor_id(scope)) end
 
+      with {:ok, persisted} <-
+             persist_switch(scope, action_id, binding, source.data_source_id, extra, audit) do
         {:ok,
          %{
            binding: persisted,
@@ -504,9 +505,13 @@ defmodule Cadence.DataConnections.DataSourceWrites do
 
   # The write re-checks the binding still points where this switch was read (expected_data_source_id,
   # under a row lock), so a switch made between the read and the write is refused, not overwritten.
-  defp persist_switch(scope, action_id, %DataBinding{} = binding, data_source_id, extra) do
+  # A mission's own binding has no platform audit entry to commit with it.
+  defp no_audit(_binding), do: :ok
+
+  defp persist_switch(scope, action_id, %DataBinding{} = binding, data_source_id, extra, audit) do
     DataSources.persist_data_binding(
       %DataBinding{binding | data_source_id: data_source_id},
+      before_commit: audit,
       expected_data_source_id: binding.data_source_id,
       actor_id: actor_id(scope),
       payload:

@@ -83,17 +83,18 @@ defmodule CadenceWeb.Console.Platform.SessionController do
   Enters admin mode for an eligible platform admin: the password is checked through the attempt
   limit like sign-in, and admin mode lasts `AdminMode.expires_at/0` (1 h). Entering while on
   starts a fresh hour. This is the only way into admin mode (no sign-in turns it on, #1290), and
-  every entry writes `admin_mode_entered` with its `expires_at` to the platform audit. The
-  environment admin steps up here too, with its environment password.
+  every entry writes `admin_mode_entered` with its `expires_at` to the platform audit before the
+  session gets admin mode: when the entry can't be written, admin mode isn't granted (503
+  `audit_unavailable`, #1297). The environment admin steps up here too, with its environment
+  password.
   """
   def enter_admin_mode(conn, %{"password" => password}) when is_binary(password) do
     scope = conn.assigns.current_scope
 
     with true <- Scope.platform_admin_eligible?(scope),
-         :ok <- Auth.verify_user_password(scope.user, password, ip: conn.remote_ip) do
-      expires_at = AdminMode.expires_at()
-      PlatformAdmins.record_admin_mode(scope.user.user_id, :entered, iso(expires_at))
-
+         :ok <- Auth.verify_user_password(scope.user, password, ip: conn.remote_ip),
+         expires_at = AdminMode.expires_at(),
+         :ok <- PlatformAdmins.record_admin_mode(scope.user.user_id, :entered, iso(expires_at)) do
       conn
       |> put_session(:admin_mode_expires_at, expires_at)
       |> json(%{data: %{expires_at: iso(expires_at)}})
@@ -103,6 +104,9 @@ defmodule CadenceWeb.Console.Platform.SessionController do
 
       {:error, :invalid_credentials} ->
         Problem.respond(conn, :password_incorrect)
+
+      {:error, :audit_unavailable} ->
+        Problem.respond(conn, :audit_unavailable)
 
       {:error, {:too_many_attempts, retry_after}} ->
         conn
@@ -114,10 +118,14 @@ defmodule CadenceWeb.Console.Platform.SessionController do
   def enter_admin_mode(conn, _params),
     do: Problem.respond(conn, :invalid_params, %{password: "is required"})
 
-  @doc "Leaves admin mode (idempotent)."
+  @doc """
+  Leaves admin mode (idempotent). Leaving only removes authority, so it happens even when its
+  `admin_mode_left` entry can't be written (the failure is logged).
+  """
   def leave_admin_mode(conn, _params) do
     if is_integer(get_session(conn, :admin_mode_expires_at)),
-      do: PlatformAdmins.record_admin_mode(conn.assigns.current_scope.user.user_id, :left, nil)
+      do:
+        _ = PlatformAdmins.record_admin_mode(conn.assigns.current_scope.user.user_id, :left, nil)
 
     conn
     |> delete_session(:admin_mode_expires_at)

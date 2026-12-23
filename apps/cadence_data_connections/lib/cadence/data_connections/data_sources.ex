@@ -282,17 +282,25 @@ defmodule Cadence.DataConnections.DataSources do
     end
   end
 
+  @doc """
+  Persists a binding and its event in one transaction, publishing the event after commit.
+  `before_commit` (optional) runs inside the transaction with the persisted binding; anything but
+  `:ok` rolls the write back and is returned, so evidence the write needs (such as its platform
+  audit entry, #1297) commits with it or not at all.
+  """
   @spec persist_data_binding(DataBinding.t(), keyword()) ::
           {:ok, DataBinding.t()} | {:error, term()}
   def persist_data_binding(%DataBinding{} = data_binding, opts \\ []) when is_list(opts) do
     event_bus = Keyword.get(opts, :event_bus, EventBus)
+    before_commit = Keyword.get(opts, :before_commit, fn _binding -> :ok end)
 
     Repo.transaction(fn ->
-      data_binding
-      |> persist_data_binding_projection(opts)
-      |> case do
-        {:ok, binding, event} -> {binding, event}
+      with {:ok, binding, event} <- persist_data_binding_projection(data_binding, opts),
+           :ok <- before_commit.(binding) do
+        {binding, event}
+      else
         {:error, reason} -> Repo.rollback(reason)
+        other -> Repo.rollback(other)
       end
     end)
     |> case do

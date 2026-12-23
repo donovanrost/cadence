@@ -1,7 +1,8 @@
 defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
   @moduledoc """
   Platform administrators' writes for the console admin area (L7), each recorded in the platform
-  audit (`PlatformAudit`). Every call first checks `Access.authorize/1` (admin mode, an active
+  audit (`PlatformAudit`) in the same transaction as the write: when the entry can't be written,
+  the write is rolled back and the answer is `{:error, :audit_unavailable}` (#1297). Every call first checks `Access.authorize/1` (admin mode, an active
   platform admin), then reuses the organization-scoped function the People page uses, which a
   platform admin passes for any organization.
   """
@@ -21,11 +22,9 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
       when is_binary(name) and is_binary(slug) and is_binary(email) do
     with {:ok, admin} <- Access.authorize(scope),
          :ok <- email(email),
-         {:ok, org} <- create(scope, name, slug) do
-      record(admin, "organization_created", org["id"], {"organization", org["id"], org["name"]})
-
+         {:ok, org} <- create(scope, admin, name, slug) do
       {invitation, error} =
-        case invite(scope, org["id"], email, "organization_admin") do
+        case invite(scope, admin, org["id"], email, "organization_admin") do
           {:ok, invitation} ->
             {%{email: invitation["email"], delivery: invitation["delivery"]}, nil}
 
@@ -51,9 +50,9 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
   @doc "Invites someone into any organization (`role`: member | organization_admin)."
   def invite_member(scope, organization_id, %{"email" => email, "role" => role})
       when is_binary(email) and is_binary(role) do
-    with {:ok, _admin} <- Access.authorize(scope),
+    with {:ok, admin} <- Access.authorize(scope),
          {:ok, _org} <- Organizations.fetch_organization(organization_id) do
-      invite(scope, organization_id, email, role)
+      invite(scope, admin, organization_id, email, role)
     end
   end
 
@@ -62,8 +61,15 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
 
   def withdraw_invitation(scope, organization_id, invitation_id) do
     with {:ok, admin} <- Access.authorize(scope),
-         :ok <- OrganizationPeople.revoke_invitation(scope, organization_id, invitation_id) do
-      record(admin, "invitation_withdrawn", organization_id, {"invitation", invitation_id, nil})
+         :ok <-
+           audited(
+             admin,
+             "invitation_withdrawn",
+             fn ->
+               OrganizationPeople.revoke_invitation(scope, organization_id, invitation_id)
+             end,
+             fn :ok -> {organization_id, {"invitation", invitation_id, nil}} end
+           ) do
       {:ok, %{id: invitation_id, state: "withdrawn"}}
     end
   end
@@ -71,23 +77,17 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
   def issue_service_identity(scope, %{"organization_id" => organization_id} = params) do
     input = Map.take(params, ~w(name capability mission_id))
 
-    with {:ok, admin} <- Access.authorize(scope),
-         {:ok, issued} <-
-           OrganizationPeople.create_service_identity(
-             scope,
-             organization_id,
-             people_params(input)
-           ) do
-      identity = issued.service_identity
-
-      record(
+    with {:ok, admin} <- Access.authorize(scope) do
+      audited(
         admin,
         "service_identity_issued",
-        organization_id,
-        {"service_identity", identity.id, identity.name}
+        fn ->
+          OrganizationPeople.create_service_identity(scope, organization_id, people_params(input))
+        end,
+        fn %{service_identity: identity} ->
+          {organization_id, {"service_identity", identity.id, identity.name}}
+        end
       )
-
-      {:ok, issued}
     end
   end
 
@@ -95,16 +95,13 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
     do: {:invalid, %{"organization_id" => "is required"}}
 
   def rotate_service_identity(scope, organization_id, id) do
-    with {:ok, admin} <- Access.authorize(scope),
-         {:ok, issued} <- OrganizationPeople.rotate_service_identity(scope, organization_id, id) do
-      record(
+    with {:ok, admin} <- Access.authorize(scope) do
+      audited(
         admin,
         "service_identity_rotated",
-        organization_id,
-        {"service_identity", id, issued.service_identity.name}
+        fn -> OrganizationPeople.rotate_service_identity(scope, organization_id, id) end,
+        fn issued -> {organization_id, {"service_identity", id, issued.service_identity.name}} end
       )
-
-      {:ok, issued}
     end
   end
 
@@ -112,19 +109,21 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
     with {:ok, admin} <- Access.authorize(scope),
          # The name is read before the revoke: a revoked identity is no longer listed.
          names = Auth.service_identity_names(organization_id, [id]),
-         :ok <- OrganizationPeople.revoke_service_identity(scope, organization_id, id) do
-      record(
-        admin,
-        "service_identity_revoked",
-        organization_id,
-        {"service_identity", id, names[id]}
-      )
-
+         :ok <-
+           audited(
+             admin,
+             "service_identity_revoked",
+             fn -> OrganizationPeople.revoke_service_identity(scope, organization_id, id) end,
+             fn :ok -> {organization_id, {"service_identity", id, names[id]}} end
+           ) do
       {:ok, %{id: id, state: "revoked"}}
     end
   end
 
-  @doc "Admin mode entered or left (the session's own action; the actor is the signed-in user)."
+  @doc """
+  Admin mode entered or left (the session's own action; the actor is the signed-in user).
+  `{:error, :audit_unavailable}` when the entry can't be written: entering is then refused.
+  """
   def record_admin_mode(user_id, :entered, expires_at),
     do:
       PlatformAudit.record_event(user_id, "admin_mode_entered", %{
@@ -134,8 +133,15 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
   def record_admin_mode(user_id, :left, _expires_at),
     do: PlatformAudit.record_event(user_id, "admin_mode_left", %{})
 
-  defp create(scope, name, slug) do
-    case OrganizationCreation.create(scope, %{"display_name" => name, "slug" => slug}) do
+  # The suggestion is read after the transaction: a taken slug fails the insert, which ends it.
+  defp create(scope, admin, name, slug) do
+    admin
+    |> audited(
+      "organization_created",
+      fn -> OrganizationCreation.create(scope, %{"display_name" => name, "slug" => slug}) end,
+      fn org -> {org["id"], {"organization", org["id"], org["name"]}} end
+    )
+    |> case do
       {:invalid, %{"slug" => message}} ->
         {:invalid,
          %{"slug" => message, "suggestion" => OrganizationCreation.suggestion(String.trim(slug))}}
@@ -145,7 +151,7 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
     end
   end
 
-  defp invite(scope, organization_id, email, role) do
+  defp invite(scope, admin, organization_id, email, role) do
     input = %{
       "email" => email,
       "display_name" => "",
@@ -153,18 +159,14 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
       "grant_platform_admin" => false
     }
 
-    with {:ok, invitation} <- OrganizationInvitations.create(scope, organization_id, input) do
-      {:ok, admin} = Access.authorize(scope)
-
-      record(
-        admin,
-        "invitation_created",
-        organization_id,
-        {"invitation", invitation["id"], invitation["email"]}
-      )
-
-      {:ok, invitation}
-    end
+    audited(
+      admin,
+      "invitation_created",
+      fn -> OrganizationInvitations.create(scope, organization_id, input) end,
+      fn invitation ->
+        {organization_id, {"invitation", invitation["id"], invitation["email"]}}
+      end
+    )
   end
 
   # The People page's create params (O6): name, capability, mission_id.
@@ -183,10 +185,12 @@ defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
       else: {:invalid, %{"first_admin_email" => "Enter a valid email address."}}
   end
 
-  defp record(admin, action, organization_id, target),
+  # The write and its platform audit entry in one transaction; `entry` gives the entry's
+  # organization and target from the write's result.
+  defp audited(admin, action, effect, entry),
     do:
-      PlatformAudit.record_event(admin.user_id, action, %{
-        organization_id: organization_id,
-        target: target
-      })
+      PlatformAudit.audited(admin.user_id, action, effect, fn result ->
+        {organization_id, target} = entry.(result)
+        %{organization_id: organization_id, target: target}
+      end)
 end

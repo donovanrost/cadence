@@ -95,7 +95,9 @@ Errors: `401 unauthenticated`.
   - `422 password_incorrect` ("That password isn't right.");
   - `429 too_many_attempts` with `details.retry_after` and a `Retry-After` header;
   - `403 forbidden` for someone who isn't an eligible platform admin, before any password check;
-  - `422 invalid_params` (`details.password`) when the password is missing.
+  - `422 invalid_params` (`details.password`) when the password is missing;
+  - `503 audit_unavailable` when the `admin_mode_entered` audit entry can't be written: admin mode
+    isn't granted without its record (#1297).
 - `DELETE /api/v1/session/admin-mode` → `204`. Leaves admin mode; idempotent.
 - Both need `x-csrf-token`. After either one, refetch `GET /session`: capabilities and
   organizations change with admin mode.

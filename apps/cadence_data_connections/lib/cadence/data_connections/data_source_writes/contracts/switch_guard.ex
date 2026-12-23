@@ -34,5 +34,5 @@ defmodule Cadence.DataConnections.DataSourceWrites.Contracts.SwitchGuard do
               to :: map(),
               checked(),
               actor_id :: binary()
-            ) :: :ok
+            ) :: :ok | {:error, :audit_unavailable}
 end

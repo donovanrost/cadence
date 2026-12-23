@@ -261,6 +261,7 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesController do
   defp respond(error, conn, _status, _id), do: error(conn, error)
 
   defp error(conn, {:error, :platform_source}), do: Problem.respond(conn, :platform_source)
+  defp error(conn, {:error, :audit_unavailable}), do: Problem.respond(conn, :audit_unavailable)
   defp error(conn, {:error, :scope_mismatch}), do: Problem.respond(conn, :data_source_not_found)
 
   defp error(conn, {:error, :same_data_source}),

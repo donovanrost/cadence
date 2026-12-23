@@ -12,6 +12,7 @@ defmodule CadenceWeb.Console.Platform.EnvironmentAdminModeTest do
   alias Cadence.Platform.Accounts.{AttemptLimit, EnvironmentAdminPolicy}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.PlatformAudit
+  alias Cadence.Platform.Repo
 
   @email "environment-admin-1290@example.com"
   @password "environment-admin-password-1290"
@@ -67,6 +68,25 @@ defmodule CadenceWeb.Console.Platform.EnvironmentAdminModeTest do
              conn |> recycle() |> get("/api/v1/admin/organizations") |> json_response(403)
 
     assert entered_events() == []
+  end
+
+  test "the step-up grants no admin mode when its audit entry can't be written (#1297)" do
+    conn = sign_in()
+
+    Repo.query!("""
+    ALTER TABLE platform.platform_events
+      ADD CONSTRAINT test_refuse_admin_mode_entered CHECK (action <> 'admin_mode_entered') NOT VALID
+    """)
+
+    refused = step_up(conn)
+
+    assert %{"error" => %{"code" => "audit_unavailable"}} = json_response(refused, 503)
+    assert get_session(refused, :admin_mode_expires_at) == nil
+    assert session(refused)["data"]["admin_mode"] == false
+    assert entered_events() == []
+
+    assert %{"error" => %{"code" => "admin_mode_required"}} =
+             refused |> recycle() |> get("/api/v1/admin/organizations") |> json_response(403)
   end
 
   test "the step-up checks the environment password, then enters admin mode with an audited expiry" do

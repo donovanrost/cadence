@@ -226,6 +226,8 @@ defmodule CadenceWeb.Console.Problem do
     platform_source: {403, "Shared by the platform. Platform admins change it in admin mode."},
     run_not_found: {404, "That run isn't this mission's."},
     data_source_unavailable: {503, "The data source couldn't be changed right now."},
+    audit_unavailable:
+      {503, "The audit record couldn't be written, so nothing was changed. Try again shortly."},
     credentials_incorrect: {422, "That email and password don't match."},
     account_disabled: {403, "This account is disabled. Ask an administrator to enable it."},
     invitation_unavailable: {409, "This invitation can't be used any more."},
