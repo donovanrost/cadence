@@ -320,6 +320,71 @@ defmodule Cadence.GroundNetwork.ProviderClients.SimulatorHTTPTest do
              SimulatorHTTP.describe_contact(context(), "contact-123", call_opts(uncertain))
   end
 
+  # #1289: the category says what went wrong (a 5xx is still provider_unavailable for health);
+  # the outcome says whether the booking may exist.
+  test "a reservation's error says whether it may have taken effect, apart from its category" do
+    reserve = fn result ->
+      SimulatorHTTP.reserve_contact(
+        context(),
+        contact_request(),
+        call_opts(fn _opts -> result end) ++ [idempotency_key: "cadence-reservation-123"]
+      )
+    end
+
+    # A gateway's 502 or 504 can come after the provider booked: unknown, never "resend".
+    for status <- [500, 502, 503, 504] do
+      assert {:error,
+              %ProviderError{
+                category: :provider_unavailable,
+                outcome: :unknown,
+                retryable: false,
+                http_status: ^status
+              } = error} = reserve.({:ok, %Req.Response{status: status, body: "Bad Gateway"}})
+
+      assert %{"category" => "provider_unavailable", "outcome" => "unknown"} =
+               ProviderError.to_map(error)
+    end
+
+    # The provider's own 4xx refusal is definite.
+    assert {:error, %ProviderError{category: :no_capacity, outcome: :refused}} =
+             reserve.(
+               {:ok, %Req.Response{status: 409, body: %{"error" => %{"code" => "no_capacity"}}}}
+             )
+
+    # ...unless it says itself that it doesn't know.
+    assert {:error, %ProviderError{category: :ambiguous_outcome, outcome: :unknown}} =
+             reserve.(
+               {:ok,
+                %Req.Response{status: 409, body: %{"error" => %{"code" => "ambiguous_outcome"}}}}
+             )
+
+    # Failures before a byte of the request left: no connection, or a TLS handshake refused.
+    for reason <- [
+          :econnrefused,
+          :ehostunreach,
+          :enetunreach,
+          {:tls_alert, {:handshake_failure, ~c"hostname_check_failed"}},
+          {:tls_alert, {:unknown_ca, ~c"unknown ca"}}
+        ] do
+      assert {:error,
+              %ProviderError{category: :provider_unavailable, outcome: :not_sent, retryable: true}} =
+               reserve.({:error, %Req.TransportError{reason: reason}})
+    end
+
+    # A timeout or a closed connection may follow the send; so may a record alert.
+    for reason <- [:timeout, :closed, {:tls_alert, {:bad_record_mac, ~c"bad record mac"}}] do
+      assert {:error, %ProviderError{category: :ambiguous_outcome, outcome: :unknown}} =
+               reserve.({:error, %Req.TransportError{reason: reason}})
+    end
+
+    # Cadence refused to send it (here: no credential resolver).
+    assert {:error, %ProviderError{category: :invalid_request, outcome: :not_sent}} =
+             SimulatorHTTP.reserve_contact(context(), contact_request(),
+               idempotency_key: "cadence-reservation-123",
+               req_request: fn _opts -> flunk("an unsendable request reached HTTP") end
+             )
+  end
+
   test "missing environment or credential resolver fails without issuing HTTP" do
     req_request = fn _opts -> flunk("invalid context reached HTTP") end
 

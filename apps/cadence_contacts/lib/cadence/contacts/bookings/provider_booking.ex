@@ -369,10 +369,11 @@ defmodule Cadence.Contacts.Bookings.ProviderBooking do
   end
 
   # "not_sent"/"refused": the cancel didn't happen, the booking stands. "unknown": it may have
-  # (the provider may already have dropped it on not_found), the reconciler settles it.
-  defp cancel_outcome(%ProviderError{category: :provider_unavailable}), do: "not_sent"
+  # (the provider may already have dropped it on not_found, or a 5xx came after it canceled:
+  # #1289), the reconciler settles it. From the error's outcome, never its category alone.
+  defp cancel_outcome(%ProviderError{outcome: :not_sent}), do: "not_sent"
 
-  defp cancel_outcome(%ProviderError{category: category})
+  defp cancel_outcome(%ProviderError{outcome: :refused, category: category})
        when category in [
               :invalid_request,
               :authentication_failed,
@@ -408,11 +409,15 @@ defmodule Cadence.Contacts.Bookings.ProviderBooking do
     end
   end
 
-  defp error_lifecycle(%ProviderError{category: category})
+  # From what the provider may have done (the error's outcome), never its category alone (#1289):
+  # a 502 or 504 can come after the provider booked. Rejected: the provider answered no. Failed:
+  # the request never reached it. Anything else is unknown: the reconciler finds the booking by
+  # its client reference, or an operator resolves it; it is never resent as a new request.
+  defp error_lifecycle(%ProviderError{outcome: :refused, category: category})
        when category in [:conflict, :no_capacity, :invalid_request],
        do: :rejected
 
-  defp error_lifecycle(%ProviderError{category: :provider_unavailable}), do: :failed
+  defp error_lifecycle(%ProviderError{outcome: :not_sent}), do: :failed
   defp error_lifecycle(_reason), do: :unknown
 
   defp validate_reservation_result(response) when is_map(response) do

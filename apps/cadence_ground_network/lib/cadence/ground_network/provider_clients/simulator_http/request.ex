@@ -12,6 +12,22 @@ defmodule Cadence.GroundNetwork.ProviderClients.SimulatorHTTP.Request do
 
   @default_receive_timeout 5_000
 
+  # TLS alerts only a handshake raises: the request is sent after it, so it never left.
+  @handshake_alerts [
+    :handshake_failure,
+    :bad_certificate,
+    :unsupported_certificate,
+    :certificate_revoked,
+    :certificate_expired,
+    :certificate_unknown,
+    :certificate_required,
+    :unknown_ca,
+    :protocol_version,
+    :insufficient_security,
+    :no_application_protocol,
+    :unrecognized_name
+  ]
+
   @doc "The response's `data`, or a `ProviderError`."
   @spec data(ProviderContext.t(), atom(), binary(), keyword()) :: {:ok, term()} | {:error, term()}
   def data(context, method, path, opts) do
@@ -129,10 +145,18 @@ defmodule Cadence.GroundNetwork.ProviderClients.SimulatorHTTP.Request do
   defp prepend_header(headers, _name, nil), do: headers
   defp prepend_header(headers, name, value), do: [{name, value} | headers]
 
-  defp request_not_sent?(%Req.TransportError{reason: reason}),
-    do: reason in [:econnrefused, :nxdomain, :enetunreach, :ehostunreach]
+  # Only a failure that provably came before a byte of the request left (#1289): no connection
+  # (refused, no route, no name) or a TLS handshake that failed on the certificate or the
+  # negotiation. A `:timeout` is the connect's or the response's (Req doesn't say which), and
+  # `:closed` can follow the send; both stay unknown, as does every other alert (a record alert
+  # can arrive mid-response).
+  defp request_not_sent?(%Req.TransportError{reason: reason})
+       when reason in [:econnrefused, :nxdomain, :enetunreach, :ehostunreach],
+       do: true
 
-  defp request_not_sent?({:failed_connect, _details}), do: true
+  defp request_not_sent?(%Req.TransportError{reason: {:tls_alert, {alert, _description}}}),
+    do: alert in @handshake_alerts
+
   defp request_not_sent?(_reason), do: false
 
   defp maybe_put(opts, _key, nil), do: opts

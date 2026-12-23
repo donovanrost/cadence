@@ -789,7 +789,8 @@ The page size can change between requests. An invalid or mismatched cursor retur
       (as before). Say "Nothing changed: <provider> refused the cancel" or "the cancel wasn't
       sent".
     - `outcome: unknown`: `state` is `unknown` until the provider's next answer settles it. Say
-      it's unclear.
+      it's unclear. Any provider 5xx is `unknown`, never `not_sent` (#1289): a gateway's 502 can
+      come after the provider canceled. `not_sent` is only a request that never reached it.
     - A `pass_release` attention item follows in Now and on the pass row (domain 548b8dd9):
       `conflict: cancel_failed`, `attention.release: {outcome, reason}` (`null` on other
       sources), no acknowledge. It stays open until the booking is canceled or ended, or the pass

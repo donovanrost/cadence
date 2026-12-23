@@ -541,12 +541,18 @@ These rows contribute to `execution.skipped_count`.
 own words, e.g. "Station full", or `null`), `retryable` (`true | false`, `null` when the provider
 didn't say), `retry_after_seconds` (or `null`), and `resolved: {by {kind, id, name}, at} | null`
 for an operator's resolution (U29: not booked, rejected or not sent, and "Mark booked" on a
-confirmed pass). Older resolutions predate `resolved` and read `null`. Provider categories
-(`reason`): `no_capacity`, `conflict`, `invalid_request` (rejected); `provider_unavailable`
-(failed); `authentication_failed`, `authorization_failed`, `unsupported_capability`,
-`not_found`, `provider_not_ready`, `rate_limited`, `known_timeout`, `ambiguous_outcome`,
-`malformed_response`, `provider_error` (uncertain). A status-path rejection carries the
-provider's status reason, else the raw status (`rejected`, `terminated_early`).
+confirmed pass). Older resolutions predate `resolved` and read `null`. The state comes from
+whether the request may have taken effect, not from the category alone (#1289). Provider
+categories (`reason`): `no_capacity`, `conflict`, `invalid_request` when the provider answered
+them with a 4xx (rejected); any category when the request never reached the provider, such as
+`provider_unavailable` on a refused connection or a failed TLS handshake, or `invalid_request`
+when Cadence refused to send it (failed); everything else is uncertain, including
+`provider_unavailable` from any HTTP 5xx (a gateway's 502 or 504 can come after the provider
+booked, so the pass is reconciled by its client reference, never resent),
+`authentication_failed`, `authorization_failed`, `unsupported_capability`, `not_found`,
+`provider_not_ready`, `rate_limited`, `known_timeout`, `ambiguous_outcome`,
+`malformed_response` and `provider_error`. A status-path rejection carries the provider's status
+reason, else the raw status (`rejected`, `terminated_early`).
 
 Plan detail also carries the day's **repair chain** (qa #30): `chain: [{id, version}]` (the root
 plan first, then each applied repair in order; versions are the approved ones) and

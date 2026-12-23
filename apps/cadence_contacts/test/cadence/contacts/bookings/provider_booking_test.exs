@@ -6,7 +6,12 @@ defmodule Cadence.Contacts.Bookings.ProviderBookingTest do
   alias Cadence.GroundNetwork.LinkProfiles
   alias Cadence.GroundNetwork.ProviderSetup
 
-  alias Cadence.Contacts.Bookings.{ProviderBooking, ProviderReservations}
+  alias Cadence.Contacts.Bookings.{
+    ProviderBooking,
+    ProviderReservationReconciler,
+    ProviderReservations
+  }
+
   alias Cadence.Contacts.PassReleaseAttention
   alias Cadence.GroundNetwork.Comms.Contracts.Transport
   alias Cadence.GroundNetwork.LinkProfiles.Contracts.PathTemplate
@@ -229,6 +234,120 @@ defmodule Cadence.Contacts.Bookings.ProviderBookingTest do
     refute_received :provider_mutation
   end
 
+  # #1289: a gateway's 502 can arrive after the provider booked. It is a provider_unavailable
+  # error for health, but the booking's outcome is unknown: never failed, never resent, and the
+  # reconciler finds the provider's booking by its client reference.
+  test "a provider 5xx after the request was sent is unknown, never resent, and reconciled",
+       context do
+    attrs = booking_attrs(context)
+    test_pid = self()
+    on_reserve = fn _attrs -> send(test_pid, :provider_mutation) end
+    bad_gateway = ProviderError.from_response(502, "<html>502 Bad Gateway</html>")
+
+    assert {:error, {:provider_reservation_not_confirmed, unknown}} =
+             reserve(context, attrs,
+               on_reserve: on_reserve,
+               reserve_response: {:error, bad_gateway}
+             )
+
+    assert unknown.lifecycle_state == :unknown
+
+    assert %{"category" => "provider_unavailable", "outcome" => "unknown", "http_status" => 502} =
+             unknown.last_error_document["reason"]
+
+    assert Schedule.list_scheduled_contacts(context.organization_id, context.mission_id) == []
+
+    # The same booking asked again is the recorded attempt, not a second request.
+    assert {:ok, %{provider_reservation: %{lifecycle_state: :unknown}}} =
+             reserve(context, attrs,
+               on_reserve: on_reserve,
+               reserve_response: {:ok, provider_response(attrs, "confirmed")}
+             )
+
+    assert_received :provider_mutation
+    refute_received :provider_mutation
+
+    # It stays due for reconciliation, which asks the provider by client reference.
+    assert Enum.any?(
+             ProviderReservations.list_due_for_reconciliation(context.organization_id,
+               mission_id: context.mission_id
+             ),
+             &(&1.provider_reservation_id == unknown.provider_reservation_id)
+           )
+
+    assert {:ok, confirmed} =
+             ProviderReservationReconciler.reconcile_reservation(unknown,
+               client: FakeProviderClient,
+               on_recover: fn reference -> send(test_pid, {:recovered_by, reference}) end,
+               recover_response: {:ok, provider_response(attrs, "confirmed")}
+             )
+
+    assert_received {:recovered_by, reference}
+    assert reference == attrs["idempotency_key"]
+    refute_received :provider_mutation
+    assert confirmed.lifecycle_state == :confirmed
+
+    assert {:ok, %{lifecycle_state: :scheduled}} =
+             Schedule.fetch_scheduled_contact(
+               context.organization_id,
+               context.mission_id,
+               attrs["scheduled_contact_id"]
+             )
+  end
+
+  test "a request that never reached the provider (connection refused) is a definite failure",
+       context do
+    attrs = booking_attrs(context)
+    refused = ProviderError.unavailable(%Req.TransportError{reason: :econnrefused})
+
+    assert {:error, {:provider_reservation_not_confirmed, failed}} =
+             reserve(context, attrs, reserve_response: {:error, refused})
+
+    assert failed.lifecycle_state == :failed
+
+    assert %{"category" => "provider_unavailable", "outcome" => "not_sent"} =
+             failed.last_error_document["reason"]
+
+    assert Schedule.list_scheduled_contacts(context.organization_id, context.mission_id) == []
+  end
+
+  test "a provider 5xx to a cancel leaves it unknown for the reconciler, never 'not sent'",
+       context do
+    attrs = booking_attrs(context)
+    assert {:ok, booking} = reserve(context, attrs)
+    id = booking.provider_reservation.provider_reservation_id
+
+    assert {:error, {:provider_reservation_not_confirmed, unknown}} =
+             ProviderBooking.cancel(context.organization_id, context.mission_id, id,
+               client: FakeProviderClient,
+               cancel_response: {:error, ProviderError.from_response(504, nil)}
+             )
+
+    assert unknown.lifecycle_state == :unknown
+    assert unknown.last_error_document["outcome"] == "unknown"
+    # The cancellation stays Cadence's, should the provider turn out to have dropped it.
+    assert unknown.metadata["cancel_initiator"] == "cadence"
+  end
+
+  test "a cancel that never reached the provider leaves the booking as it was", context do
+    attrs = booking_attrs(context)
+    assert {:ok, booking} = reserve(context, attrs)
+    before = booking.provider_reservation.lifecycle_state
+
+    assert {:error, {:provider_reservation_not_confirmed, kept}} =
+             ProviderBooking.cancel(
+               context.organization_id,
+               context.mission_id,
+               booking.provider_reservation.provider_reservation_id,
+               client: FakeProviderClient,
+               cancel_response:
+                 {:error, ProviderError.unavailable(%Req.TransportError{reason: :econnrefused})}
+             )
+
+    assert kept.lifecycle_state == before
+    assert kept.last_error_document["outcome"] == "not_sent"
+  end
+
   test "malformed provider times do not lose the attempt", context do
     attrs = booking_attrs(context)
     malformed = Map.put(provider_response(attrs, "confirmed"), "ends_at", "not-a-time")
@@ -301,7 +420,10 @@ defmodule Cadence.Contacts.Bookings.ProviderBookingTest do
     id = booking.provider_reservation.provider_reservation_id
     before = booking.provider_reservation.lifecycle_state
 
-    refused = %ProviderError{category: :conflict, detail: "too late to cancel", retryable: false}
+    refused =
+      ProviderError.from_response(409, %{
+        "error" => %{"code" => "conflict", "detail" => "too late to cancel", "retryable" => false}
+      })
 
     assert {:error, {:provider_reservation_not_confirmed, kept}} =
              ProviderBooking.cancel(
