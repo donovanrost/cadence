@@ -82,7 +82,9 @@ defmodule CadenceWeb.Console.Platform.SessionController do
   @doc """
   Enters admin mode for an eligible platform admin: the password is checked through the attempt
   limit like sign-in, and admin mode lasts `AdminMode.expires_at/0` (1 h). Entering while on
-  starts a fresh hour.
+  starts a fresh hour. This is the only way into admin mode (no sign-in turns it on, #1290), and
+  every entry writes `admin_mode_entered` with its `expires_at` to the platform audit. The
+  environment admin steps up here too, with its environment password.
   """
   def enter_admin_mode(conn, %{"password" => password}) when is_binary(password) do
     scope = conn.assigns.current_scope

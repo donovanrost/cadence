@@ -157,7 +157,7 @@ The default is `admin`; switch with `test.use({ storageState: storageStateFor("o
 
 | Key | User | Use for |
 | --- | --- | --- |
-| `admin` | env administrator (platform admin mode) | default |
+| `admin` | env administrator (platform admin; signs in outside admin mode, steps up with `enterAdminModeByApi`) | default |
 | `operator` | `qa-operator@example.com`, member | capability gating (no admin actions) |
 | `second` | `qa-second@example.com`, member | second operator / approver |
 | `orgAdmin` | `qa-org-admin@example.com`, organization admin | admin UI without platform admin (default) |

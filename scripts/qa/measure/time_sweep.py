@@ -148,7 +148,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     targets = json.load(open(ROOT / "docs" / "qa" / "targets.json"))["endpoint"]["p95_ms"]
     if os.environ.get("AU1_USER") == "admin":  # the aged snapshot has only the environment administrator
-        c = Client(os.environ.get("CADENCE_ADMIN_EMAIL", "admin@example.com"), os.environ["CADENCE_ADMIN_PASSWORD"])
+        c = Client(os.environ.get("CADENCE_ADMIN_EMAIL", "admin@example.com"), os.environ["CADENCE_ADMIN_PASSWORD"], admin_mode=True)
     else:
         c = Client("qa-org-admin@example.com", os.environ["E2E_PERSONA_PASSWORD"])
     base = f"/api/v1/missions/{mission}"

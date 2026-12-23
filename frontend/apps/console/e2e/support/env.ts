@@ -21,7 +21,9 @@ function required(key: string): string {
 const personaPassword = required("E2E_PERSONA_PASSWORD");
 
 /**
- * admin: the environment administrator (platform admin mode; can mask capability gating).
+ * admin: the environment administrator, a platform admin with no membership. Its saved session is
+ *   outside admin mode (sign-in never turns it on, #1290); specs that need platform authority take
+ *   the step-up with `enterAdminModeByApi` (support/sign-in.ts). Admin mode masks capability gating.
  * operator / second: organization members (two-person rule needs two distinct users).
  * orgAdmin: organization_admin without platform administration.
  */
@@ -46,8 +48,8 @@ export function storageStateFor(key: PersonaKey): string {
 export const ADMIN_STORAGE_STATE = storageStateFor("admin");
 
 /**
- * Specs run as an organization admin by default. The env administrator (platform admin mode) has
- * no Reflect Orbital membership and currently can't open the org in the console (qa #15).
+ * Specs run as an organization admin by default. The env administrator has no Reflect Orbital
+ * membership: it opens the org only in admin mode (qa #15).
  */
 export const DEFAULT_STORAGE_STATE = storageStateFor("orgAdmin");
 

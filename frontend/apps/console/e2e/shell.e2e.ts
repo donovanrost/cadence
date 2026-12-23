@@ -3,7 +3,7 @@ import { expectAccessible } from "./support/accessibility.ts";
 import { missionPath, openConsole } from "./support/console.ts";
 import { BASE_URL, DEMO, PERSONAS, storageStateFor } from "./support/env.ts";
 import { allow, expect, test } from "./support/fixtures.ts";
-import { signInByApi } from "./support/sign-in.ts";
+import { enterAdminModeByApi, signInByApi } from "./support/sign-in.ts";
 
 // Shell contract: frontend/apps/console/ARCHITECTURE.md "Building a screen".
 test.describe("console shell", () => {
@@ -65,6 +65,8 @@ test.describe("console shell, platform admin without a membership", () => {
   test.use({ storageState: storageStateFor("admin") });
 
   test("admin mode can open any organization by URL (session.md, qa #15)", async ({ page }) => {
+    // Sign-in leaves admin mode off (#1290); this context takes the step-up.
+    await enterAdminModeByApi(page.request, PERSONAS.admin);
     await openConsole(page, missionPath("now"));
     await expect(page.getByRole("banner")).toContainText(DEMO.organizationName);
   });

@@ -17,7 +17,7 @@ Seeded through `dev/seed/qa.exs` (see `../../dev-environment.md`); sessions save
 
 | Key | User | Role | Used for |
 | --- | --- | --- | --- |
-| `admin` | `admin@example.com` | env administrator (platform admin mode) | default, smoke |
+| `admin` | `admin@example.com` | env administrator (platform admin; admin mode only by the step-up) | default, smoke |
 | `operator` | `qa-operator@example.com` | `member` | capability gating, requester in two-person flows |
 | `second` | `qa-second@example.com` | `member` | second GO / approver |
 | `orgAdmin` | `qa-org-admin@example.com` | `organization_admin` | Setup + People without platform admin |

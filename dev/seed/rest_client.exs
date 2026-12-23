@@ -3,13 +3,33 @@ defmodule EarendilRestClient do
 
   @api_base "/api/v1"
 
+  @doc """
+  Signs in through the console's sign-in API. With `admin?: true` (the default, for the
+  environment admin) it then enters admin mode through the product's own step-up
+  (`enter_admin_mode/2`): sign-in never turns admin mode on (#1290).
+  """
   def sign_in(base, email, password, opts \\ []) do
     client = guest(base)
     {client, _} = request!(client, :post, "/auth/sign-in", %{email: email, password: password})
     {client, session} = request!(%{client | csrf: nil}, :get, "/session")
+    client = %{client | csrf: session["csrf_token"]}
 
-    unless not Keyword.get(opts, :admin?, true) or session["admin_mode"] == true,
-      do: raise("admin sign-in: environment admin session did not enter admin mode")
+    if Keyword.get(opts, :admin?, true),
+      do: enter_admin_mode(client, password),
+      else: {client, session}
+  end
+
+  @doc """
+  The audited admin-mode step-up (`POST /session/admin-mode`) with the signed-in admin's own
+  password; it lasts the server's TTL (1 h). Answers the client and the refetched session, whose
+  capabilities and organizations change with admin mode.
+  """
+  def enter_admin_mode(client, password) do
+    {client, _} = request!(client, :post, "/session/admin-mode", %{password: password})
+    {client, session} = request!(client, :get, "/session")
+
+    unless session["admin_mode"] == true,
+      do: raise("admin sign-in: the admin-mode step-up did not turn admin mode on")
 
     {%{client | csrf: session["csrf_token"]}, session}
   end

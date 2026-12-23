@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { expect, request, test, type APIRequestContext } from "@playwright/test";
 import { BASE_URL, DEMO, PERSONAS, storageStateFor, type PersonaKey } from "../support/env.ts";
+import { enterAdminModeByApi } from "../support/sign-in.ts";
 import {
   fillAll,
   hasFiller,
@@ -112,16 +113,11 @@ test("crawl-prepare: personas, parameters, inventory", async () => {
     holds[key] = holdsOf(await sessionOf(contexts[key]));
   }
 
-  // The environment admin's step-up (admin mode), saved as its own session for the visits.
-  if (!holds.admin.adminMode) {
-    const session = await sessionOf(contexts.admin);
-    const response = await contexts.admin.post("/api/v1/session/admin-mode", {
-      headers: { "x-csrf-token": String(session["csrf_token"]), accept: "application/json" },
-      data: { password: PERSONAS.admin.password },
-    });
-    expect(response.status(), "entering admin mode").toBeLessThan(300);
-    holds.admin = holdsOf(await sessionOf(contexts.admin));
-  }
+  // The environment admin's step-up (admin mode; sign-in never turns it on, #1290), saved as its
+  // own session for the visits.
+  expect(holds.admin.adminMode, "the environment admin signs in outside admin mode").toBe(false);
+  await enterAdminModeByApi(contexts.admin, PERSONAS.admin);
+  holds.admin = holdsOf(await sessionOf(contexts.admin));
   mkdirSync(dirname(ADMIN_MODE_STATE), { recursive: true });
   await contexts.admin.storageState({ path: ADMIN_MODE_STATE });
 

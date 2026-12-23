@@ -5,13 +5,29 @@ BASE = os.environ.get("BASE_URL", "http://127.0.0.1:11010")
 
 
 class Client:
-    def __init__(self, email, password, base=BASE):
+    def __init__(self, email, password, base=BASE, admin_mode=False):
+        """`admin_mode=True` (the environment administrator) then takes the audited admin-mode
+        step-up with the same password: sign-in never turns admin mode on (#1290)."""
         self.base = base
         self.jar = http.cookiejar.CookieJar()
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
         html = self.op.open(base + "/console/sign-in").read().decode()
         self.csrf = re.search(r'name="csrf-token"[^>]+content="([^"]+)"', html).group(1)
-        self.post("/api/v1/auth/sign-in", {"email": email, "password": password})
+        status, _, _, _ = self.post("/api/v1/auth/sign-in", {"email": email, "password": password})
+        if status != 200:
+            raise RuntimeError(f"sign-in failed: HTTP {status}")
+        # Sign-in renews the session, and with it the CSRF token.
+        self.csrf = self._session()["csrf_token"]
+        if admin_mode:
+            status, _, _, _ = self.post("/api/v1/session/admin-mode", {"password": password})
+            if status != 200 or self._session()["admin_mode"] is not True:
+                raise RuntimeError(f"admin-mode step-up failed: HTTP {status}")
+
+    def _session(self):
+        status, body, _, _ = self.get("/api/v1/session")
+        if status != 200:
+            raise RuntimeError(f"GET /api/v1/session: HTTP {status}")
+        return json.loads(body)["data"]
 
     def _do(self, req):
         t0 = time.perf_counter()

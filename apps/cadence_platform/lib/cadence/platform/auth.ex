@@ -104,18 +104,6 @@ defmodule Cadence.Platform.Auth do
     Accounts.sign_in(email, password, opts)
   end
 
-  @spec login_environment_admin(binary(), binary()) ::
-          {:ok, Accounts.issued_user_session()} | {:error, term()}
-  def login_environment_admin(email, password)
-      when is_binary(email) and is_binary(password) do
-    Accounts.login_environment_admin(email, password)
-  end
-
-  @spec login_user(binary(), binary()) :: {:ok, Accounts.issued_user_session()} | {:error, term()}
-  def login_user(email, password) when is_binary(email) and is_binary(password) do
-    Accounts.login_user(email, password)
-  end
-
   @spec verify_user_password(User.t(), binary(), keyword()) ::
           :ok | {:error, :invalid_credentials | {:too_many_attempts, pos_integer()}}
   def verify_user_password(%User{} = user, password, opts \\ [])

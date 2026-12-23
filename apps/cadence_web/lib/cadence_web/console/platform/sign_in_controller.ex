@@ -3,12 +3,14 @@ defmodule CadenceWeb.Console.Platform.SignInController do
   L5 JSON sign-in for the console (`POST /api/v1/auth/sign-in`). The single login path
   (`/console/sign-in`): email and password, throttled by the attempt limit, one answer for any
   wrong pair. Contract: docs/apogee/api/session.md §Sign-in and invitation links.
+
+  Signing in never turns admin mode on, for the environment admin either: platform authority is
+  entered only through the audited, expiring step-up (`POST /api/v1/session/admin-mode`, #1290).
   """
 
   use CadenceWeb, :controller
 
   alias Cadence.Platform.Auth
-  alias CadenceWeb.AdminMode
   alias CadenceWeb.Console.Problem
 
   @default_target "/console"
@@ -37,8 +39,8 @@ defmodule CadenceWeb.Console.Platform.SignInController do
     do: Problem.respond(conn, :invalid_params, %{email: "is required", password: "is required"})
 
   @doc """
-  A fresh session (against fixation) holding the issued token, its organization and, for the
-  environment admin, admin mode. The CSRF token changes with it: the client refetches `/session`.
+  A fresh session (against fixation) holding the issued token and its organization, never admin
+  mode. The CSRF token changes with it: the client refetches `/session`.
   """
   def start_session(conn, issued) do
     conn
@@ -46,7 +48,6 @@ defmodule CadenceWeb.Console.Platform.SignInController do
     |> clear_session()
     |> put_session(:user_session_token, issued.session_token)
     |> put_organization(Map.get(issued, :current_organization_id))
-    |> put_admin_mode(Map.get(issued, :admin_mode?, false))
   end
 
   @doc "Where to go after signing in: a same-origin relative path only, else the console home."
@@ -81,9 +82,4 @@ defmodule CadenceWeb.Console.Platform.SignInController do
     do: put_session(conn, :current_organization_id, id)
 
   defp put_organization(conn, _none), do: conn
-
-  defp put_admin_mode(conn, true),
-    do: put_session(conn, :admin_mode_expires_at, AdminMode.expires_at())
-
-  defp put_admin_mode(conn, _false), do: conn
 end

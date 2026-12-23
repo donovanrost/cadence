@@ -69,13 +69,6 @@ defmodule Cadence.Platform.Accounts do
   @spec sign_in(binary(), binary(), keyword()) :: {:ok, issued_user_session()} | {:error, term()}
   defdelegate sign_in(email, password, opts \\ []), to: Authentication
 
-  @spec login_environment_admin(binary(), binary()) ::
-          {:ok, issued_user_session()} | {:error, term()}
-  defdelegate login_environment_admin(email, password), to: Authentication
-
-  @spec login_user(binary(), binary()) :: {:ok, issued_user_session()} | {:error, term()}
-  defdelegate login_user(email, password), to: Authentication
-
   @spec verify_user_password(User.t(), binary(), keyword()) ::
           :ok | {:error, :invalid_credentials | {:too_many_attempts, pos_integer()}}
   defdelegate verify_user_password(user, password, opts \\ []), to: Authentication

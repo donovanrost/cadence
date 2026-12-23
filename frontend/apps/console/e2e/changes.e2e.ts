@@ -1,8 +1,9 @@
 import { expectAccessible } from "./support/accessibility.ts";
 import { configState, discardQaChanges, reviewOpenSet, stageRename } from "./support/config.ts";
 import { missionPath, openConsole } from "./support/console.ts";
-import { storageStateFor } from "./support/env.ts";
+import { PERSONAS, storageStateFor } from "./support/env.ts";
 import { expect, test } from "./support/fixtures.ts";
+import { enterAdminModeByApi } from "./support/sign-in.ts";
 
 // Changes v1 (fe-setup, 89f15d5d): mission change sets (decision 1). Staging is done through the
 // API; the review, withdraw and apply happen in the UI. Every QA change carries MARKER so cleanup
@@ -78,6 +79,8 @@ test.describe("Changes (staged change sets)", () => {
       await expect(page.getByText(/^Sent for review\./)).toBeVisible();
       const other = await browser.newContext({ storageState: storageStateFor("admin") });
       try {
+        // Not a member: the platform admin approves in admin mode, entered by the step-up (#1290).
+        await enterAdminModeByApi(other.request, PERSONAS.admin);
         expect(await reviewOpenSet(other.request, "approve", `${MARKER} approve`)).toBe(200);
       } finally {
         await other.close();

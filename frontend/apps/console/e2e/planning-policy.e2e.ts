@@ -1,7 +1,8 @@
 import { expectAccessible } from "./support/accessibility.ts";
 import { jsonProblem, missionApi, missionPath, openConsole } from "./support/console.ts";
-import { storageStateFor } from "./support/env.ts";
+import { PERSONAS, storageStateFor } from "./support/env.ts";
 import { allow, expect, test } from "./support/fixtures.ts";
+import { enterAdminModeByApi } from "./support/sign-in.ts";
 import { expectNoFalseSuccess, expectSaid, WORDS } from "./support/outcomes.ts";
 
 // CP2 · Contact planning policy (fe-setup). Saving creates a pending version that another admin
@@ -60,6 +61,8 @@ test.describe("Contact planning policy, organization admin", () => {
 
     // Clean up: a different admin (platform admin) rejects it; the active policy never changed.
     const other = await browser.newContext({ storageState: storageStateFor("admin") });
+    // Not a member: the platform admin decides in admin mode, entered by the step-up (#1290).
+    await enterAdminModeByApi(other.request, PERSONAS.admin);
     const reviewer = await other.newPage();
     await openConsole(reviewer, screen);
     await reviewer.getByRole("textbox", { name: "Comment" }).fill("QA-E2E reject");

@@ -33,8 +33,7 @@ defmodule Cadence.Platform.Accounts.Authentication do
           user: User.t(),
           session_token: binary(),
           expires_at: DateTime.t(),
-          current_organization_id: binary() | nil,
-          admin_mode?: boolean()
+          current_organization_id: binary() | nil
         }
 
   @spec environment_admin_enabled?() :: boolean()
@@ -68,6 +67,9 @@ defmodule Cadence.Platform.Accounts.Authentication do
   Signs in with an email and password. Every password check here and in
   `verify_user_password/3` is throttled (`AttemptLimit`): `{:error, {:too_many_attempts,
   retry_after_s}}` before the password is checked. Options: `ip`, the client's address.
+
+  No session it issues carries platform authority. The environment admin signs in like anyone
+  else and enters admin mode afterwards through the audited, expiring step-up (#1290).
   """
   @spec sign_in(binary(), binary(), keyword()) :: {:ok, issued_user_session()} | {:error, term()}
   def sign_in(email, password, opts \\ []) when is_binary(email) and is_binary(password) do
@@ -87,32 +89,10 @@ defmodule Cadence.Platform.Accounts.Authentication do
     end)
   end
 
-  @spec login_environment_admin(binary(), binary()) ::
-          {:ok, issued_user_session()} | {:error, term()}
-  def login_environment_admin(email, password)
-      when is_binary(email) and is_binary(password) do
-    throttled(email, nil, fn ->
-      case fetch_active_user_by_email(email) do
-        {:ok, %User{user_id: @environment_admin_user_id} = user} ->
-          login_environment_admin_user(user, password)
-
-        _other ->
-          {:error, :invalid_credentials}
-      end
-    end)
-  end
-
-  @spec login_user(binary(), binary()) :: {:ok, issued_user_session()} | {:error, term()}
-  def login_user(email, password) when is_binary(email) and is_binary(password) do
-    throttled(email, nil, fn ->
-      case fetch_active_user_by_email(email) do
-        {:ok, %User{} = user} -> login_durable_user(user, password)
-        {:error, _reason} = error -> error
-      end
-    end)
-  end
-
-  @doc "Checks a signed-in user's password (Account, admin mode); throttled like `sign_in/3`."
+  @doc """
+  Checks a signed-in user's password (Account, the admin-mode step-up); throttled like
+  `sign_in/3`. The environment admin has no durable password: its environment password is checked.
+  """
   @spec verify_user_password(User.t(), binary(), keyword()) ::
           :ok | {:error, :invalid_credentials | {:too_many_attempts, pos_integer()}}
   def verify_user_password(%User{} = user, password, opts \\ []) when is_binary(password) do
@@ -363,9 +343,10 @@ defmodule Cadence.Platform.Accounts.Authentication do
     end
   end
 
+  # No memberships, so no organization; and no admin mode (that's the step-up's).
   defp login_environment_admin_user(%User{} = user, password) do
     with :ok <- verify_environment_admin_password(user, password) do
-      issue_user_session(user, @browser_session_context, nil, admin_mode?: true)
+      issue_user_session(user, @browser_session_context, nil)
     end
   end
 
@@ -452,8 +433,7 @@ defmodule Cadence.Platform.Accounts.Authentication do
     |> Repo.one()
   end
 
-  defp issue_user_session(user, session_context, current_organization_id, opts \\ [])
-       when is_list(opts) do
+  defp issue_user_session(user, session_context, current_organization_id) do
     session_token = Token.generate()
     expires_at = DateTime.utc_now() |> DateTime.add(@default_browser_session_ttl_seconds, :second)
 
@@ -474,8 +454,7 @@ defmodule Cadence.Platform.Accounts.Authentication do
            user: user,
            session_token: session_token,
            expires_at: expires_at,
-           current_organization_id: current_organization_id,
-           admin_mode?: Keyword.get(opts, :admin_mode?, false)
+           current_organization_id: current_organization_id
          }}
 
       {:error, %Changeset{} = changeset} ->

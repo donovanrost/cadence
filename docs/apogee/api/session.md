@@ -82,6 +82,11 @@ Errors: `401 unauthenticated`.
 
 ## Admin mode (L6, api-ops)
 
+- Platform authority exists only in admin mode, and this step-up is the only way in: no sign-in
+  turns it on, the environment admin's included (#1290). The environment admin signs in to an
+  ordinary session (no organization, `admin_mode: false`) and steps up here with its environment
+  password. Every entry writes `admin_mode_entered` (`details.expires_at`) to the platform audit;
+  leaving writes `admin_mode_left`.
 - `GET /session` carries `admin_mode_expires_at`: ISO time admin mode ends, or `null` when it's
   off. It drives the 'ADMIN MODE · 52:10' chip.
 - `POST /api/v1/session/admin-mode {password}` → `200 {expires_at}`: enters admin mode for

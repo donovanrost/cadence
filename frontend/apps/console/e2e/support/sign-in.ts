@@ -1,4 +1,4 @@
-import { expect, request, type Page } from "@playwright/test";
+import { expect, request, type APIRequestContext, type Page } from "@playwright/test";
 
 export interface Credentials {
   readonly email: string;
@@ -61,4 +61,28 @@ export async function signInByApi(
   } finally {
     await api.dispose();
   }
+}
+
+/**
+ * The audited admin-mode step-up (`POST /api/v1/session/admin-mode`) on a signed-in platform
+ * admin's session. Sign-in never turns admin mode on, the environment administrator's included
+ * (#1290): specs that act with platform authority enter it here, the product's own path. Pass a
+ * context's or page's `request`, which shares its cookies; the saved persona session stays
+ * outside admin mode. It lasts the server's TTL (1 h).
+ */
+export async function enterAdminModeByApi(
+  api: APIRequestContext,
+  credentials: Credentials,
+): Promise<void> {
+  const session = await api.get("/api/v1/session", { headers: { accept: "application/json" } });
+  expect(session.status(), "reading the session before the step-up").toBe(200);
+  const body = (await session.json()) as { data?: { csrf_token?: unknown } };
+  const csrf = body.data?.csrf_token;
+  expect(typeof csrf, "the session carries a CSRF token").toBe("string");
+  const res = await api.post("/api/v1/session/admin-mode", {
+    headers: { "x-csrf-token": String(csrf), accept: "application/json" },
+    data: { password: credentials.password },
+  });
+  // Never print the request: only the status says what went wrong.
+  expect(res.status(), `entering admin mode as ${credentials.email}`).toBe(200);
 }

@@ -9,7 +9,7 @@ python3 - "$path" <<'PY'
 import os, sys
 sys.path.insert(0, "scripts/qa/measure")
 from client import Client
-c = Client(os.environ["CADENCE_ADMIN_EMAIL"], os.environ["CADENCE_ADMIN_PASSWORD"])
+c = Client(os.environ["CADENCE_ADMIN_EMAIL"], os.environ["CADENCE_ADMIN_PASSWORD"], admin_mode=True)
 for _ in range(5):
     c.get(f"/api/v1/missions/{os.environ['E2E_MISSION_ID']}{sys.argv[1]}")
 PY

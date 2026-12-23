@@ -26,6 +26,14 @@ const signedIn = await api.post("/api/v1/auth/sign-in", {
   data: { email: process.env.CADENCE_ADMIN_EMAIL ?? "admin@example.com", password: process.env.CADENCE_ADMIN_PASSWORD },
 });
 if (signedIn.status() !== 200) throw new Error(`sign-in failed: ${signedIn.status()}`);
+// The environment administrator has no membership: it reads the mission in admin mode, which only
+// the audited step-up turns on (#1290). Sign-in renewed the session, so take its new CSRF token.
+const session = (await (await api.get("/api/v1/session", { headers: { accept: "application/json" } })).json()).data;
+const steppedUp = await api.post("/api/v1/session/admin-mode", {
+  headers: { "x-csrf-token": session.csrf_token, accept: "application/json" },
+  data: { password: process.env.CADENCE_ADMIN_PASSWORD },
+});
+if (steppedUp.status() !== 200) throw new Error(`admin-mode step-up failed: ${steppedUp.status()}`);
 const storageState = await api.storageState();
 
 const browser = await chromium.launch();

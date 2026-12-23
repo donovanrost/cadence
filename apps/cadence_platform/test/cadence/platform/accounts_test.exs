@@ -3,7 +3,9 @@ defmodule Cadence.Platform.AccountsTest do
 
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Organizations
+  alias Cadence.Platform.PlatformAudit
   alias Cadence.Platform.UserMemberships
 
   alias Cadence.Platform.Accounts.Contracts.User
@@ -56,15 +58,28 @@ defmodule Cadence.Platform.AccountsTest do
       assert {:error, :invalid_credentials} = Accounts.sign_in("ops@example.com", "pw-123")
     end
 
-    test "environment admin with configured credentials signs in directly to admin mode" do
-      assert {:ok, _user} =
+    # #1290: no sign-in carries platform authority; admin mode is the audited step-up's.
+    test "environment admin signs in to an ordinary session: no organization, no admin mode" do
+      assert {:ok, user} =
                Auth.reconcile_environment_admin(environment_admin_policy())
 
       assert {:ok, session} =
                Accounts.sign_in(@environment_admin_email, @environment_admin_password)
 
       assert is_binary(session.session_token)
-      assert session.admin_mode?
+      assert session.current_organization_id == nil
+      refute Map.has_key?(session, :admin_mode?)
+      refute Enum.any?(PlatformAudit.list_events(), &(&1.action == "admin_mode_entered"))
+
+      assert {:ok, scope} = Auth.authenticate_browser_session(session.session_token)
+      refute Scope.admin_mode?(scope)
+      assert Scope.platform_admin_eligible?(scope)
+
+      # The step-up's password check takes the environment password (it has no durable one).
+      assert :ok = Accounts.verify_user_password(user, @environment_admin_password)
+
+      assert {:error, :invalid_credentials} =
+               Accounts.verify_user_password(user, "not-the-environment-password")
     end
 
     test "environment admin with wrong password fails with :invalid_credentials" do
