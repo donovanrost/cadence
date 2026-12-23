@@ -10,12 +10,14 @@ defmodule Cadence.DataConnections.DataSourceCredentials.ReferenceRow do
   alias Cadence.Flight.DataSources.SourceCredentialReference
   alias Cadence.Platform.JsonDocument
 
-  @primary_key {:credentials_ref, :string, autogenerate: false}
+  # A reference name is the organization's own (#1295): unique within it, not across tenants.
+  @primary_key false
   @timestamps_opts [type: :utc_datetime_usec]
 
   @schema_prefix "data_connections"
   schema "data_source_credential_references" do
-    field(:organization_id, :string)
+    field(:organization_id, :string, primary_key: true)
+    field(:credentials_ref, :string, primary_key: true)
     field(:mission_id, :string)
     field(:data_source_id, :string)
     field(:owner, :string)
@@ -75,6 +77,9 @@ defmodule Cadence.DataConnections.DataSourceCredentials.ReferenceRow do
     |> validate_inclusion(:kind, @kinds)
     |> validate_inclusion(:status, @statuses)
     |> validate_number(:credential_version, greater_than: 0)
+    |> unique_constraint([:organization_id, :credentials_ref],
+      name: :data_source_credential_references_pkey
+    )
     |> validate_metadata_has_no_secrets()
     |> foreign_key_constraint(:organization_id, name: :data_source_credentials_org_fk)
     |> foreign_key_constraint(:mission_id, name: :data_source_credentials_org_mission_fk)

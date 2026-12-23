@@ -563,8 +563,12 @@ defmodule Cadence.DataConnections.DataSources do
 
   defp validate_data_source_credentials(%DataSource{credentials_ref: nil}), do: :ok
 
+  # A reference is an organization's own (#1295): a source with none can't name one.
+  defp validate_data_source_credentials(%DataSource{organization_id: nil}),
+    do: {:error, :credential_reference_not_found}
+
   defp validate_data_source_credentials(%DataSource{} = data_source) do
-    case DataSourceCredentials.resolve(data_source.credentials_ref,
+    case DataSourceCredentials.resolve(data_source.organization_id, data_source.credentials_ref,
            organization_id: data_source.organization_id,
            mission_id: data_source.mission_id,
            data_source_id: data_source.data_source_id

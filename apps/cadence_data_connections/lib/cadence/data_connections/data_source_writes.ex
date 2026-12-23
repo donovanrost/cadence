@@ -415,7 +415,9 @@ defmodule Cadence.DataConnections.DataSourceWrites do
        do: :ok
 
   defp maybe_register_credentials(attrs, organization_id, mission_id, payload, scope) do
-    case DataSourceCredentials.fetch_reference(attrs.credentials_ref) do
+    # Looked up in this organization only (#1295): another tenant's reference of the same name is
+    # a different reference, and nothing here depends on it.
+    case DataSourceCredentials.fetch_reference(organization_id, attrs.credentials_ref) do
       {:ok, _reference} ->
         :ok
 
@@ -636,6 +638,7 @@ defmodule Cadence.DataConnections.DataSourceWrites do
   defp rotate_current_reference(scope, mission_id, action_id, source) do
     with {:ok, reference, event} <-
            DataSourceCredentials.rotate_reference(
+             scope.organization_id,
              source.credentials_ref,
              %{
                data_source_id: source.data_source_id,
@@ -658,7 +661,8 @@ defmodule Cadence.DataConnections.DataSourceWrites do
 
     with :ok <-
            maybe_register_credentials(attrs, scope.organization_id, mission_id, payload, scope),
-         {:ok, reference} <- DataSourceCredentials.fetch_reference(credentials_ref),
+         {:ok, reference} <-
+           DataSourceCredentials.fetch_reference(scope.organization_id, credentials_ref),
          :ok <- reference_scope(reference, scope.organization_id, mission_id, source),
          {:ok, persisted} <-
            DataSources.persist_data_source(%DataSource{source | credentials_ref: credentials_ref},
@@ -671,8 +675,8 @@ defmodule Cadence.DataConnections.DataSourceWrites do
 
   defp rotation_attrs(%DataSource{} = source, credentials_ref) do
     current =
-      case source.credentials_ref &&
-             DataSourceCredentials.fetch_reference(source.credentials_ref) do
+      case source.credentials_ref && source.organization_id &&
+             DataSourceCredentials.fetch_reference(source.organization_id, source.credentials_ref) do
         {:ok, reference} -> reference
         _none -> nil
       end

@@ -5,6 +5,9 @@ defmodule Cadence.DataConnections.DataSourceCredentials do
   This context manages non-secret references only. It records lifecycle events
   and resolves a reference to a descriptor adapters can use to ask a future
   secret-management subsystem for material under authz/audit controls.
+
+  A reference name is the organization's own (#1295): every lookup and change names the
+  organization, and two organizations may hold the same name without seeing each other.
   """
 
   import Ecto.Query
@@ -67,10 +70,11 @@ defmodule Cadence.DataConnections.DataSourceCredentials do
     |> unwrap_transaction()
   end
 
-  @spec rotate_reference(binary(), map(), keyword()) :: write_result()
-  def rotate_reference(credentials_ref, attrs \\ %{}, opts \\ [])
-      when is_binary(credentials_ref) and is_map(attrs) and is_list(opts) do
-    mutate_reference(credentials_ref, :rotated, attrs, opts, fn
+  @spec rotate_reference(binary(), binary(), map(), keyword()) :: write_result()
+  def rotate_reference(organization_id, credentials_ref, attrs \\ %{}, opts \\ [])
+      when is_binary(organization_id) and is_binary(credentials_ref) and is_map(attrs) and
+             is_list(opts) do
+    mutate_reference(organization_id, credentials_ref, :rotated, attrs, opts, fn
       %SourceCredentialReference{} = current, occurred_at ->
         %SourceCredentialReference{
           current
@@ -85,46 +89,51 @@ defmodule Cadence.DataConnections.DataSourceCredentials do
     end)
   end
 
-  @spec disable_reference(binary(), map(), keyword()) :: write_result()
-  def disable_reference(credentials_ref, attrs \\ %{}, opts \\ [])
-      when is_binary(credentials_ref) and is_map(attrs) and is_list(opts) do
-    mutate_reference(credentials_ref, :disabled, attrs, opts, fn
+  @spec disable_reference(binary(), binary(), map(), keyword()) :: write_result()
+  def disable_reference(organization_id, credentials_ref, attrs \\ %{}, opts \\ [])
+      when is_binary(organization_id) and is_binary(credentials_ref) and is_map(attrs) and
+             is_list(opts) do
+    mutate_reference(organization_id, credentials_ref, :disabled, attrs, opts, fn
       %SourceCredentialReference{} = current, occurred_at ->
         %SourceCredentialReference{current | status: :disabled, disabled_at: occurred_at}
     end)
   end
 
-  @spec enable_reference(binary(), map(), keyword()) :: write_result()
-  def enable_reference(credentials_ref, attrs \\ %{}, opts \\ [])
-      when is_binary(credentials_ref) and is_map(attrs) and is_list(opts) do
-    mutate_reference(credentials_ref, :enabled, attrs, opts, fn
+  @spec enable_reference(binary(), binary(), map(), keyword()) :: write_result()
+  def enable_reference(organization_id, credentials_ref, attrs \\ %{}, opts \\ [])
+      when is_binary(organization_id) and is_binary(credentials_ref) and is_map(attrs) and
+             is_list(opts) do
+    mutate_reference(organization_id, credentials_ref, :enabled, attrs, opts, fn
       %SourceCredentialReference{} = current, _occurred_at ->
         %SourceCredentialReference{current | status: :active, disabled_at: nil}
     end)
   end
 
-  @spec fetch_reference(binary()) ::
+  @spec fetch_reference(binary(), binary()) ::
           {:ok, SourceCredentialReference.t()} | {:error, :credential_reference_not_found}
-  def fetch_reference(credentials_ref) when is_binary(credentials_ref) do
-    case Repo.get(DashboardSourceCredentialReferenceRow, credentials_ref) do
+  def fetch_reference(organization_id, credentials_ref)
+      when is_binary(organization_id) and is_binary(credentials_ref) do
+    case reference_row(organization_id, credentials_ref) do
       nil -> {:error, :credential_reference_not_found}
       row -> {:ok, DashboardSourceCredentialReferenceRow.to_domain(row)}
     end
   end
 
-  @spec resolve(binary(), keyword()) ::
+  @spec resolve(binary(), binary(), keyword()) ::
           {:ok, ResolvedSourceCredential.t()}
           | {:error,
              :credential_reference_not_found | :credential_disabled | :credential_scope_mismatch}
-  def resolve(credentials_ref, opts \\ []) when is_binary(credentials_ref) and is_list(opts) do
-    with {:ok, %SourceCredentialReference{} = reference} <- fetch_reference(credentials_ref),
+  def resolve(organization_id, credentials_ref, opts \\ [])
+      when is_binary(organization_id) and is_binary(credentials_ref) and is_list(opts) do
+    with {:ok, %SourceCredentialReference{} = reference} <-
+           fetch_reference(organization_id, credentials_ref),
          :ok <- ensure_active(reference),
          :ok <- ensure_scope(reference, opts) do
       {:ok, ResolvedSourceCredential.from_reference(reference)}
     end
   end
 
-  @spec resolve_material(binary(), keyword()) ::
+  @spec resolve_material(binary(), binary(), keyword()) ::
           {:ok, SourceCredentialMaterial.t()}
           | {:error,
              :credential_reference_not_found
@@ -133,11 +142,12 @@ defmodule Cadence.DataConnections.DataSourceCredentials do
              | {:credential_material_authorization_denied, term()}
              | :credential_material_resolver_not_configured
              | {:credential_material_resolution_failed, term()}}
-  def resolve_material(credentials_ref, opts \\ [])
-      when is_binary(credentials_ref) and is_list(opts) do
+  def resolve_material(organization_id, credentials_ref, opts \\ [])
+      when is_binary(organization_id) and is_binary(credentials_ref) and is_list(opts) do
     opts = Secrets.data_source_options(opts)
 
-    with {:ok, %ResolvedSourceCredential{} = credential} <- resolve(credentials_ref, opts) do
+    with {:ok, %ResolvedSourceCredential{} = credential} <-
+           resolve(organization_id, credentials_ref, opts) do
       result =
         with :ok <- authorize_material_resolution(credential, opts),
              {:ok, material} <- resolve_secret_material(credential, opts) do
@@ -165,24 +175,27 @@ defmodule Cadence.DataConnections.DataSourceCredentials do
     |> Enum.map(&DashboardSourceCredentialReferenceRow.to_domain/1)
   end
 
-  @spec list_events(binary(), keyword()) :: [SourceCredentialEvent.t()]
-  def list_events(credentials_ref, opts \\ [])
-      when is_binary(credentials_ref) and is_list(opts) do
+  @spec list_events(binary(), binary(), keyword()) :: [SourceCredentialEvent.t()]
+  def list_events(organization_id, credentials_ref, opts \\ [])
+      when is_binary(organization_id) and is_binary(credentials_ref) and is_list(opts) do
     limit = Keyword.get(opts, :limit, 100)
 
     DashboardSourceCredentialEventRow
-    |> where([row], row.credentials_ref == ^credentials_ref)
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.credentials_ref == ^credentials_ref
+    )
     |> order_by([row], desc: row.occurred_at, desc: row.inserted_at)
     |> limit(^limit)
     |> Repo.all()
     |> Enum.map(&DashboardSourceCredentialEventRow.to_domain/1)
   end
 
-  defp mutate_reference(credentials_ref, event_type, attrs, opts, update_fun) do
+  defp mutate_reference(organization_id, credentials_ref, event_type, attrs, opts, update_fun) do
     occurred_at = occurred_at(attrs, opts)
 
     Repo.transaction(fn ->
-      case Repo.get(DashboardSourceCredentialReferenceRow, credentials_ref) do
+      case reference_row(organization_id, credentials_ref, lock: true) do
         nil ->
           Repo.rollback(:credential_reference_not_found)
 
@@ -237,6 +250,14 @@ defmodule Cadence.DataConnections.DataSourceCredentials do
       occurred_at: occurred_at,
       payload: get_attr(attrs, :payload, %{})
     })
+  end
+
+  defp reference_row(organization_id, credentials_ref, opts \\ []) do
+    DashboardSourceCredentialReferenceRow
+    |> where([row], row.organization_id == ^organization_id)
+    |> where([row], row.credentials_ref == ^credentials_ref)
+    |> then(fn query -> if opts[:lock], do: lock(query, "FOR UPDATE"), else: query end)
+    |> Repo.one()
   end
 
   defp ensure_active(%SourceCredentialReference{status: :active}), do: :ok

@@ -4,6 +4,7 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesAPITest do
 
   @moduletag :capture_log
 
+  alias Cadence.DataConnections.DataSourceCredentials
   alias Cadence.DataConnections.DataSources
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias CadenceWeb.TestFixtures
@@ -115,6 +116,33 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesAPITest do
 
     assert ours["id"] in Enum.map(sources, & &1["id"])
     refute theirs["id"] in Enum.map(sources, & &1["id"])
+  end
+
+  # #1295: a credential reference is the organization's own name for its secret. It was a global
+  # key, so a second organization registering the same name got no reference and a source that
+  # couldn't resolve its credentials.
+  test "W1 in two organizations with the same credential reference: each gets its own", c do
+    other_org = TestFixtures.persist_org!()
+    other_user = TestFixtures.persist_user!()
+    TestFixtures.grant_membership!(other_user, other_org, role: :organization_admin)
+    other_mission = TestFixtures.persist_mission!(other_org)
+    other = %{c | conn: TestFixtures.member_conn(other_user), mission: other_mission}
+
+    theirs = register_byo!(other, "Customer QuestDB", "mission_isolated")
+    ours = register_byo!(c, "Customer QuestDB", "mission_isolated")
+
+    comparable = &Map.drop(&1, ["id"])
+    assert comparable.(ours) == comparable.(theirs)
+
+    for {org, source} <- [{c.org, ours}, {other_org, theirs}] do
+      assert {:ok, reference} =
+               DataSourceCredentials.fetch_reference(
+                 org.organization_id,
+                 "secret://l11-test/mission_isolated"
+               )
+
+      assert reference.data_source_id == source["id"]
+    end
   end
 
   test "R2 shows the source with its bindings and runs; unknown is 404", c do

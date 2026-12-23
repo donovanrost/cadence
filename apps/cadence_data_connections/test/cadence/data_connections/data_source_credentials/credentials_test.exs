@@ -52,7 +52,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     assert listed_reference.credentials_ref == @credentials_ref
 
     assert {:ok, %ResolvedSourceCredential{} = resolved} =
-             SourceCredentials.resolve(@credentials_ref,
+             SourceCredentials.resolve(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: @mission_id,
                data_source_id: @data_source_id
@@ -77,7 +77,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
              )
 
     assert {:ok, resolved} =
-             SourceCredentials.resolve(@credentials_ref,
+             SourceCredentials.resolve(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: @mission_id,
                data_source_id: @data_source_id
@@ -137,7 +137,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     end
 
     assert {:ok, %SourceCredentialMaterial{} = material} =
-             SourceCredentials.resolve_material(@credentials_ref,
+             SourceCredentials.resolve_material(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: @mission_id,
                data_source_id: @data_source_id,
@@ -179,7 +179,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     end
 
     assert {:ok, %SourceCredentialMaterial{}} =
-             SourceCredentials.resolve_material(@credentials_ref,
+             SourceCredentials.resolve_material(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: @mission_id,
                data_source_id: @data_source_id,
@@ -220,7 +220,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     end
 
     assert {:error, {:credential_material_resolution_failed, {:vault_unavailable, _details}}} =
-             SourceCredentials.resolve_material(@credentials_ref,
+             SourceCredentials.resolve_material(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: @mission_id,
                data_source_id: @data_source_id,
@@ -266,7 +266,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     assert {:error,
             {:credential_material_authorization_denied,
              {:missing_permission, %{policy: "secret-policy"}}}} =
-             SourceCredentials.resolve_material(@credentials_ref,
+             SourceCredentials.resolve_material(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: @mission_id,
                data_source_id: @data_source_id,
@@ -306,7 +306,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     assert {:ok, _reference, _event} = SourceCredentials.register_reference(reference_attrs())
 
     assert {:error, :credential_material_resolver_not_configured} =
-             SourceCredentials.resolve_material(@credentials_ref,
+             SourceCredentials.resolve_material(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: @mission_id,
                data_source_id: @data_source_id
@@ -321,7 +321,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     end
 
     assert {:ok, %SourceCredentialMaterial{} = material} =
-             SourceCredentials.resolve_material(@credentials_ref,
+             SourceCredentials.resolve_material(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: @mission_id,
                data_source_id: @data_source_id,
@@ -339,6 +339,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
 
     assert {:ok, rotated_reference, rotated_event} =
              SourceCredentials.rotate_reference(
+               @organization_id,
                @credentials_ref,
                %{
                  metadata: %{external_version_ref: "vault-version-2"},
@@ -361,7 +362,9 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     assert rotated_event.current_credential_version == 2
     assert rotated_event.payload["external_version_ref"] == "vault-version-2"
 
-    assert [latest_event, first_event] = SourceCredentials.list_events(@credentials_ref)
+    assert [latest_event, first_event] =
+             SourceCredentials.list_events(@organization_id, @credentials_ref)
+
     assert latest_event.event_type == :rotated
     assert first_event.event_type == :registered
   end
@@ -370,7 +373,7 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     assert {:ok, _reference, _event} = SourceCredentials.register_reference(reference_attrs())
 
     assert {:ok, disabled_reference, disabled_event} =
-             SourceCredentials.disable_reference(@credentials_ref, %{},
+             SourceCredentials.disable_reference(@organization_id, @credentials_ref, %{},
                actor_id: "operator-3",
                occurred_at: ~U[2026-06-21 18:00:00Z]
              )
@@ -380,10 +383,12 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     assert disabled_event.event_type == :disabled
     assert disabled_event.previous_status == :active
     assert disabled_event.current_status == :disabled
-    assert {:error, :credential_disabled} = SourceCredentials.resolve(@credentials_ref)
+
+    assert {:error, :credential_disabled} =
+             SourceCredentials.resolve(@organization_id, @credentials_ref)
 
     assert {:ok, enabled_reference, enabled_event} =
-             SourceCredentials.enable_reference(@credentials_ref, %{},
+             SourceCredentials.enable_reference(@organization_id, @credentials_ref, %{},
                actor_id: "operator-4",
                occurred_at: ~U[2026-06-21 19:00:00Z]
              )
@@ -393,27 +398,72 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     assert enabled_event.event_type == :enabled
     assert enabled_event.previous_status == :disabled
     assert enabled_event.current_status == :active
-    assert {:ok, %ResolvedSourceCredential{}} = SourceCredentials.resolve(@credentials_ref)
+
+    assert {:ok, %ResolvedSourceCredential{}} =
+             SourceCredentials.resolve(@organization_id, @credentials_ref)
   end
 
   test "resolver enforces requested organization mission and data source scope" do
     assert {:ok, _reference, _event} = SourceCredentials.register_reference(reference_attrs())
 
-    assert {:error, :credential_scope_mismatch} =
-             SourceCredentials.resolve(@credentials_ref, organization_id: "other-org")
+    assert {:error, :credential_reference_not_found} =
+             SourceCredentials.resolve("other-org", @credentials_ref)
 
     assert {:error, :credential_scope_mismatch} =
-             SourceCredentials.resolve(@credentials_ref,
+             SourceCredentials.resolve(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: "other-mission"
              )
 
     assert {:error, :credential_scope_mismatch} =
-             SourceCredentials.resolve(@credentials_ref,
+             SourceCredentials.resolve(@organization_id, @credentials_ref,
                organization_id: @organization_id,
                mission_id: @mission_id,
                data_source_id: "other-source"
              )
+  end
+
+  # #1295: a reference name is the organization's own.
+  test "two organizations hold the same reference name independently" do
+    persist_mission_scope("org-source-credentials-b", "mission-source-credentials-b")
+
+    assert {:ok, reference_a, _event} = SourceCredentials.register_reference(reference_attrs())
+
+    assert {:ok, reference_b, _event} =
+             SourceCredentials.register_reference(
+               reference_attrs(
+                 organization_id: "org-source-credentials-b",
+                 mission_id: "mission-source-credentials-b",
+                 data_source_id: "other-org-source"
+               )
+             )
+
+    assert reference_a.credentials_ref == reference_b.credentials_ref
+
+    assert {:ok, %ResolvedSourceCredential{data_source_id: @data_source_id}} =
+             SourceCredentials.resolve(@organization_id, @credentials_ref)
+
+    assert {:ok, %ResolvedSourceCredential{data_source_id: "other-org-source"}} =
+             SourceCredentials.resolve("org-source-credentials-b", @credentials_ref)
+
+    assert {:ok, disabled, _event} =
+             SourceCredentials.disable_reference("org-source-credentials-b", @credentials_ref)
+
+    assert disabled.status == :disabled
+
+    assert {:ok, %ResolvedSourceCredential{}} =
+             SourceCredentials.resolve(@organization_id, @credentials_ref)
+
+    assert [_registered] = SourceCredentials.list_events(@organization_id, @credentials_ref)
+  end
+
+  test "registering a reference name twice in one organization is refused" do
+    assert {:ok, _reference, _event} = SourceCredentials.register_reference(reference_attrs())
+
+    assert {:error, %Ecto.Changeset{} = changeset} =
+             SourceCredentials.register_reference(reference_attrs())
+
+    assert changeset.errors != []
   end
 
   test "rejects secret-shaped metadata and event payloads" do
@@ -427,13 +477,15 @@ defmodule Cadence.DataConnections.DataSourceCredentials.CredentialsTest do
     assert {:ok, reference, _event} = SourceCredentials.register_reference(reference_attrs())
 
     assert {:error, %Ecto.Changeset{} = rotation_changeset} =
-             SourceCredentials.rotate_reference(@credentials_ref, %{
+             SourceCredentials.rotate_reference(@organization_id, @credentials_ref, %{
                payload: %{token: "plaintext"}
              })
 
     assert "must not embed credentials or secrets" in field_errors(rotation_changeset, :payload)
 
-    assert {:ok, fetched_reference} = SourceCredentials.fetch_reference(@credentials_ref)
+    assert {:ok, fetched_reference} =
+             SourceCredentials.fetch_reference(@organization_id, @credentials_ref)
+
     assert fetched_reference.credential_version == reference.credential_version
   end
 

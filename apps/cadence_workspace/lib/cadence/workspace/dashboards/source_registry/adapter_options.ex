@@ -108,13 +108,18 @@ defmodule Cadence.Workspace.Dashboards.SourceRegistry.AdapterOptions do
     end
   end
 
+  # A reference is an organization's own (#1295); a platform-shared source names none.
+  defp resolve_source_credential(%DataSource{organization_id: nil}, _opts),
+    do: {:error, :credential_reference_not_found}
+
   defp resolve_source_credential(%DataSource{} = data_source, opts) do
     resolver_opts = credential_resolver_opts(data_source, opts)
+    %DataSource{organization_id: organization_id, credentials_ref: ref} = data_source
 
     if credential_material_resolver_configured?(opts) do
-      DataSourceReads.resolve_credential_material(data_source.credentials_ref, resolver_opts)
+      DataSourceReads.resolve_credential_material(organization_id, ref, resolver_opts)
     else
-      DataSourceReads.resolve_credential(data_source.credentials_ref, resolver_opts)
+      DataSourceReads.resolve_credential(organization_id, ref, resolver_opts)
     end
   end
 

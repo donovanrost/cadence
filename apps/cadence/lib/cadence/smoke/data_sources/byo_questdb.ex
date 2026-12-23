@@ -269,7 +269,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   end
 
   defp ensure_credential_reference(context, opts) do
-    case SourceCredentials.fetch_reference(context.credentials_ref) do
+    case SourceCredentials.fetch_reference(context.organization_id, context.credentials_ref) do
       {:ok, reference} ->
         {:ok, reference}
 
@@ -325,6 +325,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
 
   defp resolve_material(context, %DataSource{} = _data_source, opts) do
     SourceCredentials.resolve_material(
+      context.organization_id,
       context.credentials_ref,
       source_material_opts(context, opts)
     )

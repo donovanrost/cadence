@@ -41,13 +41,15 @@ defmodule Cadence.DataConnections.DataSourceViews do
   defdelegate fetch_data_source(data_source_id), to: Definitions
   defdelegate fetch_data_binding(binding_id), to: Definitions
 
-  defdelegate fetch_credential_reference(credentials_ref),
+  defdelegate fetch_credential_reference(organization_id, credentials_ref),
     to: DataSourceCredentials,
     as: :fetch_reference
 
-  defdelegate resolve_credential(credentials_ref, opts), to: DataSourceCredentials, as: :resolve
+  defdelegate resolve_credential(organization_id, credentials_ref, opts),
+    to: DataSourceCredentials,
+    as: :resolve
 
-  defdelegate resolve_credential_material(credentials_ref, opts),
+  defdelegate resolve_credential_material(organization_id, credentials_ref, opts),
     to: DataSourceCredentials,
     as: :resolve_material
 

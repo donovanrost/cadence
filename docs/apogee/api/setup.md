@@ -1487,7 +1487,9 @@ bindings can be written. A platform-shared one needs a platform admin in admin m
     name, so it says nothing about other organizations' sources (#1292). `display_name` is the
     name people read; two sources may share one. The platform-shared sources keep their fixed
     ids (`managed_questdb_primary`, ...).
-  - `credentials_ref` is required for `byo_tsdb`.
+  - `credentials_ref` is required for `byo_tsdb`. It is the organization's own name for its
+    secret: unique within the organization, and another organization may use the same name
+    without either one seeing the other (#1295).
   - `422 invalid_params` with `details.field`.
 - `POST /data-sources/:id/disable` and `/enable` → `{source}`. `409 data_source_state {state}`
   when it's already in that state.

@@ -101,7 +101,7 @@ defmodule Cadence.Integration.Smoke.DataSources.BYOQuestDBTest do
     assert {:error, :data_binding_not_found} = DataSources.fetch_data_binding(@binding_id)
 
     assert {:error, :credential_reference_not_found} =
-             SourceCredentials.fetch_reference(@credentials_ref)
+             SourceCredentials.fetch_reference(@organization_id, @credentials_ref)
   end
 
   test "retries dashboard history read until the external write is visible" do

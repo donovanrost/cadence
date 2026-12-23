@@ -206,14 +206,25 @@ defmodule Cadence.DataConnections.DataSourceOperations.SourceOperations do
 
   defp resolve_probe_credentials(%DataSource{credentials_ref: nil}, _opts), do: {:ok, nil}
 
+  defp resolve_probe_credentials(%DataSource{organization_id: nil}, _opts),
+    do: {:unavailable, :credential_reference_not_found}
+
   defp resolve_probe_credentials(%DataSource{} = data_source, opts) do
     resolver_opts = credential_resolver_opts(data_source, opts)
 
     resolver_result =
       if credential_material_resolver_configured?(opts) do
-        DataSourceCredentials.resolve_material(data_source.credentials_ref, resolver_opts)
+        DataSourceCredentials.resolve_material(
+          data_source.organization_id,
+          data_source.credentials_ref,
+          resolver_opts
+        )
       else
-        DataSourceCredentials.resolve(data_source.credentials_ref, resolver_opts)
+        DataSourceCredentials.resolve(
+          data_source.organization_id,
+          data_source.credentials_ref,
+          resolver_opts
+        )
       end
 
     case resolver_result do

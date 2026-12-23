@@ -34,7 +34,10 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceRunsAPITest do
              DataSources.fetch_data_source(id)
 
     assert {:ok, %{credential_version: 1}} =
-             DataSourceCredentials.fetch_reference("secret://l11-runs/second")
+             DataSourceCredentials.fetch_reference(
+               c.org.organization_id,
+               "secret://l11-runs/second"
+             )
 
     c.conn
     |> post(api(c, "/data-sources/#{id}/credential"), %{
@@ -43,7 +46,10 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceRunsAPITest do
     |> json_response(200)
 
     assert {:ok, %{credential_version: 2}} =
-             DataSourceCredentials.fetch_reference("secret://l11-runs/second")
+             DataSourceCredentials.fetch_reference(
+               c.org.organization_id,
+               "secret://l11-runs/second"
+             )
 
     # Another source's reference isn't this source's to take.
     other = register_byo!(c, "Other QuestDB", "secret://l11-runs/other")

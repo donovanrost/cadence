@@ -64,7 +64,7 @@ defmodule Cadence.DataConnections.DataSourceDirectory do
       last_received_at: last_received_at,
       expected_interval_s: if(is_integer(interval), do: interval),
       stale: stale(last_received_at, interval, now),
-      credentials: credentials(source.credentials_ref)
+      credentials: credentials(source.organization_id, source.credentials_ref)
     }
   end
 
@@ -130,10 +130,12 @@ defmodule Cadence.DataConnections.DataSourceDirectory do
   defp mask(ref),
     do: String.slice(ref, 0, 8) <> "…" <> String.slice(ref, -4, 4)
 
-  defp credentials(nil), do: nil
+  defp credentials(_organization_id, nil), do: nil
+  # A platform-shared source has no organization and so no reference of its own (#1295).
+  defp credentials(nil, _ref), do: %{status: :none, rotated_at: nil}
 
-  defp credentials(ref) do
-    case DataSourceViews.fetch_credential_reference(ref) do
+  defp credentials(organization_id, ref) do
+    case DataSourceViews.fetch_credential_reference(organization_id, ref) do
       {:ok, %SourceCredentialReference{} = reference} ->
         %{
           status: if(reference.status == :active, do: :valid, else: :expired),
