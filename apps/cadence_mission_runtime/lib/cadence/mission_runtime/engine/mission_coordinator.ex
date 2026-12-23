@@ -9,7 +9,6 @@ defmodule Cadence.MissionRuntime.Engine.MissionCoordinator do
 
   require Logger
 
-  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Engine
   alias Cadence.MissionRuntime.Engine.Cluster
@@ -92,30 +91,11 @@ defmodule Cadence.MissionRuntime.Engine.MissionCoordinator do
     end
   end
 
-  @spec binding_set_for_partition(binary(), PartitionKey.t()) ::
-          {:ok, BindingSet.t()} | {:error, term()}
-  def binding_set_for_partition(mission_id, %PartitionKey{} = partition_key)
-      when is_binary(mission_id) do
-    binding_set_for_partition(ProcessNamespace.default(), mission_id, partition_key)
-  end
-
-  @spec binding_set_for_partition(ProcessNamespace.t(), binary(), PartitionKey.t()) ::
-          {:ok, BindingSet.t()} | {:error, term()}
-  def binding_set_for_partition(
-        %ProcessNamespace{} = process_namespace,
-        mission_id,
-        %PartitionKey{} = partition_key
-      )
-      when is_binary(mission_id) do
-    partition_call(
-      process_namespace,
-      mission_id,
-      partition_key,
-      :binding_set,
-      {:binding_set_for_partition, partition_key}
-    )
-  end
-
+  @doc """
+  Routes a snapshot request through the coordinator like any partition request, so it starts the
+  partition's owner on demand (through its backoff). Inside the mission runtime only; the read
+  other areas use is `Cadence.MissionRuntime.Engine.partition_snapshot/3`, which starts nothing.
+  """
   @spec partition_snapshot(binary(), PartitionKey.t()) :: {:ok, map()} | {:error, term()}
   def partition_snapshot(mission_id, %PartitionKey{} = partition_key)
       when is_binary(mission_id) do

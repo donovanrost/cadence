@@ -1016,3 +1016,8 @@ The console mission scope serves realized-contact runtime snapshots under
 
 People use a mission-admin session. The path endpoint also accepts a mission-authorized service
 identity bearing its token, which the simulator uses to discover live connection settings.
+
+A snapshot is a read: it never starts the mission's runtime, a contact or a path (#1291). What
+isn't running answers 404 with its code: `mission_runtime_not_running`,
+`realized_contact_runtime_not_running` or `path_runtime_not_running`. A runtime too busy to
+answer, or gone mid-read, answers 503 `runtime_snapshot_unavailable`.

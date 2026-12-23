@@ -3,7 +3,6 @@ defmodule Cadence.MissionRuntime.Engine do
   Supervised data-plane boundary for mission and partition execution.
   """
 
-  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionRuntime.Dispatch.Contracts.DispatchDecision
   alias Cadence.MissionRuntime.Engine.Cluster
@@ -14,6 +13,7 @@ defmodule Cadence.MissionRuntime.Engine do
   alias Cadence.MissionRuntime.Engine.Drain
   alias Cadence.MissionRuntime.Engine.MissionCoordinator
   alias Cadence.MissionRuntime.Engine.MissionRuntime
+  alias Cadence.MissionRuntime.Engine.PartitionOwner
   alias Cadence.MissionRuntime.Engine.RealizedContactRuntime
   alias Cadence.MissionRuntime.Engine.RelayHandoff
   alias Cadence.MissionRuntime.ProcessNamespace
@@ -168,29 +168,6 @@ defmodule Cadence.MissionRuntime.Engine do
     :ok
   end
 
-  @spec binding_set_for_evidence(RawEvidence.t()) :: {:ok, BindingSet.t()} | {:error, term()}
-  def binding_set_for_evidence(%RawEvidence{} = raw_evidence) do
-    binding_set_for_evidence(ProcessNamespace.default(), raw_evidence)
-  end
-
-  @spec binding_set_for_evidence(ProcessNamespace.t(), RawEvidence.t()) ::
-          {:ok, BindingSet.t()} | {:error, term()}
-  def binding_set_for_evidence(
-        %ProcessNamespace{} = process_namespace,
-        %RawEvidence{} = raw_evidence
-      ) do
-    partition_key = PartitionKey.from_raw_evidence(raw_evidence)
-
-    with {:ok, _mission_runtime} <-
-           ensure_mission_started(process_namespace, raw_evidence.mission_id) do
-      MissionCoordinator.binding_set_for_partition(
-        process_namespace,
-        raw_evidence.mission_id,
-        partition_key
-      )
-    end
-  end
-
   @spec process_telemetry_ingress(RawEvidence.t()) ::
           {:ok, processing_result()} | {:error, term()}
   def process_telemetry_ingress(%RawEvidence{} = raw_evidence) do
@@ -215,6 +192,11 @@ defmodule Cadence.MissionRuntime.Engine do
     end
   end
 
+  @doc """
+  The running partition owner's snapshot. A read: it starts nothing (#1291). A mission runtime
+  that isn't running answers `{:error, :mission_runtime_not_running}` and a partition whose owner
+  isn't running `{:error, :partition_not_running}`; partitions start on ingress.
+  """
   @spec partition_snapshot(binary(), PartitionKey.t() | binary()) ::
           {:ok, map()} | {:error, term()}
   def partition_snapshot(mission_id, %PartitionKey{} = partition_key)
@@ -239,8 +221,10 @@ defmodule Cadence.MissionRuntime.Engine do
         %PartitionKey{} = partition_key
       )
       when is_binary(mission_id) do
-    with {:ok, _mission_runtime} <- ensure_mission_started(process_namespace, mission_id) do
-      MissionCoordinator.partition_snapshot(process_namespace, mission_id, partition_key)
+    with {:ok, _mission_runtime} <- running_mission(process_namespace, mission_id),
+         {:ok, partition_owner} <-
+           PartitionOwner.lookup(process_namespace, mission_id, partition_key) do
+      PartitionOwner.snapshot(partition_owner)
     end
   end
 
@@ -411,6 +395,11 @@ defmodule Cadence.MissionRuntime.Engine do
     |> Enum.sort()
   end
 
+  @doc """
+  The running contact's snapshot: its lifecycle and every path's. A read: it starts nothing
+  (#1291). A mission runtime that isn't running answers `{:error, :mission_runtime_not_running}`
+  and a contact whose coordinator isn't running `{:error, :realized_contact_runtime_not_running}`.
+  """
   @spec realized_contact_snapshot(binary(), binary()) :: {:ok, map()} | {:error, term()}
   def realized_contact_snapshot(mission_id, realized_contact_id)
       when is_binary(mission_id) and is_binary(realized_contact_id) do
@@ -425,13 +414,17 @@ defmodule Cadence.MissionRuntime.Engine do
         realized_contact_id
       )
       when is_binary(mission_id) and is_binary(realized_contact_id) do
-    with {:ok, _mission_runtime} <- ensure_mission_started(process_namespace, mission_id),
-         {:ok, realized_contact_runtime} <-
-           realized_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
-      ContactCoordinator.snapshot(realized_contact_runtime)
+    with {:ok, coordinator} <-
+           running_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
+      ContactCoordinator.snapshot(coordinator)
     end
   end
 
+  @doc """
+  One path of the running contact, with its provider and transport runtimes. A read: it starts
+  nothing (#1291), answering as `realized_contact_snapshot/3` does when the mission runtime or the
+  contact isn't running, and `{:error, {:path_runtime_not_running, path_id}}` for a path that isn't.
+  """
   @spec path_runtime_snapshot(binary(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def path_runtime_snapshot(mission_id, realized_contact_id, path_id)
       when is_binary(mission_id) and is_binary(realized_contact_id) and is_binary(path_id) do
@@ -447,10 +440,9 @@ defmodule Cadence.MissionRuntime.Engine do
         path_id
       )
       when is_binary(mission_id) and is_binary(realized_contact_id) and is_binary(path_id) do
-    with {:ok, _mission_runtime} <- ensure_mission_started(process_namespace, mission_id),
-         {:ok, realized_contact_runtime} <-
-           realized_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
-      ContactCoordinator.path_snapshot(realized_contact_runtime, path_id)
+    with {:ok, coordinator} <-
+           running_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
+      ContactCoordinator.path_snapshot(coordinator, path_id)
     end
   end
 
@@ -709,6 +701,20 @@ defmodule Cadence.MissionRuntime.Engine do
       {:ok, _realized_contact_runtime},
       realized_contact_runtime(process_namespace, mission_id, realized_contact_id)
     )
+  end
+
+  # Reads find what is running and never start it (#1291).
+  defp running_mission(process_namespace, mission_id) do
+    case runtime_pid(process_namespace, mission_id) do
+      nil -> {:error, :mission_runtime_not_running}
+      mission_runtime -> {:ok, mission_runtime}
+    end
+  end
+
+  defp running_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
+    with {:ok, _mission_runtime} <- running_mission(process_namespace, mission_id) do
+      realized_contact_coordinator(process_namespace, mission_id, realized_contact_id)
+    end
   end
 
   defp runtime_pid(process_namespace, mission_id) do

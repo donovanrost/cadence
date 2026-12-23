@@ -23,6 +23,8 @@ defmodule Cadence.Platform.SnapshotCall do
   - 4 500 ms for a path coordinator's;
   - 5 000 ms for a contact's.
 
+  A partition owner's snapshot (`:partition`, 5 000 ms) is a mission-level read outside that chain.
+
   The TCP receiver's flow-control read of its executor's queue depth uses `:flow_control`
   (5 000 ms, develop's wait), so a slow-but-alive executor doesn't stall downlink reads.
 
@@ -39,10 +41,12 @@ defmodule Cadence.Platform.SnapshotCall do
     transport: 1_000,
     provider: 3_000,
     path: 4_500,
-    contact: 5_000
+    contact: 5_000,
+    partition: 5_000
   }
 
-  @type level :: :flow_control | :component | :transport | :provider | :path | :contact
+  @type level ::
+          :flow_control | :component | :transport | :provider | :path | :contact | :partition
 
   require Logger
 

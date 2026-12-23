@@ -9,7 +9,7 @@ defmodule Cadence.MissionRuntime.Engine.MissionSupervisionTest do
 
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
-  alias Cadence.MissionRuntime.Engine.{MissionRuntime, PartitionOwner}
+  alias Cadence.MissionRuntime.Engine.{MissionCoordinator, MissionRuntime, PartitionOwner}
   alias Cadence.MissionRuntime.MissionGenerations
 
   @mission "supervision-mission"
@@ -33,8 +33,8 @@ defmodule Cadence.MissionRuntime.Engine.MissionSupervisionTest do
     assert {:ok, _} = MissionGenerations.apply(@namespace, spec)
     alpha = PartitionKey.new(%{affinity: :source_endpoint, value: "alpha"})
     beta = PartitionKey.new(%{affinity: :source_endpoint, value: "beta"})
-    assert {:ok, _} = Engine.partition_snapshot(@namespace, @mission, alpha)
-    assert {:ok, _} = Engine.partition_snapshot(@namespace, @mission, beta)
+    assert {:ok, _} = MissionCoordinator.partition_snapshot(@namespace, @mission, alpha)
+    assert {:ok, _} = MissionCoordinator.partition_snapshot(@namespace, @mission, beta)
     assert {:ok, alpha_owner} = PartitionOwner.lookup(@namespace, @mission, alpha)
     assert {:ok, beta_owner} = PartitionOwner.lookup(@namespace, @mission, beta)
     coordinator = MissionRuntime.coordinator_name(@namespace, @mission)
@@ -88,7 +88,9 @@ defmodule Cadence.MissionRuntime.Engine.MissionSupervisionTest do
     await(fn -> is_pid(GenServer.whereis(pool)) and GenServer.whereis(pool) != old end)
     assert Process.alive?(ctx.alpha_owner)
     assert Process.alive?(ctx.beta_owner)
-    assert {:ok, %{generation: 1}} = Engine.partition_snapshot(@namespace, @mission, ctx.alpha)
+
+    assert {:ok, %{generation: 1}} =
+             MissionCoordinator.partition_snapshot(@namespace, @mission, ctx.alpha)
   end
 
   test "admission loss invalidates dependent execution instead of retaining untracked owners",
@@ -97,7 +99,10 @@ defmodule Cadence.MissionRuntime.Engine.MissionSupervisionTest do
     Process.exit(admission, :kill)
     await(fn -> not Process.alive?(ctx.alpha_owner) and not Process.alive?(ctx.beta_owner) end)
     assert {:ok, %{generation: 1}} = MissionGenerations.apply(@namespace, ctx.spec)
-    assert {:ok, %{generation: 1}} = Engine.partition_snapshot(@namespace, @mission, ctx.alpha)
+
+    assert {:ok, %{generation: 1}} =
+             MissionCoordinator.partition_snapshot(@namespace, @mission, ctx.alpha)
+
     assert {:ok, replacement} = PartitionOwner.lookup(@namespace, @mission, ctx.alpha)
     assert replacement != ctx.alpha_owner
   end
@@ -113,7 +118,9 @@ defmodule Cadence.MissionRuntime.Engine.MissionSupervisionTest do
         MapSet.member?(MissionGenerations.rollout_status(@namespace, @mission).ready, ctx.alpha)
       end)
 
-      assert {:ok, %{generation: 2}} = Engine.partition_snapshot(@namespace, @mission, ctx.alpha)
+      assert {:ok, %{generation: 2}} =
+               MissionCoordinator.partition_snapshot(@namespace, @mission, ctx.alpha)
+
       before = :sys.get_state(ctx.alpha_owner)
       old = GenServer.whereis(ctx.coordinator)
       Process.exit(old, :kill)
@@ -166,7 +173,8 @@ defmodule Cadence.MissionRuntime.Engine.MissionSupervisionTest do
                MissionRuntimeSpec.identity(next)
              )
 
-    assert {:ok, %{generation: 2}} = Engine.partition_snapshot(@namespace, @mission, ctx.alpha)
+    assert {:ok, %{generation: 2}} =
+             MissionCoordinator.partition_snapshot(@namespace, @mission, ctx.alpha)
 
     await(fn ->
       PartitionOwner.lookup(@namespace, @mission, ctx.beta) == {:error, :partition_not_running}
@@ -175,7 +183,9 @@ defmodule Cadence.MissionRuntime.Engine.MissionSupervisionTest do
     before = :sys.get_state(ctx.alpha_owner)
     assert {:ok, %{generation: 2}} = MissionGenerations.apply(@namespace, next)
     assert :sys.get_state(ctx.alpha_owner) == before
-    assert {:ok, %{generation: 2}} = Engine.partition_snapshot(@namespace, @mission, ctx.beta)
+
+    assert {:ok, %{generation: 2}} =
+             MissionCoordinator.partition_snapshot(@namespace, @mission, ctx.beta)
   end
 
   test "incomplete rollout rejects rollback but can converge on a newer generation", ctx do
@@ -206,8 +216,12 @@ defmodule Cadence.MissionRuntime.Engine.MissionSupervisionTest do
 
     newer = %{next | generation: 3, activation_id: "newer"}
     assert {:ok, %{generation: 3}} = MissionGenerations.apply(@namespace, newer)
-    assert {:ok, %{generation: 3}} = Engine.partition_snapshot(@namespace, @mission, ctx.alpha)
-    assert {:ok, %{generation: 3}} = Engine.partition_snapshot(@namespace, @mission, ctx.beta)
+
+    assert {:ok, %{generation: 3}} =
+             MissionCoordinator.partition_snapshot(@namespace, @mission, ctx.alpha)
+
+    assert {:ok, %{generation: 3}} =
+             MissionCoordinator.partition_snapshot(@namespace, @mission, ctx.beta)
   end
 
   @doc false

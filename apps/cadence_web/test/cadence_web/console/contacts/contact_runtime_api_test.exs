@@ -2,6 +2,7 @@ defmodule CadenceWeb.Console.Contacts.ContactRuntimeAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Fleet.SourceEndpoints
+  alias Cadence.MissionRuntime.Engine
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Organizations
@@ -78,5 +79,41 @@ defmodule CadenceWeb.Console.Contacts.ContactRuntimeAPITest do
              conn
              |> get(String.replace(context.path_runtime_path, path_id, "missing-path"))
              |> json_response(404)
+  end
+
+  # #1291: a snapshot is a read; it never starts the mission's runtime or a contact.
+  test "a contact that isn't running reads as not running and is not started", context do
+    session = Plug.Test.init_test_session(build_conn(), %{user_session_token: context.session})
+    contact_id = context.contact.realized_contact_id
+    runtime_path = String.replace(context.runtime_path, contact_id, "missing-contact")
+    path_runtime_path = String.replace(context.path_runtime_path, contact_id, "missing-contact")
+
+    assert %{"error" => %{"code" => "realized_contact_runtime_not_running"}} =
+             session |> get(runtime_path) |> json_response(404)
+
+    assert %{"error" => %{"code" => "realized_contact_runtime_not_running"}} =
+             session |> get(path_runtime_path) |> json_response(404)
+
+    refute Engine.realized_contact_running?(context.mission_id, "missing-contact")
+  end
+
+  test "a mission whose runtime isn't running reads as not running and is not started",
+       context do
+    assert :ok = Engine.stop_mission(context.mission_id)
+    refute context.mission_id in Engine.running_mission_ids()
+    session = Plug.Test.init_test_session(build_conn(), %{user_session_token: context.session})
+    service = MissionReadModelFixtures.authorize(build_conn(), context.service_token)
+
+    assert %{"error" => %{"code" => "mission_runtime_not_running"}} =
+             session |> get(context.runtime_path) |> json_response(404)
+
+    assert %{"error" => %{"code" => "mission_runtime_not_running"}} =
+             session |> get(context.path_runtime_path) |> json_response(404)
+
+    # The read-only service bearer's route (service_access.ex) starts nothing either.
+    assert %{"error" => %{"code" => "mission_runtime_not_running"}} =
+             service |> get(context.path_runtime_path) |> json_response(404)
+
+    refute context.mission_id in Engine.running_mission_ids()
   end
 end

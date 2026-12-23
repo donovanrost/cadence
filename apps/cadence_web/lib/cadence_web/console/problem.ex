@@ -338,6 +338,8 @@ defmodule CadenceWeb.Console.Problem do
     unbooked_contact_unconfirmed:
       {409, "This contact isn't a booked pass. Confirm to release into it anyway."},
     realized_contact_not_found: {404, "Contact not found."},
+    # #1291: a runtime snapshot is a read and starts nothing, so it says what isn't running.
+    mission_runtime_not_running: {404, "The mission runtime is not running."},
     realized_contact_runtime_not_running: {404, "The contact runtime is not running."},
     path_runtime_not_running: {404, "The path runtime is not running."},
     runtime_snapshot_unavailable: {503, "The runtime snapshot is unavailable."},

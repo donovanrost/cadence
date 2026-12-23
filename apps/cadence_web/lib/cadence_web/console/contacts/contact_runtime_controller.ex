@@ -1,5 +1,8 @@
 defmodule CadenceWeb.Console.Contacts.ContactRuntimeController do
-  @moduledoc "Live realized-contact and path runtime snapshots."
+  @moduledoc """
+  Live realized-contact and path runtime snapshots. A snapshot is a read: it starts nothing
+  (#1291), so a mission runtime, contact or path that isn't running answers 404 saying which.
+  """
 
   use CadenceWeb, :controller
 
@@ -11,22 +14,28 @@ defmodule CadenceWeb.Console.Contacts.ContactRuntimeController do
   def runtime(conn, %{"realized_contact_id" => contact_id}) do
     mission_id = conn.assigns.current_mission.mission_id
 
-    with :ok <- authorize(conn, mission_id),
-         {:ok, snapshot} <- Engine.realized_contact_snapshot(mission_id, contact_id) do
-      json(conn, %{data: ContactRuntimeJSON.realized_contact_runtime_snapshot(snapshot)})
-    else
-      {:error, reason} -> failure(conn, reason)
+    case authorize(conn, mission_id) do
+      :ok ->
+        mission_id
+        |> Engine.realized_contact_snapshot(contact_id)
+        |> respond(conn, &ContactRuntimeJSON.realized_contact_runtime_snapshot/1)
+
+      {:error, reason} ->
+        Problem.respond(conn, reason)
     end
   end
 
   def path_runtime(conn, %{"realized_contact_id" => contact_id, "path_id" => path_id}) do
     mission_id = conn.assigns.current_mission.mission_id
 
-    with :ok <- authorize(conn, mission_id),
-         {:ok, snapshot} <- Engine.path_runtime_snapshot(mission_id, contact_id, path_id) do
-      json(conn, %{data: ContactRuntimeJSON.path_runtime_snapshot(snapshot)})
-    else
-      {:error, reason} -> failure(conn, reason)
+    case authorize(conn, mission_id) do
+      :ok ->
+        mission_id
+        |> Engine.path_runtime_snapshot(contact_id, path_id)
+        |> respond(conn, &ContactRuntimeJSON.path_runtime_snapshot/1)
+
+      {:error, reason} ->
+        Problem.respond(conn, reason)
     end
   end
 
@@ -39,9 +48,13 @@ defmodule CadenceWeb.Console.Contacts.ContactRuntimeController do
     })
   end
 
-  defp failure(conn, {:path_runtime_not_running, _path_id}),
-    do: Problem.respond(conn, :path_runtime_not_running)
+  defp respond({:ok, snapshot}, conn, render), do: json(conn, %{data: render.(snapshot)})
+  defp respond({:error, reason}, conn, _render), do: Problem.respond(conn, problem(reason))
 
-  defp failure(conn, reason) when is_atom(reason), do: Problem.respond(conn, reason)
-  defp failure(conn, _reason), do: Problem.respond(conn, :runtime_snapshot_unavailable)
+  # What isn't running says so; anything else (a runtime too busy to answer, or gone mid-read) is
+  # unavailable, never a raw runtime reason.
+  defp problem(:mission_runtime_not_running), do: :mission_runtime_not_running
+  defp problem(:realized_contact_runtime_not_running), do: :realized_contact_runtime_not_running
+  defp problem({:path_runtime_not_running, _path_id}), do: :path_runtime_not_running
+  defp problem(_reason), do: :runtime_snapshot_unavailable
 end

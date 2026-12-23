@@ -15,6 +15,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionOwner do
   alias Cadence.MissionRuntime.Engine.PartitionOwner.SemanticSnapshots
   alias Cadence.MissionRuntime.SemanticRuntime.Writer
   alias Cadence.Platform.ExtensionPorts
+  alias Cadence.Platform.SnapshotCall
 
   alias Cadence.Capability.Dispatch.{BindingSet, CapabilityInstance}
   alias Cadence.MissionRuntime.Dispatch.Contracts.{DispatchDecision, WorkItem}
@@ -144,7 +145,8 @@ defmodule Cadence.MissionRuntime.Engine.PartitionOwner do
 
   @spec snapshot(pid()) :: {:ok, map()} | {:error, term()}
   def snapshot(partition_owner) do
-    GenServer.call(partition_owner, :snapshot)
+    # #334: a read never takes its caller down.
+    SnapshotCall.call(partition_owner, :snapshot, :partition)
   end
 
   @spec reconcile(pid(), MissionRuntimeSpec.t(), BindingSet.t()) :: :ok

@@ -25,7 +25,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
 
   alias Cadence.MissionRuntime.Engine.Contracts.MissionRuntimeSpec
   alias Cadence.MissionRuntime.Engine.Contracts.PartitionKey
-  alias Cadence.MissionRuntime.Engine.{MissionRuntime, PartitionOwner}
+  alias Cadence.MissionRuntime.Engine.{MissionCoordinator, MissionRuntime, PartitionOwner}
   alias Cadence.MissionRuntime.MissionGenerations
 
   alias Cadence.Test.TrippingRuntimeWriter
@@ -63,7 +63,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
     spec = runtime_spec(tags[:periodic_ms])
     assert {:ok, _} = MissionGenerations.apply(@namespace, spec)
     beta = key("beta")
-    assert {:ok, _} = Engine.partition_snapshot(@namespace, @mission, beta)
+    assert {:ok, _} = MissionCoordinator.partition_snapshot(@namespace, @mission, beta)
     assert {:ok, beta_owner} = PartitionOwner.lookup(@namespace, @mission, beta)
 
     %{
@@ -78,7 +78,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
   test "a managed-application timer trip stops with a shutdown, backs off, comes back, resets",
        ctx do
     alpha = key("alpha")
-    assert {:ok, _} = Engine.partition_snapshot(@namespace, @mission, alpha)
+    assert {:ok, _} = MissionCoordinator.partition_snapshot(@namespace, @mission, alpha)
     {:ok, owner} = PartitionOwner.lookup(@namespace, @mission, alpha)
     ref = Process.monitor(owner)
     TrippingRuntimeWriter.configure(@mission, trip: [:timer_handled], notify: self())
@@ -103,14 +103,14 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
     end)
 
     assert {:error, {:partition_initialization_backoff, {:replay_id_conflict, _, _}, retry_ms}} =
-             Engine.partition_snapshot(@namespace, @mission, alpha)
+             MissionCoordinator.partition_snapshot(@namespace, @mission, alpha)
 
     assert retry_ms <= 250
 
     # It comes back through the backoff (director (1)).
     TrippingRuntimeWriter.configure(@mission, trip: [], notify: self())
     Process.sleep(retry_ms + 20)
-    assert {:ok, _} = Engine.partition_snapshot(@namespace, @mission, alpha)
+    assert {:ok, _} = MissionCoordinator.partition_snapshot(@namespace, @mission, alpha)
     assert {:ok, back} = PartitionOwner.lookup(@namespace, @mission, alpha)
     assert back != owner
 
@@ -125,7 +125,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
     end)
 
     assert {:error, {:partition_initialization_backoff, _, again_ms}} =
-             Engine.partition_snapshot(@namespace, @mission, alpha)
+             MissionCoordinator.partition_snapshot(@namespace, @mission, alpha)
 
     assert again_ms <= 250
     assert_untouched(ctx)
@@ -148,7 +148,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
                          2_000
 
           assert {:error, {:partition_initialization_backoff, _, delay}} =
-                   Engine.partition_snapshot(@namespace, @mission, alpha)
+                   MissionCoordinator.partition_snapshot(@namespace, @mission, alpha)
 
           Process.sleep(delay + 30)
           delay
@@ -168,7 +168,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
 
     owners =
       for k <- [ctx.beta | keys] do
-        assert {:ok, _} = Engine.partition_snapshot(@namespace, @mission, k)
+        assert {:ok, _} = MissionCoordinator.partition_snapshot(@namespace, @mission, k)
         {:ok, owner} = PartitionOwner.lookup(@namespace, @mission, k)
         {owner, Process.monitor(owner)}
       end
@@ -204,7 +204,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
     starts = count_recoveries(gamma)
 
     capture_log(fn ->
-      assert {:ok, _} = Engine.partition_snapshot(@namespace, @mission, gamma)
+      assert {:ok, _} = MissionCoordinator.partition_snapshot(@namespace, @mission, gamma)
       {:ok, owner} = PartitionOwner.lookup(@namespace, @mission, gamma)
       ref = Process.monitor(owner)
       assert_receive {:tripped, :semantic_timer, @mission}, 2_000
@@ -263,7 +263,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
 
     capture_log(fn ->
       assert {:error, {:partition_unavailable, _}} =
-               Engine.partition_snapshot(@namespace, @mission, delta)
+               MissionCoordinator.partition_snapshot(@namespace, @mission, delta)
 
       assert_receive {:backoff_recorded, %{reason: ^reason, at: at, until: until}}, 2_000
       assert until - at == 250
@@ -282,7 +282,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
 
     owners =
       for k <- keys do
-        assert {:ok, _} = Engine.partition_snapshot(@namespace, @mission, k)
+        assert {:ok, _} = MissionCoordinator.partition_snapshot(@namespace, @mission, k)
         {:ok, owner} = PartitionOwner.lookup(@namespace, @mission, k)
         {owner, Process.monitor(owner)}
       end
@@ -306,7 +306,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
 
   test "a non-trip crash is still restarted by the pool and counted as before", ctx do
     alpha = key("alpha")
-    assert {:ok, _} = Engine.partition_snapshot(@namespace, @mission, alpha)
+    assert {:ok, _} = MissionCoordinator.partition_snapshot(@namespace, @mission, alpha)
     {:ok, owner} = PartitionOwner.lookup(@namespace, @mission, alpha)
 
     capture_log(fn ->
@@ -390,7 +390,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
 
     capture_log(fn ->
       assert {:error, {:partition_unavailable, ^shutdown}} =
-               Engine.partition_snapshot(@namespace, @mission, partition)
+               MissionCoordinator.partition_snapshot(@namespace, @mission, partition)
 
       assert_receive {:owner_down_held, down}, 2_000
       send(coordinator, down)
@@ -422,7 +422,7 @@ defmodule Cadence.MissionRuntime.Engine.PartitionTripSupervisionTest do
   defp pool_name, do: MissionRuntime.partition_supervisor_name(@namespace, @mission)
 
   defp ask(key) do
-    reply = Engine.partition_snapshot(@namespace, @mission, key)
+    reply = MissionCoordinator.partition_snapshot(@namespace, @mission, key)
     Process.sleep(20)
     reply
   end
