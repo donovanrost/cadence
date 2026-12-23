@@ -1,7 +1,11 @@
 defmodule Cadence.Boundary.Ids do
   @moduledoc "Stable identifiers and safe route-segment validation."
 
-  @boot_id_key {__MODULE__, :boot_id}
+  @clock_key {__MODULE__, :clock}
+  # Microseconds since the epoch fit in 11 base-32 digits until the year 3100.
+  @time_digits 11
+  @random_bits 80
+  @random_digits 16
   @max_identifier_bytes 120
   @identifier_pattern ~r/\A[A-Za-z0-9][A-Za-z0-9_.:-]*\z/
   @managed_source_endpoint_prefix "spacecraft_runtime:"
@@ -20,15 +24,22 @@ defmodule Cadence.Boundary.Ids do
 
   def spacecraft_id_from_managed_source_endpoint(_endpoint_id), do: nil
 
+  @doc """
+  A new identifier: the prefix, then the creation time and 80 random bits, in lowercase base 32.
+
+  Ids sort by creation on one node: the time is the wall clock in microseconds, held strictly
+  increasing, and is a fixed-width prefix of the rest. They carry nothing else. There is no node or
+  boot id and no sequence (#1296): an id a tenant sees can't be guessed from another one, and two
+  ids tell nothing about how many ids the node made between them, for any tenant.
+  """
   @spec new(binary()) :: binary()
   def new(prefix) when is_binary(prefix) do
-    prefix <> "_" <> boot_id() <> "_" <> sequence_suffix()
+    prefix <> "_" <> digits(next_microsecond(), @time_digits) <> random_digits()
   end
 
   @doc """
-  An identifier that carries nothing but its prefix: 128 random bits, with no boot id and no
-  sequence. `new/1` embeds a node-wide counter, so an id it makes tells how many ids the node made
-  before it; use this one for an id a tenant sees that must not depend on what other tenants made.
+  An identifier that carries nothing but its prefix: 128 random bits, with no time and no order.
+  Use it where even the creation time shouldn't show, or where ids are never sorted.
   """
   @spec opaque(binary()) :: binary()
   def opaque(prefix) when is_binary(prefix) do
@@ -52,24 +63,47 @@ defmodule Cadence.Boundary.Ids do
     if valid_identifier?(value), do: {:ok, value}, else: {:error, :invalid_identifier}
   end
 
-  defp boot_id do
-    case :persistent_term.get(@boot_id_key, nil) do
-      nil ->
-        boot_id =
-          6
-          |> :crypto.strong_rand_bytes()
-          |> Base.encode32(case: :lower, padding: false)
+  # The node's id clock: the last microsecond handed out, so every id is later than the one
+  # before it even when the wall clock repeats or steps back. It counts time, not ids: it runs ahead
+  # of the wall clock only past a million ids a second.
+  defp next_microsecond do
+    clock = clock()
+    advance(clock, System.os_time(:microsecond))
+  end
 
-        :persistent_term.put(@boot_id_key, boot_id)
-        boot_id
+  defp advance(clock, now) do
+    last = :atomics.get(clock, 1)
+    next = max(now, last + 1)
 
-      boot_id ->
-        boot_id
+    case :atomics.compare_exchange(clock, 1, last, next) do
+      :ok -> next
+      _changed -> advance(clock, System.os_time(:microsecond))
     end
   end
 
-  defp sequence_suffix do
-    System.unique_integer([:positive, :monotonic])
-    |> Integer.to_string(36)
+  defp clock do
+    case :persistent_term.get(@clock_key, nil) do
+      nil ->
+        clock = :atomics.new(1, signed: true)
+        :persistent_term.put(@clock_key, clock)
+        clock
+
+      clock ->
+        clock
+    end
+  end
+
+  defp random_digits do
+    <<random::size(@random_bits)>> = :crypto.strong_rand_bytes(div(@random_bits, 8))
+    digits(random, @random_digits)
+  end
+
+  # Base 32 with the digits 0-9 then a-v, whose byte order is their value order, so fixed-width
+  # strings sort as their numbers do.
+  defp digits(value, width) do
+    value
+    |> Integer.to_string(32)
+    |> String.downcase()
+    |> String.pad_leading(width, "0")
   end
 end

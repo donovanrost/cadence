@@ -24,21 +24,35 @@ defmodule Cadence.Boundary.IdsTest do
     end
   end
 
-  test "generates unique ids with a stable per-boot prefix" do
-    first_id = Ids.new("packet")
-    second_id = Ids.new("packet")
+  # #1296: an id is its prefix, its creation time and 80 random bits. No boot id, no sequence.
+  test "new ids are unique, sort by creation, and carry no boot id or sequence" do
+    ids = for _ <- 1..2_000, do: Ids.new("packet")
 
-    assert first_id != second_id
+    assert length(Enum.uniq(ids)) == 2_000
+    assert Enum.sort(ids) == ids
 
-    boot_id = :persistent_term.get({Ids, :boot_id})
+    for id <- ids do
+      assert "packet_" <> rest = id
+      assert rest =~ ~r/\A[0-9a-v]{27}\z/
+      assert {:ok, ^id} = Ids.path_segment(id)
+    end
 
-    assert String.starts_with?(first_id, "packet_" <> boot_id <> "_")
-    assert String.starts_with?(second_id, "packet_" <> boot_id <> "_")
+    # The random part: two ids made in a row share their time digits at most.
+    [first, second | _] = ids
+    refute binary_part(first, 18, 16) == binary_part(second, 18, 16)
+    assert :persistent_term.get({Ids, :boot_id}, nil) == nil
   end
 
-  test "an opaque id is its prefix and 128 random bits: no boot id, no sequence" do
-    _sequenced = Ids.new("packet")
-    boot_id = :persistent_term.get({Ids, :boot_id})
+  test "the time digits are the creation time in microseconds" do
+    before = System.os_time(:microsecond)
+    "packet_" <> rest = Ids.new("packet")
+    later = System.os_time(:microsecond)
+
+    {time, ""} = rest |> binary_part(0, 11) |> Integer.parse(32)
+    assert time >= before and time <= later + 1_000
+  end
+
+  test "an opaque id is its prefix and 128 random bits: no time, no sequence" do
     ids = for _ <- 1..50, do: Ids.opaque("data_source")
 
     assert length(Enum.uniq(ids)) == 50
@@ -46,7 +60,6 @@ defmodule Cadence.Boundary.IdsTest do
     for id <- ids do
       assert "data_source_" <> random = id
       assert random =~ ~r/\A[a-z2-7]{26}\z/
-      refute id =~ boot_id
       assert {:ok, ^id} = Ids.path_segment(id)
     end
   end

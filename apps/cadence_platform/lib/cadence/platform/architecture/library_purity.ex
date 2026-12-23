@@ -17,10 +17,10 @@ defmodule Cadence.Platform.Architecture.LibraryPurity do
   It may not define a module in the `Cadence.Platform` namespace: library names never collide
   with the Platform layer's prefix rule.
 
-  There is no baseline. The one allowance is the boot nonce in `Cadence.Boundary.Ids`, which
-  keeps a per-boot random prefix in `:persistent_term` (`get/2` and `put/2`, nothing else):
-  an id built before a restart can never repeat one built after it, and a process or ETS table
-  would make id generation depend on a running application. DEC-ORCH-6.6.
+  There is no baseline. The one allowance is the id clock in `Cadence.Boundary.Ids`, an
+  `:atomics` cell it keeps in `:persistent_term` (`get/2` and `put/2`, nothing else) so ids sort
+  by creation without a process or ETS table, which would make id generation depend on a running
+  application. DEC-ORCH-6.6; #1296 replaced the boot nonce and sequence it held before.
 
   The scan works on the parsed source of each file. Module references are resolved through the
   file's `alias` forms (per file, not per nested module), so `alias Cadence.Catalog.Registry`
@@ -36,7 +36,7 @@ defmodule Cadence.Platform.Architecture.LibraryPurity do
   @env_functions ~w(get_env fetch_env fetch_env! get_all_env put_env put_all_env delete_env
                     compile_env compile_env! set_env)a
 
-  # The single allowance: the boot nonce of Cadence.Boundary.Ids.
+  # The single allowance: the id clock of Cadence.Boundary.Ids.
   @persistent_term_allowed %{
     "packages/cadence_boundary/lib/cadence/boundary/ids.ex" => [:get, :put]
   }
