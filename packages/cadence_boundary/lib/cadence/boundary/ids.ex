@@ -25,6 +25,17 @@ defmodule Cadence.Boundary.Ids do
     prefix <> "_" <> boot_id() <> "_" <> sequence_suffix()
   end
 
+  @doc """
+  An identifier that carries nothing but its prefix: 128 random bits, with no boot id and no
+  sequence. `new/1` embeds a node-wide counter, so an id it makes tells how many ids the node made
+  before it; use this one for an id a tenant sees that must not depend on what other tenants made.
+  """
+  @spec opaque(binary()) :: binary()
+  def opaque(prefix) when is_binary(prefix) do
+    random = 16 |> :crypto.strong_rand_bytes() |> Base.encode32(case: :lower, padding: false)
+    prefix <> "_" <> random
+  end
+
   @doc "Returns whether a persisted identifier is safe to use as one route segment."
   @spec valid_identifier?(term()) :: boolean()
   def valid_identifier?(value)

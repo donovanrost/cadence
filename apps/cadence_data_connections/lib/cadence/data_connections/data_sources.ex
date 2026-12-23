@@ -9,6 +9,7 @@ defmodule Cadence.DataConnections.DataSources do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.DataConnections.DataSources.Contracts.{DataSourceEvent, Facts}
 
   alias Cadence.Flight.DataSources.{
@@ -227,6 +228,24 @@ defmodule Cadence.DataConnections.DataSources do
         raise "failed to bootstrap data sources: #{inspect(reason)}"
     end
   end
+
+  @doc """
+  A new data source's id. It is opaque (`Cadence.Boundary.Ids.opaque/1`) and never made from the
+  source's name, so it says nothing about any other organization's sources (#1292); the name a
+  person gives is `metadata.display_name`. The platform-shared sources keep their fixed ids.
+  """
+  @spec new_data_source_id() :: binary()
+  def new_data_source_id, do: Ids.opaque("data_source")
+
+  @doc """
+  Registers a new data source: `persist_data_source/2`, refused (`:data_source_exists`, in the
+  same transaction) when a source already has the id, so a registration never overwrites one.
+  """
+  @spec register_data_source(DataSource.t(), keyword()) ::
+          {:ok, DataSource.t()} | {:error, term()}
+  def register_data_source(%DataSource{data_source_id: id} = data_source, opts \\ [])
+      when is_binary(id) and id != "" and is_list(opts),
+      do: persist_data_source(data_source, Keyword.put(opts, :register?, true))
 
   @spec persist_data_source(DataSource.t(), keyword()) :: {:ok, DataSource.t()} | {:error, term()}
   def persist_data_source(%DataSource{} = data_source, opts \\ []) when is_list(opts) do
@@ -549,6 +568,13 @@ defmodule Cadence.DataConnections.DataSources do
 
   defp persist_data_source_projection(%DataSource{} = data_source, opts) do
     previous_row = Repo.get(DataSourceRow, data_source.data_source_id)
+
+    if previous_row && Keyword.get(opts, :register?, false),
+      do: {:error, :data_source_exists},
+      else: project_data_source(previous_row, data_source, opts)
+  end
+
+  defp project_data_source(previous_row, %DataSource{} = data_source, opts) do
     previous = previous_row && DataSourceRow.to_domain(previous_row)
 
     if same_data_source_projection?(previous, data_source) do

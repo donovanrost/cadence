@@ -36,6 +36,21 @@ defmodule Cadence.Boundary.IdsTest do
     assert String.starts_with?(second_id, "packet_" <> boot_id <> "_")
   end
 
+  test "an opaque id is its prefix and 128 random bits: no boot id, no sequence" do
+    _sequenced = Ids.new("packet")
+    boot_id = :persistent_term.get({Ids, :boot_id})
+    ids = for _ <- 1..50, do: Ids.opaque("data_source")
+
+    assert length(Enum.uniq(ids)) == 50
+
+    for id <- ids do
+      assert "data_source_" <> random = id
+      assert random =~ ~r/\A[a-z2-7]{26}\z/
+      refute id =~ boot_id
+      assert {:ok, ^id} = Ids.path_segment(id)
+    end
+  end
+
   test "accepts only bounded persisted identifiers as path segments" do
     for identifier <- [
           "slash/id",

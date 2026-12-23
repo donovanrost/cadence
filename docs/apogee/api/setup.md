@@ -1483,8 +1483,10 @@ bindings can be written. A platform-shared one needs a platform admin in admin m
 - `POST /data-sources {display_name, logical_source, kind, isolation_level, storage,
   credentials_ref?, credential_provider?, endpoint_ref?, material_env_profile?,
   http_endpoint_env?}` → `201 {source}`.
-  - The server makes the id from the name (`Bus history` → `bus_history`, then `bus_history_2`
-    and so on).
+  - The server mints an opaque id (`data_source_<26 random characters>`), never made from the
+    name, so it says nothing about other organizations' sources (#1292). `display_name` is the
+    name people read; two sources may share one. The platform-shared sources keep their fixed
+    ids (`managed_questdb_primary`, ...).
   - `credentials_ref` is required for `byo_tsdb`.
   - `422 invalid_params` with `details.field`.
 - `POST /data-sources/:id/disable` and `/enable` → `{source}`. `409 data_source_state {state}`

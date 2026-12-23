@@ -1,6 +1,7 @@
 defmodule Cadence.DataConnections.DataSourceWritesTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.DataConnections.DataSourceDirectory
   alias Cadence.DataConnections.DataSources
   alias Cadence.DataConnections.DataSourceWrites
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
@@ -16,27 +17,14 @@ defmodule Cadence.DataConnections.DataSourceWritesTest do
     :ok
   end
 
+  @opaque_id ~r/\Adata_source_[a-z2-7]{26}\z/
+
   test "register-source persists the source in the caller's organization and mission" do
-    request =
-      request("register-source", %{
-        "source" => %{
-          "data_source_id" => "action-managed-source",
-          "logical_source" => "telemetry",
-          "kind" => "managed_tsdb",
-          "isolation_level" => "mission_isolated",
-          "credentials_ref" => "",
-          "credential_provider" => "questdb",
-          "endpoint_ref" => "",
-          "material_env_profile" => "",
-          "http_endpoint_env" => "",
-          "storage" => "questdb"
-        }
-      })
-
     assert {:ok, %DataSource{} = source} =
-             write(scope(), request)
+             write(scope(), request("register-source", %{"source" => managed("Bus history")}))
 
-    assert source.data_source_id == "action-managed-source"
+    assert source.data_source_id =~ @opaque_id
+    assert DataSourceDirectory.name(source) == "Bus history"
     assert source.organization_id == @organization_id
     assert source.mission_id == @mission_id
     assert source.status == :active
@@ -44,11 +32,79 @@ defmodule Cadence.DataConnections.DataSourceWritesTest do
     assert source.isolation_level == :mission_isolated
   end
 
+  # #1292: a name-derived id was checked against every organization's sources, so the suffix
+  # (`bus_history_2`) told whether another tenant had a source of that name.
+  test "two organizations registering the same name get results that don't depend on each other" do
+    persist_mission_scope("org-other-tenant-names", "mission-other-tenant-names")
+    other = scope("org-other-tenant-names", "mission-other-tenant-names")
+
+    assert {:ok, %DataSource{} = theirs} =
+             DataSourceWrites.execute(
+               other,
+               "mission-other-tenant-names",
+               "register-source",
+               %{"source" => managed("Bus history")}
+             )
+
+    assert {:ok, %DataSource{} = ours} =
+             write(scope(), request("register-source", %{"source" => managed("Bus history")}))
+
+    # Same shape, nothing from the name, nothing from the other tenant's source.
+    for source <- [theirs, ours] do
+      assert source.data_source_id =~ @opaque_id
+      refute source.data_source_id =~ "bus"
+    end
+
+    assert ours.data_source_id != theirs.data_source_id
+    assert ours.organization_id == @organization_id
+    assert theirs.organization_id == "org-other-tenant-names"
+
+    # The same name twice in one mission is two sources, again with opaque ids.
+    assert {:ok, %DataSource{} = again} =
+             write(scope(), request("register-source", %{"source" => managed("Bus history")}))
+
+    assert again.data_source_id =~ @opaque_id
+    assert again.data_source_id != ours.data_source_id
+  end
+
+  test "register-source takes no caller-chosen id, and needs a name" do
+    shared = persist_source!("platform-shared-named-source", nil, nil, :shared)
+
+    for source <- [
+          Map.put(managed("Bus history"), "data_source_id", shared.data_source_id),
+          Map.delete(managed("Bus history"), "display_name"),
+          managed(" "),
+          managed(String.duplicate("n", 121))
+        ] do
+      assert {:error, :malformed_action_input} =
+               execute(request("register-source", %{"source" => source}))
+    end
+
+    assert {:ok, %DataSource{organization_id: nil}} =
+             DataSources.fetch_data_source(shared.data_source_id)
+  end
+
+  test "register_data_source never overwrites an existing source" do
+    %DataSource{} =
+      shared = persist_source!("platform-shared-registered-source", nil, nil, :shared)
+
+    assert {:error, :data_source_exists} =
+             DataSources.register_data_source(%DataSource{
+               shared
+               | organization_id: @organization_id,
+                 mission_id: @mission_id,
+                 isolation_level: :mission_isolated
+             })
+
+    assert {:ok, %DataSource{organization_id: nil, isolation_level: :shared}} =
+             DataSources.fetch_data_source(shared.data_source_id)
+  end
+
   test "register-source refuses an endpoint variable this environment doesn't allow" do
     request =
       request("register-source", %{
         "source" => %{
-          "data_source_id" => "action-env-source",
+          "display_name" => "Env source",
           "logical_source" => "telemetry",
           "kind" => "byo_tsdb",
           "isolation_level" => "mission_isolated",
@@ -64,7 +120,10 @@ defmodule Cadence.DataConnections.DataSourceWritesTest do
     assert {:error, :env_credential_name_not_allowed} =
              write(scope(), request)
 
-    assert {:error, _not_found} = DataSources.fetch_data_source("action-env-source")
+    refute Enum.any?(
+             DataSources.list_data_sources(@organization_id, @mission_id),
+             &(&1.organization_id == @organization_id)
+           )
   end
 
   test "register-source can't select another organization's credential profile" do
@@ -85,7 +144,7 @@ defmodule Cadence.DataConnections.DataSourceWritesTest do
     request =
       request("register-source", %{
         "source" => %{
-          "data_source_id" => "action-profile-source",
+          "display_name" => "Profile source",
           "logical_source" => "telemetry",
           "kind" => "byo_tsdb",
           "isolation_level" => "mission_isolated",
@@ -178,28 +237,6 @@ defmodule Cadence.DataConnections.DataSourceWritesTest do
 
       assert {:error, :scope_mismatch} =
                execute(request("disable-source", %{"data-source-id" => "other-tenant-source"}))
-    end
-
-    test "registering an existing id never overwrites it", c do
-      request =
-        request("register-source", %{
-          "source" => %{
-            "data_source_id" => c.shared.data_source_id,
-            "logical_source" => "telemetry",
-            "kind" => "managed_tsdb",
-            "isolation_level" => "mission_isolated",
-            "credentials_ref" => "",
-            "credential_provider" => "questdb",
-            "endpoint_ref" => "",
-            "material_env_profile" => "",
-            "http_endpoint_env" => "",
-            "storage" => "questdb"
-          }
-        })
-
-      assert {:error, :data_source_exists} = execute(request)
-      assert {:ok, source} = DataSources.fetch_data_source(c.shared.data_source_id)
-      assert source.organization_id == nil
     end
 
     test "a platform-shared binding can't be repointed by a mission operator", c do
@@ -416,15 +453,30 @@ defmodule Cadence.DataConnections.DataSourceWritesTest do
 
   defp request(action_id, params), do: {action_id, params}
 
+  defp managed(display_name) do
+    %{
+      "display_name" => display_name,
+      "logical_source" => "telemetry",
+      "kind" => "managed_tsdb",
+      "isolation_level" => "mission_isolated",
+      "credentials_ref" => "",
+      "credential_provider" => "questdb",
+      "endpoint_ref" => "",
+      "material_env_profile" => "",
+      "http_endpoint_env" => "",
+      "storage" => "questdb"
+    }
+  end
+
   # A person: the console's writes come from a browser session, never from a
   # service. Since #384 an organization-level action refuses a service (#282).
-  defp scope do
+  defp scope(organization_id \\ @organization_id, mission_id \\ @mission_id) do
     %Scope{
       actor_kind: :user,
-      organization_id: @organization_id,
-      mission_id: @mission_id,
+      organization_id: organization_id,
+      mission_id: mission_id,
       organization_membership: %OrganizationMembership{
-        organization_id: @organization_id,
+        organization_id: organization_id,
         user_id: "user-ops-data-sources",
         role: :organization_admin,
         lifecycle_state: :active

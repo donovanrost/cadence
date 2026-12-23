@@ -37,10 +37,15 @@ defmodule Cadence.DataConnections.DataSourceWrites do
   @actions ["register-source", "change-binding", "rotate-source-credential"] ++
              @source_actions ++ @deployment_actions
 
+  @display_name_max_bytes 120
+
   @shared_switch_keys ["reason", "expected_affected_missions", "expected_live_passes_total"]
 
+  # No `data_source_id`: registration mints it (DataSources.new_data_source_id/0). A caller-chosen
+  # id is checked against every organization's sources, which would tell whether another tenant
+  # has one (#1292).
   @source_fields [
-    "data_source_id",
+    "display_name",
     "logical_source",
     "kind",
     "isolation_level",
@@ -145,8 +150,8 @@ defmodule Cadence.DataConnections.DataSourceWrites do
   defp normalize_register_source(params) do
     with :ok <- exact_keys(params, ["source"], ["mission_id"]),
          {:ok, source_params} <- fetch_map(params, "source"),
-         # display_name: optional (console L11); the legacy page doesn't send it.
-         :ok <- exact_keys(source_params, @source_fields, ["display_name"]),
+         # display_name is required: the id is opaque, so the name is the only one a person reads.
+         :ok <- exact_keys(source_params, @source_fields, []),
          {:ok, attrs} <- parse_source(source_params) do
       {:ok, %{source: attrs}}
     end
@@ -237,7 +242,7 @@ defmodule Cadence.DataConnections.DataSourceWrites do
   end
 
   defp parse_source(params) do
-    with {:ok, data_source_id} <- required_text(params, "data_source_id"),
+    with {:ok, display_name} <- parse_display_name(params),
          {:ok, logical_source, adapter_definition} <- parse_logical_source(params),
          {:ok, kind} <- parse_source_kind(params),
          {:ok, isolation_level} <- parse_isolation_level(params),
@@ -247,11 +252,9 @@ defmodule Cadence.DataConnections.DataSourceWrites do
          {:ok, credential_provider} <- optional_text(params, "credential_provider"),
          {:ok, endpoint_ref} <- optional_text(params, "endpoint_ref"),
          {:ok, material_env_profile} <- optional_text(params, "material_env_profile"),
-         {:ok, http_endpoint_env} <- optional_text(params, "http_endpoint_env"),
-         {:ok, display_name} <- optional_text(params, "display_name") do
+         {:ok, http_endpoint_env} <- optional_text(params, "http_endpoint_env") do
       {:ok,
        %{
-         data_source_id: data_source_id,
          logical_source: logical_source,
          kind: kind,
          owner: source_owner(kind),
@@ -265,6 +268,13 @@ defmodule Cadence.DataConnections.DataSourceWrites do
          display_name: display_name,
          adapter_definition: adapter_definition
        }}
+    end
+  end
+
+  defp parse_display_name(params) do
+    case required_text(params, "display_name") do
+      {:ok, name} when byte_size(name) <= @display_name_max_bytes -> {:ok, name}
+      _blank_or_long -> {:error, :malformed_action_input}
     end
   end
 
@@ -361,17 +371,17 @@ defmodule Cadence.DataConnections.DataSourceWrites do
        when action_id in @deployment_actions,
        do: deployment_action(scope, mission_id, action_id, job_id)
 
+  # The id is minted here, opaque, so nothing the caller sees depends on what other organizations
+  # registered (#1292); register_data_source/2 never overwrites an existing source.
   defp register_source(scope, mission_id, action_id, attrs) do
     organization_id = scope.organization_id
+    attrs = Map.put(attrs, :data_source_id, DataSources.new_data_source_id())
     source = data_source(attrs, organization_id, mission_id)
     payload = action_payload(action_id)
 
-    # persist_data_source upserts by id: registering an existing id (a platform-shared source's,
-    # or another organization's) would overwrite it.
-    with :ok <- new_source_id(attrs.data_source_id),
-         :ok <- env_scope(attrs, organization_id),
+    with :ok <- env_scope(attrs, organization_id),
          :ok <- maybe_register_credentials(attrs, organization_id, mission_id, payload, scope) do
-      DataSources.persist_data_source(source, actor_id: actor_id(scope), payload: payload)
+      DataSources.register_data_source(source, actor_id: actor_id(scope), payload: payload)
     end
   end
 
@@ -741,13 +751,6 @@ defmodule Cadence.DataConnections.DataSourceWrites do
     end
   end
 
-  defp new_source_id(data_source_id) do
-    case DataSources.fetch_data_source(data_source_id) do
-      {:ok, _existing} -> {:error, :data_source_exists}
-      _not_found -> :ok
-    end
-  end
-
   defp scoped_binding(organization_id, mission_id, binding_id) do
     case Enum.find(
            DataSources.list_data_bindings(organization_id, mission_id),
@@ -832,7 +835,7 @@ defmodule Cadence.DataConnections.DataSourceWrites do
           logical_source: attrs.logical_source,
           endpoint_ref: attrs.endpoint_ref,
           material_env_profile: attrs.material_env_profile,
-          display_name: Map.get(attrs, :display_name)
+          display_name: attrs.display_name
         })
     }
   end

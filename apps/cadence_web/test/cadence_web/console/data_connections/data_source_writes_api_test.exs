@@ -44,12 +44,13 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesAPITest do
     assert Enum.all?(data["isolation_levels"]["managed_tsdb"], &is_binary(&1["label"]))
   end
 
-  test "W1 registers from a name; W2 disable/enable with 409 on the same state; D1 permissions",
+  test "W1 registers under an opaque id; W2 disable/enable with 409 on the same state; D1 permissions",
        c do
     source = register!(c, "Bus history")
+    id = source["id"]
 
     assert %{
-             "id" => "bus_history",
+             "id" => "data_source_" <> _random,
              "display_name" => "Bus history",
              "state" => "enabled",
              "shared" => false,
@@ -59,16 +60,20 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesAPITest do
              "logical_source" => %{"key" => "telemetry"}
            } = source
 
-    assert register!(c, "Bus history")["id"] == "bus_history_2"
+    # The same name again is another source with its own opaque id.
+    assert %{"id" => "data_source_" <> _, "display_name" => "Bus history"} =
+             again = register!(c, "Bus history")
+
+    assert again["id"] != id
 
     assert %{"data" => %{"source" => %{"state" => "disabled"}}} =
-             c.conn |> post(api(c, "/data-sources/bus_history/disable")) |> json_response(200)
+             c.conn |> post(api(c, "/data-sources/#{id}/disable")) |> json_response(200)
 
     assert %{"error" => %{"code" => "data_source_state", "details" => %{"state" => "disabled"}}} =
-             c.conn |> post(api(c, "/data-sources/bus_history/disable")) |> json_response(409)
+             c.conn |> post(api(c, "/data-sources/#{id}/disable")) |> json_response(409)
 
     assert %{"data" => %{"source" => %{"state" => "enabled"}}} =
-             c.conn |> post(api(c, "/data-sources/bus_history/enable")) |> json_response(200)
+             c.conn |> post(api(c, "/data-sources/#{id}/enable")) |> json_response(200)
 
     assert %{"data" => %{"permissions" => ["data_sources.manage"]}} =
              c.conn |> get(api(c, "/data-sources")) |> json_response(200)
@@ -79,11 +84,44 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesAPITest do
              |> json_response(422)
   end
 
-  test "R2 shows the source with its bindings and runs; unknown is 404", c do
-    register!(c, "Bus history")
+  # #1292: the id was made from the name and checked against every organization's sources, so
+  # `bus_history_2` told one tenant that another had a "Bus history".
+  test "W1 in two organizations with the same name: neither answer depends on the other", c do
+    other_org = TestFixtures.persist_org!()
+    other_user = TestFixtures.persist_user!()
+    TestFixtures.grant_membership!(other_user, other_org, role: :organization_admin)
+    other_mission = TestFixtures.persist_mission!(other_org)
 
-    assert %{"data" => %{"source" => %{"id" => "bus_history"}, "bindings" => [], "runs" => []}} =
-             c.conn |> get(api(c, "/data-sources/bus_history")) |> json_response(200)
+    other = %{c | conn: TestFixtures.member_conn(other_user), mission: other_mission}
+
+    theirs = register!(other, "Bus history")
+    ours = register!(c, "Bus history")
+
+    comparable = &Map.drop(&1, ["id"])
+    assert comparable.(ours) == comparable.(theirs)
+
+    for source <- [ours, theirs] do
+      assert source["id"] =~ ~r/\Adata_source_[a-z2-7]{26}\z/
+    end
+
+    assert ours["id"] != theirs["id"]
+
+    # Each organization sees only its own; the other's id is unknown to it.
+    assert %{"error" => %{"code" => "data_source_not_found"}} =
+             c.conn |> get(api(c, "/data-sources/#{theirs["id"]}")) |> json_response(404)
+
+    assert %{"data" => %{"sources" => sources}} =
+             c.conn |> get(api(c, "/data-sources")) |> json_response(200)
+
+    assert ours["id"] in Enum.map(sources, & &1["id"])
+    refute theirs["id"] in Enum.map(sources, & &1["id"])
+  end
+
+  test "R2 shows the source with its bindings and runs; unknown is 404", c do
+    %{"id" => id} = register!(c, "Bus history")
+
+    assert %{"data" => %{"source" => %{"id" => ^id}, "bindings" => [], "runs" => []}} =
+             c.conn |> get(api(c, "/data-sources/#{id}")) |> json_response(200)
 
     assert %{"error" => %{"code" => "data_source_not_found"}} =
              c.conn |> get(api(c, "/data-sources/nope")) |> json_response(404)
@@ -102,7 +140,7 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesAPITest do
              }
            } =
              c.conn
-             |> post(api(c, "/data-sources/bus_history/tsdb/provision"))
+             |> post(api(c, "/data-sources/#{managed["id"]}/tsdb/provision"))
              |> json_response(409)
 
     owned = register_byo!(c, "Customer QuestDB", "customer_owned")
@@ -162,8 +200,8 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesAPITest do
   end
 
   test "W3 switches a binding, refusing a stale expectation (409 binding_changed)", c do
-    register!(c, "Primary")
-    register!(c, "Secondary")
+    %{"id" => primary} = register!(c, "Primary")
+    %{"id" => secondary} = register!(c, "Secondary")
 
     {:ok, _binding} =
       DataSources.persist_data_binding(%DataBinding{
@@ -172,12 +210,12 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesAPITest do
         mission_id: c.mission.mission_id,
         realm: "flight",
         logical_source: :telemetry,
-        data_source_id: "primary"
+        data_source_id: primary
       })
 
     [binding] =
       c.conn
-      |> get(api(c, "/data-sources/primary"))
+      |> get(api(c, "/data-sources/#{primary}"))
       |> json_response(200)
       |> get_in(["data", "bindings"])
 
@@ -186,18 +224,18 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesAPITest do
     assert %{
              "error" => %{
                "code" => "binding_changed",
-               "details" => %{"current_data_source_id" => "primary"}
+               "details" => %{"current_data_source_id" => ^primary}
              }
            } =
              c.conn
-             |> put(path, %{"data_source_id" => "secondary", "expected_data_source_id" => "other"})
+             |> put(path, %{"data_source_id" => secondary, "expected_data_source_id" => "other"})
              |> json_response(409)
 
-    assert %{"data" => %{"binding" => %{"data_source_id" => "secondary", "status" => "active"}}} =
+    assert %{"data" => %{"binding" => %{"data_source_id" => ^secondary, "status" => "active"}}} =
              c.conn
              |> put(path, %{
-               "data_source_id" => "secondary",
-               "expected_data_source_id" => "primary"
+               "data_source_id" => secondary,
+               "expected_data_source_id" => primary
              })
              |> json_response(200)
   end

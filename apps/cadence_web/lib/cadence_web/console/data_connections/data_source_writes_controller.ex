@@ -16,6 +16,7 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesController do
   alias Cadence.DataConnections.DataSourceDirectory
   alias Cadence.DataConnections.DataSources
   alias Cadence.DataConnections.DataSourceWrites
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Platform.Jobs
   alias CadenceWeb.Console.DataConnections.DataSourceRunError, as: RunError
   alias CadenceWeb.Console.Fleet.ConfigJSON
@@ -73,7 +74,7 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesController do
     end
   end
 
-  # W1: the server makes the id from the name.
+  # W1: the write mints an opaque id; the name is the source's display name only (#1292).
   def create(conn, params) do
     name = params |> Map.get("display_name") |> to_string() |> String.trim()
 
@@ -82,7 +83,7 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesController do
       |> Map.take(
         ~w(logical_source kind isolation_level storage credentials_ref credential_provider endpoint_ref material_env_profile http_endpoint_env)
       )
-      |> Map.merge(%{"data_source_id" => new_id(name), "display_name" => name})
+      |> Map.put("display_name", name)
 
     source =
       Enum.reduce(
@@ -94,9 +95,13 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesController do
     if name == "" or byte_size(name) > 120 do
       Problem.respond(conn, :invalid_params, %{field: "display_name"})
     else
-      conn
-      |> act("register-source", %{"source" => source})
-      |> respond(conn, :created, source["data_source_id"])
+      case act(conn, "register-source", %{"source" => source}) do
+        {:ok, %DataSource{data_source_id: id}} = registered ->
+          respond(registered, conn, :created, id)
+
+        error ->
+          error(conn, error)
+      end
     end
   end
 
@@ -385,20 +390,6 @@ defmodule CadenceWeb.Console.DataConnections.DataSourceWritesController do
           _other -> []
         end
     }
-  end
-
-  defp new_id(name) do
-    base =
-      name
-      |> String.downcase()
-      |> String.replace(~r/[^a-z0-9]+/, "_")
-      |> String.trim("_")
-      |> String.slice(0, 60)
-      |> then(&if(&1 == "", do: "source", else: &1))
-
-    Enum.find(Stream.concat([base], Stream.map(2..1000, &"#{base}_#{&1}")), fn id ->
-      match?({:error, _}, DataSources.fetch_data_source(id))
-    end)
   end
 
   defp unwrap(%{"value" => value}) when is_map(value), do: value
