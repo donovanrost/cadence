@@ -525,9 +525,8 @@ defmodule Cadence.MissionRuntime.Engine do
       )
       when is_binary(mission_id) and is_binary(realized_contact_id) and is_binary(path_id) and
              is_binary(transport_binding_id) and is_list(opts) do
-    with {:ok, _mission_runtime} <- ensure_mission_started(process_namespace, mission_id),
-         {:ok, realized_contact_runtime} <-
-           realized_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
+    with {:ok, realized_contact_runtime} <-
+           running_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
       ContactCoordinator.handle_transport_event(
         realized_contact_runtime,
         path_id,
@@ -617,9 +616,8 @@ defmodule Cadence.MissionRuntime.Engine do
       )
       when is_binary(mission_id) and is_binary(realized_contact_id) and is_binary(path_id) and
              is_binary(transport_binding_id) and is_list(opts) do
-    with {:ok, _mission_runtime} <- ensure_mission_started(process_namespace, mission_id),
-         {:ok, realized_contact_runtime} <-
-           realized_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
+    with {:ok, realized_contact_runtime} <-
+           running_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
       ContactCoordinator.handle_control_input(
         realized_contact_runtime,
         path_id,
@@ -650,9 +648,8 @@ defmodule Cadence.MissionRuntime.Engine do
         %DateTime{} = target_time
       )
       when is_binary(mission_id) and is_binary(realized_contact_id) do
-    with {:ok, _mission_runtime} <- ensure_mission_started(process_namespace, mission_id),
-         {:ok, realized_contact_runtime} <-
-           realized_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
+    with {:ok, realized_contact_runtime} <-
+           running_contact_coordinator(process_namespace, mission_id, realized_contact_id) do
       ContactCoordinator.advance_time(realized_contact_runtime, target_time)
     end
   end
@@ -703,7 +700,9 @@ defmodule Cadence.MissionRuntime.Engine do
     )
   end
 
-  # Reads find what is running and never start it (#1291).
+  # Reads, and events or inputs for a contact, find what is running and never start it (#1291,
+  # #1298): a freshly started mission has no contact coordinator, so starting it only wastes the
+  # tree and lets a stray event start a mission.
   defp running_mission(process_namespace, mission_id) do
     case runtime_pid(process_namespace, mission_id) do
       nil -> {:error, :mission_runtime_not_running}

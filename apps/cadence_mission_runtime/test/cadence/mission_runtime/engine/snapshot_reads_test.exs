@@ -1,6 +1,7 @@
 defmodule Cadence.MissionRuntime.Engine.SnapshotReadsTest do
   @moduledoc """
-  #1291: a snapshot read never starts runtime processes. The contact, path and partition snapshots
+  #1291: a snapshot read never starts runtime processes. #1298: neither does an event, a control
+  input or a clock advance for a contact that isn't running. The contact, path and partition snapshots
   find what is running and say so when it isn't; they never start a mission's runtime tree, a
   contact or a partition owner.
 
@@ -51,6 +52,69 @@ defmodule Cadence.MissionRuntime.Engine.SnapshotReadsTest do
 
     assert Engine.running_mission_ids(@namespace) == []
     assert DynamicSupervisor.which_children(@namespace.mission_supervisor) == []
+  end
+
+  # #1298: an event, a control input or a clock advance for a contact on a stopped mission finds
+  # nothing running and starts nothing.
+  test "contact events, inputs and clock advances on a stopped mission start nothing" do
+    assert {:error, :mission_runtime_not_running} =
+             Engine.handle_path_transport_event(
+               @namespace,
+               @mission,
+               @contact,
+               @path,
+               "snapshot-reads-binding",
+               :stray_event,
+               []
+             )
+
+    assert {:error, :mission_runtime_not_running} =
+             Engine.handle_path_control_input(
+               @namespace,
+               @mission,
+               @contact,
+               @path,
+               "snapshot-reads-binding",
+               :stray_input,
+               []
+             )
+
+    assert {:error, :mission_runtime_not_running} =
+             Engine.advance_realized_contact_time(
+               @namespace,
+               @mission,
+               @contact,
+               ~U[2026-12-22 00:00:00Z]
+             )
+
+    assert Engine.running_mission_ids(@namespace) == []
+    assert DynamicSupervisor.which_children(@namespace.mission_supervisor) == []
+  end
+
+  test "contact events on a running mission without the contact start no contact" do
+    assert {:ok, _applied} = MissionGenerations.apply(@namespace, runtime_spec())
+    contacts = MissionRuntime.realized_contact_supervisor_name(@namespace, @mission)
+
+    assert {:error, :realized_contact_runtime_not_running} =
+             Engine.handle_path_transport_event(
+               @namespace,
+               @mission,
+               @contact,
+               @path,
+               "snapshot-reads-binding",
+               :stray_event,
+               []
+             )
+
+    assert {:error, :realized_contact_runtime_not_running} =
+             Engine.advance_realized_contact_time(
+               @namespace,
+               @mission,
+               @contact,
+               ~U[2026-12-22 00:00:00Z]
+             )
+
+    assert DynamicSupervisor.which_children(contacts) == []
   end
 
   test "a running mission's snapshots start no contact and no partition owner", ctx do
